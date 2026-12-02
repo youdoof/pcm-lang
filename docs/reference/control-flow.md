@@ -1,0 +1,90 @@
+# Control flow
+
+These constructs control which statements run in a ZEISS CALYPSO 2021 PCM script. Put each statement on its own line and use the documented keyword spellings shown below. The CALYPSO 2021 PCM manual describes PCM syntax as case-sensitive (“PCM syntax,” p. 1-60). Some control-flow keywords also accept other casing. Use the documented spellings consistently.
+
+The invalid-form diagnostics below are for a script executed with the PCM editor's **Compute** action in a scratch measurement plan. Exact warning wording has not been verified on an installed 2021 build.
+
+## Branch with `if`
+
+**Documented:** Write `if` and `then` on the opening line, an optional `else` on its own line, and a closing `endif`. If the condition is true, PCM runs the first branch. If it is false, PCM runs the `else` branch if present and otherwise passes to the next statement after `endif`. To test another condition in the alternative branch, nest a separate `if` inside `else`. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`if_else_endif` and `if_endif`, pp. 1-126–1-127).
+
+```text
+pieces = 4
+if pieces >= 3 then
+    packing = "Crate"
+else
+    packing = "Sleeve"
+endif
+```
+
+Here only the first assignment to `packing` runs, setting it to `"Crate"`.
+
+A non-Boolean condition such as `if 3 then` issues a warning and runs neither branch. If a top-level `if` has no matching `endif`, PCM warns and skips the script lines from that `if` onward. Statements before it can still run. See the [missing-`endif` example](../../examples/if-missing-endif.md) for what the editor displays and what `runPCMFile` returns.
+
+## Count with `for`
+
+**Documented:** Write `for` with an index and start value, `to` with an end value, an optional `step` with an increment, and a closing `next` with the same index name. Use whole numbers for the start, end, and step. If you omit `step`, the increment is `1`. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`for_next`, pp. 1-125–1-126).
+
+```text
+total = 0
+for bin = 2 to 8 step 3
+    total = total + bin
+next bin
+```
+
+PCM evaluates the start, end, and step before entering the loop. It runs the body at each index that has not passed the end in the direction of the step. The example visits `2`, `5`, and `8`, setting `total` to `15`. An end value is visited only if a step lands on it. A negative step counts down: `for bin = 8 to 2 step -3` visits `8`, `5`, and `2`. If the start is already past the end in the step's direction, the body never runs. The manual gives `(end - start + 1) / step` as the count; that does not reliably describe these cases. The iteration counts here have not been checked on an installed 2021 build.
+
+A missing `next` warns and skips the incomplete loop. If the start, end, or step evaluates to a non-number, PCM warns and skips the body. Match the name after `next` to the one after `for`: a mismatched `next otherIndex` makes `otherIndex` the index the loop updates. Keep the index unchanged in the body, since PCM reads it back before adding the step. Use a nonzero step; `step 0` adds nothing to the index and can repeat indefinitely.
+
+In `for tool = 2 to 8` with `next tool`, PCM reads the `to` in `tool` as the separator, so the start value is empty. In an idle PCM editor **Compute** check, PCM warns about the start value and skips the loop. Use an unambiguous index name such as `bin` in both lines.
+
+## Run at least once with `repeat`
+
+**Documented:** Open with `repeat` and close with `until` followed by the condition. PCM runs the body before testing the condition. If it is true, the loop ends; if false, PCM runs the body again. The body runs at least once, and the loop can repeat indefinitely if the condition stays false. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`repeat_until`, p. 1-127).
+
+```text
+attempts = 0
+repeat
+    attempts = attempts + 1
+until attempts >= 3
+```
+
+The body runs three times, leaving `attempts` at `3`.
+
+Without `until`, PCM warns and skips the incomplete loop. If the `until` expression returns a non-Boolean value, PCM warns after evaluating it and ends the loop; the body has already run for that iteration.
+
+## Select a case with `selectCase`
+
+**Documented:** After `selectCase`, put a numeric expression, string, or parameter to test. Start each `case` with one or more comma-separated matches: exact values, ranges written with `to` from lower to higher, or comparisons written with `is`, such as `is >= 5`. Cases are tried in order and only the first match runs. If no case matches, PCM runs the optional `caseElse` branch; with no default, no branch runs. Execution continues after `endSelect`. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`selectCase_endSelect`, pp. 1-128–1-129).
+
+```text
+batchSize = 6
+selectCase batchSize
+    case 1, 2
+        tray = "Small"
+    case 3 to 6
+        tray = "Standard"
+    case is >= 5
+        tray = "Large"
+    caseElse
+        tray = "Other"
+endSelect
+```
+
+Here `6` matches both `3 to 6` and `is >= 5`. PCM sets `tray` to `"Standard"` and skips the later branches.
+
+Without `endSelect`, PCM warns and skips the incomplete selection. Include at least one `case` before `caseElse`. A block with only `caseElse` warns about the missing `case`, but the default can still run when the `selectCase` line has a test expression.
+
+## Jump with `goto`
+
+Write `goto` followed by a destination label on the same line. Define the target at the top level of the same script on its own line: use `packDone:` for `goto packDone`, or a bare numbered label such as `200` for `goto 200`. Match the label text exactly, including case, and omit the colon in `goto`.
+
+```text
+state = "Ready"
+goto packDone
+state = "Waiting"
+packDone:
+message(state)
+```
+
+The forward jump skips the second assignment and resumes after `packDone:`, so the message is `Ready`. A jump to an earlier label starts a new pass through the script and skips statements until that label. A pending jump does not enter a branch or loop to look for a label inside it. If a destination is missing or misspelled, PCM can keep searching without reaching the end of the script; there is no missing-label warning on that path. These jump forms and outcomes have not been checked on an installed 2021 build.

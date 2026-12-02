@@ -1,0 +1,67 @@
+package lint
+
+import "strings"
+
+func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
+	if strings.HasPrefix(line.text, `"`) {
+		return blockKind{}, false, false
+	}
+	// The loop scanners match these closing prefixes even without a space.
+	lower := strings.ToLower(line.maskedCode)
+	if strings.HasPrefix(lower, forBlock.closing) {
+		suffix := nextIndex(line.maskedCode)
+		return forBlock, true, line.wellQuoted && !strings.HasPrefix(suffix, "=") && len(strings.Fields(suffix)) <= 1
+	}
+	if strings.HasPrefix(lower, repeatBlock.closing) {
+		suffix := strings.TrimSpace(line.maskedCode[len(repeatBlock.closing):])
+		return repeatBlock, true, line.wellQuoted && suffix != "" && !strings.HasPrefix(suffix, "=")
+	}
+	fields := strings.Fields(line.maskedCode)
+	word := fields[0]
+	tail := fields[1:]
+	if len(tail) != 0 && strings.HasPrefix(tail[0], "=") {
+		return blockKind{}, false, false
+	}
+	switch strings.ToLower(word) {
+	case ifBlock.opening:
+		endsWithThen := len(tail) >= 2 && tail[len(tail)-1] == "then" || strings.HasSuffix(line.maskedCode, ")then")
+		return ifBlock, false, line.wellQuoted && word == ifBlock.opening && endsWithThen
+	case ifBlock.closing:
+		if word == ifBlock.closing {
+			return ifBlock, true, len(tail) == 0
+		}
+	case forBlock.opening:
+		return forBlock, false, line.wellQuoted && forHeaderIndex(line.maskedCode) != ""
+	case repeatBlock.opening:
+		return repeatBlock, false, len(tail) == 0
+	case strings.ToLower(selectBlock.opening):
+		return selectBlock, false, line.wellQuoted && len(tail) > 0
+	case strings.ToLower(selectBlock.closing):
+		return selectBlock, true, len(tail) == 0
+	}
+	return blockKind{}, false, false
+}
+
+func nextIndex(closing string) string {
+	return strings.TrimSpace(closing[len(forBlock.closing):])
+}
+
+// forHeaderIndex extracts the index text from a structurally recognizable for
+// header. A usable index name is not required to recognize the boundary.
+func forHeaderIndex(header string) string {
+	index, rangeText, found := strings.Cut(header[len(forBlock.opening):], "=")
+	indices := strings.Fields(index)
+	if !found || len(indices) != 1 || strings.HasPrefix(rangeText, "=") {
+		return ""
+	}
+	values := strings.Fields(rangeText)
+	for i := 1; i < len(values); i++ {
+		word := strings.ToLower(values[i])
+		hasFollowingValue := i < len(values)-1
+		suffix, compact := strings.CutPrefix(word, "to(")
+		if word == "to" && hasFollowingValue || compact && (suffix != "" || hasFollowingValue) {
+			return indices[0]
+		}
+	}
+	return ""
+}

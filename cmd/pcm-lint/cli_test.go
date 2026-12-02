@@ -1,0 +1,158 @@
+package main_test
+
+import (
+	"bytes"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+)
+
+var executable string
+
+func TestMain(m *testing.M) {
+	dir, err := os.MkdirTemp("", "pcm-lint-test-")
+	if err != nil {
+		panic(err)
+	}
+	code := runTests(m, dir)
+	os.Exit(code)
+}
+
+func runTests(m *testing.M, dir string) int {
+	defer os.RemoveAll(dir)
+	executable = filepath.Join(dir, "pcm-lint")
+	if runtime.GOOS == "windows" {
+		executable += ".exe"
+	}
+	build := exec.Command("go", "build", "-o", executable, ".")
+	build.Stdout, build.Stderr = os.Stdout, os.Stderr
+	if err := build.Run(); err != nil {
+		return 1
+	}
+	return m.Run()
+}
+
+func lint(t *testing.T, dir string, args ...string) (string, string, int) {
+	t.Helper()
+	cmd := exec.Command(executable, args...)
+	cmd.Dir = dir
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	err := cmd.Run()
+	status := 0
+	if err != nil {
+		var exit *exec.ExitError
+		if !errors.As(err, &exit) {
+			t.Fatalf("run pcm-lint: %v", err)
+		}
+		status = exit.ExitCode()
+	}
+	return stdout.String(), stderr.String(), status
+}
+
+func checkRun(t *testing.T, dir string, args []string, wantOut, wantErr string, wantStatus int) {
+	t.Helper()
+	stdout, stderr, status := lint(t, dir, args...)
+	if stdout != wantOut || stderr != wantErr || status != wantStatus {
+		t.Errorf("pcm-lint %q\nstdout: %q (want %q)\nstderr: %q (want %q)\nstatus: %d (want %d)",
+			args, stdout, wantOut, stderr, wantErr, status, wantStatus)
+	}
+}
+
+func TestLintReferenceScripts(t *testing.T) {
+	root := filepath.Join("..", "..")
+	clean := filepath.Join("examples", "core-syntax.para")
+	incomplete := filepath.Join("examples", "if-missing-endif.para")
+	checkRun(t, root, []string{clean}, "", "", 0)
+	checkRun(t, root, []string{incomplete}, incomplete+":2: error: Missing endif for this if block.\n", "", 1)
+}
+
+func writeScript(t *testing.T, dir, name, source string) string {
+	t.Helper()
+	path := filepath.Join(dir, name)
+	if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestLintBlockTerminators(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "nested.para", "if ready then\nFOR bin=1 TO 2\nREPEAT\nSELECTCASE sample\ncase 1\nmessage(\"ready\")\nENDSELECT\nUNTIL ready\nNEXT bin\nendif\n")
+	writeScript(t, dir, "open.txt", "// next bin\n\nif ready then\n  for bin = 1 to 2\n    repeat\n      selectCase sample\n        message(\"endSelect\")\n")
+	writeScript(t, dir, "upper", "if ready then\nENDIF\n")
+	writeScript(t, dir, "partial", "if ready then\nfor bin = 1 to 2\nnext bin")
+	checkRun(t, dir, []string{"nested.para", "open.txt", "upper", "partial"},
+		"open.txt:3: error: Missing endif for this if block.\n"+
+			"open.txt:4: error: Missing next for this for block.\n"+
+			"open.txt:5: error: Missing until for this repeat block.\n"+
+			"open.txt:6: error: Missing endSelect for this selectCase block.\n"+
+			"upper:1: error: Missing endif for this if block.\n"+
+			"partial:1: error: Missing endif for this if block.\n", "", 1)
+}
+
+func TestLintCompactBlockTerminators(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "compact", "for slot = 1 to 2\nNEXTslot\nrepeat\nuntil(1 < 2)\n")
+	checkRun(t, dir, []string{"compact"}, "", "", 0)
+}
+
+func TestLintMissingEndifWithCompactThen(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "compact-if", "if (1 < 2)then\n    message(1)\n")
+	checkRun(t, dir, []string{"compact-if"},
+		"compact-if:1: error: Missing endif for this if block.\n", "", 1)
+}
+
+func TestLintAmbiguousBoundaries(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "crossed", "if ready then\nfor bin = 1 to 2\nendif\nnext bin\n\nrepeat\n")
+	writeScript(t, dir, "malformed", "if ready then\nif \"a//b\" then\nendif\nfor bin = 1 to 2\nnext\n")
+	writeScript(t, dir, "malformed-closer", "if ready then\nendif extra\n")
+	writeScript(t, dir, "branches", "else\ncase 1\ncaseElse\nif ready then\nelse\nelse\nendif\n")
+	writeScript(t, dir, "literals", "\"if ready then\"\nif \"a\"\" then for b\" == label then // opening\nmessage(\"a//b\")\n\"endif\"\n")
+
+	checkRun(t, dir, []string{"crossed", "malformed", "malformed-closer", "branches", "literals"},
+		"crossed:6: error: Missing until for this repeat block.\n"+
+			"literals:2: error: Missing endif for this if block.\n", "", 1)
+}
+
+func TestLintPathsAndEncodings(t *testing.T) {
+	dir := t.TempDir()
+	clean := writeScript(t, dir, "job café", "message(\"ready\")")
+	writeScript(t, dir, "-setup", "message(\"ready\")")
+	writeScript(t, dir, "-", "message(\"ready\")")
+	checkRun(t, dir, []string{clean, "--", "-setup", "-"}, "", "", 0)
+
+	// The UTF-8 encoding of Á contains a byte unmapped in Windows-1252.
+	utf8Path := writeScript(t, dir, "z utf8", "\xef\xbb\xbf// Á\r\nif ready then\r\nrepeat")
+	writeScript(t, dir, "a legacy.txt", "// caf\xe9 \x80\nif ready then\n")
+	legacyPath := "." + string(filepath.Separator) + "a legacy.txt"
+	checkRun(t, dir, []string{utf8Path, legacyPath},
+		utf8Path+":2: error: Missing endif for this if block.\n"+
+			utf8Path+":3: error: Missing until for this repeat block.\n"+
+			legacyPath+":2: error: Missing endif for this if block.\n", "", 1)
+}
+
+func TestLintUsageAndInputFailures(t *testing.T) {
+	dir := t.TempDir()
+	checkRun(t, dir, nil, "", "No input files supplied.\nUsage: pcm-lint [--external-params] [--] FILE...\n", 2)
+	checkRun(t, dir, []string{"--bad"}, "", "Unknown option \"--bad\".\nUsage: pcm-lint [--external-params] [--] FILE...\n", 2)
+	writeScript(t, dir, "invalid.txt", "\x81")
+	writeScript(t, dir, "later.txt", "if ready then\n")
+	checkRun(t, dir, []string{"missing.txt", "invalid.txt", "later.txt"},
+		"later.txt:1: error: Missing endif for this if block.\n",
+		"missing.txt: error: Cannot read file: file not found.\n"+
+			"invalid.txt: error: Cannot decode file: byte 0x81 is unmapped in Windows-1252.\n", 2)
+	for _, arg := range []string{".", "later.*"} {
+		stdout, stderr, status := lint(t, dir, arg, "later.txt")
+		if stdout != "later.txt:1: error: Missing endif for this if block.\n" ||
+			!strings.HasPrefix(stderr, arg+": error: Cannot read file:") || status != 2 {
+			t.Errorf("pcm-lint %q: stdout %q, stderr %q, exit %d", arg, stdout, stderr, status)
+		}
+	}
+}

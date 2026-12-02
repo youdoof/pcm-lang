@@ -1,0 +1,49 @@
+package main_test
+
+import "testing"
+
+func TestLintForNextIndexCaseMismatch(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "case-mismatch.para", "// loop\r\nfor bin = 2 to 8\r\n\r\nNEXT Bin // closing index")
+	checkRun(t, dir, []string{"case-mismatch.para"},
+		"case-mismatch.para:4: error: Expected index bin after next to match this for block.\n", "", 1)
+}
+
+func TestLintForNextRecognizesUnderscoreAndCompactRange(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "ranges", "for _slot = 1 to 2\nnext _Slot\nfor slot = 1 to(2)\nnextother\n")
+	checkRun(t, dir, []string{"ranges"},
+		"ranges:2: error: Expected index _slot after next to match this for block.\n"+
+			"ranges:4: error: Expected index slot after next to match this for block.\n", "", 1)
+}
+
+func TestLintBareNextClosesInnerFor(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "bare-next", "for row = 1 to 3\n  for bin = 2 to 8\n  NEXT // no comparable index\nnext other")
+	checkRun(t, dir, []string{"bare-next"},
+		"bare-next:4: error: Expected index row after next to match this for block.\n", "", 1)
+}
+
+func TestLintForNextSkipsUnrecognizableIndices(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "unrecognizable", "for bin[slot] = 2 to 8\nnext other\nfor bin = 2 to 8\nnext \"Bin\"\nfor bin = 2 to 8\nnext 2bin\n")
+	checkRun(t, dir, []string{"unrecognizable"}, "", "", 0)
+}
+
+func TestLintForNextMatchesNestedLoops(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "matching", "FOR row_2=1 TO 3\n  for bin = 2 to 8\n  next bin\nNeXt row_2\n")
+	writeScript(t, dir, "inner-mismatch", "for row = 1 to 3\n  for bin = 2 to 8\n  next row\nnext row\n")
+	checkRun(t, dir, []string{"matching"}, "", "", 0)
+	checkRun(t, dir, []string{"inner-mismatch"},
+		"inner-mismatch:3: error: Expected index bin after next to match this for block.\n", "", 1)
+}
+
+func TestLintForNextNeedsReliablePair(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "missing", "\nfor bin = 2 to 8\n// next other\n")
+	writeScript(t, dir, "crossed", "if ready then\nfor bin = 2 to 8\nendif\nnext other\n")
+	writeScript(t, dir, "malformed", "for row = 1 to 3\n  for bin = \"a//b\" to 8\n  next other\nnext notRow\n")
+	checkRun(t, dir, []string{"crossed", "malformed", "missing"},
+		"missing:2: error: Missing next for this for block.\n", "", 1)
+}
