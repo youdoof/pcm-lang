@@ -31,7 +31,7 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
-	paths, externalParams, _, err := fileArguments(args)
+	paths, lintOptions, err := fileArguments(args)
 	if err != nil {
 		if errors.Is(err, errHelp) {
 			fmt.Fprint(stdout, usage)
@@ -50,7 +50,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 			status = 2
 			continue
 		}
-		findings, note := lint.Analyze(source, externalParams)
+		findings, note := lint.Analyze(source, lintOptions)
 		for _, finding := range findings {
 			fmt.Fprintf(stdout, "%s:%d: %s: %s\n", path, finding.Line, finding.Kind, finding.Message)
 			if finding.Kind == lint.Error && status == 0 {
@@ -64,10 +64,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return status
 }
 
-func fileArguments(args []string) ([]string, bool, bool, error) {
+func fileArguments(args []string) ([]string, lint.Options, error) {
 	var paths []string
-	externalParams := false
-	extraWarnings := false
+	var lintOptions lint.Options
 	options := true
 	for _, arg := range args {
 		if options && arg == "--" {
@@ -75,23 +74,23 @@ func fileArguments(args []string) ([]string, bool, bool, error) {
 			continue
 		}
 		if options && (arg == "--help" || arg == "-h") {
-			return nil, false, false, errHelp
+			return nil, lint.Options{}, errHelp
 		}
 		if options && (arg == "--external-params" || arg == "-e") {
-			externalParams = true
+			lintOptions.ExternalParams = true
 			continue
 		}
 		if options && (arg == "--extra-warnings" || arg == "-x") {
-			extraWarnings = true
+			lintOptions.ExtraWarnings = true
 			continue
 		}
 		if options && strings.HasPrefix(arg, "-") {
-			return nil, false, false, fmt.Errorf("Unknown option %q.", arg)
+			return nil, lint.Options{}, fmt.Errorf("Unknown option %q.", arg)
 		}
 		paths = append(paths, arg)
 	}
 	if len(paths) == 0 {
-		return nil, false, false, fmt.Errorf("No input files supplied.")
+		return nil, lint.Options{}, fmt.Errorf("No input files supplied.")
 	}
-	return paths, externalParams, extraWarnings, nil
+	return paths, lintOptions, nil
 }
