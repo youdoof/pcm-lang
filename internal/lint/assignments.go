@@ -5,7 +5,39 @@ import (
 	"strings"
 )
 
-var digitLeadingName = regexp.MustCompile(`^[0-9][\pL0-9_]*$`)
+var (
+	digitLeadingName = regexp.MustCompile(`^[0-9][\pL0-9_]*$`)
+	plainName        = regexp.MustCompile(`^[\pL_][\pL0-9_]*$`)
+)
+
+// Statement keywords the scanner recognizes before any assignment target; a
+// target starting with one is a statement head, not two names.
+var statementKeywords = []string{
+	"if", "else", "endif", "for", "next", "repeat", "until",
+	"selectCase", "endSelect", "case", "caseElse", "goto",
+}
+
+func isStatementKeyword(word string) bool {
+	for _, keyword := range statementKeywords {
+		if strings.EqualFold(word, keyword) {
+			return true
+		}
+	}
+	return false
+}
+
+func twoNameTarget(target string) bool {
+	fields := strings.Fields(target)
+	if len(fields) < 2 {
+		return false
+	}
+	for _, field := range fields {
+		if !plainName.MatchString(field) {
+			return false
+		}
+	}
+	return !isStatementKeyword(fields[0])
+}
 
 func assignmentFindings(lines []sourceLine) []Finding {
 	var findings []Finding
@@ -28,6 +60,13 @@ func assignmentFindings(lines []sourceLine) []Finding {
 				Line:    line.number,
 				Kind:    Error,
 				Message: "Assignment target " + target + " starts with a digit.",
+			})
+		}
+		if twoNameTarget(target) {
+			findings = append(findings, Finding{
+				Line:    line.number,
+				Kind:    Error,
+				Message: "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.",
 			})
 		}
 		if content, ok := assignedLiteral(line); ok && isBooleanLiteral(content) {

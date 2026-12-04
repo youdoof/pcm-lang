@@ -34,6 +34,26 @@ func TestLintWarningDoesNotAffectExitStatus(t *testing.T) {
 			"mixed:2: error: Assignment target 2offset starts with a digit.\n", "", 1)
 }
 
+func TestLintTwoNameAssignmentTargets(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "two-names", `probe offset = 12
+alpha beta gamma = 1
+probeOffset = 12
+for bin = 1 to 2
+next bin
+probe offset == 12
+probe offset[1] = 2
+probe offset =
+x = 12
+done:
+case 1
+until ready = 1
+`)
+	checkRun(t, dir, []string{"two-names"},
+		"two-names:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
+			"two-names:2: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n", "", 1)
+}
+
 func TestLintDigitLeadingAssignments(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "assignment.para", "// setup\r\n\r\n2offset = 12\r\noffset2 = 12\r\n2offset=12")
