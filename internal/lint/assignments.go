@@ -114,7 +114,7 @@ func assignedLiteral(line sourceLine) (string, bool) {
 		return "", false
 	}
 	maskedValue := strings.TrimSpace(line.maskedCode[assign+1:])
-	if len(maskedValue) < 2 || strings.Trim(maskedValue, `"`) != "" {
+	if !isQuotedLiteral(maskedValue) {
 		return "", false
 	}
 	textValue := strings.TrimSpace(line.text[assign+1:])
