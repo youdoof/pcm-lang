@@ -10,6 +10,7 @@ type FindingKind string
 
 const (
 	Error    FindingKind = "error"
+	Warning  FindingKind = "warning"
 	Advisory FindingKind = "advisory"
 )
 

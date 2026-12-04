@@ -1,6 +1,38 @@
 package main_test
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
+
+func warning(path string, line int, message string) string {
+	return fmt.Sprintf("%s:%d: warning: %s\n", path, line, message)
+}
+
+func TestLintQuotedBooleanAssignments(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "booleans", `flag = "true"
+otherFlag = "FALSE"
+flags[2] = "True"
+plain = flag
+unquoted = true
+text = "TRUEish"
+mixed = flag + "true"
+message("true")
+`)
+	checkRun(t, dir, []string{"booleans"},
+		warning("booleans", 1, `The parameter holds the text "true", not a Boolean. Use true or false without quotes.`)+
+			warning("booleans", 2, `The parameter holds the text "FALSE", not a Boolean. Use true or false without quotes.`)+
+			warning("booleans", 3, `The parameter holds the text "True", not a Boolean. Use true or false without quotes.`), "", 0)
+}
+
+func TestLintWarningDoesNotAffectExitStatus(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "mixed", "flag = \"true\"\n2offset = 12\n")
+	checkRun(t, dir, []string{"mixed"},
+		warning("mixed", 1, `The parameter holds the text "true", not a Boolean. Use true or false without quotes.`)+
+			"mixed:2: error: Assignment target 2offset starts with a digit.\n", "", 1)
+}
 
 func TestLintDigitLeadingAssignments(t *testing.T) {
 	dir := t.TempDir()
