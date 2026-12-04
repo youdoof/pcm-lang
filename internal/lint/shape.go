@@ -237,9 +237,9 @@ func chainsPower(tokens []shapeToken) bool {
 	return false
 }
 
-// expressionShapeFindings reports the line-level expression checks: A4
-// unbalanced parentheses and A10(a) comparisons mixed with unparenthesized
-// addition or subtraction. As everywhere in the shipped machinery, lines whose
+// expressionShapeFindings reports the line-level expression checks: unbalanced
+// parentheses and comparisons mixed with unparenthesized addition or
+// subtraction. As everywhere in the shipped machinery, lines whose
 // quoting is unreliable stay silent, and an unbalanced line is reported once
 // instead of also carrying an unreliable grouping warning.
 func expressionShapeFindings(lines []sourceLine) []Finding {

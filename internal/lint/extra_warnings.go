@@ -12,8 +12,8 @@ const powerGroupingMessage = "PCM groups chained ** from left to right: 2**3**2 
 
 // extraExpressionFindings reports the extra-warning line-level expression
 // checks. Like the default expression checks, lines whose quoting is
-// unreliable stay silent, and an unbalanced line carries the A4 error
-// instead of an unreliable grouping warning.
+// unreliable stay silent, and an unbalanced line carries the unbalanced-
+// parentheses error instead of an unreliable grouping warning.
 func extraExpressionFindings(lines []sourceLine) []Finding {
 	var findings []Finding
 	for _, line := range lines {

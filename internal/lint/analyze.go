@@ -24,7 +24,7 @@ type Finding struct {
 // always run; the flags only switch optional analyses on, never off.
 type Options struct {
 	ExternalParams bool // run the opt-in external-parameter advisory
-	ExtraWarnings  bool // run the extra warning checks: A9 case twins, A10(b)/(c)
+	ExtraWarnings  bool // run the extra warning checks: case-twin names, and/or mixing, chained **
 }
 
 // Analyze returns findings in physical source line order and coverage notes in
