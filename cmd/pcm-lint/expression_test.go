@@ -27,7 +27,8 @@ endif
 `)
 	writeScript(t, dir, "skipped", `x = ("a//b" + 1
 `)
-	checkRun(t, dir, []string{"quiet", "skipped"}, "", "", 0)
+	checkRun(t, dir, []string{"quiet", "skipped"},
+		"skipped:1: error: This string literal has no closing quote.\n", "", 1)
 }
 
 func TestLintComparisonMixedWithUnparenthesizedAdditive(t *testing.T) {
