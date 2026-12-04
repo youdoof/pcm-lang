@@ -24,3 +24,4 @@ Each [example](../../examples/README.md) pairs a plain-text `.para` snippet with
 5. Scripts, formulas, and measurement-plan context
    - [Scripts, formulas, and measurement-plan context](measurement-plan-context.md)
    - [PCM files in a measurement plan](pcm-files.md)
+6. [PCM linter guide: every check, with examples and evidence](../lint.md)
