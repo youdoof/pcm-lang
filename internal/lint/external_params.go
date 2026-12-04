@@ -7,28 +7,34 @@ import (
 	"strings"
 )
 
-// skipStatementNote reports one stop location. It never names the construct
-// that stopped the analysis; no evidence supports per-construct claims.
-const skipStatementNote = "External-parameter analysis did not check the statement at line %d; reads there may be missed."
+const (
+	// skipStatementNote reports one stop location. It never names the
+	// construct that stopped the analysis; no evidence supports
+	// per-construct claims.
+	skipStatementNote = "External-parameter analysis did not check the statement at line %d; reads there may be missed."
+	// neverRunsNote marks a for loop whose header split empties the start
+	// value, so CALYPSO never runs its body.
+	neverRunsNote = "External-parameter analysis did not check the body of the loop at line %d; its start value is empty and CALYPSO skips it."
+)
 
 func externalParameterFindings(lines []sourceLine, blocks []block) ([]Finding, []string) {
 	analysis := externalParameterAnalysis{
 		lines:    lines,
 		branches: findIfBranches(lines, blocks),
-		blockEnd: blockEndings(blocks),
+		blocks:   blocksByOpening(blocks),
 	}
 	analysis.follow(0, len(lines), make(map[string]bool))
 	return analysis.findings, analysis.noteMessages()
 }
 
-// blockEndings maps the opening line of every recognized block to its closing
-// line, or zero when the block never closes.
-func blockEndings(blocks []block) map[int]int {
-	endings := make(map[int]int)
-	for _, block := range blocks {
-		endings[block.opening.number] = block.closing.number
+// blocksByOpening maps the opening line of every recognized block to the
+// block itself; the closing line number is zero when the block never closes.
+func blocksByOpening(blocks []block) map[int]block {
+	byOpening := make(map[int]block)
+	for _, blk := range blocks {
+		byOpening[blk.opening.number] = blk
 	}
-	return endings
+	return byOpening
 }
 
 type ifBranches struct {
@@ -58,7 +64,7 @@ func findIfBranches(lines []sourceLine, blocks []block) map[int]ifBranches {
 type externalParameterAnalysis struct {
 	lines    []sourceLine
 	branches map[int]ifBranches
-	blockEnd map[int]int // statement's opening line -> closing line, 0 when unclosed
+	blocks   map[int]block // statement's opening line -> block, closing 0 when unclosed
 	findings []Finding
 	notes    []noteAt
 }
@@ -74,6 +80,25 @@ func (a *externalParameterAnalysis) follow(start, end int, assigned map[string]b
 	for i := start; i < end; i++ {
 		line := a.lines[i]
 		if isJumpLabel(line.text) {
+			continue
+		}
+		blk, opens := a.blocks[line.number]
+		if opens && blk.kind == forBlock {
+			var resume int
+			assigned, resume = a.followFor(i, blk, end, assigned)
+			if assigned == nil {
+				return nil
+			}
+			i = resume - 1
+			continue
+		}
+		if opens && blk.kind == repeatBlock {
+			var resume int
+			assigned, resume = a.followRepeat(i, blk, end, assigned)
+			if assigned == nil {
+				return nil
+			}
+			i = resume - 1
 			continue
 		}
 		branch, isIf := a.branches[i]
@@ -121,11 +146,11 @@ func (a *externalParameterAnalysis) follow(start, end int, assigned map[string]b
 func (a *externalParameterAnalysis) skipStatement(i, end int) int {
 	line := a.lines[i]
 	a.stop(line.number)
-	if closer, opens := a.blockEnd[line.number]; opens {
-		if closer == 0 {
+	if blk, opens := a.blocks[line.number]; opens {
+		if blk.closing.number == 0 {
 			return end
 		}
-		if at := a.indexOf(closer); at > i {
+		if at := a.indexOf(blk.closing.number); at > i {
 			return min(at+1, end)
 		}
 		return end
@@ -136,6 +161,151 @@ func (a *externalParameterAnalysis) skipStatement(i, end int) int {
 // stop records one note naming the line where coverage stopped.
 func (a *externalParameterAnalysis) stop(line int) {
 	a.notes = append(a.notes, noteAt{line, fmt.Sprintf(skipStatementNote, line)})
+}
+
+// blockRange returns the index where analysis resumes after the block's
+// closer, clamped to the walked range; the body runs from the line after the
+// opener to that closer, or to the end of the walked range when it never
+// closes.
+func (a *externalParameterAnalysis) blockRange(i int, blk block, end int) (bodyEnd, resume int) {
+	bodyEnd, resume = end, end
+	if blk.closing.number != 0 {
+		if closer := a.indexOf(blk.closing.number); closer > i {
+			bodyEnd = min(closer, end)
+			resume = min(closer+1, end)
+		}
+	}
+	return bodyEnd, resume
+}
+
+// followFor analyzes one for loop with the documented semantics: the header
+// assigns the index from its line onward, and the body may run zero times, so
+// its assignments do not survive past next.
+func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigned map[string]bool) (map[string]bool, int) {
+	line := a.lines[i]
+	bodyEnd, resume := a.blockRange(i, blk, end)
+	reads, opaque, strict := parseForHeader(forHeaderText(line))
+	if startValueEmpty(line.text) {
+		// Documented never-runs mirror: CALYPSO evaluates the header
+		// expressions, warns about the empty start, and skips the loop.
+		a.findings = appendReadFindings(a.findings, line.number, reads, assigned)
+		a.notes = append(a.notes, noteAt{line.number, fmt.Sprintf(neverRunsNote, line.number)})
+		return assigned, resume
+	}
+	if !strict {
+		// No usable header structure: degrade as an unsupported statement.
+		a.stop(line.number)
+		return assigned, resume
+	}
+	a.findings = appendReadFindings(a.findings, line.number, reads, assigned)
+	if opaque {
+		a.stop(line.number)
+		return nil, resume
+	}
+	// The index comes from the next line, which is authoritative; the state
+	// after the loop is the incoming state plus that index.
+	after := maps.Clone(assigned)
+	if index := nextIndex(blk.closing.maskedCode); forIndexName.MatchString(index) {
+		after[index] = true
+	}
+	a.follow(i+1, bodyEnd, maps.Clone(after))
+	return after, resume
+}
+
+// followRepeat analyzes one repeat loop. The body runs at least once, so its
+// assignments survive past until; the until condition's reads are checked
+// against the state after one body pass.
+func (a *externalParameterAnalysis) followRepeat(i int, blk block, end int, assigned map[string]bool) (map[string]bool, int) {
+	bodyEnd, resume := a.blockRange(i, blk, end)
+	assigned = a.follow(i+1, bodyEnd, assigned)
+	if assigned == nil {
+		return nil, resume
+	}
+	if bodyEnd < end {
+		until := a.lines[bodyEnd]
+		parser := newExpressionParser(untilCondition(until))
+		if parser.expression() && parser.token == "" {
+			a.findings = appendReadFindings(a.findings, until.number, parser.reads, assigned)
+			if parser.opaque {
+				a.stop(until.number)
+				return nil, resume
+			}
+		} else {
+			a.stop(until.number)
+		}
+	}
+	return assigned, resume
+}
+
+// forHeaderText strips the leading for keyword the block scan recognized.
+func forHeaderText(line sourceLine) string {
+	fields := strings.Fields(line.text)
+	if len(fields) == 0 {
+		return ""
+	}
+	return strings.TrimSpace(line.text[len(fields[0]):])
+}
+
+// untilCondition extracts the condition text from an until closer.
+func untilCondition(line sourceLine) string {
+	return strings.TrimSpace(line.text[len(repeatBlock.closing):])
+}
+
+// parseForHeader parses the text after the for keyword as
+// `index = start to end [step increment]` and reports the names read in those
+// expressions, whether a call with unknown effects appeared, and whether the
+// whole header matched that structure.
+func parseForHeader(header string) (reads []string, opaque, strict bool) {
+	p := newExpressionParser(header)
+	if !p.isName {
+		return nil, false, false
+	}
+	p.advance()
+	if !p.take("=") {
+		return nil, false, false
+	}
+	if !p.expression() {
+		return p.reads, p.opaque, false
+	}
+	if !strings.EqualFold(p.token, "to") {
+		return p.reads, p.opaque, false
+	}
+	p.advance()
+	if !p.expression() {
+		return p.reads, p.opaque, false
+	}
+	if strings.EqualFold(p.token, "step") {
+		p.advance()
+		if !p.expression() {
+			return p.reads, p.opaque, false
+		}
+	}
+	return p.reads, p.opaque, p.token == ""
+}
+
+// startValueEmpty mirrors CALYPSO's documented header split: the lowercased
+// line is cut at the first `to` or `step` substring — no word boundaries,
+// quoted strings included. The start value is the text between the `=` and
+// that cut; when the cut lands inside the index name or inside a quoted start
+// expression, the value is empty and CALYPSO skips the loop.
+func startValueEmpty(header string) bool {
+	lower := strings.ToLower(header)
+	equals := strings.Index(lower, "=")
+	if equals < 0 {
+		return false
+	}
+	cut := strings.Index(lower, "to")
+	if step := strings.Index(lower, "step"); step >= 0 && (cut < 0 || step < cut) {
+		cut = step
+	}
+	if cut < 0 {
+		return false
+	}
+	if cut <= equals {
+		return true
+	}
+	value := strings.TrimSpace(lower[equals+1 : cut])
+	return value == "" || strings.Count(value, "\"")%2 == 1
 }
 
 func (a *externalParameterAnalysis) indexOf(number int) int {
