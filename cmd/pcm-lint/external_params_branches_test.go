@@ -111,9 +111,14 @@ message(covered, selected, last, afterJoin)
 	checkRun(t, dir, []string{"stopped"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "stopped"},
 		advisory("stopped", 2, "beforeLoop")+defaultFinding+
-			advisory("stopped", 7, "onOtherBranch")+advisory("stopped", 22, "beforeJoin")+
+			advisory("stopped", 7, "onOtherBranch")+
+			advisory("stopped", 20, "afterMalformed")+
+			advisory("stopped", 22, "beforeJoin")+
 			advisory("stopped", 25, "beforeOpaque")+advisory("stopped", 25, "arg")+
-			advisory("stopped", 29, "afterJoin")+"stopped"+incompleteNote, "", 1)
+			advisory("stopped", 29, "covered")+advisory("stopped", 29, "selected")+
+			advisory("stopped", 29, "afterJoin")+
+			stopNote("stopped", 3)+stopNote("stopped", 13)+
+			stopNote("stopped", 19)+stopNote("stopped", 25), "", 1)
 }
 
 func TestLintExternalParametersBranchMarkersAreCaseSensitive(t *testing.T) {
@@ -126,8 +131,9 @@ endif
 message(afterBranch)
 `)
 	checkRun(t, dir, []string{"--external-params", "upper"},
-		advisory("upper", 2, "beforeMarker")+advisory("upper", 6, "afterBranch")+"upper"+incompleteNote,
-		"", 0)
+		advisory("upper", 2, "beforeMarker")+
+			advisory("upper", 4, "unsupportedBody")+
+			advisory("upper", 6, "afterBranch")+stopNote("upper", 3), "", 0)
 }
 
 func TestLintExternalParametersElseWithTrailingText(t *testing.T) {
@@ -165,5 +171,6 @@ message(unreachable)
 		advisory("no-survivors", 1, "mode")+advisory("no-survivors", 2, "trueRead")+
 			advisory("no-survivors", 4, "falseRead")+advisory("no-survivors", 6, "afterBypass")+
 			advisory("no-survivors", 8, "conditionRead")+advisory("no-survivors", 12, "otherRead")+
-			"no-survivors"+incompleteNote, "", 0)
+			stopNote("no-survivors", 2)+stopNote("no-survivors", 4)+
+			stopNote("no-survivors", 8)+stopNote("no-survivors", 12), "", 0)
 }

@@ -27,8 +27,10 @@ type Options struct {
 	ExtraWarnings  bool // run the extra warning checks (none shipped yet)
 }
 
-// Analyze returns findings in physical source line order and an optional coverage note.
-func Analyze(source string, options Options) ([]Finding, string) {
+// Analyze returns findings in physical source line order and coverage notes in
+// line order. Notes name each statement an optional analysis could not check;
+// they never affect the exit status.
+func Analyze(source string, options Options) ([]Finding, []string) {
 	lines := sourceLines(source)
 	blocks := findBlocks(lines)
 	findings := blockFindings(blocks)
@@ -40,20 +42,20 @@ func Analyze(source string, options Options) ([]Finding, string) {
 	findings = append(findings, stringIndexFindings(lines)...)
 	findings = append(findings, expressionShapeFindings(lines)...)
 
-	var note string
+	var notes []string
 	if options.ExternalParams {
 		if containsGoto(lines) {
-			note = "External-parameter analysis was skipped because the script contains goto."
+			notes = []string{"External-parameter analysis was skipped because the script contains goto."}
 		} else {
 			advisories, coverage := externalParameterFindings(lines, blocks)
 			findings = append(findings, advisories...)
-			note = coverage
+			notes = coverage
 		}
 	}
 	sort.SliceStable(findings, func(i, j int) bool {
 		return findings[i].Line < findings[j].Line
 	})
-	return findings, note
+	return findings, notes
 }
 
 func containsGoto(lines []sourceLine) bool {

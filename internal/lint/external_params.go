@@ -7,12 +7,28 @@ import (
 	"strings"
 )
 
-const incompleteCoverage = "External-parameter analysis was incomplete; some reads may not have been checked."
+// skipStatementNote reports one stop location. It never names the construct
+// that stopped the analysis; no evidence supports per-construct claims.
+const skipStatementNote = "External-parameter analysis did not check the statement at line %d; reads there may be missed."
 
-func externalParameterFindings(lines []sourceLine, blocks []block) ([]Finding, string) {
-	analysis := externalParameterAnalysis{lines: lines, branches: findIfBranches(lines, blocks)}
+func externalParameterFindings(lines []sourceLine, blocks []block) ([]Finding, []string) {
+	analysis := externalParameterAnalysis{
+		lines:    lines,
+		branches: findIfBranches(lines, blocks),
+		blockEnd: blockEndings(blocks),
+	}
 	analysis.follow(0, len(lines), make(map[string]bool))
-	return analysis.findings, analysis.coverage
+	return analysis.findings, analysis.noteMessages()
+}
+
+// blockEndings maps the opening line of every recognized block to its closing
+// line, or zero when the block never closes.
+func blockEndings(blocks []block) map[int]int {
+	endings := make(map[int]int)
+	for _, block := range blocks {
+		endings[block.opening.number] = block.closing.number
+	}
+	return endings
 }
 
 type ifBranches struct {
@@ -42,8 +58,14 @@ func findIfBranches(lines []sourceLine, blocks []block) map[int]ifBranches {
 type externalParameterAnalysis struct {
 	lines    []sourceLine
 	branches map[int]ifBranches
+	blockEnd map[int]int // statement's opening line -> closing line, 0 when unclosed
 	findings []Finding
-	coverage string
+	notes    []noteAt
+}
+
+type noteAt struct {
+	line int
+	text string
 }
 
 // follow checks a sequence of statements and returns the names assigned on
@@ -54,26 +76,29 @@ func (a *externalParameterAnalysis) follow(start, end int, assigned map[string]b
 		if isJumpLabel(line.text) {
 			continue
 		}
-		if !line.wellQuoted {
-			a.coverage = incompleteCoverage
-			return nil
-		}
-		parser := newExpressionParser(line.text)
 		branch, isIf := a.branches[i]
+		parser := newExpressionParser(line.text)
 		var target string
 		var guaranteedBoolean, valid bool
-		if isIf {
-			guaranteedBoolean, valid = parser.condition()
-		} else {
-			target, valid = parser.statement()
+		if line.wellQuoted {
+			if isIf {
+				guaranteedBoolean, valid = parser.condition()
+			} else {
+				target, valid = parser.statement()
+			}
 		}
 		if !valid {
-			a.coverage = incompleteCoverage
-			return nil
+			// Degradation: skip the unsupported statement and continue with
+			// the rest of the path. Its reads go unchecked and its writes are
+			// not treated as assignments.
+			i = a.skipStatement(i, end) - 1
+			continue
 		}
 		a.findings = appendReadFindings(a.findings, line.number, parser.reads, assigned)
 		if parser.opaque {
-			a.coverage = incompleteCoverage
+			// An unknown effect happens before the statement completes: the
+			// reads before it were checked, the path past it is not followed.
+			a.stop(line.number)
 			return nil
 		}
 		if isIf {
@@ -87,6 +112,44 @@ func (a *externalParameterAnalysis) follow(start, end int, assigned map[string]b
 		}
 	}
 	return assigned
+}
+
+// skipStatement records the stop at the line and returns the index after the
+// skipped statement. A recognized block runs to its closing line, or to the
+// end of the walked range when it never closes; any other statement is one
+// line.
+func (a *externalParameterAnalysis) skipStatement(i, end int) int {
+	line := a.lines[i]
+	a.stop(line.number)
+	if closer, opens := a.blockEnd[line.number]; opens {
+		if closer == 0 {
+			return end
+		}
+		if at := a.indexOf(closer); at > i {
+			return min(at+1, end)
+		}
+		return end
+	}
+	return i + 1
+}
+
+// stop records one note naming the line where coverage stopped.
+func (a *externalParameterAnalysis) stop(line int) {
+	a.notes = append(a.notes, noteAt{line, fmt.Sprintf(skipStatementNote, line)})
+}
+
+func (a *externalParameterAnalysis) indexOf(number int) int {
+	return sort.Search(len(a.lines), func(i int) bool { return a.lines[i].number >= number })
+}
+
+// noteMessages returns the notes in line order, one per stop location.
+func (a *externalParameterAnalysis) noteMessages() []string {
+	sort.SliceStable(a.notes, func(i, j int) bool { return a.notes[i].line < a.notes[j].line })
+	messages := make([]string, len(a.notes))
+	for i, note := range a.notes {
+		messages[i] = note.text
+	}
+	return messages
 }
 
 func (a *externalParameterAnalysis) followBranches(start int, branch ifBranches, assigned map[string]bool, guaranteedBoolean bool) map[string]bool {

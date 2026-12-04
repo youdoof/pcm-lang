@@ -5,10 +5,12 @@ import (
 	"testing"
 )
 
-const incompleteNote = ": note: External-parameter analysis was incomplete; some reads may not have been checked.\n"
-
 func advisory(path string, line int, name string) string {
 	return fmt.Sprintf("%s:%d: advisory: This script may read %s before assigning it. Check that a value is available when this line runs.\n", path, line, name)
+}
+
+func stopNote(path string, line int) string {
+	return fmt.Sprintf("%s: note: External-parameter analysis did not check the statement at line %d; reads there may be missed.\n", path, line)
 }
 
 func TestLintExternalParametersOptIn(t *testing.T) {
@@ -70,10 +72,10 @@ message(afterScript)
 	writeScript(t, dir, "wrong-case", "MESSAGE(arg)\nmessage(later)\n")
 
 	checkRun(t, dir, []string{"--external-params", "opaque", "script", "wrong-case"},
-		advisory("opaque", 1, "before")+advisory("opaque", 1, "inside")+"opaque"+incompleteNote+
+		advisory("opaque", 1, "before")+advisory("opaque", 1, "inside")+stopNote("opaque", 1)+
 			advisory("script", 1, "nested")+advisory("script", 1, "nextArgument")+
-			advisory("script", 2, "scriptPath")+advisory("script", 2, "language")+"script"+incompleteNote+
-			advisory("wrong-case", 1, "arg")+"wrong-case"+incompleteNote, "", 0)
+			advisory("script", 2, "scriptPath")+advisory("script", 2, "language")+stopNote("script", 2)+
+			advisory("wrong-case", 1, "arg")+stopNote("wrong-case", 1), "", 0)
 }
 
 func TestLintExternalParametersCoverageAndDefaultFindings(t *testing.T) {
@@ -92,7 +94,26 @@ message(inBranch)
 	cutStringFinding := "cut-string:2: error: This string literal has no closing quote.\n"
 	checkRun(t, dir, []string{"blocks", "cut-string", "bad-call"}, defaultFinding+cutStringFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "blocks", "cut-string", "bad-call"},
-		advisory("blocks", 1, "initial")+defaultFinding+"blocks"+incompleteNote+
-			advisory("cut-string", 1, "initial")+cutStringFinding+"cut-string"+incompleteNote+
-			advisory("bad-call", 1, "initial")+"bad-call"+incompleteNote, "", 1)
+		advisory("blocks", 1, "initial")+defaultFinding+
+			stopNote("blocks", 2)+stopNote("blocks", 5)+
+			advisory("cut-string", 1, "initial")+cutStringFinding+advisory("cut-string", 3, "later")+
+			stopNote("cut-string", 2)+
+			advisory("bad-call", 1, "initial")+advisory("bad-call", 3, "later")+
+			stopNote("bad-call", 2), "", 1)
+}
+
+func TestLintExternalParametersSkipsUnsupportedStatements(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "skips", `message(first)
+brokenOne =
+skipped = oops no
+message(skipped)
+unknownStatement x
+message(after)
+`)
+	checkRun(t, dir, []string{"skips"}, "", "", 0)
+	checkRun(t, dir, []string{"--external-params", "skips"},
+		advisory("skips", 1, "first")+advisory("skips", 4, "skipped")+
+			advisory("skips", 6, "after")+
+			stopNote("skips", 2)+stopNote("skips", 3)+stopNote("skips", 5), "", 0)
 }
