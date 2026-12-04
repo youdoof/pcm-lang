@@ -203,10 +203,13 @@ func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigne
 		return nil, resume
 	}
 	// The index comes from the next line, which is authoritative; the state
-	// after the loop is the incoming state plus that index.
+	// after the loop is the incoming state plus that index. A block that
+	// never closes has no next line, so no index survives past it.
 	after := maps.Clone(assigned)
-	if index := nextIndex(blk.closing.maskedCode); forIndexName.MatchString(index) {
-		after[index] = true
+	if blk.closing.number != 0 {
+		if index := nextIndex(blk.closing.maskedCode); forIndexName.MatchString(index) {
+			after[index] = true
+		}
 	}
 	a.follow(i+1, bodyEnd, maps.Clone(after))
 	return after, resume
