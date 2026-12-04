@@ -1,8 +1,10 @@
 package lint
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -316,11 +318,13 @@ func (a *externalParameterAnalysis) indexOf(number int) int {
 	return sort.Search(len(a.lines), func(i int) bool { return a.lines[i].number >= number })
 }
 
-// noteMessages returns the notes in line order, one per stop location.
+// noteMessages returns the notes in line order, one per stop location, and
+// leaves the notes the analysis collected untouched.
 func (a *externalParameterAnalysis) noteMessages() []string {
-	sort.SliceStable(a.notes, func(i, j int) bool { return a.notes[i].line < a.notes[j].line })
-	messages := make([]string, len(a.notes))
-	for i, note := range a.notes {
+	notes := slices.Clone(a.notes)
+	slices.SortStableFunc(notes, func(x, y noteAt) int { return cmp.Compare(x.line, y.line) })
+	messages := make([]string, len(notes))
+	for i, note := range notes {
 		messages[i] = note.text
 	}
 	return messages
