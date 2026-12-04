@@ -2,6 +2,11 @@ package lint
 
 import "strings"
 
+// blockBoundary recognizes block openers and closers by their line-initial
+// keyword, matched case-insensitively. The keyword vocabularies shared with
+// the other scanners are spelled out in statementKeywords (assignments.go)
+// and isPCMKeyword (shape.go); the blockKind words here are the subset that
+// opens or closes a recognized block.
 func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 	if strings.HasPrefix(line.text, `"`) {
 		return blockKind{}, false, false

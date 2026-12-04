@@ -11,7 +11,10 @@ var (
 )
 
 // Statement keywords the scanner recognizes before any assignment target; a
-// target starting with one is a statement head, not two names.
+// target starting with one is a statement head, not two names. Every word
+// here is also a PCM keyword in isPCMKeyword (shape.go), which adds the
+// expression-only words; the blockKind opener and closer words matched by
+// blockBoundary (boundaries.go) are the subset that opens or closes a block.
 var statementKeywords = []string{
 	"if", "else", "endif", "for", "next", "repeat", "until",
 	"selectCase", "endSelect", "case", "caseElse", "goto",
@@ -49,22 +52,31 @@ func indexedTargetBase(target string) (string, bool) {
 	return strings.TrimSpace(target[:bracket]), true
 }
 
+// assignmentTarget splits the masked code at the first = and reports the
+// trimmed target when the line assigns a nonempty value: one = followed by
+// content. A == comparison or an empty right side is not an assignment.
+func assignmentTarget(maskedCode string) (string, bool) {
+	target, value, found := strings.Cut(maskedCode, "=")
+	if !found || strings.HasPrefix(value, "=") || strings.TrimSpace(value) == "" {
+		return "", false
+	}
+	return strings.TrimSpace(target), true
+}
+
 func assignmentFindings(lines []sourceLine) []Finding {
 	var findings []Finding
 	for _, line := range lines {
 		if !line.wellQuoted {
 			continue
 		}
-		_, value, found := strings.Cut(line.maskedCode, "=")
-		if !found || strings.HasPrefix(value, "=") || strings.TrimSpace(value) == "" {
+		target, assigned := assignmentTarget(line.maskedCode)
+		if !assigned {
 			continue
 		}
 		// A digit-leading single token is recognized as a label before assignments.
 		if isJumpLabel(line.text) {
 			continue
 		}
-		target, _, _ := strings.Cut(line.maskedCode, "=")
-		target = strings.TrimSpace(target)
 		if digitLeadingName.MatchString(target) {
 			findings = append(findings, Finding{
 				Line:    line.number,
@@ -105,7 +117,7 @@ func assignedLiteral(line sourceLine) (string, bool) {
 		return "", false
 	}
 	maskedValue := strings.TrimSpace(line.maskedCode[assign+1:])
-	if len(maskedValue) < 2 || strings.Trim(maskedValue, `"`) != "" {
+	if !isQuotedLiteral(maskedValue) {
 		return "", false
 	}
 	textValue := strings.TrimSpace(line.text[assign+1:])

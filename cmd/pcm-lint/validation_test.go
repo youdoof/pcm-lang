@@ -64,6 +64,11 @@ func TestValidationEOFEdges(t *testing.T) {
 		errFinding("if-last", 1, "Missing endif for this if block.")+
 			errFinding("for-last", 1, "Missing next for this for block.")+
 			errFinding("if-near", 1, "Missing endif for this if block."), "", 1)
+	// The advisory reaches the unclosed for block too: the shipped
+	// missing-next error stands, no coverage note is added, and the run
+	// keeps its error exit status instead of panicking.
+	checkRun(t, dir, []string{"-e", "for-last"},
+		errFinding("for-last", 1, "Missing next for this for block."), "", 1)
 }
 
 // TestValidationFindingOrdering pins a short file that produces twenty-nine

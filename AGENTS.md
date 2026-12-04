@@ -39,5 +39,5 @@ All Go tooling is standard; no gate needs a new dependency. CI (`.github/workflo
 
 ### Conventions the gates cannot catch
 
-- Evidence labels (`Manual`/`Observed`) per `docs/reference/README.md` — content judgment, not checkable mechanically.
+- Evidence labels (`Documented`/`Observed in CALYPSO`) per `docs/reference/README.md` — content judgment, not checkable mechanically.
 - The public-surface guard catches its pattern list only; anything in `sources/` or `.scratch/` must never be pasted verbatim (see `~/Documents/AGENTS.md`).

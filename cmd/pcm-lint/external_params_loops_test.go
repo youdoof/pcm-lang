@@ -123,4 +123,39 @@ next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "live"},
 		advisory("live", 2, "inLoop"), "", 0)
+
+	// A header the block scan recognizes but the strict parse rejects takes
+	// the never-runs path, not the unsupported-statement stop: the reads in
+	// its header expressions are checked, the body stays unchecked, and one
+	// never-runs note marks the loop.
+	writeScript(t, dir, "trailing-junk", `for bin = low to 8 junk
+    message(inLoop)
+next bin
+`)
+	checkRun(t, dir, []string{"--external-params", "trailing-junk"},
+		advisory("trailing-junk", 1, "low")+neverRuns("trailing-junk", 1), "", 0)
+
+	writeScript(t, dir, "double-step", `for bin = low to 8 step 2 step 1
+    message(inLoop)
+next bin
+`)
+	checkRun(t, dir, []string{"--external-params", "double-step"},
+		advisory("double-step", 1, "low")+neverRuns("double-step", 1), "", 0)
+
+	// A start value that is blank after the header split empties it takes
+	// the never-runs path too, consistent with the note's wording.
+	writeScript(t, dir, "blank-start", `for bin = to 3 to 5
+    message(inLoop)
+next bin
+`)
+	checkRun(t, dir, []string{"--external-params", "blank-start"},
+		advisory("blank-start", 1, "to")+neverRuns("blank-start", 1), "", 0)
+
+	// A for header with no usable structure at all is not recognized by the
+	// block scan, so it degrades as an unsupported statement instead.
+	writeScript(t, dir, "no-structure", `for bin = to 3
+next bin
+`)
+	checkRun(t, dir, []string{"--external-params", "no-structure"},
+		stopNote("no-structure", 1)+stopNote("no-structure", 2), "", 0)
 }

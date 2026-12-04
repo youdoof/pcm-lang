@@ -170,9 +170,6 @@ func assignsIndex(line sourceLine, index string) bool {
 	if !line.wellQuoted {
 		return false
 	}
-	target, value, found := strings.Cut(line.maskedCode, "=")
-	if !found || strings.HasPrefix(value, "=") || strings.TrimSpace(value) == "" {
-		return false
-	}
-	return strings.TrimSpace(target) == index
+	target, assigned := assignmentTarget(line.maskedCode)
+	return assigned && target == index
 }

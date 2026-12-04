@@ -2,6 +2,7 @@ package lint
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -11,8 +12,8 @@ const powerGroupingMessage = "PCM groups chained ** from left to right: 2**3**2 
 
 // extraExpressionFindings reports the extra-warning line-level expression
 // checks. Like the default expression checks, lines whose quoting is
-// unreliable stay silent, and an unbalanced line carries the A4 error
-// instead of an unreliable grouping warning.
+// unreliable stay silent, and an unbalanced line carries the unbalanced-
+// parentheses error instead of an unreliable grouping warning.
 func extraExpressionFindings(lines []sourceLine) []Finding {
 	var findings []Finding
 	for _, line := range lines {
@@ -65,14 +66,14 @@ func caseTwinFindings(lines []sourceLine) []Finding {
 			}
 			folded := strings.ToLower(token.text)
 			seen := spellings[folded]
-			if len(seen) > 0 && seen[0] != token.text && !containsString(seen, token.text) {
+			if len(seen) > 0 && seen[0] != token.text && !slices.Contains(seen, token.text) {
 				findings = append(findings, Finding{
 					Line:    line.number,
 					Kind:    Warning,
 					Message: fmt.Sprintf(caseTwinMessage, token.text, seen[0]),
 				})
 			}
-			if !containsString(seen, token.text) {
+			if !slices.Contains(seen, token.text) {
 				spellings[folded] = append(seen, token.text)
 			}
 		}
@@ -81,12 +82,3 @@ func caseTwinFindings(lines []sourceLine) []Finding {
 }
 
 const caseTwinMessage = "%s defines a separate parameter from %s; PCM names are case-sensitive."
-
-func containsString(list []string, text string) bool {
-	for _, item := range list {
-		if item == text {
-			return true
-		}
-	}
-	return false
-}

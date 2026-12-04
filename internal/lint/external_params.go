@@ -1,8 +1,10 @@
 package lint
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -185,16 +187,17 @@ func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigne
 	line := a.lines[i]
 	bodyEnd, resume := a.blockRange(i, blk, end)
 	reads, opaque, strict := parseForHeader(forHeaderText(line))
-	if startValueEmpty(line.text) {
+	if startValueEmpty(line.text) || !strict {
 		// Documented never-runs mirror: CALYPSO evaluates the header
-		// expressions, warns about the empty start, and skips the loop.
+		// expressions, warns about the empty start, and skips the loop. A
+		// header the block scan recognizes but the strict parse rejects —
+		// trailing junk or a doubled step — takes the same path: its header
+		// reads are checked, its body is not analyzed, and one note marks
+		// the gap. Headers with no usable structure at all never reach
+		// followFor; the block scan does not recognize them, so they
+		// degrade as unsupported statements.
 		a.findings = appendReadFindings(a.findings, line.number, reads, assigned)
 		a.notes = append(a.notes, noteAt{line.number, fmt.Sprintf(neverRunsNote, line.number)})
-		return assigned, resume
-	}
-	if !strict {
-		// No usable header structure: degrade as an unsupported statement.
-		a.stop(line.number)
 		return assigned, resume
 	}
 	a.findings = appendReadFindings(a.findings, line.number, reads, assigned)
@@ -203,10 +206,13 @@ func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigne
 		return nil, resume
 	}
 	// The index comes from the next line, which is authoritative; the state
-	// after the loop is the incoming state plus that index.
+	// after the loop is the incoming state plus that index. A block that
+	// never closes has no next line, so no index survives past it.
 	after := maps.Clone(assigned)
-	if index := nextIndex(blk.closing.maskedCode); forIndexName.MatchString(index) {
-		after[index] = true
+	if blk.closing.number != 0 {
+		if index := nextIndex(blk.closing.maskedCode); forIndexName.MatchString(index) {
+			after[index] = true
+		}
 	}
 	a.follow(i+1, bodyEnd, maps.Clone(after))
 	return after, resume
@@ -312,11 +318,13 @@ func (a *externalParameterAnalysis) indexOf(number int) int {
 	return sort.Search(len(a.lines), func(i int) bool { return a.lines[i].number >= number })
 }
 
-// noteMessages returns the notes in line order, one per stop location.
+// noteMessages returns the notes in line order, one per stop location, and
+// leaves the notes the analysis collected untouched.
 func (a *externalParameterAnalysis) noteMessages() []string {
-	sort.SliceStable(a.notes, func(i, j int) bool { return a.notes[i].line < a.notes[j].line })
-	messages := make([]string, len(a.notes))
-	for i, note := range a.notes {
+	notes := slices.Clone(a.notes)
+	slices.SortStableFunc(notes, func(x, y noteAt) int { return cmp.Compare(x.line, y.line) })
+	messages := make([]string, len(notes))
+	for i, note := range notes {
 		messages[i] = note.text
 	}
 	return messages
