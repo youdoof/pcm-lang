@@ -20,8 +20,15 @@ type Finding struct {
 	Message string
 }
 
+// Options selects which optional analyses Analyze runs. The default checks
+// always run; the flags only switch optional analyses on, never off.
+type Options struct {
+	ExternalParams bool // run the opt-in external-parameter advisory
+	ExtraWarnings  bool // run the extra warning checks (none shipped yet)
+}
+
 // Analyze returns findings in physical source line order and an optional coverage note.
-func Analyze(source string, externalParams bool) ([]Finding, string) {
+func Analyze(source string, options Options) ([]Finding, string) {
 	lines := sourceLines(source)
 	blocks := findBlocks(lines)
 	findings := blockFindings(blocks)
@@ -29,7 +36,7 @@ func Analyze(source string, externalParams bool) ([]Finding, string) {
 	findings = append(findings, assignmentFindings(lines)...)
 
 	var note string
-	if externalParams {
+	if options.ExternalParams {
 		if containsGoto(lines) {
 			note = "External-parameter analysis was skipped because the script contains goto."
 		} else {
