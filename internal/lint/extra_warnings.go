@@ -2,6 +2,7 @@ package lint
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -65,14 +66,14 @@ func caseTwinFindings(lines []sourceLine) []Finding {
 			}
 			folded := strings.ToLower(token.text)
 			seen := spellings[folded]
-			if len(seen) > 0 && seen[0] != token.text && !containsString(seen, token.text) {
+			if len(seen) > 0 && seen[0] != token.text && !slices.Contains(seen, token.text) {
 				findings = append(findings, Finding{
 					Line:    line.number,
 					Kind:    Warning,
 					Message: fmt.Sprintf(caseTwinMessage, token.text, seen[0]),
 				})
 			}
-			if !containsString(seen, token.text) {
+			if !slices.Contains(seen, token.text) {
 				spellings[folded] = append(seen, token.text)
 			}
 		}
@@ -81,12 +82,3 @@ func caseTwinFindings(lines []sourceLine) []Finding {
 }
 
 const caseTwinMessage = "%s defines a separate parameter from %s; PCM names are case-sensitive."
-
-func containsString(list []string, text string) bool {
-	for _, item := range list {
-		if item == text {
-			return true
-		}
-	}
-	return false
-}
