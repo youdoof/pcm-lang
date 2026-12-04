@@ -1,13 +1,6 @@
 package main_test
 
-import (
-	"fmt"
-	"testing"
-)
-
-func warning(path string, line int, message string) string {
-	return fmt.Sprintf("%s:%d: warning: %s\n", path, line, message)
-}
+import "testing"
 
 func TestLintQuotedBooleanAssignments(t *testing.T) {
 	dir := t.TempDir()

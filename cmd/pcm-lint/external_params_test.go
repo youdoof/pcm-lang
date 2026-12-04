@@ -20,6 +20,13 @@ func TestLintExternalParametersOptIn(t *testing.T) {
 	checkRun(t, dir, []string{"--", "--external-params"}, "", "", 0)
 }
 
+func TestLintExternalParametersShortFlag(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "job", "\n// physical line\nmessage(sampleCount)\nsampleCount = 1\n")
+	checkRun(t, dir, []string{"--external-params", "job"}, advisory("job", 3, "sampleCount"), "", 0)
+	checkRun(t, dir, []string{"-e", "job"}, advisory("job", 3, "sampleCount"), "", 0)
+}
+
 func TestLintExternalParametersExpressions(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "expressions", `Sample = Sample + (-0.125 * (scale - 1)) / 2**3
