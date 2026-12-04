@@ -1,0 +1,9 @@
+#!/bin/bash
+# pre-push: delegate to the public-surface guard (branch policy, machine-local).
+set -u
+guard="$HOME/Documents/pcm-lang-guard/hooks/pre-push"
+if [ -f "$guard" ]; then
+    bash "$guard" "$@"
+else
+    exit 0
+fi

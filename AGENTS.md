@@ -11,3 +11,33 @@ Use the standard labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 This is a single-context repo; read the root `GLOSSARY.md` and relevant decisions in `docs/adr/`. See `docs/agents/domain.md`.
+
+### Gates and verify
+
+`make verify` is the single entry point — run it before declaring any change done. It chains, in order:
+
+1. `check-fmt` — fails if `gofmt -l .` lists any file (run `gofmt -w` to fix)
+2. `vet` — `go vet ./...`
+3. `build` — `go build ./...`
+4. `test` — `go test -count=1 ./...`
+
+All Go tooling is standard; no gate needs a new dependency. CI (`.github/workflows/ci.yml`) runs `make verify` on every push to master and every PR; `release.yml` runs tests on tag pushes.
+
+### Hook inventory
+
+`core.hooksPath` is set to `.githooks/` (repo-local; if unset after a fresh clone, run `git config core.hooksPath .githooks`).
+
+- `.githooks/pre-commit` — delegates to the machine-local public-surface guard (`~/Documents/pcm-lang-guard/hooks/pre-commit`, skipped when absent), then runs `check-fmt vet test`.
+- `.githooks/pre-push` — delegates to the public-surface guard's branch policy (only `master` to origin).
+
+### Ratchet ledger
+
+- format: enforced via `check-fmt`, green
+- vet: green, 0 violations
+- tests: suite lives in `cmd/pcm-lint`; `internal/lint` has no test files (route: add table tests for `internal/lint` starting with `analyze.go`, then consider a coverage threshold once the suite exceeds ~50 tests)
+- CI: wired, verify-only
+
+### Conventions the gates cannot catch
+
+- Evidence labels (`Manual`/`Observed`) per `docs/reference/README.md` — content judgment, not checkable mechanically.
+- The public-surface guard catches its pattern list only; anything in `sources/` or `.scratch/` must never be pasted verbatim (see `~/Documents/AGENTS.md`).
