@@ -34,8 +34,13 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	lines := sourceLines(source)
 	blocks := findBlocks(lines)
 	findings := blockFindings(blocks)
+	findings = append(findings, unterminatedStringFindings(lines)...)
+	findings = append(findings, malformedHeaderFindings(lines)...)
+	findings = append(findings, caseElseFindings(lines, blocks)...)
 	findings = append(findings, loopFindings(lines, blocks)...)
 	findings = append(findings, assignmentFindings(lines)...)
+	findings = append(findings, stringIndexFindings(lines)...)
+	findings = append(findings, expressionShapeFindings(lines)...)
 
 	var notes []string
 	if options.ExternalParams {

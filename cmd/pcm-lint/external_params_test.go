@@ -91,11 +91,12 @@ message(inBranch)
 	writeScript(t, dir, "bad-call", "message(initial)\nmessage(unchecked,)\nmessage(later)\n")
 
 	defaultFinding := "blocks:5: error: Missing endif for this if block.\n"
-	checkRun(t, dir, []string{"blocks", "cut-string", "bad-call"}, defaultFinding, "", 1)
+	cutStringFinding := "cut-string:2: error: This string literal has no closing quote.\n"
+	checkRun(t, dir, []string{"blocks", "cut-string", "bad-call"}, defaultFinding+cutStringFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "blocks", "cut-string", "bad-call"},
 		advisory("blocks", 1, "initial")+defaultFinding+
 			stopNote("blocks", 2)+stopNote("blocks", 5)+
-			advisory("cut-string", 1, "initial")+advisory("cut-string", 3, "later")+
+			advisory("cut-string", 1, "initial")+cutStringFinding+advisory("cut-string", 3, "later")+
 			stopNote("cut-string", 2)+
 			advisory("bad-call", 1, "initial")+advisory("bad-call", 3, "later")+
 			stopNote("bad-call", 2), "", 1)
@@ -107,7 +108,7 @@ func TestLintExternalParametersSkipsUnsupportedStatements(t *testing.T) {
 brokenOne =
 skipped = oops no
 message(skipped)
-trailing)(
+unknownStatement x
 message(after)
 `)
 	checkRun(t, dir, []string{"skips"}, "", "", 0)
