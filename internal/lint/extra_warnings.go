@@ -1,5 +1,10 @@
 package lint
 
+import (
+	"fmt"
+	"strings"
+)
+
 const andOrGroupingMessage = "and and or have the same precedence, so PCM groups this condition from left to right. Add inner parentheses to make the grouping explicit."
 
 const powerGroupingMessage = "PCM groups chained ** from left to right: 2**3**2 is (2**3)**2. Add parentheses to make the grouping explicit."
@@ -26,4 +31,62 @@ func extraExpressionFindings(lines []sourceLine) []Finding {
 		}
 	}
 	return findings
+}
+
+// caseTwinFindings reports a name that differs only in case from an earlier
+// one: PCM names are case-sensitive, so the two spellings define separate
+// parameters. The scan reuses the advisory's exact-case name notion —
+// operand names and assignment targets, not call names or jump labels —
+// reporting each new spelling once, at the later occurrence's line, against
+// the first spelling of that name. Boolean literals stay out like the
+// advisory's read exemptions. The message is deliberately neutral:
+// case-distinct twins are legal, so it neither says error nor demands a fix.
+func caseTwinFindings(lines []sourceLine) []Finding {
+	var findings []Finding
+	spellings := make(map[string][]string) // folded name -> distinct spellings in order
+	for _, line := range lines {
+		if !line.wellQuoted || isJumpLabel(line.text) {
+			continue
+		}
+		tokens, _ := scanShape(line.maskedCode)
+		for i, token := range tokens {
+			if token.kind != shapeName || isPCMKeyword(token.text) {
+				continue
+			}
+			switch strings.ToLower(token.text) {
+			case "true", "false", "pi":
+				continue
+			}
+			if i == 1 && tokens[0].kind == shapeName && strings.EqualFold(tokens[0].text, "goto") {
+				continue // a goto target is a label, not a parameter
+			}
+			if i+1 < len(tokens) && tokens[i+1].kind == shapeOpen {
+				continue // a call name, which the advisory does not count as a read
+			}
+			folded := strings.ToLower(token.text)
+			seen := spellings[folded]
+			if len(seen) > 0 && seen[0] != token.text && !containsString(seen, token.text) {
+				findings = append(findings, Finding{
+					Line:    line.number,
+					Kind:    Warning,
+					Message: fmt.Sprintf(caseTwinMessage, token.text, seen[0]),
+				})
+			}
+			if !containsString(seen, token.text) {
+				spellings[folded] = append(seen, token.text)
+			}
+		}
+	}
+	return findings
+}
+
+const caseTwinMessage = "%s defines a separate parameter from %s; PCM names are case-sensitive."
+
+func containsString(list []string, text string) bool {
+	for _, item := range list {
+		if item == text {
+			return true
+		}
+	}
+	return false
 }

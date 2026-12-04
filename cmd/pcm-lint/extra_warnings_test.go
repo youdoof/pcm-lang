@@ -76,3 +76,39 @@ total = mod(2**3, 3**2)
 `)
 	checkRun(t, dir, []string{"-x", "quiet.para"}, "", "", 0)
 }
+
+func TestLintCaseTwinNames(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "twins.para", `offset = 8
+result = OFFSET + 1
+TOTAL = 2
+total = TOTAL + 1
+x = X + 1
+RESULT = 4
+RESULT = 5
+`)
+	// A warning-only run still exits 0, and without -x the check is silent.
+	checkRun(t, dir, []string{"twins.para"}, "", "", 0)
+	checkRun(t, dir, []string{"-x", "twins.para"},
+		caseTwin("twins.para", 2, "OFFSET", "offset")+
+			caseTwin("twins.para", 4, "total", "TOTAL")+
+			caseTwin("twins.para", 5, "X", "x")+
+			caseTwin("twins.para", 6, "RESULT", "result"), "", 0)
+}
+
+func TestLintCaseTwinNearMisses(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "quiet.para", `total = 1
+total = total + 1
+flag = true and false
+message(True, FALSE, PI)
+sin(2)
+SIN = 3
+for Index = 1 to 10
+next Index
+ready:
+goto ready
+READY = 1
+`)
+	checkRun(t, dir, []string{"-x", "quiet.para"}, "", "", 0)
+}

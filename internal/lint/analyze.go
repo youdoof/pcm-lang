@@ -24,7 +24,7 @@ type Finding struct {
 // always run; the flags only switch optional analyses on, never off.
 type Options struct {
 	ExternalParams bool // run the opt-in external-parameter advisory
-	ExtraWarnings  bool // run the extra warning checks (none shipped yet)
+	ExtraWarnings  bool // run the extra warning checks: A9 case twins, A10(b)/(c)
 }
 
 // Analyze returns findings in physical source line order and an optional coverage note.
@@ -38,6 +38,7 @@ func Analyze(source string, options Options) ([]Finding, string) {
 	findings = append(findings, assignmentFindings(lines)...)
 	findings = append(findings, expressionShapeFindings(lines)...)
 	if options.ExtraWarnings {
+		findings = append(findings, caseTwinFindings(lines)...)
 		findings = append(findings, extraExpressionFindings(lines)...)
 	}
 
