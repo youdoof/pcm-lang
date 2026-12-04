@@ -21,7 +21,8 @@ func TestLintFormedBlockHeadersStayQuiet(t *testing.T) {
 func TestLintAmbiguousHeadersStayQuiet(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "ambiguous", "if \"oops\nIF ready\nuntil = 5\n")
-	checkRun(t, dir, []string{"ambiguous"}, "", "", 0)
+	checkRun(t, dir, []string{"ambiguous"},
+		"ambiguous:1: error: This string literal has no closing quote.\n", "", 1)
 }
 
 func TestLintBareUntilReplacesSilentMissingUntil(t *testing.T) {

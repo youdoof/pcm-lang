@@ -5,7 +5,49 @@ import (
 	"strings"
 )
 
-var digitLeadingName = regexp.MustCompile(`^[0-9][\pL0-9_]*$`)
+var (
+	digitLeadingName = regexp.MustCompile(`^[0-9][\pL0-9_]*$`)
+	plainName        = regexp.MustCompile(`^[\pL_][\pL0-9_]*$`)
+)
+
+// Statement keywords the scanner recognizes before any assignment target; a
+// target starting with one is a statement head, not two names.
+var statementKeywords = []string{
+	"if", "else", "endif", "for", "next", "repeat", "until",
+	"selectCase", "endSelect", "case", "caseElse", "goto",
+}
+
+func isStatementKeyword(word string) bool {
+	for _, keyword := range statementKeywords {
+		if strings.EqualFold(word, keyword) {
+			return true
+		}
+	}
+	return false
+}
+
+func twoNameTarget(target string) bool {
+	fields := strings.Fields(target)
+	if len(fields) < 2 {
+		return false
+	}
+	for _, field := range fields {
+		if !plainName.MatchString(field) {
+			return false
+		}
+	}
+	return !isStatementKeyword(fields[0])
+}
+
+// indexedTargetBase returns the name an indexed assignment target is written
+// under, before the first bracket.
+func indexedTargetBase(target string) (string, bool) {
+	bracket := strings.IndexByte(target, '[')
+	if bracket <= 0 {
+		return "", false
+	}
+	return strings.TrimSpace(target[:bracket]), true
+}
 
 func assignmentFindings(lines []sourceLine) []Finding {
 	var findings []Finding
@@ -13,20 +55,66 @@ func assignmentFindings(lines []sourceLine) []Finding {
 		if !line.wellQuoted {
 			continue
 		}
-		target, value, found := strings.Cut(line.maskedCode, "=")
-		target = strings.TrimSpace(target)
-		if !found || !digitLeadingName.MatchString(target) || strings.HasPrefix(value, "=") || strings.TrimSpace(value) == "" {
+		_, value, found := strings.Cut(line.maskedCode, "=")
+		if !found || strings.HasPrefix(value, "=") || strings.TrimSpace(value) == "" {
 			continue
 		}
 		// A digit-leading single token is recognized as a label before assignments.
 		if isJumpLabel(line.text) {
 			continue
 		}
-		findings = append(findings, Finding{
-			Line:    line.number,
-			Kind:    Error,
-			Message: "Assignment target " + target + " starts with a digit.",
-		})
+		target, _, _ := strings.Cut(line.maskedCode, "=")
+		target = strings.TrimSpace(target)
+		if digitLeadingName.MatchString(target) {
+			findings = append(findings, Finding{
+				Line:    line.number,
+				Kind:    Error,
+				Message: "Assignment target " + target + " starts with a digit.",
+			})
+		} else if base, ok := indexedTargetBase(target); ok && digitLeadingName.MatchString(base) {
+			findings = append(findings, Finding{
+				Line:    line.number,
+				Kind:    Error,
+				Message: "The assignment target " + base + " is not a valid parameter name; parameter names cannot start with a digit. Rename the target.",
+			})
+		}
+		if twoNameTarget(target) {
+			findings = append(findings, Finding{
+				Line:    line.number,
+				Kind:    Error,
+				Message: "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.",
+			})
+		}
+		if content, ok := assignedLiteral(line); ok && isBooleanLiteral(content) {
+			findings = append(findings, Finding{
+				Line:    line.number,
+				Kind:    Warning,
+				Message: "The parameter holds the text \"" + content + "\", not a Boolean. Use true or false without quotes.",
+			})
+		}
 	}
 	return findings
+}
+
+// assignedLiteral returns the content of the assigned value when that value is
+// exactly one string literal. Masking replaces bytes one for one, so the
+// assignment's position in the masked code locates the same value in the text.
+func assignedLiteral(line sourceLine) (string, bool) {
+	assign := strings.IndexByte(line.maskedCode, '=')
+	if assign < 0 {
+		return "", false
+	}
+	maskedValue := strings.TrimSpace(line.maskedCode[assign+1:])
+	if len(maskedValue) < 2 || strings.Trim(maskedValue, `"`) != "" {
+		return "", false
+	}
+	textValue := strings.TrimSpace(line.text[assign+1:])
+	if len(textValue) != len(maskedValue) {
+		return "", false
+	}
+	return strings.ReplaceAll(textValue[1:len(textValue)-1], `""`, `"`), true
+}
+
+func isBooleanLiteral(content string) bool {
+	return strings.EqualFold(content, "true") || strings.EqualFold(content, "false")
 }
