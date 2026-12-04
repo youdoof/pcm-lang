@@ -25,6 +25,7 @@ func Analyze(source string, externalParams bool) ([]Finding, string) {
 	blocks := findBlocks(lines)
 	findings := blockFindings(blocks)
 	findings = append(findings, malformedHeaderFindings(lines)...)
+	findings = append(findings, caseElseFindings(lines, blocks)...)
 	findings = append(findings, assignmentFindings(lines)...)
 
 	var note string

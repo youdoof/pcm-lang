@@ -30,3 +30,31 @@ func TestLintBareUntilReplacesSilentMissingUntil(t *testing.T) {
 	checkRun(t, dir, []string{"bare-until"},
 		"bare-until:3: error: The until statement is missing its condition.\n", "", 1)
 }
+
+func TestLintCaseElseWithoutCase(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "no-case", "selectCase batchSize\ncaseElse\n    tray = \"Other\"\nendSelect\n")
+	checkRun(t, dir, []string{"no-case"},
+		"no-case:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n", "", 1)
+}
+
+func TestLintCaseElseWithCaseStaysQuiet(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "with-case", "selectCase batchSize\nCASE 1, 2\n    tray = \"Small\"\ncaseElse\n    tray = \"Other\"\nendSelect\n")
+	checkRun(t, dir, []string{"with-case"}, "", "", 0)
+}
+
+func TestLintCaseElseCountsCasesAtItsOwnDepth(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "inner-case", "selectCase outer\n    case 1\n    selectCase inner\n        caseElse\n    endSelect\nendSelect\n")
+	writeScript(t, dir, "outer-case", "selectCase outer\n    selectCase inner\n        case 1\n    endSelect\n    caseElse\nendSelect\n")
+	checkRun(t, dir, []string{"inner-case", "outer-case"},
+		"inner-case:4: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n"+
+			"outer-case:5: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n", "", 1)
+}
+
+func TestLintCaseElseStaysQuietWhenSelectIsUncertain(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "uncertain", "selectCase a\n    caseElse\nendSelect extra\n")
+	checkRun(t, dir, []string{"uncertain"}, "", "", 0)
+}
