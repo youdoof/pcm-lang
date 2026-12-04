@@ -39,10 +39,12 @@ Supply one or more file paths; the suffix can be anything or absent. Use `--`
 before a name beginning with `-`, for example `./pcm-lint -- -setup`. Files can
 mix UTF-8 (including a BOM) and Windows-1252 in the same run.
 
-By default the linter reports missing block terminators, mismatched `for` and
-`next` indices, and digit-leading names in plain assignments. Add
-`--external-params` for advisories about reads that may depend on values supplied
-outside the script and notes naming each statement the advisory could not check.
+By default the linter reports missing block terminators, malformed block headers, `caseElse` with no `case`, `for` and `next` index mismatches, digit-leading and two-name assignment targets, unterminated string literals, string-literal indices, unbalanced parentheses, and precedence warnings about `step 0`, a reassigned loop index, a quoted Boolean, and a comparison mixed with unparenthesized `+` or `-`. Add
+`--extra-warnings` for warnings about case-twin names, `and`/`or` mixing, and
+chained `**`. Add `--external-params` for advisories about reads that may depend
+on values supplied outside the script and notes naming each statement the
+advisory could not check. The [linter guide](docs/lint.md) describes every check
+with examples and the evidence behind it.
 Findings go to stdout with physical line numbers; notes follow a file's findings
 in line order, and a recognized `goto` skips the advisory for the whole file.
 Usage and input failures go to stderr and give exit status `2`.
