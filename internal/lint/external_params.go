@@ -185,16 +185,17 @@ func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigne
 	line := a.lines[i]
 	bodyEnd, resume := a.blockRange(i, blk, end)
 	reads, opaque, strict := parseForHeader(forHeaderText(line))
-	if startValueEmpty(line.text) {
+	if startValueEmpty(line.text) || !strict {
 		// Documented never-runs mirror: CALYPSO evaluates the header
-		// expressions, warns about the empty start, and skips the loop.
+		// expressions, warns about the empty start, and skips the loop. A
+		// header the block scan recognizes but the strict parse rejects —
+		// trailing junk or a doubled step — takes the same path: its header
+		// reads are checked, its body is not analyzed, and one note marks
+		// the gap. Headers with no usable structure at all never reach
+		// followFor; the block scan does not recognize them, so they
+		// degrade as unsupported statements.
 		a.findings = appendReadFindings(a.findings, line.number, reads, assigned)
 		a.notes = append(a.notes, noteAt{line.number, fmt.Sprintf(neverRunsNote, line.number)})
-		return assigned, resume
-	}
-	if !strict {
-		// No usable header structure: degrade as an unsupported statement.
-		a.stop(line.number)
 		return assigned, resume
 	}
 	a.findings = appendReadFindings(a.findings, line.number, reads, assigned)
