@@ -4,14 +4,39 @@ import "testing"
 
 const usageHeaderText = `Usage: pcm-lint [--external-params] [--extra-warnings] [--help] [--] FILE...
 
-pcm-lint checks PCM scripts without executing them and prints each finding as "path:line: kind: message".
+pcm-lint checks PCM scripts without executing them and prints each finding as "path:line: kind: message". Only error findings give exit status 1; warnings, advisories, and notes never do.
 
+Options:
   --external-params, -e
-        Run the external-parameter advisory: check bare reads of external parameters — parameters the script reads but does not assign — which the default checks never report.
+        Run the external-parameter advisory: report bare reads of external parameters — parameters the script reads but does not assign — which the default checks never report. One note names each statement the advisory could not check; a goto anywhere in the script skips the advisory for the whole file.
   --extra-warnings, -x
         Turn on the extra warning checks: checks that may fire on correct scripts, so they stay off by default.
   --help, -h
         Print this usage text and exit.
+  --
+        End the options, so a file name after it may start with a dash.
+
+Default checks (always on):
+  missing block terminator (error) — a recognized block never reaches its closing keyword.
+  for/next index mismatch (error) — the name after next differs from the index in the for header.
+  malformed block header (error) — an if without then, a selectCase without a test expression, or a bare until; other malformed-looking headers stay silent.
+  caseElse without case (error) — only the default branch can run, because no case precedes caseElse.
+  digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.
+  two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.
+  unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.
+  string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.
+  unbalanced parentheses (error) — the line's parentheses do not balance, so the expression is not evaluated.
+  step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index and can repeat indefinitely.
+  loop index reassigned (warning) — the body assigns the loop index, which PCM reads back before adding the step.
+  quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text "true" or "false" instead of the unquoted Boolean.
+  comparison with unparenthesized + or - (warning) — a comparison and a binary + or - share one parenthesis group, which PCM groups at one left-to-right level.
+
+Extra checks, on with --extra-warnings:
+  case-twin names (warning) — a name differs only in case from an earlier one, so the two spellings define separate parameters.
+  and/or mixing (warning) — and and or share one parenthesis group, which PCM groups from left to right.
+  chained ** (warning) — two ** operators share one parenthesis group, which PCM evaluates from left to right.
+
+The repository's linter guide (docs/lint.md) describes every check with examples.
 `
 
 func TestLintExtraWarningsFlag(t *testing.T) {
