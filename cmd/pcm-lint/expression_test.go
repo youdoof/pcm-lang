@@ -1,17 +1,10 @@
 package main_test
 
-import (
-	"fmt"
-	"testing"
-)
+import "testing"
 
 const unbalancedParenthesesMessage = "The parentheses on this line do not balance, so the expression is not evaluated. Close the parentheses."
 
 const comparisonGroupingMessage = "PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands."
-
-func warning(path string, line int, message string) string {
-	return fmt.Sprintf("%s:%d: warning: %s\n", path, line, message)
-}
 
 func TestLintUnbalancedParentheses(t *testing.T) {
 	dir := t.TempDir()
