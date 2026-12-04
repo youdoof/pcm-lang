@@ -49,22 +49,31 @@ func indexedTargetBase(target string) (string, bool) {
 	return strings.TrimSpace(target[:bracket]), true
 }
 
+// assignmentTarget splits the masked code at the first = and reports the
+// trimmed target when the line assigns a nonempty value: one = followed by
+// content. A == comparison or an empty right side is not an assignment.
+func assignmentTarget(maskedCode string) (string, bool) {
+	target, value, found := strings.Cut(maskedCode, "=")
+	if !found || strings.HasPrefix(value, "=") || strings.TrimSpace(value) == "" {
+		return "", false
+	}
+	return strings.TrimSpace(target), true
+}
+
 func assignmentFindings(lines []sourceLine) []Finding {
 	var findings []Finding
 	for _, line := range lines {
 		if !line.wellQuoted {
 			continue
 		}
-		_, value, found := strings.Cut(line.maskedCode, "=")
-		if !found || strings.HasPrefix(value, "=") || strings.TrimSpace(value) == "" {
+		target, assigned := assignmentTarget(line.maskedCode)
+		if !assigned {
 			continue
 		}
 		// A digit-leading single token is recognized as a label before assignments.
 		if isJumpLabel(line.text) {
 			continue
 		}
-		target, _, _ := strings.Cut(line.maskedCode, "=")
-		target = strings.TrimSpace(target)
 		if digitLeadingName.MatchString(target) {
 			findings = append(findings, Finding{
 				Line:    line.number,
