@@ -11,7 +11,10 @@ var (
 )
 
 // Statement keywords the scanner recognizes before any assignment target; a
-// target starting with one is a statement head, not two names.
+// target starting with one is a statement head, not two names. Every word
+// here is also a PCM keyword in isPCMKeyword (shape.go), which adds the
+// expression-only words; the blockKind opener and closer words matched by
+// blockBoundary (boundaries.go) are the subset that opens or closes a block.
 var statementKeywords = []string{
 	"if", "else", "endif", "for", "next", "repeat", "until",
 	"selectCase", "endSelect", "case", "caseElse", "goto",

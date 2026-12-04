@@ -31,6 +31,18 @@ type shapeToken struct {
 // isPCMKeyword reports whether the name opens or closes an expression instead
 // of ending an operand. Keyword recognition is case-insensitive, like the
 // shipped block scan.
+//
+// PCM keyword spellings live in three lists that answer different questions
+// and deliberately differ:
+//
+//   - this list: every word allowed inside an expression, including the
+//     expression-only words then, elseif, to, step, and, or, and not;
+//   - statementKeywords in assignments.go: the words that lead a statement
+//     line, so a two-name target starting with one is a statement head, not
+//     two names — a subset of this list;
+//   - the blockKind opener and closer words matched line-initially by
+//     blockBoundary in boundaries.go: the subset of statementKeywords that
+//     opens or closes a recognized block.
 func isPCMKeyword(name string) bool {
 	switch strings.ToLower(name) {
 	case "if", "then", "else", "elseif", "endif", "for", "to", "step", "next",
