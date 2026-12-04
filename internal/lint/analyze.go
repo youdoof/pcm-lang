@@ -27,6 +27,7 @@ func Analyze(source string, externalParams bool) ([]Finding, string) {
 	findings := blockFindings(blocks)
 	findings = append(findings, unterminatedStringFindings(lines)...)
 	findings = append(findings, assignmentFindings(lines)...)
+	findings = append(findings, stringIndexFindings(lines)...)
 
 	var note string
 	if externalParams {
