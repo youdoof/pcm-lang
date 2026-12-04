@@ -10,6 +10,7 @@ type FindingKind string
 
 const (
 	Error    FindingKind = "error"
+	Warning  FindingKind = "warning"
 	Advisory FindingKind = "advisory"
 )
 
@@ -24,6 +25,7 @@ func Analyze(source string, externalParams bool) ([]Finding, string) {
 	lines := sourceLines(source)
 	blocks := findBlocks(lines)
 	findings := blockFindings(blocks)
+	findings = append(findings, loopFindings(lines, blocks)...)
 	findings = append(findings, assignmentFindings(lines)...)
 
 	var note string

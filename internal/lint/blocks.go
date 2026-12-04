@@ -116,3 +116,63 @@ func markUncertain(open []openBlock, kind blockKind) {
 		}
 	}
 }
+
+// loopFindings warns about reliable for loops whose header or body works
+// against the documented loop semantics. Both warnings are shape checks:
+// they recognize literal tokens and assignment targets without evaluating
+// values.
+func loopFindings(lines []sourceLine, blocks []block) []Finding {
+	var findings []Finding
+	for _, block := range blocks {
+		if block.kind != forBlock {
+			continue
+		}
+		header := block.opening.maskedCode
+		if stepIsZero(header) {
+			findings = append(findings, Finding{
+				Line:    block.opening.number,
+				Kind:    Warning,
+				Message: "step 0 adds nothing to the index and the loop can repeat indefinitely. Use a nonzero step.",
+			})
+		}
+		index := forHeaderIndex(header)
+		if block.closing.number == 0 || !forIndexName.MatchString(index) {
+			continue
+		}
+		for _, line := range lines {
+			if line.number <= block.opening.number || line.number >= block.closing.number {
+				continue
+			}
+			if assignsIndex(line, index) {
+				message := fmt.Sprintf("The loop index %s is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body.", index)
+				findings = append(findings, Finding{Line: line.number, Kind: Warning, Message: message})
+			}
+		}
+	}
+	return findings
+}
+
+// stepIsZero reports whether a for header carries the literal step value 0.
+func stepIsZero(header string) bool {
+	fields := strings.Fields(header)
+	for i := 0; i+1 < len(fields); i++ {
+		if strings.EqualFold(fields[i], "step") && fields[i+1] == "0" {
+			return true
+		}
+	}
+	return false
+}
+
+// assignsIndex reports whether the line is a plain assignment whose target is
+// exactly the given index name. Indexed writes keep a separate name space and
+// stay excluded.
+func assignsIndex(line sourceLine, index string) bool {
+	if !line.wellQuoted {
+		return false
+	}
+	target, value, found := strings.Cut(line.maskedCode, "=")
+	if !found || strings.HasPrefix(value, "=") || strings.TrimSpace(value) == "" {
+		return false
+	}
+	return strings.TrimSpace(target) == index
+}
