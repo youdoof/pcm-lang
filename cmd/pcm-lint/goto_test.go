@@ -39,7 +39,7 @@ func TestLintBareGotoDoesNotSkipExternalParameters(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "bare", "message(sampleCount)\n  goto // no destination\n")
 	checkRun(t, dir, []string{"--external-params", "bare"},
-		advisory("bare", 1, "sampleCount")+"bare"+incompleteNote, "", 0)
+		advisory("bare", 1, "sampleCount")+stopNote("bare", 2), "", 0)
 }
 
 func TestLintExternalParametersContinuePastUnjumpedLabels(t *testing.T) {

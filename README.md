@@ -42,9 +42,10 @@ mix UTF-8 (including a BOM) and Windows-1252 in the same run.
 By default the linter reports missing block terminators, mismatched `for` and
 `next` indices, and digit-leading names in plain assignments. Add
 `--external-params` for advisories about reads that may depend on values supplied
-outside the script and notes about incomplete or skipped advisory analysis.
-Findings go to stdout with physical line numbers; coverage notes apply to the
-whole file. Usage and input failures go to stderr and give exit status `2`.
+outside the script and notes naming each statement the advisory could not check.
+Findings go to stdout with physical line numbers; notes follow a file's findings
+in line order, and a recognized `goto` skips the advisory for the whole file.
+Usage and input failures go to stderr and give exit status `2`.
 When all inputs are read successfully, the status is `1` if there is a
 correctness error and `0` otherwise. Clean runs are silent.
 

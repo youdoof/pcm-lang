@@ -50,14 +50,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 			status = 2
 			continue
 		}
-		findings, note := lint.Analyze(source, lintOptions)
+		findings, notes := lint.Analyze(source, lintOptions)
 		for _, finding := range findings {
 			fmt.Fprintf(stdout, "%s:%d: %s: %s\n", path, finding.Line, finding.Kind, finding.Message)
 			if finding.Kind == lint.Error && status == 0 {
 				status = 1
 			}
 		}
-		if note != "" {
+		for _, note := range notes {
 			fmt.Fprintf(stdout, "%s: note: %s\n", path, note)
 		}
 	}
