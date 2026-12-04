@@ -118,7 +118,9 @@ func TestLintAmbiguousBoundaries(t *testing.T) {
 
 	checkRun(t, dir, []string{"crossed", "malformed", "malformed-closer", "branches", "literals"},
 		"crossed:6: error: Missing until for this repeat block.\n"+
-			"literals:2: error: Missing endif for this if block.\n", "", 1)
+			"malformed:2: error: This string literal has no closing quote.\n"+
+			"literals:2: error: Missing endif for this if block.\n"+
+			"literals:3: error: This string literal has no closing quote.\n", "", 1)
 }
 
 func TestLintPathsAndEncodings(t *testing.T) {

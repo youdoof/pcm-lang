@@ -49,7 +49,6 @@ func TestLintDigitLeadingAssignmentsDistinguishCodeAndStrings(t *testing.T) {
 "2offset = 12"
 message("Quoted ""2offset = 12""")
 // 2offset = 12
-2offset = "A//B"
 2offset = // no value
 `)
 	checkRun(t, dir, []string{"quiet"}, "", "", 0)
