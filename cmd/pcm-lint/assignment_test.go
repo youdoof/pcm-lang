@@ -54,6 +54,22 @@ until ready = 1
 			"two-names:2: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n", "", 1)
 }
 
+func TestLintDigitLeadingIndexedTargets(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "indexed-targets", `2offset[1] = 5
+2Offset[slot] = 12
+2offset [1] = 5
+offset[2] = 5
+x = 2offset[1]
+2offset[1] == 5
+2offset[1]=5
+`)
+	checkRun(t, dir, []string{"indexed-targets"},
+		"indexed-targets:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
+			"indexed-targets:2: error: The assignment target 2Offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
+			"indexed-targets:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n", "", 1)
+}
+
 func TestLintDigitLeadingAssignments(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "assignment.para", "// setup\r\n\r\n2offset = 12\r\noffset2 = 12\r\n2offset=12")
@@ -63,8 +79,7 @@ func TestLintDigitLeadingAssignments(t *testing.T) {
 
 func TestLintDigitLeadingAssignmentsDistinguishCodeAndStrings(t *testing.T) {
 	dir := t.TempDir()
-	writeScript(t, dir, "quiet", `2offset[slot] = 12
-2 offset = 12
+	writeScript(t, dir, "quiet", `2 offset = 12
 2offset == 12
 "2offset = 12"
 message("Quoted ""2offset = 12""")

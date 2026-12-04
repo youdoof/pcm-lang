@@ -39,6 +39,16 @@ func twoNameTarget(target string) bool {
 	return !isStatementKeyword(fields[0])
 }
 
+// indexedTargetBase returns the name an indexed assignment target is written
+// under, before the first bracket.
+func indexedTargetBase(target string) (string, bool) {
+	bracket := strings.IndexByte(target, '[')
+	if bracket <= 0 {
+		return "", false
+	}
+	return strings.TrimSpace(target[:bracket]), true
+}
+
 func assignmentFindings(lines []sourceLine) []Finding {
 	var findings []Finding
 	for _, line := range lines {
@@ -60,6 +70,12 @@ func assignmentFindings(lines []sourceLine) []Finding {
 				Line:    line.number,
 				Kind:    Error,
 				Message: "Assignment target " + target + " starts with a digit.",
+			})
+		} else if base, ok := indexedTargetBase(target); ok && digitLeadingName.MatchString(base) {
+			findings = append(findings, Finding{
+				Line:    line.number,
+				Kind:    Error,
+				Message: "The assignment target " + base + " is not a valid parameter name; parameter names cannot start with a digit. Rename the target.",
 			})
 		}
 		if twoNameTarget(target) {
