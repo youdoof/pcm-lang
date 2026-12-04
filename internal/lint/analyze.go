@@ -37,6 +37,9 @@ func Analyze(source string, options Options) ([]Finding, string) {
 	findings = append(findings, loopFindings(lines, blocks)...)
 	findings = append(findings, assignmentFindings(lines)...)
 	findings = append(findings, expressionShapeFindings(lines)...)
+	if options.ExtraWarnings {
+		findings = append(findings, extraExpressionFindings(lines)...)
+	}
 
 	var note string
 	if options.ExternalParams {

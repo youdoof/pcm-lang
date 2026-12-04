@@ -153,6 +153,78 @@ func mixesComparisonAndAdditive(tokens []shapeToken) bool {
 	return false
 }
 
+// mixesLogicalOperators reports whether and and or share one parenthesis
+// group between commas. The documented precedence gives the two operators
+// the same weight, so that shape groups left to right; inner parentheses or
+// a comma boundary make the grouping explicit and stay quiet.
+func mixesLogicalOperators(tokens []shapeToken) bool {
+	ands := make([]bool, 1)
+	ors := make([]bool, 1)
+	for _, token := range tokens {
+		switch token.kind {
+		case shapeOpen:
+			ands = append(ands, false)
+			ors = append(ors, false)
+		case shapeClose:
+			if len(ands) > 1 {
+				ands = ands[:len(ands)-1]
+				ors = ors[:len(ors)-1]
+			}
+		case shapeComma:
+			ands[len(ands)-1] = false
+			ors[len(ors)-1] = false
+		case shapeOperator:
+			if strings.EqualFold(token.text, "and") {
+				ands[len(ands)-1] = true
+			} else if strings.EqualFold(token.text, "or") {
+				ors[len(ors)-1] = true
+			}
+		}
+		if ands[len(ands)-1] && ors[len(ors)-1] {
+			return true
+		}
+	}
+	return false
+}
+
+// chainsPower reports whether two ** operators at one parenthesis level are
+// separated only by operands — the chain the documented left-associative
+// grouping evaluates as (2**3)**2. A binary operator between the powers,
+// inner parentheses, or a comma boundary keeps the powers separate
+// expressions and stays quiet.
+func chainsPower(tokens []shapeToken) bool {
+	type powerLevel struct {
+		sawPower bool
+		blocked  bool // a binary operator at this level separated the powers
+	}
+	levels := make([]powerLevel, 1)
+	for _, token := range tokens {
+		switch token.kind {
+		case shapeOpen:
+			levels = append(levels, powerLevel{})
+		case shapeClose:
+			if len(levels) > 1 {
+				levels = levels[:len(levels)-1]
+			}
+		case shapeComma:
+			levels[len(levels)-1] = powerLevel{}
+		case shapeOperator:
+			current := &levels[len(levels)-1]
+			if token.text == "**" {
+				if current.sawPower && !current.blocked {
+					return true
+				}
+				// The chain continues through the power operator itself.
+				current.sawPower = true
+				current.blocked = false
+			} else if !token.unary {
+				current.blocked = true
+			}
+		}
+	}
+	return false
+}
+
 // expressionShapeFindings reports the line-level expression checks: A4
 // unbalanced parentheses and A10(a) comparisons mixed with unparenthesized
 // addition or subtraction. As everywhere in the shipped machinery, lines whose

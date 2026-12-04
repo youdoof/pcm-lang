@@ -1,0 +1,78 @@
+package main_test
+
+import (
+	"fmt"
+	"testing"
+)
+
+const andOrGroupingMessage = "and and or have the same precedence, so PCM groups this condition from left to right. Add inner parentheses to make the grouping explicit."
+
+func caseTwin(path string, line int, later, earlier string) string {
+	return fmt.Sprintf("%s:%d: warning: %s defines a separate parameter from %s; PCM names are case-sensitive.\n", path, line, later, earlier)
+}
+
+func TestLintAndOrMixing(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "mixed.para", `flag = ready and low or high
+if ready and low or high then
+endif
+until low or high and ready
+flag = ready OR low AND high
+`)
+	// A warning-only run still exits 0, and without -x the check is silent.
+	checkRun(t, dir, []string{"mixed.para"}, "", "", 0)
+	checkRun(t, dir, []string{"-x", "mixed.para"},
+		warning("mixed.para", 1, andOrGroupingMessage)+
+			warning("mixed.para", 2, andOrGroupingMessage)+
+			warning("mixed.para", 4, andOrGroupingMessage)+
+			warning("mixed.para", 5, andOrGroupingMessage), "", 0)
+	checkRun(t, dir, []string{"--extra-warnings", "mixed.para"},
+		warning("mixed.para", 1, andOrGroupingMessage)+
+			warning("mixed.para", 2, andOrGroupingMessage)+
+			warning("mixed.para", 4, andOrGroupingMessage)+
+			warning("mixed.para", 5, andOrGroupingMessage), "", 0)
+}
+
+func TestLintAndOrGroupedStaysQuiet(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "quiet.para", `flag = ready and low
+flag = ready or low
+flag = (ready and low) or high
+flag = ready and (low or high)
+flag = not (ready or low) and high
+message(ready and low, low or high)
+if (ready or low) and high then
+endif
+`)
+	checkRun(t, dir, []string{"-x", "quiet.para"}, "", "", 0)
+}
+
+const powerGroupingMessage = "PCM groups chained ** from left to right: 2**3**2 is (2**3)**2. Add parentheses to make the grouping explicit."
+
+func TestLintChainedPower(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "power.para", `power = 2**3**2
+total = base ** exp1 ** exp2
+if rate ** 2 ** 2 > limit then
+endif
+scaled = 2**3**-2
+`)
+	// A warning-only run still exits 0, and without -x the check is silent.
+	checkRun(t, dir, []string{"power.para"}, "", "", 0)
+	checkRun(t, dir, []string{"-x", "power.para"},
+		warning("power.para", 1, powerGroupingMessage)+
+			warning("power.para", 2, powerGroupingMessage)+
+			warning("power.para", 3, powerGroupingMessage)+
+			warning("power.para", 5, powerGroupingMessage), "", 0)
+}
+
+func TestLintUngroupedPowersStayQuiet(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "quiet.para", `power = 2**3
+power = (2**3)**2
+power = 2**(3**2)
+power = 2**3 * 4**2
+total = mod(2**3, 3**2)
+`)
+	checkRun(t, dir, []string{"-x", "quiet.para"}, "", "", 0)
+}
