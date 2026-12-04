@@ -15,3 +15,6 @@ A sequence of **PCM** statements intended for execution, such as statements in a
 
 **PCM linter**:
 A tool that reports potential problems in a **PCM script** without executing it.
+
+**Shape check**:
+A recognition method that inspects the literal form of an expression — tokens, signs, and grouping structure — without evaluating values. The **PCM linter** uses shape checks where a documented behavior depends only on form, such as a literal `step 0` or documented operator grouping; distinct from value evaluation, which stays out of scope.
