@@ -110,15 +110,16 @@ message(covered, selected, last, afterJoin)
 	defaultFinding := "stopped:5: error: Expected index index after next to match this for block.\n"
 	checkRun(t, dir, []string{"stopped"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "stopped"},
-		advisory("stopped", 2, "beforeLoop")+defaultFinding+
+		advisory("stopped", 2, "beforeLoop")+advisory("stopped", 3, "low")+
+			advisory("stopped", 3, "high")+advisory("stopped", 4, "inLoop")+defaultFinding+
 			advisory("stopped", 7, "onOtherBranch")+
 			advisory("stopped", 20, "afterMalformed")+
 			advisory("stopped", 22, "beforeJoin")+
 			advisory("stopped", 25, "beforeOpaque")+advisory("stopped", 25, "arg")+
 			advisory("stopped", 29, "covered")+advisory("stopped", 29, "selected")+
 			advisory("stopped", 29, "afterJoin")+
-			stopNote("stopped", 3)+stopNote("stopped", 13)+
-			stopNote("stopped", 19)+stopNote("stopped", 25), "", 1)
+			stopNote("stopped", 13)+stopNote("stopped", 19)+
+			stopNote("stopped", 25), "", 1)
 }
 
 func TestLintExternalParametersBranchMarkersAreCaseSensitive(t *testing.T) {

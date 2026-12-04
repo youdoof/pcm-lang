@@ -1,0 +1,126 @@
+package main_test
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestLintExternalParametersForNextState(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "loop", `message(start)
+for bin = 1 to 3
+    total = bin
+    message(total)
+next bin
+message(total)
+`)
+	checkRun(t, dir, []string{"loop"}, "", "", 0)
+	checkRun(t, dir, []string{"--external-params", "loop"},
+		advisory("loop", 1, "start")+advisory("loop", 6, "total"), "", 0)
+}
+
+func TestLintExternalParametersForHeaderReads(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "header", `for i = i to 10
+next i
+message(i)
+`)
+	checkRun(t, dir, []string{"--external-params", "header"},
+		advisory("header", 1, "i"), "", 0)
+}
+
+func TestLintExternalParametersNestedLoops(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "nested", `outer = 1
+for row = 1 to 2
+    inner = row
+    for bin = 1 to 3
+        deep = bin
+        message(deep, inner, row, bin)
+    next bin
+    message(bin, inner, deep)
+    onlyBody = 1
+next row
+message(row, bin, deep, inner, onlyBody)
+`)
+	checkRun(t, dir, []string{"--external-params", "nested"},
+		advisory("nested", 8, "deep")+
+			advisory("nested", 11, "bin")+advisory("nested", 11, "deep")+
+			advisory("nested", 11, "inner")+advisory("nested", 11, "onlyBody"), "", 0)
+}
+
+func TestLintExternalParametersMismatchedNext(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "mismatch", `for bin = 1 to 3
+    message(other)
+next other
+message(other)
+message(bin)
+`)
+	defaultFinding := "mismatch:3: error: Expected index bin after next to match this for block.\n"
+	checkRun(t, dir, []string{"mismatch"}, defaultFinding, "", 1)
+	checkRun(t, dir, []string{"--external-params", "mismatch"},
+		defaultFinding+advisory("mismatch", 5, "bin"), "", 1)
+}
+
+func TestLintExternalParametersIndexCaseSensitive(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "casing", `for INDEX = 1 to 3
+    message(value)
+next INDEX
+message(INDEX)
+message(index)
+`)
+	checkRun(t, dir, []string{"--external-params", "casing"},
+		advisory("casing", 2, "value")+advisory("casing", 5, "index"), "", 0)
+}
+
+func TestLintExternalParametersRepeatUntil(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "repeat", `message(first)
+repeat
+    carried = input
+    message(carried)
+until ready
+message(carried)
+`)
+	checkRun(t, dir, []string{"--external-params", "repeat"},
+		advisory("repeat", 1, "first")+advisory("repeat", 3, "input")+
+			advisory("repeat", 5, "ready"), "", 0)
+}
+
+func TestLintExternalParametersNeverRunsLoop(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "never-runs", `message(before)
+for tool = lowLimit to 8
+    message(inLoop)
+next tool
+message(after, tool)
+`)
+	neverRuns := func(path string, line int) string {
+		return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; its start value is empty and CALYPSO skips it.\n", path, line)
+	}
+	checkRun(t, dir, []string{"--external-params", "never-runs"},
+		advisory("never-runs", 1, "before")+advisory("never-runs", 2, "lowLimit")+
+			advisory("never-runs", 5, "after")+advisory("never-runs", 5, "tool")+
+			neverRuns("never-runs", 2), "", 0)
+
+	writeScript(t, dir, "quoted", `for bin = "total" to 8
+    message(inLoop)
+next bin
+`)
+	checkRun(t, dir, []string{"--external-params", "quoted"}, neverRuns("quoted", 1), "", 0)
+
+	writeScript(t, dir, "step-index", `for stepCount = 1 to 3
+    message(inLoop)
+next stepCount
+`)
+	checkRun(t, dir, []string{"--external-params", "step-index"}, neverRuns("step-index", 1), "", 0)
+
+	writeScript(t, dir, "live", `for bin = 2 to 8
+    message(inLoop)
+next bin
+`)
+	checkRun(t, dir, []string{"--external-params", "live"},
+		advisory("live", 2, "inLoop"), "", 0)
+}
