@@ -165,9 +165,11 @@ func stepIsZero(header string) bool {
 
 // assignsIndex reports whether the line is a plain assignment whose target is
 // exactly the given index name. Indexed writes keep a separate name space and
-// stay excluded.
+// stay excluded. The index name is expected to already pass forIndexName at
+// the caller; a digit-leading single token line is a jump label, not an
+// assignment, and is rejected here as well.
 func assignsIndex(line sourceLine, index string) bool {
-	if !line.wellQuoted {
+	if !line.wellQuoted || isJumpLabel(line.text) {
 		return false
 	}
 	target, assigned := assignmentTarget(line.maskedCode)
