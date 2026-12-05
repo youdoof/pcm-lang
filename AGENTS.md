@@ -34,7 +34,7 @@ All Go tooling is standard; no gate needs a new dependency. CI (`.github/workflo
 
 - format: enforced via `check-fmt`, green
 - vet: green, 0 violations
-- tests: suite lives in `cmd/pcm-lint`; `internal/lint` has no test files (route: add table tests for `internal/lint` starting with `analyze.go`, then consider a coverage threshold once the suite exceeds ~50 tests). The 2026-12-04 expansion roughly doubled the module to ~800 lines, all covered only through the CLI fixture seam — see `.scratch/lint-internal-tests/`
+- tests: suites live in `cmd/pcm-lint` (CLI fixtures, the contract layer) and `internal/lint` (in-package table tests, 68 functions / 367 cases, 97.5% statement coverage, added 2026-12-05 per the ledger route). The ledger's coverage-threshold trigger (~50 tests) is now met — deciding whether to add a fail-under gate is a pending decision. Known observations recorded in `.scratch/lint-internal-tests/issues/01-…md` (indexed-base reads not recorded; `for total` never-runs; no-space closer prefixes; `assignsIndex` label exemption) are follow-up candidates, not defects to fix silently
 - CI: wired, verify-only
 
 ### Conventions the gates cannot catch
