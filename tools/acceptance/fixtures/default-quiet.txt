@@ -1,0 +1,8 @@
+if x THEN
+endif
+for bin = 2 to 8 step 1
+next bin
+if (count + 1) > 3 then
+endif
+done = true
+offsets[4] = 12

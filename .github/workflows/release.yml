@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   # Build each target with the flags recorded in the release verification
-  # (README "Build and test"), run the 35-case CLI acceptance suite on a real
+  # (README "Build and test"), run the 63-case CLI acceptance suite on a real
   # OS of that target, and hand the exact built binary to the publish job.
   linux:
     runs-on: ubuntu-latest

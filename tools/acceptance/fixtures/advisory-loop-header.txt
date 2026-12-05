@@ -1,0 +1,3 @@
+for i = i to 10
+next i
+message(i)

@@ -1,0 +1,2 @@
+if ready and count > 0 or pieces > 2 then
+endif

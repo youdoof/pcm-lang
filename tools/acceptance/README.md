@@ -1,9 +1,10 @@
 # pcm-lint CLI acceptance suite
 
-35 cases that pin the public CLI contract of `pcm-lint`: stdout, stderr,
-exit status, and physical line numbers. The suite covers the default
-correctness rules, the opt-in external-parameter advisory and its coverage
-notes, every LF/CRLF × BOM × final-newline combination, batch ordering,
+63 cases that pin the public CLI contract of `pcm-lint`: stdout, stderr,
+exit status, and physical line numbers. The suite covers every default check,
+the extra-warning checks as default-silent / `-x`-firing pairs, the opt-in
+external-parameter advisory with its loop semantics and per-stop notes, the
+help text, every LF/CRLF × BOM × final-newline combination, batch ordering,
 argument handling, and input-failure continuation. Case names follow the
 recorded guest verification logs (`.scratch/pcm-linter-build/verification/`).
 
@@ -44,5 +45,7 @@ binaries before they are published (`.github/workflows/release.yml`).
 
 Provenance: reconstructed from the recorded guest logs listed above; the
 original one-off manifest was not preserved. The committed suite reproduces
-all 35 recorded PASS lines (modulo the run-directory path and the OS-native
-error text).
+the original 35 recorded PASS lines (modulo the run-directory path and the
+OS-native error text); the expansion cases were authored from the expansion
+spec's per-rule catalog and `docs/lint.md`, then confirmed against the merged
+implementation.

@@ -1,0 +1,3 @@
+for tool = lowLimit to 8
+    message(inLoop)
+next tool

@@ -1,0 +1,3 @@
+if pieces >= 3
+selectCase
+until

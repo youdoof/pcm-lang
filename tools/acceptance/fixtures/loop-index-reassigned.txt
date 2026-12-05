@@ -1,0 +1,3 @@
+for bin = 2 to 8
+bin = bin + 1
+next bin

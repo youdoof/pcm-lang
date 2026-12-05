@@ -1,0 +1,6 @@
+message(initial)
+for index = low to high
+message(inLoop)
+next index
+if mode then
+message(inBranch)

@@ -1,0 +1,6 @@
+message(first)
+repeat
+    carried = input
+    message(carried)
+until ready
+message(carried)

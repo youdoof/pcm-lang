@@ -1,0 +1,6 @@
+message(start)
+for bin = 1 to 3
+    total = bin
+    message(total)
+next bin
+message(total)

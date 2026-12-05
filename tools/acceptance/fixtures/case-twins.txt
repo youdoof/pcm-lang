@@ -1,0 +1,4 @@
+result = 1
+RESULT = 2
+offset = 8
+total = OFFSET + 1

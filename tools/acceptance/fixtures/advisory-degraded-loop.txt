@@ -1,0 +1,3 @@
+for bin = low to 8 junk
+    message(inLoop)
+next bin

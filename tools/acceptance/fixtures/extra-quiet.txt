@@ -1,0 +1,5 @@
+ready:
+goto ready
+power = 2**3
+flag = ready and low
+message(True, FALSE)

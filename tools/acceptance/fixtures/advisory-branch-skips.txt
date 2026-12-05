@@ -1,0 +1,8 @@
+if 1 < 2 then
+    message(beforeLoop)
+    selectCase mode
+        case 1
+            message(inSelection)
+    endSelect
+endif
+message(covered)

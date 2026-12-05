@@ -1,0 +1,4 @@
+selectCase batchSize
+caseElse
+    result = 0
+endSelect

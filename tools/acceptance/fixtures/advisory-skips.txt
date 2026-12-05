@@ -1,0 +1,6 @@
+first = 1
+brokenOne =
+skipped = oops no
+message(skipped)
+unknownStatement x
+message(after)

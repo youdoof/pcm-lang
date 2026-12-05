@@ -1,5 +1,5 @@
 {
-  "comment": "35-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
+  "comment": "63-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
   "cases": [
     {
       "name": "relative reference file",
@@ -414,6 +414,326 @@
       "expect": {
         "exit": 0,
         "stdout": "bypass.txt:1: advisory: This script may read mode before assigning it. Check that a value is available when this line runs.\nbypass.txt:6: advisory: This script may read slot before assigning it. Check that a value is available when this line runs.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unterminated string literal",
+      "args": [
+        "unterminated-string.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unterminated-string.txt:1: error: This string literal has no closing quote.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "two-name assignment target",
+      "args": [
+        "two-name-target.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "two-name-target.txt:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "string literal as index",
+      "args": [
+        "string-literal-index.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "string-literal-index.txt:1: error: The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unbalanced parentheses",
+      "args": [
+        "unbalanced-parentheses.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unbalanced-parentheses.txt:1: error: The parentheses on this line do not balance, so the expression is not evaluated. Close the parentheses.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "malformed block headers",
+      "args": [
+        "malformed-headers.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "malformed-headers.txt:1: error: The if statement is missing its then.\nmalformed-headers.txt:2: error: The selectCase statement is missing its test expression.\nmalformed-headers.txt:3: error: The until statement is missing its condition.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "caseElse without case",
+      "args": [
+        "caseelse-no-case.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "caseelse-no-case.txt:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "step 0",
+      "args": [
+        "step-zero.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "step-zero.txt:1: warning: step 0 adds nothing to the index and the loop can repeat indefinitely. Use a nonzero step.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "loop index reassigned in body",
+      "args": [
+        "loop-index-reassigned.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "loop-index-reassigned.txt:2: warning: The loop index bin is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "quoted Boolean",
+      "args": [
+        "quoted-boolean.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "quoted-boolean.txt:1: warning: The parameter holds the text \"true\", not a Boolean. Use true or false without quotes.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "digit-leading indexed assignment target",
+      "args": [
+        "digit-leading-indexed-target.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "digit-leading-indexed-target.txt:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "comparison with unparenthesized + or -",
+      "args": [
+        "comparison-grouping.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "comparison-grouping.txt:1: warning: PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "default near-misses stay quiet",
+      "args": [
+        "default-quiet.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "extra-warning near-misses stay quiet",
+      "args": [
+        "-x",
+        "extra-quiet.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "case-twin names default silent",
+      "args": [
+        "case-twins.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "case-twin names fire with -x",
+      "args": [
+        "-x",
+        "case-twins.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "case-twins.txt:2: warning: RESULT defines a separate parameter from result; PCM names are case-sensitive.\ncase-twins.txt:4: warning: OFFSET defines a separate parameter from offset; PCM names are case-sensitive.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "and/or mixing default silent",
+      "args": [
+        "and-or-mixing.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "and/or mixing fires with --extra-warnings",
+      "args": [
+        "--extra-warnings",
+        "and-or-mixing.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "and-or-mixing.txt:1: warning: and and or have the same precedence, so PCM groups this condition from left to right. Add inner parentheses to make the grouping explicit.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "chained ** default silent",
+      "args": [
+        "chained-power.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "chained ** fires with -x",
+      "args": [
+        "-x",
+        "chained-power.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "chained-power.txt:1: warning: PCM groups chained ** from left to right: 2**3**2 is (2**3)**2. Add parentheses to make the grouping explicit.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "for/next body assignments do not survive past next",
+      "args": [
+        "--external-params",
+        "advisory-loop.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "advisory-loop.txt:1: advisory: This script may read start before assigning it. Check that a value is available when this line runs.\nadvisory-loop.txt:6: advisory: This script may read total before assigning it. Check that a value is available when this line runs.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "for/next header reads checked against the incoming state",
+      "args": [
+        "--external-params",
+        "advisory-loop-header.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "advisory-loop-header.txt:1: advisory: This script may read i before assigning it. Check that a value is available when this line runs.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "repeat/until assignments survive past until",
+      "args": [
+        "--external-params",
+        "advisory-repeat.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "advisory-repeat.txt:1: advisory: This script may read first before assigning it. Check that a value is available when this line runs.\nadvisory-repeat.txt:3: advisory: This script may read input before assigning it. Check that a value is available when this line runs.\nadvisory-repeat.txt:5: advisory: This script may read ready before assigning it. Check that a value is available when this line runs.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "one note per stop with the -e short form",
+      "args": [
+        "-e",
+        "advisory-skips.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "advisory-skips.txt:4: advisory: This script may read skipped before assigning it. Check that a value is available when this line runs.\nadvisory-skips.txt:6: advisory: This script may read after before assigning it. Check that a value is available when this line runs.\nadvisory-skips.txt: note: External-parameter analysis did not check the statement at line 2; reads there may be missed.\nadvisory-skips.txt: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\nadvisory-skips.txt: note: External-parameter analysis did not check the statement at line 5; reads there may be missed.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "skip inside a supported branch stops only that statement",
+      "args": [
+        "--external-params",
+        "advisory-branch-skips.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "advisory-branch-skips.txt:2: advisory: This script may read beforeLoop before assigning it. Check that a value is available when this line runs.\nadvisory-branch-skips.txt:8: advisory: This script may read covered before assigning it. Check that a value is available when this line runs.\nadvisory-branch-skips.txt: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "notes follow the file's findings in line order",
+      "args": [
+        "--external-params",
+        "advisory-ordering.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "advisory-ordering.txt:1: advisory: This script may read initial before assigning it. Check that a value is available when this line runs.\nadvisory-ordering.txt:2: advisory: This script may read low before assigning it. Check that a value is available when this line runs.\nadvisory-ordering.txt:2: advisory: This script may read high before assigning it. Check that a value is available when this line runs.\nadvisory-ordering.txt:3: advisory: This script may read inLoop before assigning it. Check that a value is available when this line runs.\nadvisory-ordering.txt:5: error: Missing endif for this if block.\nadvisory-ordering.txt: note: External-parameter analysis did not check the statement at line 5; reads there may be missed.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "never-runs loop note",
+      "args": [
+        "--external-params",
+        "advisory-never-runs.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "advisory-never-runs.txt:1: advisory: This script may read lowLimit before assigning it. Check that a value is available when this line runs.\nadvisory-never-runs.txt: note: External-parameter analysis did not check the body of the loop at line 1; its start value is empty and CALYPSO skips it.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "degraded for header gets the per-stop note",
+      "args": [
+        "--external-params",
+        "advisory-degraded-loop.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "advisory-degraded-loop.txt: note: External-parameter analysis did not check the statement at line 1; reads there may be missed.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "help text",
+      "args": [
+        "--help"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "Usage: pcm-lint [--external-params] [--extra-warnings] [--help] [--] FILE...\n\npcm-lint checks PCM scripts without executing them and prints each finding as \"path:line: kind: message\". Only error findings give exit status 1; warnings, advisories, and notes never do.\n\nOptions:\n  --external-params, -e\n        Run the external-parameter advisory: report bare reads of external parameters — parameters the script reads but does not assign — which the default checks never report. One note names each statement the advisory could not check; a goto anywhere in the script skips the advisory for the whole file.\n  --extra-warnings, -x\n        Turn on the extra warning checks: checks that may fire on correct scripts, so they stay off by default.\n  --help, -h\n        Print this usage text and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nDefault checks (always on):\n  missing block terminator (error) — a recognized block never reaches its closing keyword.\n  for/next index mismatch (error) — the name after next differs from the index in the for header.\n  malformed block header (error) — an if without then, a selectCase without a test expression, or a bare until; other malformed-looking headers stay silent.\n  caseElse without case (error) — only the default branch can run, because no case precedes caseElse.\n  digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.\n  two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.\n  unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.\n  string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.\n  unbalanced parentheses (error) — the line's parentheses do not balance, so the expression is not evaluated.\n  step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index and can repeat indefinitely.\n  loop index reassigned (warning) — the body assigns the loop index, which PCM reads back before adding the step.\n  quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text \"true\" or \"false\" instead of the unquoted Boolean.\n  comparison with unparenthesized + or - (warning) — a comparison and a binary + or - share one parenthesis group, which PCM groups at one left-to-right level.\n\nExtra checks, on with --extra-warnings:\n  case-twin names (warning) — a name differs only in case from an earlier one, so the two spellings define separate parameters.\n  and/or mixing (warning) — and and or share one parenthesis group, which PCM groups from left to right.\n  chained ** (warning) — two ** operators share one parenthesis group, which PCM evaluates from left to right.\n\nThe repository's linter guide (docs/lint.md) describes every check with examples.\n",
         "stderr": ""
       }
     }
