@@ -57,6 +57,16 @@ job:1: error: Missing next for this for block.
 
 Default because the block pairing is reliable: the check fires only when no closing keyword pairs with the opener, and it stays silent when crossed or ambiguous closers make the pairing uncertain rather than guess.
 
+The `next` and `until` closers match by prefix, not by whole word: any line starting with `next` closes a `for`, and any line starting with `until` closes a `repeat`, even without a space after the keyword. This block is complete and draws no report:
+
+```text
+for bin = 1 to 3
+    total = total + bin
+nextthing
+```
+
+That is deliberate: the script scanner in CALYPSO closes blocks on the same prefixes when the script runs, so a line like `nextthing` really does close the `for` there, and the linter agrees with what executes. A "Missing next" report means the block held no line the linter reads as a closer — and a `nextthing` line does count.
+
 ### `for`/`next` index mismatch (error)
 
 The name after `next` differs from the index in the `for` header.
