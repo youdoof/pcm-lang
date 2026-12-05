@@ -11,7 +11,8 @@ func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 	if strings.HasPrefix(line.text, `"`) {
 		return blockKind{}, false, false
 	}
-	// The loop scanners match these closing prefixes even without a space.
+	// The loop scanners match these closing prefixes even without a space;
+	// docs/lint.md ("Missing block terminator") explains the choice to users.
 	lower := strings.ToLower(line.maskedCode)
 	if strings.HasPrefix(lower, forBlock.closing) {
 		suffix := nextIndex(line.maskedCode)
