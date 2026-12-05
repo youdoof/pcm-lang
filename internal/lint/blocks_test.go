@@ -248,10 +248,9 @@ func TestAssignsIndexNeedsAPlainExactNameTarget(t *testing.T) {
 		{"comparison is not an assignment", "i == 3", "i", false},
 		{"empty right side is not an assignment", "i =", "i", false},
 		{"case-distinct target", "i = 3", "I", false},
-		// assignsIndex itself has no label exemption; the caller validates
-		// the index name against forIndexName, so a digit-leading index
-		// never reaches this check.
-		{"digit-leading index target", "5=3", "5", true},
+		// The label rejection lives inside assignsIndex, regardless of the
+		// index the caller passes; see its doc comment.
+		{"digit-leading jump label is not an assignment", "5=3", "5", false},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

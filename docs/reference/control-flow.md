@@ -36,7 +36,7 @@ PCM evaluates the start, end, and step before entering the loop. It runs the bod
 
 A missing `next` warns and skips the incomplete loop. If the start, end, or step evaluates to a non-number, PCM warns and skips the body. Match the name after `next` to the one after `for`: a mismatched `next otherIndex` makes `otherIndex` the index the loop updates. Keep the index unchanged in the body, since PCM reads it back before adding the step. Use a nonzero step; `step 0` adds nothing to the index and can repeat indefinitely.
 
-In `for tool = 2 to 8` with `next tool`, PCM reads the `to` in `tool` as the separator, so the start value is empty. In an idle PCM editor **Compute** check, PCM warns about the start value and skips the loop. Use an unambiguous index name such as `bin` in both lines.
+In `for tool = 2 to 8` with `next tool`, PCM reads the `to` in `tool` as the separator, so the start value is empty. In an idle PCM editor **Compute** check, PCM warns about the start value and skips the loop. The documented syntax above does not describe this split; the behavior and the exact warning wording have not been verified on an installed 2021 build. Use an unambiguous index name such as `bin` in both lines.
 
 ## Run at least once with `repeat`
 

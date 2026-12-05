@@ -57,6 +57,16 @@ job:1: error: Missing next for this for block.
 
 Default because the block pairing is reliable: the check fires only when no closing keyword pairs with the opener, and it stays silent when crossed or ambiguous closers make the pairing uncertain rather than guess.
 
+The `next` and `until` closers match by prefix, not by whole word: any line starting with `next` closes a `for`, and any line starting with `until` closes a `repeat`, even without a space after the keyword. This block is complete and draws no report:
+
+```text
+for bin = 1 to 3
+    total = total + bin
+nextthing
+```
+
+That is deliberate: a line like `nextthing` counts as a closer for the linter. Whether the script scanner in CALYPSO closes blocks on the same prefixes when the script runs has not been verified on an installed 2021 build. A "Missing next" report means the block held no line the linter reads as a closer — and a `nextthing` line does count.
+
 ### `for`/`next` index mismatch (error)
 
 The name after `next` differs from the index in the `for` header.
@@ -328,7 +338,7 @@ job: note: External-parameter analysis did not check the statement at line 2; re
 
 Two further note forms exist:
 
-- A `for` loop whose header empties the start value under CALYPSO's own header-splitting rule (an index name containing `to` or `step`, such as `for tool = 2 to 8`, or a `to` inside a quoted start value) is never run by CALYPSO, so the advisory skips its body too. A malformed `for` header — trailing text, a second `step`, a blank start value — gets no such claim: the advisory falls back to the ordinary per-stop note above:
+- A `for` loop whose header empties the start value under CALYPSO's own header-splitting rule (an index name containing `to` or `step`, such as `for tool = 2 to 8`, or a `to` inside a quoted start value) is never run by CALYPSO, so the advisory skips its body too. That split rule is not described by the manual's documented loop syntax and has not been verified on an installed 2021 build. A malformed `for` header — trailing text, a second `step`, a blank start value — gets no such claim: the advisory falls back to the ordinary per-stop note above:
 
   ```text
   for tool = 2 to 8
