@@ -9,7 +9,10 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  # Build each target with the flags recorded in the release verification
+  # (README "Build and test"), run the 35-case CLI acceptance suite on a real
+  # OS of that target, and hand the exact built binary to the publish job.
+  linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,11 +26,58 @@ jobs:
 
       - name: Build
         run: |
-          mkdir -p dist/linux dist/windows
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-            go build -trimpath -ldflags "-s -w" -o dist/linux/pcm-lint ./cmd/pcm-lint
-          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 \
-            go build -trimpath -ldflags "-s -w" -o dist/windows/pcm-lint.exe ./cmd/pcm-lint
+          mkdir -p dist/linux
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 \
+            go build -buildvcs=false -trimpath -o dist/linux/pcm-lint ./cmd/pcm-lint
+
+      - name: Acceptance
+        run: python3 tools/acceptance/run_acceptance.py --exe dist/linux/pcm-lint
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/linux
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test -count=1 ./...
+
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p dist/windows
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v1 \
+            go build -buildvcs=false -trimpath -o dist/windows/pcm-lint.exe ./cmd/pcm-lint
+
+      - name: Acceptance
+        run: pwsh tools/acceptance/run_acceptance.ps1 -ExePath dist/windows/pcm-lint.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/windows
+
+  publish:
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: dist/linux
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: dist/windows
 
       - name: Package
         run: |

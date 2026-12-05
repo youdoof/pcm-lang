@@ -17,3 +17,32 @@ jobs:
 
       - name: Verify
         run: make verify
+
+  # Run the 35-case CLI acceptance suite against a host-native build on both
+  # target OSes, so the published behavior is exercised on every change.
+  acceptance:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build
+        shell: bash
+        run: |
+          suffix=""
+          if [ "${{ matrix.os }}" = "windows-latest" ]; then suffix=".exe"; fi
+          go build -o "${{ runner.temp }}/accept/pcm-lint$suffix" ./cmd/pcm-lint
+
+      - name: Acceptance (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: python3 tools/acceptance/run_acceptance.py --exe "${{ runner.temp }}/accept/pcm-lint"
+
+      - name: Acceptance (Windows)
+        if: matrix.os == 'windows-latest'
+        run: pwsh tools/acceptance/run_acceptance.ps1 -ExePath "${{ runner.temp }}/accept/pcm-lint.exe"
