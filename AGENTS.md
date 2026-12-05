@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues and specs live as local Markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+Issues and specs live as local Markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`. `.scratch/` is gitignored and hidden from glob-style searches; list its contents with `ls`.
 
 ### Triage labels
 
@@ -34,10 +34,10 @@ All Go tooling is standard; no gate needs a new dependency. CI (`.github/workflo
 
 - format: enforced via `check-fmt`, green
 - vet: green, 0 violations
-- tests: suite lives in `cmd/pcm-lint`; `internal/lint` has no test files (route: add table tests for `internal/lint` starting with `analyze.go`, then consider a coverage threshold once the suite exceeds ~50 tests)
+- tests: suite lives in `cmd/pcm-lint`; `internal/lint` has no test files (route: add table tests for `internal/lint` starting with `analyze.go`, then consider a coverage threshold once the suite exceeds ~50 tests). The 2026-12-04 expansion roughly doubled the module to ~800 lines, all covered only through the CLI fixture seam — see `.scratch/lint-internal-tests/`
 - CI: wired, verify-only
 
 ### Conventions the gates cannot catch
 
-- Evidence labels (`Documented`/`Observed in CALYPSO`) per `docs/reference/README.md` — content judgment, not checkable mechanically.
+- Evidence labels per `docs/reference/README.md` — content judgment, not checkable mechanically; that doc is the single source of truth for the label names.
 - The public-surface guard catches its pattern list only; anything in `sources/` or `.scratch/` must never be pasted verbatim (see `~/Documents/AGENTS.md`).
