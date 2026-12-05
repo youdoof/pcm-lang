@@ -197,11 +197,12 @@ func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigne
 		return assigned, a.skipStatement(i, end)
 	}
 	if startValueEmpty(line.text) {
-		// Documented never-runs mirror: CALYPSO evaluates the header
-		// expressions, warns about the empty start, and skips the loop.
+		// Never-runs mirror: CALYPSO evaluates the header expressions,
+		// warns about the empty start, and skips the loop. The split behind
+		// startValueEmpty is source-derived, not yet verified on an
+		// installed 2021 build; its evidence caveats live on that function.
 		// Only a header that parses as a usable `index = start to end
-		// [step increment]` header reaches this path, so the empty-start
-		// claim in the note is the documented one.
+		// [step increment]` header reaches this path.
 		a.findings = appendReadFindings(a.findings, line.number, reads, assigned)
 		a.notes = append(a.notes, noteAt{line.number, fmt.Sprintf(neverRunsNote, line.number)})
 		return assigned, resume
@@ -295,11 +296,18 @@ func parseForHeader(header string) (reads []string, opaque, strict bool) {
 	return p.reads, p.opaque, p.token == ""
 }
 
-// startValueEmpty mirrors CALYPSO's documented header split: the lowercased
-// line is cut at the first `to` or `step` substring — no word boundaries,
-// quoted strings included. The start value is the text between the `=` and
-// that cut; when the cut lands inside the index name or inside a quoted start
-// expression, the value is empty and CALYPSO skips the loop.
+// startValueEmpty mirrors CALYPSO's header split, a source-derived behavior
+// that has not been verified on an installed 2021 build: the lowercased line
+// is cut at the first `to` or `step` substring — no word boundaries, quoted
+// strings included. The start value is the text between the `=` and that cut;
+// when the cut lands inside the index name or inside a quoted start
+// expression, the value is empty and CALYPSO skips the loop with a warning.
+// The CALYPSO 2021 PCM guide documents only the loop syntax itself ("PCM
+// functions: Conditions/Loops," `for index=start to end [step]`,
+// pp. 1-125–1-126), not the split. Evidence caveats: for an index name
+// containing `step` the source-derived failure lands on the end value rather
+// than the start, and the outcome for a `to` buried mid-name is not fully
+// pinned down.
 func startValueEmpty(header string) bool {
 	lower := strings.ToLower(header)
 	equals := strings.Index(lower, "=")

@@ -158,8 +158,9 @@ func TestNeverRunsPartition(t *testing.T) {
 		},
 		{
 			name: "an index containing the to substring empties the start value",
-			// The documented header split cuts at the first to substring
-			// without word boundaries, so the cut lands before the =.
+			// The source-derived header split cuts at the first to
+			// substring without word boundaries, so the cut lands before
+			// the =.
 			source: "for total = 1 to 5\nw = q\nnext total\n",
 			notes:  []string{neverRunsNoteAt(1)},
 		},
@@ -306,7 +307,7 @@ func TestParseForHeaderStrictness(t *testing.T) {
 	}
 }
 
-func TestStartValueEmptyMirrorsTheDocumentedHeaderSplit(t *testing.T) {
+func TestStartValueEmptyMirrorsTheSourceDerivedHeaderSplit(t *testing.T) {
 	tests := []struct {
 		header string
 		want   bool
