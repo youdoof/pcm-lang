@@ -328,7 +328,7 @@ job: note: External-parameter analysis did not check the statement at line 2; re
 
 Two further note forms exist:
 
-- A `for` loop whose header empties the start value under CALYPSO's own header-splitting rule (an index name containing `to` or `step`, such as `for tool = 2 to 8`, or a `to` inside a quoted start value) is never run by CALYPSO, so the advisory skips its body too:
+- A `for` loop whose header empties the start value under CALYPSO's own header-splitting rule (an index name containing `to` or `step`, such as `for tool = 2 to 8`, or a `to` inside a quoted start value) is never run by CALYPSO, so the advisory skips its body too. A malformed `for` header — trailing text, a second `step`, a blank start value — gets no such claim: the advisory falls back to the ordinary per-stop note above:
 
   ```text
   for tool = 2 to 8

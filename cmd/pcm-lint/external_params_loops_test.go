@@ -124,32 +124,33 @@ next bin
 	checkRun(t, dir, []string{"--external-params", "live"},
 		advisory("live", 2, "inLoop"), "", 0)
 
-	// A header the block scan recognizes but the strict parse rejects takes
-	// the never-runs path, not the unsupported-statement stop: the reads in
-	// its header expressions are checked, the body stays unchecked, and one
-	// never-runs note marks the loop.
+	// A header the block scan recognizes but the strict parse rejects has
+	// no documented CALYPSO behavior, so the advisory degrades the whole
+	// loop as an unsupported statement: one per-stop note at the header,
+	// the body unchecked, and no consequence claimed about the start value.
 	writeScript(t, dir, "trailing-junk", `for bin = low to 8 junk
     message(inLoop)
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "trailing-junk"},
-		advisory("trailing-junk", 1, "low")+neverRuns("trailing-junk", 1), "", 0)
+		stopNote("trailing-junk", 1), "", 0)
 
 	writeScript(t, dir, "double-step", `for bin = low to 8 step 2 step 1
     message(inLoop)
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "double-step"},
-		advisory("double-step", 1, "low")+neverRuns("double-step", 1), "", 0)
+		stopNote("double-step", 1), "", 0)
 
-	// A start value that is blank after the header split empties it takes
-	// the never-runs path too, consistent with the note's wording.
+	// A blank start field also leaves the header without a usable parse,
+	// so it degrades as an unsupported statement rather than claiming the
+	// documented empty-start behavior.
 	writeScript(t, dir, "blank-start", `for bin = to 3 to 5
     message(inLoop)
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "blank-start"},
-		advisory("blank-start", 1, "to")+neverRuns("blank-start", 1), "", 0)
+		stopNote("blank-start", 1), "", 0)
 
 	// A for header with no usable structure at all is not recognized by the
 	// block scan, so it degrades as an unsupported statement instead.
