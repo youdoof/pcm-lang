@@ -65,7 +65,7 @@ for bin = 1 to 3
 nextthing
 ```
 
-That is deliberate: the script scanner in CALYPSO closes blocks on the same prefixes when the script runs, so a line like `nextthing` really does close the `for` there, and the linter agrees with what executes. A "Missing next" report means the block held no line the linter reads as a closer — and a `nextthing` line does count.
+That is deliberate: a line like `nextthing` counts as a closer for the linter. Whether the script scanner in CALYPSO closes blocks on the same prefixes when the script runs has not been verified on an installed 2021 build. A "Missing next" report means the block held no line the linter reads as a closer — and a `nextthing` line does count.
 
 ### `for`/`next` index mismatch (error)
 
