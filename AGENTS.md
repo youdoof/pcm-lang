@@ -21,6 +21,8 @@ This is a single-context repo; read the root `GLOSSARY.md` and relevant decision
 3. `build` — `go build ./...`
 4. `test` — `go test -count=1 ./...`
 
+`make release-smoke` builds a host-native binary and runs the 35-case CLI acceptance suite in `tools/acceptance/` against it. CI additionally runs that suite on Ubuntu and Windows; `release.yml` runs it per release target before publishing.
+
 All Go tooling is standard; no gate needs a new dependency. CI (`.github/workflows/ci.yml`) runs `make verify` on every push to master and every PR; `release.yml` runs tests on tag pushes.
 
 ### Hook inventory
@@ -35,7 +37,8 @@ All Go tooling is standard; no gate needs a new dependency. CI (`.github/workflo
 - format: enforced via `check-fmt`, green
 - vet: green, 0 violations
 - tests: suites live in `cmd/pcm-lint` (CLI fixtures, the contract layer) and `internal/lint` (in-package table tests, 68 functions / 367 cases, 97.5% statement coverage, added 2026-12-05 per the ledger route). The ledger's coverage-threshold trigger (~50 tests) is now met — deciding whether to add a fail-under gate is a pending decision. Known observations recorded in `.scratch/lint-internal-tests/issues/01-…md` (indexed-base reads not recorded; `for total` never-runs; no-space closer prefixes; `assignsIndex` label exemption) are follow-up candidates, not defects to fix silently
-- CI: wired, verify-only
+- CI: wired, verify-only, plus the acceptance suite on both OSes
+- acceptance: 35-case CLI suite (`tools/acceptance/`) green, wired into `make release-smoke`, `ci.yml` (ubuntu + windows), and `release.yml` (per target); the manifest pins exact CLI output, so any CLI change fails it until the manifest is updated deliberately
 
 ### Conventions the gates cannot catch
 
