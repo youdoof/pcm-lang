@@ -2,10 +2,6 @@ package lint
 
 import "testing"
 
-func kindToken(kind shapeKind, text string, level int) shapeToken {
-	return shapeToken{kind: kind, text: text, level: level}
-}
-
 func TestScanShapeTagsKindsLevelsAndSigns(t *testing.T) {
 	tests := []struct {
 		name     string

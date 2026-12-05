@@ -1,28 +1,9 @@
 package lint
 
 import (
-	"fmt"
+	"reflect"
 	"testing"
 )
-
-func advisoryAt(line int, name string) Finding {
-	return Finding{line, Advisory, fmt.Sprintf(
-		"This script may read %s before assigning it. Check that a value is available when this line runs.", name)}
-}
-
-func skipNoteAt(line int) string {
-	return fmt.Sprintf(skipStatementNote, line)
-}
-
-func neverRunsNoteAt(line int) string {
-	return fmt.Sprintf(neverRunsNote, line)
-}
-
-func runAdvisory(t *testing.T, source string) ([]Finding, []string) {
-	t.Helper()
-	lines := sourceLines(source)
-	return externalParameterFindings(lines, findBlocks(lines))
-}
 
 func TestAdvisoryFlagsUnassignedReads(t *testing.T) {
 	findings, notes := runAdvisory(t, "x = y\n")
@@ -317,7 +298,7 @@ func TestParseForHeaderStrictness(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			reads, opaque, strict := parseForHeader(test.header)
-			if !equalStringSlices(reads, test.reads) || opaque != test.opaque || strict != test.strict {
+			if !reflect.DeepEqual(reads, test.reads) || opaque != test.opaque || strict != test.strict {
 				t.Fatalf("parseForHeader(%q) = (%q, %v, %v), want (%q, %v, %v)",
 					test.header, reads, opaque, strict, test.reads, test.opaque, test.strict)
 			}

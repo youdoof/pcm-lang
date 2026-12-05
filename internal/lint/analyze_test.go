@@ -1,23 +1,6 @@
 package lint
 
-import (
-	"reflect"
-	"testing"
-)
-
-func checkFindings(t *testing.T, got, want []Finding) {
-	t.Helper()
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("findings\n got: %+v\nwant: %+v", got, want)
-	}
-}
-
-func checkNotes(t *testing.T, got, want []string) {
-	t.Helper()
-	if len(got) != len(want) || !reflect.DeepEqual(got, want) && len(got) > 0 {
-		t.Fatalf("notes\n got: %q\nwant: %q", got, want)
-	}
-}
+import "testing"
 
 func TestAnalyzeSortsFindingsIntoLineOrder(t *testing.T) {
 	// The block check reports at the next line, the assignment check at the

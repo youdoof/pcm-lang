@@ -1,6 +1,9 @@
 package lint
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestExtraExpressionFindings(t *testing.T) {
 	tests := []struct {
@@ -56,7 +59,7 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "a case-distinct spelling is reported once at the later line",
 			source: "a = 1\nA = 2\n",
 			want: []Finding{
-				{2, Warning, "A defines a separate parameter from a; PCM names are case-sensitive."},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
 			},
 		},
 		{
@@ -67,8 +70,8 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "each new spelling is reported against the first",
 			source: "aB = 1\nAB = 2\nAb = 3\n",
 			want: []Finding{
-				{2, Warning, "AB defines a separate parameter from aB; PCM names are case-sensitive."},
-				{3, Warning, "Ab defines a separate parameter from aB; PCM names are case-sensitive."},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "AB", "aB")},
+				{3, Warning, fmt.Sprintf(caseTwinMessage, "Ab", "aB")},
 			},
 		},
 		{
@@ -91,7 +94,7 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "an indexed base counts as a name",
 			source: "a[1] = 2\nA[1] = 3\n",
 			want: []Finding{
-				{2, Warning, "A defines a separate parameter from a; PCM names are case-sensitive."},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
 			},
 		},
 		{

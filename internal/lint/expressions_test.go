@@ -1,16 +1,10 @@
 package lint
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 )
-
-func runStatement(t *testing.T, text string) (target string, valid bool, parser *expressionParser) {
-	t.Helper()
-	parser = newExpressionParser(text)
-	target, valid = parser.statement()
-	return target, valid, parser
-}
 
 func TestStatementAcceptsAssignmentsIndexedWritesAndCalls(t *testing.T) {
 	tests := []struct {
@@ -108,11 +102,21 @@ func TestReadsStopAtTheFirstOpaqueCall(t *testing.T) {
 		{"two unknown calls", "x = f(y) + g(z)", []string{"y"}, true},
 		{"call without arguments reads nothing", "x = foo()", nil, true},
 		{"assignment right side only", "y = x", []string{"x"}, false},
+		{
+			// Pinned as the recorded observation, not the desired behavior:
+			// for an indexed base the parser records a read of the index i
+			// but never a read of the base a. Follow-up candidate: decide
+			// whether the base should count as a read.
+			name:   "indexed base records the index read only",
+			text:   "x = a[i]",
+			reads:  []string{"i"},
+			opaque: false,
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			_, _, parser := runStatement(t, test.text)
-			if !equalStringSlices(parser.reads, test.reads) || parser.opaque != test.opaque {
+			if !reflect.DeepEqual(parser.reads, test.reads) || parser.opaque != test.opaque {
 				t.Fatalf("statement(%q) reads %q opaque %v, want reads %q opaque %v",
 					test.text, parser.reads, parser.opaque, test.reads, test.opaque)
 			}
@@ -142,16 +146,4 @@ func TestIsBinaryOperatorCoversArithmeticLogicAndComparison(t *testing.T) {
 			t.Fatalf("isBinaryOperator(%q) = true, want false", op)
 		}
 	}
-}
-
-func equalStringSlices(got, want []string) bool {
-	if len(got) != len(want) {
-		return false
-	}
-	for i := range got {
-		if got[i] != want[i] {
-			return false
-		}
-	}
-	return true
 }

@@ -4,15 +4,6 @@ import (
 	"testing"
 )
 
-func lineOf(t *testing.T, text string) sourceLine {
-	t.Helper()
-	lines := sourceLines(text)
-	if len(lines) != 1 {
-		t.Fatalf("sourceLines(%q) returned %d lines, want 1", text, len(lines))
-	}
-	return lines[0]
-}
-
 func TestBlockBoundaryRecognizesReliableOpenersAndClosers(t *testing.T) {
 	tests := []struct {
 		name   string
