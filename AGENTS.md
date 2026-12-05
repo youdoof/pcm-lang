@@ -36,7 +36,7 @@ All Go tooling is standard; no gate needs a new dependency. CI (`.github/workflo
 
 - format: enforced via `check-fmt`, green
 - vet: green, 0 violations
-- tests: suites live in `cmd/pcm-lint` (CLI fixtures, the contract layer) and `internal/lint` (in-package table tests, 68 functions / 367 cases, 97.5% statement coverage, added 2026-12-05 per the ledger route). The ledger's coverage-threshold trigger (~50 tests) is now met — deciding whether to add a fail-under gate is a pending decision. Known observations recorded in `.scratch/lint-internal-tests/issues/01-…md` (indexed-base reads not recorded; `for total` never-runs; no-space closer prefixes; `assignsIndex` label exemption) are follow-up candidates, not defects to fix silently
+- tests: suites live in `cmd/pcm-lint` (CLI fixtures, the contract layer) and `internal/lint` (in-package table tests, 68 functions / 367 cases). Coverage is gated: `make verify` runs the `cover` target, a 95% statement floor for `internal/lint` (suite at 97.5% since 2026-12-05) — raise the floor as coverage grows, never lower it to make a change pass. Known observations recorded in `.scratch/lint-internal-tests/issues/01-…md` (indexed-base reads not recorded; `for total` never-runs; no-space closer prefixes; `assignsIndex` label exemption) are follow-up candidates, not defects to fix silently
 - CI: wired, verify-only, plus the acceptance suite on both OSes
 - acceptance: 35-case CLI suite (`tools/acceptance/`) green, wired into `make release-smoke`, `ci.yml` (ubuntu + windows), and `release.yml` (per target); the manifest pins exact CLI output, so any CLI change fails it until the manifest is updated deliberately
 
