@@ -1,0 +1,421 @@
+{
+  "comment": "35-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
+  "cases": [
+    {
+      "name": "relative reference file",
+      "args": [
+        "core-syntax.para"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "absolute Unicode path without suffix",
+      "args": [
+        "{run_dir}{p}café core"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "preserve supplied absolute path spelling",
+      "args": [
+        "{run_dir}{p}PCM café broken setup"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "{run_dir}{p}PCM café broken setup:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "missing endif (lf-0bom-0nl)",
+      "args": [
+        "lf-0bom-0nl.para"
+      ],
+      "stage": "missing",
+      "expect": {
+        "exit": 1,
+        "stdout": "lf-0bom-0nl.para:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "missing endif (lf-0bom-1nl)",
+      "args": [
+        "lf-0bom-1nl.para"
+      ],
+      "stage": "missing",
+      "expect": {
+        "exit": 1,
+        "stdout": "lf-0bom-1nl.para:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "missing endif (lf-1bom-0nl)",
+      "args": [
+        "lf-1bom-0nl.para"
+      ],
+      "stage": "missing",
+      "expect": {
+        "exit": 1,
+        "stdout": "lf-1bom-0nl.para:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "missing endif (lf-1bom-1nl)",
+      "args": [
+        "lf-1bom-1nl.para"
+      ],
+      "stage": "missing",
+      "expect": {
+        "exit": 1,
+        "stdout": "lf-1bom-1nl.para:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "missing endif (crlf-0bom-0nl)",
+      "args": [
+        "crlf-0bom-0nl.para"
+      ],
+      "stage": "missing",
+      "expect": {
+        "exit": 1,
+        "stdout": "crlf-0bom-0nl.para:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "missing endif (crlf-0bom-1nl)",
+      "args": [
+        "crlf-0bom-1nl.para"
+      ],
+      "stage": "missing",
+      "expect": {
+        "exit": 1,
+        "stdout": "crlf-0bom-1nl.para:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "missing endif (crlf-1bom-0nl)",
+      "args": [
+        "crlf-1bom-0nl.para"
+      ],
+      "stage": "missing",
+      "expect": {
+        "exit": 1,
+        "stdout": "crlf-1bom-0nl.para:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "missing endif (crlf-1bom-1nl)",
+      "args": [
+        "crlf-1bom-1nl.para"
+      ],
+      "stage": "missing",
+      "expect": {
+        "exit": 1,
+        "stdout": "crlf-1bom-1nl.para:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "added endif (lf-0bom-0nl)",
+      "args": [
+        "lf-0bom-0nl.para"
+      ],
+      "stage": "added",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "added endif (lf-0bom-1nl)",
+      "args": [
+        "lf-0bom-1nl.para"
+      ],
+      "stage": "added",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "added endif (lf-1bom-0nl)",
+      "args": [
+        "lf-1bom-0nl.para"
+      ],
+      "stage": "added",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "added endif (lf-1bom-1nl)",
+      "args": [
+        "lf-1bom-1nl.para"
+      ],
+      "stage": "added",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "added endif (crlf-0bom-0nl)",
+      "args": [
+        "crlf-0bom-0nl.para"
+      ],
+      "stage": "added",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "added endif (crlf-0bom-1nl)",
+      "args": [
+        "crlf-0bom-1nl.para"
+      ],
+      "stage": "added",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "added endif (crlf-1bom-0nl)",
+      "args": [
+        "crlf-1bom-0nl.para"
+      ],
+      "stage": "added",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "added endif (crlf-1bom-1nl)",
+      "args": [
+        "crlf-1bom-1nl.para"
+      ],
+      "stage": "added",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "mixed encodings in one batch",
+      "args": [
+        "utf8.para",
+        "legacy.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "utf8.para:2: error: Missing endif for this if block.\nlegacy.txt:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "argument and physical line order",
+      "args": [
+        "z.para",
+        "a.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "z.para:1: error: Missing endif for this if block.\nz.para:4: error: Missing until for this repeat block.\na.txt:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "dash-leading filename after --",
+      "args": [
+        "--",
+        "-setup"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "-setup:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "missing arguments",
+      "args": [],
+      "expect": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "No input files supplied.\nUsage: pcm-lint [--external-params] [--extra-warnings] [--help] [--] FILE...\n"
+      }
+    },
+    {
+      "name": "invalid option",
+      "args": [
+        "--invalid"
+      ],
+      "expect": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "Unknown option \"--invalid\".\nUsage: pcm-lint [--external-params] [--extra-warnings] [--help] [--] FILE...\n"
+      }
+    },
+    {
+      "name": "read advisory opt-in only",
+      "args": [
+        "read.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "read advisory physical line",
+      "args": [
+        "--external-params",
+        "read.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "read.txt:3: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "loop and goto coverage",
+      "args": [
+        "--external-params",
+        "loop.para",
+        "jump.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "loop.para:5: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs.\njump.txt: note: External-parameter analysis was skipped because the script contains goto.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "coverage notes opt-in only",
+      "args": [
+        "loop.para",
+        "jump.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "coverage does not suppress default errors",
+      "args": [
+        "--external-params",
+        "loop-error.para",
+        "jump-error.para"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "loop-error.para:3: error: Missing endif for this if block.\nloop-error.para: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\njump-error.para:3: error: Missing endif for this if block.\njump-error.para: note: External-parameter analysis was skipped because the script contains goto.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "input failure continues: nonexistent-file",
+      "args": [
+        "nonexistent-file",
+        "a.txt"
+      ],
+      "expect": {
+        "exit": 2,
+        "stdout": "a.txt:2: error: Missing endif for this if block.\n",
+        "stderr": "nonexistent-file: error: Cannot read file: file not found.\n"
+      }
+    },
+    {
+      "name": "input failure continues: folder",
+      "args": [
+        "folder",
+        "a.txt"
+      ],
+      "expect": {
+        "exit": 2,
+        "stdout": "a.txt:2: error: Missing endif for this if block.\n",
+        "stderr": "folder: error: Cannot read file: is a directory.\n"
+      },
+      "expect_windows": {
+        "stderr": "folder: error: Cannot read file: Incorrect function..\n"
+      }
+    },
+    {
+      "name": "input failure continues: unmapped-1252",
+      "args": [
+        "unmapped-1252",
+        "a.txt"
+      ],
+      "expect": {
+        "exit": 2,
+        "stdout": "a.txt:2: error: Missing endif for this if block.\n",
+        "stderr": "unmapped-1252: error: Cannot decode file: byte 0x81 is unmapped in Windows-1252.\n"
+      }
+    },
+    {
+      "name": "loop mismatch and spaced digit-leading assignment",
+      "args": [
+        "other-default-rules.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "other-default-rules.txt:3: error: Expected index bin after next to match this for block.\nother-default-rules.txt:4: error: Assignment target 2offset starts with a digit.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "join covers a name assigned by both branches",
+      "args": [
+        "--external-params",
+        "join.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unknown Boolean condition can bypass both branches",
+      "args": [
+        "--external-params",
+        "bypass.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "bypass.txt:1: advisory: This script may read mode before assigning it. Check that a value is available when this line runs.\nbypass.txt:6: advisory: This script may read slot before assigning it. Check that a value is available when this line runs.\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+// Add two counts and display the total.
+  sample_count = 7 + 2 // Two samples were added.
+
+message("Sample count: ", sample_count)

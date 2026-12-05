@@ -1,0 +1,4 @@
+﻿slotsPacked = 5
+if slotsPacked >= 4 then
+    message("Pack complete")
+endif

@@ -1,0 +1,4 @@
+// default rules
+for bin = 1 to 3
+next loop
+2offset = 12

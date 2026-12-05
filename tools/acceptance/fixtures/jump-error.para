@@ -1,0 +1,5 @@
+goto done
+x = 1
+if slotsPacked >= 4 then
+    message("Pack complete")
+done:

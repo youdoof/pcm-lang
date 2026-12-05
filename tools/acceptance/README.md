@@ -1,0 +1,48 @@
+# pcm-lint CLI acceptance suite
+
+35 cases that pin the public CLI contract of `pcm-lint`: stdout, stderr,
+exit status, and physical line numbers. The suite covers the default
+correctness rules, the opt-in external-parameter advisory and its coverage
+notes, every LF/CRLF × BOM × final-newline combination, batch ordering,
+argument handling, and input-failure continuation. Case names follow the
+recorded guest verification logs (`.scratch/pcm-linter-build/verification/`).
+
+- `manifest.json` — the cases: args, expected outputs, and per-OS overrides
+  where the OS error text or path separator differs. `{run_dir}` and `{p}`
+  are placeholders for the run directory and native path separator.
+- `fixtures/` — the exact input bytes staged into a fresh run directory per
+  case. `missing/` and `added/` hold the eight line-ending variants each and
+  are staged flat when a case names them. `.gitattributes` keeps these bytes
+  untouched by Git.
+- `run_acceptance.py` — runner for POSIX guests and CI (python3, stdlib only).
+- `run_acceptance.ps1` — runner for Windows guests (PowerShell 5.1+, no
+  modules beyond the OS).
+
+## Run it
+
+Against a host-native build (from the repo root):
+
+```sh
+make release-smoke          # builds into a temp dir, runs the Python runner
+```
+
+Against a specific executable, host or guest:
+
+```sh
+python3 tools/acceptance/run_acceptance.py --exe /path/to/pcm-lint
+pwsh tools/acceptance/run_acceptance.ps1 -ExePath C:\path\to\pcm-lint.exe
+```
+
+For a clean-guest check, copy one release executable plus this `tools/acceptance/`
+folder into a writable folder under a standard account and run the runner for
+that guest's OS. The runner needs no toolchain, network, or admin rights; it
+prints the executable's SHA-256 so the log can be tied to a release artifact.
+
+CI runs this suite on `ubuntu-latest` and `windows-latest` on every push and
+pull request (`.github/workflows/ci.yml`), and against the exact release
+binaries before they are published (`.github/workflows/release.yml`).
+
+Provenance: reconstructed from the recorded guest logs listed above; the
+original one-off manifest was not preserved. The committed suite reproduces
+all 35 recorded PASS lines (modulo the run-directory path and the OS-native
+error text).

@@ -1,0 +1,2 @@
+# Byte-exact fixtures: no EOL conversion, no BOM handling.
+tools/acceptance/fixtures/** -text

@@ -1,0 +1,3 @@
+// café sample
+if slotsPacked >= 4 then
+    message("Pack complete")

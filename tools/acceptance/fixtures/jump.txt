@@ -1,0 +1,3 @@
+goto done
+x = 1
+done:

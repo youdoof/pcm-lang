@@ -1,0 +1,6 @@
+if mode then
+    slot = 1
+else
+    slot = 2
+endif
+total = slot

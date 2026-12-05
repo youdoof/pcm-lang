@@ -1,0 +1,3 @@
+for i = 1 to 2
+next i
+if slotsPacked >= 4 then
