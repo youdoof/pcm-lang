@@ -248,9 +248,8 @@ func TestAssignsIndexNeedsAPlainExactNameTarget(t *testing.T) {
 		{"comparison is not an assignment", "i == 3", "i", false},
 		{"empty right side is not an assignment", "i =", "i", false},
 		{"case-distinct target", "i = 3", "I", false},
-		// The label exemption lives inside assignsIndex: a digit-leading
-		// single token is a jump label, not an assignment, regardless of
-		// what the caller passes as the index name.
+		// The label rejection lives inside assignsIndex, regardless of the
+		// index the caller passes; see its doc comment.
 		{"digit-leading jump label is not an assignment", "5=3", "5", false},
 	}
 	for _, test := range tests {
