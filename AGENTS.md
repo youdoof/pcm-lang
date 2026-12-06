@@ -25,14 +25,18 @@ This is a single-context repo; read the root `GLOSSARY.md` and relevant decision
 
 All Go tooling is standard; no gate needs a new dependency. CI (`.github/workflows/ci.yml`) runs `make verify` on every push to master and every PR; `release.yml` runs tests on tag pushes.
 
+Tagging a release is its own gate: a `v*` tag may only be pushed when the latest `master` CI run is green **on the commit the tag points at** — the machine-local pre-push guard enforces this mechanically. Push `master`, let CI finish, then tag; the full procedure is [the release runbook](docs/agents/release.md).
+
 ### Hook inventory
 
 `core.hooksPath` is set to `.githooks/` (repo-local; if unset after a fresh clone, run `git config core.hooksPath .githooks`).
 
 - `.githooks/pre-commit` — delegates to the machine-local public-surface guard (`~/Documents/pcm-lang-guard/hooks/pre-commit`, skipped when absent), then runs `check-fmt vet test`.
-- `.githooks/pre-push` — delegates to the public-surface guard's branch policy (only `master` to origin).
+- `.githooks/pre-push` — delegates to the public-surface guard's branch policy (only `master` and `v*` release tags to origin; tag deletion stays blocked).
 
 ### Ratchet ledger
+
+Claims of **green** mean observed on a real run — a CI run, a release run, or a local gate. A path that is wired but has never completed a real run is recorded as *wired, unexercised*, never as green; raise it to green only after observing it.
 
 - format: enforced via `check-fmt`, green
 - vet: green, 0 violations

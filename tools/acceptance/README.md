@@ -16,8 +16,10 @@ recorded guest verification logs (`.scratch/pcm-linter-build/verification/`).
   are staged flat when a case names them. `.gitattributes` keeps these bytes
   untouched by Git.
 - `run_acceptance.py` — runner for POSIX guests and CI (python3, stdlib only).
-- `run_acceptance.ps1` — runner for Windows guests (PowerShell 5.1+, no
-  modules beyond the OS).
+- `run_acceptance.ps1` — runner for Windows guests (PowerShell 5.1+ and pwsh 7;
+  no modules beyond the OS). The dev host has no PowerShell at all, so this
+  runner is validated only by the Windows CI job — changes to it are unproven
+  until a real Windows run completes.
 
 ## Run it
 
