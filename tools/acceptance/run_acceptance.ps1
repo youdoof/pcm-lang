@@ -75,8 +75,8 @@ try {
         foreach ($property in $case.expect.PSObject.Properties) {
             $expected[$property.Name] = [string]$property.Value
         }
-        $isWindows = [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT
-        $overrideName = if ($isWindows) { "expect_windows" } else { "expect_linux" }
+        $onWindows = [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT
+        $overrideName = if ($onWindows) { "expect_windows" } else { "expect_linux" }
         if ($case.PSObject.Properties[$overrideName]) {
             foreach ($property in $case.PSObject.Properties[$overrideName].Value.PSObject.Properties) {
                 $expected[$property.Name] = [string]$property.Value
