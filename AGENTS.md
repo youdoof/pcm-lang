@@ -32,7 +32,7 @@ Tagging a release is its own gate: a `v*` tag may only be pushed when the latest
 `core.hooksPath` is set to `.githooks/` (repo-local; if unset after a fresh clone, run `git config core.hooksPath .githooks`).
 
 - `.githooks/pre-commit` — delegates to the machine-local public-surface guard (`~/Documents/pcm-lang-guard/hooks/pre-commit`, skipped when absent), then runs `check-fmt vet test`.
-- `.githooks/pre-push` — delegates to the public-surface guard's branch policy (only `master` and `v*` release tags to origin; tag deletion stays blocked).
+- `.githooks/pre-push` — delegates to the public-surface guard: only `master` and `v*` release tags to origin, the tag additionally gated on a green CI run for the tagged commit (see "Gates and verify"); tag deletion stays blocked.
 
 ### Ratchet ledger
 
