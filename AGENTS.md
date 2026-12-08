@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues and specs live as local Markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`. `.scratch/` is gitignored and hidden from glob-style searches; list its contents with `ls`.
+Maintainers track issues and specs as local Markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`. That directory is Git-ignored, absent from a fresh clone, and hidden from glob-style searches; list it with `ls` when present.
 
 ### Triage labels
 
@@ -10,7 +10,7 @@ Use the standard labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 ### Domain docs
 
-This is a single-context repo; read the root `GLOSSARY.md` and relevant decisions in `docs/adr/`. See `docs/agents/domain.md`.
+This is a single-context repo; read the root `GLOSSARY.md`, and any decision records in `docs/adr/` if that directory exists. See `docs/agents/domain.md`.
 
 ### Gates and verify
 
@@ -31,8 +31,8 @@ Tagging a release is its own gate: a `v*` tag may only be pushed when the latest
 
 `core.hooksPath` is set to `.githooks/` (repo-local; if unset after a fresh clone, run `git config core.hooksPath .githooks`).
 
-- `.githooks/pre-commit` — delegates to the machine-local public-surface guard (`~/Documents/pcm-lang-guard/hooks/pre-commit`, skipped when absent), then runs `check-fmt vet test`.
-- `.githooks/pre-push` — delegates to the public-surface guard: only `master` and `v*` release tags to origin, the tag additionally gated on a green CI run for the tagged commit (see "Gates and verify"); tag deletion stays blocked.
+- `.githooks/pre-commit` — delegates to an optional machine-local public-surface check (an unpublished local script; skipped when not installed), then runs `check-fmt vet test`.
+- `.githooks/pre-push` — delegates to the same optional check: only `master` and `v*` release tags to origin, the tag additionally gated on a green CI run for the tagged commit (see "Gates and verify"); tag deletion stays blocked.
 
 ### Ratchet ledger
 
@@ -40,11 +40,11 @@ Claims of **green** mean observed on a real run — a CI run, a release run, or 
 
 - format: enforced via `check-fmt`, green
 - vet: green, 0 violations
-- tests: suites live in `cmd/pcm-lint` (CLI fixtures, the contract layer) and `internal/lint` (in-package table tests, 68 functions / 367 cases). Coverage is gated: `make verify` runs the `cover` target, a 97% statement floor for `internal/lint` (raised from 95% on 2026-12-05; suite at 97.6%) — raise the floor as coverage grows, never lower it to make a change pass. Known observations recorded in `.scratch/lint-internal-tests/issues/01-…md` (indexed-base reads not recorded; `for total` never-runs; no-space closer prefixes; `assignsIndex` label exemption) are follow-up candidates, not defects to fix silently
+- tests: suites live in `cmd/pcm-lint` (CLI fixtures, the contract layer) and `internal/lint` (in-package table tests, 68 functions / 367 cases). Coverage is gated: `make verify` runs the `cover` target, a 97% statement floor for `internal/lint` (raised from 95% on 2026-12-05; suite at 97.6%) — raise the floor as coverage grows, never lower it to make a change pass. Known gaps (indexed-base reads not recorded; `for total` never-runs; no-space closer prefixes; `assignsIndex` label exemption) are recorded in maintainer-local notes and are follow-up candidates, not defects to fix silently
 - CI: wired, verify-only, plus the acceptance suite on both OSes
 - acceptance: 66-case CLI suite (`tools/acceptance/`) green, wired into `make release-smoke`, `ci.yml` (ubuntu + windows), and `release.yml` (per target); the manifest pins exact CLI output, so any CLI change fails it until the manifest is updated deliberately
 
 ### Conventions the gates cannot catch
 
 - Evidence labels per `docs/reference/README.md` — content judgment, not checkable mechanically; that doc is the single source of truth for the label names.
-- The public-surface guard catches its pattern list only; anything in `sources/` or `.scratch/` must never be pasted verbatim (see `~/Documents/AGENTS.md`).
+- The public-surface check catches its pattern list only; material kept in the Git-ignored `sources/` and `.scratch/` directories must never be pasted verbatim. A public surface is this repository's GitHub remote, its issues and pull requests, or any document shared outside the machine it was written on.

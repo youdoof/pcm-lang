@@ -57,7 +57,8 @@ From the repository root in a POSIX shell with Go 1.24.4:
 
 ```sh
 go test -count=1 ./...
-release=.scratch/pcm-linter-release/release
+release=dist
+mkdir -p "$release/ubuntu-24.04-x64" "$release/windows-11-x64"
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 go build \
   -buildvcs=false -trimpath -o "$release/ubuntu-24.04-x64/pcm-lint" ./cmd/pcm-lint
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v1 go build \

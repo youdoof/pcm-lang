@@ -1,4 +1,5 @@
 /.scratch/
 /sources/
+/dist/
 __pycache__/
 /cover.out

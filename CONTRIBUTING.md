@@ -1,6 +1,6 @@
 # Contributing to the PCM Language Reference
 
-The public reference and examples are self-contained. If you have local evidence, keep the supplied 2021 manual under `sources/` and detailed notes under `.scratch/`. Both directories are ignored by Git. Keep links in the public reference usable without either directory.
+The public reference and examples are self-contained. If you have local evidence, keep your copy of the 2021 manual under `sources/` and detailed notes under `.scratch/`. Both directories are ignored by Git and absent from a fresh clone. Keep links in the public reference usable without either directory.
 
 ## Check a claim
 

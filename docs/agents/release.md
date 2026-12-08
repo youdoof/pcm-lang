@@ -23,7 +23,7 @@ How to publish a `pcm-lint` release. The tag-driven pipeline (`.github/workflows
 
 ## After publish
 
-1. Write the release record (`release-verification.md` in the owning `.scratch` effort): artifact hashes (CI-built), platform acceptance results from the CI runners, the release URL, and a local tie-in run. Claim **CI-based verification only** unless the destination explicitly adds guest verification; never carry forward a prior release's clean-guest claims.
+1. Write the release record (`release-verification.md` in the owning effort's Git-ignored `.scratch/` directory): artifact hashes (CI-built), platform acceptance results from the CI runners, the release URL, and a local tie-in run. Claim **CI-based verification only** unless the destination explicitly adds guest verification; never carry forward a prior release's clean-guest claims.
 2. Refresh local artifacts so exactly one canonical place holds the current released binaries: download the release assets, extract the binaries into the owning effort's `release/<target>/` dirs alongside `SHA256SUMS.txt`, and re-run the acceptance suite against the downloaded binary.
 3. Add a one-line superseded pointer to the *previous* release's record rather than rewriting it.
 4. Update repo docs that name the current release location (README's build-and-test snippet) and the ratchet ledger if a gate's status changed.
