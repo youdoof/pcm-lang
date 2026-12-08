@@ -1,5 +1,5 @@
 {
-  "comment": "63-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
+  "comment": "66-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
   "cases": [
     {
       "name": "relative reference file",
@@ -723,6 +723,41 @@
       "expect": {
         "exit": 0,
         "stdout": "advisory-degraded-loop.txt: note: External-parameter analysis did not check the statement at line 1; reads there may be missed.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "non-PCM text stays silent",
+      "args": [
+        "not-pcm.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "arbitrary suffix changes nothing",
+      "args": [
+        "check.pcm1",
+        "CHECK.PCM",
+        "check-no-ext"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "check.pcm1:2: error: Missing endif for this if block.\nCHECK.PCM:2: error: Missing endif for this if block.\ncheck-no-ext:2: error: Missing endif for this if block.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "empty file stays silent",
+      "args": [
+        "empty.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
         "stderr": ""
       }
     },

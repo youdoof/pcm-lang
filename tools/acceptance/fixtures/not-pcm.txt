@@ -1,0 +1,2 @@
+!!!foobar
+This is ordinary prose, not a PCM script.

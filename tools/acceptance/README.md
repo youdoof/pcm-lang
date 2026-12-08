@@ -1,12 +1,13 @@
 # pcm-lint CLI acceptance suite
 
-63 cases that pin the public CLI contract of `pcm-lint`: stdout, stderr,
+66 cases that pin the public CLI contract of `pcm-lint`: stdout, stderr,
 exit status, and physical line numbers. The suite covers every default check,
 the extra-warning checks as default-silent / `-x`-firing pairs, the opt-in
 external-parameter advisory with its loop semantics and per-stop notes, the
 help text, every LF/CRLF × BOM × final-newline combination, batch ordering,
 argument handling, and input-failure continuation. Case names follow the
-recorded guest verification logs (`.scratch/pcm-linter-build/verification/`).
+guest-verification logs kept from the original release testing (maintainer-local,
+not published).
 
 - `manifest.json` — the cases: args, expected outputs, and per-OS overrides
   where the OS error text or path separator differs. `{run_dir}` and `{p}`
@@ -17,9 +18,9 @@ recorded guest verification logs (`.scratch/pcm-linter-build/verification/`).
   untouched by Git.
 - `run_acceptance.py` — runner for POSIX guests and CI (python3, stdlib only).
 - `run_acceptance.ps1` — runner for Windows guests (PowerShell 5.1+ and pwsh 7;
-  no modules beyond the OS). The dev host has no PowerShell at all, so this
-  runner is validated only by the Windows CI job — changes to it are unproven
-  until a real Windows run completes.
+  no modules beyond the OS). Development happens on Linux, so this runner is
+  validated only by the Windows CI job — changes to it are unproven until a
+  real Windows run completes.
 
 ## Run it
 
@@ -45,9 +46,9 @@ CI runs this suite on `ubuntu-latest` and `windows-latest` on every push and
 pull request (`.github/workflows/ci.yml`), and against the exact release
 binaries before they are published (`.github/workflows/release.yml`).
 
-Provenance: reconstructed from the recorded guest logs listed above; the
+Provenance: reconstructed from the original guest-verification logs; the
 original one-off manifest was not preserved. The committed suite reproduces
 the original 35 recorded PASS lines (modulo the run-directory path and the
-OS-native error text); the expansion cases were authored from the expansion
-spec's per-rule catalog and `docs/lint.md`, then confirmed against the merged
-implementation.
+OS-native error text); the expansion cases were authored from the per-check
+catalog in [`docs/lint.md`](../../docs/lint.md), then confirmed against the
+merged implementation.
