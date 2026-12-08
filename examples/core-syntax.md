@@ -8,10 +8,10 @@
 
 ## Expected outcome
 
-- **Behavior:** CALYPSO ignores the comments and blank line, assigns `9` to `sample_count`, and opens a message containing `Sample count: 9`.
-- **Diagnostics:** No warning is expected. The message is requested by the script.
-- **Return value and display:** The script discards the `0` returned by `message`. **Compute** displays no separate numeric result for the whole script selection; the `9` is part of the message text.
+- **Behavior:** CALYPSO ignores the comments and blank line, assigns `9` to `sample_count`, and opens a message containing `Sample count: 9` (not verified on an installed 2021 build).
+- **Diagnostics:** No warning is expected. The message is requested by the script (not verified on an installed 2021 build).
+- **Return value and display:** The script discards the `0` returned by `message`. **Compute** displays no separate numeric result for the whole script selection; the `9` is part of the message text (not verified on an installed 2021 build).
 
-**Manual evidence:** CALYPSO 2021 PCM manual, “Testing a PCM expression” (p. 1-25), “PCM syntax” and “Variables in PCM” (p. 1-60), “Arithmetic and comparative operators in PCM” (p. 1-61), and “PCM functions: Input and output” (`message`, p. 1-70).
+**Manual evidence:** CALYPSO 2021 PCM manual, “PCM syntax” and “Variables in PCM” (p. 1-60), “Arithmetic and comparative operators in PCM” (p. 1-61), and “PCM functions: Input and output” (`message`, p. 1-70).
 
 **Runtime check:** This example has not been run on an installed 2021 build.

@@ -5,7 +5,7 @@ The public reference and examples are self-contained. If you have local evidence
 ## Check a claim
 
 1. **Consult the 2021 manual.** In *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (61212-2721902), start with “PCM syntax” and “Variables in PCM” on printed p. 1-60 for basic syntax. Cite the edition, section, and printed page where available. A manual citation establishes what ZEISS documents.
-2. **Check the claim on an installed build.** If you have an installed CALYPSO 2021 build, confirm the behavior with the smallest non-measuring snippet that distinguishes the outcomes in question, and record it as an observation as described below. Name what remains unverified when no build is available.
+2. **Check the claim on an installed build.** If you have an installed CALYPSO 2021 build, confirm the behavior with the smallest non-measuring snippet that distinguishes the outcomes in question, and record it as an observation as described below. When no build is available, state the behavior plainly and end the claim with `(not verified on an installed 2021 build)`; cite no manual page as support for it.
 
 ## Record an observation
 

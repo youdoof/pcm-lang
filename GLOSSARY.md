@@ -21,4 +21,4 @@ A parameter a **PCM script** reads without assigning it in that script. Its valu
 A tool that reports potential problems in a **PCM script** without executing it.
 
 **Shape check**:
-A recognition method that inspects the literal form of an expression — tokens, signs, and grouping structure — without evaluating values. The **PCM linter** uses shape checks where a documented behavior depends only on form, such as a literal `step 0` or documented operator grouping; distinct from value evaluation, which stays out of scope.
+A recognition method that inspects the literal form of an expression — tokens, signs, and grouping structure — without evaluating values. The **PCM linter** uses shape checks wherever a behavior depends only on form, such as a literal `step 0` or operator grouping; the behavior itself carries its evidence label like any other claim. Distinct from value evaluation, which stays out of scope.

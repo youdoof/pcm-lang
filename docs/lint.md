@@ -19,7 +19,7 @@ The number is the physical line number — blank lines and comments count. The k
 - **advisory** — a judgment the linter can only guess at, printed when you pass `--external-params`. Advisories never change the exit status.
 - **note** — a coverage report after a file's findings, naming each statement the external-parameter analysis could not check. Notes never change the exit status.
 
-Exit statuses: `0` when no file had an error, `1` when any file had an error, `2` for usage or input failures. A clean run is silent.
+Exit statuses: `0` when no file had an error, `1` when any file had an error, `2` for usage or input failures. A clean run is silent. Silence means no check fired; it does not mean the file was recognized as PCM. `pcm-lint` has no PCM parser: it runs shape checks over lines, so a file it does not understand and a file with nothing to report both exit `0` with no output.
 
 ## Vocabulary
 
@@ -31,12 +31,17 @@ Exit statuses: `0` when no file had an error, `1` when any file had an error, `2
 
 ## Evidence labels
 
-Every claim below about what happens in CALYPSO carries one of two labels, used the same way as in the [PCM Language Reference](reference/README.md):
+A supported claim about what happens in CALYPSO carries one of two labels, used the same way as in the [PCM Language Reference](reference/README.md):
 
-- **Documented** — the CALYPSO 2021 PCM manual describes the behavior; the citation names the manual section and printed page.
-- **Observed in CALYPSO** — the behavior was checked on a 2021 build, with the stated entry point and setup.
+- **Documented** — the CALYPSO 2021 PCM manual describes the behavior; the citation names the manual section and printed page. A claim derived from several documented facts is also Documented when the derivation is shown and every input is Documented.
+- **Observed in CALYPSO** — the behavior was checked on a 2021 build, with the stated entry point and setup. No claim below carries this label.
 
-Where a consequence is not labeled, the message and this guide deliberately do not assert it: the linter reports what it can detect, and only the evidence's consequences on top.
+Two states carry no label:
+
+- **Unverified** — neither the manual nor a build supports the behavior. It is stated plainly and ends with the inline clause `(not verified on an installed 2021 build)`; it never cites the manual as support.
+- **Linter-only** — a statement about `pcm-lint` that is checkable in this repository. Linter prose must not assert CALYPSO runtime behavior unless it also carries one of the CALYPSO states above.
+
+A consequence is asserted only as far as its evidence state goes: the message and this guide report what the linter can detect, plus consequences stated as documented, observed, or unverified.
 
 ## Control flow
 
@@ -53,7 +58,7 @@ for bin = 1 to 3
 job:1: error: Missing next for this for block.
 ```
 
-**Documented:** the manual reports the incomplete construct and skips it — for example, a missing `next` warns and skips the loop (see "PCM functions: Conditions/Loops", `for_next`, pp. 1-125–1-126; the same sections cover the other blocks). The guide's [control flow](reference/control-flow.md) page spells out each block's rule.
+**Documented:** the manual defines each block and its closing keyword — `for` with `next`, `if` with `endif`, and so on (see "PCM functions: Conditions/Loops", `for_next`, pp. 1-125–1-126; the same sections cover the other blocks). What CALYPSO does with an incomplete construct — whether a missing `next` warns and skips the loop — is unverified (not verified on an installed 2021 build). The guide's [control flow](reference/control-flow.md) page spells out each block's rule.
 
 Default because the block pairing is reliable: the check fires only when no closing keyword pairs with the opener, and it stays silent when crossed or ambiguous closers make the pairing uncertain rather than guess.
 
@@ -65,7 +70,7 @@ for bin = 1 to 3
 nextthing
 ```
 
-That is deliberate: a line like `nextthing` counts as a closer for the linter. Whether the script scanner in CALYPSO closes blocks on the same prefixes when the script runs has not been verified on an installed 2021 build. A "Missing next" report means the block held no line the linter reads as a closer — and a `nextthing` line does count.
+That is deliberate: a line like `nextthing` counts as a closer for the linter. Whether the script scanner in CALYPSO closes blocks on the same prefixes when the script runs is unverified (not verified on an installed 2021 build). A "Missing next" report means the block held no line the linter reads as a closer — and a `nextthing` line does count.
 
 ### `for`/`next` index mismatch (error)
 
@@ -80,7 +85,7 @@ next otherIndex
 job:2: error: Expected index bin after next to match this for block.
 ```
 
-**Documented:** a mismatched `next otherIndex` makes `otherIndex` the index the loop updates (`for_next`, pp. 1-125–1-126) — the body then runs over a different index than the header wrote, which is why the mismatch is worth an error.
+**Documented:** with a matching `next i`, CALYPSO increments the loop index `i` (`for_next`, pp. 1-125–1-126). That a mismatched `next otherIndex` makes `otherIndex` the index the loop updates — so the body runs over a different index than the header wrote — is unverified (not verified on an installed 2021 build), which is why the mismatch is worth an error.
 
 ### Malformed block header (error)
 
@@ -107,7 +112,7 @@ A header line that starts a block but is not a valid header of that block. Exact
   ```
   → `job:1: error: The until statement is missing its condition.`
 
-**Documented** ("PCM functions: Conditions/Loops", pp. 1-126–1-129): these three headers are the documented forms, and the message names the missing completion.
+**Documented:** the manual defines the complete forms these headers are missing parts of — `if` with `then`, `selectCase` with a test expression, and `until` with a condition ("PCM functions: Conditions/Loops", pp. 1-126–1-129). That CALYPSO draws the message shown for a malformed header is unverified (not verified on an installed 2021 build); the message names the missing completion.
 
 This is the one place where the linter reports a malformed-looking line rather than staying silent: the three forms are unambiguous, so the block scan can distinguish them from headers it cannot be sure about. Anything else malformed — keyword casing, odd quoting, a header that could be something else — stays silent.
 
@@ -126,7 +131,7 @@ endSelect
 job:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.
 ```
 
-**Documented** (`selectCase_endSelect`, pp. 1-128–1-129): cases are tried in order and only the first match runs; `caseElse` runs when no case matched — here, always, since there is no case to match.
+**Documented:** cases are tried in order and only the first match runs; `caseElse` runs when no case matched (`selectCase_endSelect`, pp. 1-128–1-129) — here, always, since there is no case to match. That CALYPSO warns about a `caseElse` with no preceding `case` is unverified (not verified on an installed 2021 build).
 
 ## Assignments and names
 
@@ -164,13 +169,13 @@ total count = 3
 job:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.
 ```
 
-**Observed in CALYPSO:** a two-name target is rejected as an invalid parameter name. The naming rule itself is **Documented** (p. 1-10, p. 1-60).
+**Documented:** parameter names contain no blanks ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60), so `total count` is not one valid name. That CALYPSO rejects the line as an invalid parameter name is unverified (not verified on an installed 2021 build).
 
 Default because both checks recognize the exact written form: a name that starts with a digit, and two space-separated plain names before one `=`.
 
 ### Unterminated string literal (error)
 
-A line's quotes do not close. The rest of a line after the first `//` is treated as a comment, so a string that itself contains `//` loses its closing quote the same way.
+A line's quotes do not close. The rest of a line after the first `//` is treated as a comment, so the linter sees a string that itself contains `//` as unterminated.
 
 ```text
 message("ready
@@ -212,7 +217,7 @@ offsets["4"] = 12
 job:1: error: The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.
 ```
 
-**Documented:** the manual's expression-testing section reports the internal evaluation error and the `9999` fallback for an index that is not a number (p. 1-25). The [parameters page](reference/parameters.md) shows the same behavior for `offsets["4"]`.
+**Documented:** the manual's expression-testing section says that if an error is encountered or parameters for variables have not been defined, messages to that effect are issued (p. 1-25). The `9999` fallback for an index that is not a number is unverified (not verified on an installed 2021 build); the [parameters page](reference/parameters.md) records the same unverified behavior for `offsets["4"]`.
 
 ### Unbalanced parentheses (error)
 
@@ -226,7 +231,7 @@ total = (count + 2 * 3
 job:1: error: The parentheses on this line do not balance, so the expression is not evaluated. Close the parentheses.
 ```
 
-**Documented:** the manual reports a missing-parenthesis warning and gives no value (`nil`) for the unclosed form ("PCM syntax", p. 1-60). A line whose parentheses balance is never flagged, and a call's closing parenthesis is counted like any other.
+The manual's "PCM syntax" page (p. 1-60) does not describe an unclosed parenthesis or its result. That CALYPSO warns and gives no value (`nil`) for the unclosed form is unverified (not verified on an installed 2021 build). A line whose parentheses balance is never flagged, and a call's closing parenthesis is counted like any other.
 
 ### Comparison with unparenthesized `+` or `-` (warning)
 
@@ -240,7 +245,7 @@ if count + 1 > 3 then
 job:1: warning: PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands.
 ```
 
-**Documented** ("PCM syntax", p. 1-60, and "Arithmetic and comparative operators in PCM", p. 1-61): PCM works from left to right within an operator group, so the shape is genuinely ambiguous to read; the [expressions page](reference/expressions.md) advises grouping the arithmetic on each side, as in `(2+1)<(3+1)`.
+**Documented:** the manual multiplies and divides before adding and subtracting ("PCM syntax", p. 1-60, and "Arithmetic and comparative operators in PCM", p. 1-61), so a comparison sharing one group with an unparenthesized `+` or `-` is ambiguous to read. That PCM then works from left to right within the group is unverified (not verified on an installed 2021 build); the [expressions page](reference/expressions.md) advises grouping the arithmetic on each side, as in `(2+1)<(3+1)`.
 
 This is a shape check: it recognizes the two operators in one group, without evaluating anything. Parenthesized forms such as `(count + 1) > 3` stay quiet, and operands on either side of a comma — the separate arguments of one call — never mix.
 
@@ -277,7 +282,7 @@ if ready and count > 0 or pieces > 2 then
 job:1: warning: and and or have the same precedence, so PCM groups this condition from left to right. Add inner parentheses to make the grouping explicit.
 ```
 
-**Documented** ("Logical operators", pp. 1-62–1-63): the two operators have the same precedence, so the grouping follows from reading order, not from the words.
+The manual's "Logical operators" section (pp. 1-62–1-63) lists `and`, `or`, and `not` and shows them with parenthesized expressions, but states no precedence. The check treats the two binary operators as one precedence level, so the grouping follows from reading order, not from the words; that CALYPSO does the same is unverified (not verified on an installed 2021 build).
 
 Behind `-x` because mixing the operators is often deliberate and correct. Inner parentheses or a comma boundary make the grouping explicit and keep the line quiet.
 
@@ -293,7 +298,7 @@ area = 2**3**2
 job:1: warning: PCM groups chained ** from left to right: 2**3**2 is (2**3)**2. Add parentheses to make the grouping explicit.
 ```
 
-**Documented:** the same left-to-right rule ("Arithmetic and comparative operators in PCM", p. 1-61).
+**Documented:** the manual lists `**` as power ("Arithmetic and comparative operators in PCM", p. 1-61). The check assumes chained `**` groups left to right; that CALYPSO does the same is unverified (not verified on an installed 2021 build).
 
 Behind `-x` for the same reason: the chain is legal, and only the author knows which grouping was meant. A binary operator between the powers, inner parentheses, or a comma boundary keeps the powers separate and the line quiet.
 
@@ -312,9 +317,9 @@ job:1: advisory: This script may read total before assigning it. Check that a va
 The advisory follows the documented flow of the script:
 
 - `if` branches: paths through both branches are followed, and a read is reported unless some path reaching the line assigns the name.
-- `for`/`next` loops: the header assigns its index from that line on, and the body's assignments do not survive past `next`, because the body may run zero times (documented). Reads in the header's own start/end/step expressions are checked against the state before the loop, so `for i = i to 10` with unassigned `i` is reported on the header line.
+- `for`/`next` loops: the header assigns its index from that line on, and the advisory treats the body's assignments as not surviving past `next`, because the body may run zero times; whether CALYPSO discards body assignments on paths where the body does run is unverified (not verified on an installed 2021 build). Reads in the header's own start/end/step expressions are checked against the state before the loop, so `for i = i to 10` with unassigned `i` is reported on the header line.
 - `repeat`/`until` loops: the body runs at least once (documented), so its assignments survive past `until`.
-- Names are keyed case-sensitively, matching CALYPSO's exact index binding; on a mismatched `next otherIndex` the advisory follows `otherIndex` and leaves the mismatch itself to the default check.
+- Names are keyed case-sensitively, following the documented rule that PCM names are case-sensitive (p. 1-60). On a mismatched `next otherIndex` the advisory follows `otherIndex` and leaves the mismatch itself to the default check; that CALYPSO binds the index the same way is unverified (not verified on an installed 2021 build).
 
 ### Notes: what the advisory did not check
 
@@ -338,7 +343,7 @@ job: note: External-parameter analysis did not check the statement at line 2; re
 
 Two further note forms exist:
 
-- A `for` loop whose header empties the start value under CALYPSO's own header-splitting rule (an index name containing `to` or `step`, such as `for tool = 2 to 8`, or a `to` inside a quoted start value) is never run by CALYPSO, so the advisory skips its body too. That split rule is not described by the manual's documented loop syntax and has not been verified on an installed 2021 build. A malformed `for` header — trailing text, a second `step`, a blank start value — gets no such claim: the advisory falls back to the ordinary per-stop note above:
+- A `for` loop whose header empties the start value under the header-splitting rule the linter models (an index name containing `to` or `step`, such as `for tool = 2 to 8`, or a `to` inside a quoted start value) is treated by the advisory as skipped, together with its body. That split rule is not described by the manual's documented loop syntax, and whether CALYPSO skips the loop is unverified (not verified on an installed 2021 build). A malformed `for` header — trailing text, a second `step`, a blank start value — gets no such claim: the advisory falls back to the ordinary per-stop note above:
 
   ```text
   for tool = 2 to 8

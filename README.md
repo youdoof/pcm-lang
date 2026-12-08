@@ -49,7 +49,7 @@ Findings go to stdout with physical line numbers; notes follow a file's findings
 in line order, and a recognized `goto` skips the advisory for the whole file.
 Usage and input failures go to stderr and give exit status `2`.
 When all inputs are read successfully, the status is `1` if there is a
-correctness error and `0` otherwise. Clean runs are silent.
+correctness error and `0` otherwise. Clean runs are silent. Silence only means no check fired: the linter has no PCM parser, so a file it does not understand also exits `0` with no output.
 
 ### Build and test
 

@@ -14,7 +14,7 @@ The [reference examples](../../examples/README.md) use `.para` for their copyabl
 
 **Documented:** `runPCMFile("setup.txt")` reads a text file containing normal PCM syntax and executes it where the call occurs. Use it for script actions such as running a conditional block or calling a function. The 2021 PCM manual describes the PCM Technology option as a prerequisite and says a bare filename refers to the current measurement plan directory. See `runPCMFile` (pp. 1-75–1-76).
 
-With PCM functions available, an explicit call can execute a plain-text `.para` file if it contains a script. It uses the calling context and does not require a name reserved for automatic pickup. Its numeric return is a call status, separate from the effects of the statements in the file.
+With PCM functions available, an explicit call can execute a plain-text file if it contains a script; the manual's `runPCMFile` entry documents executing a text file (pp. 1-75–1-76). That the file can carry a `.para` suffix, that the call uses the calling context and needs no name reserved for automatic pickup, and that the numeric return is a call status separate from the statements' effects, are unverified (not verified on an installed 2021 build).
 
 ## Let CALYPSO pick up a script automatically
 
@@ -22,27 +22,27 @@ With PCM functions available, an explicit call can execute a plain-text `.para` 
 
 For the run-start file, use the current measurement plan directory to affect that plan. The general measurement plans directory (`<user directory>\workarea\inspections` by default) can affect every plan. CALYPSO also checks separate actual-values locations when configured. More than one copy can run if the file is placed in more than one of these locations.
 
-At this run event, an absent file is skipped. There is no numeric return available to PCM code for automatic pickup. Any diagnostic from the script itself is separate from whether CALYPSO found the file.
+**Documented:** execution of the run-event file is conditional on its existence (p. 1-26). That an absent file is skipped, that automatic pickup gives PCM code no numeric return, and that any diagnostic from the script itself is separate from whether CALYPSO found the file, are unverified (not verified on an installed 2021 build).
 
 ## Load a parameter file
 
-`readPCMFile("workpiece.para")` loads temporary parameter definitions from assignment lines such as `offset = 12`. In an ordinary measurement plan, a loaded definition takes precedence over a stored parameter of the same name. The loader reads assignments line by line. It skips standalone calls without an `=` and can load an assignment inside an `if` block even when the condition is false. Use `runPCMFile(...)` for statements that must execute in order.
+`readPCMFile("workpiece.para")` loads temporary parameter definitions from assignment lines such as `offset = 12`. In an ordinary measurement plan, a loaded definition takes precedence over a stored parameter of the same name. The loader reads assignments line by line. It skips standalone calls without an `=` and can load an assignment inside an `if` block even when the condition is false. Use `runPCMFile(...)` for statements that must execute in order (not verified on an installed 2021 build).
 
-The loader stores the right-hand side as text and evaluates it when the parameter is read. It splits at `=` even inside quotes, so `label="A=B"` does not import intact. A script assignment can evaluate the entire quoted string on its right-hand side.
+The loader stores the right-hand side as text and evaluates it when the parameter is read. It splits at `=` even inside quotes, so `label="A=B"` does not import intact. A script assignment can evaluate the entire quoted string on its right-hand side (not verified on an installed 2021 build).
 
-The CALYPSO 2021 PCM manual discusses putting conditions and loops in “parameter files” (“Programming conditions and loops with PCM,” p. 1-13) without naming the entry point. Whether `readPCMFile(...)` ignores a condition and loads its enclosed assignment on an installed 2021 build has not been checked.
+The CALYPSO 2021 PCM manual discusses putting conditions and loops in “parameter files” (“Programming conditions and loops with PCM,” p. 1-13) without naming the entry point. Whether `readPCMFile(...)` ignores a condition and loads its enclosed assignment is unverified (not verified on an installed 2021 build).
 
-An imported override can carry over to the next CNC run of the same loaded plan when started through the ordinary dialog with **Clear existing results** off. The dialog preserves the plan's temporary parameters in that case, so the plan input hook can still read the imported value. The CALYPSO 2021 PCM manual says the next CNC run uses the original start settings (“PCM functions: File commands,” `readPCMFile`, p. 1-74). Whether imported values persist across start modes has not been checked on an installed 2021 build. See also [which parameters a script or formula can see](measurement-plan-context.md#which-parameters-a-script-or-formula-can-see).
+The CALYPSO 2021 PCM manual says the next CNC run uses the original start settings (“PCM functions: File commands,” `readPCMFile`, p. 1-74). Whether an imported override carries over to the next CNC run of the same loaded plan when started through the ordinary dialog with **Clear existing results** off — so the plan input hook can still read the imported value — is unverified (not verified on an installed 2021 build). See also [which parameters a script or formula can see](measurement-plan-context.md#which-parameters-a-script-or-formula-can-see).
 
 **Documented:** Use `.para` for parameter files. Opening one in the plan's Parameter Input dialog is another way to supply plan parameters. See “Parameter files for measurement plans” (pp. 1-6–1-7) and “How to load measurement plan parameters saved beforehand” (p. 1-20) in the CALYPSO 2021 PCM manual.
 
 ### Paths in explicit calls
 
-Both `runPCMFile(...)` and `readPCMFile(...)` resolve bare names and ordinary relative subpaths against the current measurement plan directory. The CALYPSO 2021 PCM manual refers to the plan directory for bare names and also mentions the “current directory” when the drive is missing (`runPCMFile`, pp. 1-75–1-76; `readPCMFile`, p. 1-74). Relative subpaths have not been checked on an installed 2021 build. Use a full path to identify a file outside the plan directory.
+**Documented:** the manual refers to the plan directory for bare names and also mentions the “current directory” when the drive is missing (`runPCMFile`, pp. 1-75–1-76; `readPCMFile`, p. 1-74), so bare names resolve against the current measurement plan directory. Ordinary relative subpaths resolving the same way are unverified (not verified on an installed 2021 build). Use a full path to identify a file outside the plan directory.
 
 ## Diagnostics and return values
 
-The following outcomes apply to explicit calls on ordinary plain-text files:
+The following outcomes apply to explicit calls on ordinary plain-text files, and every outcome in the table is unverified (not verified on an installed 2021 build):
 
 | Situation | Diagnostic or effect | Return value if control returns to PCM |
 | --- | --- | --- |
@@ -51,6 +51,6 @@ The following outcomes apply to explicit calls on ordinary plain-text files:
 | The call cannot find the file and cancels the operation | A missing-file warning can appear, depending on context. In CNC mode, cancellation requests a stop. | `9999` for either call |
 | The call reaches the file function but PCM functions are unavailable | The function warns, skips the operation, and requests a stop in CNC mode. | `9999` for `runPCMFile(...)`; `0` for `readPCMFile(...)` |
 
-A file-call status of `0` can indicate completion even when a block was skipped. In the [missing-`endif` example](../../examples/if-missing-endif.md), editor **Compute** on the whole script displays no numeric result; `runPCMFile(...)` on the readable plain-text file with PCM functions available returns `0` on completion. The companion gives the diagnostics for each entry point.
+**Documented:** the manual documents `0` as a successful `runPCMFile` return and `9999` as an error (pp. 1-75–1-76). In the [missing-`endif` example](../../examples/if-missing-endif.md), `runPCMFile(...)` on the readable plain-text file with PCM functions available is expected to return `0` on completion even though the block is skipped, and editor **Compute** on the whole script displays no numeric result (not verified on an installed 2021 build). The companion gives the diagnostics for each entry point.
 
-The CALYPSO 2021 PCM manual's `runPCMFile` entry (pp. 1-75–1-76) describes `0` as success, `9999` as error, and a missing file as stopping the CNC run. The exact diagnostics and their presentation have not been verified on an installed 2021 build.
+The CALYPSO 2021 PCM manual's `runPCMFile` entry (pp. 1-75–1-76) describes `0` as success, `9999` as error, and a missing file as stopping the CNC run. The exact diagnostics and their presentation are unverified (not verified on an installed 2021 build).

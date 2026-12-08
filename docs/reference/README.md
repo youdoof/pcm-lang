@@ -6,10 +6,17 @@ This is a tool-independent reference for Parameter Coded Measurement (PCM) in **
 
 ### Evidence labels
 
-- **Documented:** The CALYPSO 2021 PCM manual describes this behavior. Citations use the section title and printed page number in ZEISS's *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (document 61212-2721902).
-- **Observed in CALYPSO:** The behavior was checked on the stated 2021 build, with the stated entry point and measurement-plan setup. The observation applies to that build and context.
+A supported claim about CALYPSO behavior carries one of two labels:
 
-When sources disagree, the reference leads with what was observed for the tested build and context. Where there is no observation, the reference names what remains unverified. An unverified diagnostic, for example, does not make a documented spelling uncertain.
+- **Documented:** The cited printed page states this behavior. Citations use the section title and printed page number in ZEISS's *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (document 61212-2721902). A claim derived from several documented facts is also Documented when the derivation is shown and every input is Documented.
+- **Observed in CALYPSO:** The behavior was checked on the stated 2021 build, with the stated entry point and measurement-plan setup. The observation applies to that build and context. No claim currently carries this label.
+
+Two states carry no label:
+
+- **Unverified:** neither the manual nor a build supports the behavior. It is stated plainly and ends with the inline clause `(not verified on an installed 2021 build)`. It never cites the manual as support; a citation in the same sentence may cover only what the page states.
+- **Linter-only:** a statement about `pcm-lint` that is checkable in this repository. It asserts nothing about CALYPSO's runtime behavior.
+
+When sources disagree, the reference leads with the manual's statement and keeps the differing behavior only as unverified prose naming the contrary page. An unverified diagnostic, for example, does not make a documented spelling uncertain.
 
 ### Using the examples
 
