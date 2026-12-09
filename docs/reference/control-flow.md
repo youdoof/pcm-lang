@@ -40,6 +40,8 @@ A missing `next` warns and skips the incomplete loop. If the start, end, or step
 
 **Observed in CALYPSO:** closing a `for` block with a bare `next` — the keyword alone, with no index name — lost the loop variable: the loop warned with a dialog naming the index, and the loop's index read-back then raised an unhandled-exception error dialog that aborted the whole **Compute**, so the statements after the loop did not run. A line that merely begins with the keyword while no block is open — a top-level assignment to a name such as `nextValue = 0` — drew no warning and the run continued (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
 
+The linter side of that boundary: `pcm-lint` reports a `next` line that would close an open `for` with a bare keyword or a glued, non-index tail as an error before the script runs, so the shape is corrected before the dialog above can repeat (see [Malformed `next` closer](../lint.md#malformed-next-closer-error)). A bare `next` alone outside any loop stays silent there, and whether CALYPSO tolerates that shape is unverified (not verified on an installed 2021 build).
+
 In `for tool = 2 to 8` with `next tool`, the linter reads the `to` in `tool` as the separator, so the start value is empty and it treats the loop as skipped. Whether CALYPSO does the same — warning about the start value and skipping the loop — is unverified (not verified on an installed 2021 build). The documented syntax above does not describe this split. Use an unambiguous index name such as `bin` in both lines.
 
 ## Run at least once with `repeat`
