@@ -36,6 +36,7 @@ Default checks (always on):
   caseElse without case (error) — only the default branch can run, because no case precedes caseElse.
   digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.
   two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.
+  invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.
   unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.
   string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.
   unbalanced parentheses (error) — the line leaves a "(" unclosed; add the missing closing parenthesis where the expression ends.

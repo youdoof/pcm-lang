@@ -34,13 +34,15 @@ offsets[slot] = 12
 offsets[slot] = offsets[slot] + 2
 ```
 
-The assignments leave `offsets[1]` at `8` and update `offsets[4]` to `14` (derived from the documented rule). Select `offsets[slot]` by itself and use **Compute** to see the expected result `14`. The further claims are unverified: each index identifies a separately defined parameter, writing `[4]` leaves `[2]` undefined in this example and does not define the bare name `offsets`, so the bracket form works differently from storing a single list value with `list(...)` (not verified on an installed 2021 build). The same indexed read is expected to work in a formula where `slot` and `offsets[4]` are visible (not verified on an installed 2021 build).
+The assignments leave `offsets[1]` at `8` and update `offsets[4]` to `14` (derived from the documented rule). **Observed in CALYPSO:** selecting `offsets[slot]` by itself and using **Compute** shows the written value — a read through a variable index returns the value written under that element's literal index. Each index also identifies a separately defined parameter: with only one element of a base written, a read of another element warned that the indexed parameter was undefined and returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). That writing an element does not define the bare name `offsets`, so the bracket form works differently from storing a single list value with `list(...)`, remains unverified (not verified on an installed 2021 build), as does the same indexed read in a formula where `slot` and `offsets[4]` are visible (not verified on an installed 2021 build).
 
 Use whole-number indices as the manual shows. A fractional numeric index is rounded down to the next lower integer before a read or write — for example, `offsets[4.9]` refers to `offsets[4]` (not verified on an installed 2021 build).
 
 ## Common mistakes
 
-The 2021 PCM manual, “Testing a PCM expression” (p. 1-25), says that messages are issued when an error is encountered or a parameter has not been defined. It does not give the per-case diagnostics or fallback values below, which are unverified (not verified on an installed 2021 build). The outcomes in the table apply to **Compute** in the same idle scratch-plan PCM editor after the assignments above, with no other definitions of these names; exact diagnostic wording is likewise unconfirmed.
+The 2021 PCM manual, “Testing a PCM expression” (p. 1-25), says that messages are issued when an error is encountered or a parameter has not been defined. It does not give the per-case diagnostics or fallback values below. The outcomes in the table apply to **Compute** in the same idle scratch-plan PCM editor after the assignments above, with no other definitions of these names; exact diagnostic wording is likewise unconfirmed.
+
+**Observed in CALYPSO:** reading an undefined name — a bare name or one element of an indexed base — warned in a dialog naming the parameter as written, the indexed dialog naming the full indexed form with base and index together, and the read returned the fallback value `9999`. An assignment to an invalid parameter name warned on every execution of the statement, showed the evaluated right-hand value beside the rejected name, and assigned nothing, so a later read of that target hit the same undefined-name warning and `9999` fallback (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08; the observations used equivalent undefined and invalid names in script statements, not the table's selections). The quoted-string-index row stays unverified (not verified on an installed 2021 build).
 
 | Selection | Diagnostic | Result or effect |
 | --- | --- | --- |
@@ -49,4 +51,4 @@ The 2021 PCM manual, “Testing a PCM expression” (p. 1-25), says that message
 | `offsets["4"]` | Reports an internal evaluation error. | Displays `9999`. Use the number `4` without quotes. |
 | `probe offset = 8` | Warns that the parameter name is invalid. | Does not assign a value. Use a name without spaces, such as `probeOffset`. |
 
-These warnings can depend on context: an undefined-parameter warning can be suppressed when the same lookup fails again immediately, and the `9999` shown by **Compute** for these missing names is a fallback from the failed lookup (not verified on an installed 2021 build).
+These warnings can depend on context: an undefined-parameter warning can be suppressed when the same lookup fails again immediately (not verified on an installed 2021 build). The observed runs show the warning dialog first and the `9999` value after it; interpreting the `9999` as the failed lookup's own fallback remains unverified (not verified on an installed 2021 build).

@@ -22,3 +22,6 @@ A tool that reports potential problems in a **PCM script** without executing it.
 
 **Shape check**:
 A recognition method that inspects the literal form of an expression — tokens, signs, and grouping structure — without evaluating values. The **PCM linter** uses shape checks wherever a behavior depends only on form, such as a literal `step 0` or operator grouping; the behavior itself carries its evidence label like any other claim. Distinct from value evaluation, which stays out of scope.
+
+**Lint-only fragment**:
+A short **PCM**-looking snippet kept in a test fixture to pin **PCM linter** output, headed by a comment stating that it is not a runnable script. The header keeps an operator from mistaking the fragment for executable **PCM** material, as distinct from a **PCM script** checked at run time.
