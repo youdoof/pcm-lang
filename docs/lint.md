@@ -34,7 +34,7 @@ Exit statuses: `0` when no file had an error, `1` when any file had an error, `2
 A supported claim about what happens in CALYPSO carries one of two labels, used the same way as in the [PCM Language Reference](reference/README.md):
 
 - **Documented** — the CALYPSO 2021 PCM manual describes the behavior; the citation names the manual section and printed page. A claim derived from several documented facts is also Documented when the derivation is shown and every input is Documented.
-- **Observed in CALYPSO** — the behavior was checked on a 2021 build, with the stated entry point and setup. No claim below carries this label.
+- **Observed in CALYPSO** — the behavior was checked on a 2021 build, with the stated entry point and setup. Every claim carrying this label states its check: the build (CALYPSO 2021) and the entry point and plan setup (**Compute** on an idle scratch plan) it was verified on.
 
 Two states carry no label:
 
@@ -67,10 +67,10 @@ The `next` and `until` closers match by prefix, not by whole word: any line star
 ```text
 for bin = 1 to 3
     total = total + bin
-nextthing
+nextbin
 ```
 
-That is deliberate: a line like `nextthing` counts as a closer for the linter. Whether the script scanner in CALYPSO closes blocks on the same prefixes when the script runs is unverified (not verified on an installed 2021 build). A "Missing next" report means the block held no line the linter reads as a closer — and a `nextthing` line does count.
+That is deliberate: a line like `nextbin` counts as a closer for the linter, and the text glued after the keyword is read as the index name — so the [index-mismatch check](#fornext-index-mismatch-error) judges it, and `nextthing` closing `for bin = 1 to 3` draws that mismatch error for carrying the wrong name. Whether the script scanner in CALYPSO closes blocks on the same prefixes when the script runs is unverified (not verified on an installed 2021 build). A "Missing next" report means the block held no line the linter reads as a closer — and a `nextbin` line does count. A `next` line whose tail is not a single index name at all is the malformed-closer check's business, described below.
 
 ### `for`/`next` index mismatch (error)
 
@@ -86,6 +86,40 @@ job:2: error: Expected index bin after next to match this for block.
 ```
 
 **Documented:** with a matching `next i`, CALYPSO increments the loop index `i` (`for_next`, pp. 1-125–1-126). That a mismatched `next otherIndex` makes `otherIndex` the index the loop updates — so the body runs over a different index than the header wrote — is unverified (not verified on an installed 2021 build), which is why the mismatch is worth an error.
+
+### Malformed `next` closer (error)
+
+A `for` block closes with a `next` line that does not name one index: a bare `next`, or a `next` line whose tail after the keyword is not a single index name — glued text, extra names, anything else. The documented closer is `next` followed by the loop's index name (`for_next`, pp. 1-125–1-126), so neither shape is the form the manual defines, and each message names its own fate at run time:
+
+```text
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+for i = 1 to 2
+    total = total + i
+next
+```
+
+```text
+job:4: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.
+```
+
+```text
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+for i = 1 to 2
+    total = total + i
+nextstep=0
+```
+
+```text
+job:4: error: The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next.
+```
+
+**Observed in CALYPSO:** closing a `for` block with a bare `next` lost the loop variable — the run warned that the header's index was not defined inside the body — and the loop's index read-back then raised an unhandled-exception error dialog that aborted the whole **Compute**, so the statements after the loop did not run (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). A line that merely begins with the keyword while no block is open — a top-level assignment to a name such as `nextstep=0` — drew no warning and the run continued.
+
+That a non-identifier tail breaks the index name and silently truncates the body the same way is unverified (not verified on an installed 2021 build): the same run never executed a glued-tail closer inside a loop. A bare `next` outside any loop also stays silent, for the same reason — whether CALYPSO tolerates that shape is unverified (not verified on an installed 2021 build), so the linter does not speak before runtime evidence does.
+
+A `next` line that does name a single index keeps the [index-mismatch check](#fornext-index-mismatch-error) unchanged: `for i = 1 to 2` closed by `next j` draws that error, not this one. A malformed closer does not cascade, either: the block pairing degrades through the uncertain-block machinery, so the statements after it keep their other checks while the pairing degrades once (the [coverage notes](#coverage-notes---verbose) report it as a dropped block), and the `--external-params` advisory degrades the loop the same way it degrades any statement it cannot check.
+
+Default because the check fires only when the malformed line would close an open for block — the context where the loop variable is lost — and the same line shapes stay silent outside any loop.
 
 ### Malformed block header (error)
 
@@ -173,6 +207,30 @@ job:1: error: Two names appear where one assignment target belongs, so nothing i
 
 Default because both checks recognize the exact written form: a name that starts with a digit, and two space-separated plain names before one `=`.
 
+### Invalid assignment target (error)
+
+An assignment target starts with a digit and carries more tokens after it — for example a digit-leading name with a space and an expression on the right. Such a target is not one valid parameter name, so the line assigns nothing.
+
+```text
+// lint-only fragment: contract fixture for the invalid assignment target error; not a runnable PCM script
+for k = 1 to 2
+5 KM = K * 10
+next k
+x = KM
+```
+
+```text
+job:3: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.
+```
+
+The defect is the documented naming rule: parameter names cannot start with a digit and contain no blanks ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60), so `5 KM` is not one valid name.
+
+**Observed in CALYPSO:** an assignment to a target that is not one valid parameter name — digit-leading with a space, as in `5 rate=rate*10` — warned on every execution of the statement, showed the evaluated right-hand value beside the rejected name, and assigned nothing, so a later read of that name warned that the parameter was undefined and returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+
+The single-token digit-leading target and the two plain names keep their own messages above; this check takes the shapes that reach neither, and the jump-label exemptions — a single-token digit line and a `name:` label — stay silent. With `--external-params` the advisory also cannot treat the line as an assignment: it reports its per-statement note for the line, and a later read of the name stays a may-read advisory.
+
+Default because the check recognizes the exact written form: a digit-leading target followed by more tokens before one `=`.
+
 ### Unterminated string literal (error)
 
 A line's quotes do not close. The rest of a line after the first `//` is treated as a comment, so the linter sees a string that itself contains `//` as unterminated.
@@ -249,6 +307,7 @@ A comparison operator and a binary `+` or `-` share one parenthesis group on the
 
 ```text
 if count + 1 > 3 then
+endif
 ```
 
 ```text
@@ -286,6 +345,7 @@ The message is deliberately neutral: the two spellings are legal, and only the a
 
 ```text
 if ready and count > 0 or pieces > 2 then
+endif
 ```
 
 ```text
@@ -330,6 +390,45 @@ The advisory follows the documented flow of the script:
 - `for`/`next` loops: the header assigns its index from that line on, and the advisory treats the body's assignments as not surviving past `next`, because the body may run zero times; whether CALYPSO discards body assignments on paths where the body does run is unverified (not verified on an installed 2021 build). Reads in the header's own start/end/step expressions are checked against the state before the loop, so `for i = i to 10` with unassigned `i` is reported on the header line.
 - `repeat`/`until` loops: the body runs at least once (documented), so its assignments survive past `until`.
 - Names are keyed case-sensitively, following the documented rule that PCM names are case-sensitive (p. 1-60). On a mismatched `next otherIndex` the advisory follows `otherIndex` and leaves the mismatch itself to the default check; that CALYPSO binds the index the same way is unverified (not verified on an installed 2021 build).
+- Indexed names are keyed as written: a write with a literal index registers the full indexed text, and a read with a literal index consults those keys (see [Indexed reads in the advisory](#indexed-reads-in-the-advisory)). A read whose index is an expression cannot be resolved to a key and stops the analysis at that line (see [Reads the advisory cannot resolve](#reads-the-advisory-cannot-resolve)).
+
+### Indexed reads in the advisory
+
+A read with a literal index — `PX[9]` — is checked like any other read, against the indexed names the script has assigned by that line. A write to `PX[2]` registers the full indexed text `PX[2]` as written, and a read of another element under the same base with no matching write draws the ordinary advisory, naming the indexed text exactly as written:
+
+```text
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+PX[2] = 5
+x = PX[9]
+y = PX[2]
+```
+
+```text
+job:3: advisory: This script may read PX[9] before assigning it. Check that a value is available when this line runs.
+```
+
+The read of `PX[2]` on the last line stays quiet — the write registered that exact key, case-sensitively, like the plain assignment keys. A write whose index is an expression registers no key, so a later read under a literal index of the same base still advisories.
+
+**Observed in CALYPSO:** reading an element of an indexed base that was never assigned warned in a dialog naming the full indexed form, base and index together, and the read returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The advisory keeps its may-read wording and does not predict that warning — reporting the situation, not the outcome, is its contract (see [Vocabulary](#vocabulary)).
+
+### Reads the advisory cannot resolve
+
+When the brackets of a read hold an expression instead of a literal number — `counts[slot]` — the index cannot be resolved to a key, so that read goes unchecked and the analysis records its per-stop note at the line, then keeps covering the statements after it. The statement's own bare reads — `slot` itself here — still advisory:
+
+```text
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+counts[2] = 1
+x = counts[slot]
+y = after
+```
+
+```text
+job:3: advisory: This script may read slot before assigning it. Check that a value is available when this line runs.
+job:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs.
+job: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.
+```
+
+**Linter-only:** the per-stop note and the resumed coverage are behaviors of `pcm-lint` itself, checkable in this repository. The note never names which construct stopped the analysis, only the line; the same note appears for every other statement the advisory cannot check, described next.
 
 ### Notes: what the advisory did not check
 
@@ -349,7 +448,7 @@ job:5: advisory: This script may read b before assigning it. Check that a value 
 job: note: External-parameter analysis did not check the statement at line 2; reads there may be missed.
 ```
 
-`selectCase` is such a stop for now: the analysis skips it, keeps going, and since the skipped statement's writes are not treated as assignments, the later read of `b` still advisories. A stop never names which construct caused it — no evidence supports per-construct claims — only the line.
+`selectCase` is such a stop for now: the analysis skips it, keeps going, and since the skipped statement's writes are not treated as assignments, the later read of `b` still advisories. A read whose index is an expression is another stop of the same kind (see [Reads the advisory cannot resolve](#reads-the-advisory-cannot-resolve)). A stop never names which construct caused it — no evidence supports per-construct claims — only the line.
 
 Two further note forms exist:
 
