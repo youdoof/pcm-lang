@@ -1,0 +1,100 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestRuleSectionWithoutEvidenceFails(t *testing.T) {
+	doc := `# Guide
+
+## Rules
+
+### Example rule (error)
+
+The rule says what it checks.
+`
+	failures := checkDocs("test.md", doc)
+	if len(failures) != 1 {
+		t.Fatalf("checkDocs() = %v, want exactly one failure", failures)
+	}
+	if !strings.Contains(failures[0], "declares no evidence") {
+		t.Errorf("failure %q does not name the missing evidence", failures[0])
+	}
+}
+
+func TestRuleSectionWithOneBoldLabelPasses(t *testing.T) {
+	doc := "### Example rule (error)\n\n**Documented:** the manual says so.\n"
+	if failures := checkDocs("test.md", doc); len(failures) != 0 {
+		t.Errorf("checkDocs() = %v, want no failures", failures)
+	}
+}
+
+func TestHeadingKinds(t *testing.T) {
+	tests := []struct {
+		heading string
+		body    string
+		want    int
+	}{
+		{"### Example rule (error)", "**Documented:** the manual says so.\n", 0},
+		{"### Example rule (warning)", "**Documented:** the manual says so.\n", 0},
+		{"### Example rule (advisory)", "whatever body\n", 1},
+		{"### Example rule (note)", "whatever body\n", 1},
+		// A flag parenthetical is not a rule section, so no evidence is required.
+		{"### `--external-params` (`--external-params`)", "no evidence here\n", 0},
+		{"### Advisory (external-params)", "no evidence here\n", 0},
+		// A parenthetical that is not a bare kind word is not a rule section.
+		{"### Case-twin names (case-insensitive)", "no evidence here\n", 0},
+		{"### Rule with no parenthetical", "no evidence here\n", 0},
+	}
+	for _, test := range tests {
+		failures := checkDocs("test.md", test.heading+"\n\n"+test.body)
+		if len(failures) != test.want {
+			t.Errorf("checkDocs(%q) = %v, want %d failures", test.heading, failures, test.want)
+		}
+	}
+}
+
+func TestTwoBoldLabelsFail(t *testing.T) {
+	doc := "### Example rule (error)\n\n**Documented:** the manual says so.\n\n**Linter-only:** the repo does too.\n"
+	failures := checkDocs("test.md", doc)
+	if len(failures) != 1 {
+		t.Fatalf("checkDocs() = %v, want exactly one failure", failures)
+	}
+	if !strings.Contains(failures[0], "declares 2 evidence labels") {
+		t.Errorf("failure %q does not name the label count", failures[0])
+	}
+}
+
+func TestUnverifiedClauseAlonePasses(t *testing.T) {
+	doc := "### Example rule (warning)\n\nThe behavior is unverified (not verified on an installed 2021 build).\n"
+	if failures := checkDocs("test.md", doc); len(failures) != 0 {
+		t.Errorf("checkDocs() = %v, want no failures", failures)
+	}
+}
+
+func TestClauseBesideBoldLabelIsNotASecondLabel(t *testing.T) {
+	doc := "### Example rule (error)\n\n**Documented:** the manual says so. The outcome is unverified (not verified on an installed 2021 build).\n"
+	if failures := checkDocs("test.md", doc); len(failures) != 0 {
+		t.Errorf("checkDocs() = %v, want no failures", failures)
+	}
+}
+
+func TestRealGuidePasses(t *testing.T) {
+	guide := filepath.Join("..", "..", "docs", "lint.md")
+	failures := checkDocs(guide, string(mustRead(t, guide)))
+	if len(failures) != 0 {
+		t.Errorf("the real guide fails its own shape check: %v", failures)
+	}
+}
+
+func mustRead(t *testing.T, path string) []byte {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("reading %s: %v", path, err)
+	}
+	return data
+}

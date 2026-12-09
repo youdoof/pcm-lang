@@ -1,7 +1,10 @@
-.PHONY: verify check-fmt vet build test cover release-smoke
+.PHONY: verify check-docs check-fmt vet build test cover release-smoke
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
-verify: check-fmt vet build test cover
+verify: check-fmt check-docs vet build test cover
+
+check-docs:
+	@go run ./cmd/docscheck docs/lint.md
 
 check-fmt:
 	@files="$$(gofmt -l .)" || exit 1; \
