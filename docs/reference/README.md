@@ -9,7 +9,7 @@ This is a tool-independent reference for Parameter Coded Measurement (PCM) in **
 A supported claim about CALYPSO behavior carries one of two labels:
 
 - **Documented:** The cited printed page states this behavior. Citations use the section title and printed page number in ZEISS's *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (document 61212-2721902). A claim derived from several documented facts is also Documented when the derivation is shown and every input is Documented.
-- **Observed in CALYPSO:** The behavior was checked on the stated 2021 build, with the stated entry point and measurement-plan setup. The observation applies to that build and context. No claim currently carries this label.
+- **Observed in CALYPSO:** The behavior was checked on the stated 2021 build, with the stated entry point and measurement-plan setup. The observation applies to that build and context. Every claim carrying this label states its check: the build (CALYPSO 2021) and the entry point and plan setup (**Compute** on an idle scratch plan) it was verified on (2026-12-08).
 
 Two states carry no label:
 

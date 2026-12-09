@@ -2,7 +2,7 @@
 
 These constructs control which statements run in a ZEISS CALYPSO 2021 PCM script. Put each statement on its own line and use the documented keyword spellings shown below. The CALYPSO 2021 PCM manual describes PCM syntax as case-sensitive (“PCM syntax,” p. 1-60). Some control-flow keywords also accept other casing (not verified on an installed 2021 build). Use the documented spellings consistently.
 
-The invalid-form diagnostics below are for a script executed with the PCM editor's **Compute** action in a scratch measurement plan; the behavior and exact warning wording are unverified (not verified on an installed 2021 build).
+The invalid-form diagnostics below are for a script executed with the PCM editor's **Compute** action in a scratch measurement plan; the behavior and exact warning wording are unverified (not verified on an installed 2021 build), except where a claim is marked **Observed in CALYPSO** with its own check stated.
 
 ## Branch with `if`
 
@@ -35,6 +35,8 @@ next bin
 **Documented:** the manual gives `(end - start + 1) / step` as the loop count (`for_next`, pp. 1-125–1-126). The example therefore visits `2`, `5`, and `8`, setting `total` to `15`. The remaining rules in this section are unverified: PCM evaluates the start, end, and step once before entering the loop; it runs the body at each index that has not passed the end in the direction of the step; an end value is visited only if a step lands on it; a negative step counts down, so `for bin = 8 to 2 step -3` visits `8`, `5`, and `2`; a start already past the end in the step's direction never runs the body; and the manual's count formula does not reliably describe these cases (not verified on an installed 2021 build).
 
 A missing `next` warns and skips the incomplete loop. If the start, end, or step evaluates to a non-number, PCM warns and skips the body. Match the name after `next` to the one after `for`: a mismatched `next otherIndex` makes `otherIndex` the index the loop updates. Keep the index unchanged in the body, since PCM reads it back before adding the step. Use a nonzero step; `step 0` adds nothing to the index and can repeat indefinitely.
+
+**Observed in CALYPSO:** closing a `for` block with a bare `next` — the keyword alone, with no index name — lost the loop variable: the loop warned with a dialog naming the index, and the loop's index read-back then raised an unhandled-exception error dialog that aborted the whole **Compute**, so the statements after the loop did not run. A line that merely begins with the keyword while no block is open — a top-level assignment to a name such as `nextValue = 0` — drew no warning and the run continued (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
 
 In `for tool = 2 to 8` with `next tool`, the linter reads the `to` in `tool` as the separator, so the start value is empty and it treats the loop as skipped. Whether CALYPSO does the same — warning about the start value and skipping the loop — is unverified (not verified on an installed 2021 build). The documented syntax above does not describe this split. Use an unambiguous index name such as `bin` in both lines.
 
