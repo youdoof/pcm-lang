@@ -34,9 +34,13 @@ next bin
 
 **Documented:** the manual gives `(end - start + 1) / step` as the loop count (`for_next`, pp. 1-125–1-126). The example therefore visits `2`, `5`, and `8`, setting `total` to `15`. The remaining rules in this section are unverified: PCM evaluates the start, end, and step once before entering the loop; it runs the body at each index that has not passed the end in the direction of the step; an end value is visited only if a step lands on it; a negative step counts down, so `for bin = 8 to 2 step -3` visits `8`, `5`, and `2`; a start already past the end in the step's direction never runs the body; and the manual's count formula does not reliably describe these cases (not verified on an installed 2021 build).
 
-A missing `next` warns and skips the incomplete loop. If the start, end, or step evaluates to a non-number, PCM warns and skips the body. Match the name after `next` to the one after `for`: a mismatched `next otherIndex` makes `otherIndex` the index the loop updates. Keep the index unchanged in the body, since PCM reads it back before adding the step. Use a nonzero step; `step 0` adds nothing to the index and can repeat indefinitely.
+A missing `next` warns and skips the incomplete loop. If the start, end, or step evaluates to a non-number, PCM warns and skips the body. Match the name after `next` to the one after `for`: a mismatched `next otherIndex` makes `otherIndex` the index the loop updates. Keep the index unchanged in the body, since PCM reads it back before adding the step. Use a nonzero step; `step 0` adds nothing to the index and can repeat indefinitely. The mismatched-`next` binding, the read-back rule, and the `step 0` behavior are unverified (not verified on an installed 2021 build).
+
+**Observed in CALYPSO:** a reversed range with the default step — the start already past the end — skipped the body entirely: an accumulator the body would have updated kept its starting value, and a following forward `for` loop in the same run still produced its full count, so the skipped loop did not contaminate later statements. When a loop body did run, an assignment made in the body still read its final value after the loop's `next`. Loop headers written with spaces (`for gg = 1 to 3`) and with tight spacing (`for tt=1 to 3`), each closed with a named `next` and the same three-iteration range, each ran to completion, with an accumulator in the body reaching `6` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). These observations cover the default-step reversed range and the header-spacing shapes shown; the remaining visit-set rules above stay unverified.
 
 **Observed in CALYPSO:** closing a `for` block with a bare `next` — the keyword alone, with no index name — lost the loop variable: the loop warned with a dialog naming the index, and the loop's index read-back then raised an unhandled-exception error dialog that aborted the whole **Compute**, so the statements after the loop did not run. A line that merely begins with the keyword while no block is open — a top-level assignment to a name such as `nextValue = 0` — drew no warning and the run continued (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+
+The linter side of that boundary: `pcm-lint` reports a `next` line that would close an open `for` with a bare keyword or a glued, non-index tail as an error before the script runs, so the shape is corrected before the dialog above can repeat (see [Malformed `next` closer](../lint.md#malformed-next-closer-error)). A bare `next` alone outside any loop stays silent there, and whether CALYPSO tolerates that shape is unverified (not verified on an installed 2021 build).
 
 In `for tool = 2 to 8` with `next tool`, the linter reads the `to` in `tool` as the separator, so the start value is empty and it treats the loop as skipped. Whether CALYPSO does the same — warning about the start value and skipping the loop — is unverified (not verified on an installed 2021 build). The documented syntax above does not describe this split. Use an unambiguous index name such as `bin` in both lines.
 
@@ -79,9 +83,11 @@ Include at least one `case` before `caseElse`: with no `case`, only the default 
 
 ## Jump with `goto`
 
-The manual does not describe `goto`; every form and outcome in this section is unverified (not verified on an installed 2021 build).
+The manual does not describe `goto`; every form and outcome in this section is unverified (not verified on an installed 2021 build), except where a claim is marked **Observed in CALYPSO** with its own check stated.
 
 Write `goto` followed by a destination label on the same line. Define the target at the top level of the same script on its own line: use `packDone:` for `goto packDone`, or a bare numbered label such as `200` for `goto 200`. Match the label text exactly, including case, and omit the colon in `goto`.
+
+**Observed in CALYPSO:** a digit-leading label line written with an assignment after it — `5 KM=K*10` inside a `for` body — did not execute as an assignment: the loop's own accumulator ended at `7` after its three iterations, and the assignment's target read back as undefined, with the warning and the `9999` fallback. Had the line executed, the target would have read as a defined value (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
 
 ```text
 state = "Ready"
