@@ -51,6 +51,66 @@ func TestTwoNameTarget(t *testing.T) {
 	}
 }
 
+func TestInvalidTargetMessage(t *testing.T) {
+	tests := []struct {
+		name    string
+		target  string
+		message string
+		want    bool
+	}{
+		{"one plain name is valid", "offset", "", false},
+		{"one indexed name with a plain base is valid", "offset[2]", "", false},
+		{"digit-leading name keeps its message", "2offset",
+			"Assignment target 2offset starts with a digit.", true},
+		{"digit-leading indexed base keeps its message", "2offset[1]",
+			"The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", true},
+		{"two plain names keep their message", "probe offset",
+			"Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.", true},
+		{"statement keyword first stays silent", "if x", "", false},
+		{"folded statement keyword first stays silent", "FOR x", "", false},
+		{"digit-leading first token with more tokens", "5 KM",
+			"The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.", true},
+		{"spaced digit token with a name", "2 offset",
+			"The assignment target 2 offset is not a valid parameter name, so nothing is assigned. Use a single name as the target.", true},
+		{"digit-leading first token with an indexed rest", "5 KM[2]",
+			"The assignment target 5 KM[2] is not a valid parameter name, so nothing is assigned. Use a single name as the target.", true},
+		{"three tokens led by a digit", "5 KM K2",
+			"The assignment target 5 KM K2 is not a valid parameter name, so nothing is assigned. Use a single name as the target.", true},
+		{"a valid name leading more tokens stays silent", "KM 5x", "", false},
+		{"one invalid token alone stays silent", "2x?", "", false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			message, invalid := invalidTargetMessage(test.target)
+			if invalid != test.want || message != test.message {
+				t.Fatalf("invalidTargetMessage(%q) = (%q, %v), want (%q, %v)",
+					test.target, message, invalid, test.message, test.want)
+			}
+		})
+	}
+}
+
+func TestDigitLeadingMultiTokenTarget(t *testing.T) {
+	tests := []struct {
+		name   string
+		target string
+		want   bool
+	}{
+		{"several tokens led by a digit", "5 KM", true},
+		{"one token", "5KM", false},
+		{"several valid names", "probe offset", false},
+		{"a valid name leads", "KM 5x", false},
+		{"one name", "offset", false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := digitLeadingMultiTokenTarget(test.target); got != test.want {
+				t.Fatalf("digitLeadingMultiTokenTarget(%q) = %v, want %v", test.target, got, test.want)
+			}
+		})
+	}
+}
+
 func TestIndexedTargetBase(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -115,6 +175,42 @@ func TestAssignmentFindings(t *testing.T) {
 		{
 			name:   "a single-token digit line is a label",
 			source: "5=3\n",
+		},
+		{
+			name:   "digit-leading multi-token target",
+			source: "5 KM = K * 10\n",
+			want: []Finding{
+				{1, Error, "The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
+			},
+		},
+		{
+			name:   "digit-leading multi-token target with a spaced digit token",
+			source: "2 offset = 12\n",
+			want: []Finding{
+				{1, Error, "The assignment target 2 offset is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
+			},
+		},
+		{
+			name:   "digit-leading multi-token indexed target",
+			source: "5 KM[2] = 1\n",
+			want: []Finding{
+				{1, Error, "The assignment target 5 KM[2] is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
+			},
+		},
+		{
+			name:   "digit-leading multi-token target yields one finding per line",
+			source: "for k = 1 to 2\n5 KM = K * 10\nnext k\nx = KM\ny = KM\n",
+			want: []Finding{
+				{2, Error, "The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
+			},
+		},
+		{
+			name:   "a multi-token target led by a valid name stays silent",
+			source: "KM 5x = 1\nprobe offset[1] = 2\n",
+		},
+		{
+			name:   "a valid indexed assignment stays quiet",
+			source: "offset[2] = 5\n",
 		},
 		{
 			name:   "quoted Boolean",

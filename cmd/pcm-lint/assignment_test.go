@@ -63,6 +63,32 @@ x = 2offset[1]
 			"indexed-targets:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n", "", 1)
 }
 
+// TestLintInvalidAssignmentTargets pins the check for an assignment target
+// that is not one valid parameter name: a digit-leading first token with more
+// tokens after it. The error fires once per offending line — the coupon's
+// shape sits in a loop body and a downstream read follows, and the output
+// still names the line once. The exempt and valid shapes stay quiet: a
+// single-token digit line and a name: label, a statement head, a multi-token
+// target led by a valid name, and genuine assignments.
+func TestLintInvalidAssignmentTargets(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "invalid-targets", `for k = 1 to 2
+5 KM = K * 10
+next k
+x = KM
+2 offset = 12
+done:
+5=3
+if ready = 1 then
+endif
+probe offset[1] = 2
+offset2 = 12
+`)
+	checkRun(t, dir, []string{"invalid-targets"},
+		"invalid-targets:2: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.\n"+
+			"invalid-targets:5: error: The assignment target 2 offset is not a valid parameter name, so nothing is assigned. Use a single name as the target.\n", "", 1)
+}
+
 func TestLintDigitLeadingAssignments(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "assignment.para", "// setup\r\n\r\n2offset = 12\r\noffset2 = 12\r\n2offset=12")
@@ -72,8 +98,7 @@ func TestLintDigitLeadingAssignments(t *testing.T) {
 
 func TestLintDigitLeadingAssignmentsDistinguishCodeAndStrings(t *testing.T) {
 	dir := t.TempDir()
-	writeScript(t, dir, "quiet", `2 offset = 12
-2offset == 12
+	writeScript(t, dir, "quiet", `2offset == 12
 "2offset = 12"
 message("Quoted ""2offset = 12""")
 // 2offset = 12
