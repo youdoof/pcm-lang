@@ -25,6 +25,7 @@ type Finding struct {
 type Options struct {
 	ExternalParams bool // run the opt-in external-parameter advisory
 	ExtraWarnings  bool // run the extra warning checks: case-twin names, and/or mixing, chained **
+	Verbose        bool // append coverage notes: lines read and skipped, blocks paired by kind, blocks dropped as uncertain
 }
 
 // Analyze returns findings in physical source line order and coverage notes in
@@ -32,7 +33,7 @@ type Options struct {
 // they never affect the exit status.
 func Analyze(source string, options Options) ([]Finding, []string) {
 	lines := sourceLines(source)
-	blocks := findBlocks(lines)
+	blocks, dropped := scanBlocks(lines)
 	findings := blockFindings(blocks)
 	findings = append(findings, unterminatedStringFindings(lines)...)
 	findings = append(findings, malformedHeaderFindings(lines)...)
@@ -59,6 +60,9 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	sort.SliceStable(findings, func(i, j int) bool {
 		return findings[i].Line < findings[j].Line
 	})
+	if options.Verbose {
+		notes = append(notes, coverageNotes(lines, blocks, dropped)...)
+	}
 	return findings, notes
 }
 
