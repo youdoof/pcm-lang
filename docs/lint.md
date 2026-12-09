@@ -212,7 +212,7 @@ Default because both checks recognize the exact written form: a name that starts
 An assignment target starts with a digit and carries more tokens after it — for example a digit-leading name with a space and an expression on the right. Such a target is not one valid parameter name, so the line assigns nothing.
 
 ```text
-// lint-only fragment: contract fixture for the invalid assignment target error; not a runnable PCM script
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 for k = 1 to 2
 5 KM = K * 10
 next k

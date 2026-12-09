@@ -1,5 +1,5 @@
 {
-  "comment": "87-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
+  "comment": "88-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
   "cases": [
     {
       "name": "relative reference file",
@@ -780,6 +780,18 @@
       "expect": {
         "exit": 0,
         "stdout": "advisory-indexed-expression.txt:3: advisory: This script may read slot before assigning it. Check that a value is available when this line runs.\nadvisory-indexed-expression.txt:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs.\nadvisory-indexed-expression.txt: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "string index read earns the error and no per-stop note",
+      "args": [
+        "--external-params",
+        "advisory-string-index.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "advisory-string-index.txt:3: error: The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.\nadvisory-string-index.txt:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs.\n",
         "stderr": ""
       }
     },

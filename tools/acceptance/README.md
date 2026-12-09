@@ -1,6 +1,6 @@
 # pcm-lint CLI acceptance suite
 
-87 cases that pin the public CLI contract of `pcm-lint`: stdout, stderr,
+88 cases that pin the public CLI contract of `pcm-lint`: stdout, stderr,
 exit status, and physical line numbers. The suite covers every default check,
 the extra-warning checks as default-silent / `-x`-firing pairs, the opt-in
 external-parameter advisory with its loop semantics and per-stop notes, the

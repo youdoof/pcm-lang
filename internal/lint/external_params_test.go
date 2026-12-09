@@ -87,6 +87,17 @@ func TestExpressionIndexReadDegradesToANoteAndCoverageContinues(t *testing.T) {
 	checkNotes(t, notes, []string{skipNoteAt(2)})
 }
 
+func TestStringIndexReadDegradesWithoutANote(t *testing.T) {
+	// A string-literal index also cannot be resolved to a key, so the read
+	// goes unchecked — but the string-literal-as-index error, a separate
+	// default check, already names the line's broken access and its fix.
+	// The advisory therefore records no per-stop note there, while the
+	// statements after the line keep their own coverage.
+	findings, notes := runAdvisory(t, "PX[2] = 1\nx = PX[\"a\"]\ny = after\n")
+	checkFindings(t, findings, []Finding{advisoryAt(3, "after")})
+	checkNotes(t, notes, nil)
+}
+
 func TestExpressionIndexReadLeavesTheStatementChecked(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -396,10 +407,10 @@ func TestParseForHeaderStrictness(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			reads, indexedReads, opaque, strict := parseForHeader(test.header)
-			if !reflect.DeepEqual(reads, test.reads) || !reflect.DeepEqual(indexedReads, test.indexedReads) || opaque != test.opaque || strict != test.strict {
+			parser, strict := parseForHeader(test.header)
+			if !reflect.DeepEqual(parser.reads, test.reads) || !reflect.DeepEqual(parser.indexedReads, test.indexedReads) || parser.opaque != test.opaque || strict != test.strict {
 				t.Fatalf("parseForHeader(%q) = (%q, %q, %v, %v), want (%q, %q, %v, %v)",
-					test.header, reads, indexedReads, opaque, strict, test.reads, test.indexedReads, test.opaque, test.strict)
+					test.header, parser.reads, parser.indexedReads, parser.opaque, strict, test.reads, test.indexedReads, test.opaque, test.strict)
 			}
 		})
 	}

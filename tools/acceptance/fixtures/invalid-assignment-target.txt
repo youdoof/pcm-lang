@@ -1,4 +1,4 @@
-// lint-only fragment: contract fixture for the invalid assignment target error; not a runnable PCM script
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 for k = 1 to 2
 5 KM = K * 10
 next k

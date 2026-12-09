@@ -21,12 +21,27 @@ const (
 
 func externalParameterFindings(lines []sourceLine, blocks []block) ([]Finding, []string) {
 	analysis := externalParameterAnalysis{
-		lines:    lines,
-		branches: findIfBranches(lines, blocks),
-		blocks:   blocksByOpening(blocks),
+		lines:             lines,
+		branches:          findIfBranches(lines, blocks),
+		blocks:            blocksByOpening(blocks),
+		stringIndexErrors: stringIndexErrorLines(lines),
 	}
 	analysis.follow(0, len(lines), make(map[string]bool))
 	return analysis.findings, analysis.noteMessages()
+}
+
+// stringIndexErrorLines collects the lines where the string-literal-as-index
+// error already fires. The advisory stays silent with its per-stop note on
+// those lines: the error names the broken access and its fix, so a note
+// claiming the reads there may be missed would only restate it. The indexed
+// read still goes unchecked and coverage still degrades, exactly as the note
+// would have reported.
+func stringIndexErrorLines(lines []sourceLine) map[int]bool {
+	indexed := make(map[int]bool)
+	for _, finding := range stringIndexFindings(lines) {
+		indexed[finding.Line] = true
+	}
+	return indexed
 }
 
 // blocksByOpening maps the opening line of every recognized block to the
@@ -64,11 +79,12 @@ func findIfBranches(lines []sourceLine, blocks []block) map[int]ifBranches {
 }
 
 type externalParameterAnalysis struct {
-	lines    []sourceLine
-	branches map[int]ifBranches
-	blocks   map[int]block // statement's opening line -> block, closing 0 when unclosed
-	findings []Finding
-	notes    []noteAt
+	lines             []sourceLine
+	branches          map[int]ifBranches
+	blocks            map[int]block // statement's opening line -> block, closing 0 when unclosed
+	stringIndexErrors map[int]bool  // lines where the string-literal-as-index error already fires
+	findings          []Finding
+	notes             []noteAt
 }
 
 type noteAt struct {
@@ -128,7 +144,7 @@ func (a *externalParameterAnalysis) follow(start, end int, assigned map[string]b
 			a.stop(line.number)
 			return nil
 		}
-		a.noteIndexedReads(line.number, parser.indexedReads)
+		a.noteIndexedReads(line.number, parser)
 		if isIf {
 			assigned = a.followBranches(i, branch, assigned, guaranteedBoolean)
 			if assigned == nil {
@@ -164,11 +180,14 @@ func (a *externalParameterAnalysis) skipStatement(i, end int) int {
 // noteIndexedReads records one stop for a checked statement whose reads
 // include an indexed read with an expression index: the indexed value cannot
 // be resolved to a key, so that read goes unchecked while coverage continues
-// past the statement.
-func (a *externalParameterAnalysis) noteIndexedReads(line int, indexedReads []string) {
-	if len(indexedReads) > 0 {
-		a.stop(line)
+// past the statement. A line where the string-literal-as-index error already
+// fires stays silent — the error names that line's broken access, so the
+// note would restate it.
+func (a *externalParameterAnalysis) noteIndexedReads(line int, parser *expressionParser) {
+	if len(parser.indexedReads) == 0 || a.stringIndexErrors[line] {
+		return
 	}
+	a.stop(line)
 }
 
 // stop records one note naming the line where coverage stopped.
@@ -197,7 +216,7 @@ func (a *externalParameterAnalysis) blockRange(i int, blk block, end int) (bodyE
 func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigned map[string]bool) (map[string]bool, int) {
 	line := a.lines[i]
 	bodyEnd, resume := a.blockRange(i, blk, end)
-	reads, indexedReads, opaque, strict := parseForHeader(forHeaderText(line))
+	parser, strict := parseForHeader(forHeaderText(line))
 	if !strict {
 		// No documented CALYPSO behavior covers a header the block scan
 		// recognizes but the strict parse rejects — trailing text after
@@ -214,17 +233,17 @@ func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigne
 		// installed 2021 build; its evidence caveats live on that function.
 		// Only a header that parses as a usable `index = start to end
 		// [step increment]` header reaches this path.
-		a.findings = appendReadFindings(a.findings, line.number, reads, assigned)
-		a.noteIndexedReads(line.number, indexedReads)
+		a.findings = appendReadFindings(a.findings, line.number, parser.reads, assigned)
+		a.noteIndexedReads(line.number, parser)
 		a.notes = append(a.notes, noteAt{line.number, fmt.Sprintf(neverRunsNote, line.number)})
 		return assigned, resume
 	}
-	a.findings = appendReadFindings(a.findings, line.number, reads, assigned)
-	if opaque {
+	a.findings = appendReadFindings(a.findings, line.number, parser.reads, assigned)
+	if parser.opaque {
 		a.stop(line.number)
 		return nil, resume
 	}
-	a.noteIndexedReads(line.number, indexedReads)
+	a.noteIndexedReads(line.number, parser)
 	// The index comes from the next line, which is authoritative; the state
 	// after the loop is the incoming state plus that index. A block that
 	// never closes has no next line, so no index survives past it.
@@ -256,7 +275,7 @@ func (a *externalParameterAnalysis) followRepeat(i int, blk block, end int, assi
 				a.stop(until.number)
 				return nil, resume
 			}
-			a.noteIndexedReads(until.number, parser.indexedReads)
+			a.noteIndexedReads(until.number, parser)
 		} else {
 			a.stop(until.number)
 		}
@@ -279,36 +298,36 @@ func untilCondition(line sourceLine) string {
 }
 
 // parseForHeader parses the text after the for keyword as
-// `index = start to end [step increment]` and reports the names read in those
-// expressions, the indexed reads with expression indexes among them, whether
-// a call with unknown effects appeared, and whether the whole header matched
+// `index = start to end [step increment]`. It returns the parser that read
+// the header — its reads, indexed reads, and opaque-call flag carry the
+// names the header reaches — and reports whether the whole header matched
 // that structure.
-func parseForHeader(header string) (reads, indexedReads []string, opaque, strict bool) {
+func parseForHeader(header string) (parser *expressionParser, strict bool) {
 	p := newExpressionParser(header)
 	if !p.isName {
-		return nil, nil, false, false
+		return p, false
 	}
 	p.advance()
 	if !p.take("=") {
-		return nil, nil, false, false
+		return p, false
 	}
 	if !p.expression() {
-		return p.reads, p.indexedReads, p.opaque, false
+		return p, false
 	}
 	if !strings.EqualFold(p.token, "to") {
-		return p.reads, p.indexedReads, p.opaque, false
+		return p, false
 	}
 	p.advance()
 	if !p.expression() {
-		return p.reads, p.indexedReads, p.opaque, false
+		return p, false
 	}
 	if strings.EqualFold(p.token, "step") {
 		p.advance()
 		if !p.expression() {
-			return p.reads, p.indexedReads, p.opaque, false
+			return p, false
 		}
 	}
-	return p.reads, p.indexedReads, p.opaque, p.token == ""
+	return p, p.token == ""
 }
 
 // startValueEmpty mirrors CALYPSO's header split, a source-derived behavior
@@ -396,7 +415,11 @@ func appendReadFindings(findings []Finding, line int, reads []string, assigned m
 		}
 		if !assigned[name] {
 			message := fmt.Sprintf("This script may read %s before assigning it. Check that a value is available when this line runs.", name)
-			findings = append(findings, Finding{line, Advisory, message})
+			findings = append(findings, Finding{
+				Line:    line,
+				Kind:    Advisory,
+				Message: message,
+			})
 		}
 	}
 	return findings
