@@ -25,3 +25,6 @@ A recognition method that inspects the literal form of an expression — tokens,
 
 **Lint-only fragment**:
 A short **PCM**-looking snippet kept in a test fixture to pin **PCM linter** output, headed by a comment stating that it is not a runnable script. The header keeps an operator from mistaking the fragment for executable **PCM** material, as distinct from a **PCM script** checked at run time.
+
+**Test coupon**:
+A runnable **PCM** artifact whose probes record expected-versus-observed rows at the paste-select-**Compute** boundary of the PCM editor. A maintainer runs it on an installed build; the results are written back into the **PCM Language Reference** under its evidence labels. Malformed constructs that must never be executed belong in a **Lint-only fragment** instead.
