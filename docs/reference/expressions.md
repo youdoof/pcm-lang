@@ -2,7 +2,7 @@
 
 An expression produces a value. For example, `2+3*4` produces a number and `2<3` produces a Boolean. Use an expression on the right side of an assignment, as a function argument, or as a measurement-plan formula.
 
-To try the examples on this page in ZEISS CALYPSO 2021, select **one expression at a time** in the PCM editor of an idle scratch measurement plan and choose **Compute**. These examples need no parameters, features, or prior measurements. See the CALYPSO 2021 PCM manual, “Testing a PCM expression” (p. 1-25). Unless a statement is marked **Documented**, the results below are unverified (not verified on an installed 2021 build).
+To try the examples on this page in ZEISS CALYPSO 2021, select **one expression at a time** in the PCM editor of an idle scratch measurement plan and choose **Compute**. These examples need no parameters, features, or prior measurements. See the CALYPSO 2021 PCM manual, “Testing a PCM expression” (p. 1-25). Unless a statement is marked **Documented** or **Observed in CALYPSO**, the results below are unverified (not verified on an installed 2021 build).
 
 ## Operator precedence and parentheses
 
@@ -31,7 +31,7 @@ The values in the table below follow that model and are unverified (not verified
 
 Write a negative exponent in parentheses, as in `2**(-3)`. When mixing arithmetic and comparisons, group the arithmetic on each side, as in `(2+1)<(3+1)`. In compound conditions, group each comparison and use `not (2<3)` to negate a whole comparison. `and` and `or` evaluate both operands; they do not skip the right operand when the left Boolean already determines the result (not verified on an installed 2021 build).
 
-Use `==` for equality in formulas and conditions; `=` marks assignment. The manual’s “Logical operators” examples (p. 1-63) sometimes show `=` inside a comparison, but the comparison table (p. 1-61) specifies `==`. The editor routes **Compute** selections containing `=` (including `==`) through script execution, so a bare equality test is not suitable for the expression-display check above.
+Use `==` for equality in formulas and conditions; `=` marks assignment. The manual’s “Logical operators” examples (p. 1-63) sometimes show `=` inside a comparison, but the comparison table (p. 1-61) specifies `==`. The editor routes **Compute** selections containing `=` (including `==`) through script execution, so a bare equality test is not suitable for the expression-display check above (not verified on an installed 2021 build).
 
 ## Calling a function
 
@@ -51,3 +51,47 @@ These outcomes apply to single expressions selected with PCM editor **Compute** 
 | `sin()` | `sin` is found, but the required angle is missing. | Internal evaluation error. | `9999` (error fallback). |
 | `sin("zero")` | `sin` is found, but the argument is text rather than a number. | Internal evaluation error. | `9999` (error fallback). |
 | `sin(0` | The closing parenthesis is missing, so the call is not evaluated. | Missing-closing-parenthesis warning. | `nil` (no value). |
+
+## Rounding, truncation, and remainders
+
+**Documented:** `round(value[,figures])` returns the value rounded to the given number of places — zero places when the second argument is omitted — `int(value)` returns the integral proportion of the value, and `mod(value1,value2)` returns `value1` modulo `value2`. The manual’s examples include `mod(22,8) = 6`, `int(34.5674) = 34`, and `round(35.335,2) = 35.34`. See the CALYPSO 2021 PCM manual, “Other functions” (pp. 1-63–1-64).
+
+The manual states no sign convention for ties, for negative values, or for a negative divisor. **Observed in CALYPSO:** `round` ties away from zero — `round(2.5)` returned `3` and `round(-2.5)` returned `-3` — and `round(35.335,2)` returned `35.34`, matching the manual’s example. `int` truncates toward zero — `int(34.5674)` returned `34` and `int(-2.7)` returned `-2`. `mod` takes the divisor’s sign — `mod(22,8)` returned `6`, `mod(-7,3)` returned `2`, and `mod(7,-3)` returned `-2` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+
+**Documented:** `arctan2(value1,value2)` returns the arc tangent of the quotient `value1/value2` in degrees. See the CALYPSO 2021 PCM manual, “Trigonometric Functions” (p. 1-62).
+
+**Observed in CALYPSO:** the quotient decides the result and no quadrant fix follows: `arctan2(1,1)` returned `45`, and `arctan2(1,-1)` returned `-45`, not `135` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). Do not assume the two-argument arc tangent convention of a standard math library here.
+
+## String functions: `inStr`, `val`, and `qm`
+
+**Documented:** the manual’s string-function table gives `inStr([startIndex,] character string1, character string2)` — the position of the first occurrence of `string2` within `string1` after the `startIndex`-th character, or from the first character when no start index is given. The printed examples are `inStr(3,"Position","o") = 7` and `inStr("Position","o") = 2`. See the CALYPSO 2021 PCM manual, “Character string functions in PCM” (pp. 1-65–1-66).
+
+**Observed in CALYPSO:** the start index comes first, as the manual’s table shows: `inStr(4,"abcabc","bc")` returned `5`, and the same search written with the start index last — `inStr("abcabc","bc",4)` — returned the error fallback `9999` instead of searching. Two-argument `inStr("abcdef","cd")` returned `3`, and a search that finds no occurrence returned `0` — not the error fallback (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+
+**Corrected in this revision:** an earlier analysis predicted, from CALYPSO’s internal function signatures, that a three-argument `inStr` took the start index last. The observed run refuted that prediction, and this reference states the manual’s order as observed. If a three-argument `inStr` returns `9999`, check that the start index is the first argument.
+
+**Documented:** `val(CharacterString)` returns the number represented by the character string; the manual’s example is `val("3278,45") = 3278,45`. See the CALYPSO 2021 PCM manual, “Character string functions in PCM” (p. 1-66).
+
+**Observed in CALYPSO:** `val("3,75")` produced the number `3.75` — the comma-separated decimal input yielded a decimal number — and `val(7)` passed the number through unchanged (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The display showed `3.75d`; see [How computed values display](#how-computed-values-display).
+
+**Documented:** `qm()` represents double quotes as a character string; the manual’s example builds a quoted path as `qm()+"..."+qm()`. See the CALYPSO 2021 PCM manual, “Character string functions in PCM” (p. 1-66).
+
+**Observed in CALYPSO:** `qm()` produced one double-quote character, and the comparison `qm()==chr(34)` evaluated true (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). Core syntax documents the doubled-quote literal form as an alternative way to embed quotes in a string.
+
+## Defining a function in a script
+
+**Documented:** a script can define its own function between `defineFunctionStart(FunctionName)` and `defineFunctionEnd(ReturnValue)` and call it with `executeFunctionNamed(function name)`. The manual’s example defines `SUM` with the body `C=A+B` and the end value `C`, then reads `ERG=executeFunctionNamed("SUM")` as `18`. See the CALYPSO 2021 PCM manual, “PCM functions: Measurement-specific and measurement plan-specific functions” (`defineFunctionStart` and `defineFunctionEnd`, pp. 1-85–1-87; `executeFunctionNamed`, pp. 1-86–1-87).
+
+**Observed in CALYPSO:** the call returned the end-value parameter’s value: with the body `FN_TMP=21*2` and the end value `FN_TMP`, `executeFunctionNamed("FN_A")` returned `42`. The namespace is shared in both directions: after the call, reading `FN_TMP` in the caller returned `42` with no undefined warning, and with `PRESET=5` assigned before the call, a body `FN_OUT=PRESET+PRESET` returned `10`. A later definition replaced the earlier one: after redefining `FN_A` with the body `FN_TMP=100` and computing again, the call returned `100` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+
+## How computed values display
+
+The manual’s quick reference documents no display rules for how computed values appear. These observations record only what the PCM editor displayed; they make no claim about how CALYPSO stores or computes the values.
+
+**Observed in CALYPSO** (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08):
+
+- Several non-integer results displayed with a trailing `d`: `val("12.5")` displayed `12.5d` and `round(35.335,2)` displayed `35.34d`.
+- Whole-number results of some calls displayed with a decimal point and the trailing `d`: `4.0d`, `0.0d`, `15.0d`, `180.0d`, and `-45.0d`.
+- Other whole-number results stayed bare: `format(42)` displayed `42`, and integer results such as `mod(22,8)` displayed `6`.
+- One exact fraction displayed as a ratio: `angle(1,30,0)` displayed `(3 / 2)` rather than a decimal.
+- A long decimal displayed thirteen decimal places: `rad(180)` displayed `3.1415926535898d`.
