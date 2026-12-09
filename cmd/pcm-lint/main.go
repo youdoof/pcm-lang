@@ -10,7 +10,7 @@ import (
 	"pcm-lang/internal/lint"
 )
 
-const usageLine = "Usage: pcm-lint [--external-params] [--extra-warnings] [--help] [--] FILE..."
+const usageLine = "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE..."
 
 const usage = usageLine + `
 
@@ -21,6 +21,8 @@ Options:
         Run the external-parameter advisory: report bare reads of external parameters — parameters the script reads but does not assign — which the default checks never report. One note names each statement the advisory could not check; a goto anywhere in the script skips the advisory for the whole file.
   --extra-warnings, -x
         Turn on the extra warning checks: checks that may fire on correct scripts, so they stay off by default.
+  --verbose, -v
+        Print coverage notes after each file's findings: the content lines read and skipped for unclosed quoting, blocks paired by kind and dropped as uncertain, and, when nothing in a non-empty file was recognized, a note saying so. The notes never change a finding, its order, or the exit status.
   --help, -h
         Print this usage text and exit.
   --
@@ -107,6 +109,10 @@ func fileArguments(args []string) ([]string, lint.Options, error) {
 		}
 		if options && (arg == "--extra-warnings" || arg == "-x") {
 			lintOptions.ExtraWarnings = true
+			continue
+		}
+		if options && (arg == "--verbose" || arg == "-v") {
+			lintOptions.Verbose = true
 			continue
 		}
 		if options && strings.HasPrefix(arg, "-") {
