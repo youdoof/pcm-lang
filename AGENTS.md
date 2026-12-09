@@ -21,7 +21,7 @@ This is a single-context repo; read the root `GLOSSARY.md`, and any decision rec
 3. `build` — `go build ./...`
 4. `test` — `go test -count=1 ./...`
 
-`make release-smoke` builds a host-native binary and runs the 81-case CLI acceptance suite in `tools/acceptance/` against it. CI additionally runs that suite on Ubuntu and Windows; `release.yml` runs it per release target before publishing.
+`make release-smoke` builds a host-native binary and runs the 84-case CLI acceptance suite in `tools/acceptance/` against it. CI additionally runs that suite on Ubuntu and Windows; `release.yml` runs it per release target before publishing.
 
 All Go tooling is standard; no gate needs a new dependency. CI (`.github/workflows/ci.yml`) runs `make verify` on every push to master and every PR; `release.yml` runs tests on tag pushes.
 
@@ -40,9 +40,9 @@ Claims of **green** mean observed on a real run — a CI run, a release run, or 
 
 - format: enforced via `check-fmt`, green
 - vet: green, 0 violations
-- tests: suites live in `cmd/pcm-lint` (CLI fixtures, the contract layer) and `internal/lint` (in-package table tests, 78 functions / 387 cases). Coverage is gated: `make verify` runs the `cover` target, a 97% statement floor for `internal/lint` (raised from 95% on 2026-12-05; suite at 97.5%) — raise the floor as coverage grows, never lower it to make a change pass. Known gaps (indexed-base reads not recorded; `for total` never-runs; no-space closer prefixes; `assignsIndex` label exemption) are recorded in maintainer-local notes and are follow-up candidates, not defects to fix silently
+- tests: suites live in `cmd/pcm-lint` (CLI fixtures, the contract layer) and `internal/lint` (in-package table tests, 81 functions / 406 cases). Coverage is gated: `make verify` runs the `cover` target, a 97.5% statement floor for `internal/lint` (raised from 97% on 2026-12-08; suite at 97.6%) — raise the floor as coverage grows, never lower it to make a change pass. Known gaps (indexed-base reads not recorded; `for total` never-runs; a bare `next` at top level; `assignsIndex` label exemption) are recorded in maintainer-local notes and are follow-up candidates, not defects to fix silently. The no-space closer prefixes gap closed on 2026-12-08: a `next`-prefixed closer with a bare or non-identifier tail is now reported when it would close an open for block, and the top-level glued prefix's silence is evidence-backed; the top-level bare `next` stays a known gap until probed
 - CI: wired, verify-only, plus the acceptance suite on both OSes
-- acceptance: 81-case CLI suite (`tools/acceptance/`) green, wired into `make release-smoke`, `ci.yml` (ubuntu + windows), and `release.yml` (per target); the manifest pins exact CLI output, so any CLI change fails it until the manifest is updated deliberately
+- acceptance: 84-case CLI suite (`tools/acceptance/`) green, wired into `make release-smoke`, `ci.yml` (ubuntu + windows), and `release.yml` (per target); the manifest pins exact CLI output, so any CLI change fails it until the manifest is updated deliberately
   - verbose coverage: wired locally, unexercised in CI until a real Linux and Windows acceptance run is observed; raise it to green only after that run
 
 ### Conventions the gates cannot catch

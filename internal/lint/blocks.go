@@ -52,6 +52,56 @@ func blockFindings(blocks []block) []Finding {
 	return findings
 }
 
+// Messages for the two malformed next-closer shapes. The bare closer loses
+// the loop variable and aborts the run; a non-identifier tail breaks the
+// index name and silently truncates the body. The two runtime fates are
+// stated in two distinct messages, never one generic "bad next".
+const (
+	bareNextCloserMessage  = "A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next."
+	gluedNextCloserMessage = "The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next."
+)
+
+// malformedCloserFindings reports next-prefixed lines whose tail is not a
+// single index identifier when they would close an open for block — the
+// context in which CALYPSO loses the loop variable. With no open for block
+// the same line shapes stay silent, including a line-initial glued prefix at
+// top level and a bare next at top level. The open-block tracking mirrors
+// scanBlocks, so a reported closer is the same one the scan drops as
+// malformed; the pairing itself degrades through the uncertain-block path.
+// Lines with unreliable quoting keep their shipped silence: the
+// unterminated-string check is the only check that fires on them.
+func malformedCloserFindings(lines []sourceLine) []Finding {
+	var findings []Finding
+	var open []blockKind
+	for _, line := range lines {
+		kind, closes, _ := blockBoundary(line)
+		if kind == (blockKind{}) {
+			continue
+		}
+		if !closes {
+			open = append(open, kind)
+			continue
+		}
+		match := len(open) - 1
+		for match >= 0 && open[match] != kind {
+			match--
+		}
+		if match < 0 {
+			continue
+		}
+		if kind == forBlock && line.wellQuoted {
+			switch suffix := nextIndex(line.maskedCode); {
+			case suffix == "":
+				findings = append(findings, Finding{line.number, Error, bareNextCloserMessage})
+			case !forIndexName.MatchString(suffix):
+				findings = append(findings, Finding{line.number, Error, gluedNextCloserMessage})
+			}
+		}
+		open = open[:match]
+	}
+	return findings
+}
+
 // scanBlocks returns the reliably paired blocks and the count of openings
 // it dropped as crossed, malformed, or otherwise uncertain. The count is
 // the openings pushed minus the blocks returned, so every discarded

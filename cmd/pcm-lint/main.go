@@ -31,6 +31,7 @@ Options:
 Default checks (always on):
   missing block terminator (error) — a recognized block never reaches its closing keyword.
   for/next index mismatch (error) — the name after next differs from the index in the for header.
+  malformed next closer (error) — a for block closes with a bare next, so the loop variable is lost and the run aborts, or with a tail after next that is not a single index name, so the index name is broken and the body truncates.
   malformed block header (error) — an if without then, a selectCase without a test expression, or a bare until; other malformed-looking headers stay silent.
   caseElse without case (error) — only the default branch can run, because no case precedes caseElse.
   digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.

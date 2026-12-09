@@ -15,8 +15,11 @@ func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 	// docs/lint.md ("Missing block terminator") explains the choice to users.
 	lower := strings.ToLower(line.maskedCode)
 	if strings.HasPrefix(lower, forBlock.closing) {
+		// A next closer is reliable only when its tail is a single index
+		// identifier; a bare next or any other tail is a malformed closer
+		// reported by malformedCloserFindings when a for block is open.
 		suffix := nextIndex(line.maskedCode)
-		return forBlock, true, line.wellQuoted && !strings.HasPrefix(suffix, "=") && len(strings.Fields(suffix)) <= 1
+		return forBlock, true, line.wellQuoted && forIndexName.MatchString(suffix)
 	}
 	if strings.HasPrefix(lower, repeatBlock.closing) {
 		suffix := strings.TrimSpace(line.maskedCode[len(repeatBlock.closing):])

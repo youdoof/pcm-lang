@@ -17,17 +17,31 @@ func TestLintForNextRecognizesUnderscoreAndCompactRange(t *testing.T) {
 			"ranges:4: error: Expected index slot after next to match this for block.\n", "", 1)
 }
 
-func TestLintBareNextClosesInnerFor(t *testing.T) {
+func TestLintBareNextCloserIsReported(t *testing.T) {
+	// The bare next would close the inner loop at runtime; the linter
+	// reports it once and degrades the pairing instead of reporting the
+	// outer mismatch that no longer exists.
 	dir := t.TempDir()
 	writeScript(t, dir, "bare-next", "for row = 1 to 3\n  for bin = 2 to 8\n  NEXT // no comparable index\nnext other")
 	checkRun(t, dir, []string{"bare-next"},
-		"bare-next:4: error: Expected index row after next to match this for block.\n", "", 1)
+		"bare-next:3: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.\n", "", 1)
 }
 
-func TestLintForNextSkipsUnrecognizableIndices(t *testing.T) {
+func TestLintForNextReportsNonIdentifierCloserTails(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "unrecognizable", "for bin[slot] = 2 to 8\nnext other\nfor bin = 2 to 8\nnext \"Bin\"\nfor bin = 2 to 8\nnext 2bin\n")
-	checkRun(t, dir, []string{"unrecognizable"}, "", "", 0)
+	checkRun(t, dir, []string{"unrecognizable"},
+		"unrecognizable:4: error: The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next.\n"+
+			"unrecognizable:6: error: The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next.\n", "", 1)
+}
+
+func TestLintNextCloserShapesStaySilentAtTopLevel(t *testing.T) {
+	// With no open for block, a bare next and a line-initial glued prefix
+	// keep their shipped silence; the glued prefix is an ordinary
+	// assignment at top level.
+	dir := t.TempDir()
+	writeScript(t, dir, "top-level", "next\nnextstep=0\nnext i j\n")
+	checkRun(t, dir, []string{"top-level"}, "", "", 0)
 }
 
 func TestLintForNextMatchesNestedLoops(t *testing.T) {

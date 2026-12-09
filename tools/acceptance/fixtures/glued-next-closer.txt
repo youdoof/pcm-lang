@@ -1,0 +1,4 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+for i = 1 to 2
+    total = total + i
+nextstep=0

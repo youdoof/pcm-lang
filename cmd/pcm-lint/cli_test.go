@@ -119,6 +119,7 @@ func TestLintAmbiguousBoundaries(t *testing.T) {
 	checkRun(t, dir, []string{"crossed", "malformed", "malformed-closer", "branches", "literals"},
 		"crossed:6: error: Missing until for this repeat block.\n"+
 			"malformed:2: error: This string literal has no closing quote.\n"+
+			"malformed:5: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.\n"+
 			"literals:2: error: Missing endif for this if block.\n"+
 			"literals:3: error: This string literal has no closing quote.\n", "", 1)
 }

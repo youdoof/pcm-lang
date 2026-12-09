@@ -1,0 +1,4 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+next
+nextstep=0
+next i j
