@@ -2,7 +2,7 @@ package main_test
 
 import "testing"
 
-const unbalancedParenthesesMessage = "The parentheses on this line do not balance, so the expression is not evaluated. Close the parentheses."
+const unbalancedParenthesesMessage = "A closing parenthesis is missing on this line. Add it where the expression ends."
 
 const comparisonGroupingMessage = "PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands."
 
@@ -29,6 +29,24 @@ endif
 `)
 	checkRun(t, dir, []string{"quiet", "skipped"},
 		"skipped:1: error: This string literal has no closing quote.\n", "", 1)
+}
+
+func TestLintSurplusCloserStaysQuiet(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "surplus.para", `total = count + 3)
+mixed = 1 < 2) + 3
+closed = (a + 1) + 3
+`)
+	checkRun(t, dir, []string{"surplus.para"}, "", "", 0)
+	checkRun(t, dir, []string{"-x", "surplus.para"}, "", "", 0)
+}
+
+func TestLintSkippedQuotingGetsOnlyTheStringFinding(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "skipped.para", `total = (count + "a//b" + 3
+`)
+	checkRun(t, dir, []string{"skipped.para"},
+		"skipped.para:1: error: This string literal has no closing quote.\n", "", 1)
 }
 
 func TestLintComparisonMixedWithUnparenthesizedAdditive(t *testing.T) {

@@ -35,7 +35,7 @@ Default checks (always on):
   two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.
   unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.
   string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.
-  unbalanced parentheses (error) — the line's parentheses do not balance, so the expression is not evaluated.
+  unbalanced parentheses (error) — the line leaves a "(" unclosed; add the missing closing parenthesis where the expression ends.
   step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index and can repeat indefinitely.
   loop index reassigned (warning) — the body assigns the loop index, which PCM reads back before adding the step.
   quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text "true" or "false" instead of the unquoted Boolean.

@@ -221,17 +221,25 @@ job:1: error: The index is a string literal, not a number; this access reports a
 
 ### Unbalanced parentheses (error)
 
-The parentheses on the line do not balance.
+A line ends with unclosed `(` groups: a closing parenthesis is missing.
 
 ```text
 total = (count + 2 * 3
 ```
 
 ```text
-job:1: error: The parentheses on this line do not balance, so the expression is not evaluated. Close the parentheses.
+job:1: error: A closing parenthesis is missing on this line. Add it where the expression ends.
 ```
 
-The manual's "PCM syntax" page (p. 1-60) does not describe an unclosed parenthesis or its result. That CALYPSO warns and gives no value (`nil`) for the unclosed form is unverified (not verified on an installed 2021 build). A line whose parentheses balance is never flagged, and a call's closing parenthesis is counted like any other.
+A `)` that closes nothing is not reported. `count + 3)` draws no report:
+
+```text
+total = count + 3)
+```
+
+**Linter-only:** the check reports a line that ends with unclosed `(` groups and stays silent when a `)` closes nothing; both are behaviors of `pcm-lint` itself, checkable in this repository.
+
+The manual's "PCM syntax" page (p. 1-60) does not describe an unclosed parenthesis or its result. That CALYPSO gives the unclosed form no value (`nil`) at expression level, stores an empty value through the compile path, keeps the previous value on recalculation, and continues with the rest of the script is unverified (not verified on an installed 2021 build). A call's closing parenthesis is counted like any other, and a line whose quoting is unreliable gets the unterminated-string check alone.
 
 ### Comparison with unparenthesized `+` or `-` (warning)
 

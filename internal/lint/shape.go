@@ -10,6 +10,12 @@ import "strings"
 
 type shapeKind int
 
+// unbalancedParenthesesMessage states the defect and the fix. The runtime
+// outcome of the unclosed form is not supported by the manual or an observed
+// build, so the message makes no runtime claim; the guide carries the
+// unverified prose instead (docs/lint.md, "Unbalanced parentheses").
+const unbalancedParenthesesMessage = "A closing parenthesis is missing on this line. Add it where the expression ends."
+
 const (
 	shapeName shapeKind = iota
 	shapeLiteral
@@ -69,9 +75,12 @@ func endsOperand(tokens []shapeToken) bool {
 }
 
 // scanShape tokenizes masked code with the expression tokenizer and reports
-// whether the line's parentheses balance. Unrecognized bytes, such as the
-// quote characters masking leaves behind, are skipped.
-func scanShape(masked string) (tokens []shapeToken, balanced bool) {
+// the line's parenthesis state: how many `(` groups remain open at the end
+// of the line, and whether the parentheses close cleanly in both directions.
+// A `)` that closes nothing leaves nothing unclosed, so it does not count
+// toward unclosed, but it still makes the line unbalanced. Unrecognized
+// bytes, such as the quote characters masking leaves behind, are skipped.
+func scanShape(masked string) (tokens []shapeToken, unclosed int, balanced bool) {
 	balanced = true
 	level := 0
 	for i := 0; i < len(masked); {
@@ -125,7 +134,7 @@ func scanShape(masked string) (tokens []shapeToken, balanced bool) {
 	if level != 0 {
 		balanced = false
 	}
-	return tokens, balanced
+	return tokens, level, balanced
 }
 
 // mixesComparisonAndAdditive reports whether a comparison operator and a
@@ -240,21 +249,26 @@ func chainsPower(tokens []shapeToken) bool {
 // expressionShapeFindings reports the line-level expression checks: unbalanced
 // parentheses and comparisons mixed with unparenthesized addition or
 // subtraction. As everywhere in the shipped machinery, lines whose
-// quoting is unreliable stay silent, and an unbalanced line is reported once
-// instead of also carrying an unreliable grouping warning.
+// quoting is unreliable stay silent. The parenthesis check reports one
+// finding per line and only for the direction with evidence: a line that
+// ends with unclosed `(` groups. A `)` that closes nothing is ignored by the
+// evaluator, so it stays silent; such a line closes nothing cleanly either,
+// so the grouping checks skip it like any other unbalanced line.
 func expressionShapeFindings(lines []sourceLine) []Finding {
 	var findings []Finding
 	for _, line := range lines {
 		if !line.wellQuoted {
 			continue
 		}
-		tokens, balanced := scanShape(line.maskedCode)
+		tokens, unclosed, balanced := scanShape(line.maskedCode)
 		if !balanced {
-			findings = append(findings, Finding{
-				Line:    line.number,
-				Kind:    Error,
-				Message: "The parentheses on this line do not balance, so the expression is not evaluated. Close the parentheses.",
-			})
+			if unclosed > 0 {
+				findings = append(findings, Finding{
+					Line:    line.number,
+					Kind:    Error,
+					Message: unbalancedParenthesesMessage,
+				})
+			}
 			continue
 		}
 		if mixesComparisonAndAdditive(tokens) {

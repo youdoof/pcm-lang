@@ -7,6 +7,7 @@ func TestScanShapeTagsKindsLevelsAndSigns(t *testing.T) {
 		name     string
 		masked   string
 		want     []shapeToken
+		unclosed int
 		balanced bool
 	}{
 		{
@@ -63,7 +64,7 @@ func TestScanShapeTagsKindsLevelsAndSigns(t *testing.T) {
 			balanced: true,
 		},
 		{
-			name:     "close at level zero is unbalanced",
+			name:     "close at level zero is unbalanced but leaves nothing unclosed",
 			masked:   ")x",
 			want:     []shapeToken{kindToken(shapeClose, ")", 0), kindToken(shapeName, "x", 0)},
 			balanced: false,
@@ -72,6 +73,29 @@ func TestScanShapeTagsKindsLevelsAndSigns(t *testing.T) {
 			name:     "unclosed group is unbalanced",
 			masked:   "(x",
 			want:     []shapeToken{kindToken(shapeOpen, "(", 0), kindToken(shapeName, "x", 1)},
+			unclosed: 1,
+			balanced: false,
+		},
+		{
+			name:   "surplus closer after a closed group leaves nothing unclosed",
+			masked: "count + 3)",
+			want: []shapeToken{
+				kindToken(shapeName, "count", 0),
+				{kind: shapeOperator, text: "+", level: 0},
+				kindToken(shapeLiteral, "3", 0),
+				{kind: shapeClose, text: ")", level: 0},
+			},
+			balanced: false,
+		},
+		{
+			name:   "a surplus closer before a later open leaves that open unclosed",
+			masked: ") (x",
+			want: []shapeToken{
+				{kind: shapeClose, text: ")", level: 0},
+				{kind: shapeOpen, text: "(", level: 0},
+				kindToken(shapeName, "x", 1),
+			},
+			unclosed: 1,
 			balanced: false,
 		},
 		{
@@ -83,9 +107,12 @@ func TestScanShapeTagsKindsLevelsAndSigns(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			tokens, balanced := scanShape(test.masked)
+			tokens, unclosed, balanced := scanShape(test.masked)
 			if !balanced != !test.balanced {
 				t.Fatalf("scanShape(%q) balanced = %v, want %v", test.masked, balanced, test.balanced)
+			}
+			if unclosed != test.unclosed {
+				t.Fatalf("scanShape(%q) unclosed = %d, want %d", test.masked, unclosed, test.unclosed)
 			}
 			if len(tokens) != len(test.want) {
 				t.Fatalf("scanShape(%q) tokens = %+v, want %+v", test.masked, tokens, test.want)
@@ -153,7 +180,7 @@ func TestMixesComparisonAndAdditive(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			tokens, _ := scanShape(test.masked)
+			tokens, _, _ := scanShape(test.masked)
 			if got := mixesComparisonAndAdditive(tokens); got != test.want {
 				t.Fatalf("mixesComparisonAndAdditive(%q) = %v, want %v", test.masked, got, test.want)
 			}
@@ -175,7 +202,7 @@ func TestMixesLogicalOperators(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			tokens, _ := scanShape(test.masked)
+			tokens, _, _ := scanShape(test.masked)
 			if got := mixesLogicalOperators(tokens); got != test.want {
 				t.Fatalf("mixesLogicalOperators(%q) = %v, want %v", test.masked, got, test.want)
 			}
@@ -199,7 +226,7 @@ func TestChainsPower(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			tokens, _ := scanShape(test.masked)
+			tokens, _, _ := scanShape(test.masked)
 			if got := chainsPower(tokens); got != test.want {
 				t.Fatalf("chainsPower(%q) = %v, want %v", test.masked, got, test.want)
 			}
@@ -214,18 +241,26 @@ func TestExpressionShapeFindings(t *testing.T) {
 		want   []Finding
 	}{
 		{
-			name:   "unbalanced parentheses",
+			name:   "a line ending with an unclosed group",
 			source: "x = (1 + 2\n",
 			want: []Finding{
-				{1, Error, "The parentheses on this line do not balance, so the expression is not evaluated. Close the parentheses."},
+				{1, Error, unbalancedParenthesesMessage},
 			},
 		},
 		{
-			name:   "an unbalanced line is not also checked for mixing",
+			name:   "an unclosed line is not also checked for mixing",
 			source: "x = (1 < 2 + 3\n",
 			want: []Finding{
-				{1, Error, "The parentheses on this line do not balance, so the expression is not evaluated. Close the parentheses."},
+				{1, Error, unbalancedParenthesesMessage},
 			},
+		},
+		{
+			name:   "a surplus closer stays silent",
+			source: "total = count + 3)\n",
+		},
+		{
+			name:   "a surplus-closer line is not checked for mixing either",
+			source: "x = 1 < 2) + 3\n",
 		},
 		{
 			name:   "mixed grouping",
