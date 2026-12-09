@@ -40,6 +40,82 @@ func TestAdvisoryRespectsPriorAssignmentsAndExactCase(t *testing.T) {
 	}
 }
 
+func TestAdvisoryMatchesIndexedKeys(t *testing.T) {
+	// A literal-index write registers its indexed name as written; a
+	// literal-index read consults those keys and names the indexed text as
+	// written when nothing was written under it.
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
+		{
+			name:   "a read of the written key stays quiet",
+			source: "PX[2] = 5\nx = PX[2]\n",
+		},
+		{
+			name:   "a read under another literal index names the indexed text",
+			source: "PX[2] = 5\nx = PX[9]\n",
+			want:   []Finding{advisoryAt(2, "PX[9]")},
+		},
+		{
+			name:   "a write under another index of the same base stays a may-read",
+			source: "PY[2] = 5\nx = PX[2]\n",
+			want:   []Finding{advisoryAt(2, "PX[2]")},
+		},
+		{
+			name:   "indexed keys match the written case like plain names",
+			source: "PX[2] = 5\nx = px[2]\n",
+			want:   []Finding{advisoryAt(2, "px[2]")},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			findings, notes := runAdvisory(t, test.source)
+			checkFindings(t, findings, test.want)
+			checkNotes(t, notes, nil)
+		})
+	}
+}
+
+func TestExpressionIndexReadDegradesToANoteAndCoverageContinues(t *testing.T) {
+	// The indexed value cannot be resolved to a key, so the read gets the
+	// per-stop note while the rest of the path keeps its own coverage; the
+	// index expression's own reads stay checked as they are today.
+	findings, notes := runAdvisory(t, "PX[2] = 5\nx = PX[i]\ny = q\n")
+	checkFindings(t, findings, []Finding{advisoryAt(2, "i"), advisoryAt(3, "q")})
+	checkNotes(t, notes, []string{skipNoteAt(2)})
+}
+
+func TestExpressionIndexReadLeavesTheStatementChecked(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+		notes  []string
+	}{
+		{
+			name:   "plain reads around the indexed read keep their advisories",
+			source: "y = a + PX[i] + c\nz = q\n",
+			want:   []Finding{advisoryAt(1, "a"), advisoryAt(1, "i"), advisoryAt(1, "c"), advisoryAt(2, "q")},
+			notes:  []string{skipNoteAt(1)},
+		},
+		{
+			name:   "the statement's assignment still happens",
+			source: "y = PX[i]\nz = y\n",
+			want:   []Finding{advisoryAt(1, "i")},
+			notes:  []string{skipNoteAt(1)},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			findings, notes := runAdvisory(t, test.source)
+			checkFindings(t, findings, test.want)
+			checkNotes(t, notes, test.notes)
+		})
+	}
+}
+
 func TestOpaqueCallStopsTheWalk(t *testing.T) {
 	findings, notes := runAdvisory(t, "x = foo()\ny = z\n")
 	// Reads before the call were checked (none here); the rest of the path is
@@ -134,6 +210,12 @@ func TestForLoopSemantics(t *testing.T) {
 			source: "for i = 1 to 2 extra\nw = q\nnext i\n",
 			notes:  []string{skipNoteAt(1)},
 		},
+		{
+			name:   "an expression index in the range notes the header and coverage continues",
+			source: "for i = 1 to PX[j]\nx = 1\nnext i\ny = q\n",
+			want:   []Finding{advisoryAt(1, "j"), advisoryAt(4, "q")},
+			notes:  []string{skipNoteAt(1)},
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -174,6 +256,14 @@ func TestNeverRunsPartition(t *testing.T) {
 			source: "for i = \"ab\" to 5\nw = q\nnext i\n",
 			want:   []Finding{advisoryAt(2, "q")},
 		},
+		{
+			name: "an expression-index read in a never-runs header still gets its note",
+			// The header parse is strict, so the indexed read reaches the
+			// advisory even though the loop never runs.
+			source: "for total = 1 to PX[j]\nx = 1\nnext total\n",
+			want:   []Finding{advisoryAt(1, "j")},
+			notes:  []string{skipNoteAt(1), neverRunsNoteAt(1)},
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -208,6 +298,12 @@ func TestRepeatLoopSemantics(t *testing.T) {
 		{
 			name:   "an opaque call in the until stops the walk",
 			source: "repeat\nx = 1\nuntil foo() == 1\ny = z\n",
+			notes:  []string{skipNoteAt(3)},
+		},
+		{
+			name:   "an expression index in the until notes the condition and coverage continues",
+			source: "repeat\nx = 1\nuntil PX[i]\ny = q\n",
+			want:   []Finding{advisoryAt(3, "i"), advisoryAt(4, "q")},
 			notes:  []string{skipNoteAt(3)},
 		},
 	}
@@ -280,28 +376,30 @@ func TestJoinAssignmentsIntersectsReachedPaths(t *testing.T) {
 
 func TestParseForHeaderStrictness(t *testing.T) {
 	tests := []struct {
-		name   string
-		header string
-		reads  []string
-		opaque bool
-		strict bool
+		name         string
+		header       string
+		reads        []string
+		indexedReads []string
+		opaque       bool
+		strict       bool
 	}{
-		{"plain range", "i = 1 to 5", nil, false, true},
-		{"reads in all three parts", "i = n to m step s", []string{"n", "m", "s"}, false, true},
-		{"folded keywords", "i = n TO m STEP s", []string{"n", "m", "s"}, false, true},
-		{"trailing text after the increment", "i = 1 to 5 step 2 extra", nil, false, false},
-		{"missing increment", "i = 1 to 5 step", nil, false, false},
-		{"start runs into to", "i = to 5", []string{"to"}, false, false},
-		{"too instead of to", "i = 1 too 3", nil, false, false},
-		{"no assignment sign", "1 = 2 to 3", nil, false, false},
-		{"opaque call in the start", "i = foo() to 5", nil, true, true},
+		{"plain range", "i = 1 to 5", nil, nil, false, true},
+		{"reads in all three parts", "i = n to m step s", []string{"n", "m", "s"}, nil, false, true},
+		{"folded keywords", "i = n TO m STEP s", []string{"n", "m", "s"}, nil, false, true},
+		{"an expression-index read lands in indexedReads", "i = 1 to PX[j]", []string{"j"}, []string{"PX[j]"}, false, true},
+		{"trailing text after the increment", "i = 1 to 5 step 2 extra", nil, nil, false, false},
+		{"missing increment", "i = 1 to 5 step", nil, nil, false, false},
+		{"start runs into to", "i = to 5", []string{"to"}, nil, false, false},
+		{"too instead of to", "i = 1 too 3", nil, nil, false, false},
+		{"no assignment sign", "1 = 2 to 3", nil, nil, false, false},
+		{"opaque call in the start", "i = foo() to 5", nil, nil, true, true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			reads, opaque, strict := parseForHeader(test.header)
-			if !reflect.DeepEqual(reads, test.reads) || opaque != test.opaque || strict != test.strict {
-				t.Fatalf("parseForHeader(%q) = (%q, %v, %v), want (%q, %v, %v)",
-					test.header, reads, opaque, strict, test.reads, test.opaque, test.strict)
+			reads, indexedReads, opaque, strict := parseForHeader(test.header)
+			if !reflect.DeepEqual(reads, test.reads) || !reflect.DeepEqual(indexedReads, test.indexedReads) || opaque != test.opaque || strict != test.strict {
+				t.Fatalf("parseForHeader(%q) = (%q, %q, %v, %v), want (%q, %q, %v, %v)",
+					test.header, reads, indexedReads, opaque, strict, test.reads, test.indexedReads, test.opaque, test.strict)
 			}
 		})
 	}

@@ -18,10 +18,10 @@ func TestStatementAcceptsAssignmentsIndexedWritesAndCalls(t *testing.T) {
 		{"parenthesized expression", "x = (1 + 2) * 3", "x", true},
 		{"signed literal", "x = -1 + 2", "x", true},
 		{"not operator", "x = not y", "x", true},
-		{"indexed write target", "a[1] = 2", "", true},
+		{"indexed write target", "a[1] = 2", "a[1]", true},
 		{"named index write target", "a[i] = 2", "", true},
 		{"nested index does not chain", "x = a[1][2]", "x", false},
-		{"index in value", "x[1] = 2", "", true},
+		{"index in value", "x[1] = 2", "x[1]", true},
 		{"call without arguments", "foo()", "", true},
 		{"call with arguments", "foo(1, 2)", "", true},
 		{"nested calls", "x = f(g(1), 2)", "x", true},
@@ -103,10 +103,9 @@ func TestReadsStopAtTheFirstOpaqueCall(t *testing.T) {
 		{"call without arguments reads nothing", "x = foo()", nil, true},
 		{"assignment right side only", "y = x", []string{"x"}, false},
 		{
-			// Pinned as the recorded observation, not the desired behavior:
-			// for an indexed base the parser records a read of the index i
-			// but never a read of the base a. Follow-up candidate: decide
-			// whether the base should count as a read.
+			// The indexed base a is recorded as an indexed access: a literal
+			// index becomes a read key, an expression index lands in
+			// indexedReads, and the index read i stays among the reads.
 			name:   "indexed base records the index read only",
 			text:   "x = a[i]",
 			reads:  []string{"i"},
@@ -119,6 +118,38 @@ func TestReadsStopAtTheFirstOpaqueCall(t *testing.T) {
 			if !reflect.DeepEqual(parser.reads, test.reads) || parser.opaque != test.opaque {
 				t.Fatalf("statement(%q) reads %q opaque %v, want reads %q opaque %v",
 					test.text, parser.reads, parser.opaque, test.reads, test.opaque)
+			}
+		})
+	}
+}
+
+func TestParserRecordsIndexedAccessPerIndexedExpression(t *testing.T) {
+	// A literal-index read records its full indexed text as the read key, the
+	// same key a literal-index write registers; an expression-index read is
+	// recorded separately because its value cannot be resolved to a key.
+	tests := []struct {
+		name         string
+		text         string
+		reads        []string
+		indexedReads []string
+	}{
+		{"literal index read records its key", "x = PX[9]", []string{"PX[9]"}, nil},
+		{"expression index read records the index read only", "x = PX[i]", []string{"i"}, []string{"PX[i]"}},
+		{"arithmetic index stays an expression index", "x = PX[i + 1]", []string{"i"}, []string{"PX[i + 1]"}},
+		{"the literal key joins the other reads in order", "x = PX[9] + c", []string{"PX[9]", "c"}, nil},
+		{"an opaque call in the index hides the indexed read", "x = PX[foo()]", nil, nil},
+		{"a read after an opaque call is unreached", "x = foo() + PX[9]", nil, nil},
+		{"signed and quoted indexes are not literal keys", `x = PX[-1] + PY["k"]`, nil, []string{"PX[-1]", `PY["k"]`}},
+		{"surrounding whitespace is trimmed from the key", "x = PX[ 2 ]", []string{"PX[2]"}, nil},
+		{"a float index is a literal key", "x = PX[2.5]", []string{"PX[2.5]"}, nil},
+		{"an unterminated index records nothing", "x = PX[9", nil, nil},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, _, parser := runStatement(t, test.text)
+			if !reflect.DeepEqual(parser.reads, test.reads) || !reflect.DeepEqual(parser.indexedReads, test.indexedReads) {
+				t.Fatalf("statement(%q) reads %q indexedReads %q, want reads %q indexedReads %q",
+					test.text, parser.reads, parser.indexedReads, test.reads, test.indexedReads)
 			}
 		})
 	}

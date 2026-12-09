@@ -48,6 +48,10 @@ message(ready, equal)
 }
 
 func TestLintExternalParametersIndexedAccess(t *testing.T) {
+	// Indexed access is read as written: a literal-index write registers its
+	// indexed name, an unmatched literal-index read is a may-read named as
+	// written, and a read with an expression index gets the per-stop note
+	// while coverage continues past it.
 	dir := t.TempDir()
 	writeScript(t, dir, "indexed", `counts[writeSlot + 1] = counts[readSlot] + input
 message(counts, counts[3])
@@ -57,7 +61,29 @@ counts[writeSlot] = 5
 
 	checkRun(t, dir, []string{"--external-params", "indexed"},
 		advisory("indexed", 1, "writeSlot")+advisory("indexed", 1, "readSlot")+
-			advisory("indexed", 1, "input")+advisory("indexed", 2, "counts"), "", 0)
+			advisory("indexed", 1, "input")+advisory("indexed", 2, "counts")+
+			advisory("indexed", 2, "counts[3]")+stopNote("indexed", 1), "", 0)
+}
+
+func TestLintExternalParametersIndexedReadAdvisory(t *testing.T) {
+	// The advisory names the indexed text exactly as written: a read under a
+	// literal index nothing wrote is a may-read, and the read of the key a
+	// literal-index write registered stays quiet.
+	dir := t.TempDir()
+	writeScript(t, dir, "indexed-read", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\nPX[2] = 5\nx = PX[9]\ny = PX[2]\n")
+	checkRun(t, dir, []string{"--external-params", "indexed-read"},
+		advisory("indexed-read", 3, "PX[9]"), "", 0)
+}
+
+func TestLintExternalParametersExpressionIndexNote(t *testing.T) {
+	// A read whose index is an expression cannot be resolved to a key: it
+	// gets the per-stop note, and the statements after it keep their own
+	// coverage.
+	dir := t.TempDir()
+	writeScript(t, dir, "indexed-expression", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\ncounts[2] = 1\nx = counts[slot]\ny = after\n")
+	checkRun(t, dir, []string{"--external-params", "indexed-expression"},
+		advisory("indexed-expression", 3, "slot")+advisory("indexed-expression", 4, "after")+
+			stopNote("indexed-expression", 3), "", 0)
 }
 
 func TestLintExternalParametersOpaqueCalls(t *testing.T) {

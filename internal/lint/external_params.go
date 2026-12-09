@@ -128,6 +128,7 @@ func (a *externalParameterAnalysis) follow(start, end int, assigned map[string]b
 			a.stop(line.number)
 			return nil
 		}
+		a.noteIndexedReads(line.number, parser.indexedReads)
 		if isIf {
 			assigned = a.followBranches(i, branch, assigned, guaranteedBoolean)
 			if assigned == nil {
@@ -160,6 +161,16 @@ func (a *externalParameterAnalysis) skipStatement(i, end int) int {
 	return i + 1
 }
 
+// noteIndexedReads records one stop for a checked statement whose reads
+// include an indexed read with an expression index: the indexed value cannot
+// be resolved to a key, so that read goes unchecked while coverage continues
+// past the statement.
+func (a *externalParameterAnalysis) noteIndexedReads(line int, indexedReads []string) {
+	if len(indexedReads) > 0 {
+		a.stop(line)
+	}
+}
+
 // stop records one note naming the line where coverage stopped.
 func (a *externalParameterAnalysis) stop(line int) {
 	a.notes = append(a.notes, noteAt{line, fmt.Sprintf(skipStatementNote, line)})
@@ -186,7 +197,7 @@ func (a *externalParameterAnalysis) blockRange(i int, blk block, end int) (bodyE
 func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigned map[string]bool) (map[string]bool, int) {
 	line := a.lines[i]
 	bodyEnd, resume := a.blockRange(i, blk, end)
-	reads, opaque, strict := parseForHeader(forHeaderText(line))
+	reads, indexedReads, opaque, strict := parseForHeader(forHeaderText(line))
 	if !strict {
 		// No documented CALYPSO behavior covers a header the block scan
 		// recognizes but the strict parse rejects — trailing text after
@@ -204,6 +215,7 @@ func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigne
 		// Only a header that parses as a usable `index = start to end
 		// [step increment]` header reaches this path.
 		a.findings = appendReadFindings(a.findings, line.number, reads, assigned)
+		a.noteIndexedReads(line.number, indexedReads)
 		a.notes = append(a.notes, noteAt{line.number, fmt.Sprintf(neverRunsNote, line.number)})
 		return assigned, resume
 	}
@@ -212,6 +224,7 @@ func (a *externalParameterAnalysis) followFor(i int, blk block, end int, assigne
 		a.stop(line.number)
 		return nil, resume
 	}
+	a.noteIndexedReads(line.number, indexedReads)
 	// The index comes from the next line, which is authoritative; the state
 	// after the loop is the incoming state plus that index. A block that
 	// never closes has no next line, so no index survives past it.
@@ -243,6 +256,7 @@ func (a *externalParameterAnalysis) followRepeat(i int, blk block, end int, assi
 				a.stop(until.number)
 				return nil, resume
 			}
+			a.noteIndexedReads(until.number, parser.indexedReads)
 		} else {
 			a.stop(until.number)
 		}
@@ -266,34 +280,35 @@ func untilCondition(line sourceLine) string {
 
 // parseForHeader parses the text after the for keyword as
 // `index = start to end [step increment]` and reports the names read in those
-// expressions, whether a call with unknown effects appeared, and whether the
-// whole header matched that structure.
-func parseForHeader(header string) (reads []string, opaque, strict bool) {
+// expressions, the indexed reads with expression indexes among them, whether
+// a call with unknown effects appeared, and whether the whole header matched
+// that structure.
+func parseForHeader(header string) (reads, indexedReads []string, opaque, strict bool) {
 	p := newExpressionParser(header)
 	if !p.isName {
-		return nil, false, false
+		return nil, nil, false, false
 	}
 	p.advance()
 	if !p.take("=") {
-		return nil, false, false
+		return nil, nil, false, false
 	}
 	if !p.expression() {
-		return p.reads, p.opaque, false
+		return p.reads, p.indexedReads, p.opaque, false
 	}
 	if !strings.EqualFold(p.token, "to") {
-		return p.reads, p.opaque, false
+		return p.reads, p.indexedReads, p.opaque, false
 	}
 	p.advance()
 	if !p.expression() {
-		return p.reads, p.opaque, false
+		return p.reads, p.indexedReads, p.opaque, false
 	}
 	if strings.EqualFold(p.token, "step") {
 		p.advance()
 		if !p.expression() {
-			return p.reads, p.opaque, false
+			return p.reads, p.indexedReads, p.opaque, false
 		}
 	}
-	return p.reads, p.opaque, p.token == ""
+	return p.reads, p.indexedReads, p.opaque, p.token == ""
 }
 
 // startValueEmpty mirrors CALYPSO's header split, a source-derived behavior

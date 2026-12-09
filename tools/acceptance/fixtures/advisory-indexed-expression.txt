@@ -1,0 +1,4 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+counts[2] = 1
+x = counts[slot]
+y = after

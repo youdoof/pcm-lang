@@ -12,13 +12,14 @@ var expressionToken = regexp.MustCompile(`^(?:` +
 	`\*\*|<>|<=|>=|==|[-+*/=<>(),\[\]])`)
 
 type expressionParser struct {
-	remaining string
-	token     string
-	isName    bool
-	isLiteral bool
-	reads     []string // reads reached before any opaque call
-	opaque    bool
-	depth     int
+	remaining    string
+	token        string
+	isName       bool
+	isLiteral    bool
+	reads        []string // reads reached before any opaque call
+	indexedReads []string // indexed reads with expression indexes, reached before any opaque call
+	opaque       bool
+	depth        int
 }
 
 func newExpressionParser(text string) *expressionParser {
@@ -59,7 +60,13 @@ func (p *expressionParser) statement() (target string, valid bool) {
 		return name, p.expression() && p.token == ""
 	}
 	if p.token == "[" {
-		return "", p.index() && p.take("=") && p.expression() && p.token == ""
+		// An expression index cannot be resolved to a key, so the write
+		// registers no assignment; its index reads are still checked.
+		key, literal, ok := p.bracketIndex(name)
+		if !literal {
+			key = ""
+		}
+		return key, ok && p.take("=") && p.expression() && p.token == ""
 	}
 	return "", p.call(name) && p.token == ""
 }
@@ -179,7 +186,15 @@ func (p *expressionParser) operand() bool {
 			return p.call(name)
 		}
 		if p.token == "[" {
-			return p.index()
+			key, literal, ok := p.bracketIndex(name)
+			if ok && !p.opaque {
+				if literal {
+					p.reads = append(p.reads, key)
+				} else {
+					p.indexedReads = append(p.indexedReads, key)
+				}
+			}
+			return ok
 		}
 		if isBinaryOperator(name) || strings.EqualFold(name, "not") {
 			return false
@@ -196,8 +211,29 @@ func (p *expressionParser) operand() bool {
 	return false
 }
 
-func (p *expressionParser) index() bool {
-	return p.take("[") && p.expression() && p.take("]")
+// bracketIndex parses the bracket group of an indexed access after the
+// caller saw the base name and its opening bracket. It reports the key the
+// access is written under: the base name as written plus the bracket content
+// as written, with its surrounding whitespace trimmed. A literal key results
+// only from exactly one numeric literal inside the brackets — the only index
+// form whose key an indexed write can register and a later read can match.
+// ok reports whether the bracket group parsed.
+func (p *expressionParser) bracketIndex(base string) (key string, literal, ok bool) {
+	// The caller has already seen the opening bracket, which is still the
+	// current token; advance past it before the index expression. The
+	// current token then starts the bracket content as written.
+	p.advance()
+	start := p.token + p.remaining
+	first, numeric := p.token, p.isLiteral && !strings.HasPrefix(p.token, `"`)
+	if !p.expression() || p.token != "]" {
+		return "", false, false
+	}
+	index := strings.TrimSpace(start[:len(start)-len(p.token)-len(p.remaining)])
+	p.advance() // consume the checked ]
+	if numeric && index == first {
+		literal = true
+	}
+	return base + "[" + index + "]", literal, true
 }
 
 func (p *expressionParser) call(name string) bool {

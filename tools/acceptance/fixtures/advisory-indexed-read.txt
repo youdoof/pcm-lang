@@ -1,0 +1,4 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+PX[2] = 5
+x = PX[9]
+y = PX[2]
