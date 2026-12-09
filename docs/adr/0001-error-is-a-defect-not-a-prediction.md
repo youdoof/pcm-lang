@@ -7,11 +7,12 @@ CALYPSO runs it. A message states a runtime consequence only where the manual or
 a stated CALYPSO build supports it; otherwise it states the defect and what to
 change.
 
-Two consequences follow. The guide's one-line definition of `error` has to match
-this, because it currently promises a runtime prediction the tool cannot always
-make. And a finding kind is decided by what the finding asserts, never by how
-confident it feels: opt-in checks stay opt-in because of noise, not because they
-are less true.
+Two consequences follow. The guide's one-line definition of `error`
+(docs/lint.md, "How to read a finding") has to match this, because it
+currently promises a runtime prediction the tool cannot always make. And a
+finding kind is decided by what the finding asserts, never by how confident
+it feels: opt-in checks stay opt-in because of noise, not because they are
+less true.
 
 ## Considered Options
 

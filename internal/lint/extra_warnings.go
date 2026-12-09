@@ -22,14 +22,14 @@ func extraExpressionFindings(lines []sourceLine) []Finding {
 		if !line.wellQuoted {
 			continue
 		}
-		tokens, _, balanced := scanShape(line.maskedCode)
-		if !balanced {
+		scan := scanShape(line.maskedCode)
+		if !scan.balanced {
 			continue
 		}
-		if mixesLogicalOperators(tokens) {
+		if mixesLogicalOperators(scan.tokens) {
 			findings = append(findings, Finding{line.number, Warning, andOrGroupingMessage})
 		}
-		if chainsPower(tokens) {
+		if chainsPower(scan.tokens) {
 			findings = append(findings, Finding{line.number, Warning, powerGroupingMessage})
 		}
 	}
@@ -51,8 +51,8 @@ func caseTwinFindings(lines []sourceLine) []Finding {
 		if !line.wellQuoted || isJumpLabel(line.text) {
 			continue
 		}
-		tokens, _, _ := scanShape(line.maskedCode)
-		for i, token := range tokens {
+		scan := scanShape(line.maskedCode)
+		for i, token := range scan.tokens {
 			if token.kind != shapeName || isPCMKeyword(token.text) {
 				continue
 			}
@@ -60,10 +60,10 @@ func caseTwinFindings(lines []sourceLine) []Finding {
 			case "true", "false", "pi":
 				continue
 			}
-			if i == 1 && tokens[0].kind == shapeName && strings.EqualFold(tokens[0].text, "goto") {
+			if i == 1 && scan.tokens[0].kind == shapeName && strings.EqualFold(scan.tokens[0].text, "goto") {
 				continue // a goto target is a label, not a parameter
 			}
-			if i+1 < len(tokens) && tokens[i+1].kind == shapeOpen {
+			if i+1 < len(scan.tokens) && scan.tokens[i+1].kind == shapeOpen {
 				continue // a call name, which the advisory does not count as a read
 			}
 			folded := strings.ToLower(token.text)

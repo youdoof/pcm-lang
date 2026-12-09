@@ -52,16 +52,10 @@ func blockFindings(blocks []block) []Finding {
 	return findings
 }
 
-// findBlocks returns reliable pairs and openings with no matching terminator.
-func findBlocks(lines []sourceLine) []block {
-	blocks, _ := scanBlocks(lines)
-	return blocks
-}
-
-// scanBlocks pairs the block scan's result with the count of openings it
-// dropped as crossed, malformed, or otherwise uncertain. The count is the
-// openings pushed minus the blocks returned, so every discarded opening
-// counts exactly once; pairing itself is unchanged from findBlocks.
+// scanBlocks returns the reliably paired blocks and the count of openings
+// it dropped as crossed, malformed, or otherwise uncertain. The count is
+// the openings pushed minus the blocks returned, so every discarded
+// opening counts exactly once.
 func scanBlocks(lines []sourceLine) (blocks []block, dropped int) {
 	var open []openBlock
 	pushed := 0

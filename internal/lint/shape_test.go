@@ -107,17 +107,17 @@ func TestScanShapeTagsKindsLevelsAndSigns(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			tokens, unclosed, balanced := scanShape(test.masked)
-			if !balanced != !test.balanced {
-				t.Fatalf("scanShape(%q) balanced = %v, want %v", test.masked, balanced, test.balanced)
+			scan := scanShape(test.masked)
+			if !scan.balanced != !test.balanced {
+				t.Fatalf("scanShape(%q) balanced = %v, want %v", test.masked, scan.balanced, test.balanced)
 			}
-			if unclosed != test.unclosed {
-				t.Fatalf("scanShape(%q) unclosed = %d, want %d", test.masked, unclosed, test.unclosed)
+			if scan.unclosed != test.unclosed {
+				t.Fatalf("scanShape(%q) unclosed = %d, want %d", test.masked, scan.unclosed, test.unclosed)
 			}
-			if len(tokens) != len(test.want) {
-				t.Fatalf("scanShape(%q) tokens = %+v, want %+v", test.masked, tokens, test.want)
+			if len(scan.tokens) != len(test.want) {
+				t.Fatalf("scanShape(%q) tokens = %+v, want %+v", test.masked, scan.tokens, test.want)
 			}
-			for i, got := range tokens {
+			for i, got := range scan.tokens {
 				w := test.want[i]
 				if got.kind != w.kind || got.text != w.text || got.level != w.level || got.unary != w.unary {
 					t.Fatalf("scanShape(%q) token %d = %+v, want %+v", test.masked, i, got, w)
@@ -180,8 +180,8 @@ func TestMixesComparisonAndAdditive(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			tokens, _, _ := scanShape(test.masked)
-			if got := mixesComparisonAndAdditive(tokens); got != test.want {
+			scan := scanShape(test.masked)
+			if got := mixesComparisonAndAdditive(scan.tokens); got != test.want {
 				t.Fatalf("mixesComparisonAndAdditive(%q) = %v, want %v", test.masked, got, test.want)
 			}
 		})
@@ -202,8 +202,8 @@ func TestMixesLogicalOperators(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			tokens, _, _ := scanShape(test.masked)
-			if got := mixesLogicalOperators(tokens); got != test.want {
+			scan := scanShape(test.masked)
+			if got := mixesLogicalOperators(scan.tokens); got != test.want {
 				t.Fatalf("mixesLogicalOperators(%q) = %v, want %v", test.masked, got, test.want)
 			}
 		})
@@ -226,8 +226,8 @@ func TestChainsPower(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			tokens, _, _ := scanShape(test.masked)
-			if got := chainsPower(tokens); got != test.want {
+			scan := scanShape(test.masked)
+			if got := chainsPower(scan.tokens); got != test.want {
 				t.Fatalf("chainsPower(%q) = %v, want %v", test.masked, got, test.want)
 			}
 		})
