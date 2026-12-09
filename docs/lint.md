@@ -14,7 +14,7 @@ script:2: error: Missing next for this for block.
 
 The number is the physical line number — blank lines and comments count. The kinds are:
 
-- **error** — a line or block that PCM 2021 does not evaluate or execute as written. Any error in any file gives exit status `1`.
+- **error** — a line or block that is broken against a rule stated in this guide, so it cannot be what the author meant. Any error in any file gives exit status `1`.
 - **warning** — a suspicious shape that is legal but usually not what the author meant. Warnings never change the exit status.
 - **advisory** — a judgment the linter can only guess at, printed when you pass `--external-params`. Advisories never change the exit status.
 - **note** — a coverage report after a file's findings, naming each statement the external-parameter analysis could not check. Notes never change the exit status.
@@ -41,7 +41,7 @@ Two states carry no label:
 - **Unverified** — neither the manual nor a build supports the behavior. It is stated plainly and ends with the inline clause `(not verified on an installed 2021 build)`; it never cites the manual as support.
 - **Linter-only** — a statement about `pcm-lint` that is checkable in this repository. Linter prose must not assert CALYPSO runtime behavior unless it also carries one of the CALYPSO states above.
 
-A consequence is asserted only as far as its evidence state goes: the message and this guide report what the linter can detect, plus consequences stated as documented, observed, or unverified.
+Guide prose may state an outcome at any of the states above, and an unverified outcome stays guide prose: it ends with the inline clause and is never put in a finding message. A message may state a runtime consequence only when that consequence is Documented or Observed in CALYPSO; where the guide can say an outcome only as unverified, the message states the defect and the fix, and the guide carries the outcome.
 
 ## Control flow
 
