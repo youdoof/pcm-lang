@@ -22,17 +22,17 @@ func TestLintBareNextCloserIsReported(t *testing.T) {
 	// reports it once and degrades the pairing instead of reporting the
 	// outer mismatch that no longer exists.
 	dir := t.TempDir()
-	writeScript(t, dir, "bare-next", "for row = 1 to 3\n  for bin = 2 to 8\n  NEXT // no comparable index\nnext other")
+	writeScript(t, dir, "bare-next", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\nfor row = 1 to 3\n  for bin = 2 to 8\n  NEXT // no comparable index\nnext other")
 	checkRun(t, dir, []string{"bare-next"},
-		"bare-next:3: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.\n", "", 1)
+		"bare-next:4: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.\n", "", 1)
 }
 
 func TestLintForNextReportsNonIdentifierCloserTails(t *testing.T) {
 	dir := t.TempDir()
-	writeScript(t, dir, "unrecognizable", "for bin[slot] = 2 to 8\nnext other\nfor bin = 2 to 8\nnext \"Bin\"\nfor bin = 2 to 8\nnext 2bin\n")
+	writeScript(t, dir, "unrecognizable", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\nfor bin[slot] = 2 to 8\nnext other\nfor bin = 2 to 8\nnext \"Bin\"\nfor bin = 2 to 8\nnext 2bin\n")
 	checkRun(t, dir, []string{"unrecognizable"},
-		"unrecognizable:4: error: The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next.\n"+
-			"unrecognizable:6: error: The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next.\n", "", 1)
+		"unrecognizable:5: error: The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next.\n"+
+			"unrecognizable:7: error: The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next.\n", "", 1)
 }
 
 func TestLintNextCloserShapesStaySilentAtTopLevel(t *testing.T) {
@@ -40,7 +40,7 @@ func TestLintNextCloserShapesStaySilentAtTopLevel(t *testing.T) {
 	// keep their shipped silence; the glued prefix is an ordinary
 	// assignment at top level.
 	dir := t.TempDir()
-	writeScript(t, dir, "top-level", "next\nnextstep=0\nnext i j\n")
+	writeScript(t, dir, "top-level", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\nnext\nnextstep=0\nnext i j\n")
 	checkRun(t, dir, []string{"top-level"}, "", "", 0)
 }
 
