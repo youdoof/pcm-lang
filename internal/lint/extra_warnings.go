@@ -12,15 +12,17 @@ const powerGroupingMessage = "PCM groups chained ** from left to right: 2**3**2 
 
 // extraExpressionFindings reports the extra-warning line-level expression
 // checks. Like the default expression checks, lines whose quoting is
-// unreliable stay silent, and an unbalanced line carries the unbalanced-
-// parentheses error instead of an unreliable grouping warning.
+// unreliable stay silent, and a line whose parentheses do not close cleanly
+// in either direction is skipped: the missing-closer line carries the
+// unbalanced-parentheses error instead of an unreliable grouping warning,
+// and a line with a surplus `)` is not reliable input for grouping either.
 func extraExpressionFindings(lines []sourceLine) []Finding {
 	var findings []Finding
 	for _, line := range lines {
 		if !line.wellQuoted {
 			continue
 		}
-		tokens, balanced := scanShape(line.maskedCode)
+		tokens, _, balanced := scanShape(line.maskedCode)
 		if !balanced {
 			continue
 		}
@@ -49,7 +51,7 @@ func caseTwinFindings(lines []sourceLine) []Finding {
 		if !line.wellQuoted || isJumpLabel(line.text) {
 			continue
 		}
-		tokens, _ := scanShape(line.maskedCode)
+		tokens, _, _ := scanShape(line.maskedCode)
 		for i, token := range tokens {
 			if token.kind != shapeName || isPCMKeyword(token.text) {
 				continue
