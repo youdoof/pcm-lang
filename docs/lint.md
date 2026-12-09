@@ -1,6 +1,6 @@
 # PCM linter guide
 
-`pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 without executing them. [Download and run it](../README.md#pcm-linter) with one or more script paths; add `--external-params` or `--extra-warnings` for the optional analyses. Run `pcm-lint --help` for a one-line summary of every flag and check.
+`pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 without executing them. [Download and run it](../README.md#pcm-linter) with one or more script paths; add `--external-params`, `--extra-warnings`, or `--verbose` for the optional analyses. Run `pcm-lint --help` for a one-line summary of every flag and check.
 
 This page answers "what does this check mean" five minutes after the help text told you what the flag does. It describes each check in plain language, with a small example and the evidence behind it, so you never need to reverse-engineer what the tool is doing.
 
@@ -17,7 +17,7 @@ The number is the physical line number — blank lines and comments count. The k
 - **error** — a line or block that is broken against a rule stated in this guide, so it cannot be what the author meant. Any error in any file gives exit status `1`.
 - **warning** — a suspicious shape that is legal but usually not what the author meant. Warnings never change the exit status.
 - **advisory** — a judgment the linter can only guess at, printed when you pass `--external-params`. Advisories never change the exit status.
-- **note** — a coverage report after a file's findings, naming each statement the external-parameter analysis could not check. Notes never change the exit status.
+- **note** — a coverage report after a file's findings, naming each statement the external-parameter analysis could not check or reporting what the `--verbose` coverage scan recognized. Notes never change the exit status.
 
 Exit statuses: `0` when no file had an error, `1` when any file had an error, `2` for usage or input failures. A clean run is silent. Silence means no check fired; it does not mean the file was recognized as PCM. `pcm-lint` has no PCM parser: it runs shape checks over lines, so a file it does not understand and a file with nothing to report both exit `0` with no output.
 
@@ -370,3 +370,41 @@ Two further note forms exist:
   → `job: note: External-parameter analysis was skipped because the script contains goto.`
 
 Behind its own flag because the advisory is an analysis mode, not a noise dial: it switches on a whole class of findings the default checks never emit, and it can report a read that turns out to be supplied by the plan. That tolerance is built into the advisory's claim — "may read before assigning" — so run it when you want the class of question it answers, and ignore it when you do not.
+
+## Coverage notes (`--verbose`)
+
+Pass `-v` or `--verbose` and the linter reports after each file's findings what the scan recognized, so a silent run can be told apart from a run that found nothing. The notes never change a finding, its order, or the exit status; without the flag the output is unchanged, byte for byte. The flag combines freely with `--external-params` and `--extra-warnings`; the advisory's notes come first, the coverage notes after them.
+
+```text
+if ready then
+    message("unclosed
+endif
+```
+
+```text
+job:2: error: This string literal has no closing quote.
+job: note: Coverage: read 3 lines; skipped 1 with unclosed quoting.
+job: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.
+```
+
+- The first note counts the content lines the scan read — blank lines and comments are not read — and how many it skipped because their quoting was unreliable. A line with unreliable quoting gets the unterminated-string check alone, so it is counted where it is seen, not guessed at.
+- The second note pairs the blocks the scan recognized, by kind: `if`/`endif`, `for`/`next`, `repeat`/`until`, and `selectCase`/`endSelect`. An opening whose terminator is missing is reported by the default check and is not counted as paired.
+- A third note appears only when the scan dropped openings as uncertain — crossed closers, malformed headers, and the openings they poison count once each, because structure the scan could not trust suppressed the findings they would otherwise have produced:
+
+  ```text
+  if a then
+  for b = 1 to 2
+  endif
+  next b
+  ```
+  → `job: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.` plus `job: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.` plus `job: note: Coverage: dropped 2 blocks as uncertain.`
+
+On a non-empty file where the scan recognized no block boundary, no jump label, no statement keyword, no assignment target, and nothing that parses as a statement, one further note says so:
+
+```text
+Dear colleague,
+Please review the attached report.
+```
+→ `job: note: No PCM block keywords or assignments recognized in this file.`
+
+An empty file gets only its line counts and no such claim: nothing was read, so there is nothing to call not PCM.

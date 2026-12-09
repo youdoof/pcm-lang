@@ -18,7 +18,7 @@ jobs:
       - name: Verify
         run: make verify
 
-  # Run the 68-case CLI acceptance suite against a host-native build on both
+  # Run the 81-case CLI acceptance suite against a host-native build on both
   # target OSes, so the published behavior is exercised on every change.
   acceptance:
     strategy:

@@ -142,7 +142,7 @@ func TestLintPathsAndEncodings(t *testing.T) {
 
 func TestLintUsageAndInputFailures(t *testing.T) {
 	dir := t.TempDir()
-	usageLineText := "Usage: pcm-lint [--external-params] [--extra-warnings] [--help] [--] FILE..."
+	usageLineText := "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE..."
 	checkRun(t, dir, nil, "", "No input files supplied.\n"+usageLineText+"\n", 2)
 	checkRun(t, dir, []string{"--bad"}, "", "Unknown option \"--bad\".\n"+usageLineText+"\n", 2)
 	writeScript(t, dir, "invalid.txt", "\x81")
