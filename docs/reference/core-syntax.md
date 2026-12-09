@@ -12,7 +12,7 @@ When running a script, CALYPSO skips empty, blank, and comment-only lines and tr
 
 **Documented:** A parameter name cannot start with a digit, and names are case-sensitive. The naming rule excludes spaces, even though some manual examples contain them. For new names, start with a letter and stick to letters, digits, and underscores, as in `offset`, `Offset2`, and `probe_offset`. See the CALYPSO 2021 PCM manual, “What are variables and parameters in PCM?” (p. 1-10) and “PCM syntax” (p. 1-60).
 
-A name must be referenced with the same capitalization used to define it. The manual's naming rule excludes spaces and a leading digit, so `2offset = 12` and `probe offset = 12` are not valid parameter names; whether CALYPSO rejects them with an invalid-name warning is unverified (not verified on an installed 2021 build).
+A name must be referenced with the same capitalization used to define it. The manual's naming rule excludes spaces and a leading digit, so `2offset = 12` and `probe offset = 12` are not valid parameter names. **Observed in CALYPSO:** an assignment to a target that is not one valid parameter name — digit-leading with a space, as in `5 rate=rate*10` — warned on every execution of the statement, showed the evaluated right-hand value beside the rejected name, and assigned nothing, so a later read of that target warned that the parameter was undefined and returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). Whether the two forms above draw the same warning is unverified (not verified on an installed 2021 build). See [Common mistakes](parameters.md#common-mistakes) for the per-case diagnostics.
 
 ## Literals and built-in values
 
@@ -26,7 +26,7 @@ A name must be referenced with the same capitalization used to define it. The ma
 
 Points, vectors, and lists are values too. Use calls such as `point(1,2,3,0,0,1)`, `vector(1,2,3)`, and `list("A","B")` to construct them.
 
-Double a quote to include it in a string — `"Plate ""A"""` represents `Plate "A"` — and `pi` is a built-in numeric value rather than a numeric literal (not verified on an installed 2021 build).
+**Observed in CALYPSO:** doubling a quote includes it in a string — `"Plate ""A"""` represents `Plate "A"`. A literal with doubled quotes around an inner word reached the script's value with the inner quotes intact (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). That `pi` is a built-in numeric value rather than a numeric literal remains unverified (not verified on an installed 2021 build).
 
 ### Common literal mistakes
 
@@ -36,5 +36,7 @@ These outcomes apply to standalone expression selections evaluated with PCM edit
 | --- | --- | --- |
 | `12,5` | CALYPSO warns about a comma in the number and displays `nil` (no value). | `12.5` |
 | `"Trial plate` | CALYPSO warns about the missing closing quote, then displays a string with the last character missing: `Trial plat`. | `"Trial plate"` |
+
+**Observed in CALYPSO:** a line carrying an odd number of double quotes — a stray quote inside a larger expression — drew a warning dialog that located the problem at the end of the line, and the script continued past the line (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The unclosed-literal row above — its warning text and the missing last character — stays unverified (not verified on an installed 2021 build); the observation did not test a literal left unclosed at the end of a line.
 
 Try the [core syntax example](../../examples/core-syntax.md) to see how a comment, a blank line, spaces, and a quoted string fit into a script.
