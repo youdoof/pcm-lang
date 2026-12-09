@@ -5,26 +5,26 @@ import (
 	"testing"
 )
 
-func TestFindBlocksPairsReliablyAndRecordsElse(t *testing.T) {
+func TestScanBlocksPairsReliablyAndRecordsElse(t *testing.T) {
 	source := "if a then\nif b then\nelse\nendif\nendif\n"
 	lines := sourceLines(source)
-	blocks := findBlocks(lines)
+	blocks, _ := scanBlocks(lines)
 	want := []block{
 		{kind: ifBlock, opening: lines[1], closing: lines[3], elseLine: 3},
 		{kind: ifBlock, opening: lines[0], closing: lines[4]},
 	}
 	if !reflect.DeepEqual(blocks, want) {
-		t.Fatalf("findBlocks = %+v, want %+v", blocks, want)
+		t.Fatalf("scanBlocks = %+v, want %+v", blocks, want)
 	}
 }
 
-func TestFindBlocksGivesTheElseToTheInnermostOpenIf(t *testing.T) {
+func TestScanBlocksGivesTheElseToTheInnermostOpenIf(t *testing.T) {
 	source := "if a then\nfor i = 1 to 2\nelse\nnext i\nendif\n"
-	blocks := findBlocks(sourceLines(source))
+	blocks, _ := scanBlocks(sourceLines(source))
 	// The else arrives while the for is the innermost open block, so it
 	// belongs to no if; the if stays without an else line.
 	if len(blocks) != 2 {
-		t.Fatalf("findBlocks returned %d blocks, want 2: %+v", len(blocks), blocks)
+		t.Fatalf("scanBlocks returned %d blocks, want 2: %+v", len(blocks), blocks)
 	}
 	for _, blk := range blocks {
 		if blk.kind == ifBlock && blk.elseLine != 0 {
@@ -33,75 +33,75 @@ func TestFindBlocksGivesTheElseToTheInnermostOpenIf(t *testing.T) {
 	}
 }
 
-func TestFindBlocksDropsCrossedClosers(t *testing.T) {
+func TestScanBlocksDropsCrossedClosers(t *testing.T) {
 	source := "if a then\nfor i = 1 to 2\nendif\nnext i\n"
-	blocks := findBlocks(sourceLines(source))
+	blocks, _ := scanBlocks(sourceLines(source))
 	checkFindings(t, blockFindings(blocks), nil)
 	if len(blocks) != 0 {
 		t.Fatalf("crossed closers produced blocks %+v, want none", blocks)
 	}
 }
 
-func TestFindBlocksPoisonsAncestorOpeningsAfterACrossedClose(t *testing.T) {
+func TestScanBlocksPoisonsAncestorOpeningsAfterACrossedClose(t *testing.T) {
 	// The next crosses both inner openings; the surviving outer if must not
 	// be reported as missing its endif even though an endif follows.
 	source := "if a then\nfor i = 1 to 2\nif b then\nnext i\nendif\n"
-	blocks := findBlocks(sourceLines(source))
+	blocks, _ := scanBlocks(sourceLines(source))
 	checkFindings(t, blockFindings(blocks), nil)
 	if len(blocks) != 0 {
 		t.Fatalf("poisoned openings produced blocks %+v, want none", blocks)
 	}
 }
 
-func TestFindBlocksMarksOpeningsUncertainAfterAMalformedOpener(t *testing.T) {
+func TestScanBlocksMarksOpeningsUncertainAfterAMalformedOpener(t *testing.T) {
 	// The malformed if poisons the reliable if before it; the endif that
 	// matches the innermost opening must not rescue the outer one.
 	source := "if a then\nif b\nendif\n"
-	blocks := findBlocks(sourceLines(source))
+	blocks, _ := scanBlocks(sourceLines(source))
 	checkFindings(t, blockFindings(blocks), nil)
 	if len(blocks) != 0 {
 		t.Fatalf("uncertain openings produced blocks %+v, want none", blocks)
 	}
 }
 
-func TestFindBlocksKeepsUnclosedReliableOpenings(t *testing.T) {
+func TestScanBlocksKeepsUnclosedReliableOpenings(t *testing.T) {
 	source := "if a then\nx = 1\n"
-	blocks := findBlocks(sourceLines(source))
+	blocks, _ := scanBlocks(sourceLines(source))
 	if len(blocks) != 1 || blocks[0].closing.number != 0 {
-		t.Fatalf("findBlocks returned %+v, want one unclosed if", blocks)
+		t.Fatalf("scanBlocks returned %+v, want one unclosed if", blocks)
 	}
 	checkFindings(t, blockFindings(blocks), []Finding{
 		{1, Error, "Missing endif for this if block."},
 	})
 }
 
-func TestFindBlocksStaysSilentAboutUncertainUnclosedOpenings(t *testing.T) {
+func TestScanBlocksStaysSilentAboutUncertainUnclosedOpenings(t *testing.T) {
 	// The malformed for opener poisons the reliable for before it; neither
 	// is reported as missing its next.
 	source := "for i = 1 to 2\nfor j\n"
-	blocks := findBlocks(sourceLines(source))
+	blocks, _ := scanBlocks(sourceLines(source))
 	checkFindings(t, blockFindings(blocks), nil)
 	if len(blocks) != 0 {
 		t.Fatalf("uncertain openings produced blocks %+v, want none", blocks)
 	}
 }
 
-func TestFindBlocksKeepsReportingOtherKindsAroundAMalformedOpener(t *testing.T) {
+func TestScanBlocksKeepsReportingOtherKindsAroundAMalformedOpener(t *testing.T) {
 	// A malformed if opener poisons only if openings; the for before it
 	// stays reliable and is still reported unclosed.
 	source := "for i = 1 to 2\nif b\n"
 	lines := sourceLines(source)
-	blocks := findBlocks(lines)
+	blocks, _ := scanBlocks(lines)
 	checkFindings(t, blockFindings(blocks), []Finding{
 		{1, Error, "Missing next for this for block."},
 	})
 	if len(blocks) != 1 || blocks[0].closing.number != 0 {
-		t.Fatalf("findBlocks returned %+v, want one unclosed for", blocks)
+		t.Fatalf("scanBlocks returned %+v, want one unclosed for", blocks)
 	}
 }
 
-func TestFindBlocksIgnoresStrayClosers(t *testing.T) {
-	blocks := findBlocks(sourceLines("endif\n"))
+func TestScanBlocksIgnoresStrayClosers(t *testing.T) {
+	blocks, _ := scanBlocks(sourceLines("endif\n"))
 	checkFindings(t, blockFindings(blocks), nil)
 	if len(blocks) != 0 {
 		t.Fatalf("stray closer produced blocks %+v, want none", blocks)
@@ -157,14 +157,17 @@ func TestBlockFindingsReportTerminatorMismatches(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			checkFindings(t, blockFindings(findBlocks(sourceLines(test.source))), test.want)
+			blocks, _ := scanBlocks(sourceLines(test.source))
+			checkFindings(t, blockFindings(blocks), test.want)
 		})
 	}
 }
 
 func TestLoopFindingsWarnAboutStepZeroAndIndexReassignment(t *testing.T) {
 	source := "for i = 1 to 10 step 0\ni = 3\nnext i\n"
-	checkFindings(t, loopFindings(sourceLines(source), findBlocks(sourceLines(source))), []Finding{
+	lines := sourceLines(source)
+	blocks, _ := scanBlocks(lines)
+	checkFindings(t, loopFindings(lines, blocks), []Finding{
 		{1, Warning, "step 0 adds nothing to the index and the loop can repeat indefinitely. Use a nonzero step."},
 		{2, Warning, "The loop index i is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
 	})
@@ -211,7 +214,8 @@ func TestLoopFindingsBoundaries(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			lines := sourceLines(test.source)
-			checkFindings(t, loopFindings(lines, findBlocks(lines)), test.want)
+			blocks, _ := scanBlocks(lines)
+			checkFindings(t, loopFindings(lines, blocks), test.want)
 		})
 	}
 }
@@ -262,14 +266,14 @@ func TestAssignsIndexNeedsAPlainExactNameTarget(t *testing.T) {
 	}
 }
 
-func TestFindBlocksBlockShape(t *testing.T) {
+func TestScanBlocksBlockShape(t *testing.T) {
 	// Pin the block record itself: opening and closing source lines travel
 	// with the block, so downstream checks read masked code from them.
 	source := "for i = 1 to 2\nnext i\n"
 	lines := sourceLines(source)
-	blocks := findBlocks(lines)
+	blocks, _ := scanBlocks(lines)
 	want := []block{{kind: forBlock, opening: lines[0], closing: lines[1]}}
 	if !reflect.DeepEqual(blocks, want) {
-		t.Fatalf("findBlocks = %+v, want %+v", blocks, want)
+		t.Fatalf("scanBlocks = %+v, want %+v", blocks, want)
 	}
 }

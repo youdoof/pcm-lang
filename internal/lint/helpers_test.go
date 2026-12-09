@@ -51,7 +51,8 @@ func neverRunsNoteAt(line int) string {
 func runAdvisory(t *testing.T, source string) ([]Finding, []string) {
 	t.Helper()
 	lines := sourceLines(source)
-	return externalParameterFindings(lines, findBlocks(lines))
+	blocks, _ := scanBlocks(lines)
+	return externalParameterFindings(lines, blocks)
 }
 
 func lineOf(t *testing.T, text string) sourceLine {

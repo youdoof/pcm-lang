@@ -138,7 +138,8 @@ func TestCaseElseFindings(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			lines := sourceLines(test.source)
-			checkFindings(t, caseElseFindings(lines, findBlocks(lines)), test.want)
+			blocks, _ := scanBlocks(lines)
+			checkFindings(t, caseElseFindings(lines, blocks), test.want)
 		})
 	}
 }

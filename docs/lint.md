@@ -241,6 +241,8 @@ total = count + 3)
 
 The manual's "PCM syntax" page (p. 1-60) does not describe an unclosed parenthesis or its result. That CALYPSO gives the unclosed form no value (`nil`) at expression level, stores an empty value through the compile path, keeps the previous value on recalculation, and continues with the rest of the script is unverified (not verified on an installed 2021 build). A call's closing parenthesis is counted like any other, and a line whose quoting is unreliable gets the unterminated-string check alone.
 
+The extra grouping checks skip a line whose parentheses do not close cleanly in either direction, so a surplus `)` draws no warning with `--extra-warnings` either.
+
 ### Comparison with unparenthesized `+` or `-` (warning)
 
 A comparison operator and a binary `+` or `-` share one parenthesis group on the line.

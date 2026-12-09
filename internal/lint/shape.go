@@ -80,23 +80,33 @@ func endsOperand(tokens []shapeToken) bool {
 // A `)` that closes nothing leaves nothing unclosed, so it does not count
 // toward unclosed, but it still makes the line unbalanced. Unrecognized
 // bytes, such as the quote characters masking leaves behind, are skipped.
-func scanShape(masked string) (tokens []shapeToken, unclosed int, balanced bool) {
-	balanced = true
+// shapeScan is one line's scan result: the tokens recognized in its masked
+// code, how many `(` groups remain open at the end of the line, and whether
+// the parentheses close cleanly in both directions. The three results are
+// computed by one pass and always travel together.
+type shapeScan struct {
+	tokens   []shapeToken
+	unclosed int
+	balanced bool
+}
+
+func scanShape(masked string) shapeScan {
+	scan := shapeScan{balanced: true}
 	level := 0
 	for i := 0; i < len(masked); {
 		switch masked[i] {
 		case '(':
-			tokens = append(tokens, shapeToken{kind: shapeOpen, text: "(", level: level})
+			scan.tokens = append(scan.tokens, shapeToken{kind: shapeOpen, text: "(", level: level})
 			level++
 			i++
 			continue
 		case ')':
 			if level == 0 {
-				balanced = false
+				scan.balanced = false
 			} else {
 				level--
 			}
-			tokens = append(tokens, shapeToken{kind: shapeClose, text: ")", level: level})
+			scan.tokens = append(scan.tokens, shapeToken{kind: shapeClose, text: ")", level: level})
 			i++
 			continue
 		}
@@ -126,15 +136,16 @@ func scanShape(masked string) (tokens []shapeToken, unclosed int, balanced bool)
 			token.kind = shapeOperator
 		}
 		if token.kind == shapeOperator && (token.text == "+" || token.text == "-") {
-			token.unary = !endsOperand(tokens)
+			token.unary = !endsOperand(scan.tokens)
 		}
-		tokens = append(tokens, token)
+		scan.tokens = append(scan.tokens, token)
 		i += len(token.text)
 	}
+	scan.unclosed = level
 	if level != 0 {
-		balanced = false
+		scan.balanced = false
 	}
-	return tokens, level, balanced
+	return scan
 }
 
 // mixesComparisonAndAdditive reports whether a comparison operator and a
@@ -260,9 +271,9 @@ func expressionShapeFindings(lines []sourceLine) []Finding {
 		if !line.wellQuoted {
 			continue
 		}
-		tokens, unclosed, balanced := scanShape(line.maskedCode)
-		if !balanced {
-			if unclosed > 0 {
+		scan := scanShape(line.maskedCode)
+		if !scan.balanced {
+			if scan.unclosed > 0 {
 				findings = append(findings, Finding{
 					Line:    line.number,
 					Kind:    Error,
@@ -271,7 +282,7 @@ func expressionShapeFindings(lines []sourceLine) []Finding {
 			}
 			continue
 		}
-		if mixesComparisonAndAdditive(tokens) {
+		if mixesComparisonAndAdditive(scan.tokens) {
 			findings = append(findings, Finding{
 				Line:    line.number,
 				Kind:    Warning,
