@@ -16,3 +16,9 @@ If you have an installed CALYPSO 2021 build, use the smallest non-measuring snip
 - The observed behavior, any diagnostic as shown, and any returned or displayed value. State when there was no diagnostic or numeric result.
 
 Label an observation with its build and context. Use the reference's [evidence rules](docs/reference/README.md#evidence-labels) to resolve disagreements and explain what remains unverified.
+
+## Write a rule's evidence once
+
+A rule's evidence is written once, in its `docs/lint.md` section: exactly one bold label (`**Documented:**`, `**Observed in CALYPSO:**`, or `**Linter-only:**`), or — only when no bold label applies — the claim ends with the inline clause `(not verified on an installed 2021 build)`. A decision ticket cites the section heading and does not restate the label; the guide section stays the single home for the evidence.
+
+`make check-docs` (part of `make verify`) asserts this document shape only: whether a label is *adequate* for the claim it supports stays a review judgement, checked by people, not by the gate.
