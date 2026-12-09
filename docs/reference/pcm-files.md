@@ -40,6 +40,18 @@ The CALYPSO 2021 PCM manual says the next CNC run uses the original start settin
 
 **Documented:** the manual refers to the plan directory for bare names and also mentions the “current directory” when the drive is missing (`runPCMFile`, pp. 1-75–1-76; `readPCMFile`, p. 1-74), so bare names resolve against the current measurement plan directory. Ordinary relative subpaths resolving the same way are unverified (not verified on an installed 2021 build). Use a full path to identify a file outside the plan directory.
 
+## Create, copy, and delete files from PCM
+
+**Documented:** `addToFile(file name,value1,...)` adds a line to a file and creates the file first if it does not exist; `copyFile("file name1","file name2")` saves a copy under the second name, overwriting an existing target; `deleteFile(file name)` deletes the specified file. A bare file name accesses the current measurement plan directory. See the CALYPSO 2021 PCM manual, “PCM functions: File commands” (`addToFile`, `copyFile`, `deleteFile`, p. 1-71).
+
+**Observed in CALYPSO:** `addToFile` created a fresh output file in the results directory and appended lines to it, and `copyFile` copied that file; both calls returned without a dialog. `deleteFile` on a file that had never been created drew no warning and the run continued, and the closing `deleteFile` calls on both files returned normally too (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+
+### Directories
+
+**Documented:** `getWD()` returns the current directory, and `getRESULTS()` returns the directory in which the results of the measurement plan are stored. See the CALYPSO 2021 PCM manual, “PCM functions: File commands” (`getWD`, p. 1-73) and “PCM functions: Measurement-specific and measurement plan-specific functions” (`getRESULTS`, p. 1-96).
+
+**Observed in CALYPSO:** `getWD()` returned the install’s working directory as a full path, and the expression `getRESULTS()+"\coupon-out.txt"` supplied a path that `addToFile` used to create an output file (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The working-directory path recorded by these runs is the build-attribution fact noted once with the [evidence-label definition](README.md).
+
 ## Diagnostics and return values
 
 The following outcomes apply to explicit calls on ordinary plain-text files, and every outcome in the table is unverified (not verified on an installed 2021 build):
