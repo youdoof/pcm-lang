@@ -4,7 +4,7 @@
 
 **Documented:** Start a comment with `//`. Put it on its own line or after code; everything from `//` to the end of that line is ignored. See the CALYPSO 2021 PCM manual, “PCM syntax” (p. 1-60).
 
-When running a script, CALYPSO skips empty, blank, and comment-only lines and trims leading and trailing spaces on the other lines (not verified on an installed 2021 build). Use one simple statement per line. The manual's rule that `//` starts a comment states no exception for quotes, so the reference treats the first `//` as a comment even inside double quotes: `label = "A//B"` loses the rest of the line (not verified on an installed 2021 build). Ordinary spaces inside a quoted string are part of the value.
+When running a script, CALYPSO skips empty, blank, and comment-only lines and trims leading and trailing spaces on the other lines (not verified on an installed 2021 build). Use one simple statement per line. The manual's rule that `//` starts a comment states no exception for quotes, so the reference treats the first `//` as a comment even inside double quotes: `label = "A//B"` loses the rest of the line (not verified on an installed 2021 build). Ordinary spaces inside a quoted string are part of the value (not verified on an installed 2021 build).
 
 **Documented:** the manual says blanks are not permitted in names and formulas (“PCM syntax,” p. 1-60). It then shows spaced assignments in “Variables in PCM” (p. 1-60) — an internal contradiction in the manual itself. Whether spaces around `=` and around simple arithmetic operators work in a running script, as in `probe_offset = 7 + 2`, is unverified (not verified on an installed 2021 build). Keep names together, keep operators like `<=` intact, and prefer tight spacing. The spaced assignment in the [core syntax example](../../examples/core-syntax.md) is unverified for the same reason.
 
@@ -24,7 +24,7 @@ A name must be referenced with the same capitalization used to define it. The ma
 | String | `"Trial plate"`, `"A7"` | Enclose text in straight double quotes. A bare name such as `A7` refers to a parameter instead. |
 | Boolean | `true`, `false` | Use the unquoted built-in values. Quoted `"true"` is text. |
 
-Points, vectors, and lists are values too. Use calls such as `point(1,2,3,0,0,1)`, `vector(1,2,3)`, and `list("A","B")` to construct them.
+**Documented:** Points, vectors, and lists are values too. Construct them with calls such as `point(1,2,3,0,0,1)`, `vector(1,2,3)`, and `list("A","B")`. See the CALYPSO 2021 PCM manual, “Generating functions” (pp. 1-64–1-65) and “PCM functions: Input and output” (`list`, p. 1-70).
 
 **Observed in CALYPSO:** doubling a quote includes it in a string — `"Plate ""A"""` represents `Plate "A"`. A literal with doubled quotes around an inner word reached the script's value with the inner quotes intact (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). That `pi` is a built-in numeric value rather than a numeric literal remains unverified (not verified on an installed 2021 build).
 
