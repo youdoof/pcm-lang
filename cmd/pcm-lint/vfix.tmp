@@ -1,1 +1,0 @@
-const usageLine = "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE..."
