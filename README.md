@@ -43,13 +43,66 @@ By default the linter reports missing block terminators, malformed block headers
 `--extra-warnings` for warnings about case-twin names, `and`/`or` mixing, and
 chained `**`. Add `--external-params` for advisories about reads that may depend
 on values supplied outside the script and notes naming each statement the
-advisory could not check. The [linter guide](docs/lint.md) describes every check
+advisory could not check. Add `--verbose` for coverage notes after each file's findings: the content lines read and skipped for unclosed quoting, blocks paired by kind and dropped as uncertain, and, when nothing in a non-empty file was recognized, a note saying so. The notes never change a finding, its order, or the exit status. The [linter guide](docs/lint.md) describes every check
 with examples and the evidence behind it.
 Findings go to stdout with physical line numbers; notes follow a file's findings
 in line order, and a recognized `goto` skips the advisory for the whole file.
 Usage and input failures go to stderr and give exit status `2`.
 When all inputs are read successfully, the status is `1` if there is a
 correctness error and `0` otherwise. Clean runs are silent. Silence only means no check fired: the linter has no PCM parser, so a file it does not understand also exits `0` with no output.
+
+### What it catches
+
+The examples below are small enough to retype. Each output line is the exact
+stdout of a run against the same-named fixture in
+[`tools/acceptance/fixtures/`](tools/acceptance/fixtures/), which pins it.
+
+A missing `endif` is an error and gives exit status `1`:
+
+```text
+if ready then
+```
+
+```text
+readme-missing-endif.txt:1: error: Missing endif for this if block.
+```
+
+A `for` header and its `next` must name the same index:
+
+```text
+for i = 1 to 2
+next j
+```
+
+```text
+readme-next-mismatch.txt:2: error: Expected index i after next to match this for block.
+```
+
+A quoted Boolean stores the text, not the value, so it is a warning and keeps
+exit status `0`:
+
+```text
+mode = "true"
+```
+
+```text
+readme-quoted-boolean.txt:1: warning: The parameter holds the text "true", not a Boolean. Use true or false without quotes.
+```
+
+A file that is not PCM at all stays silent by default. With `--verbose` the
+coverage notes say what the scan saw, so silence is not mistaken for a clean
+file:
+
+```text
+Dear colleague,
+Please review the attached report.
+```
+
+```text
+readme-not-pcm.txt: note: Coverage: read 2 lines; skipped 0 with unclosed quoting.
+readme-not-pcm.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.
+readme-not-pcm.txt: note: No PCM block keywords or assignments recognized in this file.
+```
 
 ### Build and test
 
