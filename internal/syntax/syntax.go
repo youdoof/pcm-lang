@@ -87,6 +87,30 @@ type Tree struct {
 	Stmts []*Stmt
 }
 
+// CutComment cuts the comment off one physical line: the text before the
+// first // outside a quoted string literal, trimmed. The quote state is the
+// lexer's own: a doubled quote inside a literal is content, so `"a//b"`
+// keeps its closing quote and the manual's comment rule — a comment starts
+// at // and runs to the end of the line, with no exception for a // inside
+// a quoted string ("PCM syntax," p. 1-60) — cuts only where a comment can
+// actually start (Linter-only).
+func CutComment(raw string) string {
+	inString := false
+	for i := 0; i < len(raw); i++ {
+		switch c := raw[i]; {
+		case c == '"':
+			if inString && i+1 < len(raw) && raw[i+1] == '"' {
+				i++ // a doubled quote is content, per the observed escape rule
+				continue
+			}
+			inString = !inString
+		case c == '/' && !inString && i+1 < len(raw) && raw[i+1] == '/':
+			return strings.TrimSpace(raw[:i])
+		}
+	}
+	return strings.TrimSpace(raw)
+}
+
 // Parse is the parse entry point: PCM script source text in, the syntax
 // tree plus the parse diagnostics out. Blank and comment-only lines
 // produce no statement; everything else produces exactly one.
@@ -94,8 +118,7 @@ func Parse(source string) (*Tree, []Diagnostic) {
 	tree := &Tree{}
 	p := &parser{tree: tree}
 	for number, raw := range strings.Split(source, "\n") {
-		text, _, _ := strings.Cut(raw, "//")
-		text = strings.TrimSpace(text)
+		text := CutComment(raw)
 		if text == "" {
 			continue
 		}

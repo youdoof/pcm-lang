@@ -1,5 +1,5 @@
 {
-  "comment": "91-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
+  "comment": "100-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
   "cases": [
     {
       "name": "relative reference file",
@@ -314,7 +314,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "loop.para:5: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs.\njump.txt: note: External-parameter analysis was skipped because the script contains goto.\n",
+        "stdout": "loop.para:5: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs.\n",
         "stderr": ""
       }
     },
@@ -339,7 +339,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "loop-error.para:3: error: Missing endif for this if block.\nloop-error.para: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\njump-error.para:3: error: Missing endif for this if block.\njump-error.para: note: External-parameter analysis was skipped because the script contains goto.\n",
+        "stdout": "loop-error.para:3: error: Missing endif for this if block.\nloop-error.para: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\njump-error.para:3: error: Missing endif for this if block.\n",
         "stderr": ""
       }
     },
@@ -468,7 +468,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "unbalanced-parentheses.txt:1: error: A closing parenthesis is missing on this line. Add it where the expression ends.\n",
+        "stdout": "unbalanced-parentheses.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
         "stderr": ""
       }
     },
@@ -490,7 +490,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "skipped-quoting-parenthesis.txt:1: error: This string literal has no closing quote.\n",
+        "stdout": "skipped-quoting-parenthesis.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
         "stderr": ""
       }
     },
@@ -501,7 +501,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "malformed-headers.txt:1: error: The if statement is missing its then.\nmalformed-headers.txt:2: error: The selectCase statement is missing its test expression.\nmalformed-headers.txt:3: error: The until statement is missing its condition.\n",
+        "stdout": "malformed-headers.txt:1: error: The if statement is missing its then.\nmalformed-headers.txt:2: error: The selectCase statement is missing its test expression.\nmalformed-headers.txt:3: error: The until statement is missing its condition.\nmalformed-headers.txt:3: error: This until closes the selectCase block opened at line 2. Close each block with its own closing keyword.\n",
         "stderr": ""
       }
     },
@@ -512,7 +512,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "caseelse-no-case.txt:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n",
+        "stdout": "caseelse-no-case.txt:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case.\ncaseelse-no-case.txt:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n",
         "stderr": ""
       }
     },
@@ -719,7 +719,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-branch-skips.txt:2: advisory: This script may read beforeLoop before assigning it. Check that a value is available when this line runs.\nadvisory-branch-skips.txt:8: advisory: This script may read covered before assigning it. Check that a value is available when this line runs.\nadvisory-branch-skips.txt: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\n",
+        "stdout": "advisory-branch-skips.txt:2: advisory: This script may read beforeLoop before assigning it. Check that a value is available when this line runs.\nadvisory-branch-skips.txt:3: advisory: This script may read mode before assigning it. Check that a value is available when this line runs.\nadvisory-branch-skips.txt:5: advisory: This script may read inSelection before assigning it. Check that a value is available when this line runs.\nadvisory-branch-skips.txt:8: advisory: This script may read covered before assigning it. Check that a value is available when this line runs.\n",
         "stderr": ""
       }
     },
@@ -743,7 +743,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-never-runs.txt:1: advisory: This script may read lowLimit before assigning it. Check that a value is available when this line runs.\nadvisory-never-runs.txt: note: External-parameter analysis did not check the body of the loop at line 1; its start value is empty and CALYPSO skips it.\n",
+        "stdout": "advisory-never-runs.txt:1: advisory: This script may read lowLimit before assigning it. Check that a value is available when this line runs.\nadvisory-never-runs.txt: note: External-parameter analysis did not check the body of the loop at line 1; the linter's header split leaves its start value empty.\n",
         "stderr": ""
       }
     },
@@ -755,7 +755,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-degraded-loop.txt: note: External-parameter analysis did not check the statement at line 1; reads there may be missed.\n",
+        "stdout": "advisory-degraded-loop.txt:2: advisory: This script may read inLoop before assigning it. Check that a value is available when this line runs.\nadvisory-degraded-loop.txt: note: External-parameter analysis did not check the statement at line 1; reads there may be missed.\n",
         "stderr": ""
       }
     },
@@ -779,7 +779,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-indexed-expression.txt:3: advisory: This script may read slot before assigning it. Check that a value is available when this line runs.\nadvisory-indexed-expression.txt:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs.\nadvisory-indexed-expression.txt: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\n",
+        "stdout": "advisory-indexed-expression.txt:3: advisory: This script may read slot before assigning it. Check that a value is available when this line runs.\nadvisory-indexed-expression.txt:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs.\n",
         "stderr": ""
       }
     },
@@ -837,7 +837,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE...\n\npcm-lint checks PCM scripts without executing them and prints each finding as \"path:line: kind: message\". Only error findings give exit status 1; warnings, advisories, and notes never do.\n\nOptions:\n  --external-params, -e\n        Run the external-parameter advisory: report bare reads of external parameters — parameters the script reads but does not assign — which the default checks never report. One note names each statement the advisory could not check; a goto anywhere in the script skips the advisory for the whole file.\n  --extra-warnings, -x\n        Turn on the extra warning checks: checks that may fire on correct scripts, so they stay off by default.\n  --verbose, -v\n        Print coverage notes after each file's findings: the content lines read and skipped for unclosed quoting, blocks paired by kind and dropped as uncertain, and, when nothing in a non-empty file was recognized, a note saying so. The notes never change a finding, its order, or the exit status.\n  --help, -h\n        Print this usage text and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nDefault checks (always on):\n  missing block terminator (error) — a recognized block never reaches its closing keyword.\n  for/next index mismatch (error) — the name after next differs from the index in the for header.\n  malformed next closer (error) — a for block closes with a bare next, so the loop variable is lost and the run aborts, or with a tail after next that is not a single index name, so the index name is broken and the body truncates.\n  malformed block header (error) — an if without then, a selectCase without a test expression, or a bare until; other malformed-looking headers stay silent.\n  caseElse without case (error) — only the default branch can run, because no case precedes caseElse.\n  digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.\n  two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.\n  invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.\n  unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.\n  string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.\n  single = in a condition (error) — the condition compares with a single =; PCM requires == for equality, so the line cannot compare as written.\n  unbalanced parentheses (error) — the line leaves a \"(\" unclosed; add the missing closing parenthesis where the expression ends.\n  step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index and can repeat indefinitely.\n  loop index reassigned (warning) — the body assigns the loop index, which PCM reads back before adding the step.\n  quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text \"true\" or \"false\" instead of the unquoted Boolean.\n  comparison with unparenthesized + or - (warning) — a comparison and a binary + or - share one parenthesis group, which PCM groups at one left-to-right level.\n\nExtra checks, on with --extra-warnings:\n  case-twin names (warning) — a name differs only in case from an earlier one, so the two spellings define separate parameters.\n  and/or mixing (warning) — and and or share one parenthesis group, which PCM groups from left to right.\n  chained ** (warning) — two ** operators share one parenthesis group, which PCM evaluates from left to right.\n\nThe repository's linter guide (docs/lint.md) describes every check with examples.\n",
+        "stdout": "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE...\n\npcm-lint parses the PCM script into a syntax tree and evaluates its checks over the tree, printing each finding as \"path:line: kind: message\". Only error findings give exit status 1; warnings, advisories, and notes never do.\n\nOptions:\n  --external-params, -e\n        Run the external-parameter advisory: report bare reads of external parameters — parameters the script reads but does not assign — which the default checks never report. The advisory follows the script's executed paths: statements a pending goto suppresses never run, so they are not checked. One note names each statement the advisory could not check.\n  --extra-warnings, -x\n        Turn on the extra warning checks: checks that may fire on correct scripts, so they stay off by default.\n  --verbose, -v\n        Print coverage notes after each file's findings: the content lines read and skipped for unclosed quoting, blocks paired by kind and dropped as uncertain, and, when nothing in a non-empty file was recognized, a note saying so. The notes never change a finding, its order, or the exit status.\n  --help, -h\n        Print this usage text and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nDefault checks (always on):\n  missing block terminator (error) — a recognized block never reaches its closing keyword.\n  for{p}next index mismatch (error) — the name after next differs from the index in the for header.\n  malformed next closer (error) — a for block closes with a bare next, so the loop variable is lost and the run aborts, or with a tail after next that is not a single index name, so the index name is broken and the body truncates.\n  malformed block header (error) — an if without then, a selectCase without a test expression, or a bare until; other malformed-looking headers stay silent.\n  caseElse without case (error) — only the default branch can run, because no case precedes caseElse.\n  case structure (error) — a branch after caseElse can never run; caseElse carries no text; a case has no match list; a selection has no case branch; a statement sits directly under a selectCase; a case has no open selectCase.\n  reversed case range (error) — a case range is written from the higher value to the lower one, where ranges run from lower to higher.\n  duplicate case value (warning) — a literal value an earlier case in the same selection already matches; cases are tried in order and only the first match runs.\n  stray or wrong-kind closer (error) — a closer or branch keyword closes no open block, or closes a block of another kind; the parsed nesting names both sides.\n  elseif line (error) — PCM has no elseif; the documented alternative branch nests an if inside else.\n  bare non-Boolean condition (error) — the condition is one bare literal, a number or quoted text, which cannot be a Boolean test.\n  single = in a condition (error) — the condition compares with a single =; PCM requires == for equality, so the line cannot compare as written.\n  goto without one destination (warning) — a goto carries no destination or more than one, where the documented form is goto followed by exactly one destination.\n  digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.\n  two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.\n  invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.\n  unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.\n  string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.\n  fractional literal index (warning) — the brackets of an indexed access hold a fractional number, where the documented index is an integer literal or a parameter with an integer value.\n  unbalanced group (error) — the line leaves a \"(\" or \"[\" unclosed; add the missing closing parenthesis or bracket where the expression ends.\n  step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index and can repeat indefinitely.\n  loop index reassigned (warning) — the body assigns the loop index, which PCM reads back before adding the step.\n  quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text \"true\" or \"false\" instead of the unquoted Boolean.\n  comparison with unparenthesized + or - (warning) — a comparison and a binary + or - share one parenthesis group, which PCM groups at one left-to-right level.\n\nExtra checks, on with --extra-warnings:\n  case-twin names (warning) — a name differs only in case from an earlier one, so the two spellings define separate parameters.\n  and{p}or mixing (warning) — and and or share one parenthesis group, which PCM groups from left to right.\n  chained ** (warning) — two ** operators share one parenthesis group, which PCM evaluates from left to right.\n  for-header split (warning) — the for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end.\n  keyword-prefix name (warning) — an assignment target's name starts with the spelling of a statement keyword.\n  keyword used as a name (warning) — the line leads with a statement keyword followed by =, so PCM reads it as that keyword's statement, not an assignment.\n  surplus closer (warning) — a closing parenthesis or bracket on the line closes nothing.\n\nThe repository's linter guide (docs{p}lint.md) describes every check with examples.\n",
         "stderr": ""
       }
     },
@@ -884,8 +884,8 @@
         "verbose-dropped.txt"
       ],
       "expect": {
-        "exit": 0,
-        "stdout": "verbose-dropped.txt: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.\nverbose-dropped.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\nverbose-dropped.txt: note: Coverage: dropped 2 blocks as uncertain.\n",
+        "exit": 1,
+        "stdout": "verbose-dropped.txt:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.\nverbose-dropped.txt:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.\nverbose-dropped.txt: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.\nverbose-dropped.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\nverbose-dropped.txt: note: Coverage: dropped 2 blocks as uncertain.\n",
         "stderr": ""
       }
     },
@@ -1059,6 +1059,108 @@
       "expect": {
         "exit": 0,
         "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "an elseif line reports the documented nesting",
+      "args": [
+        "elseif.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "elseif.txt:3: error: PCM has no elseif; nest an if inside else to test another condition in the alternative branch.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a bare non-Boolean condition reports",
+      "args": [
+        "bare-condition.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "bare-condition.txt:1: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.\nbare-condition.txt:3: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "case structure defects report",
+      "args": [
+        "case-structure.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "case-structure.txt:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\ncase-structure.txt:4: error: This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse.\ncase-structure.txt:4: error: This case range 6 to 3 runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values.\ncase-structure.txt:10: warning: The case value 2 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate.\ncase-structure.txt:13: error: This selection has no case branch, so only its caseElse can run. Add at least one case.\ncase-structure.txt:14: error: This caseElse carries text after it; the documented form is caseElse alone. Remove the text.\ncase-structure.txt:14: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a bare goto warns about its missing destination",
+      "args": [
+        "goto-target.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "goto-target.txt:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a fractional literal index warns",
+      "args": [
+        "fractional-index.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "fractional-index.txt:1: warning: The index is the fractional number 4.9; use an integer literal or a parameter with an integer value for the index.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "the flip's mis-shapes stay quiet by default",
+      "args": [
+        "extra-flip.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "extra-flip.txt:4: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "extra warnings fire on the flip's shapes",
+      "args": [
+        "-x",
+        "extra-flip.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "extra-flip.txt:1: warning: This for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end. Rename the name that holds the keyword's spelling.\nextra-flip.txt:3: warning: The name nextRun starts with the spelling of the keyword next. Rename it if the overlap was not intended.\nextra-flip.txt:4: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\nextra-flip.txt:4: warning: PCM reads this line as the case statement, not an assignment to a name. Use a name that is not spelled like a keyword.\nextra-flip.txt:5: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "the advisory follows the jump's executed path",
+      "args": [
+        "--external-params",
+        "advisory-jump-walk.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "advisory-jump-walk.txt:5: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "the advisory walks a selection's branches",
+      "args": [
+        "--external-params",
+        "advisory-select.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "advisory-select.txt:1: advisory: This script may read mode before assigning it. Check that a value is available when this line runs.\nadvisory-select.txt:3: advisory: This script may read inCase before assigning it. Check that a value is available when this line runs.\nadvisory-select.txt:5: advisory: This script may read otherwise before assigning it. Check that a value is available when this line runs.\n",
         "stderr": ""
       }
     }

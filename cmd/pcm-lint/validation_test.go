@@ -15,7 +15,7 @@ func errFinding(path string, line int, message string) string {
 // neverRunsNote builds the second note form: one note per loop the analysis
 // could not check because CALYPSO skips it.
 func neverRunsNote(path string, line int) string {
-	return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; its start value is empty and CALYPSO skips it.\n", path, line)
+	return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; the linter's header split leaves its start value empty.\n", path, line)
 }
 
 // TestValidationWholeFileDefaultChecks pins the small-scale equivalent of the
@@ -117,18 +117,20 @@ func TestValidationFindingOrdering(t *testing.T) {
 		errFinding("many", 2, "The if statement is missing its then.") +
 		errFinding("many", 3, "The selectCase statement is missing its test expression.") +
 		errFinding("many", 4, "The until statement is missing its condition.") +
+		errFinding("many", 4, "This until closes the selectCase block opened at line 3. Close each block with its own closing keyword.") +
+		errFinding("many", 5, "This selection has no case branch, so only its caseElse can run. Add at least one case.") +
 		errFinding("many", 6, "No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.") +
 		errFinding("many", 8, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.") +
 		errFinding("many", 9, "The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.") +
 		errFinding("many", 10, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.") +
-		errFinding("many", 11, "A closing parenthesis is missing on this line. Add it where the expression ends.") +
+		errFinding("many", 11, "A closing parenthesis or bracket is missing on this line. Add it where the expression ends.") +
 		warning("many", 12, "step 0 adds nothing to the index and the loop can repeat indefinitely. Use a nonzero step.") +
 		warning("many", 13, "The loop index bin is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body.") +
 		errFinding("many", 14, "Expected index bin after next to match this for block.") +
 		errFinding("many", 15, "Assignment target 3gamma starts with a digit.") +
 		warning("many", 16, `The parameter holds the text "true", not a Boolean. Use true or false without quotes.`) +
 		errFinding("many", 17, "This string literal has no closing quote.") +
-		errFinding("many", 18, "A closing parenthesis is missing on this line. Add it where the expression ends.") +
+		errFinding("many", 18, "A closing parenthesis or bracket is missing on this line. Add it where the expression ends.") +
 		errFinding("many", 19, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.") +
 		errFinding("many", 20, "Missing endif for this if block.") +
 		errFinding("many", 21, "Missing until for this repeat block.") +
@@ -136,11 +138,15 @@ func TestValidationFindingOrdering(t *testing.T) {
 		warning("many", 22, "step 0 adds nothing to the index and the loop can repeat indefinitely. Use a nonzero step.") +
 		errFinding("many", 23, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.") +
 		errFinding("many", 24, "The assignment target 5delta is not a valid parameter name; parameter names cannot start with a digit. Rename the target.") +
+		errFinding("many", 25, "This selection has no case branch, so only its caseElse can run. Add at least one case.") +
 		errFinding("many", 26, "No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.") +
 		warning("many", 28, `The parameter holds the text "TRUE", not a Boolean. Use true or false without quotes.`) +
 		errFinding("many", 29, "The selectCase statement is missing its test expression.") +
+		errFinding("many", 30, "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.") +
 		errFinding("many", 30, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.") +
-		errFinding("many", 31, "A closing parenthesis is missing on this line. Add it where the expression ends.") +
+		errFinding("many", 31, "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.") +
+		errFinding("many", 31, "A closing parenthesis or bracket is missing on this line. Add it where the expression ends.") +
+		errFinding("many", 32, "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.") +
 		errFinding("many", 32, "The assignment target 6epsilon is not a valid parameter name; parameter names cannot start with a digit. Rename the target.")
 
 	checkRun(t, dir, []string{"many"}, want, "", 1)

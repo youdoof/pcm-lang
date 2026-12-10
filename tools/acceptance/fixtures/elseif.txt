@@ -1,0 +1,5 @@
+if ready then
+    pack = true
+elseif count > 1 then
+    pack = false
+endif

@@ -2,7 +2,7 @@ package main_test
 
 import "testing"
 
-const unbalancedParenthesesMessage = "A closing parenthesis is missing on this line. Add it where the expression ends."
+const unbalancedParenthesesMessage = "A closing parenthesis or bracket is missing on this line. Add it where the expression ends."
 
 const comparisonGroupingMessage = "PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands."
 
@@ -27,26 +27,34 @@ endif
 `)
 	writeScript(t, dir, "skipped", `x = ("a//b" + 1
 `)
+	// The // inside the quoted string is content, so the string closes and
+	// the line's own unbalanced-parentheses error is what fires.
 	checkRun(t, dir, []string{"quiet", "skipped"},
-		"skipped:1: error: This string literal has no closing quote.\n", "", 1)
+		"skipped:1: error: "+unbalancedParenthesesMessage+"\n", "", 1)
 }
 
-func TestLintSurplusCloserStaysQuiet(t *testing.T) {
+func TestLintSurplusCloserStaysQuietByDefault(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "surplus.para", `total = count + 3)
 mixed = 1 < 2) + 3
 closed = (a + 1) + 3
 `)
+	// The default checks stay silent on a surplus closer; with -x the shape
+	// is quirk 30's warning.
 	checkRun(t, dir, []string{"surplus.para"}, "", "", 0)
-	checkRun(t, dir, []string{"-x", "surplus.para"}, "", "", 0)
+	checkRun(t, dir, []string{"-x", "surplus.para"},
+		warning("surplus.para", 1, "A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.")+
+			warning("surplus.para", 2, "A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches."), "", 0)
 }
 
 func TestLintSkippedQuotingGetsOnlyTheStringFinding(t *testing.T) {
 	dir := t.TempDir()
-	writeScript(t, dir, "skipped.para", `total = (count + "a//b" + 3
+	writeScript(t, dir, "skipped.para", `total = (count + "a//b//c" + 3
 `)
+	// The //s inside the quoted string are content; the line's own defect
+	// is the unclosed parenthesis, not the quoting.
 	checkRun(t, dir, []string{"skipped.para"},
-		"skipped.para:1: error: This string literal has no closing quote.\n", "", 1)
+		"skipped.para:1: error: "+unbalancedParenthesesMessage+"\n", "", 1)
 }
 
 func TestLintComparisonMixedWithUnparenthesizedAdditive(t *testing.T) {
@@ -65,10 +73,11 @@ endif
 	checkRun(t, dir, []string{"mixed.para"},
 		warning("mixed.para", 1, comparisonGroupingMessage)+
 			warning("mixed.para", 3, comparisonGroupingMessage)+
+			"mixed.para:5: error: This until closes no open block. Remove it or add the block it should close.\n"+
 			warning("mixed.para", 5, comparisonGroupingMessage)+
 			warning("mixed.para", 6, comparisonGroupingMessage)+
 			warning("mixed.para", 7, comparisonGroupingMessage)+
-			warning("mixed.para", 9, comparisonGroupingMessage), "", 0)
+			warning("mixed.para", 9, comparisonGroupingMessage), "", 1)
 }
 
 func TestLintGroupedComparisonsStayQuiet(t *testing.T) {

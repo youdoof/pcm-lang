@@ -166,9 +166,9 @@ func TestParseCommandLines(t *testing.T) {
 			want:   []wantStmt{{Expression, 1, true}},
 		},
 		{
-			name:   "comment cut inside a string leaves it unterminated",
+			name:   "a // inside a string is content, so the assignment parses",
 			source: "label = \"A//B\"\n",
-			want:   []wantStmt{{Expression, 1, true}},
+			want:   []wantStmt{{Assignment, 1, false}},
 		},
 		{
 			name:   "doubled quotes inside a string stay terminated",

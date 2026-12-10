@@ -1,0 +1,5 @@
+total = 1
+goto done
+total = missing
+done:
+check = sampleCount

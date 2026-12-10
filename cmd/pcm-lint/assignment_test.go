@@ -45,6 +45,8 @@ until ready = 1
 	checkRun(t, dir, []string{"two-names"},
 		"two-names:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
 			"two-names:2: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
+			"two-names:11: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
+			"two-names:12: error: This until closes no open block. Remove it or add the block it should close.\n"+
 			"two-names:12: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n", "", 1)
 }
 
@@ -127,5 +129,7 @@ endif
 next Bin
 `)
 	checkRun(t, dir, []string{"crossed"},
-		"crossed:3: error: Assignment target 2offset starts with a digit.\n", "", 1)
+		"crossed:3: error: Assignment target 2offset starts with a digit.\n"+
+			"crossed:4: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.\n"+
+			"crossed:5: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.\n", "", 1)
 }

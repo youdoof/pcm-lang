@@ -113,12 +113,13 @@ message(covered, selected, last, afterJoin)
 		advisory("stopped", 2, "beforeLoop")+advisory("stopped", 3, "low")+
 			advisory("stopped", 3, "high")+advisory("stopped", 4, "inLoop")+defaultFinding+
 			advisory("stopped", 7, "onOtherBranch")+
+			advisory("stopped", 13, "mode")+advisory("stopped", 15, "inSelection")+
 			advisory("stopped", 20, "afterMalformed")+
 			advisory("stopped", 22, "beforeJoin")+
 			advisory("stopped", 25, "beforeOpaque")+advisory("stopped", 25, "arg")+
 			advisory("stopped", 29, "covered")+advisory("stopped", 29, "selected")+
 			advisory("stopped", 29, "afterJoin")+
-			stopNote("stopped", 13)+stopNote("stopped", 19)+
+			stopNote("stopped", 19)+
 			stopNote("stopped", 25), "", 1)
 }
 

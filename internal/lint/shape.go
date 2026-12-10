@@ -16,8 +16,10 @@ type shapeKind int
 // unbalancedParenthesesMessage states the defect and the fix. The runtime
 // outcome of the unclosed form is not supported by the manual or an observed
 // build, so the message makes no runtime claim; the guide carries the
-// unverified prose instead (docs/lint.md, "Unbalanced parentheses").
-const unbalancedParenthesesMessage = "A closing parenthesis is missing on this line. Add it where the expression ends."
+// unverified prose instead (docs/lint.md, "Unbalanced parentheses"). The
+// bracket groups count like the parenthesis groups (docs/grammar.md,
+// quirk 29).
+const unbalancedParenthesesMessage = "A closing parenthesis or bracket is missing on this line. Add it where the expression ends."
 
 const (
 	shapeName shapeKind = iota
@@ -84,18 +86,22 @@ func endsOperand(tokens []shapeToken) bool {
 // toward unclosed, but it still makes the line unbalanced. Unrecognized
 // bytes, such as the quote characters masking leaves behind, are skipped.
 // shapeScan is one line's scan result: the tokens recognized in its masked
-// code, how many `(` groups remain open at the end of the line, and whether
-// the parentheses close cleanly in both directions. The three results are
-// computed by one pass and always travel together.
+// code, how many `(` and `[` groups remain open at the end of the line, and
+// whether the groups close cleanly in both directions. The results are
+// computed by one pass and always travel together. The bracket groups count
+// like the parenthesis groups (docs/grammar.md, quirk 29: an unclosed `[`
+// is the same rule), so a line that ends inside either kind is unbalanced.
 type shapeScan struct {
-	tokens   []shapeToken
-	unclosed int
-	balanced bool
+	tokens        []shapeToken
+	unclosed      int
+	unclosedIndex int
+	balanced      bool
 }
 
 func scanShape(masked string) shapeScan {
 	scan := shapeScan{balanced: true}
 	level := 0
+	indexLevel := 0
 	for i := 0; i < len(masked); {
 		switch masked[i] {
 		case '(':
@@ -110,6 +116,20 @@ func scanShape(masked string) shapeScan {
 				level--
 			}
 			scan.tokens = append(scan.tokens, shapeToken{kind: shapeClose, text: ")", level: level})
+			i++
+			continue
+		case '[':
+			scan.tokens = append(scan.tokens, shapeToken{kind: shapeIndexOpen, text: "[", level: level})
+			indexLevel++
+			i++
+			continue
+		case ']':
+			if indexLevel == 0 {
+				scan.balanced = false
+			} else {
+				indexLevel--
+			}
+			scan.tokens = append(scan.tokens, shapeToken{kind: shapeIndexClose, text: "]", level: level})
 			i++
 			continue
 		}
@@ -145,7 +165,8 @@ func scanShape(masked string) shapeScan {
 		i += len(token.text)
 	}
 	scan.unclosed = level
-	if level != 0 {
+	scan.unclosedIndex = indexLevel
+	if level != 0 || indexLevel != 0 {
 		scan.balanced = false
 	}
 	return scan

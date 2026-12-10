@@ -15,68 +15,53 @@ const (
 	// construct that stopped the analysis; no evidence supports
 	// per-construct claims.
 	skipStatementNote = "External-parameter analysis did not check the statement at line %d; reads there may be missed."
-	// neverRunsNote marks a for loop whose header split empties the start
-	// value, so CALYPSO never runs its body.
-	neverRunsNote = "External-parameter analysis did not check the body of the loop at line %d; its start value is empty and CALYPSO skips it."
+	// neverRunsNote marks a for loop whose header the linter's split model
+	// empties: the body is not checked as a loop body. The note records the
+	// gap the linter's own split leaves; it makes no claim about what
+	// CALYPSO does with such a header.
+	neverRunsNote = "External-parameter analysis did not check the body of the loop at line %d; the linter's header split leaves its start value empty."
 )
 
 // externalParameterFindings evaluates the external-parameter advisory over
 // the parsed tree plus the shared document-level flow pass. The walk follows
 // the tree's statement structure; the flow pass supplies the block pairing,
-// branch attribution, and loop extents the advisory used to re-derive from
-// its own per-check line scans.
+// branch attribution, loop extents, and the pending-marker walk of the
+// script's gotos: the statements a pending jump suppresses never execute, so
+// the advisory does not check them, and the statements the walk executes are
+// checked in order.
 //
-// Four degradations are preserved verbatim until the deliberate flip changes
-// them; each is a coverage claim the advisory cannot make today:
-//
-//  1. The whole-file goto skip (analyze.go): one goto-shaped line switches
-//     the advisory off for the entire script. The flip replaces it with the
-//     flow pass's pending-marker walk, whose skipped set already names the
-//     statements a jump suppresses.
-//  2. The selectCase stop: the whole selection degrades as one unsupported
-//     statement at its opener, its test reads and body unchecked.
-//  3. The expression-index stops: an indexed read whose index is an
-//     expression earns one per-stop note and coverage continues past the
-//     statement; a string-literal index earns none, because the
-//     string-literal-as-index error already names that line's broken access.
-//  4. The for-header-split fallback: a header the strict parse rejects
-//     degrades the whole loop as an unsupported statement, and the
-//     source-derived start-value split mirrors CALYPSO's never-runs loops.
+// A statement the advisory cannot read — quoting that does not close, text
+// that is not one statement, a header the strict for-header reading rejects,
+// a selection without a test expression — degrades to its per-stop note, and
+// the walk continues with the rest of the path. A for header the strict
+// reading rejects still models its loop: the body is walked with the loop
+// semantics (its assignments may not survive past the closer), so only the
+// header's own reads go unchecked behind the note. A selection's test
+// expression and every case branch are checked, and the branch outcomes join
+// the way the runtime's case dispatch joins them: exactly one branch runs.
 //
 // The recorded advisory model decisions carry over: a for body's assignments
 // do not survive past next (the body may run zero times), a repeat body's
 // assignments survive past until (the body runs at least once), indexed
 // writes register their full literal-index name, and a read of an indexed
 // base name without its index stays unchecked — that omission stands unless
-// it is reopened deliberately.
+// it is reopened deliberately. An indexed read whose index is an expression
+// cannot be resolved to a key and is not reported; coverage continues past
+// the statement, and the statement's bare reads still report.
 func externalParameterFindings(tree *syntax.Tree, fl *flow) ([]Finding, []string) {
 	analysis := externalParameterAnalysis{
-		flow:              fl,
-		stringIndexErrors: stringIndexErrorLines(tree),
+		flow:    fl,
+		skipped: fl.skipped,
 	}
 	analysis.follow(tree.Stmts, make(map[string]bool))
 	return analysis.findings, analysis.noteMessages()
 }
 
-// stringIndexErrorLines collects the lines where the string-literal-as-index
-// error already fires. The advisory stays silent with its per-stop note on
-// those lines: the error names the broken access and its fix, so a note
-// claiming the reads there may be missed would only restate it. The indexed
-// read still goes unchecked and coverage still degrades, exactly as the note
-// would have reported.
-func stringIndexErrorLines(tree *syntax.Tree) map[int]bool {
-	indexed := make(map[int]bool)
-	for _, finding := range stringIndexFindings(tree) {
-		indexed[finding.Line] = true
-	}
-	return indexed
-}
-
 type externalParameterAnalysis struct {
-	flow              *flow // the shared pass; every block opener has its block in byOpen
-	stringIndexErrors map[int]bool
-	findings          []Finding
-	notes             []noteAt
+	flow     *flow // the shared pass; every block opener has its block in byOpen
+	skipped  map[int]bool
+	findings []Finding
+	notes    []noteAt
 }
 
 type noteAt struct {
@@ -86,39 +71,50 @@ type noteAt struct {
 
 // follow checks a statement list in order and returns the names assigned on
 // every path that reaches its end. A nil result means no path reaches the
-// end. Labels carry no reads; block closers and else separators are
-// structure the block cases and the branch walks already consumed, so they
-// are never checked as statements.
+// end. Labels carry no reads; block closers, else separators, case lines,
+// and gotos are structure the block cases, the branch walks, and the flow
+// pass's pending-marker walk already consumed, so they are never checked as
+// statements. A statement the pending-marker walk never executes is skipped
+// without a note: it does not run, so its reads do not happen.
 func (a *externalParameterAnalysis) follow(stmts []*syntax.Stmt, assigned map[string]bool) map[string]bool {
 	for _, stmt := range stmts {
-		switch stmt.Kind {
-		case syntax.If:
-			assigned = a.followIf(stmt, assigned)
-		case syntax.For:
-			assigned = a.followFor(stmt, assigned)
-		case syntax.Repeat:
-			assigned = a.followRepeat(stmt, assigned)
-		case syntax.SelectCase:
-			// Degradation 2: the whole selection degrades as one
-			// unsupported statement at its opener. Its body is not walked,
-			// and the walk resumes with the statements after the block.
-			a.stop(stmt.Line)
-		case syntax.Label, syntax.Else, syntax.EndIf, syntax.Next, syntax.Until, syntax.EndSelect:
-			// Structure, not a statement with reads.
-		default:
-			// The runtime's own classifier takes a digit-led single token
-			// for a numbered label line, whatever the tree made of it; such
-			// a line executes nothing, so the walk skips it silently.
-			if isJumpLabel(stmt.Text) {
-				continue
-			}
-			assigned = a.followCommand(stmt, assigned)
+		if a.skipped[stmt.Line] {
+			continue
 		}
+		assigned = a.step(stmt, assigned)
 		if assigned == nil {
 			return nil
 		}
 	}
 	return assigned
+}
+
+// step advances one statement along a path and returns the assignments after
+// it, or nil when no path continues past the statement.
+func (a *externalParameterAnalysis) step(stmt *syntax.Stmt, assigned map[string]bool) map[string]bool {
+	switch stmt.Kind {
+	case syntax.If:
+		return a.followIf(stmt, assigned)
+	case syntax.For:
+		return a.followFor(stmt, assigned)
+	case syntax.Repeat:
+		return a.followRepeat(stmt, assigned)
+	case syntax.SelectCase:
+		return a.followSelect(stmt, assigned)
+	case syntax.Label, syntax.Else, syntax.EndIf, syntax.Next, syntax.Until, syntax.EndSelect,
+		syntax.Goto, syntax.Case, syntax.CaseElse:
+		// Structure, not a statement with reads. A goto's pending marker is
+		// the flow pass's walk; its own malformed shape is quirk 21's
+		// warning, not an advisory stop.
+		return assigned
+	}
+	// The runtime's own classifier takes a digit-led single token for a
+	// numbered label line, whatever the tree made of it; such a line
+	// executes nothing, so the walk skips it silently.
+	if isJumpLabel(stmt.Text) {
+		return assigned
+	}
+	return a.followCommand(stmt, assigned)
 }
 
 // followCommand checks one command line: an assignment, a call, or a bare
@@ -144,7 +140,6 @@ func (a *externalParameterAnalysis) followCommand(stmt *syntax.Stmt, assigned ma
 		a.stop(stmt.Line)
 		return nil
 	}
-	a.noteIndexedReads(stmt.Line, parser)
 	if target != "" {
 		assigned[target] = true
 	}
@@ -175,7 +170,6 @@ func (a *externalParameterAnalysis) followIf(stmt *syntax.Stmt, assigned map[str
 		a.stop(stmt.Line)
 		return nil
 	}
-	a.noteIndexedReads(stmt.Line, parser)
 	trueBranch := stmt.Body
 	elseStmt := a.elseStatement(stmt, blk)
 	if elseStmt != nil {
@@ -230,6 +224,44 @@ func elseSeparator(text string) bool {
 	return text == "else" || strings.HasPrefix(text, "else ")
 }
 
+// followSelect analyzes one selection over the parsed case structure. The
+// test expression's reads are checked against the incoming state; each case
+// branch and the caseElse branch are walked with a clone of the incoming
+// state, because the cases are tried in order and only the first match runs:
+// exactly one branch executes, and the join keeps only the names every
+// branch that reaches its end leaves assigned. A statement the parser filed
+// directly under the selection (the misplaced-statement shape quirk 16
+// reports) runs where it stands, before the branches.
+func (a *externalParameterAnalysis) followSelect(stmt *syntax.Stmt, assigned map[string]bool) map[string]bool {
+	if stmt.Condition == "" {
+		a.stop(stmt.Line)
+	} else {
+		parser := newExpressionParser(stmt.Condition)
+		if parser.expression() && parser.token == "" {
+			a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
+			if parser.opaque {
+				a.stop(stmt.Line)
+				return nil
+			}
+		} else {
+			a.stop(stmt.Line)
+		}
+	}
+	var joined map[string]bool
+	for _, child := range stmt.Body {
+		switch child.Kind {
+		case syntax.Case, syntax.CaseElse:
+			joined = joinAssignments(joined, a.follow(child.Body, maps.Clone(assigned)))
+		default:
+			assigned = a.step(child, assigned)
+			if assigned == nil {
+				return nil
+			}
+		}
+	}
+	return joined
+}
+
 // followFor analyzes one for loop with the recorded semantics: the header
 // assigns the index from its line onward, and the body may run zero times,
 // so its assignments do not survive past next. The index that survives comes
@@ -238,47 +270,40 @@ func elseSeparator(text string) bool {
 // survives past it.
 func (a *externalParameterAnalysis) followFor(stmt *syntax.Stmt, assigned map[string]bool) map[string]bool {
 	blk := a.flow.byOpen[stmt.Line]
-	line, _ := statementLine(stmt)
 	parser, strict := parseForHeader(forHeaderText(stmt.Text))
 	if !strict {
-		if line.wellQuoted && forHeaderIndex(line.maskedCode) != "" {
-			// Degradation 4a: no documented CALYPSO behavior covers a
-			// header the strict parse rejects — trailing text after the
-			// range, a doubled step, or a blank start value. The advisory
-			// asserts nothing beyond the gap: it degrades the whole loop
-			// as an unsupported statement, so the header's reads go
-			// unchecked and the body is not analyzed.
-			a.stop(stmt.Line)
-			return assigned
-		}
-		// A header the header-shape check does not even recognize never
-		// opened a loop the scan could pair, so nothing here is a loop:
-		// the header degrades as one unsupported statement, and the
-		// block's own lines — body and closer — are checked as the
-		// ordinary statements they run as.
+		// No documented CALYPSO behavior covers a header the strict parse
+		// rejects — trailing text after the range, a doubled step, or a
+		// blank start value. The header's own reads go unchecked behind the
+		// per-stop note, and the loop is still modeled the way every loop
+		// is: the body is walked (its assignments accumulate within it and
+		// do not survive past the closer, because the body may run zero
+		// times), and the closer's index survives when it names one.
 		a.stop(stmt.Line)
+		after := maps.Clone(assigned)
 		seg := stmt.Body
 		if blk.closer != nil && len(seg) > 0 && seg[len(seg)-1] == blk.closer {
 			seg = seg[:len(seg)-1]
 		}
-		if r := a.follow(seg, assigned); r == nil {
+		if a.follow(seg, maps.Clone(after)) == nil {
 			return nil
 		}
 		if blk.closer != nil {
-			return a.followCommand(blk.closer, assigned)
+			if forIndexName.MatchString(blk.closer.Index) {
+				after[blk.closer.Index] = true
+			}
+			return after
 		}
 		return assigned
 	}
 	if startValueEmpty(stmt.Text) {
-		// Degradation 4b, the never-runs mirror: CALYPSO evaluates the
-		// header expressions, warns about the empty start, and skips the
-		// loop. The split behind startValueEmpty is source-derived, not
-		// yet verified on an installed 2021 build; its evidence caveats
-		// live on that function. Only a header that parses as a usable
-		// `index = start to end [step increment]` header reaches this
-		// path.
+		// The guide's split model: a header whose start value the split
+		// empties is not checked as a loop body. The note records the gap
+		// the linter's own split leaves; it makes no claim about what
+		// CALYPSO does with such a header. Only a header that parses as a
+		// usable `index = start to end [step increment]` header reaches
+		// this path.
 		a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
-		a.noteIndexedReads(stmt.Line, parser)
 		a.notes = append(a.notes, noteAt{stmt.Line, fmt.Sprintf(neverRunsNote, stmt.Line)})
 		return assigned
 	}
@@ -287,7 +312,6 @@ func (a *externalParameterAnalysis) followFor(stmt *syntax.Stmt, assigned map[st
 		a.stop(stmt.Line)
 		return nil
 	}
-	a.noteIndexedReads(stmt.Line, parser)
 	after := maps.Clone(assigned)
 	if blk.closer != nil && forIndexName.MatchString(blk.closer.Index) {
 		after[blk.closer.Index] = true
@@ -324,7 +348,6 @@ func (a *externalParameterAnalysis) followRepeat(stmt *syntax.Stmt, assigned map
 			a.stop(line)
 			return nil
 		}
-		a.noteIndexedReads(line, parser)
 	} else {
 		a.stop(line)
 	}
@@ -401,19 +424,6 @@ func startValueEmpty(header string) bool {
 	}
 	value := strings.TrimSpace(lower[equals+1 : cut])
 	return value == "" || strings.Count(value, "\"")%2 == 1
-}
-
-// noteIndexedReads records one stop for a checked statement whose reads
-// include an indexed read with an expression index: the indexed value cannot
-// be resolved to a key, so that read goes unchecked while coverage continues
-// past the statement. A line where the string-literal-as-index error already
-// fires stays silent — the error names that line's broken access, so the
-// note would restate it.
-func (a *externalParameterAnalysis) noteIndexedReads(line int, parser *expressionParser) {
-	if len(parser.indexedReads) == 0 || a.stringIndexErrors[line] {
-		return
-	}
-	a.stop(line)
 }
 
 // stop records one note naming the line where coverage stopped.

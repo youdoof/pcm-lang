@@ -1,0 +1,370 @@
+package lint
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+
+	"pcm-lang/internal/syntax"
+)
+
+// The structural Quirk findings: the shapes the Grammar document's Quirk
+// table gives a decided severity, read from the parsed tree and the shared
+// flow pass. Each shape's dial (docs/grammar.md, "The Quirk table") decides
+// the finding kind here; a recorded silence — a bare next with no open
+// block, and any next closer with no open block (docs/lint.md, "Malformed
+// next closer") — stays silent.
+
+const (
+	elseifMessage               = "PCM has no elseif; nest an if inside else to test another condition in the alternative branch."
+	caseAfterCaseElseMesage     = "This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse."
+	caseElseTrailingTextMessage = "This caseElse carries text after it; the documented form is caseElse alone. Remove the text."
+	caseNoMatchMessage          = "This case line has no match list. Write at least one value, range, or is-comparison to match."
+	reversedRangeMessage        = "This case range %s runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values."
+	duplicateCaseMessage        = "The case value %s is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate."
+	selectNoCaseMessage         = "This selection has no case branch, so only its caseElse can run. Add at least one case."
+	outsideCaseMessage          = "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch."
+	secondElseMessage           = "The if at line %d already has an else. Remove the second else."
+	noOpenIfMessage             = "This else has no open if. Remove it or add the if it belongs to."
+	noOpenSelectionMessage      = "This %s has no open selectCase. Remove it or add the selectCase it belongs to."
+	strayCloserMessage          = "This %s closes no open block. Remove it or add the block it should close."
+	wrongCloserMessage          = "This %s closes the %s block opened at line %d. Close each block with its own closing keyword."
+	gotoTargetMessage           = "A goto needs exactly one destination: a label name or a number. Write the destination after goto."
+)
+
+// closerKeyword names the closing keyword a statement kind stands for, as
+// the guide writes it.
+func closerKeyword(kind syntax.Kind) string {
+	switch kind {
+	case syntax.EndIf:
+		return "endif"
+	case syntax.Next:
+		return "next"
+	case syntax.Until:
+		return "until"
+	case syntax.EndSelect:
+		return "endSelect"
+	}
+	return string(kind)
+}
+
+// quirkFindings reports the structural quirks the parser and the flow pass
+// record as tree shape:
+//
+//   - quirk 3, an elseif line (error): the documented alternative branch
+//     nests an if inside else, so elseif is not a documented form.
+//   - quirk 11, a case or caseElse branch after the selection's caseElse
+//     (error); quirk 14, a caseElse with trailing text or a case with no
+//     match list (error); quirk 15, a selection that closed with no case
+//     (error); quirk 16, a statement directly under a selection (error) —
+//     all read from the selection's real case structure.
+//   - quirk 17, a closer or branch with no open block or of the wrong kind
+//     (error): the flow pass knows which closer consumed which block, so a
+//     crossed closer is named instead of guessed by prefix. A next closer
+//     with no open block stays silent, per the recorded silences.
+//   - quirk 21, a goto without exactly one destination (warning).
+func quirkFindings(tree *syntax.Tree, fl *flow) []Finding {
+	closed := make(map[*syntax.Stmt]bool, len(fl.blocks))
+	var findings []Finding
+	add := func(f Finding) {
+		findings = append(findings, f)
+	}
+	for _, blk := range fl.blocks {
+		if blk.closer == nil {
+			continue
+		}
+		closed[blk.closer] = true
+		if !blk.paired {
+			// Quirk 17: the closer consumed a block of another kind.
+			add(Finding{blk.closer.Line, Error, fmt.Sprintf(wrongCloserMessage,
+				closerKeyword(blk.closer.Kind), blockWord(blk.stmt.Kind), blk.stmt.Line)})
+		}
+	}
+	walkQuirks(tree.Stmts, quirkScope{}, closed, add)
+	return findings
+}
+
+// quirkScope carries what the walk needs to judge a statement against its
+// enclosing block: the parent statement and whether the walk is inside the
+// parent's else body, plus the case values the enclosing selection has
+// already matched (nil outside a selection).
+type quirkScope struct {
+	parent     *syntax.Stmt
+	inElse     bool
+	caseValues map[string]bool
+}
+
+func walkQuirks(stmts []*syntax.Stmt, scope quirkScope, closed map[*syntax.Stmt]bool, add func(Finding)) {
+	for _, stmt := range stmts {
+		quirkStatementFindings(stmt, scope, closed, add)
+		walkQuirks(stmt.Body, quirkScope{parent: stmt, caseValues: scope.caseValues}, closed, add)
+		walkQuirks(stmt.ElseBody, quirkScope{parent: stmt, inElse: true, caseValues: scope.caseValues}, closed, add)
+	}
+}
+
+// quirkStatementFindings judges one statement against its scope.
+func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, closed map[*syntax.Stmt]bool, add func(Finding)) {
+	switch stmt.Kind {
+	case syntax.Expression:
+		if fields := strings.Fields(stmt.Text); len(fields) > 0 && strings.EqualFold(fields[0], "elseif") {
+			add(Finding{stmt.Line, Error, elseifMessage}) // quirk 3
+		}
+	case syntax.Goto:
+		if stmt.Label == "" {
+			add(Finding{stmt.Line, Warning, gotoTargetMessage}) // quirk 21
+		}
+	case syntax.Else:
+		switch {
+		case scope.parent == nil || scope.parent.Kind != syntax.If:
+			add(Finding{stmt.Line, Error, noOpenIfMessage}) // quirk 17
+		case scope.inElse:
+			add(Finding{stmt.Line, Error, fmt.Sprintf(secondElseMessage, scope.parent.Line)}) // quirk 17
+		}
+	case syntax.Case, syntax.CaseElse:
+		if scope.parent == nil || scope.parent.Kind != syntax.SelectCase {
+			add(Finding{stmt.Line, Error, fmt.Sprintf(noOpenSelectionMessage, blockWord(stmt.Kind))}) // quirk 17
+		}
+	case syntax.EndIf, syntax.Until, syntax.EndSelect:
+		if !closed[stmt] {
+			add(Finding{stmt.Line, Error, fmt.Sprintf(strayCloserMessage, closerKeyword(stmt.Kind))}) // quirk 17
+		}
+	case syntax.SelectCase:
+		selectionQuirkFindings(stmt, add)
+	}
+}
+
+// selectionQuirkFindings judges one selection's real case structure: the
+// branch order (quirk 11), the branch shapes (quirk 14), a statement
+// outside a case branch (quirk 16), and — when the selection reached its
+// endSelect — the no-case selection (quirk 15).
+func selectionQuirkFindings(stmt *syntax.Stmt, add func(Finding)) {
+	seenCaseElse := false
+	hasCase := false
+	seenValues := map[string]bool{}
+	for _, child := range stmt.Body {
+		switch child.Kind {
+		case syntax.Case, syntax.CaseElse:
+			if seenCaseElse {
+				add(Finding{child.Line, Error, caseAfterCaseElseMesage}) // quirk 11
+			}
+			if child.Kind == syntax.Case {
+				hasCase = true
+				if len(child.Matches) == 0 {
+					add(Finding{child.Line, Error, caseNoMatchMessage}) // quirk 14
+				} else {
+					matchListFindings(child, seenValues, add) // quirks 12 and 13
+				}
+			} else {
+				seenCaseElse = true
+				if caseElseTail(child.Text) != "" {
+					add(Finding{child.Line, Error, caseElseTrailingTextMessage}) // quirk 14
+				}
+			}
+		case syntax.EndSelect, syntax.EndIf, syntax.Next, syntax.Until:
+			// A closer appended to the selection's body is the crossed-closer
+			// shape the flow pass reports (quirk 17); it is not a statement
+			// outside a case branch.
+		default:
+			add(Finding{child.Line, Error, outsideCaseMessage}) // quirk 16
+		}
+	}
+	if !hasCase && len(stmt.Body) > 0 && stmt.Body[len(stmt.Body)-1].Kind == syntax.EndSelect {
+		add(Finding{stmt.Line, Error, selectNoCaseMessage}) // quirk 15
+	}
+}
+
+// matchListFindings judges one case line's match list against the literal
+// values the selection's earlier cases already matched: a range written
+// from the higher value to the lower one is quirk 12's error, and a literal
+// value an earlier case already matches is quirk 13's warning — the cases
+// are tried in order and only the first match runs, so a later duplicate
+// can never match (Documented, pp. 1-128–1-129). Each shape reports at most
+// once per case line, on the first offending part.
+func matchListFindings(stmt *syntax.Stmt, seenValues map[string]bool, add func(Finding)) {
+	reversed, duplicate := false, false
+	for _, part := range stmt.Matches {
+		if !reversed && reversedCaseRange(part) {
+			add(Finding{stmt.Line, Error, fmt.Sprintf(reversedRangeMessage, part)}) // quirk 12
+			reversed = true
+		}
+		if !duplicate && literalCaseValue(part) != "" {
+			if seenValues[part] {
+				add(Finding{stmt.Line, Warning, fmt.Sprintf(duplicateCaseMessage, part)}) // quirk 13
+				duplicate = true
+			}
+			seenValues[part] = true
+		}
+	}
+}
+
+// reversedCaseRange reports whether one match part is a range written with
+// to whose two ends are plain decimal numbers and whose left end is the
+// higher one. A signed end is an expression, not a plain literal, and stays
+// silent like any part the check cannot read as a range of two literals.
+func reversedCaseRange(part string) bool {
+	fields := strings.Fields(part)
+	if len(fields) != 3 || !strings.EqualFold(fields[1], "to") {
+		return false
+	}
+	left, leftOk := newDecimal(fields[0])
+	right, rightOk := newDecimal(fields[2])
+	return leftOk && rightOk && left > right
+}
+
+// newDecimal parses one plain decimal number, or reports failure.
+func newDecimal(text string) (float64, bool) {
+	value, err := strconv.ParseFloat(text, 64)
+	return value, err == nil && decimalLiteral.MatchString(text)
+}
+
+// literalCaseValue returns the match part's text when the part is one plain
+// literal — a decimal number or one quoted string — the shape the duplicate
+// check compares exactly as written.
+func literalCaseValue(part string) string {
+	trimmed := strings.TrimSpace(part)
+	if decimalLiteral.MatchString(trimmed) {
+		return trimmed
+	}
+	if masked, ok := maskStrings(trimmed); ok && isQuotedLiteral(masked) {
+		return trimmed
+	}
+	return ""
+}
+
+// caseElseTail returns the text after a caseElse statement's leading
+// keyword, when the line carries any.
+func caseElseTail(text string) string {
+	fields := strings.Fields(text)
+	if len(fields) == 0 || !strings.EqualFold(fields[0], "caseElse") {
+		return ""
+	}
+	return strings.TrimSpace(text[len(fields[0]):])
+}
+
+// blockWord names a statement kind the way the findings speak of it.
+func blockWord(kind syntax.Kind) string {
+	switch kind {
+	case syntax.Case:
+		return "case"
+	case syntax.CaseElse:
+		return "caseElse"
+	case syntax.If:
+		return "if"
+	case syntax.For:
+		return "for"
+	case syntax.Repeat:
+		return "repeat"
+	case syntax.SelectCase:
+		return "selectCase"
+	}
+	return closerKeyword(kind)
+}
+
+// Messages for the extra-warning quirks. Each shape is legal PCM, so the
+// warnings stay behind --extra-warnings (the choice is about noise, never
+// about truth), and each message stays neutral about intent the way the
+// case-twin message does.
+const (
+	forHeaderSplitMessage = "This for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end. Rename the name that holds the keyword's spelling."
+	keywordPrefixMessage  = "The name %s starts with the spelling of the keyword %s. Rename it if the overlap was not intended."
+	keywordNameMessage    = "PCM reads this line as the %s statement, not an assignment to a name. Use a name that is not spelled like a keyword."
+)
+
+// extraQuirkFindings reports the quirks whose dial puts them behind
+// --extra-warnings because each can fire on a correct script:
+//
+//   - quirk 5, a for header whose split at the first to or step lands inside
+//     a name (the guide's split model): the header degrades, and the
+//     warning names the shape. A header the strict reading also rejects —
+//     trailing text, a second step, a blank start value — keeps the
+//     recorded silence (quirk 20).
+//   - quirk 8, an assignment target whose name starts with a statement
+//     keyword's spelling.
+//   - quirk 25, a line that leads with a statement keyword followed by =:
+//     the parser reads it as that keyword's statement, not an assignment.
+func extraQuirkFindings(tree *syntax.Tree) []Finding {
+	var findings []Finding
+	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
+		switch {
+		case stmt.Kind == syntax.For && stmt.Degraded:
+			if _, strict := parseForHeader(forHeaderText(stmt.Text)); strict {
+				findings = append(findings, Finding{stmt.Line, Warning, forHeaderSplitMessage}) // quirk 5
+			}
+		default:
+			// Quirk 25 first: a line that leads with a statement keyword
+			// followed by = is the keyword's statement, so there is no
+			// assignment target to judge for quirk 8.
+			if finding, ok := keywordAsNameFinding(stmt); ok {
+				findings = append(findings, finding)
+				return
+			}
+			if stmt.Kind == syntax.Assignment || stmt.AssignmentShaped {
+				if finding, ok := keywordPrefixFinding(stmt); ok {
+					findings = append(findings, finding)
+				}
+			}
+		}
+	})
+	return findings
+}
+
+// keywordAsNameFinding reports quirk 25's warning for a line that leads
+// with a statement keyword followed by =: the parser reads that line as the
+// keyword's statement, not an assignment.
+func keywordAsNameFinding(stmt *syntax.Stmt) (Finding, bool) {
+	fields := strings.Fields(stmt.Text)
+	if len(fields) < 2 {
+		return Finding{}, false
+	}
+	keyword := statementKeyword(fields[0])
+	if keyword == "" || !strings.HasPrefix(strings.TrimSpace(stmt.Text[len(fields[0]):]), "=") {
+		return Finding{}, false
+	}
+	return Finding{stmt.Line, Warning, fmt.Sprintf(keywordNameMessage, keyword)}, true
+}
+
+// keywordPrefixFinding reports quirk 8's warning for an assignment-shaped
+// statement whose target starts with a statement keyword's spelling.
+func keywordPrefixFinding(stmt *syntax.Stmt) (Finding, bool) {
+	target := ""
+	if stmt.Kind == syntax.Assignment {
+		target = stmt.Target
+	} else if line, ok := statementLine(stmt); ok {
+		target, _ = assignmentTarget(line.maskedCode)
+	}
+	if base, ok := indexedTargetBase(target); ok {
+		target = base
+	}
+	if keyword := keywordPrefixOf(target); keyword != "" {
+		return Finding{stmt.Line, Warning, fmt.Sprintf(keywordPrefixMessage, target, keyword)}, true
+	}
+	return Finding{}, false
+}
+
+// statementKeyword returns the canonical spelling of the statement keyword
+// the word matches, or "".
+func statementKeyword(word string) string {
+	for _, keyword := range statementKeywords {
+		if strings.EqualFold(word, keyword) {
+			return keyword
+		}
+	}
+	return ""
+}
+
+// keywordPrefixOf returns the longest statement keyword whose spelling the
+// name starts with, or "". The name is expected to already be one plain
+// name; the longest match keeps the message honest for a name that
+// overlaps two keywords, such as one starting with caseElse.
+func keywordPrefixOf(name string) string {
+	if !plainName.MatchString(name) {
+		return ""
+	}
+	best := ""
+	for _, keyword := range statementKeywords {
+		if len(keyword) > len(best) && strings.HasPrefix(strings.ToLower(name), strings.ToLower(keyword)) {
+			best = keyword
+		}
+	}
+	return best
+}

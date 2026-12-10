@@ -49,9 +49,12 @@ func TestConditionShapeFindings(t *testing.T) {
 			want:   []Finding{{1, Error, conditionEqualsMessage}, {3, Error, conditionEqualsMessage}},
 		},
 		{
-			name:   "if without then stays silent here",
+			// The condition is the parser's slot — the text between if and the
+			// first then — so a header without then still carries its condition
+			// and the single = in it reports, alongside the missing-then error.
+			name:   "a header without then still reports its condition's single =",
 			source: "if a = b\nendif\n",
-			want:   nil,
+			want:   []Finding{{1, Error, conditionEqualsMessage}},
 		},
 		{
 			name:   "unreliable quoting stays silent",
@@ -83,16 +86,41 @@ func TestConditionShapeFindings(t *testing.T) {
 			want:   []Finding{{1, Error, conditionEqualsMessage}},
 		},
 		{
-			// A bare operand cannot be a Boolean test; reporting it is the
-			// condition-validity finding the flip adds.
-			name:   "a bare number condition stays silent",
+			// Quirk 2, activated at the flip: a condition that is one bare
+			// literal cannot be a Boolean test.
+			name:   "a bare number condition is quirk 2's error",
 			source: "if 3 then\nendif\n",
-			want:   nil,
+			want:   []Finding{{1, Error, conditionBareLiteralMessage}},
 		},
 		{
-			name:   "a bare quoted condition stays silent",
+			name:   "a bare quoted condition is quirk 2's error",
 			source: "if \"ready\" then\nendif\n",
-			want:   nil,
+			want:   []Finding{{1, Error, conditionBareLiteralMessage}},
+		},
+		{
+			name:   "a bare fractional number condition is quirk 2's error",
+			source: "repeat\nx = 1\nuntil 4.9\n",
+			want:   []Finding{{3, Error, conditionBareLiteralMessage}},
+		},
+		{
+			name:   "a signed number is an expression, not a bare literal",
+			source: "if -3 then\nendif\n",
+		},
+		{
+			name:   "a parenthesized literal is a group, not a bare literal",
+			source: "if (3) then\nendif\n",
+		},
+		{
+			name:   "a Boolean literal condition stays quiet",
+			source: "if true then\nendif\nrepeat\nx = 1\nuntil false\n",
+		},
+		{
+			name:   "a name condition may hold a Boolean and stays quiet",
+			source: "if ready then\nendif\nuntil done\n",
+		},
+		{
+			name:   "a selectCase test is a value, not a Boolean test, and stays quiet",
+			source: "selectCase 3\ncase 3\n    a = 1\nendSelect\n",
 		},
 		{
 			// The parser reads this line as a command, not an if; the check
@@ -102,12 +130,11 @@ func TestConditionShapeFindings(t *testing.T) {
 			want:   []Finding{{1, Error, conditionEqualsMessage}},
 		},
 		{
-			// The shipped scan covers the whole line after the leading
-			// keyword; narrowing it to the parsed condition slot is the
-			// flip's decision.
-			name:   "a bare = after then still fires",
+			// The shipped scan covered the whole line after the leading
+			// keyword; the flip narrowed the check to the parsed condition
+			// slot, so the shape is silent now.
+			name:   "a bare = after then is no longer part of the condition",
 			source: "if a == b then c = 1\n",
-			want:   []Finding{{1, Error, conditionEqualsMessage}},
 		},
 		{
 			name:   "a quoted until condition contributes no operator",

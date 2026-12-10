@@ -19,18 +19,22 @@ endif
 until low or high and ready
 flag = ready OR low AND high
 `)
-	// A warning-only run still exits 0, and without -x the check is silent.
-	checkRun(t, dir, []string{"mixed.para"}, "", "", 0)
+	// The until at line 4 closes no open block: the structural quirk
+	// finding is an error, and it fires without -x as well.
+	checkRun(t, dir, []string{"mixed.para"},
+		"mixed.para:4: error: This until closes no open block. Remove it or add the block it should close.\n", "", 1)
 	checkRun(t, dir, []string{"-x", "mixed.para"},
 		warning("mixed.para", 1, andOrGroupingMessage)+
 			warning("mixed.para", 2, andOrGroupingMessage)+
+			"mixed.para:4: error: This until closes no open block. Remove it or add the block it should close.\n"+
 			warning("mixed.para", 4, andOrGroupingMessage)+
-			warning("mixed.para", 5, andOrGroupingMessage), "", 0)
+			warning("mixed.para", 5, andOrGroupingMessage), "", 1)
 	checkRun(t, dir, []string{"--extra-warnings", "mixed.para"},
 		warning("mixed.para", 1, andOrGroupingMessage)+
 			warning("mixed.para", 2, andOrGroupingMessage)+
+			"mixed.para:4: error: This until closes no open block. Remove it or add the block it should close.\n"+
 			warning("mixed.para", 4, andOrGroupingMessage)+
-			warning("mixed.para", 5, andOrGroupingMessage), "", 0)
+			warning("mixed.para", 5, andOrGroupingMessage), "", 1)
 }
 
 func TestLintAndOrGroupedStaysQuiet(t *testing.T) {

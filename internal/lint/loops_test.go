@@ -7,14 +7,13 @@ import (
 )
 
 // runLoopFindings runs the loop checks the way Analyze does: the parsed
-// tree, the shared document-level flow pass over it, and the tree-sourced
-// block walk whose shipped pairing gates which loops participate.
+// tree and the shared document-level flow pass over it. The tree's own
+// extents decide which loops participate and where their bodies end.
 func runLoopFindings(t *testing.T, source string) []Finding {
 	t.Helper()
 	tree, _ := syntax.Parse(source)
 	f := newFlow(tree)
-	blocks, _, _ := scanTreeBlocks(tree, f)
-	return loopFindings(tree, f, blocks)
+	return loopFindings(tree, f)
 }
 
 func TestLoopFindingsWarnAboutStepZeroAndIndexReassignment(t *testing.T) {
@@ -57,8 +56,14 @@ func TestLoopFindingsBoundaries(t *testing.T) {
 			},
 		},
 		{
-			name:   "a loop poisoned by a same-kind malformed opener stays silent even with step 0",
+			// The tree knows a degraded opener's block still opened, so the
+			// scan's uncertainty model no longer silences the loop around
+			// it; the flip moved the participation decision onto the tree.
+			name:   "a same-kind malformed opener no longer silences the loop around it",
 			source: "for i = 1 to 2 step 0\nfor j\n",
+			want: []Finding{
+				{1, Warning, stepZeroMessage},
+			},
 		},
 		{
 			name:   "step value other than the literal zero stays quiet",
@@ -111,38 +116,41 @@ func TestLoopFindingsHeaderSplitFallback(t *testing.T) {
 	}
 }
 
-// The pairing shapes the shipped block scan decides: which loops
-// participate and where their bodies end. The checks read those decisions
-// from the shipped pairing until the flip moves them onto the tree's own
-// answer, which diverges on stray and crossed closers.
-func TestLoopFindingsKeepTheShippedPairingShapes(t *testing.T) {
+// The pairing shapes the tree decides now: which loops participate and
+// where their bodies end. The shipped scan's poison-and-discard answers are
+// gone; the tree's pairing is the truth.
+func TestLoopFindingsFollowTheTreePairing(t *testing.T) {
 	tests := []struct {
 		name   string
 		source string
 		want   []Finding
 	}{
 		{
-			// The scan ignores the stray endif, so the loop's shipped extent
-			// runs to the next i and the body assignment reports; the tree
-			// pairs the endif with the for and would end the extent early.
-			name:   "a stray closer does not end the shipped body extent",
+			// The tree pairs the stray endif with the for, so the loop's
+			// extent ends there and the assignment after it is outside the
+			// body; the crossed closer itself is quirk 17's finding.
+			name:   "a stray closer ends the tree's body extent",
 			source: "for j = 1 to 10\nendif\nj = 3\nnext j\n",
+		},
+		{
+			// The tree leaves the loop open when its closer crosses an if,
+			// so the loop still participates and step 0 still fires; the
+			// scan used to discard the loop whole.
+			name:   "a crossed closer leaves the loop open, and it still participates",
+			source: "for i = 1 to 2 step 0\nif a then\nnext i\n",
 			want: []Finding{
-				{3, Warning, "The loop index j is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
+				{1, Warning, stepZeroMessage},
 			},
 		},
 		{
-			// The next crosses the if, so the scan discards the loop as
-			// unreliable and neither warning fires.
-			name:   "a crossed closer discards the loop",
-			source: "for i = 1 to 2 step 0\nif a then\nnext i\n",
-		},
-		{
-			// The glued prefix is an assignment to the parser, so the tree
-			// pairs the loop with the later next i; the scan poisons the
-			// block and the loop checks stay silent either way.
-			name:   "a glued next-prefix assignment silences the loop checks",
+			// The glued prefix is an assignment to the parser and the later
+			// next i pairs the loop, so the loop participates; the scan
+			// used to poison the block.
+			name:   "a glued next-prefix assignment no longer silences the loop",
 			source: "for i = 1 to 2 step 0\nnextrun = 1\nx = i\nnext i\n",
+			want: []Finding{
+				{1, Warning, stepZeroMessage},
+			},
 		},
 		{
 			// A mismatched but well-formed closer keeps the block reliable,
@@ -162,11 +170,10 @@ func TestLoopFindingsKeepTheShippedPairingShapes(t *testing.T) {
 	}
 }
 
-// The body walk visits the tree's statements in document order, bounded by
-// the shipped extent. The once-per-line cap keeps a physical line's
-// verdict to the first statement seen on it — the whole-line view the
-// preprocessed scan evaluated — so an inline repeat's body fragment cannot
-// add a verdict the scan never made.
+// The body walk visits the loop's own subtree. The once-per-line cap keeps
+// a physical line's verdict to the first statement seen on it, so a
+// physical line reports at most once no matter how many statements share
+// it or how many nested loops count it.
 func TestLoopFindingsBodyWalkShapes(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -174,21 +181,33 @@ func TestLoopFindingsBodyWalkShapes(t *testing.T) {
 		want   []Finding
 	}{
 		{
-			// The whole line reads as an assignment to `repeat i`, not to the
-			// index, so today's check stays silent; the inline body's own
-			// assignment to i is the flip's decision.
-			name:   "an inline repeat body reassignment stays silent",
+			// The inline body is its own statement in the tree, and its
+			// assignment to the index is the reassignment the flip lets
+			// speak; the whole line once read as an assignment to
+			// `repeat i`.
+			name:   "an inline repeat body reassignment reports from the fragment",
 			source: "for i = 1 to 2\nrepeat i = 3 until done\nnext i\n",
+			want: []Finding{
+				{2, Warning, "The loop index i is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
+			},
 		},
 		{
-			// Nested loops with one index both scan the shared body line, so
-			// the warning reports twice — the shipped double-report quirk,
-			// preserved until the flip deduplicates it.
-			name:   "nested loops with one index report the shared body line twice",
+			// Nested loops with one index both count the shared body line;
+			// the once-per-line cap deduplicates the shipped double report.
+			name:   "nested loops with one index report the shared body line once",
 			source: "for i = 1 to 2\nfor i = 1 to 2\ni = 3\nnext i\nnext i\n",
 			want: []Finding{
 				{3, Warning, "The loop index i is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
-				{3, Warning, "The loop index i is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
+			},
+		},
+		{
+			// An unclosed loop still has a subtree, so the reassignment
+			// warning fires where the shipped extent-based walk stayed
+			// silent.
+			name:   "an unclosed loop's body still reports its reassignment",
+			source: "for i = 1 to 2\ni = 3\n",
+			want: []Finding{
+				{2, Warning, "The loop index i is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
 			},
 		},
 		{

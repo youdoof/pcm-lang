@@ -1,0 +1,354 @@
+package lint
+
+import (
+	"testing"
+
+	"pcm-lang/internal/syntax"
+)
+
+// The structural quirk findings, one table per Grammar-document quirk the
+// flip activates: 3 (elseif), 11 (branch after caseElse), 14 (caseElse
+// trailing text, case with no matches), 15 (selection with no case), 16
+// (statement outside a case branch), 17 (stray or wrong-kind closer or
+// branch), and 21 (goto without exactly one destination). The recorded
+// silences — the bare next with no open block, and any next closer with no
+// open block — are pinned quiet.
+func TestQuirkFindings(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
+		{
+			name:   "an elseif line is quirk 3's error",
+			source: "if a then\nelseif b then\nendif\n",
+			want:   []Finding{{2, Error, elseifMessage}},
+		},
+		{
+			name:   "an elseif spelling is matched as the line's first word only",
+			source: "elseify = 1\n",
+		},
+		{
+			name:   "a case after caseElse is quirk 11's error",
+			source: "selectCase x\ncase 1\n    a = 1\ncaseElse\n    a = 2\ncase 2\n    a = 3\nendSelect\n",
+			want:   []Finding{{6, Error, caseAfterCaseElseMesage}},
+		},
+		{
+			name: "a second caseElse is quirk 11's error too",
+			// The selection never named a case either, so quirk 15 reports it.
+			source: "selectCase x\ncaseElse\ncaseElse\nendSelect\n",
+			want: []Finding{
+				{3, Error, caseAfterCaseElseMesage},
+				{1, Error, selectNoCaseMessage},
+			},
+		},
+		{
+			name:   "caseElse trailing text is quirk 14's error",
+			source: "selectCase x\ncase 1\n    a = 1\ncaseElse extra\nendSelect\n",
+			want:   []Finding{{4, Error, caseElseTrailingTextMessage}},
+		},
+		{
+			name:   "a case with no match list is quirk 14's error",
+			source: "selectCase x\ncase\n    a = 1\nendSelect\n",
+			want:   []Finding{{2, Error, caseNoMatchMessage}},
+		},
+		{
+			name:   "a selection with no case is quirk 15's error",
+			source: "selectCase x\ncaseElse\n    a = 1\nendSelect\n",
+			want:   []Finding{{1, Error, selectNoCaseMessage}},
+		},
+		{
+			name: "an empty closed selection is quirk 15's error too",
+			// The selection closed with its own endSelect and never named a
+			// branch, so nothing inside it can run.
+			source: "selectCase x\nendSelect\n",
+			want:   []Finding{{1, Error, selectNoCaseMessage}},
+		},
+		{
+			name:   "an unclosed selection stays with the missing-terminator error",
+			source: "selectCase x\n",
+		},
+		{
+			name: "a statement outside a case branch is quirk 16's error",
+			// The second selection never named a case, so quirk 15 reports it
+			// too; the findings keep the walk's order here and sort by line in
+			// Analyze.
+			source: "selectCase x\ncase 1\n    a = 1\nendSelect\nb = 2\nselectCase y\nb = 3\nendSelect\n",
+			want: []Finding{
+				{7, Error, outsideCaseMessage},
+				{6, Error, selectNoCaseMessage},
+			},
+		},
+		{
+			name: "a nested block under a selection is quirk 16's error as well",
+			// The endif at line 3 closes the if it belongs to; only the
+			// selection's missing case and the misplaced if report.
+			source: "selectCase x\nif a then\nendif\nendSelect\n",
+			want: []Finding{
+				{2, Error, outsideCaseMessage},
+				{1, Error, selectNoCaseMessage},
+			},
+		},
+		{
+			name:   "a stray endif is quirk 17's error",
+			source: "if a then\nendif\nendif\n",
+			want:   []Finding{{3, Error, "This endif closes no open block. Remove it or add the block it should close."}},
+		},
+		{
+			name:   "a stray until is quirk 17's error",
+			source: "until a\n",
+			want:   []Finding{{1, Error, "This until closes no open block. Remove it or add the block it should close."}},
+		},
+		{
+			name: "a wrong-kind closer is quirk 17's error, named from the tree",
+			// The flow pass's pairings are reported first, the walk's findings
+			// after; Analyze sorts both into line order.
+			source: "if a then\nfor b = 1 to 2\nendif\nnext b\n",
+			want: []Finding{
+				{4, Error, "This next closes the if block opened at line 1. Close each block with its own closing keyword."},
+				{3, Error, "This endif closes the for block opened at line 2. Close each block with its own closing keyword."},
+			},
+		},
+		{
+			name:   "a second else is quirk 17's error",
+			source: "if a then\nelse\nelse\nendif\n",
+			want:   []Finding{{3, Error, "The if at line 1 already has an else. Remove the second else."}},
+		},
+		{
+			name:   "an else with no open if is quirk 17's error",
+			source: "else\n",
+			want:   []Finding{{1, Error, noOpenIfMessage}},
+		},
+		{
+			name:   "an else inside a for block is quirk 17's error",
+			source: "for i = 1 to 2\nelse\nnext i\n",
+			want:   []Finding{{2, Error, noOpenIfMessage}},
+		},
+		{
+			name:   "a stray case is quirk 17's error",
+			source: "case 1\n",
+			want:   []Finding{{1, Error, "This case has no open selectCase. Remove it or add the selectCase it belongs to."}},
+		},
+		{
+			// The recorded silences: a bare next with no open block (quirk 10)
+			// and a next closer with any tail outside a loop both stay silent,
+			// and a well-formed next closer pairs its loop quietly.
+			name:   "next closers outside a loop stay silent",
+			source: "next\nnext i\nnextstep=0\nfor i = 1 to 2\nnextbin\nnext i\n",
+		},
+		{
+			name:   "a stray caseElse outside a selection is quirk 17's error",
+			source: "caseElse\n",
+			want:   []Finding{{1, Error, "This caseElse has no open selectCase. Remove it or add the selectCase it belongs to."}},
+		},
+		{
+			name:   "a stray endSelect is quirk 17's error",
+			source: "endSelect\n",
+			want:   []Finding{{1, Error, "This endSelect closes no open block. Remove it or add the block it should close."}},
+		},
+		{
+			name:   "a goto without a destination is quirk 21's warning",
+			source: "goto\n",
+			want:   []Finding{{1, Warning, gotoTargetMessage}},
+		},
+		{
+			name:   "a goto with more than one destination token is quirk 21's warning",
+			source: "goto a b\n",
+			want:   []Finding{{1, Warning, gotoTargetMessage}},
+		},
+		{
+			name:   "a goto with one destination stays quiet",
+			source: "goto done\ndone:\n",
+		},
+		{
+			name:   "a reversed to range is quirk 12's error",
+			source: "selectCase x\ncase 6 to 3\n    a = 1\nendSelect\n",
+			want:   []Finding{{2, Error, "This case range 6 to 3 runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values."}},
+		},
+		{
+			name:   "a well-ordered range stays quiet",
+			source: "selectCase x\ncase 3 to 6\n    a = 1\nendSelect\n",
+		},
+		{
+			name:   "a range with a non-literal end stays quiet",
+			source: "selectCase x\ncase low to 3\n    a = 1\nendSelect\n",
+		},
+		{
+			name:   "a duplicate literal case value is quirk 13's warning",
+			source: "selectCase x\ncase 1, 2\n    a = 1\ncase 2, 3\n    a = 2\nendSelect\n",
+			want:   []Finding{{4, Warning, "The case value 2 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate."}},
+		},
+		{
+			name:   "duplicate case values report once per case line",
+			source: "selectCase x\ncase 1\n    a = 1\ncase 1, 1\n    a = 2\nendSelect\n",
+			want:   []Finding{{4, Warning, "The case value 1 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate."}},
+		},
+		{
+			name:   "the same literal in a nested selection is not a duplicate",
+			source: "selectCase x\ncase 1\n    selectCase y\n    case 1\n        a = 1\n    endSelect\nendSelect\n",
+		},
+		{
+			name:   "distinct string values stay quiet and case matters",
+			source: "selectCase x\ncase \"a\"\n    a = 1\ncase \"A\"\n    a = 2\nendSelect\n",
+		},
+		{
+			name:   "is-comparisons and names are not literal values",
+			source: "selectCase x\ncase is > 5\n    a = 1\ncase is > 5\n    a = 2\nendSelect\n",
+		},
+		{
+			name:   "well-formed structures stay quiet",
+			source: "selectCase x\ncase 1\n    a = 1\ncaseElse\n    a = 2\nendSelect\nif a then\nelse\nendif\nrepeat\nuntil a\nfor i = 1 to 2\nnext i\n",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			parsed := parseSource(t, test.source)
+			checkFindings(t, quirkFindings(parsed, newFlow(parsed)), test.want)
+		})
+	}
+}
+
+// The extra-warning quirks: quirks 5, 8, and 25, each behind
+// --extra-warnings because the shape can fire on a correct script.
+func TestExtraQuirkFindings(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
+		{
+			name:   "a for header whose split lands inside the index name is quirk 5's warning",
+			source: "for tool = 2 to 8\nnext tool\n",
+			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
+		},
+		{
+			name:   "a mid-name step splits the header too",
+			source: "for stop = 1 to 5\nnext stop\n",
+			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
+		},
+		{
+			name:   "a quoted to inside the start value splits the header",
+			source: "for i = \"to\" to 5\nnext i\n",
+			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
+		},
+		{
+			name:   "a header the strict reading also rejects keeps the recorded silence",
+			source: "for bin = low to 8 junk\nnext bin\n",
+		},
+		{
+			name:   "a blank start value keeps the recorded silence",
+			source: "for bin = to 3\nnext bin\n",
+		},
+		{
+			name:   "a clean for header stays quiet",
+			source: "for bin = 1 to 3\nnext bin\n",
+		},
+		{
+			name:   "a target starting with a keyword's spelling is quirk 8's warning",
+			source: "nextRun = 1\n",
+			want:   []Finding{{1, Warning, "The name nextRun starts with the spelling of the keyword next. Rename it if the overlap was not intended."}},
+		},
+		{
+			name:   "an indexed target is judged by its base name",
+			source: "gotoLike[1] = 1\n",
+			want:   []Finding{{1, Warning, "The name gotoLike starts with the spelling of the keyword goto. Rename it if the overlap was not intended."}},
+		},
+		{
+			name:   "a name that overlaps two keywords reports the longer one",
+			source: "caseElseThing = 1\n",
+			want:   []Finding{{1, Warning, "The name caseElseThing starts with the spelling of the keyword caseElse. Rename it if the overlap was not intended."}},
+		},
+		{
+			name:   "a name that only contains a keyword stays quiet",
+			source: "toolbox = 1\noutput = 2\n",
+		},
+		{
+			name:   "a digit-led target is not quirk 8's shape",
+			source: "2offset = 1\n",
+		},
+		{
+			name:   "a keyword followed by = is quirk 25's warning",
+			source: "case = 1\n",
+			want:   []Finding{{1, Warning, "PCM reads this line as the case statement, not an assignment to a name. Use a name that is not spelled like a keyword."}},
+		},
+		{
+			name:   "until followed by = is quirk 25's warning",
+			source: "until = 3\n",
+			want:   []Finding{{1, Warning, "PCM reads this line as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword."}},
+		},
+		{
+			name:   "a keyword without = stays quiet",
+			source: "case 1, 2\n",
+		},
+		{
+			// Quirk 8's shape: the name starts with the keyword's spelling,
+			// and the name is legal, so only the coincidence is flagged.
+			name:   "a keyword-prefixed name is quirk 8's warning",
+			source: "nextstep = 0\n",
+			want:   []Finding{{1, Warning, "The name nextstep starts with the spelling of the keyword next. Rename it if the overlap was not intended."}},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			checkFindings(t, extraQuirkFindings(parseSource(t, test.source)), test.want)
+		})
+	}
+}
+
+// Quirk 30: a closing parenthesis or bracket that closes nothing, behind
+// --extra-warnings.
+func TestSurplusCloserWarning(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
+		{
+			name:   "a surplus parenthesis is quirk 30's warning",
+			source: "total = count + 3)\n",
+			want:   []Finding{{1, Warning, surplusCloserMessage}},
+		},
+		{
+			name:   "a surplus bracket is quirk 30's warning",
+			source: "total = count + 3]\n",
+			want:   []Finding{{1, Warning, surplusCloserMessage}},
+		},
+		{
+			name:   "an unclosed group stays with the unbalanced error",
+			source: "total = (count + 2 * 3\n",
+		},
+		{
+			name:   "balanced lines stay quiet",
+			source: "total = (count + 3)\nx = a[1]\n",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			parsed := parseSource(t, test.source)
+			checkFindings(t, extraExpressionFindings(parsed), test.want)
+		})
+	}
+}
+
+// Coverage for the branch arms the tables above do not reach: the closer
+// keyword names, the block word fallback, and a caseElse line whose written
+// casing the tail check must respect.
+func TestQuirkMessageNameHelpers(t *testing.T) {
+	if got := closerKeyword(syntax.Next); got != "next" {
+		t.Fatalf("closerKeyword(next) = %q", got)
+	}
+	if got := blockWord(syntax.Goto); got != "goto" {
+		t.Fatalf("blockWord(goto) = %q", got)
+	}
+	parsed := parseSource(t, "selectCase x\nCASEELSE extra\nendSelect\n")
+	findings := quirkFindings(parsed, newFlow(parsed))
+	found := false
+	for _, f := range findings {
+		if f.Message == caseElseTrailingTextMessage {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("the uppercase caseElse tail is not reported: %v", findings)
+	}
+}

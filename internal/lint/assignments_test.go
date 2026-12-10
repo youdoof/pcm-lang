@@ -277,21 +277,15 @@ func TestAssignmentFindings(t *testing.T) {
 		{
 			// The line scan cut the target at the first = character, so the
 			// tail of >= landed in the target; the tree reads the line as a
-			// comparison. The mis-shape path keeps the cut until the flip.
-			name:   "a comparison tail keeps the digit-leading cut artifact",
+			// comparison, and the flip retired the cut artifact with it.
+			name:   "a comparison tail draws no assignment finding",
 			source: "5 >= KM\n",
-			want: []Finding{
-				{1, Error, "The assignment target 5 > is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
-			},
 		},
 		{
-			// Same artifact, with a quoted right side: the line scan cut the
-			// value after the >= tail and read it as one literal.
-			name:   "a comparison tail keeps the quoted-Boolean cut artifact",
+			// Same artifact, gone: the line is a comparison expression, not
+			// an assignment, so no quoted value is read from it.
+			name:   "a comparison tail draws no quoted-Boolean finding",
 			source: "x >= \"true\"\n",
-			want: []Finding{
-				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
-			},
 		},
 		{
 			// Added over the line scan: the tree sees the real assignment, so

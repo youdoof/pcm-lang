@@ -62,7 +62,7 @@ counts[writeSlot] = 5
 	checkRun(t, dir, []string{"--external-params", "indexed"},
 		advisory("indexed", 1, "writeSlot")+advisory("indexed", 1, "readSlot")+
 			advisory("indexed", 1, "input")+advisory("indexed", 2, "counts")+
-			advisory("indexed", 2, "counts[3]")+stopNote("indexed", 1), "", 0)
+			advisory("indexed", 2, "counts[3]"), "", 0)
 }
 
 func TestLintExternalParametersIndexedReadAdvisory(t *testing.T) {
@@ -76,14 +76,13 @@ func TestLintExternalParametersIndexedReadAdvisory(t *testing.T) {
 }
 
 func TestLintExternalParametersExpressionIndexNote(t *testing.T) {
-	// A read whose index is an expression cannot be resolved to a key: it
-	// gets the per-stop note, and the statements after it keep their own
-	// coverage.
+	// A read whose index is an expression cannot be resolved to a key: the
+	// read itself is not reported and the per-stop note it once earned is
+	// gone, while the statements after it keep their own coverage.
 	dir := t.TempDir()
 	writeScript(t, dir, "indexed-expression", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\ncounts[2] = 1\nx = counts[slot]\ny = after\n")
 	checkRun(t, dir, []string{"--external-params", "indexed-expression"},
-		advisory("indexed-expression", 3, "slot")+advisory("indexed-expression", 4, "after")+
-			stopNote("indexed-expression", 3), "", 0)
+		advisory("indexed-expression", 3, "slot")+advisory("indexed-expression", 4, "after"), "", 0)
 }
 
 func TestLintExternalParametersStringIndexGetsNoStopNote(t *testing.T) {
@@ -129,13 +128,13 @@ message(inBranch)
 	writeScript(t, dir, "bad-call", "message(initial)\nmessage(unchecked,)\nmessage(later)\n")
 
 	defaultFinding := "blocks:5: error: Missing endif for this if block.\n"
-	cutStringFinding := "cut-string:2: error: This string literal has no closing quote.\n"
-	checkRun(t, dir, []string{"blocks", "cut-string", "bad-call"}, defaultFinding+cutStringFinding, "", 1)
+	// A // inside a quoted string is string content, so the middle call
+	// parses and its read is checked like any other.
+	checkRun(t, dir, []string{"blocks", "cut-string", "bad-call"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "blocks", "cut-string", "bad-call"},
 		advisory("blocks", 1, "initial")+advisory("blocks", 2, "low")+
 			advisory("blocks", 2, "high")+advisory("blocks", 3, "inLoop")+defaultFinding+stopNote("blocks", 5)+
-			advisory("cut-string", 1, "initial")+cutStringFinding+advisory("cut-string", 3, "later")+
-			stopNote("cut-string", 2)+
+			advisory("cut-string", 1, "initial")+advisory("cut-string", 2, "unchecked")+advisory("cut-string", 3, "later")+
 			advisory("bad-call", 1, "initial")+advisory("bad-call", 3, "later")+
 			stopNote("bad-call", 2), "", 1)
 }

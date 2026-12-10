@@ -2,8 +2,6 @@ package main_test
 
 import "testing"
 
-const skippedGotoNote = ": note: External-parameter analysis was skipped because the script contains goto.\n"
-
 func TestLintExternalParametersSkipForGoto(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "jump", `message(sampleCount)
@@ -13,7 +11,11 @@ packDone:
 message(after)
 `)
 	checkRun(t, dir, []string{"jump"}, "", "", 0)
-	checkRun(t, dir, []string{"--external-params", "jump"}, "jump"+skippedGotoNote, "", 0)
+	// The pending-marker walk replaces the whole-file skip: line 1 runs
+	// before the jump, the bypassed line never executes, and the statements
+	// after the label run again.
+	checkRun(t, dir, []string{"--external-params", "jump"},
+		advisory("jump", 1, "sampleCount")+advisory("jump", 5, "after"), "", 0)
 }
 
 func TestLintGotoCoverageWithDefaultFindingsAndOtherInputs(t *testing.T) {
@@ -32,14 +34,18 @@ message("ready") // goto packDone
 	defaultFinding := "jump:5: error: Missing endif for this if block.\n"
 	checkRun(t, dir, []string{"jump", "mentions"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "jump", "mentions"},
-		defaultFinding+"jump"+skippedGotoNote+advisory("mentions", 2, "sampleCount"), "", 1)
+		advisory("jump", 1, "sampleCount")+defaultFinding+stopNote("jump", 2)+
+			advisory("mentions", 2, "sampleCount"), "", 1)
 }
 
 func TestLintBareGotoDoesNotSkipExternalParameters(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "bare", "message(sampleCount)\n  goto // no destination\n")
+	// The bare goto earns quirk 21's warning as well as the advisory's
+	// per-statement note.
 	checkRun(t, dir, []string{"--external-params", "bare"},
-		advisory("bare", 1, "sampleCount")+stopNote("bare", 2), "", 0)
+		advisory("bare", 1, "sampleCount")+
+			"bare:2: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.\n", "", 0)
 }
 
 func TestLintExternalParametersContinuePastUnjumpedLabels(t *testing.T) {

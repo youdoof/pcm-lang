@@ -48,33 +48,17 @@ func TestAnalyzeRunsAdvisoryOnlyWhenRequested(t *testing.T) {
 	checkNotes(t, notes, nil)
 }
 
-func TestAnalyzeSkipsAdvisoryWhenScriptContainsGoto(t *testing.T) {
-	source := "x = y\ngoto somewhere\n"
-	findings, notes := Analyze(source, Options{ExternalParams: true})
-	checkFindings(t, findings, nil)
-	checkNotes(t, notes, []string{
-		"External-parameter analysis was skipped because the script contains goto.",
-	})
+func TestAnalyzeWalksThePendingMarkerPass(t *testing.T) {
+	// The whole-file goto skip is gone: the jump at line 2 makes the
+	// statement the runtime never executes — nothing here, since the jump
+	// is the last executed statement before the label — and the statements
+	// around it keep their coverage.
+	findings, notes := Analyze("x = y\ngoto somewhere\n", Options{ExternalParams: true})
+	checkFindings(t, findings, []Finding{{1, Advisory, "This script may read y before assigning it. Check that a value is available when this line runs."}})
+	checkNotes(t, notes, nil)
 }
 
-func TestContainsGotoNeedsLineInitialGotoFollowedByText(t *testing.T) {
-	tests := []struct {
-		name string
-		line string
-		want bool
-	}{
-		{"goto with target", "goto somewhere", true},
-		{"folded spelling", "GOTO somewhere", true},
-		{"folded without word boundary", "gotoThere", true},
-		{"bare goto has no text after the prefix", "goto", false},
-		{"not line initial", "x = goto", false},
-		{"other word starting with goto", "gotoish = 1", true},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			if got := containsGoto(sourceLines(test.line)); got != test.want {
-				t.Fatalf("containsGoto(%q) = %v, want %v", test.line, got, test.want)
-			}
-		})
-	}
-}
+// The whole-file goto skip is gone at the flip: the advisory walks the
+// pending-marker pass's executed statements, and a statement the walk never
+// executes is skipped without a note. The shapes below are pinned through
+// Analyze's advisory notes in external_params_test.go.

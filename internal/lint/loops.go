@@ -17,33 +17,15 @@ const stepZeroMessage = "step 0 adds nothing to the index and the loop can repea
 // The checks evaluate over the shared flow pass's real loop extents and
 // the parser's for-headers: the flow pass binds each for opener line to
 // its parsed statement, the step-0 predicate reads that statement's
-// rebuilt header line, and the reassignment check walks the tree's
-// statements in document order between the opener and the closer. Which
-// loops participate, and where a loop's body ends, stay the shipped block
-// pairing's decisions — read from the tree-sourced block walk the other
-// checks share, whose open-block semantics still diverge from the tree's
-// own pairing on stray and crossed closers (a stray endif consumes the for
-// in the tree while the walk ignores it; a crossed closer discards the for
-// in the walk while the tree leaves it open), and that move is the
-// deliberate flip's content.
-func loopFindings(tree *syntax.Tree, f *flow, blocks []block) []Finding {
-	// The shipped pairing's for blocks, by opener line, with the closing
-	// line the pairing recorded (0 when the loop never closes). The pairing
-	// comes from the tree-sourced block walk the terminator and
-	// malformed-closer checks share.
-	reliable := make(map[int]int, len(blocks))
-	for _, blk := range blocks {
-		if blk.kind == forBlock {
-			reliable[blk.opening.number] = blk.closing.number
-		}
-	}
+// rebuilt header line, and the reassignment check walks the loop's own
+// subtree — the tree's extent, which is why an unclosed loop still
+// participates and a stray closer of another kind ends the extent where
+// the tree says it ends.
+func loopFindings(tree *syntax.Tree, f *flow) []Finding {
 	var findings []Finding
+	seen := make(map[reassignmentKey]bool)
 	for _, fb := range f.blocks {
 		if fb.stmt.Kind != syntax.For {
-			continue
-		}
-		closing, ok := reliable[fb.open]
-		if !ok {
 			continue
 		}
 		header, ok := statementLine(fb.stmt)
@@ -54,12 +36,21 @@ func loopFindings(tree *syntax.Tree, f *flow, blocks []block) []Finding {
 			findings = append(findings, Finding{fb.open, Warning, stepZeroMessage})
 		}
 		index := loopIndex(fb.stmt, header)
-		if closing == 0 || !forIndexName.MatchString(index) {
+		if !forIndexName.MatchString(index) {
 			continue
 		}
-		findings = append(findings, reassignmentFindings(tree, fb.open, closing, index)...)
+		findings = append(findings, reassignmentFindings(fb.stmt, index, seen)...)
 	}
 	return findings
+}
+
+// reassignmentKey deduplicates the reassignment warnings per loop index and
+// statement: nested loops sharing one index both count the same body
+// statement and report it once, while loops with different indexes judge
+// the same statement against their own index.
+type reassignmentKey struct {
+	index string
+	stmt  *syntax.Stmt
 }
 
 // loopIndex returns the loop index name the reassignment check matches
@@ -79,26 +70,21 @@ func loopIndex(stmt *syntax.Stmt, header sourceLine) string {
 	return forHeaderIndex(header.maskedCode)
 }
 
-// reassignmentFindings walks the tree's statements in document order and
-// reports plain assignments to the loop index strictly between the loop's
-// opener and its closer. The walk is bounded by the shipped extent, which
-// outlives the tree's pairing on the stray-closer shapes: statements the
-// tree filed outside the loop's subtree still fall inside the shipped
-// extent's line range, and the filter sees them wherever the tree put
-// them. A physical line is judged once, on the first statement seen for
-// it — the whole-line view the preprocessed scan evaluated — so an inline
-// repeat's body fragment cannot add a verdict the scan never made.
-func reassignmentFindings(tree *syntax.Tree, open, close int, index string) []Finding {
+// reassignmentFindings walks the loop's own subtree — the statements the
+// parser nested inside the for — and reports plain assignments to the loop
+// index. The tree is the extent: an unclosed loop still has a subtree, and
+// the walk ends where the tree says the loop's statements end. Each
+// statement is judged once across the whole run — the seen map is shared —
+// so a body line nested loops with one index both count reports once, while
+// an inline repeat's body fragment, a statement of its own, is still judged.
+func reassignmentFindings(loop *syntax.Stmt, index string, seen map[reassignmentKey]bool) []Finding {
 	var findings []Finding
-	seen := make(map[int]bool)
-	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
-		if stmt.Line <= open || stmt.Line >= close {
+	walkStmts(loop.Body, func(stmt *syntax.Stmt) {
+		key := reassignmentKey{index, stmt}
+		if seen[key] {
 			return
 		}
-		if seen[stmt.Line] {
-			return
-		}
-		seen[stmt.Line] = true
+		seen[key] = true
 		line, ok := statementLine(stmt)
 		if !ok {
 			return
