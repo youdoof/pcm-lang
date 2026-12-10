@@ -372,37 +372,37 @@ func TestFlowGotoResolution(t *testing.T) {
 		{
 			name:   "forward jump resolves to the label after it",
 			source: "x = 1\ngoto packDone\npackDone:\ny = 2\n",
-			want:   []flowGoto{{line: 2, dest: "packDone", target: 3}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "packDone"}, target: 3}},
 		},
 		{
 			name:   "jump with no label ahead resolves backward to the first occurrence",
 			source: "mark:\nx = 1\ngoto mark\ny = 2\n",
-			want:   []flowGoto{{line: 3, dest: "mark", target: 1}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 3, Label: "mark"}, target: 1}},
 		},
 		{
 			name:   "duplicate labels resolve forward to the nearest following",
 			source: "mark:\ngoto mark\nmark:\ny = 2\n",
-			want:   []flowGoto{{line: 2, dest: "mark", target: 3}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "mark"}, target: 3}},
 		},
 		{
 			name:   "missing label leaves the jump dangling",
 			source: "x = 1\ngoto nowhere\n",
-			want:   []flowGoto{{line: 2, dest: "nowhere", target: 0}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "nowhere"}, target: 0}},
 		},
 		{
 			name:   "degraded goto resolves nothing",
 			source: "goto a b\n",
-			want:   []flowGoto{{line: 1, dest: "", target: 0}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 1, Label: ""}, target: 0}},
 		},
 		{
 			name:   "numbered destination resolves the matching numbered label",
 			source: "goto 200\nx = 1\n200\n",
-			want:   []flowGoto{{line: 1, dest: "200", target: 3}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 1, Label: "200"}, target: 3}},
 		},
 		{
 			name:   "goto inside a block resolves against top-level labels",
 			source: "if a then\ngoto done\nendif\ndone:\nx = 1\n",
-			want:   []flowGoto{{line: 2, dest: "done", target: 4}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "done"}, target: 4}},
 		},
 	}
 	for _, test := range tests {
@@ -413,7 +413,7 @@ func TestFlowGotoResolution(t *testing.T) {
 			}
 			for i, got := range f.gotos {
 				want := test.want[i]
-				if got.line != want.line || got.dest != want.dest || got.target != want.target {
+				if got.stmt.Line != want.stmt.Line || got.stmt.Label != want.stmt.Label || got.target != want.target {
 					t.Fatalf("goto %d\n got: %+v\nwant: %+v", i, got, want)
 				}
 			}
@@ -431,8 +431,8 @@ func TestFlowLabels(t *testing.T) {
 			name:   "top-level labels in order",
 			source: "start:\nx = 1\n200\ny = 2\n",
 			want: []flowLabel{
-				{name: "start", line: 1},
-				{name: "200", line: 3},
+				{stmt: &syntax.Stmt{Line: 1, Label: "start"}},
+				{stmt: &syntax.Stmt{Line: 3, Label: "200"}},
 			},
 		},
 		{
@@ -448,9 +448,10 @@ func TestFlowLabels(t *testing.T) {
 				t.Fatalf("labels\n got: %+v\nwant: %+v", f.labels, test.want)
 			}
 			for i, got := range f.labels {
-				if got.name != test.want[i].name || got.line != test.want[i].line {
+				want := test.want[i].stmt
+				if got.stmt.Label != want.Label || got.stmt.Line != want.Line {
 					t.Fatalf("label %d: got %q at %d, want %q at %d",
-						i, got.name, got.line, test.want[i].name, test.want[i].line)
+						i, got.stmt.Label, got.stmt.Line, want.Label, want.Line)
 				}
 			}
 		})

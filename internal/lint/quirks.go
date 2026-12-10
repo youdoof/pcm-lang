@@ -17,7 +17,7 @@ import (
 
 const (
 	elseifMessage               = "PCM has no elseif; nest an if inside else to test another condition in the alternative branch."
-	caseAfterCaseElseMesage     = "This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse."
+	caseAfterCaseElseMessage    = "This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse."
 	caseElseTrailingTextMessage = "This caseElse carries text after it; the documented form is caseElse alone. Remove the text."
 	caseNoMatchMessage          = "This case line has no match list. Write at least one value, range, or is-comparison to match."
 	reversedRangeMessage        = "This case range %s runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values."
@@ -64,30 +64,32 @@ func quirkFindings(tree *syntax.Tree, fl *flow) []Finding {
 				syntax.BlockName(blk.closer.Kind), syntax.BlockName(blk.stmt.Kind), blk.stmt.Line)})
 		}
 	}
-	walkQuirks(tree.Stmts, quirkScope{}, closed, add)
+	walkQuirks(tree.Stmts, quirkScope{closed: closed}, add)
 	return findings
 }
 
 // quirkScope carries what the walk needs to judge a statement against its
-// enclosing block: the parent statement and whether the walk is inside the
-// parent's else body, plus the case values the enclosing selection has
-// already matched (nil outside a selection).
+// enclosing block: the parent statement, whether the walk is inside the
+// parent's else body, the closers the flow pass saw consume a block, and
+// the case values the enclosing selection has already matched (nil outside
+// a selection).
 type quirkScope struct {
 	parent     *syntax.Stmt
 	inElse     bool
+	closed     map[*syntax.Stmt]bool
 	caseValues map[string]bool
 }
 
-func walkQuirks(stmts []*syntax.Stmt, scope quirkScope, closed map[*syntax.Stmt]bool, add func(Finding)) {
+func walkQuirks(stmts []*syntax.Stmt, scope quirkScope, add func(Finding)) {
 	for _, stmt := range stmts {
-		quirkStatementFindings(stmt, scope, closed, add)
-		walkQuirks(stmt.Body, quirkScope{parent: stmt, caseValues: scope.caseValues}, closed, add)
-		walkQuirks(stmt.ElseBody, quirkScope{parent: stmt, inElse: true, caseValues: scope.caseValues}, closed, add)
+		quirkStatementFindings(stmt, scope, add)
+		walkQuirks(stmt.Body, quirkScope{parent: stmt, closed: scope.closed, caseValues: scope.caseValues}, add)
+		walkQuirks(stmt.ElseBody, quirkScope{parent: stmt, inElse: true, closed: scope.closed, caseValues: scope.caseValues}, add)
 	}
 }
 
 // quirkStatementFindings judges one statement against its scope.
-func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, closed map[*syntax.Stmt]bool, add func(Finding)) {
+func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Finding)) {
 	switch stmt.Kind {
 	case syntax.Expression:
 		if fields := strings.Fields(stmt.Text); len(fields) > 0 && strings.EqualFold(fields[0], "elseif") {
@@ -109,7 +111,7 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, closed map[*syn
 			add(Finding{stmt.Line, Error, fmt.Sprintf(noOpenSelectionMessage, syntax.BlockName(stmt.Kind))}) // quirk 17
 		}
 	case syntax.EndIf, syntax.Until, syntax.EndSelect:
-		if !closed[stmt] {
+		if !scope.closed[stmt] {
 			add(Finding{stmt.Line, Error, fmt.Sprintf(strayCloserMessage, syntax.BlockName(stmt.Kind))}) // quirk 17
 		}
 	case syntax.SelectCase:
@@ -129,7 +131,7 @@ func selectionQuirkFindings(stmt *syntax.Stmt, add func(Finding)) {
 		switch child.Kind {
 		case syntax.Case, syntax.CaseElse:
 			if seenCaseElse {
-				add(Finding{child.Line, Error, caseAfterCaseElseMesage}) // quirk 11
+				add(Finding{child.Line, Error, caseAfterCaseElseMessage}) // quirk 11
 			}
 			if child.Kind == syntax.Case {
 				hasCase = true

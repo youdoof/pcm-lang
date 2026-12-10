@@ -27,14 +27,14 @@ func TestQuirkFindings(t *testing.T) {
 		{
 			name:   "a case after caseElse is quirk 11's error",
 			source: "selectCase x\ncase 1\n    a = 1\ncaseElse\n    a = 2\ncase 2\n    a = 3\nendSelect\n",
-			want:   []Finding{{6, Error, caseAfterCaseElseMesage}},
+			want:   []Finding{{6, Error, caseAfterCaseElseMessage}},
 		},
 		{
 			name: "a second caseElse is quirk 11's error too",
 			// The selection never named a case either, so quirk 15 reports it.
 			source: "selectCase x\ncaseElse\ncaseElse\nendSelect\n",
 			want: []Finding{
-				{3, Error, caseAfterCaseElseMesage},
+				{3, Error, caseAfterCaseElseMessage},
 				{1, Error, selectNoCaseMessage},
 			},
 		},
