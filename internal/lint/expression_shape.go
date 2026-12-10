@@ -25,6 +25,12 @@ const powerGroupingMessage = "PCM groups chained ** from left to right: 2**3**2 
 
 const caseTwinMessage = "%s defines a separate parameter from %s; PCM names are case-sensitive."
 
+// surplusCloserMessage states the surplus-closer defect (quirk 30) and the
+// fix. The manual describes no surplus-closer rule, so the message makes no
+// runtime claim; the defect is the shape itself, judged against the
+// linter's grouping model (docs/grammar.md, quirk 30).
+const surplusCloserMessage = "A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches."
+
 // comparisonAdditiveMessage states the defect and the fix. Which grouping
 // the runtime applies to a comparison sharing a group with unparenthesized
 // addition or subtraction is not supported by the manual or an observed
@@ -92,7 +98,7 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 		if units == nil {
 			scan := scanShape(line.maskedCode)
 			if !scan.balanced {
-				if scan.unclosed > 0 {
+				if scan.unclosed > 0 || scan.unclosedIndex > 0 {
 					findings = append(findings, Finding{
 						Line:    line.number,
 						Kind:    Error,
@@ -123,10 +129,12 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 
 // extraExpressionFindings reports the extra-warning line-level expression
 // checks. Like the default expression checks, lines whose quoting is
-// unreliable stay silent, and a line whose parentheses do not close cleanly
-// in either direction is skipped: the missing-closer line carries the
-// unbalanced-parentheses error instead of an unreliable grouping warning,
-// and a line with a surplus `)` is not reliable input for grouping either.
+// unreliable stay silent. A line whose parentheses do not close cleanly in
+// either direction splits by direction: a line that ends with unclosed
+// groups carries the unbalanced-parentheses error instead of an unreliable
+// grouping warning, and a line with a closing parenthesis or bracket that
+// closes nothing is quirk 30's extra warning — the Grammar document
+// upgrades the guide's recorded silence to this opt-in warning at the flip.
 func extraExpressionFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkExprLines(tree, func(_ *syntax.Stmt, line sourceLine, units []*syntax.Expr) {
@@ -134,6 +142,9 @@ func extraExpressionFindings(tree *syntax.Tree) []Finding {
 		if units == nil {
 			scan := scanShape(line.maskedCode)
 			if !scan.balanced {
+				if scan.unclosed == 0 {
+					findings = append(findings, Finding{line.number, Warning, surplusCloserMessage}) // quirk 30
+				}
 				return
 			}
 			andOr = mixesLogicalOperators(scan.tokens)

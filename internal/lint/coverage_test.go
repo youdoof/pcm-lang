@@ -167,7 +167,7 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			// cut now respects string literals, the line parses, and the
 			// unbalanced-parentheses error is what fires.
 			source:     "total = (count + \"a//b\" + 3\n",
-			findings:   []Finding{{1, Error, "A closing parenthesis is missing on this line. Add it where the expression ends."}},
+			findings:   []Finding{{1, Error, "A closing parenthesis or bracket is missing on this line. Add it where the expression ends."}},
 			wantMarker: false,
 		},
 		{

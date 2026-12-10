@@ -203,3 +203,125 @@ func TestQuirkFindings(t *testing.T) {
 		})
 	}
 }
+
+// The extra-warning quirks: quirks 5, 8, and 25, each behind
+// --extra-warnings because the shape can fire on a correct script.
+func TestExtraQuirkFindings(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
+		{
+			name:   "a for header whose split lands inside the index name is quirk 5's warning",
+			source: "for tool = 2 to 8\nnext tool\n",
+			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
+		},
+		{
+			name:   "a mid-name step splits the header too",
+			source: "for stop = 1 to 5\nnext stop\n",
+			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
+		},
+		{
+			name:   "a quoted to inside the start value splits the header",
+			source: "for i = \"to\" to 5\nnext i\n",
+			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
+		},
+		{
+			name:   "a header the strict reading also rejects keeps the recorded silence",
+			source: "for bin = low to 8 junk\nnext bin\n",
+		},
+		{
+			name:   "a blank start value keeps the recorded silence",
+			source: "for bin = to 3\nnext bin\n",
+		},
+		{
+			name:   "a clean for header stays quiet",
+			source: "for bin = 1 to 3\nnext bin\n",
+		},
+		{
+			name:   "a target starting with a keyword's spelling is quirk 8's warning",
+			source: "nextRun = 1\n",
+			want:   []Finding{{1, Warning, "The name nextRun starts with the spelling of the keyword next. Rename it if the overlap was not intended."}},
+		},
+		{
+			name:   "an indexed target is judged by its base name",
+			source: "gotoLike[1] = 1\n",
+			want:   []Finding{{1, Warning, "The name gotoLike starts with the spelling of the keyword goto. Rename it if the overlap was not intended."}},
+		},
+		{
+			name:   "a name that overlaps two keywords reports the longer one",
+			source: "caseElseThing = 1\n",
+			want:   []Finding{{1, Warning, "The name caseElseThing starts with the spelling of the keyword caseElse. Rename it if the overlap was not intended."}},
+		},
+		{
+			name:   "a name that only contains a keyword stays quiet",
+			source: "toolbox = 1\noutput = 2\n",
+		},
+		{
+			name:   "a digit-led target is not quirk 8's shape",
+			source: "2offset = 1\n",
+		},
+		{
+			name:   "a keyword followed by = is quirk 25's warning",
+			source: "case = 1\n",
+			want:   []Finding{{1, Warning, "PCM reads this line as the case statement, not an assignment to a name. Use a name that is not spelled like a keyword."}},
+		},
+		{
+			name:   "until followed by = is quirk 25's warning",
+			source: "until = 3\n",
+			want:   []Finding{{1, Warning, "PCM reads this line as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword."}},
+		},
+		{
+			name:   "a keyword without = stays quiet",
+			source: "case 1, 2\n",
+		},
+		{
+			// Quirk 8's shape: the name starts with the keyword's spelling,
+			// and the name is legal, so only the coincidence is flagged.
+			name:   "a keyword-prefixed name is quirk 8's warning",
+			source: "nextstep = 0\n",
+			want:   []Finding{{1, Warning, "The name nextstep starts with the spelling of the keyword next. Rename it if the overlap was not intended."}},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			checkFindings(t, extraQuirkFindings(parseSource(t, test.source)), test.want)
+		})
+	}
+}
+
+// Quirk 30: a closing parenthesis or bracket that closes nothing, behind
+// --extra-warnings.
+func TestSurplusCloserWarning(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
+		{
+			name:   "a surplus parenthesis is quirk 30's warning",
+			source: "total = count + 3)\n",
+			want:   []Finding{{1, Warning, surplusCloserMessage}},
+		},
+		{
+			name:   "a surplus bracket is quirk 30's warning",
+			source: "total = count + 3]\n",
+			want:   []Finding{{1, Warning, surplusCloserMessage}},
+		},
+		{
+			name:   "an unclosed group stays with the unbalanced error",
+			source: "total = (count + 2 * 3\n",
+		},
+		{
+			name:   "balanced lines stay quiet",
+			source: "total = (count + 3)\nx = a[1]\n",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			parsed := parseSource(t, test.source)
+			checkFindings(t, extraExpressionFindings(parsed), test.want)
+		})
+	}
+}

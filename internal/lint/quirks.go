@@ -259,3 +259,112 @@ func blockWord(kind syntax.Kind) string {
 	}
 	return closerKeyword(kind)
 }
+
+// Messages for the extra-warning quirks. Each shape is legal PCM, so the
+// warnings stay behind --extra-warnings (the choice is about noise, never
+// about truth), and each message stays neutral about intent the way the
+// case-twin message does.
+const (
+	forHeaderSplitMessage = "This for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end. Rename the name that holds the keyword's spelling."
+	keywordPrefixMessage  = "The name %s starts with the spelling of the keyword %s. Rename it if the overlap was not intended."
+	keywordNameMessage    = "PCM reads this line as the %s statement, not an assignment to a name. Use a name that is not spelled like a keyword."
+)
+
+// extraQuirkFindings reports the quirks whose dial puts them behind
+// --extra-warnings because each can fire on a correct script:
+//
+//   - quirk 5, a for header whose split at the first to or step lands inside
+//     a name (the guide's split model): the header degrades, and the
+//     warning names the shape. A header the strict reading also rejects —
+//     trailing text, a second step, a blank start value — keeps the
+//     recorded silence (quirk 20).
+//   - quirk 8, an assignment target whose name starts with a statement
+//     keyword's spelling.
+//   - quirk 25, a line that leads with a statement keyword followed by =:
+//     the parser reads it as that keyword's statement, not an assignment.
+func extraQuirkFindings(tree *syntax.Tree) []Finding {
+	var findings []Finding
+	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
+		switch {
+		case stmt.Kind == syntax.For && stmt.Degraded:
+			if _, strict := parseForHeader(forHeaderText(stmt.Text)); strict {
+				findings = append(findings, Finding{stmt.Line, Warning, forHeaderSplitMessage}) // quirk 5
+			}
+		default:
+			// Quirk 25 first: a line that leads with a statement keyword
+			// followed by = is the keyword's statement, so there is no
+			// assignment target to judge for quirk 8.
+			if finding, ok := keywordAsNameFinding(stmt); ok {
+				findings = append(findings, finding)
+				return
+			}
+			if stmt.Kind == syntax.Assignment || stmt.AssignmentShaped {
+				if finding, ok := keywordPrefixFinding(stmt); ok {
+					findings = append(findings, finding)
+				}
+			}
+		}
+	})
+	return findings
+}
+
+// keywordAsNameFinding reports quirk 25's warning for a line that leads
+// with a statement keyword followed by =: the parser reads that line as the
+// keyword's statement, not an assignment.
+func keywordAsNameFinding(stmt *syntax.Stmt) (Finding, bool) {
+	fields := strings.Fields(stmt.Text)
+	if len(fields) < 2 {
+		return Finding{}, false
+	}
+	keyword := statementKeyword(fields[0])
+	if keyword == "" || !strings.HasPrefix(strings.TrimSpace(stmt.Text[len(fields[0]):]), "=") {
+		return Finding{}, false
+	}
+	return Finding{stmt.Line, Warning, fmt.Sprintf(keywordNameMessage, keyword)}, true
+}
+
+// keywordPrefixFinding reports quirk 8's warning for an assignment-shaped
+// statement whose target starts with a statement keyword's spelling.
+func keywordPrefixFinding(stmt *syntax.Stmt) (Finding, bool) {
+	target := ""
+	if stmt.Kind == syntax.Assignment {
+		target = stmt.Target
+	} else if line, ok := statementLine(stmt); ok {
+		target, _ = assignmentTarget(line.maskedCode)
+	}
+	if base, ok := indexedTargetBase(target); ok {
+		target = base
+	}
+	if keyword := keywordPrefixOf(target); keyword != "" {
+		return Finding{stmt.Line, Warning, fmt.Sprintf(keywordPrefixMessage, target, keyword)}, true
+	}
+	return Finding{}, false
+}
+
+// statementKeyword returns the canonical spelling of the statement keyword
+// the word matches, or "".
+func statementKeyword(word string) string {
+	for _, keyword := range statementKeywords {
+		if strings.EqualFold(word, keyword) {
+			return keyword
+		}
+	}
+	return ""
+}
+
+// keywordPrefixOf returns the longest statement keyword whose spelling the
+// name starts with, or "". The name is expected to already be one plain
+// name; the longest match keeps the message honest for a name that
+// overlaps two keywords, such as one starting with caseElse.
+func keywordPrefixOf(name string) string {
+	if !plainName.MatchString(name) {
+		return ""
+	}
+	best := ""
+	for _, keyword := range statementKeywords {
+		if len(keyword) > len(best) && strings.HasPrefix(strings.ToLower(name), strings.ToLower(keyword)) {
+			best = keyword
+		}
+	}
+	return best
+}

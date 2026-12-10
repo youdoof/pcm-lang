@@ -123,14 +123,14 @@ func TestValidationFindingOrdering(t *testing.T) {
 		errFinding("many", 8, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.") +
 		errFinding("many", 9, "The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.") +
 		errFinding("many", 10, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.") +
-		errFinding("many", 11, "A closing parenthesis is missing on this line. Add it where the expression ends.") +
+		errFinding("many", 11, "A closing parenthesis or bracket is missing on this line. Add it where the expression ends.") +
 		warning("many", 12, "step 0 adds nothing to the index and the loop can repeat indefinitely. Use a nonzero step.") +
 		warning("many", 13, "The loop index bin is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body.") +
 		errFinding("many", 14, "Expected index bin after next to match this for block.") +
 		errFinding("many", 15, "Assignment target 3gamma starts with a digit.") +
 		warning("many", 16, `The parameter holds the text "true", not a Boolean. Use true or false without quotes.`) +
 		errFinding("many", 17, "This string literal has no closing quote.") +
-		errFinding("many", 18, "A closing parenthesis is missing on this line. Add it where the expression ends.") +
+		errFinding("many", 18, "A closing parenthesis or bracket is missing on this line. Add it where the expression ends.") +
 		errFinding("many", 19, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.") +
 		errFinding("many", 20, "Missing endif for this if block.") +
 		errFinding("many", 21, "Missing until for this repeat block.") +
@@ -145,7 +145,7 @@ func TestValidationFindingOrdering(t *testing.T) {
 		errFinding("many", 30, "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.") +
 		errFinding("many", 30, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.") +
 		errFinding("many", 31, "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.") +
-		errFinding("many", 31, "A closing parenthesis is missing on this line. Add it where the expression ends.") +
+		errFinding("many", 31, "A closing parenthesis or bracket is missing on this line. Add it where the expression ends.") +
 		errFinding("many", 32, "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.") +
 		errFinding("many", 32, "The assignment target 6epsilon is not a valid parameter name; parameter names cannot start with a digit. Rename the target.")
 

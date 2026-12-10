@@ -52,6 +52,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	if options.ExtraWarnings {
 		findings = append(findings, caseTwinFindings(parsed)...)
 		findings = append(findings, extraExpressionFindings(parsed)...)
+		findings = append(findings, extraQuirkFindings(parsed)...)
 	}
 
 	var notes []string

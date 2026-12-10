@@ -2,7 +2,7 @@ package main_test
 
 import "testing"
 
-const unbalancedParenthesesMessage = "A closing parenthesis is missing on this line. Add it where the expression ends."
+const unbalancedParenthesesMessage = "A closing parenthesis or bracket is missing on this line. Add it where the expression ends."
 
 const comparisonGroupingMessage = "PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands."
 
@@ -33,14 +33,18 @@ endif
 		"skipped:1: error: "+unbalancedParenthesesMessage+"\n", "", 1)
 }
 
-func TestLintSurplusCloserStaysQuiet(t *testing.T) {
+func TestLintSurplusCloserStaysQuietByDefault(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "surplus.para", `total = count + 3)
 mixed = 1 < 2) + 3
 closed = (a + 1) + 3
 `)
+	// The default checks stay silent on a surplus closer; with -x the shape
+	// is quirk 30's warning.
 	checkRun(t, dir, []string{"surplus.para"}, "", "", 0)
-	checkRun(t, dir, []string{"-x", "surplus.para"}, "", "", 0)
+	checkRun(t, dir, []string{"-x", "surplus.para"},
+		warning("surplus.para", 1, "A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.")+
+			warning("surplus.para", 2, "A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches."), "", 0)
 }
 
 func TestLintSkippedQuotingGetsOnlyTheStringFinding(t *testing.T) {
