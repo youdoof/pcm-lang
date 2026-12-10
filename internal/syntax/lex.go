@@ -83,12 +83,10 @@ func lexLine(text string) (tokens []token, unterminated bool) {
 			i = j
 		case isOpChar(c):
 			j := i + 1
-			if j < len(text) {
-				if n := text[j]; n == c || (n == '=' && (c == '<' || c == '>')) {
-					// Adjacent operator characters merge one step, as the
-					// installed scanner does: **, ==, <=, >=, <>.
-					j++
-				}
+			if j < len(text) && isOpChar(text[j]) {
+				// Adjacent operator characters merge one step (Grammar
+				// document): **, ==, <=, >=, <>.
+				j++
 			}
 			tokens = append(tokens, token{tkOp, text[i:j]})
 			i = j

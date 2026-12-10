@@ -2,18 +2,105 @@ package syntax
 
 import "strings"
 
-// isExpression reports whether the tokens form a well-formed expression
-// under the PCM operator inventory: unary not and -, postfix calls,
-// indexing, and attribute access, and the binary operators + - * / **
-// < > == <> >= <= and or, all one flat tier read left to right.
-func isExpression(tokens []token) bool {
+// ExprKind names the kinds of expression nodes.
+type ExprKind string
+
+const (
+	NumberExpr  ExprKind = "number"
+	StringExpr  ExprKind = "string"
+	BooleanExpr ExprKind = "boolean"
+	NameExpr    ExprKind = "name"
+	CallExpr    ExprKind = "call"
+	IndexExpr   ExprKind = "index"
+	AttrExpr    ExprKind = "attr"
+	GroupExpr   ExprKind = "group"
+	UnaryExpr   ExprKind = "unary"
+	BinaryExpr  ExprKind = "binary"
+)
+
+// Expr is one node of a parsed expression. Leaves carry their token text
+// as written; operators and groups carry their operands; calls carry
+// their argument list. The grouping is the Grammar document's tiering
+// model, so the tree is what the grouping checks evaluate against.
+type Expr struct {
+	Kind ExprKind
+	Text string // token as written: literal, name, operator, or attribute
+
+	X    *Expr   // unary operand, binary left operand, group inner, index base, attribute receiver, callee
+	Y    *Expr   // binary right operand, index expression
+	Args []*Expr // call arguments
+}
+
+// String renders the expression in a canonical fully grouped form: every
+// unary and binary node parenthesizes itself, and a group adds its own
+// pair unless it wraps an operator node, which already parenthesizes
+// itself. Calls, indexes, and attributes render in their written shape.
+func (e *Expr) String() string {
+	switch e.Kind {
+	case GroupExpr:
+		if e.X.Kind == UnaryExpr || e.X.Kind == BinaryExpr {
+			return e.X.String()
+		}
+		return "(" + e.X.String() + ")"
+	case UnaryExpr:
+		if e.Text == "-" {
+			return "(-" + e.X.String() + ")"
+		}
+		return "(" + e.Text + " " + e.X.String() + ")"
+	case BinaryExpr:
+		return "(" + e.X.String() + " " + e.Text + " " + e.Y.String() + ")"
+	case CallExpr:
+		parts := make([]string, len(e.Args))
+		for i, arg := range e.Args {
+			parts[i] = arg.String()
+		}
+		return e.X.String() + "(" + strings.Join(parts, ", ") + ")"
+	case IndexExpr:
+		return e.X.String() + "[" + e.Y.String() + "]"
+	case AttrExpr:
+		return e.X.String() + "." + e.Text
+	}
+	return e.Text
+}
+
+// parseExpr parses one expression from tokens under the Grammar
+// document's grouping model: not and unary - apply to the operand that
+// follows them, ** reduces first, * and / reduce next, and the remaining
+// binary operators form one flat tier, each tier reading left to right.
+// When the tokens are not one well-formed expression it returns nil and
+// the degraded shape's message: unclosed group, surplus closer, or
+// malformed expression.
+func parseExpr(tokens []token) (*Expr, string) {
 	p := &exprParser{tokens: tokens}
-	return p.expr() && p.pos == len(p.tokens)
+	e := p.expr()
+	if e == nil {
+		if p.problem == "" {
+			p.problem = "malformed expression"
+		}
+		return nil, p.problem
+	}
+	if p.pos != len(p.tokens) {
+		if leftover := p.tokens[p.pos]; leftover.kind == tkPunct &&
+			(leftover.text == ")" || leftover.text == "]") {
+			return nil, "surplus closer"
+		}
+		return nil, "malformed expression"
+	}
+	return e, ""
 }
 
 type exprParser struct {
-	tokens []token
-	pos    int
+	tokens  []token
+	pos     int
+	problem string
+}
+
+// fail records the first problem seen, so the diagnostics name the
+// shape that broke the expression.
+func (p *exprParser) fail(problem string) {
+	if p.problem == "" {
+		p.problem = problem
+	}
 }
 
 func (p *exprParser) peek() (token, bool) {
@@ -23,12 +110,13 @@ func (p *exprParser) peek() (token, bool) {
 	return p.tokens[p.pos], true
 }
 
-// isBinOp reports whether the token joins two operands: the operator
-// inventory's binary tokens, or the folded logical words and / or.
-func isBinOp(tok token) bool {
+// isFlatOp reports whether the token joins two operands in the flat
+// tier: the inventory's remaining binary operators, or the folded
+// logical words and / or.
+func isFlatOp(tok token) bool {
 	if tok.kind == tkOp {
 		switch tok.text {
-		case "+", "-", "*", "/", "**", "<", ">", "==", "<>", ">=", "<=":
+		case "+", "-", "<", ">", "==", "<>", ">=", "<=":
 			return true
 		}
 		return false
@@ -42,117 +130,196 @@ func isBinOp(tok token) bool {
 	return false
 }
 
-func (p *exprParser) expr() bool {
-	if !p.unary() {
-		return false
+// expr parses the flat tier: + - < > <> == >= <= and or, left to right.
+func (p *exprParser) expr() *Expr {
+	left := p.mulTier()
+	if left == nil {
+		return nil
 	}
 	for {
 		tok, ok := p.peek()
-		if !ok {
-			return true
-		}
-		if !isBinOp(tok) {
-			return true
+		if !ok || !isFlatOp(tok) {
+			return left
 		}
 		p.pos++
-		if !p.unary() {
-			return false
+		right := p.mulTier()
+		if right == nil {
+			return nil
 		}
+		left = &Expr{Kind: BinaryExpr, Text: tok.text, X: left, Y: right}
 	}
 }
 
-func (p *exprParser) unary() bool {
+// mulTier parses the * and / tier, left to right.
+func (p *exprParser) mulTier() *Expr {
+	left := p.powTier()
+	if left == nil {
+		return nil
+	}
+	for {
+		tok, ok := p.peek()
+		if !ok || tok.kind != tkOp || (tok.text != "*" && tok.text != "/") {
+			return left
+		}
+		p.pos++
+		right := p.powTier()
+		if right == nil {
+			return nil
+		}
+		left = &Expr{Kind: BinaryExpr, Text: tok.text, X: left, Y: right}
+	}
+}
+
+// powTier parses the ** tier, left to right.
+func (p *exprParser) powTier() *Expr {
+	left := p.unary()
+	if left == nil {
+		return nil
+	}
+	for {
+		tok, ok := p.peek()
+		if !ok || tok.kind != tkOp || tok.text != "**" {
+			return left
+		}
+		p.pos++
+		right := p.unary()
+		if right == nil {
+			return nil
+		}
+		left = &Expr{Kind: BinaryExpr, Text: tok.text, X: left, Y: right}
+	}
+}
+
+// unary parses the prefix operators: not and unary -, each applying to
+// the operand that follows, stacking.
+func (p *exprParser) unary() *Expr {
 	tok, ok := p.peek()
 	if !ok {
-		return false
+		return nil
 	}
-	if tok.kind == tkName && strings.EqualFold(tok.text, "not") {
+	if tok.kind == tkName && strings.EqualFold(tok.text, "not") ||
+		tok.kind == tkOp && tok.text == "-" {
 		p.pos++
-		return p.unary()
-	}
-	if tok.kind == tkOp && tok.text == "-" {
-		p.pos++
-		return p.unary()
+		operand := p.unary()
+		if operand == nil {
+			return nil
+		}
+		return &Expr{Kind: UnaryExpr, Text: tok.text, X: operand}
 	}
 	return p.postfix()
 }
 
-func (p *exprParser) postfix() bool {
-	if !p.primary() {
-		return false
+// postfix parses one operand followed by its postfix extensions:
+// attribute access, indexed access, and calls.
+func (p *exprParser) postfix() *Expr {
+	e := p.primary()
+	if e == nil {
+		return nil
 	}
 	for {
 		tok, ok := p.peek()
 		if !ok || tok.kind != tkPunct {
-			return true
+			return e
 		}
 		switch tok.text {
 		case ".":
 			p.pos++
-			if next, ok := p.peek(); !ok || next.kind != tkName {
-				return false
+			next, ok := p.peek()
+			if !ok || next.kind != tkName {
+				return nil
 			}
 			p.pos++
+			e = &Expr{Kind: AttrExpr, Text: next.text, X: e}
 		case "[":
 			p.pos++
-			if !p.expr() {
-				return false
+			index := p.expr()
+			if index == nil {
+				return nil
 			}
 			if next, ok := p.peek(); !ok || next.text != "]" {
-				return false
+				p.fail("unclosed group")
+				return nil
 			}
 			p.pos++
+			e = &Expr{Kind: IndexExpr, X: e, Y: index}
 		case "(":
 			p.pos++
-			if next, ok := p.peek(); ok && next.text == ")" {
-				p.pos++
-				continue
+			args, ok := p.callArgs()
+			if !ok {
+				return nil
 			}
-			for {
-				if !p.expr() {
-					return false
-				}
-				next, ok := p.peek()
-				if !ok {
-					return false
-				}
-				if next.text == "," {
-					p.pos++
-					continue
-				}
-				if next.text == ")" {
-					p.pos++
-					break
-				}
-				return false
-			}
+			e = &Expr{Kind: CallExpr, X: e, Args: args}
 		default:
-			return true
+			return e
 		}
 	}
 }
 
-func (p *exprParser) primary() bool {
+// callArgs parses a parenthesized argument list: expressions separated
+// at the list's commas; commas inside nested groups or quoted strings
+// belong to the inner expression.
+func (p *exprParser) callArgs() (args []*Expr, ok bool) {
+	if next, ok := p.peek(); ok && next.text == ")" {
+		p.pos++
+		return nil, true
+	}
+	for {
+		arg := p.expr()
+		if arg == nil {
+			return nil, false
+		}
+		args = append(args, arg)
+		next, ok := p.peek()
+		if !ok {
+			p.fail("unclosed group")
+			return nil, false
+		}
+		switch next.text {
+		case ",":
+			p.pos++
+		case ")":
+			p.pos++
+			return args, true
+		default:
+			return nil, false
+		}
+	}
+}
+
+// primary parses one operand: a number, string, Boolean, or name
+// literal, or a parenthesized group.
+func (p *exprParser) primary() *Expr {
 	tok, ok := p.peek()
 	if !ok {
-		return false
+		return nil
 	}
 	switch tok.kind {
-	case tkNumber, tkString, tkName:
+	case tkNumber:
 		p.pos++
-		return true
+		return &Expr{Kind: NumberExpr, Text: tok.text}
+	case tkString:
+		p.pos++
+		return &Expr{Kind: StringExpr, Text: tok.text}
+	case tkName:
+		p.pos++
+		if tok.text == "true" || tok.text == "false" {
+			return &Expr{Kind: BooleanExpr, Text: tok.text}
+		}
+		return &Expr{Kind: NameExpr, Text: tok.text}
 	case tkPunct:
 		if tok.text == "(" {
 			p.pos++
-			if !p.expr() {
-				return false
+			inner := p.expr()
+			if inner == nil {
+				return nil
 			}
 			if next, ok := p.peek(); !ok || next.text != ")" {
-				return false
+				p.fail("unclosed group")
+				return nil
 			}
 			p.pos++
-			return true
+			return &Expr{Kind: GroupExpr, X: inner}
 		}
 	}
-	return false
+	return nil
 }
