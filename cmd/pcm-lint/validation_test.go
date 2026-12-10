@@ -15,7 +15,7 @@ func errFinding(path string, line int, message string) string {
 // neverRunsNote builds the second note form: one note per loop the analysis
 // could not check because CALYPSO skips it.
 func neverRunsNote(path string, line int) string {
-	return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; its start value is empty and CALYPSO skips it.\n", path, line)
+	return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; the linter's header split leaves its start value empty.\n", path, line)
 }
 
 // TestValidationWholeFileDefaultChecks pins the small-scale equivalent of the

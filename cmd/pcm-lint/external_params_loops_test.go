@@ -98,7 +98,7 @@ next tool
 message(after, tool)
 `)
 	neverRuns := func(path string, line int) string {
-		return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; its start value is empty and CALYPSO skips it.\n", path, line)
+		return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; the linter's header split leaves its start value empty.\n", path, line)
 	}
 	checkRun(t, dir, []string{"--external-params", "never-runs"},
 		advisory("never-runs", 1, "before")+advisory("never-runs", 2, "lowLimit")+
@@ -133,14 +133,14 @@ next bin
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "trailing-junk"},
-		stopNote("trailing-junk", 1), "", 0)
+		advisory("trailing-junk", 2, "inLoop")+stopNote("trailing-junk", 1), "", 0)
 
 	writeScript(t, dir, "double-step", `for bin = low to 8 step 2 step 1
     message(inLoop)
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "double-step"},
-		stopNote("double-step", 1), "", 0)
+		advisory("double-step", 2, "inLoop")+stopNote("double-step", 1), "", 0)
 
 	// A blank start field also leaves the header without a usable parse,
 	// so it degrades as an unsupported statement rather than claiming the
@@ -150,7 +150,7 @@ next bin
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "blank-start"},
-		stopNote("blank-start", 1), "", 0)
+		advisory("blank-start", 2, "inLoop")+stopNote("blank-start", 1), "", 0)
 
 	// A for header with no usable structure at all is not recognized by the
 	// block scan, so it degrades as an unsupported statement instead.
@@ -158,5 +158,5 @@ next bin
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "no-structure"},
-		stopNote("no-structure", 1)+stopNote("no-structure", 2), "", 0)
+		stopNote("no-structure", 1), "", 0)
 }

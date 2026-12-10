@@ -3,7 +3,6 @@ package lint
 
 import (
 	"sort"
-	"strings"
 
 	"pcm-lang/internal/syntax"
 )
@@ -34,7 +33,6 @@ type Options struct {
 // line order. Notes name each statement an optional analysis could not check;
 // they never affect the exit status.
 func Analyze(source string, options Options) ([]Finding, []string) {
-	lines := sourceLines(source)
 	parsed, _ := syntax.Parse(source)
 	fl := newFlow(parsed)
 	treeBlocks, malformedClosers, dropped := scanTreeBlocks(parsed, fl)
@@ -58,13 +56,9 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 
 	var notes []string
 	if options.ExternalParams {
-		if containsGoto(lines) {
-			notes = []string{"External-parameter analysis was skipped because the script contains goto."}
-		} else {
-			advisories, coverage := externalParameterFindings(parsed, newFlow(parsed))
-			findings = append(findings, advisories...)
-			notes = coverage
-		}
+		advisories, coverage := externalParameterFindings(parsed, fl)
+		findings = append(findings, advisories...)
+		notes = coverage
 	}
 	sort.SliceStable(findings, func(i, j int) bool {
 		return findings[i].Line < findings[j].Line
@@ -73,15 +67,4 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 		notes = append(notes, coverageNotes(parsed, treeBlocks, dropped)...)
 	}
 	return findings, notes
-}
-
-func containsGoto(lines []sourceLine) bool {
-	const prefix = "goto"
-	for _, line := range lines {
-		// PCM requires text after the folded prefix but no word boundary.
-		if len(line.maskedCode) > len(prefix) && strings.EqualFold(line.maskedCode[:len(prefix)], prefix) {
-			return true
-		}
-	}
-	return false
 }

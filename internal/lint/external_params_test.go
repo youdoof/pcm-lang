@@ -78,13 +78,14 @@ func TestAdvisoryMatchesIndexedKeys(t *testing.T) {
 	}
 }
 
-func TestExpressionIndexReadDegradesToANoteAndCoverageContinues(t *testing.T) {
-	// The indexed value cannot be resolved to a key, so the read gets the
-	// per-stop note while the rest of the path keeps its own coverage; the
-	// index expression's own reads stay checked as they are today.
+func TestExpressionIndexReadLeavesCoverageWhole(t *testing.T) {
+	// An indexed read whose index is an expression cannot be resolved to a
+	// key, so the read itself is not reported; the flip retired the
+	// per-stop note, and coverage continues past the statement with the
+	// statement's own bare reads still checked.
 	findings, notes := runAdvisory(t, "PX[2] = 5\nx = PX[i]\ny = q\n")
 	checkFindings(t, findings, []Finding{advisoryAt(2, "i"), advisoryAt(3, "q")})
-	checkNotes(t, notes, []string{skipNoteAt(2)})
+	checkNotes(t, notes, nil)
 }
 
 func TestStringIndexReadDegradesWithoutANote(t *testing.T) {
@@ -103,26 +104,23 @@ func TestExpressionIndexReadLeavesTheStatementChecked(t *testing.T) {
 		name   string
 		source string
 		want   []Finding
-		notes  []string
 	}{
 		{
 			name:   "plain reads around the indexed read keep their advisories",
 			source: "y = a + PX[i] + c\nz = q\n",
 			want:   []Finding{advisoryAt(1, "a"), advisoryAt(1, "i"), advisoryAt(1, "c"), advisoryAt(2, "q")},
-			notes:  []string{skipNoteAt(1)},
 		},
 		{
 			name:   "the statement's assignment still happens",
 			source: "y = PX[i]\nz = y\n",
 			want:   []Finding{advisoryAt(1, "i")},
-			notes:  []string{skipNoteAt(1)},
 		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			findings, notes := runAdvisory(t, test.source)
 			checkFindings(t, findings, test.want)
-			checkNotes(t, notes, test.notes)
+			checkNotes(t, notes, nil)
 		})
 	}
 }
@@ -217,15 +215,21 @@ func TestForLoopSemantics(t *testing.T) {
 			notes:  []string{skipNoteAt(1)},
 		},
 		{
-			name:   "a non-strict header degrades the whole loop",
+			name: "a non-strict header still models the loop behind its note",
+			// The header's own reads go unchecked behind the per-stop note;
+			// the body is walked with the loop semantics, so its reads are
+			// checked against the incoming state.
 			source: "for i = 1 to 2 extra\nw = q\nnext i\n",
+			want:   []Finding{advisoryAt(2, "q")},
 			notes:  []string{skipNoteAt(1)},
 		},
 		{
-			name:   "an expression index in the range notes the header and coverage continues",
+			name: "an expression index in the range leaves coverage whole",
+			// The indexed range read is not resolvable and not reported;
+			// the header's plain reads and the rest of the path keep their
+			// coverage, and the flip retired the per-stop note.
 			source: "for i = 1 to PX[j]\nx = 1\nnext i\ny = q\n",
 			want:   []Finding{advisoryAt(1, "j"), advisoryAt(4, "q")},
-			notes:  []string{skipNoteAt(1)},
 		},
 	}
 	for _, test := range tests {
@@ -268,12 +272,13 @@ func TestNeverRunsPartition(t *testing.T) {
 			want:   []Finding{advisoryAt(2, "q")},
 		},
 		{
-			name: "an expression-index read in a never-runs header still gets its note",
+			name: "an expression-index read in a never-runs header stays checked",
 			// The header parse is strict, so the indexed read reaches the
-			// advisory even though the loop never runs.
+			// advisory even though the loop's body is not checked; the
+			// per-stop note the indexed read once earned is gone.
 			source: "for total = 1 to PX[j]\nx = 1\nnext total\n",
 			want:   []Finding{advisoryAt(1, "j")},
-			notes:  []string{skipNoteAt(1), neverRunsNoteAt(1)},
+			notes:  []string{neverRunsNoteAt(1)},
 		},
 	}
 	for _, test := range tests {
@@ -312,10 +317,11 @@ func TestRepeatLoopSemantics(t *testing.T) {
 			notes:  []string{skipNoteAt(3)},
 		},
 		{
-			name:   "an expression index in the until notes the condition and coverage continues",
+			name: "an expression index in the until leaves coverage whole",
+			// The indexed read is not resolvable and not reported; the flip
+			// retired the per-stop note.
 			source: "repeat\nx = 1\nuntil PX[i]\ny = q\n",
 			want:   []Finding{advisoryAt(3, "i"), advisoryAt(4, "q")},
-			notes:  []string{skipNoteAt(3)},
 		},
 	}
 	for _, test := range tests {
@@ -327,30 +333,32 @@ func TestRepeatLoopSemantics(t *testing.T) {
 	}
 }
 
-func TestSelectCaseBlocksDegradeAsOneStatement(t *testing.T) {
-	tests := []struct {
-		name   string
-		source string
-		notes  []string
-	}{
-		{
-			name:   "the whole select block is skipped, analysis resumes after it",
-			source: "selectCase x\nw = q\nendSelect\nz = 1\n",
-			notes:  []string{skipNoteAt(1)},
-		},
-		{
-			name:   "an unclosed select block degrades to the end of the script",
-			source: "selectCase x\nw = q\n",
-			notes:  []string{skipNoteAt(1)},
-		},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			findings, notes := runAdvisory(t, test.source)
-			checkFindings(t, findings, nil)
-			checkNotes(t, notes, test.notes)
-		})
-	}
+func TestSelectCaseWalksItsBranches(t *testing.T) {
+	// The selectCase stop is gone: the test expression's reads are checked,
+	// every branch is walked with the case-dispatch join (exactly one branch
+	// runs), and a statement the parser filed directly under the selection
+	// runs where it stands.
+	findings, notes := runAdvisory(t, "selectCase x\nw = q\nendSelect\nz = 1\n")
+	checkFindings(t, findings, []Finding{advisoryAt(1, "x"), advisoryAt(2, "q")})
+	checkNotes(t, notes, nil)
+
+	findings, notes = runAdvisory(t, "selectCase x\nw = q\n")
+	checkFindings(t, findings, []Finding{advisoryAt(1, "x"), advisoryAt(2, "q")})
+	checkNotes(t, notes, nil)
+}
+
+func TestSelectCaseBranchJoin(t *testing.T) {
+	// Exactly one branch runs, so only the names every branch leaves
+	// assigned survive the selection; a branch that assigns nothing keeps
+	// nothing alive for the statements after it.
+	findings, notes := runAdvisory(t, "selectCase mode\ncase 1\n    a = 1\ncase 2\n    b = 1\nendSelect\nz = a\n")
+	checkFindings(t, findings, []Finding{advisoryAt(1, "mode"), advisoryAt(7, "a")})
+	checkNotes(t, notes, nil)
+
+	// A name both branches assign survives the join.
+	findings, notes = runAdvisory(t, "selectCase mode\ncase 1\n    a = 1\ncaseElse\n    a = 2\nendSelect\nz = a\n")
+	checkFindings(t, findings, []Finding{advisoryAt(1, "mode")})
+	checkNotes(t, notes, nil)
 }
 
 func TestNotesAreReportedInLineOrder(t *testing.T) {
@@ -414,7 +422,7 @@ func TestNonSeparatorElseMarkerFallsThrough(t *testing.T) {
 	checkNotes(t, notes, []string{skipNoteAt(3)})
 }
 
-func TestUnrecognizedForHeaderDegradesLineByLine(t *testing.T) {
+func TestUnrecognizedForHeaderModelsTheLoop(t *testing.T) {
 	tests := []struct {
 		name   string
 		source string
@@ -422,19 +430,18 @@ func TestUnrecognizedForHeaderDegradesLineByLine(t *testing.T) {
 		notes  []string
 	}{
 		{
-			// A header the header-shape check does not recognize never
-			// opened a loop the scan could pair, so nothing here is a
-			// loop: the header and the closer each degrade as the
-			// unsupported statements they run as.
-			name:   "header and closer each earn their note",
-			source: "for bin = to 3\nnext bin\n",
-			notes:  []string{skipNoteAt(1), skipNoteAt(2)},
+			// A header the strict parse rejects keeps its per-stop note for
+			// the header's own reads; the closer is structure and the loop
+			// is modeled, so the closer's index survives.
+			name:   "the header earns its note and the loop is modeled",
+			source: "for bin = to 3\nnext bin\nx = bin\n",
+			notes:  []string{skipNoteAt(1)},
 		},
 		{
-			name:   "the block's own lines keep their own coverage",
+			name:   "the body's reads keep their own coverage",
 			source: "for bin = to 3\nx = q\nnext bin\n",
 			want:   []Finding{advisoryAt(2, "q")},
-			notes:  []string{skipNoteAt(1), skipNoteAt(3)},
+			notes:  []string{skipNoteAt(1)},
 		},
 		{
 			name:   "an unclosed unrecognized header leaves the body walked",
