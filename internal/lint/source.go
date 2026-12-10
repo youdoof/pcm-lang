@@ -1,29 +1,12 @@
 package lint
 
-import (
-	"strings"
-
-	"pcm-lang/internal/syntax"
-)
+import "strings"
 
 type sourceLine struct {
 	number     int
 	text       string // trimmed source, excluding the comment
 	maskedCode string // each byte inside a quoted literal is masked with a quote
 	wellQuoted bool
-}
-
-func sourceLines(source string) []sourceLine {
-	var lines []sourceLine
-	for number, line := range strings.Split(source, "\n") {
-		text := syntax.CutComment(line)
-		if text == "" {
-			continue
-		}
-		maskedCode, wellQuoted := maskStrings(text)
-		lines = append(lines, sourceLine{number + 1, text, maskedCode, wellQuoted})
-	}
-	return lines
 }
 
 func isJumpLabel(text string) bool {

@@ -14,8 +14,7 @@ import (
 // count derives from the parsed tree and the tree-sourced block walk: the
 // lines the parse produced statements for and the quoting state it recorded
 // per line, the blocks that walk paired and discarded, and the per-line
-// recognition the parser recorded — nothing re-derives them from the
-// preprocessed lines.
+// recognition the parser recorded. No separate pass re-derives them.
 func coverageNotes(tree *syntax.Tree, blocks []block, dropped int) []string {
 	read, skipped := countLines(tree)
 	notes := []string{

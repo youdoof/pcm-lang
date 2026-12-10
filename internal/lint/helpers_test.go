@@ -76,13 +76,14 @@ func firstStatement(t *testing.T, tree *syntax.Tree) *syntax.Stmt {
 	return tree.Stmts[0]
 }
 
+// lineOf builds the masked-line view of a single source line — the comment
+// cut, string mask, and quoting state the statement-level checks read
+// through — the same construction statementLine performs per statement.
 func lineOf(t *testing.T, text string) sourceLine {
 	t.Helper()
-	lines := sourceLines(text)
-	if len(lines) != 1 {
-		t.Fatalf("sourceLines(%q) returned %d lines, want 1", text, len(lines))
-	}
-	return lines[0]
+	text = syntax.CutComment(text)
+	masked, wellQuoted := maskStrings(text)
+	return sourceLine{1, text, masked, wellQuoted}
 }
 
 func kindToken(kind shapeKind, text string, level int) shapeToken {
