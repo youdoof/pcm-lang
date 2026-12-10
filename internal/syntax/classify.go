@@ -62,6 +62,7 @@ func classifyCommand(stmt *Stmt, tokens []token) {
 	stmt.Kind = Expression
 	var problem string
 	if target, index, indexTokens, value, ok := leadingAssignment(tokens); ok {
+		stmt.AssignmentShaped = true
 		if !validTargetName(target) {
 			stmt.addDiag("invalid assignment target")
 			return
@@ -86,6 +87,7 @@ func classifyCommand(stmt *Stmt, tokens []token) {
 		return
 	}
 	if eq := loneEquals(tokens); eq >= 0 {
+		stmt.AssignmentShaped = true
 		if eq > 0 && (tokens[eq-1].kind == tkName || tokens[eq-1].kind == tkNumber) {
 			stmt.addDiag("invalid assignment target")
 		} else {

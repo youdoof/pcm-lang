@@ -183,7 +183,7 @@ func TestMalformedCloserFindingsReportABareNextCloser(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			_, got := runTreeBlocks(t, test.source)
+			_, got, _ := runTreeBlocks(t, test.source)
 			checkFindings(t, got, test.want)
 		})
 	}
@@ -242,7 +242,7 @@ func TestMalformedCloserFindingsReportAGluedOrExtraCloserTail(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			_, got := runTreeBlocks(t, test.source)
+			_, got, _ := runTreeBlocks(t, test.source)
 			checkFindings(t, got, test.want)
 		})
 	}

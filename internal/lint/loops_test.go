@@ -7,13 +7,13 @@ import (
 )
 
 // runLoopFindings runs the loop checks the way Analyze does: the parsed
-// tree, the shared document-level flow pass over it, and the shipped block
-// pairing that still gates which loops participate.
+// tree, the shared document-level flow pass over it, and the tree-sourced
+// block walk whose shipped pairing gates which loops participate.
 func runLoopFindings(t *testing.T, source string) []Finding {
 	t.Helper()
 	tree, _ := syntax.Parse(source)
 	f := newFlow(tree)
-	blocks, _ := scanBlocks(sourceLines(source))
+	blocks, _, _ := scanTreeBlocks(tree, f)
 	return loopFindings(tree, f, blocks)
 }
 
