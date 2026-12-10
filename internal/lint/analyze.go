@@ -4,6 +4,8 @@ package lint
 import (
 	"sort"
 	"strings"
+
+	"pcm-lang/internal/syntax"
 )
 
 type FindingKind string
@@ -35,7 +37,8 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	lines := sourceLines(source)
 	blocks, dropped := scanBlocks(lines)
 	findings := blockFindings(blocks)
-	findings = append(findings, unterminatedStringFindings(lines)...)
+	parsed, _ := syntax.Parse(source)
+	findings = append(findings, unterminatedStringFindings(parsed)...)
 	findings = append(findings, malformedHeaderFindings(lines)...)
 	findings = append(findings, malformedCloserFindings(lines)...)
 	findings = append(findings, caseElseFindings(lines, blocks)...)

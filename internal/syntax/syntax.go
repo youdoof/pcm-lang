@@ -59,6 +59,13 @@ type Stmt struct {
 
 	Degraded bool
 	Diags    []Diagnostic
+
+	// Unterminated reports that the statement's own line ends inside a
+	// string literal, as the lexer's string-token scan decided. Inline
+	// statements split out of a header do not set it: the header split is
+	// quote-blind, so its fragment can look unterminated on a line whose
+	// quotes close.
+	Unterminated bool
 }
 
 func (stmt *Stmt) addDiag(message string) {
@@ -90,6 +97,7 @@ func Parse(source string) (*Tree, []Diagnostic) {
 			// The rest of the line is string content; the one diagnostic
 			// stands for the whole line.
 			stmt.Kind = Expression
+			stmt.Unterminated = true
 			stmt.addDiag("unterminated string literal")
 			p.append(stmt)
 			continue
