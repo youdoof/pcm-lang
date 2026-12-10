@@ -70,11 +70,11 @@ const (
 )
 
 // openBlockStack tracks the blocks opened but not yet closed during one pass
-// over the source lines. scanBlocks and the malformed-closer check walk the
-// same stack across the same block boundaries — the same openings are pushed,
-// the same closer matches the same innermost open kind, and the same matched
-// openings are discarded — so the tracking lives here once and the two walks
-// cannot drift. The uncertainty flags only ever demote a block from the
+// over the block boundaries. scanBlocks and the tree-sourced scanTreeBlocks
+// walk the same stack across the same boundaries — the same openings are
+// pushed, the same closer matches the same innermost open kind, and the same
+// matched openings are discarded — so the tracking lives here once and the
+// walks cannot drift. The uncertainty flags only ever demote a block from the
 // reliable pairing; the closer check never reads them.
 type openBlockStack struct {
 	entries []openBlock
@@ -134,53 +134,6 @@ func (s *openBlockStack) markUncertain(kind blockKind) {
 			s.entries[i].uncertain = true
 		}
 	}
-}
-
-// malformedCloserFindings reports next-prefixed lines whose tail is not a
-// single index identifier when they would close an open for block — the
-// context in which CALYPSO loses the loop variable. With no open for block
-// the same line shapes stay silent, including a line-initial glued prefix at
-// top level and a bare next at top level. The open-block tracking is the
-// openBlockStack that scanBlocks walks, so a reported closer is the same one
-// the scan drops as malformed; the pairing itself degrades through the
-// uncertain-block path.
-// Lines with unreliable quoting keep their shipped silence: the
-// unterminated-string check is the only check that fires on them.
-func malformedCloserFindings(lines []sourceLine) []Finding {
-	var findings []Finding
-	var stack openBlockStack
-	for _, line := range lines {
-		kind, closes, valid := blockBoundary(line)
-		if kind == (blockKind{}) {
-			continue
-		}
-		if !closes {
-			stack.open(kind, line, valid)
-			continue
-		}
-		match := stack.matchCloser(kind)
-		if match < 0 {
-			continue
-		}
-		if kind == forBlock && line.wellQuoted {
-			switch suffix := nextIndex(line.maskedCode); {
-			case suffix == "":
-				findings = append(findings, Finding{
-					Line:    line.number,
-					Kind:    Error,
-					Message: bareNextCloserMessage,
-				})
-			case !forIndexName.MatchString(suffix):
-				findings = append(findings, Finding{
-					Line:    line.number,
-					Kind:    Error,
-					Message: gluedNextCloserMessage,
-				})
-			}
-		}
-		stack.close(match)
-	}
-	return findings
 }
 
 // scanBlocks returns the reliably paired blocks and the count of openings
