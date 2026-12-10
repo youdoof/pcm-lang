@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"pcm-lang/internal/syntax"
 	"regexp"
 	"strings"
 )
@@ -101,41 +102,72 @@ func assignmentTarget(maskedCode string) (string, bool) {
 	return strings.TrimSpace(target), true
 }
 
-func assignmentFindings(lines []sourceLine) []Finding {
+// assignmentFindings evaluates the assignment checks over the parsed tree.
+// A clean assignment carries its target, index, and value as structure: the
+// parser validated the target before recording it, so the invalid-target
+// classification has nothing left to say for one, and the quoted-Boolean
+// check reads the parsed value expression. Every other statement — the
+// mis-shaped assignments the parser degraded, and the statement kinds that
+// are not assignments — keeps the first-= cut classification: their
+// precise diagnostics are the deliberate flip's content, and the cut is
+// what reproduces today's messages for them (the two-name target, the
+// digit-leading targets, and the `x >= value` cut artifacts alike).
+func assignmentFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
-	for _, line := range lines {
-		if !line.wellQuoted {
-			continue
+	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
+		line, ok := statementLine(stmt)
+		if !ok || isJumpLabel(line.text) {
+			return
 		}
-		target, assigned := assignmentTarget(line.maskedCode)
-		if !assigned {
-			continue
+		if stmt.Kind == syntax.Assignment {
+			// The tree carries only parser-validated targets, and every shape
+			// invalidTargetMessage classifies requires a target the parser
+			// would have rejected: a digit-leading name, a digit-leading
+			// indexed base, two plain names, and the digit-leading
+			// multi-token target. A tree target therefore classifies silent,
+			// and the quoted-Boolean check is the finding this branch can
+			// raise. What a mis-shaped target reports is the flip's
+			// decision, once the parser carries the mis-shaped target
+			// itself; until then the mis-shapes keep the first-= cut below.
+			if content, ok := literalValue(stmt.Value); ok && isBooleanLiteral(content) {
+				findings = append(findings, quotedBooleanFinding(stmt.Line, content))
+			}
+			return
 		}
-		// A digit-leading single token is recognized as a label before assignments.
-		if isJumpLabel(line.text) {
-			continue
-		}
-		if message, invalid := invalidTargetMessage(target); invalid {
-			findings = append(findings, Finding{
-				Line:    line.number,
-				Kind:    Error,
-				Message: message,
-			})
+		if target, assigned := assignmentTarget(line.maskedCode); assigned {
+			if message, invalid := invalidTargetMessage(target); invalid {
+				findings = append(findings, Finding{stmt.Line, Error, message})
+			}
 		}
 		if content, ok := assignedLiteral(line); ok && isBooleanLiteral(content) {
-			findings = append(findings, Finding{
-				Line:    line.number,
-				Kind:    Warning,
-				Message: "The parameter holds the text \"" + content + "\", not a Boolean. Use true or false without quotes.",
-			})
+			findings = append(findings, quotedBooleanFinding(stmt.Line, content))
 		}
-	}
+	})
 	return findings
+}
+
+// literalValue returns the content of a parsed value when that value is
+// exactly one string literal, with the doubled-quote escape undone.
+func literalValue(value *syntax.Expr) (string, bool) {
+	if value == nil || value.Kind != syntax.StringExpr {
+		return "", false
+	}
+	content := value.Text[1 : len(value.Text)-1]
+	return strings.ReplaceAll(content, `""`, `"`), true
+}
+
+// quotedBooleanFinding builds the quoted-Boolean warning for one literal
+// content; the message is composed inline in production, so the literal
+// lives here.
+func quotedBooleanFinding(line int, content string) Finding {
+	return Finding{line, Warning, "The parameter holds the text \"" + content + "\", not a Boolean. Use true or false without quotes."}
 }
 
 // assignedLiteral returns the content of the assigned value when that value is
 // exactly one string literal. Masking replaces bytes one for one, so the
-// assignment's position in the masked code locates the same value in the text.
+// assignment's position in the masked code locates the same value in the text,
+// and the trimmed views of the two strings have the same length by
+// construction.
 func assignedLiteral(line sourceLine) (string, bool) {
 	assign := strings.IndexByte(line.maskedCode, '=')
 	if assign < 0 {
@@ -146,9 +178,6 @@ func assignedLiteral(line sourceLine) (string, bool) {
 		return "", false
 	}
 	textValue := strings.TrimSpace(line.text[assign+1:])
-	if len(textValue) != len(maskedValue) {
-		return "", false
-	}
 	return strings.ReplaceAll(textValue[1:len(textValue)-1], `""`, `"`), true
 }
 
