@@ -44,7 +44,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	findings = append(findings, malformedHeaderFindings(parsed)...)
 	findings = append(findings, malformedClosers...)
 	findings = append(findings, caseElseFindings(fl)...)
-	findings = append(findings, loopFindings(lines, blocks)...)
+	findings = append(findings, loopFindings(parsed, fl, blocks)...)
 	findings = append(findings, assignmentFindings(parsed)...)
 	findings = append(findings, stringIndexFindings(parsed)...)
 	findings = append(findings, expressionShapeFindings(lines)...)
