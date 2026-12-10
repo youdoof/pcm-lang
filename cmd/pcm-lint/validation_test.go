@@ -117,6 +117,8 @@ func TestValidationFindingOrdering(t *testing.T) {
 		errFinding("many", 2, "The if statement is missing its then.") +
 		errFinding("many", 3, "The selectCase statement is missing its test expression.") +
 		errFinding("many", 4, "The until statement is missing its condition.") +
+		errFinding("many", 4, "This until closes the selectCase block opened at line 3. Close each block with its own closing keyword.") +
+		errFinding("many", 5, "This selection has no case branch, so only its caseElse can run. Add at least one case.") +
 		errFinding("many", 6, "No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.") +
 		errFinding("many", 8, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.") +
 		errFinding("many", 9, "The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.") +
@@ -136,11 +138,15 @@ func TestValidationFindingOrdering(t *testing.T) {
 		warning("many", 22, "step 0 adds nothing to the index and the loop can repeat indefinitely. Use a nonzero step.") +
 		errFinding("many", 23, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.") +
 		errFinding("many", 24, "The assignment target 5delta is not a valid parameter name; parameter names cannot start with a digit. Rename the target.") +
+		errFinding("many", 25, "This selection has no case branch, so only its caseElse can run. Add at least one case.") +
 		errFinding("many", 26, "No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.") +
 		warning("many", 28, `The parameter holds the text "TRUE", not a Boolean. Use true or false without quotes.`) +
 		errFinding("many", 29, "The selectCase statement is missing its test expression.") +
+		errFinding("many", 30, "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.") +
 		errFinding("many", 30, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.") +
+		errFinding("many", 31, "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.") +
 		errFinding("many", 31, "A closing parenthesis is missing on this line. Add it where the expression ends.") +
+		errFinding("many", 32, "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.") +
 		errFinding("many", 32, "The assignment target 6epsilon is not a valid parameter name; parameter names cannot start with a digit. Rename the target.")
 
 	checkRun(t, dir, []string{"many"}, want, "", 1)

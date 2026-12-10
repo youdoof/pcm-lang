@@ -91,6 +91,7 @@ func TestLintBlockTerminators(t *testing.T) {
 			"open.txt:4: error: Missing next for this for block.\n"+
 			"open.txt:5: error: Missing until for this repeat block.\n"+
 			"open.txt:6: error: Missing endSelect for this selectCase block.\n"+
+			"open.txt:7: error: This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.\n"+
 			"upper:1: error: Missing endif for this if block.\n"+
 			"partial:1: error: Missing endif for this if block.\n", "", 1)
 }
@@ -117,9 +118,15 @@ func TestLintAmbiguousBoundaries(t *testing.T) {
 	writeScript(t, dir, "literals", "\"if ready then\"\nif \"a\"\" then for b\" == label then // opening\nmessage(\"a//b\")\n\"endif\"\n")
 
 	checkRun(t, dir, []string{"crossed", "malformed", "malformed-closer", "branches", "literals"},
-		"crossed:6: error: Missing until for this repeat block.\n"+
+		"crossed:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.\n"+
+			"crossed:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.\n"+
+			"crossed:6: error: Missing until for this repeat block.\n"+
 			"malformed:1: error: Missing endif for this if block.\n"+
 			"malformed:5: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.\n"+
+			"branches:1: error: This else has no open if. Remove it or add the if it belongs to.\n"+
+			"branches:2: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
+			"branches:3: error: This caseElse has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
+			"branches:6: error: The if at line 4 already has an else. Remove the second else.\n"+
 			"literals:2: error: Missing endif for this if block.\n", "", 1)
 }
 

@@ -1,0 +1,197 @@
+package lint
+
+import (
+	"fmt"
+	"strings"
+
+	"pcm-lang/internal/syntax"
+)
+
+// The structural Quirk findings: the shapes the Grammar document's Quirk
+// table gives a decided severity, read from the parsed tree and the shared
+// flow pass. Each shape's dial (docs/grammar.md, "The Quirk table") decides
+// the finding kind here; a recorded silence — a bare next with no open
+// block, and any next closer with no open block (docs/lint.md, "Malformed
+// next closer") — stays silent.
+
+const (
+	elseifMessage               = "PCM has no elseif; nest an if inside else to test another condition in the alternative branch."
+	caseAfterCaseElseMesage     = "This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse."
+	caseElseTrailingTextMessage = "This caseElse carries text after it; the documented form is caseElse alone. Remove the text."
+	caseNoMatchMessage          = "This case line has no match list. Write at least one value, range, or is-comparison to match."
+	selectNoCaseMessage         = "This selection has no case branch, so only its caseElse can run. Add at least one case."
+	outsideCaseMessage          = "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch."
+	secondElseMessage           = "The if at line %d already has an else. Remove the second else."
+	noOpenIfMessage             = "This else has no open if. Remove it or add the if it belongs to."
+	noOpenSelectionMessage      = "This %s has no open selectCase. Remove it or add the selectCase it belongs to."
+	strayCloserMessage          = "This %s closes no open block. Remove it or add the block it should close."
+	wrongCloserMessage          = "This %s closes the %s block opened at line %d. Close each block with its own closing keyword."
+	gotoTargetMessage           = "A goto needs exactly one destination: a label name or a number. Write the destination after goto."
+)
+
+// closerKeyword names the closing keyword a statement kind stands for, as
+// the guide writes it.
+func closerKeyword(kind syntax.Kind) string {
+	switch kind {
+	case syntax.EndIf:
+		return "endif"
+	case syntax.Next:
+		return "next"
+	case syntax.Until:
+		return "until"
+	case syntax.EndSelect:
+		return "endSelect"
+	}
+	return string(kind)
+}
+
+// quirkFindings reports the structural quirks the parser and the flow pass
+// record as tree shape:
+//
+//   - quirk 3, an elseif line (error): the documented alternative branch
+//     nests an if inside else, so elseif is not a documented form.
+//   - quirk 11, a case or caseElse branch after the selection's caseElse
+//     (error); quirk 14, a caseElse with trailing text or a case with no
+//     match list (error); quirk 15, a selection that closed with no case
+//     (error); quirk 16, a statement directly under a selection (error) —
+//     all read from the selection's real case structure.
+//   - quirk 17, a closer or branch with no open block or of the wrong kind
+//     (error): the flow pass knows which closer consumed which block, so a
+//     crossed closer is named instead of guessed by prefix. A next closer
+//     with no open block stays silent, per the recorded silences.
+//   - quirk 21, a goto without exactly one destination (warning).
+func quirkFindings(tree *syntax.Tree, fl *flow) []Finding {
+	closed := make(map[*syntax.Stmt]bool, len(fl.blocks))
+	var findings []Finding
+	add := func(f Finding) {
+		findings = append(findings, f)
+	}
+	for _, blk := range fl.blocks {
+		if blk.closer == nil {
+			continue
+		}
+		closed[blk.closer] = true
+		if !blk.paired {
+			// Quirk 17: the closer consumed a block of another kind.
+			add(Finding{blk.closer.Line, Error, fmt.Sprintf(wrongCloserMessage,
+				closerKeyword(blk.closer.Kind), blockWord(blk.stmt.Kind), blk.stmt.Line)})
+		}
+	}
+	walkQuirks(tree.Stmts, quirkScope{}, closed, add)
+	return findings
+}
+
+// quirkScope carries what the walk needs to judge a statement against its
+// enclosing block: the parent statement and whether the walk is inside the
+// parent's else body, plus the case values the enclosing selection has
+// already matched (nil outside a selection).
+type quirkScope struct {
+	parent     *syntax.Stmt
+	inElse     bool
+	caseValues map[string]bool
+}
+
+func walkQuirks(stmts []*syntax.Stmt, scope quirkScope, closed map[*syntax.Stmt]bool, add func(Finding)) {
+	for _, stmt := range stmts {
+		quirkStatementFindings(stmt, scope, closed, add)
+		walkQuirks(stmt.Body, quirkScope{parent: stmt, caseValues: scope.caseValues}, closed, add)
+		walkQuirks(stmt.ElseBody, quirkScope{parent: stmt, inElse: true, caseValues: scope.caseValues}, closed, add)
+	}
+}
+
+// quirkStatementFindings judges one statement against its scope.
+func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, closed map[*syntax.Stmt]bool, add func(Finding)) {
+	switch stmt.Kind {
+	case syntax.Expression:
+		if fields := strings.Fields(stmt.Text); len(fields) > 0 && strings.EqualFold(fields[0], "elseif") {
+			add(Finding{stmt.Line, Error, elseifMessage}) // quirk 3
+		}
+	case syntax.Goto:
+		if stmt.Label == "" {
+			add(Finding{stmt.Line, Warning, gotoTargetMessage}) // quirk 21
+		}
+	case syntax.Else:
+		switch {
+		case scope.parent == nil || scope.parent.Kind != syntax.If:
+			add(Finding{stmt.Line, Error, noOpenIfMessage}) // quirk 17
+		case scope.inElse:
+			add(Finding{stmt.Line, Error, fmt.Sprintf(secondElseMessage, scope.parent.Line)}) // quirk 17
+		}
+	case syntax.Case, syntax.CaseElse:
+		if scope.parent == nil || scope.parent.Kind != syntax.SelectCase {
+			add(Finding{stmt.Line, Error, fmt.Sprintf(noOpenSelectionMessage, blockWord(stmt.Kind))}) // quirk 17
+		}
+	case syntax.EndIf, syntax.Until, syntax.EndSelect:
+		if !closed[stmt] {
+			add(Finding{stmt.Line, Error, fmt.Sprintf(strayCloserMessage, closerKeyword(stmt.Kind))}) // quirk 17
+		}
+	case syntax.SelectCase:
+		selectionQuirkFindings(stmt, add)
+	}
+}
+
+// selectionQuirkFindings judges one selection's real case structure: the
+// branch order (quirk 11), the branch shapes (quirk 14), a statement
+// outside a case branch (quirk 16), and — when the selection reached its
+// endSelect — the no-case selection (quirk 15).
+func selectionQuirkFindings(stmt *syntax.Stmt, add func(Finding)) {
+	seenCaseElse := false
+	hasCase := false
+	for _, child := range stmt.Body {
+		switch child.Kind {
+		case syntax.Case, syntax.CaseElse:
+			if seenCaseElse {
+				add(Finding{child.Line, Error, caseAfterCaseElseMesage}) // quirk 11
+			}
+			if child.Kind == syntax.Case {
+				hasCase = true
+				if len(child.Matches) == 0 {
+					add(Finding{child.Line, Error, caseNoMatchMessage}) // quirk 14
+				}
+			} else {
+				seenCaseElse = true
+				if caseElseTail(child.Text) != "" {
+					add(Finding{child.Line, Error, caseElseTrailingTextMessage}) // quirk 14
+				}
+			}
+		case syntax.EndSelect, syntax.EndIf, syntax.Next, syntax.Until:
+			// A closer appended to the selection's body is the crossed-closer
+			// shape the flow pass reports (quirk 17); it is not a statement
+			// outside a case branch.
+		default:
+			add(Finding{child.Line, Error, outsideCaseMessage}) // quirk 16
+		}
+	}
+	if !hasCase && len(stmt.Body) > 0 && stmt.Body[len(stmt.Body)-1].Kind == syntax.EndSelect {
+		add(Finding{stmt.Line, Error, selectNoCaseMessage}) // quirk 15
+	}
+}
+
+// caseElseTail returns the text after a caseElse statement's leading
+// keyword, when the line carries any.
+func caseElseTail(text string) string {
+	fields := strings.Fields(text)
+	if len(fields) == 0 || !strings.EqualFold(fields[0], "caseElse") {
+		return ""
+	}
+	return strings.TrimSpace(text[len(fields[0]):])
+}
+
+// blockWord names a statement kind the way the findings speak of it.
+func blockWord(kind syntax.Kind) string {
+	switch kind {
+	case syntax.Case:
+		return "case"
+	case syntax.CaseElse:
+		return "caseElse"
+	case syntax.If:
+		return "if"
+	case syntax.For:
+		return "for"
+	case syntax.Repeat:
+		return "repeat"
+	case syntax.SelectCase:
+		return "selectCase"
+	}
+	return closerKeyword(kind)
+}

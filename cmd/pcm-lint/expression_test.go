@@ -69,10 +69,11 @@ endif
 	checkRun(t, dir, []string{"mixed.para"},
 		warning("mixed.para", 1, comparisonGroupingMessage)+
 			warning("mixed.para", 3, comparisonGroupingMessage)+
+			"mixed.para:5: error: This until closes no open block. Remove it or add the block it should close.\n"+
 			warning("mixed.para", 5, comparisonGroupingMessage)+
 			warning("mixed.para", 6, comparisonGroupingMessage)+
 			warning("mixed.para", 7, comparisonGroupingMessage)+
-			warning("mixed.para", 9, comparisonGroupingMessage), "", 0)
+			warning("mixed.para", 9, comparisonGroupingMessage), "", 1)
 }
 
 func TestLintGroupedComparisonsStayQuiet(t *testing.T) {

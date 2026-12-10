@@ -38,8 +38,12 @@ message("ready") // goto packDone
 func TestLintBareGotoDoesNotSkipExternalParameters(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "bare", "message(sampleCount)\n  goto // no destination\n")
+	// The bare goto earns quirk 21's warning as well as the advisory's
+	// per-statement note.
 	checkRun(t, dir, []string{"--external-params", "bare"},
-		advisory("bare", 1, "sampleCount")+stopNote("bare", 2), "", 0)
+		advisory("bare", 1, "sampleCount")+
+			"bare:2: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.\n"+
+			stopNote("bare", 2), "", 0)
 }
 
 func TestLintExternalParametersContinuePastUnjumpedLabels(t *testing.T) {

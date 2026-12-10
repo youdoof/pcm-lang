@@ -37,9 +37,11 @@ func TestLintVerboseSkippedAndDroppedAndNonPCMAndEmpty(t *testing.T) {
 			"skipped.para: note: Coverage: read 3 lines; skipped 1 with unclosed quoting.\n"+
 			"skipped.para: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.\n", "", 1)
 	checkRun(t, dir, []string{"-v", "dropped.para"},
-		"dropped.para: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.\n"+
+		"dropped.para:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.\n"+
+			"dropped.para:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.\n"+
+			"dropped.para: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.\n"+
 			"dropped.para: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\n"+
-			"dropped.para: note: Coverage: dropped 2 blocks as uncertain.\n", "", 0)
+			"dropped.para: note: Coverage: dropped 2 blocks as uncertain.\n", "", 1)
 	checkRun(t, dir, []string{"-v", "not-pcm.txt"},
 		"not-pcm.txt: note: Coverage: read 2 lines; skipped 0 with unclosed quoting.\n"+
 			"not-pcm.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\n"+

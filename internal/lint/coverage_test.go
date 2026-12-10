@@ -28,10 +28,14 @@ func TestAnalyzeCoverageNotesReportSkippedLines(t *testing.T) {
 }
 
 func TestAnalyzeCoverageNotesReportDroppedBlocks(t *testing.T) {
-	// The crossed endif and next drop both openings; the findings stay
-	// empty and the exit status would not change either.
+	// The crossed endif and next drop both openings; the coverage notes
+	// still report the drop, and the structural quirk findings name the
+	// crossing the drop used to hide.
 	findings, notes := Analyze("if a then\nfor b = 1 to 2\nendif\nnext b\n", Options{Verbose: true})
-	checkFindings(t, findings, nil)
+	checkFindings(t, findings, []Finding{
+		{3, Error, "This endif closes the for block opened at line 2. Close each block with its own closing keyword."},
+		{4, Error, "This next closes the if block opened at line 1. Close each block with its own closing keyword."},
+	})
 	checkNotes(t, notes, []string{
 		"Coverage: read 4 lines; skipped 0 with unclosed quoting.",
 		"Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.",
@@ -106,13 +110,19 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 		wantMarker bool
 	}{
 		{
-			name:       "a degraded goto is still a recognized keyword form",
+			name: "a degraded goto is still a recognized keyword form",
+			// The goto's missing destination is quirk 21's warning; the line
+			// itself is still a recognized keyword form.
 			source:     "goto\n",
+			findings:   []Finding{{1, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto."}},
 			wantMarker: false,
 		},
 		{
-			name:       "a degraded closer is still a recognized keyword form",
+			name: "a degraded closer is still a recognized keyword form",
+			// The stray endif is quirk 17's error; the line itself is still
+			// a recognized keyword form.
 			source:     "endif extra\n",
+			findings:   []Finding{{1, Error, "This endif closes no open block. Remove it or add the block it should close."}},
 			wantMarker: false,
 		},
 		{
