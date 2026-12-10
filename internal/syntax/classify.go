@@ -22,37 +22,32 @@ func leadingWord(text string) (word string, rest string, ok bool) {
 
 func classifyGoto(stmt *Stmt, rest string) {
 	stmt.Kind = Goto
-	target := strings.TrimSpace(rest)
+	tokens, _ := lexLine(rest)
 	switch {
-	case target == "":
+	case len(tokens) == 0:
 		stmt.addDiag("goto without a target")
-	case len(singleField(target)) != 1:
-		stmt.addDiag("malformed goto target")
+	case len(tokens) == 1 && (tokens[0].kind == tkName || tokens[0].kind == tkNumber):
+		// Exactly one destination token: a label's text, never evaluated.
+		stmt.Label = tokens[0].text
 	default:
-		stmt.Label = target
+		stmt.addDiag("malformed goto target")
 	}
 }
 
-// isSeparator is the script scanner's token separator: any character at
-// or below space.
-func isSeparator(r rune) bool { return r <= ' ' }
-
-func singleField(text string) []string {
-	return strings.FieldsFunc(text, isSeparator)
-}
-
 // classifyLabelOrCommand recognizes the two label forms and otherwise
-// treats the line as a command: an assignment or an expression.
+// treats the line as a command: an assignment or an expression. A
+// numbered label is a bare number standing alone on the line; a name
+// label is one name followed by a colon, the colon dropped.
 func classifyLabelOrCommand(stmt *Stmt, tokens []token, text string) {
-	if len(tokens) > 0 && tokens[0].kind == tkNumber && len(singleField(text)) == 1 {
+	if len(tokens) == 1 && tokens[0].kind == tkNumber {
 		stmt.Kind = Label
 		stmt.Label = text
 		return
 	}
-	if len(text) > 1 && text[len(text)-1] == ':' && len(tokens) == 2 &&
-		tokens[0].kind == tkName && tokens[1].text == ":" {
+	if len(tokens) == 2 && text[len(text)-1] == ':' &&
+		tokens[0].kind == tkName && tokens[1].text == ":" && validTargetName(tokens[0]) {
 		stmt.Kind = Label
-		stmt.Label = text[:len(text)-1]
+		stmt.Label = strings.TrimSpace(text[:len(text)-1])
 		return
 	}
 	classifyCommand(stmt, tokens)
