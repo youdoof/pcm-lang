@@ -32,7 +32,7 @@ cover:
 	@total=$$(go tool cover -func=cover.out | awk '/^total:/ {sub(/%/,"",$$3); print $$3}'); \
 	rm -f cover.out; \
 	echo "internal/lint statement coverage: $${total}%"; \
-	if awk -v t="$$total" 'BEGIN { exit !(t + 0 < 97.6) }'; then \
+	if awk -v t="$$total" 'BEGIN { exit !(t + 0 < 97.7) }'; then \
 		echo "FAIL: internal/lint coverage below the 97.6% floor."; \
 		exit 1; \
 	fi

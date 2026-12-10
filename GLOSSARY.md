@@ -20,6 +20,12 @@ A parameter a **PCM script** reads without assigning it in that script. Its valu
 **PCM linter**:
 A tool that reports potential problems in a **PCM script** without executing it.
 
+**Grammar document**:
+A formal, evidence-labeled description of **PCM**'s syntax — statement forms, token rules, and expression grammar — serving as the contract a tool checks **PCM** constructs against, as distinct from the prose **PCM Language Reference**.
+
+**Quirk**:
+A behavior of **PCM** as implemented in ZEISS CALYPSO 2021 that differs from what the language documentation or a script author would naturally expect. The **PCM linter** reports a quirk it can recognize statically as a finding with its own severity and evidence label, rather than silently tolerating it.
+
 **Shape check**:
 A recognition method that inspects the literal form of an expression — tokens, signs, and grouping structure — without evaluating values. The **PCM linter** uses shape checks wherever a behavior depends only on form, such as a literal `step 0` or operator grouping; the behavior itself carries its evidence label like any other claim. Distinct from value evaluation, which stays out of scope.
 

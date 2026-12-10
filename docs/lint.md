@@ -265,6 +265,24 @@ job:1: warning: The parameter holds the text "true", not a Boolean. Use true or 
 
 ## Expressions
 
+### Single `=` in a condition (error)
+
+A condition written with a single `=` — between `if` and `then`, or after `until` — does not compare. PCM compares with `<`, `>`, `<>`, `==`, `>=`, and `<=`; equality is `==`, and a single `=` marks assignment, which a condition cannot carry.
+
+```text
+if slotsPacked = 4 then
+    packed = true
+endif
+```
+
+```text
+job:1: error: This condition uses a single = where PCM compares with ==. Replace = with ==.
+```
+
+**Documented:** the comparison table defines the comparison operators and gives equality as `==`; a single `=` is the assignment separator, not a comparison operator ("Arithmetic and comparative operators in PCM", p. 1-61). The [expressions reference](reference/expressions.md) states the same rule for conditions and records that the manual's "Logical operators" examples (p. 1-63) sometimes show `=` inside a comparison — an inconsistency in those examples, not a second equality operator. What CALYPSO does at run time with such a condition — whether the condition fails to compare, so neither branch runs, or the `until` loop ends after one pass — is unverified (not verified on an installed 2021 build).
+
+Default because the shape is unambiguous: the tokenizer reads `==`, `<=`, and `>=` as their own tokens, so the check fires only where a lone `=` operator stands in a condition.
+
 ### String literal as index (error)
 
 The brackets of an indexed access hold a quoted string instead of a number.

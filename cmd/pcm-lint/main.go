@@ -39,6 +39,7 @@ Default checks (always on):
   invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.
   unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.
   string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.
+  single = in a condition (error) — the condition compares with a single =; PCM requires == for equality, so the line cannot compare as written.
   unbalanced parentheses (error) — the line leaves a "(" unclosed; add the missing closing parenthesis where the expression ends.
   step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index and can repeat indefinitely.
   loop index reassigned (warning) — the body assigns the loop index, which PCM reads back before adding the step.

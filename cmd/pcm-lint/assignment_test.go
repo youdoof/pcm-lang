@@ -44,7 +44,8 @@ until ready = 1
 `)
 	checkRun(t, dir, []string{"two-names"},
 		"two-names:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
-			"two-names:2: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n", "", 1)
+			"two-names:2: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
+			"two-names:12: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n", "", 1)
 }
 
 func TestLintDigitLeadingIndexedTargets(t *testing.T) {
@@ -86,7 +87,8 @@ offset2 = 12
 `)
 	checkRun(t, dir, []string{"invalid-targets"},
 		"invalid-targets:2: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.\n"+
-			"invalid-targets:5: error: The assignment target 2 offset is not a valid parameter name, so nothing is assigned. Use a single name as the target.\n", "", 1)
+			"invalid-targets:5: error: The assignment target 2 offset is not a valid parameter name, so nothing is assigned. Use a single name as the target.\n"+
+			"invalid-targets:8: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n", "", 1)
 }
 
 func TestLintDigitLeadingAssignments(t *testing.T) {

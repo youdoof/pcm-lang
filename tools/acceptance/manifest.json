@@ -1,5 +1,5 @@
 {
-  "comment": "88-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
+  "comment": "91-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator. Per-OS overrides under expect_windows/expect_linux.",
   "cases": [
     {
       "name": "relative reference file",
@@ -837,7 +837,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE...\n\npcm-lint checks PCM scripts without executing them and prints each finding as \"path:line: kind: message\". Only error findings give exit status 1; warnings, advisories, and notes never do.\n\nOptions:\n  --external-params, -e\n        Run the external-parameter advisory: report bare reads of external parameters — parameters the script reads but does not assign — which the default checks never report. One note names each statement the advisory could not check; a goto anywhere in the script skips the advisory for the whole file.\n  --extra-warnings, -x\n        Turn on the extra warning checks: checks that may fire on correct scripts, so they stay off by default.\n  --verbose, -v\n        Print coverage notes after each file's findings: the content lines read and skipped for unclosed quoting, blocks paired by kind and dropped as uncertain, and, when nothing in a non-empty file was recognized, a note saying so. The notes never change a finding, its order, or the exit status.\n  --help, -h\n        Print this usage text and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nDefault checks (always on):\n  missing block terminator (error) — a recognized block never reaches its closing keyword.\n  for/next index mismatch (error) — the name after next differs from the index in the for header.\n  malformed next closer (error) — a for block closes with a bare next, so the loop variable is lost and the run aborts, or with a tail after next that is not a single index name, so the index name is broken and the body truncates.\n  malformed block header (error) — an if without then, a selectCase without a test expression, or a bare until; other malformed-looking headers stay silent.\n  caseElse without case (error) — only the default branch can run, because no case precedes caseElse.\n  digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.\n  two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.\n  invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.\n  unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.\n  string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.\n  unbalanced parentheses (error) — the line leaves a \"(\" unclosed; add the missing closing parenthesis where the expression ends.\n  step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index and can repeat indefinitely.\n  loop index reassigned (warning) — the body assigns the loop index, which PCM reads back before adding the step.\n  quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text \"true\" or \"false\" instead of the unquoted Boolean.\n  comparison with unparenthesized + or - (warning) — a comparison and a binary + or - share one parenthesis group, which PCM groups at one left-to-right level.\n\nExtra checks, on with --extra-warnings:\n  case-twin names (warning) — a name differs only in case from an earlier one, so the two spellings define separate parameters.\n  and/or mixing (warning) — and and or share one parenthesis group, which PCM groups from left to right.\n  chained ** (warning) — two ** operators share one parenthesis group, which PCM evaluates from left to right.\n\nThe repository's linter guide (docs/lint.md) describes every check with examples.\n",
+        "stdout": "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE...\n\npcm-lint checks PCM scripts without executing them and prints each finding as \"path:line: kind: message\". Only error findings give exit status 1; warnings, advisories, and notes never do.\n\nOptions:\n  --external-params, -e\n        Run the external-parameter advisory: report bare reads of external parameters — parameters the script reads but does not assign — which the default checks never report. One note names each statement the advisory could not check; a goto anywhere in the script skips the advisory for the whole file.\n  --extra-warnings, -x\n        Turn on the extra warning checks: checks that may fire on correct scripts, so they stay off by default.\n  --verbose, -v\n        Print coverage notes after each file's findings: the content lines read and skipped for unclosed quoting, blocks paired by kind and dropped as uncertain, and, when nothing in a non-empty file was recognized, a note saying so. The notes never change a finding, its order, or the exit status.\n  --help, -h\n        Print this usage text and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nDefault checks (always on):\n  missing block terminator (error) — a recognized block never reaches its closing keyword.\n  for/next index mismatch (error) — the name after next differs from the index in the for header.\n  malformed next closer (error) — a for block closes with a bare next, so the loop variable is lost and the run aborts, or with a tail after next that is not a single index name, so the index name is broken and the body truncates.\n  malformed block header (error) — an if without then, a selectCase without a test expression, or a bare until; other malformed-looking headers stay silent.\n  caseElse without case (error) — only the default branch can run, because no case precedes caseElse.\n  digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.\n  two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.\n  invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.\n  unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.\n  string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.\n  single = in a condition (error) — the condition compares with a single =; PCM requires == for equality, so the line cannot compare as written.\n  unbalanced parentheses (error) — the line leaves a \"(\" unclosed; add the missing closing parenthesis where the expression ends.\n  step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index and can repeat indefinitely.\n  loop index reassigned (warning) — the body assigns the loop index, which PCM reads back before adding the step.\n  quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text \"true\" or \"false\" instead of the unquoted Boolean.\n  comparison with unparenthesized + or - (warning) — a comparison and a binary + or - share one parenthesis group, which PCM groups at one left-to-right level.\n\nExtra checks, on with --extra-warnings:\n  case-twin names (warning) — a name differs only in case from an earlier one, so the two spellings define separate parameters.\n  and/or mixing (warning) — and and or share one parenthesis group, which PCM groups from left to right.\n  chained ** (warning) — two ** operators share one parenthesis group, which PCM evaluates from left to right.\n\nThe repository's linter guide (docs/lint.md) describes every check with examples.\n",
         "stderr": ""
       }
     },
@@ -1022,6 +1022,39 @@
       "name": "next closer shapes with no open for block",
       "args": [
         "next-shapes-top-level.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "single = in an if condition",
+      "args": [
+        "condition-equals.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "condition-equals.txt:1: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "single = in an until condition",
+      "args": [
+        "condition-equals-until.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "condition-equals-until.txt:4: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "== in a condition stays quiet",
+      "args": [
+        "condition-equals-quiet.txt"
       ],
       "expect": {
         "exit": 0,
