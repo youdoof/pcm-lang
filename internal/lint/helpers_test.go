@@ -50,12 +50,13 @@ func neverRunsNoteAt(line int) string {
 	return fmt.Sprintf(neverRunsNote, line)
 }
 
-// runAdvisory runs the external-parameter advisory over source.
+// runAdvisory runs the external-parameter advisory over source: the parsed
+// tree plus the shared document-level flow pass, the seam the advisory
+// evaluates over.
 func runAdvisory(t *testing.T, source string) ([]Finding, []string) {
 	t.Helper()
-	lines := sourceLines(source)
-	blocks, _ := scanBlocks(lines)
-	return externalParameterFindings(lines, blocks, parseSource(t, source))
+	tree := parseSource(t, source)
+	return externalParameterFindings(tree, newFlow(tree))
 }
 
 // parseSource parses source through the syntax package for the

@@ -57,7 +57,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 		if containsGoto(lines) {
 			notes = []string{"External-parameter analysis was skipped because the script contains goto."}
 		} else {
-			advisories, coverage := externalParameterFindings(lines, blocks, parsed)
+			advisories, coverage := externalParameterFindings(parsed, newFlow(parsed))
 			findings = append(findings, advisories...)
 			notes = coverage
 		}
