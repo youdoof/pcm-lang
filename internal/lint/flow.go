@@ -206,10 +206,11 @@ func (f *flow) addBlock(stmt *syntax.Stmt) {
 	if blk.elseLine != 0 {
 		tail = stmt.ElseBody
 	}
-	if n := len(tail); n > 0 && isCloserKind(tail[n-1].Kind) {
+	if n := len(tail); n > 0 && syntax.IsCloser(tail[n-1].Kind) {
 		blk.closer = tail[n-1]
 		blk.close = tail[n-1].Line
-		blk.paired = tail[n-1].Kind == closerKindFor(stmt.Kind)
+		closer, _ := syntax.CloserKind(stmt.Kind)
+		blk.paired = tail[n-1].Kind == closer
 	}
 	f.record(blk)
 }
@@ -217,28 +218,4 @@ func (f *flow) addBlock(stmt *syntax.Stmt) {
 func (f *flow) record(blk *flowBlock) {
 	f.blocks = append(f.blocks, blk)
 	f.byOpen[blk.open] = blk
-}
-
-// isCloserKind reports whether the kind terminates a block.
-func isCloserKind(kind syntax.Kind) bool {
-	switch kind {
-	case syntax.EndIf, syntax.Next, syntax.Until, syntax.EndSelect:
-		return true
-	}
-	return false
-}
-
-// closerKindFor names the closer kind that pairs with a block kind.
-func closerKindFor(open syntax.Kind) syntax.Kind {
-	switch open {
-	case syntax.If:
-		return syntax.EndIf
-	case syntax.For:
-		return syntax.Next
-	case syntax.Repeat:
-		return syntax.Until
-	case syntax.SelectCase:
-		return syntax.EndSelect
-	}
-	return ""
 }

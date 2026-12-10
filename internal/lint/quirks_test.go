@@ -1,10 +1,6 @@
 package lint
 
-import (
-	"testing"
-
-	"pcm-lang/internal/syntax"
-)
+import "testing"
 
 // The structural quirk findings, one table per Grammar-document quirk the
 // flip activates: 3 (elseif), 11 (branch after caseElse), 14 (caseElse
@@ -330,16 +326,10 @@ func TestSurplusCloserWarning(t *testing.T) {
 	}
 }
 
-// Coverage for the branch arms the tables above do not reach: the closer
-// keyword names, the block word fallback, and a caseElse line whose written
-// casing the tail check must respect.
+// Coverage for the branch arm the tables above do not reach: a caseElse
+// line whose written casing the tail check must respect. The block-form
+// names the messages speak live in the syntax package's own table.
 func TestQuirkMessageNameHelpers(t *testing.T) {
-	if got := closerKeyword(syntax.Next); got != "next" {
-		t.Fatalf("closerKeyword(next) = %q", got)
-	}
-	if got := blockWord(syntax.Goto); got != "goto" {
-		t.Fatalf("blockWord(goto) = %q", got)
-	}
 	parsed := parseSource(t, "selectCase x\nCASEELSE extra\nendSelect\n")
 	findings := quirkFindings(parsed, newFlow(parsed))
 	found := false

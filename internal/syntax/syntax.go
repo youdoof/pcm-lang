@@ -23,6 +23,53 @@ const (
 	Label      Kind = "label"
 )
 
+// BlockForm describes one block form of the grammar: the name diagnostics
+// call the block by, and the statement kind that closes it. The closer's
+// keyword spelling is the closer kind's own — the Kind constants carry the
+// spellings the guide writes ("endif", "next", "until", "endSelect") — so
+// the keyword belongs to the grammar package and every consumer reads the
+// pairing from here instead of keeping a parallel kind-to-word switch
+// (Linter-only).
+type BlockForm struct {
+	Name   string
+	Closer Kind
+}
+
+// BlockForms tables the grammar's block forms by opener kind.
+var BlockForms = map[Kind]BlockForm{
+	If:         {Name: "if", Closer: EndIf},
+	For:        {Name: "for", Closer: Next},
+	Repeat:     {Name: "repeat", Closer: Until},
+	SelectCase: {Name: "selectCase", Closer: EndSelect},
+}
+
+// BlockName names a statement kind the way diagnostics speak of it: a block
+// form by its table name, anything else — a case branch, a closer, a jump —
+// by its own spelling.
+func BlockName(kind Kind) string {
+	if form, ok := BlockForms[kind]; ok {
+		return form.Name
+	}
+	return string(kind)
+}
+
+// CloserKind returns the closer kind that pairs with a block opener, and
+// whether the kind opens a block at all.
+func CloserKind(opener Kind) (Kind, bool) {
+	form, ok := BlockForms[opener]
+	return form.Closer, ok
+}
+
+// IsCloser reports whether the kind closes a block.
+func IsCloser(kind Kind) bool {
+	for _, form := range BlockForms {
+		if form.Closer == kind {
+			return true
+		}
+	}
+	return false
+}
+
 // Diagnostic reports one degraded input at its source line.
 type Diagnostic struct {
 	Line    int

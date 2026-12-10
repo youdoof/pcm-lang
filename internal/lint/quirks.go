@@ -32,22 +32,6 @@ const (
 	gotoTargetMessage           = "A goto needs exactly one destination: a label name or a number. Write the destination after goto."
 )
 
-// closerKeyword names the closing keyword a statement kind stands for, as
-// the guide writes it.
-func closerKeyword(kind syntax.Kind) string {
-	switch kind {
-	case syntax.EndIf:
-		return "endif"
-	case syntax.Next:
-		return "next"
-	case syntax.Until:
-		return "until"
-	case syntax.EndSelect:
-		return "endSelect"
-	}
-	return string(kind)
-}
-
 // quirkFindings reports the structural quirks the parser and the flow pass
 // record as tree shape:
 //
@@ -77,7 +61,7 @@ func quirkFindings(tree *syntax.Tree, fl *flow) []Finding {
 		if !blk.paired {
 			// Quirk 17: the closer consumed a block of another kind.
 			add(Finding{blk.closer.Line, Error, fmt.Sprintf(wrongCloserMessage,
-				closerKeyword(blk.closer.Kind), blockWord(blk.stmt.Kind), blk.stmt.Line)})
+				syntax.BlockName(blk.closer.Kind), syntax.BlockName(blk.stmt.Kind), blk.stmt.Line)})
 		}
 	}
 	walkQuirks(tree.Stmts, quirkScope{}, closed, add)
@@ -122,11 +106,11 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, closed map[*syn
 		}
 	case syntax.Case, syntax.CaseElse:
 		if scope.parent == nil || scope.parent.Kind != syntax.SelectCase {
-			add(Finding{stmt.Line, Error, fmt.Sprintf(noOpenSelectionMessage, blockWord(stmt.Kind))}) // quirk 17
+			add(Finding{stmt.Line, Error, fmt.Sprintf(noOpenSelectionMessage, syntax.BlockName(stmt.Kind))}) // quirk 17
 		}
 	case syntax.EndIf, syntax.Until, syntax.EndSelect:
 		if !closed[stmt] {
-			add(Finding{stmt.Line, Error, fmt.Sprintf(strayCloserMessage, closerKeyword(stmt.Kind))}) // quirk 17
+			add(Finding{stmt.Line, Error, fmt.Sprintf(strayCloserMessage, syntax.BlockName(stmt.Kind))}) // quirk 17
 		}
 	case syntax.SelectCase:
 		selectionQuirkFindings(stmt, add)
@@ -239,25 +223,6 @@ func caseElseTail(text string) string {
 		return ""
 	}
 	return strings.TrimSpace(text[len(fields[0]):])
-}
-
-// blockWord names a statement kind the way the findings speak of it.
-func blockWord(kind syntax.Kind) string {
-	switch kind {
-	case syntax.Case:
-		return "case"
-	case syntax.CaseElse:
-		return "caseElse"
-	case syntax.If:
-		return "if"
-	case syntax.For:
-		return "for"
-	case syntax.Repeat:
-		return "repeat"
-	case syntax.SelectCase:
-		return "selectCase"
-	}
-	return closerKeyword(kind)
 }
 
 // Messages for the extra-warning quirks. Each shape is legal PCM, so the
