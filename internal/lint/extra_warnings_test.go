@@ -41,10 +41,88 @@ func TestExtraExpressionFindings(t *testing.T) {
 			name:   "an unreliable line stays silent",
 			source: "x = \"a and b or c\n",
 		},
+		{
+			// The condition slot is still text, so the manifest's and-or-mixing
+			// fixture keeps the scan path until the flip wires conditions to
+			// the parser.
+			name:   "a condition line keeps the scan path",
+			source: "if ready and count > 0 or pieces > 2 then\nendif\n",
+			want:   []Finding{{1, Warning, andOrGroupingMessage}},
+		},
+		{
+			// The scan carried its per-level flags across an indexed target's
+			// brackets, so an and in the index and an or in the value shared
+			// one level; the tree's units combine their level flags the same
+			// way (bracket transparency is unverified — flip item).
+			name:   "index and value flags combine across the assignment",
+			source: "x[i and j] = k or l\n",
+			want:   []Finding{{1, Warning, andOrGroupingMessage}},
+		},
+		{
+			name:   "mixing inside call arguments stays quiet",
+			source: "x = a and f(b or c)\n",
+		},
+		{
+			name:   "a parenthesized chain stays quiet",
+			source: "x = (2**3)**2\n",
+		},
+		{
+			// The for header is still text, so the scan path keeps the
+			// header's chain finding (and its =-resets-blocked quirk) until
+			// the flip wires the header parts to the parser.
+			name:   "a for header keeps the scan path",
+			source: "for i = 2**3**2 to 10\nnext i\n",
+			want:   []Finding{{1, Warning, powerGroupingMessage}},
+		},
+		{
+			// The inline body shares the opener's line; the opener's
+			// whole-line scan is the one the checks evaluated before the
+			// port, so the line reports once.
+			name:   "an inline repeat body reports on its opener's line once",
+			source: "repeat x = a and b or c until done\n",
+			want:   []Finding{{1, Warning, andOrGroupingMessage}},
+		},
+		{
+			name:   "mixing inside call arguments is reported",
+			source: "x = f(a and b or c)\n",
+			want:   []Finding{{1, Warning, andOrGroupingMessage}},
+		},
+		{
+			// not is a unary node over the tree, as it was a sign-less
+			// operator to the scan; it neither mixes nor blocks.
+			name:   "not does not stand between the mixing operators",
+			source: "x = not a and b or c\n",
+			want:   []Finding{{1, Warning, andOrGroupingMessage}},
+		},
+		{
+			name:   "a chain inside call arguments is reported",
+			source: "x = f(2**3**2)\n",
+			want:   []Finding{{1, Warning, powerGroupingMessage}},
+		},
+		{
+			name:   "a chain inside the callee's group is reported",
+			source: "x = (a**b**c)(d)\n",
+			want:   []Finding{{1, Warning, powerGroupingMessage}},
+		},
+		{
+			name:   "a unary sign does not separate the powers",
+			source: "x = 2**-3**2\n",
+			want:   []Finding{{1, Warning, powerGroupingMessage}},
+		},
+		{
+			name:   "a chain inside an indexed read is reported",
+			source: "x = a[b**c**d]\n",
+			want:   []Finding{{1, Warning, powerGroupingMessage}},
+		},
+		{
+			name:   "a chain inside the receiver's call arguments is reported",
+			source: "x = f(a**b**c).d\n",
+			want:   []Finding{{1, Warning, powerGroupingMessage}},
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			checkFindings(t, extraExpressionFindings(sourceLines(test.source)), test.want)
+			checkFindings(t, extraExpressionFindings(parseSource(t, test.source)), test.want)
 		})
 	}
 }
@@ -101,10 +179,95 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "an unreliable line stays silent",
 			source: "a = \"x\nA = 2\n",
 		},
+		{
+			// The if line takes the scan path and registers aB; the tree path
+			// reports AB against it. Registration order across the two paths
+			// is the scan's line order.
+			name:   "a name registered on the scan path is reported from the tree path",
+			source: "if aB == 1 then\nAB = 2\nendif\n",
+			want: []Finding{
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "AB", "aB")},
+			},
+		},
+		{
+			// The attribute receiver reads like an operand (the scan never
+			// saw a dot); the called attribute name stays out.
+			name:   "an attribute receiver counts, a called attribute does not",
+			source: "x = a.b(x)\nA = 2\n",
+			want: []Finding{
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
+			},
+		},
+		{
+			name:   "a call name over the tree stays out",
+			source: "x = foo(x)\nFOO = 1\n",
+		},
+		{
+			// The opener's scan registers A and reports a against it; the
+			// inline body shares the line and adds nothing twice.
+			name:   "an inline repeat body reports on its opener's line once",
+			source: "repeat A = 1 until a = 2\n",
+			want: []Finding{
+				{1, Warning, fmt.Sprintf(caseTwinMessage, "a", "A")},
+			},
+		},
+		{
+			name:   "Boolean targets stay out",
+			source: "True = 1\nTRUE = 2\n",
+		},
+		{
+			// The value's operand names, in the scan's token order.
+			name:   "operand names in a binary value count",
+			source: "x = a + b\nA = 1\nB = 2\n",
+			want: []Finding{
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
+				{3, Warning, fmt.Sprintf(caseTwinMessage, "B", "b")},
+			},
+		},
+		{
+			name:   "names inside an indexed read count",
+			source: "x = a[b]\nA = 1\nB = 2\n",
+			want: []Finding{
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
+				{3, Warning, fmt.Sprintf(caseTwinMessage, "B", "b")},
+			},
+		},
+		{
+			name:   "a name inside a group counts",
+			source: "x = (a)\nA = 1\n",
+			want: []Finding{
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
+			},
+		},
+		{
+			name:   "a name under not counts",
+			source: "x = not a\nA = 1\n",
+			want: []Finding{
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
+			},
+		},
+		{
+			// The scan never saw a dot, so the receiver and the attribute
+			// read like two adjacent operands and both count.
+			name:   "an uncalled attribute chain counts both names",
+			source: "x = a.b\nB = 2\n",
+			want: []Finding{
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "B", "b")},
+			},
+		},
+		{
+			// The condition line takes the scan path: its call name stays out
+			// and its operand registers for the later tree-path line.
+			name:   "a call name on the scan path stays out",
+			source: "if foo(aB) == 1 then\nAB = 2\nendif\n",
+			want: []Finding{
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "AB", "aB")},
+			},
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			checkFindings(t, caseTwinFindings(sourceLines(test.source)), test.want)
+			checkFindings(t, caseTwinFindings(parseSource(t, test.source)), test.want)
 		})
 	}
 }
