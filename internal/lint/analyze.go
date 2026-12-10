@@ -36,17 +36,19 @@ type Options struct {
 func Analyze(source string, options Options) ([]Finding, []string) {
 	lines := sourceLines(source)
 	parsed, _ := syntax.Parse(source)
+	fl := newFlow(parsed)
 	blocks, dropped := scanBlocks(lines)
-	findings := blockFindings(blocks)
+	treeBlocks, malformedClosers := scanTreeBlocks(parsed, fl)
+	findings := blockFindings(treeBlocks)
 	findings = append(findings, unterminatedStringFindings(parsed)...)
-	findings = append(findings, malformedHeaderFindings(lines)...)
-	findings = append(findings, malformedCloserFindings(lines)...)
-	findings = append(findings, caseElseFindings(lines, blocks)...)
-	findings = append(findings, loopFindings(lines, blocks)...)
+	findings = append(findings, malformedHeaderFindings(parsed)...)
+	findings = append(findings, malformedClosers...)
+	findings = append(findings, caseElseFindings(fl)...)
+	findings = append(findings, loopFindings(parsed, fl, blocks)...)
 	findings = append(findings, assignmentFindings(parsed)...)
 	findings = append(findings, stringIndexFindings(parsed)...)
 	findings = append(findings, expressionShapeFindings(parsed)...)
-	findings = append(findings, conditionShapeFindings(lines)...)
+	findings = append(findings, conditionShapeFindings(parsed)...)
 	if options.ExtraWarnings {
 		findings = append(findings, caseTwinFindings(parsed)...)
 		findings = append(findings, extraExpressionFindings(parsed)...)
@@ -57,7 +59,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 		if containsGoto(lines) {
 			notes = []string{"External-parameter analysis was skipped because the script contains goto."}
 		} else {
-			advisories, coverage := externalParameterFindings(lines, blocks, parsed)
+			advisories, coverage := externalParameterFindings(parsed, newFlow(parsed))
 			findings = append(findings, advisories...)
 			notes = coverage
 		}
