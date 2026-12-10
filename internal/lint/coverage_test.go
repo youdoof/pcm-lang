@@ -85,3 +85,157 @@ func TestAnalyzeCoverageNotesUseSingularForOneBlock(t *testing.T) {
 		"Coverage: dropped 1 block as uncertain.",
 	})
 }
+
+// recognizedMarker is the coverage marker's text, composed here so the
+// recognition table can look it up in the notes.
+const recognizedMarker = "No PCM block keywords or assignments recognized in this file."
+
+// The marker's recognition is the parser's own per-line answer: a keyword
+// form counts even when degraded, because the parser matched the form and
+// names the defect it found; a clean command line counts; an assignment
+// shape the classifier matched before rejecting a part of it counts; a
+// degraded command line the parser could not shape does not, and neither
+// does a line whose quoting never closes — it never reaches
+// classification. Each shape either agrees with the shipped heuristic or
+// notes the divergence the port made exact (flip content, ticket 14).
+func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		findings   []Finding
+		wantMarker bool
+	}{
+		{
+			name:       "a degraded goto is still a recognized keyword form",
+			source:     "goto\n",
+			wantMarker: false,
+		},
+		{
+			name:       "a degraded closer is still a recognized keyword form",
+			source:     "endif extra\n",
+			wantMarker: false,
+		},
+		{
+			name: "an assignment shape the parser rejected a part of is recognized",
+			// The pre-port heuristic recognized the line through the first-=
+			// cut; the parser now records the matched assignment form itself,
+			// so the marker stays silent for the same reason.
+			source:     "5 KM = K * 10\n",
+			findings:   []Finding{{1, Error, "The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target."}},
+			wantMarker: false,
+		},
+		{
+			name: "an empty value keeps the assignment shape recognized",
+			// Divergence, more exact: the shipped first-= cut required a
+			// nonempty value and left the file unrecognized; the parser
+			// matched the assignment form and named what is missing.
+			source:     "x =\n",
+			wantMarker: false,
+		},
+		{
+			name: "a clean bare-string command line is recognized",
+			// Divergence, more exact: the shipped expression scan rejected a
+			// bare string literal; the parser accepts it as a command line.
+			source:     "\"just a string\"\n",
+			wantMarker: false,
+		},
+		{
+			name:       "text that matches no PCM form is unrecognized",
+			source:     "Dear colleague,\nPlease review the attached report.\n",
+			wantMarker: true,
+		},
+		{
+			name:       "an unterminated line never classifies, so it is unrecognized",
+			source:     "message(\"unclosed\n",
+			findings:   []Finding{{1, Error, "This string literal has no closing quote."}},
+			wantMarker: true,
+		},
+		{
+			name: "an unterminated line the heuristic's = cut recognized is now unrecognized",
+			// Divergence, more exact: the shipped first-= cut read the masked
+			// text of a line whose quoting does not close, against
+			// recognizedAnything's own stated rule that such lines never
+			// count as recognized; the parser never reaches classification
+			// there, so the marker now fires.
+			source:     "total = (count + \"a//b\" + 3\n",
+			findings:   []Finding{{1, Error, "This string literal has no closing quote."}},
+			wantMarker: true,
+		},
+		{
+			name: "a quote-blind inline repeat split is unrecognized on its own line",
+			// Divergence, more exact, same family: the shipped repeat-prefix
+			// boundary recognized the header text of a line whose string
+			// never closes; the parse degrades the whole line before any
+			// form is matched.
+			source:     "repeat x = \"a until y\n",
+			findings:   []Finding{{1, Error, "This string literal has no closing quote."}},
+			wantMarker: true,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			findings, notes := Analyze(test.source, Options{Verbose: true})
+			checkFindings(t, findings, test.findings)
+			hasMarker := false
+			for _, note := range notes {
+				if note == recognizedMarker {
+					hasMarker = true
+				}
+			}
+			if hasMarker != test.wantMarker {
+				t.Fatalf("marker present %v, want %v; notes %q", hasMarker, test.wantMarker, notes)
+			}
+		})
+	}
+}
+
+// The line counts come from the parsed tree: the lines the parse produced
+// statements for were read, a physical line carrying two statements (an
+// inline repeat and its body) is read once, and blank and comment-only
+// lines are read by neither the parser nor the count.
+func TestAnalyzeCoverageCountsFromTheParsedTree(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []string
+	}{
+		{
+			name:   "an inline repeat's two statements share one read line",
+			source: "repeat x = 1 until done\n",
+			want: []string{
+				"Coverage: read 1 line; skipped 0 with unclosed quoting.",
+				"Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.",
+				"Coverage: dropped 1 block as uncertain.",
+			},
+		},
+		{
+			name:   "blank lines between statements are not read",
+			source: "x = 1\n\ny = 2\n",
+			want: []string{
+				"Coverage: read 2 lines; skipped 0 with unclosed quoting.",
+				"Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.",
+			},
+		},
+		{
+			name:   "a comment-only file reads zero lines",
+			source: "// just a comment\n",
+			want: []string{
+				"Coverage: read 0 lines; skipped 0 with unclosed quoting.",
+			},
+		},
+		{
+			name:   "a skipped line inside a block body counts once",
+			source: "for i = 1 to 2\ntotal = \"unclosed\nnext i\n",
+			want: []string{
+				"Coverage: read 3 lines; skipped 1 with unclosed quoting.",
+				"Coverage: paired 0 if, 1 for, 0 repeat, 0 selectCase blocks.",
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, notes := Analyze(test.source, Options{Verbose: true})
+			checkNotes(t, notes, test.want)
+		})
+	}
+}

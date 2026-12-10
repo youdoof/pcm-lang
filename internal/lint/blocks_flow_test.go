@@ -5,7 +5,7 @@ import "testing"
 // runTreeBlocks parses the source, runs the shared flow pass, and walks the
 // tree's boundary events through the shipped pairing: the reliably paired
 // blocks the terminator checks judge, and the malformed-closer findings.
-func runTreeBlocks(t *testing.T, source string) ([]block, []Finding) {
+func runTreeBlocks(t *testing.T, source string) ([]block, []Finding, int) {
 	t.Helper()
 	tree := parseSource(t, source)
 	return scanTreeBlocks(tree, newFlow(tree))
@@ -53,7 +53,7 @@ func TestTerminatorFindingsOverTheTree(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			blocks, _ := runTreeBlocks(t, test.source)
+			blocks, _, _ := runTreeBlocks(t, test.source)
 			checkFindings(t, blockFindings(blocks), test.want)
 		})
 	}
@@ -94,9 +94,60 @@ func TestTreeWalkFlowPassShapes(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			blocks, malformed := runTreeBlocks(t, test.source)
+			blocks, malformed, _ := runTreeBlocks(t, test.source)
 			checkFindings(t, blockFindings(blocks), test.want)
 			checkFindings(t, malformed, test.want)
+		})
+	}
+}
+
+// The dropped count the coverage notes report: the openings the walk pushed
+// minus the blocks it returned, the same discard counter the preprocessed
+// line scan kept, now derived from the parser's statements. The table pins
+// the count on the shapes the notes' own expectations use.
+func TestTreeWalkDroppedCount(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   int
+	}{
+		{
+			name:   "clean pairing drops nothing",
+			source: "if a then\nendif\n",
+			want:   0,
+		},
+		{
+			name:   "crossed closers drop both openings",
+			source: "if a then\nfor b = 1 to 2\nendif\nnext b\n",
+			want:   2,
+		},
+		{
+			name:   "a malformed opener drops its block",
+			source: "if a\nendif\n",
+			want:   1,
+		},
+		{
+			name:   "an unclosed reliable block still counts as returned",
+			source: "if a then\n",
+			want:   0,
+		},
+		{
+			name:   "a malformed opener silencing its kind drops both",
+			source: "if a then\nif b\nendif\n",
+			want:   2,
+		},
+		{
+			name:   "stray closers push nothing and drop nothing",
+			source: "endif\nnext i\nuntil x\nendSelect\n",
+			want:   0,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, _, dropped := runTreeBlocks(t, test.source)
+			if dropped != test.want {
+				t.Fatalf("dropped %d, want %d", dropped, test.want)
+			}
 		})
 	}
 }
@@ -143,7 +194,7 @@ func TestTerminatorMismatchOverTheTree(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			blocks, _ := runTreeBlocks(t, test.source)
+			blocks, _, _ := runTreeBlocks(t, test.source)
 			checkFindings(t, blockFindings(blocks), test.want)
 		})
 	}

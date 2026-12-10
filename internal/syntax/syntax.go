@@ -60,6 +60,14 @@ type Stmt struct {
 	Degraded bool
 	Diags    []Diagnostic
 
+	// AssignmentShaped reports that a command line's classification matched
+	// the assignment form — a target, or any operand before a lone =,
+	// followed by = — even when the parser then rejected a part of the
+	// assignment (an invalid target, an empty value, a broken index). Such
+	// a line is an assignment attempt the parser recognized, distinct from
+	// a command line that matched no PCM form at all.
+	AssignmentShaped bool
+
 	// Unterminated reports that the statement's own line ends inside a
 	// string literal, as the lexer's string-token scan decided. Inline
 	// statements split out of a header do not set it: the header split is

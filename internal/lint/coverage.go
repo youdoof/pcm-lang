@@ -2,26 +2,27 @@ package lint
 
 import (
 	"fmt"
-	"strings"
+
+	"pcm-lang/internal/syntax"
 )
 
-// coverageNotes reports what the scan recognized so a silent run can be
+// coverageNotes reports what the parser recognized so a silent run can be
 // told apart from a run that found nothing. The notes follow the file's
 // findings and any advisory notes, in a fixed order: lines read and
 // skipped, blocks paired by kind, blocks dropped as uncertain, and — on a
-// non-empty file where nothing was recognized — a marker saying so.
-func coverageNotes(lines []sourceLine, blocks []block, dropped int) []string {
-	skipped := 0
-	for _, line := range lines {
-		if !line.wellQuoted {
-			skipped++
-		}
-	}
+// non-empty file where nothing was recognized — a marker saying so. Every
+// count derives from the parsed tree and the tree-sourced block walk: the
+// lines the parse produced statements for and the quoting state it recorded
+// per line, the blocks that walk paired and discarded, and the per-line
+// recognition the parser recorded — nothing re-derives them from the
+// preprocessed lines.
+func coverageNotes(tree *syntax.Tree, blocks []block, dropped int) []string {
+	read, skipped := countLines(tree)
 	notes := []string{
 		fmt.Sprintf("Coverage: read %d %s; skipped %d with unclosed quoting.",
-			len(lines), plural(len(lines), "line"), skipped),
+			read, plural(read, "line"), skipped),
 	}
-	if len(lines) == 0 {
+	if read == 0 {
 		return notes
 	}
 	var ifCount, forCount, repeatCount, selectCount int
@@ -46,7 +47,7 @@ func coverageNotes(lines []sourceLine, blocks []block, dropped int) []string {
 		notes = append(notes, fmt.Sprintf("Coverage: dropped %d %s as uncertain.",
 			dropped, plural(dropped, "block")))
 	}
-	if !recognizedAnything(lines) {
+	if !recognizedAnything(tree) {
 		notes = append(notes, "No PCM block keywords or assignments recognized in this file.")
 	}
 	return notes
@@ -61,28 +62,41 @@ func plural(count int, word string) string {
 	return word + "s"
 }
 
-// recognizedAnything reports whether any line gave the scanners a footing:
-// a block boundary, a jump label, a statement keyword, an assignment
-// target, or a line that parses as a statement. Lines with unreliable
-// quoting have no reliable parse, so they never count as recognized.
-func recognizedAnything(lines []sourceLine) bool {
-	for _, line := range lines {
-		if kind, _, _ := blockBoundary(line); kind != (blockKind{}) {
-			return true
+// countLines counts the lines the parser read: every line the parse
+// produced a statement for was read, and a line whose quoting does not
+// close was skipped as unreliable. The first statement on a line carries
+// the line's whole text — an inline repeat's body fragments share their
+// opener's line — so its quoting state is the line's.
+func countLines(tree *syntax.Tree) (read, skipped int) {
+	seen := make(map[int]bool)
+	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
+		if seen[stmt.Line] {
+			return
 		}
-		if isJumpLabel(line.text) {
-			return true
+		seen[stmt.Line] = true
+		read++
+		if _, ok := statementLine(stmt); !ok {
+			skipped++
 		}
-		fields := strings.Fields(line.maskedCode)
-		if len(fields) > 0 && isStatementKeyword(fields[0]) {
-			return true
+	})
+	return read, skipped
+}
+
+// recognizedAnything reports whether the parser recognized any line as a
+// PCM statement form: a keyword form — if, for, repeat, selectCase, case,
+// else, a closer, goto, a label — even when degraded, because the parser
+// matched the form and names the defect it found; a clean command line; or
+// an assignment shape the classifier matched before rejecting a part of
+// the assignment. A degraded command line the parser could not shape — no
+// keyword, no assignment form, and an expression that does not parse — is
+// unrecognized, and so is a line whose quoting does not close: it never
+// reaches classification, and the parser names only its string defect.
+func recognizedAnything(tree *syntax.Tree) bool {
+	recognized := false
+	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
+		if stmt.Kind != syntax.Expression || !stmt.Degraded || stmt.AssignmentShaped {
+			recognized = true
 		}
-		if _, assigned := assignmentTarget(line.maskedCode); assigned {
-			return true
-		}
-		if _, valid := newExpressionParser(line.maskedCode).statement(); valid {
-			return true
-		}
-	}
-	return false
+	})
+	return recognized
 }

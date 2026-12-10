@@ -38,7 +38,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	parsed, _ := syntax.Parse(source)
 	fl := newFlow(parsed)
 	blocks, dropped := scanBlocks(lines)
-	treeBlocks, malformedClosers := scanTreeBlocks(parsed, fl)
+	treeBlocks, malformedClosers, _ := scanTreeBlocks(parsed, fl)
 	findings := blockFindings(treeBlocks)
 	findings = append(findings, unterminatedStringFindings(parsed)...)
 	findings = append(findings, malformedHeaderFindings(parsed)...)
@@ -68,7 +68,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 		return findings[i].Line < findings[j].Line
 	})
 	if options.Verbose {
-		notes = append(notes, coverageNotes(lines, blocks, dropped)...)
+		notes = append(notes, coverageNotes(parsed, treeBlocks, dropped)...)
 	}
 	return findings, notes
 }

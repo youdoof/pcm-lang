@@ -57,14 +57,18 @@ func treeBoundaryLines(tree *syntax.Tree, f *flow) []sourceLine {
 // scan the terminator and malformed-closer checks ran: the same boundary
 // events, the same open-block pairing, and the same malformed-closer
 // findings, derived from the parser's statements instead of re-classified
-// lines. The other checks keep scanBlocks until their own ports. The
-// pairing keeps the shipped open-block stack semantics — crossed closers
-// poison, malformed closers consume — because the CLI contract pins them;
-// the flow pass's own pairing (flowBlock.paired) names mis-nested closers
-// precisely, and activating that precision is the deliberate flip's
+// lines. It also returns the discard counter the coverage notes report —
+// the openings pushed minus the blocks returned, so every discarded
+// opening counts exactly once — the same count the line scan kept, derived
+// from the tree's events. The other checks keep scanBlocks until their own
+// ports. The pairing keeps the shipped open-block stack semantics — crossed
+// closers poison, malformed closers consume — because the CLI contract pins
+// them; the flow pass's own pairing (flowBlock.paired) names mis-nested
+// closers precisely, and activating that precision is the deliberate flip's
 // content.
-func scanTreeBlocks(tree *syntax.Tree, f *flow) (blocks []block, malformed []Finding) {
+func scanTreeBlocks(tree *syntax.Tree, f *flow) (blocks []block, malformed []Finding, dropped int) {
 	var stack openBlockStack
+	pushed := 0
 	for _, line := range treeBoundaryLines(tree, f) {
 		kind, closes, valid := blockBoundary(line)
 		if kind == (blockKind{}) {
@@ -72,6 +76,7 @@ func scanTreeBlocks(tree *syntax.Tree, f *flow) (blocks []block, malformed []Fin
 		}
 		if !closes {
 			stack.open(kind, line, valid)
+			pushed++
 			continue
 		}
 		match := stack.matchCloser(kind)
@@ -102,7 +107,7 @@ func scanTreeBlocks(tree *syntax.Tree, f *flow) (blocks []block, malformed []Fin
 			blocks = append(blocks, candidate.block)
 		}
 	}
-	return blocks, malformed
+	return blocks, malformed, pushed - len(blocks)
 }
 
 // malformedHeaderFindings reports the three documented malformed header

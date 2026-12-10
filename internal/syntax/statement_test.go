@@ -324,6 +324,44 @@ func TestParseTrailingTextAfterClosers(t *testing.T) {
 // groups, and quirks 29 and 30 make an unclosed group and a surplus
 // closer recognizable shapes. The diagnostics come from the expression
 // parser; this table pins the seam from the statement side.
+// The assignment-shape record: a command line whose classification matched
+// the assignment form — a target (or any operand before a lone =) followed
+// by = — carries AssignmentShaped even when the parser then rejected a part
+// of the assignment; a line that matched no PCM form does not. The coverage
+// notes read it as the parser's own recognition of an assignment attempt.
+func TestParseAssignmentShaped(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   bool
+	}{
+		{name: "clean assignment", source: "total = count + 1\n", want: true},
+		{name: "indexed assignment", source: "offsets[i] = 1\n", want: true},
+		{name: "an invalid target keeps the shape", source: "5 KM = K * 10\n", want: true},
+		{name: "a digit-led target keeps the shape", source: "2offset=12\n", want: true},
+		{name: "a two-name target keeps the shape", source: "total count = 3\n", want: true},
+		{name: "an empty value keeps the shape", source: "x =\n", want: true},
+		{name: "a broken index keeps the shape", source: "a[b[]] = 2\n", want: true},
+		{name: "an unclosed bracket keeps the shape", source: "offsets[i = 1\n", want: true},
+		{name: "a clean expression matches no assignment", source: "message(ready)\n", want: false},
+		{name: "a bare string expression matches no assignment", source: `"just a string"` + "\n", want: false},
+		{name: "a comparison is not the assignment form", source: "x == y\n", want: false},
+		{name: "unparseable text matches no form", source: "Dear colleague,\n", want: false},
+		{name: "an unterminated line never classifies", source: "message(\"unclosed\n", want: false},
+		{name: "the elseif form is a keyword, not an assignment", source: "elseif x then\n", want: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			tree, _ := Parse(test.source)
+			stmt := tree.Stmts[0]
+			if stmt.AssignmentShaped != test.want {
+				t.Fatalf("AssignmentShaped: got %v, want %v (kind %s, degraded %v, diags %+v)",
+					stmt.AssignmentShaped, test.want, stmt.Kind, stmt.Degraded, stmt.Diags)
+			}
+		})
+	}
+}
+
 func TestParseGroupBalance(t *testing.T) {
 	tests := []struct {
 		name   string
