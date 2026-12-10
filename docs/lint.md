@@ -510,6 +510,40 @@ job:1: warning: The index is the fractional number 4.9; use an integer literal o
 
 Default because the written token decides it: one number literal with a decimal point inside brackets.
 
+### Malformed value expression (error)
+
+An assignment's value slot holds nothing, or holds tokens that do not form one well-formed expression; a command line — a content line whose first word is no keyword — forms no expression at all:
+
+```text
+total = if ready = then 2.
+```
+
+```text
+job:1: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.
+```
+
+```text
+total =
+```
+
+```text
+job:1: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.
+```
+
+```text
+probe offset
+```
+
+```text
+job:1: error: This command line does not form one expression. Write one expression, such as a call like message("ready").
+```
+
+**Linter-only:** the check reports the parse's own verdict on the value slot — the parser either reads the slot as one expression or degrades the line — so the defect is the [parser's contract](grammar.md#statement-forms) itself, checkable in this repository. The assignment half leans on the documented form: in a script, write `name = value` ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax", p. 1-60), so an assignment with nothing after the `=` assigns nothing as written. What CALYPSO does with a value it cannot parse at run time is not stated here.
+
+The check yields the line to the check that already speaks for it: an unbalanced line keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, because a slot failure there is that group shape or arrives with it; an `elseif` line keeps the [elseif](#elseif-line-error) error; a line whose quotes do not close keeps the [unterminated-string](#unterminated-string-literal-error) check alone; and an assignment the parser rejected at the target keeps the [target checks](#invalid-assignment-target-error), since the parse stopped before the value. Two shapes stay silent by decision: a value spelled as one keyword-shaped token — `total = then` — reads as an ordinary parameter name ([the Quirk table](grammar.md#the-quirk-table), quirk 36), and a bare command word such as `gadget` is one expression as written, so whether the word names a built-in function is catalog validation, which stays out of scope ([What this document does not state](grammar.md#what-this-document-does-not-state)).
+
+Default because the parser's verdict decides it: the check fires only where the parser could not read the slot as one expression.
+
 ### Unbalanced group (error)
 
 A line ends with unclosed `(` or `[` groups: a closing parenthesis or bracket is missing.

@@ -1,0 +1,2 @@
+total = if ready = then 2.
+gadget

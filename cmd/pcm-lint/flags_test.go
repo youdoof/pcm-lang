@@ -35,6 +35,7 @@ Default checks (always on):
   digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.
   two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.
   invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.
+  malformed value expression (error) — an assignment's value is missing or not a well-formed expression, or a command line forms no expression; write one expression in the slot.
   unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.
   string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.
   fractional literal index (warning) — the brackets of an indexed access hold a fractional number, where the documented index is an integer literal or a parameter with an integer value.
