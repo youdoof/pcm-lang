@@ -42,7 +42,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	findings = append(findings, malformedClosers...)
 	findings = append(findings, quirkFindings(parsed, fl)...)
 	findings = append(findings, caseElseFindings(fl)...)
-	findings = append(findings, loopFindings(parsed, fl, treeBlocks)...)
+	findings = append(findings, loopFindings(parsed, fl)...)
 	findings = append(findings, assignmentFindings(parsed)...)
 	findings = append(findings, stringIndexFindings(parsed)...)
 	findings = append(findings, fractionalIndexFindings(parsed)...)

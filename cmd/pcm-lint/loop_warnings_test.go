@@ -44,7 +44,12 @@ next bin
 for bin = 2 step 0
 next bin
 `)
-	checkRun(t, dir, []string{"quiet"}, "", "", 0)
+	// The last header, `for bin = 2 step 0`, has no to, so the parser
+	// degrades it and the guide keeps the header shape silent (quirk 20) —
+	// but the tree pairs the loop with its next, and the literal step 0 is
+	// quirk 9's warning either way.
+	checkRun(t, dir, []string{"quiet"},
+		warning("quiet", 9, "step 0 adds nothing to the index and the loop can repeat indefinitely. Use a nonzero step."), "", 0)
 }
 
 func TestLintLoopIndexReassignedInBody(t *testing.T) {
@@ -70,10 +75,12 @@ next bin
 `)
 	checkRun(t, dir, []string{"quiet"}, "", "", 0)
 
-	// Without a reliable pairing there is no body to match against.
+	// An unclosed loop still has a subtree, so the body's reassignment
+	// reports alongside the missing-terminator error.
 	writeScript(t, dir, "unpaired", "for bin = 2 to 8\nbin = 0\n// next bin\n")
 	checkRun(t, dir, []string{"unpaired"},
-		"unpaired:1: error: Missing next for this for block.\n", "", 1)
+		"unpaired:1: error: Missing next for this for block.\n"+
+			warning("unpaired", 2, "The loop index bin is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."), "", 1)
 
 	// An unrecognizable index leaves the header unreliable.
 	writeScript(t, dir, "unrecognizable", "for bin[slot] = 2 to 8\nbin = 0\nnext other\n")
