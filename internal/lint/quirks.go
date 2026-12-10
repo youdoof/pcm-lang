@@ -2,6 +2,7 @@ package lint
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"pcm-lang/internal/syntax"
@@ -19,6 +20,8 @@ const (
 	caseAfterCaseElseMesage     = "This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse."
 	caseElseTrailingTextMessage = "This caseElse carries text after it; the documented form is caseElse alone. Remove the text."
 	caseNoMatchMessage          = "This case line has no match list. Write at least one value, range, or is-comparison to match."
+	reversedRangeMessage        = "This case range %s runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values."
+	duplicateCaseMessage        = "The case value %s is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate."
 	selectNoCaseMessage         = "This selection has no case branch, so only its caseElse can run. Add at least one case."
 	outsideCaseMessage          = "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch."
 	secondElseMessage           = "The if at line %d already has an else. Remove the second else."
@@ -137,6 +140,7 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, closed map[*syn
 func selectionQuirkFindings(stmt *syntax.Stmt, add func(Finding)) {
 	seenCaseElse := false
 	hasCase := false
+	seenValues := map[string]bool{}
 	for _, child := range stmt.Body {
 		switch child.Kind {
 		case syntax.Case, syntax.CaseElse:
@@ -147,6 +151,8 @@ func selectionQuirkFindings(stmt *syntax.Stmt, add func(Finding)) {
 				hasCase = true
 				if len(child.Matches) == 0 {
 					add(Finding{child.Line, Error, caseNoMatchMessage}) // quirk 14
+				} else {
+					matchListFindings(child, seenValues, add) // quirks 12 and 13
 				}
 			} else {
 				seenCaseElse = true
@@ -165,6 +171,64 @@ func selectionQuirkFindings(stmt *syntax.Stmt, add func(Finding)) {
 	if !hasCase && len(stmt.Body) > 0 && stmt.Body[len(stmt.Body)-1].Kind == syntax.EndSelect {
 		add(Finding{stmt.Line, Error, selectNoCaseMessage}) // quirk 15
 	}
+}
+
+// matchListFindings judges one case line's match list against the literal
+// values the selection's earlier cases already matched: a range written
+// from the higher value to the lower one is quirk 12's error, and a literal
+// value an earlier case already matches is quirk 13's warning — the cases
+// are tried in order and only the first match runs, so a later duplicate
+// can never match (Documented, pp. 1-128–1-129). Each shape reports at most
+// once per case line, on the first offending part.
+func matchListFindings(stmt *syntax.Stmt, seenValues map[string]bool, add func(Finding)) {
+	reversed, duplicate := false, false
+	for _, part := range stmt.Matches {
+		if !reversed && reversedCaseRange(part) {
+			add(Finding{stmt.Line, Error, fmt.Sprintf(reversedRangeMessage, part)}) // quirk 12
+			reversed = true
+		}
+		if !duplicate && literalCaseValue(part) != "" {
+			if seenValues[part] {
+				add(Finding{stmt.Line, Warning, fmt.Sprintf(duplicateCaseMessage, part)}) // quirk 13
+				duplicate = true
+			}
+			seenValues[part] = true
+		}
+	}
+}
+
+// reversedCaseRange reports whether one match part is a range written with
+// to whose two ends are plain decimal numbers and whose left end is the
+// higher one. A signed end is an expression, not a plain literal, and stays
+// silent like any part the check cannot read as a range of two literals.
+func reversedCaseRange(part string) bool {
+	fields := strings.Fields(part)
+	if len(fields) != 3 || !strings.EqualFold(fields[1], "to") {
+		return false
+	}
+	left, leftOk := newDecimal(fields[0])
+	right, rightOk := newDecimal(fields[2])
+	return leftOk && rightOk && left > right
+}
+
+// newDecimal parses one plain decimal number, or reports failure.
+func newDecimal(text string) (float64, bool) {
+	value, err := strconv.ParseFloat(text, 64)
+	return value, err == nil && decimalLiteral.MatchString(text)
+}
+
+// literalCaseValue returns the match part's text when the part is one plain
+// literal — a decimal number or one quoted string — the shape the duplicate
+// check compares exactly as written.
+func literalCaseValue(part string) string {
+	trimmed := strings.TrimSpace(part)
+	if decimalLiteral.MatchString(trimmed) {
+		return trimmed
+	}
+	if masked, ok := maskStrings(trimmed); ok && isQuotedLiteral(masked) {
+		return trimmed
+	}
+	return ""
 }
 
 // caseElseTail returns the text after a caseElse statement's leading

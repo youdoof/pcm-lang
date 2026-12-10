@@ -157,6 +157,41 @@ func TestQuirkFindings(t *testing.T) {
 			source: "goto done\ndone:\n",
 		},
 		{
+			name:   "a reversed to range is quirk 12's error",
+			source: "selectCase x\ncase 6 to 3\n    a = 1\nendSelect\n",
+			want:   []Finding{{2, Error, "This case range 6 to 3 runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values."}},
+		},
+		{
+			name:   "a well-ordered range stays quiet",
+			source: "selectCase x\ncase 3 to 6\n    a = 1\nendSelect\n",
+		},
+		{
+			name:   "a range with a non-literal end stays quiet",
+			source: "selectCase x\ncase low to 3\n    a = 1\nendSelect\n",
+		},
+		{
+			name:   "a duplicate literal case value is quirk 13's warning",
+			source: "selectCase x\ncase 1, 2\n    a = 1\ncase 2, 3\n    a = 2\nendSelect\n",
+			want:   []Finding{{4, Warning, "The case value 2 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate."}},
+		},
+		{
+			name:   "duplicate case values report once per case line",
+			source: "selectCase x\ncase 1\n    a = 1\ncase 1, 1\n    a = 2\nendSelect\n",
+			want:   []Finding{{4, Warning, "The case value 1 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate."}},
+		},
+		{
+			name:   "the same literal in a nested selection is not a duplicate",
+			source: "selectCase x\ncase 1\n    selectCase y\n    case 1\n        a = 1\n    endSelect\nendSelect\n",
+		},
+		{
+			name:   "distinct string values stay quiet and case matters",
+			source: "selectCase x\ncase \"a\"\n    a = 1\ncase \"A\"\n    a = 2\nendSelect\n",
+		},
+		{
+			name:   "is-comparisons and names are not literal values",
+			source: "selectCase x\ncase is > 5\n    a = 1\ncase is > 5\n    a = 2\nendSelect\n",
+		},
+		{
 			name:   "well-formed structures stay quiet",
 			source: "selectCase x\ncase 1\n    a = 1\ncaseElse\n    a = 2\nendSelect\nif a then\nelse\nendif\nrepeat\nuntil a\nfor i = 1 to 2\nnext i\n",
 		},
