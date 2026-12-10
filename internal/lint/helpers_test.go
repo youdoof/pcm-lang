@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"reflect"
 	"testing"
+
+	"pcm-lang/internal/syntax"
 )
 
 // checkFindings fails the test unless got matches want exactly, including
@@ -48,11 +50,29 @@ func neverRunsNoteAt(line int) string {
 	return fmt.Sprintf(neverRunsNote, line)
 }
 
+// runAdvisory runs the external-parameter advisory over source.
 func runAdvisory(t *testing.T, source string) ([]Finding, []string) {
 	t.Helper()
 	lines := sourceLines(source)
 	blocks, _ := scanBlocks(lines)
-	return externalParameterFindings(lines, blocks)
+	return externalParameterFindings(lines, blocks, parseSource(t, source))
+}
+
+// parseSource parses source through the syntax package for the
+// tree-evaluating check tables; parse diagnostics are not findings.
+func parseSource(t *testing.T, source string) *syntax.Tree {
+	t.Helper()
+	tree, _ := syntax.Parse(source)
+	return tree
+}
+
+// firstStatement returns the first statement of the tree.
+func firstStatement(t *testing.T, tree *syntax.Tree) *syntax.Stmt {
+	t.Helper()
+	if len(tree.Stmts) == 0 {
+		t.Fatalf("parsed tree has no statements")
+	}
+	return tree.Stmts[0]
 }
 
 func lineOf(t *testing.T, text string) sourceLine {

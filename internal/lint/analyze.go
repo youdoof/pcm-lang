@@ -4,6 +4,8 @@ package lint
 import (
 	"sort"
 	"strings"
+
+	"pcm-lang/internal/syntax"
 )
 
 type FindingKind string
@@ -33,6 +35,7 @@ type Options struct {
 // they never affect the exit status.
 func Analyze(source string, options Options) ([]Finding, []string) {
 	lines := sourceLines(source)
+	parsed, _ := syntax.Parse(source)
 	blocks, dropped := scanBlocks(lines)
 	findings := blockFindings(blocks)
 	findings = append(findings, unterminatedStringFindings(lines)...)
@@ -40,8 +43,8 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	findings = append(findings, malformedCloserFindings(lines)...)
 	findings = append(findings, caseElseFindings(lines, blocks)...)
 	findings = append(findings, loopFindings(lines, blocks)...)
-	findings = append(findings, assignmentFindings(lines)...)
-	findings = append(findings, stringIndexFindings(lines)...)
+	findings = append(findings, assignmentFindings(parsed)...)
+	findings = append(findings, stringIndexFindings(parsed)...)
 	findings = append(findings, expressionShapeFindings(lines)...)
 	findings = append(findings, conditionShapeFindings(lines)...)
 	if options.ExtraWarnings {
@@ -54,7 +57,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 		if containsGoto(lines) {
 			notes = []string{"External-parameter analysis was skipped because the script contains goto."}
 		} else {
-			advisories, coverage := externalParameterFindings(lines, blocks)
+			advisories, coverage := externalParameterFindings(lines, blocks, parsed)
 			findings = append(findings, advisories...)
 			notes = coverage
 		}

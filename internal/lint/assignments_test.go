@@ -246,10 +246,94 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "an unreliable line stays silent",
 			source: "1x = \"abc\n",
 		},
+		// The cases below pin the shapes the tree port keeps or adds, so the
+		// flip (ticket 14) decides over each of them deliberately.
+		{
+			name:   "two-name target with a quoted Boolean keeps both findings",
+			source: "a b = \"true\"\n",
+			want: []Finding{
+				{1, Error, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target."},
+				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
+			},
+		},
+		{
+			name:   "a deep == line stays silent",
+			source: "a == b = c\n",
+		},
+		{
+			name:   "an empty right side stays silent",
+			source: "x =\n",
+		},
+		{
+			name:   "an assignment with an unusable value stays silent",
+			source: "x = 1 = 2\n",
+		},
+		{
+			// A statement kind whose slots are not assignment-shaped keeps
+			// the cut classification and finds nothing to cut.
+			name:   "a command line without = stays silent",
+			source: "message(\"ready\")\n",
+		},
+		{
+			// The line scan cut the target at the first = character, so the
+			// tail of >= landed in the target; the tree reads the line as a
+			// comparison. The mis-shape path keeps the cut until the flip.
+			name:   "a comparison tail keeps the digit-leading cut artifact",
+			source: "5 >= KM\n",
+			want: []Finding{
+				{1, Error, "The assignment target 5 > is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
+			},
+		},
+		{
+			// Same artifact, with a quoted right side: the line scan cut the
+			// value after the >= tail and read it as one literal.
+			name:   "a comparison tail keeps the quoted-Boolean cut artifact",
+			source: "x >= \"true\"\n",
+			want: []Finding{
+				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
+			},
+		},
+		{
+			// Added over the line scan: the tree sees the real assignment, so
+			// the parsed value is read even though an = inside the index
+			// moved the line-scan cut.
+			name:   "an indexed target with a comparison index reads the parsed value",
+			source: "a[i >= 1] = \"true\"\n",
+			want: []Finding{
+				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
+			},
+		},
+		{
+			// Added over the line scan: the inline body is its own statement
+			// now, so the mis-shape reports from the body text rather than
+			// the whole physical line.
+			name:   "an inline repeat body classifies as its own statement",
+			source: "repeat 5 = 3 until done\n",
+			want: []Finding{
+				{1, Error, "Assignment target 5 starts with a digit."},
+			},
+		},
+		{
+			// Added over the line scan: the body's quoted value is the parsed
+			// assignment's value.
+			name:   "an inline repeat body with a quoted Boolean is read from the body",
+			source: "repeat x = \"true\" until y\n",
+			want: []Finding{
+				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
+			},
+		},
+		{
+			name:   "a mis-shape inside an if body and its else branch is found",
+			source: "if x = 1 then\na b = 2\nelse\n1c = 3\nendif\n",
+			want: []Finding{
+				{2, Error, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target."},
+				{4, Error, "Assignment target 1c starts with a digit."},
+			},
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			checkFindings(t, assignmentFindings(sourceLines(test.source)), test.want)
+			checkFindings(t, assignmentFindings(parseSource(t, test.source)), test.want)
 		})
 	}
 }
@@ -268,9 +352,10 @@ func TestAssignedLiteralUnescapesDoubledQuotes(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			content, ok := assignedLiteral(sourceLines(test.source)[0])
+			stmt := firstStatement(t, parseSource(t, test.source))
+			content, ok := literalValue(stmt.Value)
 			if content != test.content || ok != test.ok {
-				t.Fatalf("assignedLiteral(%q) = (%q, %v), want (%q, %v)",
+				t.Fatalf("literalValue(%q) = (%q, %v), want (%q, %v)",
 					test.source, content, ok, test.content, test.ok)
 			}
 		})

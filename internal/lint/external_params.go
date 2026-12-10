@@ -7,6 +7,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"pcm-lang/internal/syntax"
 )
 
 const (
@@ -19,12 +21,12 @@ const (
 	neverRunsNote = "External-parameter analysis did not check the body of the loop at line %d; its start value is empty and CALYPSO skips it."
 )
 
-func externalParameterFindings(lines []sourceLine, blocks []block) ([]Finding, []string) {
+func externalParameterFindings(lines []sourceLine, blocks []block, tree *syntax.Tree) ([]Finding, []string) {
 	analysis := externalParameterAnalysis{
 		lines:             lines,
 		branches:          findIfBranches(lines, blocks),
 		blocks:            blocksByOpening(blocks),
-		stringIndexErrors: stringIndexErrorLines(lines),
+		stringIndexErrors: stringIndexErrorLines(tree),
 	}
 	analysis.follow(0, len(lines), make(map[string]bool))
 	return analysis.findings, analysis.noteMessages()
@@ -36,9 +38,9 @@ func externalParameterFindings(lines []sourceLine, blocks []block) ([]Finding, [
 // claiming the reads there may be missed would only restate it. The indexed
 // read still goes unchecked and coverage still degrades, exactly as the note
 // would have reported.
-func stringIndexErrorLines(lines []sourceLine) map[int]bool {
+func stringIndexErrorLines(tree *syntax.Tree) map[int]bool {
 	indexed := make(map[int]bool)
-	for _, finding := range stringIndexFindings(lines) {
+	for _, finding := range stringIndexFindings(tree) {
 		indexed[finding.Line] = true
 	}
 	return indexed
