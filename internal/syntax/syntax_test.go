@@ -256,3 +256,49 @@ func TestParseLabelParts(t *testing.T) {
 		}
 	}
 }
+
+// The block-form table the diagnostics read: every block form names itself
+// and pairs with its own closer kind, whose spelling is the kind's own.
+func TestBlockForms(t *testing.T) {
+	tests := []struct {
+		opener Kind
+		name   string
+		closer Kind
+	}{
+		{If, "if", EndIf},
+		{For, "for", Next},
+		{Repeat, "repeat", Until},
+		{SelectCase, "selectCase", EndSelect},
+	}
+	for _, test := range tests {
+		form, ok := BlockForms[test.opener]
+		if !ok || form.Name != test.name || form.Closer != test.closer {
+			t.Fatalf("BlockForms[%s] = %+v, want name %q closer %s", test.opener, form, test.name, test.closer)
+		}
+		if got := BlockName(test.opener); got != test.name {
+			t.Fatalf("BlockName(%s) = %q, want %q", test.opener, got, test.name)
+		}
+		if got, ok := CloserKind(test.opener); !ok || got != test.closer {
+			t.Fatalf("CloserKind(%s) = %q, %v, want %s", test.opener, got, ok, test.closer)
+		}
+		if got := BlockName(test.closer); got != string(test.closer) {
+			t.Fatalf("BlockName(%s) = %q, want the kind's own spelling", test.closer, got)
+		}
+		if !IsCloser(test.closer) {
+			t.Fatalf("IsCloser(%s) = false", test.closer)
+		}
+	}
+	// A case branch is named by its own spelling and opens no block form.
+	if got := BlockName(Case); got != "case" {
+		t.Fatalf("BlockName(case) = %q", got)
+	}
+	if got := BlockName(CaseElse); got != "caseElse" {
+		t.Fatalf("BlockName(caseElse) = %q", got)
+	}
+	if _, ok := CloserKind(Case); ok {
+		t.Fatalf("CloserKind(case) reports a block form")
+	}
+	if IsCloser(Case) || IsCloser(If) || IsCloser(Goto) {
+		t.Fatalf("IsCloser reports a non-closer kind")
+	}
+}

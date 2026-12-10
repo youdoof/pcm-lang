@@ -177,14 +177,14 @@ func caseTwinFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	spellings := make(map[string][]string) // folded name -> distinct spellings in order
 	add := func(line int, text string) {
-		switch strings.ToLower(text) {
+		folded := strings.ToLower(text)
+		switch folded {
 		case "true", "false", "pi":
 			return
 		}
 		if isPCMKeyword(text) {
 			return
 		}
-		folded := strings.ToLower(text)
 		seen := spellings[folded]
 		if len(seen) > 0 && seen[0] != text && !slices.Contains(seen, text) {
 			findings = append(findings, Finding{
@@ -211,7 +211,7 @@ func caseTwinFindings(tree *syntax.Tree) []Finding {
 			add(line.number, stmt.Target)
 		}
 		for _, unit := range units {
-			collectExprNames(unit, func(text string) { add(line.number, text) }, false)
+			collectExprNames(unit, func(text string) { add(line.number, text) })
 		}
 	})
 	return findings
@@ -246,31 +246,19 @@ func scanCaseTwinNames(line sourceLine, add func(text string)) {
 // its X side ends in (tail). The scan never saw a `.` (it is not an
 // expression token), so an attribute's receiver and its name read like two
 // adjacent operands and both count unless the attribute is called.
-func collectExprNames(e *syntax.Expr, add func(string), tail bool) {
-	switch e.Kind {
-	case syntax.NameExpr:
-		if !tail {
-			add(e.Text)
+func collectExprNames(e *syntax.Expr, add func(string)) {
+	walkExpr(e, false, func(e *syntax.Expr, tail bool) {
+		switch e.Kind {
+		case syntax.NameExpr:
+			if !tail {
+				add(e.Text)
+			}
+		case syntax.AttrExpr:
+			if !tail {
+				add(e.Text)
+			}
 		}
-	case syntax.GroupExpr, syntax.UnaryExpr:
-		collectExprNames(e.X, add, false)
-	case syntax.AttrExpr:
-		collectExprNames(e.X, add, false)
-		if !tail {
-			add(e.Text)
-		}
-	case syntax.IndexExpr:
-		collectExprNames(e.X, add, false)
-		collectExprNames(e.Y, add, false)
-	case syntax.CallExpr:
-		collectExprNames(e.X, add, true)
-		for _, arg := range e.Args {
-			collectExprNames(arg, add, false)
-		}
-	case syntax.BinaryExpr:
-		collectExprNames(e.X, add, false)
-		collectExprNames(e.Y, add, false)
-	}
+	})
 }
 
 // exprMixesComparisonAndAdditive reports whether a comparison operator and a

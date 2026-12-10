@@ -27,11 +27,10 @@ type flowBlock struct {
 
 // flowLabel is one top-level label. Labels live only at the top level of
 // the statement list: a label inside a branch or loop is never seen by a
-// pending jump, so it resolves nothing and is not listed here.
+// pending jump, so it resolves nothing and is not listed here. The label's
+// name and line are the statement's own.
 type flowLabel struct {
 	stmt *syntax.Stmt
-	name string
-	line int
 }
 
 // flowGoto is one goto statement with its resolution against the top-level
@@ -39,12 +38,10 @@ type flowLabel struct {
 // top-level label matches — a dangling jump whose pending marker never
 // clears. A forward jump resolves to the first matching label after it; a
 // jump with no matching label ahead resolves backward to the first
-// occurrence in document order, the pass the runtime restarts from. dest is
-// empty for a degraded goto line, which resolves nothing.
+// occurrence in document order, the pass the runtime restarts from. The
+// destination is empty for a degraded goto line, which resolves nothing.
 type flowGoto struct {
 	stmt   *syntax.Stmt
-	line   int
-	dest   string
 	target int
 }
 
@@ -79,10 +76,10 @@ func (f *flow) collect(stmts []*syntax.Stmt, top bool) {
 			f.addBlock(stmt)
 		case syntax.Label:
 			if top {
-				f.labels = append(f.labels, flowLabel{stmt: stmt, name: stmt.Label, line: stmt.Line})
+				f.labels = append(f.labels, flowLabel{stmt: stmt})
 			}
 		case syntax.Goto:
-			f.gotos = append(f.gotos, flowGoto{stmt: stmt, line: stmt.Line, dest: stmt.Label})
+			f.gotos = append(f.gotos, flowGoto{stmt: stmt})
 		}
 		f.collect(stmt.Body, false)
 		f.collect(stmt.ElseBody, false)
@@ -91,26 +88,31 @@ func (f *flow) collect(stmts []*syntax.Stmt, top bool) {
 
 // resolveGotos resolves every recorded goto against the top-level labels.
 func (f *flow) resolveGotos() {
+	// noLabel marks that no matching label has been seen yet; a jump whose
+	// destination matches no label at all keeps the 0 target, the dangling
+	// marker nothing clears.
+	const noLabel = -1
 	for i := range f.gotos {
 		g := &f.gotos[i]
-		if g.dest == "" {
+		if g.stmt.Label == "" {
 			continue
 		}
-		first := -1
+		first := noLabel
 		for _, label := range f.labels {
-			if label.name != g.dest {
+			if label.stmt.Label != g.stmt.Label {
 				continue
 			}
-			if first < 0 {
-				first = label.line
+			if first == noLabel {
+				first = label.stmt.Line
 			}
-			if label.line > g.line {
-				g.target = label.line
+			if label.stmt.Line > g.stmt.Line {
+				g.target = label.stmt.Line
 				break
 			}
 		}
 		// No label ahead: the jump is backward, and the pass the runtime
-		// restarts begins at the destination's first occurrence.
+		// restarts begins at the destination's first occurrence. max
+		// coerces the no-label sentinel to the dangling 0 target.
 		if g.target == 0 {
 			g.target = max(first, 0)
 		}
@@ -206,10 +208,11 @@ func (f *flow) addBlock(stmt *syntax.Stmt) {
 	if blk.elseLine != 0 {
 		tail = stmt.ElseBody
 	}
-	if n := len(tail); n > 0 && isCloserKind(tail[n-1].Kind) {
+	if n := len(tail); n > 0 && syntax.IsCloser(tail[n-1].Kind) {
 		blk.closer = tail[n-1]
 		blk.close = tail[n-1].Line
-		blk.paired = tail[n-1].Kind == closerKindFor(stmt.Kind)
+		closer, _ := syntax.CloserKind(stmt.Kind)
+		blk.paired = tail[n-1].Kind == closer
 	}
 	f.record(blk)
 }
@@ -217,28 +220,4 @@ func (f *flow) addBlock(stmt *syntax.Stmt) {
 func (f *flow) record(blk *flowBlock) {
 	f.blocks = append(f.blocks, blk)
 	f.byOpen[blk.open] = blk
-}
-
-// isCloserKind reports whether the kind terminates a block.
-func isCloserKind(kind syntax.Kind) bool {
-	switch kind {
-	case syntax.EndIf, syntax.Next, syntax.Until, syntax.EndSelect:
-		return true
-	}
-	return false
-}
-
-// closerKindFor names the closer kind that pairs with a block kind.
-func closerKindFor(open syntax.Kind) syntax.Kind {
-	switch open {
-	case syntax.If:
-		return syntax.EndIf
-	case syntax.For:
-		return syntax.Next
-	case syntax.Repeat:
-		return syntax.Until
-	case syntax.SelectCase:
-		return syntax.EndSelect
-	}
-	return ""
 }

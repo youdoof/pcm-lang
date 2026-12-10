@@ -107,9 +107,10 @@ func scanTreeBlocks(tree *syntax.Tree, f *flow) (blocks []block, malformed []Fin
 	return blocks, malformed, pushed - len(blocks)
 }
 
-// malformedHeaderFindings reports the three documented malformed header
-// forms over the parsed tree's statements: an if header without then, a
-// bare selectCase, and a bare until. The parser's statement kinds recognize
+// malformedHeaderFindings reports the documented malformed header forms
+// over the parsed tree's statements: an if header without then, an if
+// header whose first-then cut leaves no condition at all (quirk 4), a bare
+// selectCase, and a bare until. The parser's statement kinds recognize
 // the headers — the leading keyword and the quote state come from the
 // lexer, so the check no longer scans for line-initial keywords itself —
 // while the if form's exact-case gate and the then shape stay the shipped
@@ -133,6 +134,16 @@ func malformedHeaderFindings(tree *syntax.Tree) []Finding {
 			}
 			if missingThen(fields[1:], line.maskedCode) {
 				findings = append(findings, Finding{stmt.Line, Error, missingThenMessage})
+				return
+			}
+			if stmt.Condition == "" {
+				// Quirk 4: the cut at the first `then` left no condition
+				// between if and then — `if then`, or a then-led spelling
+				// such as `if thenX == 1 then`, which cuts at the first
+				// character. The dial (docs/grammar.md, quirk 4) reports the
+				// empty condition here; a cut that leaves a truncated
+				// condition draws no separate finding.
+				findings = append(findings, Finding{stmt.Line, Error, missingIfConditionMessage})
 			}
 		case syntax.SelectCase:
 			if stmt.Condition == "" {

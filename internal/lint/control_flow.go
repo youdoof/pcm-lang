@@ -3,10 +3,11 @@ package lint
 import "pcm-lang/internal/syntax"
 
 const (
-	missingThenMessage      = "The if statement is missing its then."
-	missingTestMessage      = "The selectCase statement is missing its test expression."
-	missingConditionMessage = "The until statement is missing its condition."
-	noCaseMessage           = "No case precedes this caseElse, so only the default can run. Add at least one case before caseElse."
+	missingThenMessage        = "The if statement is missing its then."
+	missingIfConditionMessage = "The if statement is missing its condition."
+	missingTestMessage        = "The selectCase statement is missing its test expression."
+	missingConditionMessage   = "The until statement is missing its condition."
+	noCaseMessage             = "No case precedes this caseElse, so only the default can run. Add at least one case before caseElse."
 )
 
 // caseElseFindings reports caseElse statements with no case before them in

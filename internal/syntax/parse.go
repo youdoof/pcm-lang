@@ -107,37 +107,12 @@ func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 // branches report through their selection.
 func (p *parser) finish() {
 	for _, f := range p.stack {
-		if f.kind == Case {
+		form, ok := BlockForms[f.kind]
+		if !ok {
 			continue
 		}
-		term := "endif"
-		switch f.kind {
-		case For:
-			term = "next"
-		case Repeat:
-			term = "until"
-		case SelectCase:
-			term = "endSelect"
-		}
-		f.stmt.addDiag(fmt.Sprintf("missing %s for the %s at line %d", term, blockName(f.kind), f.stmt.Line))
+		f.stmt.addDiag(fmt.Sprintf("missing %s for the %s at line %d", string(form.Closer), form.Name, f.stmt.Line))
 	}
-}
-
-// blockName names a block kind in diagnostics.
-func blockName(k Kind) string {
-	switch k {
-	case If:
-		return "if"
-	case For:
-		return "for"
-	case Repeat:
-		return "repeat"
-	case SelectCase:
-		return "selectCase"
-	case Case:
-		return "case"
-	}
-	return string(k)
 }
 
 func (p *parser) openIf(stmt *Stmt, rest string) {
@@ -289,13 +264,13 @@ func (p *parser) caseLine(stmt *Stmt, rest string, kind Kind) {
 		top = p.top()
 	}
 	if top == nil || top.kind != SelectCase {
-		stmt.addDiag(blockName(kind) + " with no open selectCase")
+		stmt.addDiag(BlockName(kind) + " with no open selectCase")
 		p.append(stmt)
 		return
 	}
 	if top.sawCaseElse {
 		// Quirk 11: a branch after the default can never run.
-		stmt.addDiag(blockName(kind) + " after caseElse")
+		stmt.addDiag(BlockName(kind) + " after caseElse")
 	}
 	if kind == Case {
 		stmt.Matches = splitMatches(rest)
@@ -341,7 +316,7 @@ func (p *parser) closeBlock(stmt *Stmt, want Kind, kw string, closer Kind) {
 		return
 	}
 	if top.kind != want {
-		stmt.addDiag(fmt.Sprintf("%s closes the %s at line %d", kw, blockName(top.kind), top.stmt.Line))
+		stmt.addDiag(fmt.Sprintf("%s closes the %s at line %d", kw, BlockName(top.kind), top.stmt.Line))
 	}
 	p.append(stmt)
 	if want == SelectCase {

@@ -1,10 +1,6 @@
 package lint
 
-import (
-	"testing"
-
-	"pcm-lang/internal/syntax"
-)
+import "testing"
 
 // The structural quirk findings, one table per Grammar-document quirk the
 // flip activates: 3 (elseif), 11 (branch after caseElse), 14 (caseElse
@@ -31,14 +27,14 @@ func TestQuirkFindings(t *testing.T) {
 		{
 			name:   "a case after caseElse is quirk 11's error",
 			source: "selectCase x\ncase 1\n    a = 1\ncaseElse\n    a = 2\ncase 2\n    a = 3\nendSelect\n",
-			want:   []Finding{{6, Error, caseAfterCaseElseMesage}},
+			want:   []Finding{{6, Error, caseAfterCaseElseMessage}},
 		},
 		{
 			name: "a second caseElse is quirk 11's error too",
 			// The selection never named a case either, so quirk 15 reports it.
 			source: "selectCase x\ncaseElse\ncaseElse\nendSelect\n",
 			want: []Finding{
-				{3, Error, caseAfterCaseElseMesage},
+				{3, Error, caseAfterCaseElseMessage},
 				{1, Error, selectNoCaseMessage},
 			},
 		},
@@ -108,6 +104,20 @@ func TestQuirkFindings(t *testing.T) {
 				{4, Error, "This next closes the if block opened at line 1. Close each block with its own closing keyword."},
 				{3, Error, "This endif closes the for block opened at line 2. Close each block with its own closing keyword."},
 			},
+		},
+		{
+			// The crossed-closer shapes ticket 10's port left unpinned: a
+			// selection closed by another block's closer, and the mirror.
+			// The pairing names both sides from the tree, so the findings
+			// cannot be lost silently.
+			name:   "a selection closed by the wrong block's closer is quirk 17's error",
+			source: "selectCase x\ncase 1\na = 1\nendif\n",
+			want:   []Finding{{4, Error, "This endif closes the selectCase block opened at line 1. Close each block with its own closing keyword."}},
+		},
+		{
+			name:   "an if closed by endSelect is the mirror error",
+			source: "if a then\na = 1\nendSelect\n",
+			want:   []Finding{{3, Error, "This endSelect closes the if block opened at line 1. Close each block with its own closing keyword."}},
 		},
 		{
 			name:   "a second else is quirk 17's error",
@@ -330,16 +340,10 @@ func TestSurplusCloserWarning(t *testing.T) {
 	}
 }
 
-// Coverage for the branch arms the tables above do not reach: the closer
-// keyword names, the block word fallback, and a caseElse line whose written
-// casing the tail check must respect.
+// Coverage for the branch arm the tables above do not reach: a caseElse
+// line whose written casing the tail check must respect. The block-form
+// names the messages speak live in the syntax package's own table.
 func TestQuirkMessageNameHelpers(t *testing.T) {
-	if got := closerKeyword(syntax.Next); got != "next" {
-		t.Fatalf("closerKeyword(next) = %q", got)
-	}
-	if got := blockWord(syntax.Goto); got != "goto" {
-		t.Fatalf("blockWord(goto) = %q", got)
-	}
 	parsed := parseSource(t, "selectCase x\nCASEELSE extra\nendSelect\n")
 	findings := quirkFindings(parsed, newFlow(parsed))
 	found := false
