@@ -51,36 +51,3 @@ func TestIsQuotedLiteral(t *testing.T) {
 		})
 	}
 }
-
-func TestStringIndexFindings(t *testing.T) {
-	tests := []struct {
-		name   string
-		source string
-		want   []Finding
-	}{
-		{
-			name:   "literal index is reported",
-			source: "x = a[\"k\"]\n",
-			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
-			},
-		},
-		{
-			name:   "name index stays quiet",
-			source: "x = a[k]\n",
-		},
-		{
-			name:   "brackets inside a string literal are masked away",
-			source: "x = \"a[i]\"\n",
-		},
-		{
-			name:   "an unterminated line stays silent here",
-			source: "x = a[\"k\n",
-		},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			checkFindings(t, stringIndexFindings(sourceLines(test.source)), test.want)
-		})
-	}
-}

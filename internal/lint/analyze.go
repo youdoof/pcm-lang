@@ -35,16 +35,16 @@ type Options struct {
 // they never affect the exit status.
 func Analyze(source string, options Options) ([]Finding, []string) {
 	lines := sourceLines(source)
+	parsed, _ := syntax.Parse(source)
 	blocks, dropped := scanBlocks(lines)
 	findings := blockFindings(blocks)
-	parsed, _ := syntax.Parse(source)
 	findings = append(findings, unterminatedStringFindings(parsed)...)
 	findings = append(findings, malformedHeaderFindings(lines)...)
 	findings = append(findings, malformedCloserFindings(lines)...)
 	findings = append(findings, caseElseFindings(lines, blocks)...)
 	findings = append(findings, loopFindings(lines, blocks)...)
-	findings = append(findings, assignmentFindings(lines)...)
-	findings = append(findings, stringIndexFindings(lines)...)
+	findings = append(findings, assignmentFindings(parsed)...)
+	findings = append(findings, stringIndexFindings(parsed)...)
 	findings = append(findings, expressionShapeFindings(lines)...)
 	findings = append(findings, conditionShapeFindings(lines)...)
 	if options.ExtraWarnings {
@@ -57,7 +57,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 		if containsGoto(lines) {
 			notes = []string{"External-parameter analysis was skipped because the script contains goto."}
 		} else {
-			advisories, coverage := externalParameterFindings(lines, blocks)
+			advisories, coverage := externalParameterFindings(lines, blocks, parsed)
 			findings = append(findings, advisories...)
 			notes = coverage
 		}
