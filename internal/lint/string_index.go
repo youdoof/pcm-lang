@@ -66,18 +66,13 @@ func stringIndexFindings(tree *syntax.Tree) []Finding {
 // indexed access whose index is one string literal, however deeply the
 // access nests.
 func exprHasStringLiteralIndex(expr *syntax.Expr) bool {
-	if expr == nil {
-		return false
-	}
-	if expr.Kind == syntax.IndexExpr && expr.Y != nil && expr.Y.Kind == syntax.StringExpr {
-		return true
-	}
-	for _, arg := range expr.Args {
-		if exprHasStringLiteralIndex(arg) {
-			return true
+	found := false
+	walkExpr(expr, false, func(e *syntax.Expr, _ bool) {
+		if e.Kind == syntax.IndexExpr && e.Y != nil && e.Y.Kind == syntax.StringExpr {
+			found = true
 		}
-	}
-	return exprHasStringLiteralIndex(expr.X) || exprHasStringLiteralIndex(expr.Y)
+	})
+	return found
 }
 
 // fractionalIndexMessage states the fractional-index defect (quirk 35) and
@@ -134,24 +129,18 @@ func fractionalIndexFindings(tree *syntax.Tree) []Finding {
 }
 
 // exprFractionalLiteralIndex returns the text of the first fractional number
-// literal used as an index in the expression, or "".
+// literal used as an index in the expression, or "". First is the walk's
+// written order: within one call the callee chain is walked before its
+// arguments, and an index node is visited before its own operands.
 func exprFractionalLiteralIndex(expr *syntax.Expr) string {
-	if expr == nil {
-		return ""
-	}
-	if expr.Kind == syntax.IndexExpr && expr.Y != nil && expr.Y.Kind == syntax.NumberExpr &&
-		strings.Contains(expr.Y.Text, ".") {
-		return expr.Y.Text
-	}
-	for _, arg := range expr.Args {
-		if index := exprFractionalLiteralIndex(arg); index != "" {
-			return index
+	found := ""
+	walkExpr(expr, false, func(e *syntax.Expr, _ bool) {
+		if found == "" && e.Kind == syntax.IndexExpr && e.Y != nil && e.Y.Kind == syntax.NumberExpr &&
+			strings.Contains(e.Y.Text, ".") {
+			found = e.Y.Text
 		}
-	}
-	if index := exprFractionalLiteralIndex(expr.X); index != "" {
-		return index
-	}
-	return exprFractionalLiteralIndex(expr.Y)
+	})
+	return found
 }
 
 // hasFractionalLiteralIndex scans masked code for a bracket group whose
