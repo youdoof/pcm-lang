@@ -47,6 +47,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	findings = append(findings, loopFindings(parsed, fl, treeBlocks)...)
 	findings = append(findings, assignmentFindings(parsed)...)
 	findings = append(findings, stringIndexFindings(parsed)...)
+	findings = append(findings, fractionalIndexFindings(parsed)...)
 	findings = append(findings, expressionShapeFindings(parsed)...)
 	findings = append(findings, conditionShapeFindings(parsed)...)
 	if options.ExtraWarnings {

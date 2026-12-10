@@ -1,6 +1,12 @@
 package lint
 
-import "pcm-lang/internal/syntax"
+import (
+	"fmt"
+	"regexp"
+	"strings"
+
+	"pcm-lang/internal/syntax"
+)
 
 // stringIndexFindings reports indexed accesses whose bracket content is a
 // single string literal, one finding per line. Only the literal form is
@@ -72,4 +78,100 @@ func exprHasStringLiteralIndex(expr *syntax.Expr) bool {
 		}
 	}
 	return exprHasStringLiteralIndex(expr.X) || exprHasStringLiteralIndex(expr.Y)
+}
+
+// fractionalIndexMessage states the fractional-index defect (quirk 35) and
+// the fix. The manual's index rule — an integer literal or a parameter with
+// an integer value — is Documented; the outcome of a fractional index at
+// run time is not stated here, and the kind can rise when build evidence
+// lands (docs/grammar.md, quirk 35).
+const fractionalIndexMessage = "The index is the fractional number %s; use an integer literal or a parameter with an integer value for the index."
+
+var fractionalLiteral = regexp.MustCompile(`^[0-9]+\.[0-9]*$`)
+
+// fractionalIndexFindings reports an indexed access whose bracket content is
+// a fractional number literal (quirk 35, a default warning). A clean
+// assignment or command line carries its indexed accesses as structure, and
+// the check walks the parsed expressions for an index node that is one
+// fractional number; every other statement keeps the masked-line scan over
+// its bracket groups, the same split the string-literal-index check uses.
+// The per-line cap mirrors that check.
+func fractionalIndexFindings(tree *syntax.Tree) []Finding {
+	var findings []Finding
+	seen := make(map[int]bool)
+	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
+		line, ok := statementLine(stmt)
+		if !ok || isJumpLabel(line.text) {
+			return
+		}
+		index := ""
+		switch stmt.Kind {
+		case syntax.Assignment:
+			if stmt.Value != nil && (stmt.TargetIndex == "" || stmt.TargetIndexExpr != nil) {
+				index = exprFractionalLiteralIndex(stmt.TargetIndexExpr)
+				if index == "" {
+					index = exprFractionalLiteralIndex(stmt.Value)
+				}
+			}
+		case syntax.Expression:
+			if !stmt.Degraded && stmt.Value != nil {
+				index = exprFractionalLiteralIndex(stmt.Value)
+			}
+		}
+		if index == "" {
+			index = hasFractionalLiteralIndex(line.maskedCode)
+		}
+		if index != "" && !seen[line.number] {
+			seen[line.number] = true
+			findings = append(findings, Finding{
+				Line:    line.number,
+				Kind:    Warning,
+				Message: fmt.Sprintf(fractionalIndexMessage, index),
+			})
+		}
+	})
+	return findings
+}
+
+// exprFractionalLiteralIndex returns the text of the first fractional number
+// literal used as an index in the expression, or "".
+func exprFractionalLiteralIndex(expr *syntax.Expr) string {
+	if expr == nil {
+		return ""
+	}
+	if expr.Kind == syntax.IndexExpr && expr.Y != nil && expr.Y.Kind == syntax.NumberExpr &&
+		strings.Contains(expr.Y.Text, ".") {
+		return expr.Y.Text
+	}
+	for _, arg := range expr.Args {
+		if index := exprFractionalLiteralIndex(arg); index != "" {
+			return index
+		}
+	}
+	if index := exprFractionalLiteralIndex(expr.X); index != "" {
+		return index
+	}
+	return exprFractionalLiteralIndex(expr.Y)
+}
+
+// hasFractionalLiteralIndex scans masked code for a bracket group whose
+// content is one fractional number literal — digits with a decimal point —
+// and returns the content as written, or "".
+func hasFractionalLiteralIndex(code string) string {
+	var starts []int
+	for i := 0; i < len(code); i++ {
+		switch code[i] {
+		case '[':
+			starts = append(starts, i+1)
+		case ']':
+			if len(starts) > 0 {
+				start := starts[len(starts)-1]
+				starts = starts[:len(starts)-1]
+				if content := strings.TrimSpace(code[start:i]); fractionalLiteral.MatchString(content) {
+					return content
+				}
+			}
+		}
+	}
+	return ""
 }
