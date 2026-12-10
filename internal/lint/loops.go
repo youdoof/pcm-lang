@@ -20,14 +20,17 @@ const stepZeroMessage = "step 0 adds nothing to the index and the loop can repea
 // rebuilt header line, and the reassignment check walks the tree's
 // statements in document order between the opener and the closer. Which
 // loops participate, and where a loop's body ends, stay the shipped block
-// pairing's decisions — the tree's own pairing diverges from it on stray
-// and crossed closers (a stray endif consumes the for in the tree while
-// the scan ignores it; a crossed closer discards the for in the scan while
-// the tree leaves it open), and that move is the deliberate flip's
-// content.
+// pairing's decisions — read from the tree-sourced block walk the other
+// checks share, whose open-block semantics still diverge from the tree's
+// own pairing on stray and crossed closers (a stray endif consumes the for
+// in the tree while the walk ignores it; a crossed closer discards the for
+// in the walk while the tree leaves it open), and that move is the
+// deliberate flip's content.
 func loopFindings(tree *syntax.Tree, f *flow, blocks []block) []Finding {
 	// The shipped pairing's for blocks, by opener line, with the closing
-	// line the pairing recorded (0 when the loop never closes).
+	// line the pairing recorded (0 when the loop never closes). The pairing
+	// comes from the tree-sourced block walk the terminator and
+	// malformed-closer checks share.
 	reliable := make(map[int]int, len(blocks))
 	for _, blk := range blocks {
 		if blk.kind == forBlock {
