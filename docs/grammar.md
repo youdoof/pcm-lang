@@ -164,7 +164,7 @@ Every quirk the grammar records has a decided severity here. Where a check alrea
 | 8 | Keyword-prefix names | `nextRun = 1`, `iffy = 1`, `gotoLike = 1` | **warning** behind `--extra-warnings` — newly decided | Linter-only; such names are legal (Documented, pp. 1-10, 1-60), so only the coincidence with a keyword's spelling is flagged |
 | 9 | `step 0` | `for bin = 2 to 8 step 0` | **warning**, default — shipped | See the [guide](lint.md#vocabulary) |
 | 10 | Bare `next` outside any loop | `next` with no open `for` | recorded silence — no finding | See the [guide](lint.md#malformed-next-closer-error); the runtime question it names is open |
-| 11 | `case` after `caseElse` | a `case` line following the block's `caseElse` | **error**, default — newly decided | Documented (pp. 1-128–1-129): `caseElse` runs when no case matched, so a later case can never run |
+| 11 | A branch after `caseElse` | a `case` or `caseElse` line following the block's `caseElse` | **error**, default — newly decided | Documented (pp. 1-128–1-129): `caseElse` runs when no case matched, so a later branch can never run |
 | 12 | Reversed `to` range | `case 6 to 3` | **error**, default — newly decided | Documented (pp. 1-128–1-129): ranges are written with `to` from lower to higher |
 | 13 | Duplicate literal case value | `case 1, 2` appearing twice in one selection | **warning**, default — newly decided | Documented (pp. 1-128–1-129): cases are tried in order and only the first match runs, so a later duplicate can never match; it is legal, hence a warning |
 | 14 | `caseElse` with trailing text; `case` with no matches | `caseElse extra`, bare `case` | **error**, default — newly decided | Documented form (pp. 1-128–1-129) |
@@ -189,6 +189,7 @@ Every quirk the grammar records has a decided severity here. Where a check alrea
 | 33 | Chained `**` | `area = 2**3**2` | **warning** behind `--extra-warnings` — shipped | Documented (p. 1-61); the grouping is the linter's model |
 | 34 | String literal as index | `offsets["4"] = 12` | **error**, default — shipped | Documented (p. 1-25); see the [guide](lint.md#string-literal-as-index-error) |
 | 35 | Fractional literal index | `PX[4.9] = 1` | **warning**, default — newly decided | Documented (pp. 1-60–1-61): use an integer literal or a parameter with an integer value for the index; the runtime consequence is not stated here and the kind can rise when build evidence lands |
+| 36 | Keyword-shaped operand | `x = a < then + 1` — a statement keyword's spelling standing where an operand name belongs | recorded silence — no separate finding for the spelling itself; the parser reads it as an ordinary name, so the line is judged like any other expression (quirk 31's warning fires on it as written) | Linter-only (the parser reads any name-shaped token as an operand). The condition and header slots still judged over the masked scan keep the scan's own keyword reading for now — the text-slot debt the [ledger](../AGENTS.md) records |
 
 ## What this document does not state
 
