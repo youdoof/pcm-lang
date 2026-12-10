@@ -32,7 +32,9 @@ type Diagnostic struct {
 // Stmt is one statement of the syntax tree. Block statements carry their
 // nested statements in Body (and ElseBody for an if); every other kind has
 // empty bodies. Header fields hold the extracted text of the construct's
-// parts, as written, after the comment cut and trimming.
+// parts, as written, after the comment cut and trimming. Value holds the
+// parsed expression of a command line or assignment; TargetIndexExpr
+// holds the parsed index of an indexed assignment target.
 type Stmt struct {
 	Kind Kind
 	Line int
@@ -48,6 +50,9 @@ type Stmt struct {
 	Matches     []string // case match list parts
 	Label       string   // label name (colon dropped) or goto destination
 	HasStep     bool
+
+	Value           *Expr // parsed expression: a command line's expression or an assignment's value
+	TargetIndexExpr *Expr // parsed target index of an indexed assignment, nil when not indexed
 
 	Body     []*Stmt
 	ElseBody []*Stmt

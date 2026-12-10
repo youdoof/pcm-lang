@@ -322,8 +322,8 @@ func TestParseTrailingTextAfterClosers(t *testing.T) {
 
 // The grammar's grouping tokens: the parser pairs each line's (…) and […]
 // groups, and quirks 29 and 30 make an unclosed group and a surplus
-// closer recognizable shapes. The checks run on command lines, where the
-// tokens are the statement's own.
+// closer recognizable shapes. The diagnostics come from the expression
+// parser; this table pins the seam from the statement side.
 func TestParseGroupBalance(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -336,9 +336,9 @@ func TestParseGroupBalance(t *testing.T) {
 			want:   []Diagnostic{{1, "unclosed group"}},
 		},
 		{
-			name:   "unclosed bracket",
+			name:   "an unclosed bracket in the target defeats the assignment match",
 			source: "offsets[i = 1\n",
-			want:   []Diagnostic{{1, "unclosed group"}},
+			want:   []Diagnostic{{1, "invalid assignment target"}},
 		},
 		{
 			name:   "surplus closer",

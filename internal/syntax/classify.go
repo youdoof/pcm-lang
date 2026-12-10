@@ -60,12 +60,8 @@ func classifyLabelOrCommand(stmt *Stmt, tokens []token, text string) {
 // expression.
 func classifyCommand(stmt *Stmt, tokens []token) {
 	stmt.Kind = Expression
-	if checkGroups(stmt, tokens) {
-		// The line's defect is a group; the generic assignment and
-		// expression checks stand down.
-		return
-	}
-	if target, index, value, ok := leadingAssignment(tokens); ok {
+	var problem string
+	if target, index, indexTokens, value, ok := leadingAssignment(tokens); ok {
 		if !validTargetName(target) {
 			stmt.addDiag("invalid assignment target")
 			return
@@ -77,8 +73,15 @@ func classifyCommand(stmt *Stmt, tokens []token) {
 		stmt.Kind = Assignment
 		stmt.Target = target.text
 		stmt.TargetIndex = index
-		if !isExpression(value) {
-			stmt.addDiag("malformed expression")
+		if len(indexTokens) > 0 {
+			stmt.TargetIndexExpr, problem = parseExpr(indexTokens)
+			if stmt.TargetIndexExpr == nil {
+				stmt.addDiag(problem)
+			}
+		}
+		stmt.Value, problem = parseExpr(value)
+		if stmt.Value == nil {
+			stmt.addDiag(problem)
 		}
 		return
 	}
@@ -90,46 +93,18 @@ func classifyCommand(stmt *Stmt, tokens []token) {
 		}
 		return
 	}
-	if !isExpression(tokens) {
-		stmt.addDiag("malformed expression")
+	stmt.Value, problem = parseExpr(tokens)
+	if stmt.Value == nil {
+		stmt.addDiag(problem)
 	}
-}
-
-// checkGroups reports unbalanced bracket groups on a command line: a
-// group that never closes (Quirk 29) and a closer that closes nothing
-// (Quirk 30). It reports true when the line's defect is a group.
-func checkGroups(stmt *Stmt, tokens []token) bool {
-	depth := 0
-	surplus := false
-	for _, tok := range tokens {
-		if tok.kind != tkPunct {
-			continue
-		}
-		switch tok.text {
-		case "(", "[":
-			depth++
-		case ")", "]":
-			if depth == 0 {
-				surplus = true
-			} else {
-				depth--
-			}
-		}
-	}
-	if surplus {
-		stmt.addDiag("surplus closer")
-	}
-	if depth > 0 {
-		stmt.addDiag("unclosed group")
-	}
-	return surplus || depth > 0
 }
 
 // leadingAssignment matches [name ([ index ])] [=] and returns the target
-// token, the bracket index text, and the value tokens (possibly empty).
-func leadingAssignment(tokens []token) (target token, index string, value []token, ok bool) {
+// token, the bracket index text and tokens, and the value tokens
+// (possibly empty).
+func leadingAssignment(tokens []token) (target token, index string, indexTokens []token, value []token, ok bool) {
 	if len(tokens) < 2 || tokens[0].kind != tkName {
-		return token{}, "", nil, false
+		return token{}, "", nil, nil, false
 	}
 	rest := tokens[1:]
 	if len(rest) > 0 && rest[0].text == "[" {
@@ -147,15 +122,16 @@ func leadingAssignment(tokens []token) (target token, index string, value []toke
 			}
 		}
 		if closeAt < 2 {
-			return token{}, "", nil, false
+			return token{}, "", nil, nil, false
 		}
 		index = exprText(rest[1:closeAt])
+		indexTokens = rest[1:closeAt]
 		rest = rest[closeAt+1:]
 	}
 	if len(rest) == 0 || rest[0].kind != tkOp || rest[0].text != "=" {
-		return token{}, "", nil, false
+		return token{}, "", nil, nil, false
 	}
-	return tokens[0], index, rest[1:], true
+	return tokens[0], index, indexTokens, rest[1:], true
 }
 
 // exprText renders a token slice back to text with single spaces, for

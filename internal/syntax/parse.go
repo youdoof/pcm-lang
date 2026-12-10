@@ -193,7 +193,8 @@ func isForPart(text string) bool {
 		return false
 	}
 	tokens, _ := lexLine(text)
-	return isExpression(tokens)
+	expr, _ := parseExpr(tokens)
+	return expr != nil
 }
 
 func (p *parser) openRepeat(stmt *Stmt, rest string) {
