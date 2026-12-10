@@ -106,6 +106,20 @@ func TestQuirkFindings(t *testing.T) {
 			},
 		},
 		{
+			// The crossed-closer shapes ticket 10's port left unpinned: a
+			// selection closed by another block's closer, and the mirror.
+			// The pairing names both sides from the tree, so the findings
+			// cannot be lost silently.
+			name:   "a selection closed by the wrong block's closer is quirk 17's error",
+			source: "selectCase x\ncase 1\na = 1\nendif\n",
+			want:   []Finding{{4, Error, "This endif closes the selectCase block opened at line 1. Close each block with its own closing keyword."}},
+		},
+		{
+			name:   "an if closed by endSelect is the mirror error",
+			source: "if a then\na = 1\nendSelect\n",
+			want:   []Finding{{3, Error, "This endSelect closes the if block opened at line 1. Close each block with its own closing keyword."}},
+		},
+		{
 			name:   "a second else is quirk 17's error",
 			source: "if a then\nelse\nelse\nendif\n",
 			want:   []Finding{{3, Error, "The if at line 1 already has an else. Remove the second else."}},
