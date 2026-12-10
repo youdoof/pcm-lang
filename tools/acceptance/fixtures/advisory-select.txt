@@ -1,0 +1,6 @@
+selectCase mode
+case 1
+    message(inCase)
+caseElse
+    message(otherwise)
+endSelect

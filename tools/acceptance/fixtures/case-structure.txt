@@ -1,0 +1,17 @@
+selectCase batchSize
+caseElse
+    result = 0
+case 6 to 3
+    result = 1
+endSelect
+selectCase size
+case 1, 2
+    result = 2
+case 2, 3
+    result = 3
+endSelect
+selectCase weight
+caseElse extra
+    result = 4
+endSelect
+message(done)

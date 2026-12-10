@@ -4,11 +4,11 @@ import "testing"
 
 const usageHeaderText = `Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE...
 
-pcm-lint checks PCM scripts without executing them and prints each finding as "path:line: kind: message". Only error findings give exit status 1; warnings, advisories, and notes never do.
+pcm-lint parses the PCM script into a syntax tree and evaluates its checks over the tree, printing each finding as "path:line: kind: message". Only error findings give exit status 1; warnings, advisories, and notes never do.
 
 Options:
   --external-params, -e
-        Run the external-parameter advisory: report bare reads of external parameters — parameters the script reads but does not assign — which the default checks never report. One note names each statement the advisory could not check; a goto anywhere in the script skips the advisory for the whole file.
+        Run the external-parameter advisory: report bare reads of external parameters — parameters the script reads but does not assign — which the default checks never report. The advisory follows the script's executed paths: statements a pending goto suppresses never run, so they are not checked. One note names each statement the advisory could not check.
   --extra-warnings, -x
         Turn on the extra warning checks: checks that may fire on correct scripts, so they stay off by default.
   --verbose, -v
@@ -24,13 +24,21 @@ Default checks (always on):
   malformed next closer (error) — a for block closes with a bare next, so the loop variable is lost and the run aborts, or with a tail after next that is not a single index name, so the index name is broken and the body truncates.
   malformed block header (error) — an if without then, a selectCase without a test expression, or a bare until; other malformed-looking headers stay silent.
   caseElse without case (error) — only the default branch can run, because no case precedes caseElse.
+  case structure (error) — a branch after caseElse can never run; caseElse carries no text; a case has no match list; a selection has no case branch; a statement sits directly under a selectCase; a case has no open selectCase.
+  reversed case range (error) — a case range is written from the higher value to the lower one, where ranges run from lower to higher.
+  duplicate case value (warning) — a literal value an earlier case in the same selection already matches; cases are tried in order and only the first match runs.
+  stray or wrong-kind closer (error) — a closer or branch keyword closes no open block, or closes a block of another kind; the parsed nesting names both sides.
+  elseif line (error) — PCM has no elseif; the documented alternative branch nests an if inside else.
+  bare non-Boolean condition (error) — the condition is one bare literal, a number or quoted text, which cannot be a Boolean test.
+  single = in a condition (error) — the condition compares with a single =; PCM requires == for equality, so the line cannot compare as written.
+  goto without one destination (warning) — a goto carries no destination or more than one, where the documented form is goto followed by exactly one destination.
   digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.
   two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.
   invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.
   unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.
   string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.
-  single = in a condition (error) — the condition compares with a single =; PCM requires == for equality, so the line cannot compare as written.
-  unbalanced parentheses (error) — the line leaves a "(" unclosed; add the missing closing parenthesis where the expression ends.
+  fractional literal index (warning) — the brackets of an indexed access hold a fractional number, where the documented index is an integer literal or a parameter with an integer value.
+  unbalanced group (error) — the line leaves a "(" or "[" unclosed; add the missing closing parenthesis or bracket where the expression ends.
   step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index and can repeat indefinitely.
   loop index reassigned (warning) — the body assigns the loop index, which PCM reads back before adding the step.
   quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text "true" or "false" instead of the unquoted Boolean.
@@ -40,6 +48,10 @@ Extra checks, on with --extra-warnings:
   case-twin names (warning) — a name differs only in case from an earlier one, so the two spellings define separate parameters.
   and/or mixing (warning) — and and or share one parenthesis group, which PCM groups from left to right.
   chained ** (warning) — two ** operators share one parenthesis group, which PCM evaluates from left to right.
+  for-header split (warning) — the for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end.
+  keyword-prefix name (warning) — an assignment target's name starts with the spelling of a statement keyword.
+  keyword used as a name (warning) — the line leads with a statement keyword followed by =, so PCM reads it as that keyword's statement, not an assignment.
+  surplus closer (warning) — a closing parenthesis or bracket on the line closes nothing.
 
 The repository's linter guide (docs/lint.md) describes every check with examples.
 `
