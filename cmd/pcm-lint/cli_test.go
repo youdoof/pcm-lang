@@ -122,6 +122,7 @@ func TestLintAmbiguousBoundaries(t *testing.T) {
 			"crossed:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.\n"+
 			"crossed:6: error: Missing until for this repeat block.\n"+
 			"malformed:1: error: Missing endif for this if block.\n"+
+			"malformed:2: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.\n"+
 			"malformed:5: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.\n"+
 			"branches:1: error: This else has no open if. Remove it or add the if it belongs to.\n"+
 			"branches:2: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\n"+

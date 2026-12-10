@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"regexp"
 	"strings"
 
 	"pcm-lang/internal/syntax"
@@ -12,47 +13,66 @@ import (
 // instead (docs/lint.md, "Single = in a condition").
 const conditionEqualsMessage = "This condition uses a single = where PCM compares with ==. Replace = with ==."
 
-// conditionShapeFindings reports conditions written with a single = where the
-// comparison operators require ==. The until condition and an inline repeat's
-// until condition travel in the tree as parsed structure, and this check
-// reads them from the statement slots. Every other line keeps the
-// masked-token scan the check shipped with: the parser cuts an if condition
-// at the first then substring (docs/grammar.md, quirk 4) and carries no
-// record of whether a then token closed the header, so the if path — and the
-// glued-keyword lines the parser reads as commands — still scans the masked
-// line. Narrowing the scanned region to the parsed condition slots, and the
-// bare non-Boolean operands those slots make visible, are the deliberate
-// flip's content. As everywhere in the shipped machinery, lines whose
-// quoting is unreliable stay silent, and one line reports at most once.
+// conditionBareLiteralMessage states the bare non-Boolean condition defect
+// (docs/grammar.md, quirk 2). That a number is a number and quoted text is
+// text is Documented (the manual's value classes), so the message can state
+// what the shape cannot be; the outcome of running one is not stated here.
+const conditionBareLiteralMessage = "This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression."
+
+var decimalLiteral = regexp.MustCompile(`^[0-9]+(\.[0-9]*)?$`)
+
+// conditionShapeFindings reports the condition-validity findings over the
+// parsed condition slots: a lone = where the comparison operators require
+// == (the shipped single-= check), and a bare literal that cannot be a
+// Boolean test (quirk 2). The if condition travels in the tree as the
+// parser's slot — the text between if and the first then — so the check
+// reads the slot instead of scanning the whole line, and the text after
+// then no longer draws a condition finding. The glued-keyword lines the
+// parser reads as commands, and the inline fragments of a one-line repeat,
+// keep the masked-token scan: their condition shape is still only visible
+// as text. As everywhere in the shipped machinery, a line whose quoting is
+// unreliable stays silent, and one line reports at most once.
 func conditionShapeFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	fired := map[int]bool{}
-	report := func(line int) {
+	report := func(line int, message string) {
 		if fired[line] {
 			return
 		}
 		fired[line] = true
-		findings = append(findings, Finding{Line: line, Kind: Error, Message: conditionEqualsMessage})
+		findings = append(findings, Finding{Line: line, Kind: Error, Message: message})
+	}
+	slotCheck := func(stmt *syntax.Stmt) {
+		condition := stmt.Condition
+		if conditionHasBareEquals(condition) {
+			report(stmt.Line, conditionEqualsMessage)
+			return
+		}
+		if conditionIsBareLiteral(condition) {
+			report(stmt.Line, conditionBareLiteralMessage)
+		}
 	}
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
-		// An until closer and a one-line repeat's until carry the condition
-		// the parser extracted from after the until word; the masked line
-		// still gates the check on reliable quoting.
-		if stmt.Kind == syntax.Until || (stmt.Kind == syntax.Repeat && stmt.Condition != "") {
-			if _, ok := statementLine(stmt); ok && conditionHasBareEquals(stmt.Condition) {
-				report(stmt.Line)
+		switch {
+		case stmt.Kind == syntax.If || stmt.Kind == syntax.Until ||
+			(stmt.Kind == syntax.Repeat && stmt.Condition != ""):
+			// The condition slots: an if header's condition, an until
+			// closer's condition, and a one-line repeat's until condition.
+			slotCheck(stmt)
+		case stmt.Kind == syntax.Expression && stmt.Degraded:
+			// A glued keyword (`if(a = b) then`) or an inline fragment: the
+			// masked-token scan over the statement's own line, which is what
+			// reproduces the shipped findings for them.
+			line, ok := statementLine(stmt)
+			if !ok {
+				return
 			}
-			return
-		}
-		line, ok := statementLine(stmt)
-		if !ok {
-			return
-		}
-		scan := scanShape(line.maskedCode)
-		for _, start := range conditionStarts(scan.tokens) {
-			if hasBareEquals(scan.tokens[start:]) {
-				report(line.number)
-				break // one report per line, like the other line-level checks
+			scan := scanShape(line.maskedCode)
+			for _, start := range conditionStarts(scan.tokens) {
+				if hasBareEquals(scan.tokens[start:]) {
+					report(line.number, conditionEqualsMessage)
+					break // one report per line, like the other line-level checks
+				}
 			}
 		}
 	})
@@ -69,6 +89,28 @@ func conditionHasBareEquals(condition string) bool {
 		return false
 	}
 	return hasBareEquals(scanShape(masked).tokens)
+}
+
+// conditionIsBareLiteral reports whether a condition slot is exactly one
+// bare literal: a plain decimal number or one quoted string (quirk 2). A
+// condition that is one bare literal cannot be a Boolean test — the
+// manual's value classes are Documented — while a name may hold a Boolean
+// at run time and stays silent, and so does everything the mask cannot
+// read reliably. A leading sign is the unary - operator, so a signed
+// number is an expression, not a bare literal.
+func conditionIsBareLiteral(condition string) bool {
+	trimmed := strings.TrimSpace(condition)
+	if trimmed == "" {
+		return false
+	}
+	masked, ok := maskStrings(trimmed)
+	if !ok {
+		return false
+	}
+	if isQuotedLiteral(masked) {
+		return true
+	}
+	return decimalLiteral.MatchString(masked)
 }
 
 // conditionStarts reports the token indexes where a condition begins: after
