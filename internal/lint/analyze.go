@@ -38,7 +38,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	parsed, _ := syntax.Parse(source)
 	blocks, dropped := scanBlocks(lines)
 	findings := blockFindings(blocks)
-	findings = append(findings, unterminatedStringFindings(lines)...)
+	findings = append(findings, unterminatedStringFindings(parsed)...)
 	findings = append(findings, malformedHeaderFindings(lines)...)
 	findings = append(findings, malformedCloserFindings(lines)...)
 	findings = append(findings, caseElseFindings(lines, blocks)...)

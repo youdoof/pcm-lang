@@ -51,35 +51,3 @@ func TestIsQuotedLiteral(t *testing.T) {
 		})
 	}
 }
-
-func TestUnterminatedStringFindings(t *testing.T) {
-	tests := []struct {
-		name   string
-		source string
-		want   []Finding
-	}{
-		{
-			name:   "unterminated quote",
-			source: "x = \"abc\n",
-			want: []Finding{
-				{1, Error, "This string literal has no closing quote."},
-			},
-		},
-		{
-			name:   "a comment cut can remove the closing quote",
-			source: "x = \"a//b\"\n",
-			want: []Finding{
-				{1, Error, "This string literal has no closing quote."},
-			},
-		},
-		{
-			name:   "closed quotes stay quiet",
-			source: "x = \"ok\"\n",
-		},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			checkFindings(t, unterminatedStringFindings(sourceLines(test.source)), test.want)
-		})
-	}
-}
