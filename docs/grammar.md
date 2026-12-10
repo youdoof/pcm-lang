@@ -1,0 +1,195 @@
+# The PCM grammar document
+
+This is the **Grammar document** of the [PCM Language Reference](reference/README.md): a formal, evidence-labeled description of PCM's syntax — statement forms, token rules, and expression grammar — serving as the contract the PCM linter's parser checks PCM constructs against. The [pipeline decision record](adr/0002-parser-pipeline.md) fixes its role: the Grammar document is written before the parser code that consumes it, and every **Quirk** the grammar records gets an entry with its per-quirk severity decided here — never silently tolerated.
+
+Two kinds of statements live in this document:
+
+- **The parser's contract** — how the linter's parser reads a script: statement classification, header extraction, grouping, and diagnostics. These are **Linter-only** statements, checkable in this repository.
+- **CALYPSO behavior** — stated only where it is **Documented** (the manual section and printed page) or **Observed in CALYPSO** (the build and entry point it was checked on). A runtime consequence that neither source supports is not stated here. It stays in the maintainer's local notes until a build run upgrades it; the pending upgrades are tracked so they can be applied to this document mechanically.
+
+## Evidence labels
+
+The labels are the [reference's labels](reference/README.md#evidence-labels), used the same way:
+
+- **Documented** — the cited printed page states the behavior, in ZEISS's *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021. A claim derived from several documented facts is also Documented when the derivation is shown and every input is Documented.
+- **Observed in CALYPSO** — checked on the stated 2021 build, with the stated entry point and setup. Every claim carrying this label states its check; the build attribution recorded once in the reference applies here too.
+- **Linter-only** — a statement about the linter's parser that is checkable in this repository. It asserts nothing about CALYPSO's runtime behavior.
+
+## Quirk policy and the severity dial
+
+A **Quirk** — behavior where the installed implementation deviates from what a script author would expect — is a defect to report, never a tolerance ([ADR 0002](adr/0002-parser-pipeline.md)). The dial is the [guide's finding kinds](lint.md#how-to-read-a-finding):
+
+- **error** (default) — the shape is broken against a rule this document or the guide states, so it cannot be what the author meant. Errors set the exit status.
+- **warning** (default) — a suspicious shape that is legal but usually not what the author meant.
+- **warning behind `--extra-warnings`** — the shape can fire on correct scripts, so it ships opt-in. The choice is about noise, never about truth.
+- **a recorded silence** — a shape the grammar decides not to report, stated here with its reason. A silence is a dial decision like any other; what the policy forbids is an *omission*, not a decided, recorded boundary.
+
+A quirk whose runtime consequence has no Documented or Observed support still gets its finding: the message states the defect and the fix, per the [error-is-a-defect decision record](adr/0001-error-is-a-defect-not-a-prediction.md), and the guide — not the finding message — carries any outcome.
+
+## Lexical structure
+
+A script is a sequence of physical lines. The parser cuts the comment, trims the line, and classifies what remains; blank and comment-only lines produce no statement (Linter-only).
+
+**Documented:** a comment starts with `//` and runs to the end of the line ("PCM syntax," p. 1-60). The parser cuts at the first `//` on the line; the manual's rule states no exception for a `//` inside a quoted string.
+
+### Names
+
+**Documented:** a parameter name cannot start with a digit, names contain no blanks, and names are case-sensitive ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax," p. 1-60). The parser's name rule follows the conservative reading: a name starts with a letter or underscore and continues with letters, digits, and underscores (Linter-only).
+
+### Numbers, strings, and Booleans
+
+**Documented:** numbers are written with a period as the decimal separator — the manual's examples include a signed form, `-0.125` — strings are enclosed in straight double quotes, and the Boolean values are the unquoted `true` and `false`; a quoted `"true"` is text ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax," p. 1-60).
+
+**Observed in CALYPSO:** doubling a quote includes one quote in the string — `"Plate ""A"""` represents `Plate "A"` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08; see [Core syntax](reference/core-syntax.md#literals-and-built-in-values)).
+
+The parser's token rules (Linter-only): a number token is a run of digits with at most one fractional point; a leading sign is the unary `-` operator, so `-0.125` lexes as the operator followed by the number. A digit-led run that is not a plain number — letters after the digits, or a second period — lexes as a name, which no valid assignment target can be. An unterminated string literal consumes the rest of the line and draws one diagnostic for the line ([Quirk 28](#the-quirk-table)).
+
+### Operators and logical words
+
+The operator characters are `+ - * / > < =`. The lexer merges adjacent operator characters one step, so `**`, `==`, `<=`, `>=`, and `<>` are single tokens (Linter-only). The words `and`, `or`, and `not` are recognized as whole words, case-folded, never as a fragment of a longer name (Linter-only).
+
+**Documented:** the manual defines the arithmetic operators and `**` as power ("PCM syntax," p. 1-60, and "Arithmetic and comparative operators in PCM," p. 1-61), the comparison operators with equality written `==` (p. 1-61), and the logical operators `and`, `or`, and `not` ("Logical operators," pp. 1-62–1-63).
+
+### Grouping tokens
+
+**Documented:** the manual's logical-operator examples show parenthesized expressions (pp. 1-62–1-63), and indexed access is written `name[index]` ("Variables in PCM," pp. 1-60–1-61). The parser pairs each line's `(`…`)` and `[`…`]` groups (Linter-only); an unclosed group and a group that closes nothing are both recognizable shapes ([Quirks 29 and 30](#the-quirk-table)).
+
+## Statement forms
+
+Every content line is exactly one statement (Linter-only). The parser classifies a line by its first word, case-folded, followed by a space or the end of the line; a line whose first word is none of the keywords below is a command line: an assignment or a bare expression (Linter-only).
+
+### Assignment
+
+`name = expression`, and the indexed form `name[index-expression] = expression`.
+
+**Documented:** in a script, write `name = value`; the first assignment defines the parameter ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax" and "Variables in PCM," p. 1-60). The indexed form sets one element ("Variables in PCM," pp. 1-60–1-61).
+
+The parser's contract (Linter-only): the target is one name, optionally followed by one bracketed index, then a lone `=` operator token, then the value expression. A `==` token is never an assignment separator, so a line such as `a == b` is a command line, not an assignment.
+
+### Command line
+
+Any content line whose first word is not a keyword must form one expression — typically a call such as `message("ready")` (Linter-only).
+
+### `if`, `else`, `endif`
+
+**Documented:** write `if` and `then` on the opening line, an optional `else` on its own line, and a closing `endif`; to test another condition in the alternative branch, nest a separate `if` inside `else` ("PCM functions: Conditions/Loops," `if_else_endif` and `if_endif`, pp. 1-126–1-127).
+
+The parser's contract (Linter-only): the condition is the header text between `if` and the first `then` on the line — matched as a substring, not a whole word, so a `then` inside a longer name or a quoted string cuts the condition early ([Quirk 4](#the-quirk-table)). `else` and `endif` close the nearest open `if`; a second `else`, an `else` with no open `if`, and an `endif` closing another block kind are each reported ([Quirk 17](#the-quirk-table)).
+
+### `for`, `next`
+
+**Documented:** write `for` with an index and start value, `to` with an end value, an optional `step` with an increment, and a closing `next` with the same index name; the manual gives `(end - start + 1) / step` as the loop count (`for_next`, pp. 1-125–1-126).
+
+The parser's contract (Linter-only): the header is `for index = start to end [step increment]`, with the `to` and `step` separators matched as substrings — the split model the [guide](lint.md#notes-what-the-advisory-did-not-check) already documents. The closer is the word `next` followed by the loop's index name.
+
+### `repeat`, `until`
+
+**Documented:** open with `repeat` and close with `until` followed by the condition; the body runs before the condition is tested, so the body runs at least once (`repeat_until`, p. 1-127).
+
+The parser's contract (Linter-only): the block form spans lines; the parser also recognizes the one-line form `repeat statement until condition`, with the body statement before the whole word `until`. The manual shows the block form; this document records the one-line form as a recognized shape.
+
+### `selectCase`, `case`, `caseElse`, `endSelect`
+
+**Documented:** after `selectCase`, put the test expression. Start each `case` with one or more comma-separated matches: exact values, ranges written with `to` from lower to higher, or comparisons written with `is`. Cases are tried in order and only the first match runs; if no case matches, the optional `caseElse` branch runs (`selectCase_endSelect`, pp. 1-128–1-129).
+
+The parser's contract (Linter-only): the test expression is the header text after the word `selectCase`; a case's match list splits at commas outside quoted strings. Statements inside a selection must sit in a `case` or `caseElse` branch ([Quirk 16](#the-quirk-table)).
+
+### `goto` and labels
+
+The manual does not describe `goto`; the [control-flow reference](reference/control-flow.md#jump-with-goto) describes the forms. The parser's contract (Linter-only): a jump line is `goto` followed by exactly one destination token; a label is a name followed by `:` — the colon is dropped — or a bare number standing alone on the line. Label matching is by exact text. Label-resolution checks are follow-up work the pipeline enables; this document fixes only the forms.
+
+### Function definition blocks
+
+**Documented:** a script can define its own function between `defineFunctionStart(FunctionName)` and `defineFunctionEnd(ReturnValue)` and call it with `executeFunctionNamed(function name)` ("PCM functions: Measurement-specific and measurement plan-specific functions," pp. 1-85–1-87).
+
+The parser reads these lines as ordinary command lines today and does not pair the definition block (Linter-only). The form is recorded here so the parser can pair the block as the contract requires; until that lands, a definition block draws no structural finding — a recorded limitation with follow-up work, not a tolerance.
+
+## Expressions
+
+### Operands
+
+An operand is one of (Linter-only): a number, string, or Boolean literal; a name; an indexed access `name[expression]`; a dotted attribute chain `name.attribute…`; a parenthesized group; or a call. A quoted string containing a doubled quote is one literal, per the observed escape rule above.
+
+### Calls
+
+**Documented:** put parentheses after the function name and separate arguments with commas; some commands take no arguments — keep the empty parentheses; use each function's documented spelling and signature ("PCM syntax," p. 1-60, and the function sections pp. 1-62–1-66). The name catalog with per-name evidence is the [built-in functions page](reference/builtins.md).
+
+The parser's contract (Linter-only): a call is a name followed by a parenthesized list of expressions separated at outer commas; commas inside nested calls or quoted strings belong to the inner group.
+
+### Conditions
+
+The condition slots — after `if`, after `until`, and the `selectCase` test — each take one expression.
+
+**Documented:** PCM compares with `<`, `>`, `<>`, `==`, `>=`, and `<=`; equality is `==`, and a single `=` marks assignment, which a condition cannot carry ("Arithmetic and comparative operators in PCM," p. 1-61).
+
+## Operator inventory
+
+| Group | Operators |
+| --- | --- |
+| Arithmetic | `+` `-` `*` `/` `**` |
+| Comparison | `<` `>` `<>` `==` `>=` `<=` |
+| Logical binary | `and` `or` |
+| Logical prefix | `not` |
+
+**Documented:** the arithmetic operators and `**` (pp. 1-60–1-61), the comparison table (p. 1-61), and the logical operators (pp. 1-62–1-63). The inventory is complete as written: equality is `==` and inequality is `<>` (p. 1-61) — there is no single-`=` comparison and no `!=` — and there is no `mod` operator; the remainder is the `mod(value1,value2)` function ("Other functions," pp. 1-63–1-64).
+
+The parser recognizes exactly this inventory (Linter-only); a token outside it cannot join two operands or negate one.
+
+## Precedence and grouping
+
+**Documented:** PCM multiplies and divides before adding and subtracting ("PCM syntax," p. 1-60, and "Arithmetic and comparative operators in PCM," p. 1-61); `**` means power (p. 1-61); the manual's logical-operator examples show parenthesized expressions and state no precedence for `and` and `or` (pp. 1-62–1-63).
+
+The parser's grouping model — the contract the [guide's grouping checks](lint.md#expressions) assume — is (Linter-only):
+
+1. `not` and unary `-` apply to the operand that follows them.
+2. `**` reduces first.
+3. `*` and `/` reduce next.
+4. `+`, `-`, `<`, `>`, `<>`, `==`, `>=`, `<=`, `and`, and `or` form one flat tier.
+
+Within each tier the model works from left to right, so `2**3**2` groups as `(2**3)**2` and `a or b and c` groups as `(a or b) and c`. Parentheses override the tiers. Only the multiplication-before-addition rule and the existence of the operators are Documented; the tiering and the left-to-right rule are the model the linter states and checks against, and the [guide](lint.md#expressions) says so where it relies on them.
+
+## The Quirk table
+
+Every quirk the grammar records has a decided severity here. Where a check already ships, the row affirms the shipped kind and links the guide, which owns the evidence; where the severity is newly decided, the rationale is stated. Runtime consequences that neither the manual nor a build run supports are not stated in any row.
+
+| # | Quirk | Shape | Finding and severity | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | Lone `=` in a condition | `if slotsPacked = 4 then`, `until done = 1` | **error**, default — shipped | Documented (p. 1-61); see the [guide](lint.md#single--in-a-condition-error) |
+| 2 | Bare non-Boolean condition | `if 3 then`, `if "ready" then` | **error**, default — newly decided | Documented value classes (pp. 1-10–1-11, 1-60): a number is a number and quoted text is text, so a condition that is one bare literal cannot be a Boolean test |
+| 3 | `elseif` line | `elseif count > 1 then` | **error**, default — newly decided | Documented (pp. 1-126–1-127): the alternative branch tests another condition by nesting an `if` inside `else`; `elseif` is not a documented form |
+| 4 | First-`then` cut | `if thenX == 1 then` | empty condition → **error**, default (the shipped malformed-header check); a cut that leaves a truncated condition draws no separate finding | Linter-only (the parser's cut rule); the runtime side is not established here |
+| 5 | `for`-header split on a mid-name `to`/`step` | `for tool = 2 to 8`, `for stop = 1 to 5` | **warning** behind `--extra-warnings` — newly decided; the advisory keeps its recorded degradation | Linter-only (the guide's split model); an index named `tool` or `stop` is legal, so the shape can fire on correct scripts |
+| 6 | Mismatched `next` index | `for bin = 1 to 3` closed by `next otherIndex` | **error**, default — shipped | Documented closer form (pp. 1-125–1-126); see the [guide](lint.md#fornext-index-mismatch-error) |
+| 7 | Bare or glued `next` closer | `next` alone, or `nextstep=0`, closing a `for` | **error**, default — shipped | Observed in CALYPSO (2026-12-08); see the [guide](lint.md#malformed-next-closer-error) |
+| 8 | Keyword-prefix names | `nextRun = 1`, `iffy = 1`, `gotoLike = 1` | **warning** behind `--extra-warnings` — newly decided | Linter-only; such names are legal (Documented, pp. 1-10, 1-60), so only the coincidence with a keyword's spelling is flagged |
+| 9 | `step 0` | `for bin = 2 to 8 step 0` | **warning**, default — shipped | See the [guide](lint.md#vocabulary) |
+| 10 | Bare `next` outside any loop | `next` with no open `for` | recorded silence — no finding | See the [guide](lint.md#malformed-next-closer-error); the runtime question it names is open |
+| 11 | `case` after `caseElse` | a `case` line following the block's `caseElse` | **error**, default — newly decided | Documented (pp. 1-128–1-129): `caseElse` runs when no case matched, so a later case can never run |
+| 12 | Reversed `to` range | `case 6 to 3` | **error**, default — newly decided | Documented (pp. 1-128–1-129): ranges are written with `to` from lower to higher |
+| 13 | Duplicate literal case value | `case 1, 2` appearing twice in one selection | **warning**, default — newly decided | Documented (pp. 1-128–1-129): cases are tried in order and only the first match runs, so a later duplicate can never match; it is legal, hence a warning |
+| 14 | `caseElse` with trailing text; `case` with no matches | `caseElse extra`, bare `case` | **error**, default — newly decided | Documented form (pp. 1-128–1-129) |
+| 15 | `selectCase` with no `case` | a selection with only `caseElse` branches | **error**, default — newly decided | Documented (pp. 1-128–1-129): with no case, only the default can run; cf. the [guide's](lint.md#caseelse-with-no-case-error) shipped check for `caseElse` with no `case` |
+| 16 | Statement outside a case branch | a command line directly under `selectCase` | **error**, default — newly decided | Documented structure (pp. 1-128–1-129): the selection's statements sit in case branches |
+| 17 | Closer or branch with no open block, or the wrong kind | `endif` closing a `for`; `else` with no open `if`; a second `else`; `case` with no open `selectCase` | **error**, default — newly decided | Documented (pp. 1-125–1-129): each block is opened and closed by its own keywords |
+| 18 | Missing block terminator | a `for` that never reaches `next`, and the other three blocks likewise | **error**, default — shipped | Documented (pp. 1-125–1-129); see the [guide](lint.md#missing-block-terminator-error) |
+| 19 | Empty condition or test | `selectCase` with no test expression; bare `until` | **error**, default — shipped | Documented forms (pp. 1-126–1-129); see the [guide](lint.md#malformed-block-header-error) |
+| 20 | Malformed `for` header | trailing text, a second `step`, a blank start value | recorded silence for the default checks — the parse records the degradation and the advisory falls back to its per-stop note | See the [guide](lint.md#notes-what-the-advisory-did-not-check); the guide keeps default findings to the unambiguous header forms |
+| 21 | `goto` without exactly one target | bare `goto`; `goto a b` | **warning**, default — newly decided | Linter-only; the manual does not describe `goto`, so the defect claim cannot yet be stated against the manual and ships as a warning per [ADR 0001](adr/0001-error-is-a-defect-not-a-prediction.md) |
+| 22 | Digit-leading label-position assignment | `5 KM = K * 10` | **error**, default — shipped | Observed in CALYPSO (2026-12-08): the line does not execute as an assignment; see the [guide](lint.md#invalid-assignment-target-error) |
+| 23 | Digit-leading assignment target | `2offset = 4` | **error**, default — shipped | Documented (pp. 1-10, 1-60); see the [guide](lint.md#digit-leading-assignment-target-error) |
+| 24 | Two-name assignment target | `total count = 3` | **error**, default — shipped | Documented (pp. 1-10, 1-60); see the [guide](lint.md#two-name-assignment-target-error) |
+| 25 | Keyword used as a name | `case = 1`, `until = 3` | **warning** behind `--extra-warnings` — newly decided | Linter-only; the parser reads the line as that statement, not an assignment, and the name is legal by the documented rules (pp. 1-10, 1-60) |
+| 26 | Quoted Boolean | `done = "true"` | **warning**, default — shipped | Documented (p. 1-60); see the [guide](lint.md#quoted-boolean-warning) |
+| 27 | Case-twin names | `result = 1` then `RESULT = 2` | **warning** behind `--extra-warnings` — shipped | Documented (pp. 1-10, 1-60); see the [guide](lint.md#case-twin-names-warning) |
+| 28 | Unterminated string literal | `message("ready` | **error**, default — shipped | Documented (p. 1-60); see the [guide](lint.md#unterminated-string-literal-error) |
+| 29 | Unclosed group | `total = (count + 2 * 3`; an unclosed `[` likewise | **error**, default — shipped for `(`; the `[` form is the same rule | Linter-only; see the [guide](lint.md#unbalanced-parentheses-error) |
+| 30 | Surplus closer | `total = count + 3)`; a surplus `]` likewise | **warning** behind `--extra-warnings` — newly decided, upgrading the guide's recorded silence at the deliberate flip | Linter-only; the manual describes no surplus-closer rule, so the defect claim cannot be stated against the manual and ships as a warning per [ADR 0001](adr/0001-error-is-a-defect-not-a-prediction.md) |
+| 31 | Comparison with unparenthesized `+` or `-` | `if count + 1 > 3 then` | **warning**, default — shipped | Documented (pp. 1-60–1-61); see the [guide](lint.md#comparison-with-unparenthesized--or---warning) |
+| 32 | `and`/`or` mixing | `if ready and count > 0 or pieces > 2 then` | **warning** behind `--extra-warnings` — shipped | Documented operator list (pp. 1-62–1-63); the grouping is the linter's model |
+| 33 | Chained `**` | `area = 2**3**2` | **warning** behind `--extra-warnings` — shipped | Documented (p. 1-61); the grouping is the linter's model |
+| 34 | String literal as index | `offsets["4"] = 12` | **error**, default — shipped | Documented (p. 1-25); see the [guide](lint.md#string-literal-as-index-error) |
+| 35 | Fractional literal index | `PX[4.9] = 1` | **warning**, default — newly decided | Documented (pp. 1-60–1-61): use an integer literal or a parameter with an integer value for the index; the runtime consequence is not stated here and the kind can rise when build evidence lands |
+
+## What this document does not state
+
+The grammar fixes the parser's recognition contract and the severity dial. Three things stay out of scope, per the [pipeline decision record](adr/0002-parser-pipeline.md): new checks that merely become possible once the parser exists (label resolution, case-dispatch analysis, built-in catalog validation, loop-visit analysis), changes to shipped finding messages and kinds before the deliberate flip, and any runtime consequence that neither the manual nor a documented build run supports. The last group is recorded in the maintainer's local notes with the pending build probes that would upgrade each claim to Observed.
