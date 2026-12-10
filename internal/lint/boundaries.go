@@ -17,7 +17,7 @@ func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 	if strings.HasPrefix(lower, forBlock.closing) {
 		// A next closer is reliable only when its tail is a single index
 		// identifier; a bare next or any other tail is a malformed closer
-		// reported by malformedCloserFindings when a for block is open.
+		// reported by scanTreeBlocks when a for block is open.
 		suffix := nextIndex(line.maskedCode)
 		return forBlock, true, line.wellQuoted && forIndexName.MatchString(suffix)
 	}
