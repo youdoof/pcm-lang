@@ -125,7 +125,7 @@ Default because the check fires only when the malformed line would close an open
 
 ### Malformed block header (error)
 
-A header line that starts a block but is not a valid header of that block. Exactly three forms are reported:
+A header line that starts a block but is not a valid header of that block. Exactly four forms are reported:
 
 - an `if` without `then`:
 
@@ -133,6 +133,14 @@ A header line that starts a block but is not a valid header of that block. Exact
   if pieces >= 3
   ```
   → `job:1: error: The if statement is missing its then.`
+
+- an `if` whose header ends at `then` with no condition between `if` and `then` — the [first-`then` cut](grammar.md#the-quirk-table) left nothing to test, whether the header is bare (`if then`) or a `then`-led spelling cut at its first character (`if thenX == 1 then`):
+
+  ```text
+  if then
+  endif
+  ```
+  → `job:1: error: The if statement is missing its condition.`
 
 - a `selectCase` with no test expression after it:
 
@@ -148,9 +156,9 @@ A header line that starts a block but is not a valid header of that block. Exact
   ```
   → `job:1: error: The until statement is missing its condition.`
 
-**Documented:** the manual defines the complete forms these headers are missing parts of — `if` with `then`, `selectCase` with a test expression, and `until` with a condition ("PCM functions: Conditions/Loops", pp. 1-126–1-129). That CALYPSO draws the message shown for a malformed header is unverified (not verified on an installed 2021 build); the message names the missing completion.
+**Documented:** the manual defines the complete forms these headers are missing parts of — `if` with `then` and the condition between them, `selectCase` with a test expression, and `until` with a condition ("PCM functions: Conditions/Loops", pp. 1-126–1-129). That CALYPSO draws the message shown for a malformed header is unverified (not verified on an installed 2021 build); the message names the missing completion.
 
-This is the one place where the linter reports a malformed-looking header line rather than staying silent: the three forms are unambiguous, so the check can distinguish them from headers it cannot be sure about. Anything else malformed about a header — keyword casing, odd quoting, a header that could be something else — stays silent here; the [case-structure](#case-structure-error), [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error), and [bare non-Boolean condition](#bare-non-boolean-condition-error) checks name the shapes the parse does see.
+This is the one place where the linter reports a malformed-looking header line rather than staying silent: the four forms are unambiguous, so the check can distinguish them from headers it cannot be sure about. Anything else malformed about a header — keyword casing, odd quoting, a header that could be something else — stays silent here, and a first-`then` cut that leaves a truncated condition — text, but not the condition that was written — draws no separate finding; the [case-structure](#case-structure-error), [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error), and [bare non-Boolean condition](#bare-non-boolean-condition-error) checks name the shapes the parse does see.
 
 ### `caseElse` with no `case` (error)
 

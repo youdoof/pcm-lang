@@ -23,6 +23,25 @@ func TestMalformedHeaderFindings(t *testing.T) {
 			source: "if x then\nendif\n",
 		},
 		{
+			// Quirk 4: the then-cut left no condition between if and then.
+			name:   "an if header ending at then reports the missing condition",
+			source: "if then\nendif\n",
+			want:   []Finding{{1, Error, missingIfConditionMessage}},
+		},
+		{
+			// The first-then cut is a substring match, so a then-led spelling
+			// cuts at the first character and leaves the same empty condition.
+			name:   "a then-led spelling cuts the condition to empty",
+			source: "if thenX == 1 then\nendif\n",
+			want:   []Finding{{1, Error, missingIfConditionMessage}},
+		},
+		{
+			// The exact-case gate stands: an uppercase if keeps the header
+			// ambiguous, like every other form of this check.
+			name:   "an uppercase if with an empty condition stays ambiguous",
+			source: "IF then\nendif\n",
+		},
+		{
 			name:   "compact )then stays quiet",
 			source: "if (x)then\nendif\n",
 		},
@@ -63,7 +82,7 @@ func TestMalformedHeaderFindings(t *testing.T) {
 			source: "repeat\nuntil x\n",
 		},
 		{
-			name:   "other malformed closers are not among the three forms",
+			name:   "other malformed closers are not among the reported forms",
 			source: "if x then\nendif extra\n",
 		},
 		{
