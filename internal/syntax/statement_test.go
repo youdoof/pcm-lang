@@ -362,6 +362,41 @@ func TestParseAssignmentShaped(t *testing.T) {
 	}
 }
 
+// The value slot's structured verdict: ValueFailed reports that the slot
+// did not parse into one expression — empty, or rejected tokens — while a
+// rejected target, an elseif line, and an unterminated line stop before or
+// around the slot and never set it. A group shape in the slot (a surplus
+// closer) fails the slot too; the lint side yields that line to the group
+// checks.
+func TestParseValueFailed(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   bool
+	}{
+		{name: "a clean value parses", source: "total = count + 1\n", want: false},
+		{name: "a clean command expression parses", source: "message(ready)\n", want: false},
+		{name: "a value that is not one expression fails", source: "total = if ready = then 2.\n", want: true},
+		{name: "an empty value fails", source: "total =\n", want: true},
+		{name: "a command line that forms no expression fails", source: "probe offset\n", want: true},
+		{name: "a group shape in the slot fails the slot too", source: "total = count + 3)\n", want: true},
+		{name: "a rejected target stops before the slot", source: "2offset = 4\n", want: false},
+		{name: "an elseif line never classifies a slot", source: "elseif x then\n", want: false},
+		{name: "an unterminated line never classifies", source: "message(\"unclosed\n", want: false},
+		{name: "a broken index leaves the value verdict clean", source: "offsets[b +] = 2\n", want: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			tree, diags := Parse(test.source)
+			stmt := tree.Stmts[0]
+			if stmt.ValueFailed != test.want {
+				t.Fatalf("ValueFailed: got %v, want %v (kind %s, diags %+v)",
+					stmt.ValueFailed, test.want, stmt.Kind, diags)
+			}
+		})
+	}
+}
+
 func TestParseGroupBalance(t *testing.T) {
 	tests := []struct {
 		name   string

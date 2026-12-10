@@ -6,9 +6,10 @@ import "testing"
 // flip activates: 3 (elseif), 11 (branch after caseElse), 14 (caseElse
 // trailing text, case with no matches), 15 (selection with no case), 16
 // (statement outside a case branch), 17 (stray or wrong-kind closer or
-// branch), and 21 (goto without exactly one destination). The recorded
-// silences — the bare next with no open block, and any next closer with no
-// open block — are pinned quiet.
+// branch), 21 (goto without exactly one destination), and 37 (a value slot
+// the parser could not read as one expression). The recorded silences —
+// the bare next with no open block, and any next closer with no open
+// block — are pinned quiet.
 func TestQuirkFindings(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -22,6 +23,95 @@ func TestQuirkFindings(t *testing.T) {
 			name:   "an assignment whose value does not parse is quirk 37's error",
 			source: "total = if ready = then 2.\n",
 			want:   []Finding{{1, Error, valueNotExpressionMessage}},
+		},
+		{
+			name:   "an assignment with no value after the = is quirk 37's error",
+			source: "total =\n",
+			want:   []Finding{{1, Error, valueMissingMessage}},
+		},
+		{
+			name:   "a command line that forms no expression is quirk 37's error",
+			source: "probe offset\n",
+			want:   []Finding{{1, Error, commandNotExpressionMessage}},
+		},
+		{
+			name:   "a lone == forms no expression either",
+			source: "==\n",
+			want:   []Finding{{1, Error, commandNotExpressionMessage}},
+		},
+		{
+			name:   "degraded value slots report in line order, one per line",
+			source: "first =\nsecond = if a = then b.\nprobe offset\n",
+			want: []Finding{
+				{1, Error, valueMissingMessage},
+				{2, Error, valueNotExpressionMessage},
+				{3, Error, commandNotExpressionMessage},
+			},
+		},
+		{
+			// The one-line repeat's body is its own statement sharing the
+			// opener's physical line; its empty value slot reports there.
+			name:   "an inline repeat body's empty value slot is quirk 37's error",
+			source: "repeat total = until ready\n",
+			want:   []Finding{{1, Error, valueMissingMessage}},
+		},
+		{
+			// A bare command word is one expression as written — a name — so
+			// the line is syntactically valid and stays silent by design.
+			// Whether the word names a built-in function is catalog
+			// validation, a next-spec candidate (docs/grammar.md, "What this
+			// document does not state").
+			name:   "a bare command word stays silent",
+			source: "gadget\n",
+		},
+		{
+			// A value spelled as one keyword-shaped token reads as an
+			// ordinary name (quirk 36's recorded silence), so the slot
+			// parses and the line stays silent here too.
+			name:   "a value that is only a keyword-shaped token stays silent",
+			source: "total = then\n",
+		},
+		{
+			// Composition: an unbalanced line keeps the group checks'
+			// findings, so the value slot draws nothing at this seam.
+			name:   "an unclosed group's slot failure stays with the group checks",
+			source: "total = (ready + 3\n",
+		},
+		{
+			name:   "a surplus closer's slot failure stays with the group checks",
+			source: "total = count + 3)\n",
+		},
+		{
+			// A rejected target stops the parse before the value slot, so
+			// the target findings own the line and this check is silent.
+			name:   "an invalid assignment target stays with the target checks",
+			source: "2offset = 4\n",
+		},
+		{
+			// The parse routes a quote-broken line around the value slot, so
+			// the unterminated-string error owns the line alone.
+			name:   "an unterminated line stays with the unterminated-string check",
+			source: "message(\"ready\n",
+		},
+		{
+			// The target-index slot's own parse failure is a recorded
+			// limitation until its own dial row lands (quirk 37's row); the
+			// value here parses, so the line stays silent.
+			name:   "a broken target-index parse stays a recorded limitation",
+			source: "offsets[b +] = 2\n",
+		},
+		{
+			// A statement outside a case branch draws quirk 16 and the
+			// value-slot error on the same line — two defects, one line.
+			// The findings keep the walk's order here and sort by line in
+			// Analyze; the selection also never named a case, so quirk 15
+			// reports it.
+			source: "selectCase x\nprobe offset\nendSelect\n",
+			want: []Finding{
+				{2, Error, outsideCaseMessage},
+				{1, Error, selectNoCaseMessage},
+				{2, Error, commandNotExpressionMessage},
+			},
 		},
 		{
 			name:   "an elseif line is quirk 3's error",
@@ -224,6 +314,22 @@ func TestQuirkFindings(t *testing.T) {
 			checkFindings(t, quirkFindings(parsed, newFlow(parsed)), test.want)
 		})
 	}
+}
+
+// Quirk 37 yields the line to the group checks: a slot failure on an
+// unbalanced line is that group shape or arrives with it, so the line
+// keeps the unbalanced error by default and quirk 30's surplus-closer
+// warning behind --extra-warnings, and the value-slot finding adds
+// nothing there. A balanced broken value is quirk 37's alone.
+func TestValueSlotFindingYieldsToTheGroupChecks(t *testing.T) {
+	findings, _ := Analyze("total = (if ready = then 2.\n", Options{})
+	checkFindings(t, findings, []Finding{{1, Error, unbalancedParenthesesMessage}})
+
+	findings, _ = Analyze("total = if ready = then 2)\n", Options{})
+	checkFindings(t, findings, nil)
+
+	findings, _ = Analyze("total = if ready = then 2)\n", Options{ExtraWarnings: true})
+	checkFindings(t, findings, []Finding{{1, Warning, surplusCloserMessage}})
 }
 
 // The extra-warning quirks: quirks 5, 8, and 25, each behind
