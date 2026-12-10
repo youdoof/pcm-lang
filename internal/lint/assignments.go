@@ -106,12 +106,14 @@ func assignmentTarget(maskedCode string) (string, bool) {
 // A clean assignment carries its target, index, and value as structure: the
 // parser validated the target before recording it, so the invalid-target
 // classification has nothing left to say for one, and the quoted-Boolean
-// check reads the parsed value expression. Every other statement — the
-// mis-shaped assignments the parser degraded, and the statement kinds that
-// are not assignments — keeps the first-= cut classification: their
-// precise diagnostics are the deliberate flip's content, and the cut is
-// what reproduces today's messages for them (the two-name target, the
-// digit-leading targets, and the `x >= value` cut artifacts alike).
+// check reads the parsed value expression. A statement the parser did not
+// read as an assignment attempt — a clean expression, an elseif line, a
+// label — is not an assignment, and the first-= cut has nothing to classify
+// there; the cut artifacts that produced it (a comparison tail such as
+// `5 >= KM` cut inside >=) retired with the flip. A degraded line whose
+// classification matched the assignment form — the mis-shaped targets the
+// parser rejected — keeps the first-= cut, which is what reproduces the
+// shipped messages for it (the two-name target, the digit-leading targets).
 func assignmentFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
@@ -122,16 +124,14 @@ func assignmentFindings(tree *syntax.Tree) []Finding {
 		if stmt.Kind == syntax.Assignment {
 			// The tree carries only parser-validated targets, and every shape
 			// invalidTargetMessage classifies requires a target the parser
-			// would have rejected: a digit-leading name, a digit-leading
-			// indexed base, two plain names, and the digit-leading
-			// multi-token target. A tree target therefore classifies silent,
-			// and the quoted-Boolean check is the finding this branch can
-			// raise. What a mis-shaped target reports is the flip's
-			// decision, once the parser carries the mis-shaped target
-			// itself; until then the mis-shapes keep the first-= cut below.
+			// would have rejected. What a mis-shaped target reports is read
+			// from the degraded assignment-shaped lines below.
 			if content, ok := literalValue(stmt.Value); ok && isBooleanLiteral(content) {
 				findings = append(findings, quotedBooleanFinding(stmt.Line, content))
 			}
+			return
+		}
+		if !stmt.AssignmentShaped {
 			return
 		}
 		if target, assigned := assignmentTarget(line.maskedCode); assigned {
