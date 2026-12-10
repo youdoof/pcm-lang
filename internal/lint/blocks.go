@@ -3,7 +3,6 @@ package lint
 import (
 	"fmt"
 	"regexp"
-	"strings"
 )
 
 type blockKind struct {
@@ -21,10 +20,9 @@ var (
 )
 
 type block struct {
-	kind     blockKind
-	opening  sourceLine
-	closing  sourceLine // number is zero if the block is unclosed
-	elseLine int        // physical line number, or zero if absent
+	kind    blockKind
+	opening sourceLine
+	closing sourceLine // number is zero if the block is unclosed
 }
 
 type openBlock struct {
@@ -69,13 +67,10 @@ const (
 	gluedNextCloserMessage = "The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next."
 )
 
-// openBlockStack tracks the blocks opened but not yet closed during one pass
-// over the block boundaries. scanBlocks and the tree-sourced scanTreeBlocks
-// walk the same stack across the same boundaries — the same openings are
-// pushed, the same closer matches the same innermost open kind, and the same
-// matched openings are discarded — so the tracking lives here once and the
-// walks cannot drift. The uncertainty flags only ever demote a block from the
-// reliable pairing; the closer check never reads them.
+// openBlockStack tracks the blocks opened but not yet closed during the
+// tree walk's pass over the block boundaries. The uncertainty flags only
+// ever demote a block from the reliable pairing; the closer check never
+// reads them.
 type openBlockStack struct {
 	entries []openBlock
 }
@@ -104,15 +99,6 @@ func (s *openBlockStack) close(match int) {
 	s.entries = s.entries[:match]
 }
 
-// giveElse records the else line on the innermost open block. The caller has
-// checked that at least one block is open.
-func (s *openBlockStack) giveElse(line sourceLine) {
-	current := &s.entries[len(s.entries)-1]
-	if current.kind == ifBlock && current.elseLine == 0 {
-		current.elseLine = line.number
-	}
-}
-
 // poison marks every surviving opening whose kind matches one of the entries
 // the closer discards: a later closer for such a kind might belong to a
 // discarded opening, so it cannot be assumed to match a surviving ancestor.
@@ -134,48 +120,4 @@ func (s *openBlockStack) markUncertain(kind blockKind) {
 			s.entries[i].uncertain = true
 		}
 	}
-}
-
-// scanBlocks returns the reliably paired blocks and the count of openings
-// it dropped as crossed, malformed, or otherwise uncertain. The count is
-// the openings pushed minus the blocks returned, so every discarded
-// opening counts exactly once.
-func scanBlocks(lines []sourceLine) (blocks []block, dropped int) {
-	var stack openBlockStack
-	pushed := 0
-	for _, line := range lines {
-		kind, closes, valid := blockBoundary(line)
-		if kind == (blockKind{}) {
-			if len(stack.entries) > 0 && (line.text == "else" || strings.HasPrefix(line.text, "else ")) {
-				stack.giveElse(line)
-			}
-			continue
-		}
-		if !closes {
-			stack.open(kind, line, valid)
-			pushed++
-			continue
-		}
-
-		match := stack.matchCloser(kind)
-		if match < 0 {
-			continue
-		}
-		if match != len(stack.entries)-1 || !valid {
-			// A crossed or malformed close makes these openings unreliable. A
-			// later closer for one of their kinds might belong to a discarded
-			// opening, so don't assume it matches a surviving ancestor.
-			stack.poison(match)
-		} else if !stack.entries[match].uncertain {
-			stack.entries[match].closing = line
-			blocks = append(blocks, stack.entries[match].block)
-		}
-		stack.close(match)
-	}
-	for _, candidate := range stack.entries {
-		if !candidate.uncertain {
-			blocks = append(blocks, candidate.block)
-		}
-	}
-	return blocks, pushed - len(blocks)
 }

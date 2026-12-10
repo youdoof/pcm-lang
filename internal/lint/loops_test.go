@@ -263,8 +263,7 @@ func TestAssignsIndexNeedsAPlainExactNameTarget(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			lines := sourceLines(test.line)
-			if got := assignsIndex(lines[0], test.index); got != test.want {
+			if got := assignsIndex(lineOf(t, test.line), test.index); got != test.want {
 				t.Fatalf("assignsIndex(%q, %q) = %v, want %v", test.line, test.index, got, test.want)
 			}
 		})

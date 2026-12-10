@@ -13,10 +13,9 @@ import (
 
 // inlineStatements collects the statements that belong to a one-line
 // repeat's own line: the flow pass marks the block inline, and its body
-// statements share the opener's physical line, which the preprocessed line
-// scan read as the single boundary event blockBoundary produces for that
-// line. Without the exclusion the inline body would add a boundary event
-// the line scan never saw.
+// statements share the opener's physical line. The boundary walk below
+// reads one boundary event per statement, so without the exclusion the
+// inline body would add boundary events the physical line does not carry.
 func inlineStatements(f *flow) map[*syntax.Stmt]bool {
 	skip := map[*syntax.Stmt]bool{}
 	var add func(stmts []*syntax.Stmt)
@@ -37,9 +36,9 @@ func inlineStatements(f *flow) map[*syntax.Stmt]bool {
 }
 
 // treeBoundaryLines walks the tree in document order and returns the
-// masked-line view of every statement outside the inline bodies — the same
-// line sequence, with the same line numbers, the preprocessed scan fed
-// blockBoundary.
+// masked-line view of every statement outside the inline bodies: the
+// boundary-event sequence, one line per statement, that blockBoundary
+// consumes below.
 func treeBoundaryLines(tree *syntax.Tree, f *flow) []sourceLine {
 	skip := inlineStatements(f)
 	var lines []sourceLine
@@ -53,21 +52,17 @@ func treeBoundaryLines(tree *syntax.Tree, f *flow) []sourceLine {
 	return lines
 }
 
-// scanTreeBlocks is the tree-sourced replacement for the preprocessed-line
-// scan the terminator and malformed-closer checks ran: the same boundary
-// events, the same open-block pairing, and the same malformed-closer
-// findings, derived from the parser's statements instead of re-classified
-// lines. It also returns the discard counter the coverage notes report —
-// the openings pushed minus the blocks returned, so every discarded
-// opening counts exactly once — the same count the line scan kept, derived
-// from the tree's events. It is the one block walk the checks and the
-// coverage notes consume; scanBlocks remains only as tested machinery
-// awaiting the flip and the line-scan retirement. The
-// pairing keeps the shipped open-block stack semantics — crossed
-// closers poison, malformed closers consume — because the CLI contract pins
-// them; the flow pass's own pairing (flowBlock.paired) names mis-nested
-// closers precisely, and activating that precision is the deliberate flip's
-// content.
+// scanTreeBlocks walks the tree's statements as block boundary events and
+// pairs them through the shipped open-block stack: the reliably paired
+// blocks the terminator checks judge, and the malformed-closer findings.
+// It also returns the discard counter the coverage notes report — the
+// openings pushed minus the blocks returned, so every discarded opening
+// counts exactly once. It is the one block walk the checks and the
+// coverage notes consume. The pairing keeps the shipped open-block stack
+// semantics — crossed closers poison, malformed closers consume — because
+// the CLI contract pins them; the flow pass's own pairing (flowBlock.paired)
+// names mis-nested closers precisely, and activating that precision is the
+// deliberate flip's content.
 func scanTreeBlocks(tree *syntax.Tree, f *flow) (blocks []block, malformed []Finding, dropped int) {
 	var stack openBlockStack
 	pushed := 0
