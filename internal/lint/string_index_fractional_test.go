@@ -1,6 +1,9 @@
 package lint
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // Quirk 35: an indexed access whose bracket content is a fractional number
 // literal, a default warning.
@@ -46,6 +49,28 @@ func TestFractionalIndexFindings(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			checkFindings(t, fractionalIndexFindings(parseSource(t, test.source)), test.want)
+		})
+	}
+}
+
+func TestFractionalIndexNestedPositions(t *testing.T) {
+	// The walk reaches fractional indexes nested in call arguments and
+	// inside other indexed accesses.
+	tests := []struct {
+		name   string
+		source string
+		want   string
+	}{
+		{"a call argument", "x = f(PX[1.5])", "1.5"},
+		{"a nested index", "x = a[PX[2.5]]", "2.5"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			parsed := parseSource(t, test.source+"\n")
+			findings := fractionalIndexFindings(parsed)
+			if len(findings) != 1 || !strings.Contains(findings[0].Message, test.want) {
+				t.Fatalf("fractionalIndexFindings(%q) = %v, want one finding naming %s", test.source, findings, test.want)
+			}
 		})
 	}
 }

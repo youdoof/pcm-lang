@@ -39,17 +39,19 @@ Supply one or more file paths; the suffix can be anything or absent. Use `--`
 before a name beginning with `-`, for example `./pcm-lint -- -setup`. Files can
 mix UTF-8 (including a BOM) and Windows-1252 in the same run.
 
-By default the linter reports missing block terminators, malformed block headers, `caseElse` with no `case`, `for` and `next` index mismatches, digit-leading and two-name assignment targets, unterminated string literals, string-literal indices, unbalanced parentheses, and precedence warnings about `step 0`, a reassigned loop index, a quoted Boolean, and a comparison mixed with unparenthesized `+` or `-`. Add
-`--extra-warnings` for warnings about case-twin names, `and`/`or` mixing, and
-chained `**`. Add `--external-params` for advisories about reads that may depend
+By default the linter reports missing block terminators, malformed block headers, `caseElse` with no `case`, broken case structure (a branch after `caseElse`, a reversed `to` range, a statement outside a case branch, and the like), stray or wrong-kind closers named from the parsed nesting, `elseif` lines, bare non-Boolean conditions, single-`=` conditions, `goto` lines without one destination, digit-leading and two-name assignment targets, unterminated string literals, string-literal and fractional-literal indices, unbalanced groups, and precedence warnings about `step 0`, a reassigned loop index, a quoted Boolean, and a comparison mixed with unparenthesized `+` or `-`. Add
+`--extra-warnings` for warnings about case-twin names, `and`/`or` mixing,
+chained `**`, a `for` header whose split lands inside a name, keyword-prefixed
+names, keywords used as names, and surplus closers. Add `--external-params` for advisories about reads that may depend
 on values supplied outside the script and notes naming each statement the
 advisory could not check. Add `--verbose` for coverage notes after each file's findings: the content lines read and skipped for unclosed quoting, blocks paired by kind and dropped as uncertain, and, when nothing in a non-empty file was recognized, a note saying so. The notes never change a finding, its order, or the exit status. The [linter guide](docs/lint.md) describes every check
 with examples and the evidence behind it.
 Findings go to stdout with physical line numbers; notes follow a file's findings
-in line order, and a recognized `goto` skips the advisory for the whole file.
+in line order. The advisory follows the script's executed paths: statements a
+pending `goto` suppresses never run, so they are not checked.
 Usage and input failures go to stderr and give exit status `2`.
 When all inputs are read successfully, the status is `1` if there is a
-correctness error and `0` otherwise. Clean runs are silent. Silence only means no check fired: the linter has no PCM parser, so a file it does not understand also exits `0` with no output.
+correctness error and `0` otherwise. Clean runs are silent. Silence only means no check fired: `pcm-lint` parses the script and evaluates its checks over the parse, so a file it cannot fully parse still gets every check its parse supports, and the verbose coverage notes report what a silent run saw.
 
 ### What it catches
 

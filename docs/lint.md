@@ -19,7 +19,7 @@ The number is the physical line number — blank lines and comments count. The k
 - **advisory** — a judgment the linter can only guess at, printed when you pass `--external-params`. Advisories never change the exit status.
 - **note** — a coverage report after a file's findings, naming each statement the external-parameter analysis could not check or reporting what the `--verbose` coverage scan recognized. Notes never change the exit status.
 
-Exit statuses: `0` when no file had an error, `1` when any file had an error, `2` for usage or input failures. A clean run is silent. Silence means no check fired; it does not mean the file was recognized as PCM. `pcm-lint` has no PCM parser: it runs shape checks over lines, so a file it does not understand and a file with nothing to report both exit `0` with no output.
+Exit statuses: `0` when no file had an error, `1` when any file had an error, `2` for usage or input failures. A clean run is silent. Silence means no check fired; it does not mean the file was recognized as PCM. `pcm-lint` parses the script into a syntax tree and evaluates its checks over that tree, so a file it cannot fully parse still gets every check its parse supports, and the [coverage notes](#coverage-notes---verbose) report what a silent run saw.
 
 ## Vocabulary
 
@@ -150,7 +150,7 @@ A header line that starts a block but is not a valid header of that block. Exact
 
 **Documented:** the manual defines the complete forms these headers are missing parts of — `if` with `then`, `selectCase` with a test expression, and `until` with a condition ("PCM functions: Conditions/Loops", pp. 1-126–1-129). That CALYPSO draws the message shown for a malformed header is unverified (not verified on an installed 2021 build); the message names the missing completion.
 
-This is the one place where the linter reports a malformed-looking line rather than staying silent: the three forms are unambiguous, so the block scan can distinguish them from headers it cannot be sure about. Anything else malformed — keyword casing, odd quoting, a header that could be something else — stays silent.
+This is the one place where the linter reports a malformed-looking header line rather than staying silent: the three forms are unambiguous, so the check can distinguish them from headers it cannot be sure about. Anything else malformed about a header — keyword casing, odd quoting, a header that could be something else — stays silent here; the [case-structure](#case-structure-error), [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error), and [bare non-Boolean condition](#bare-non-boolean-condition-error) checks name the shapes the parse does see.
 
 ### `caseElse` with no `case` (error)
 
@@ -168,6 +168,173 @@ job:2: error: No case precedes this caseElse, so only the default can run. Add a
 ```
 
 **Documented:** cases are tried in order and only the first match runs; `caseElse` runs when no case matched (`selectCase_endSelect`, pp. 1-128–1-129) — here, always, since there is no case to match. That CALYPSO warns about a `caseElse` with no preceding `case` is unverified (not verified on an installed 2021 build).
+
+A selection whose endSelect arrives with no `case` line at all — only `caseElse` branches, or nothing — draws the [case-structure](#case-structure-error) error on the selection's own line.
+
+### Case structure (error)
+
+A `selectCase` block whose case structure cannot run as written:
+
+- a `case` or `caseElse` branch written after the block's `caseElse` — it can never run, because `caseElse` runs when no case matched:
+
+  ```text
+  selectCase batchSize
+  caseElse
+      result = 0
+  case 6 to 3
+      result = 1
+  endSelect
+  ```
+  → `job:4: error: This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse.`
+
+- a `caseElse` with text after it, or a `case` with no match list — the documented forms are `caseElse` alone and a `case` with at least one match:
+
+  ```text
+  selectCase weight
+  caseElse extra
+  endSelect
+  ```
+  → `job:2: error: This caseElse carries text after it; the documented form is caseElse alone. Remove the text.`
+
+- a statement written directly under `selectCase`, outside every case branch:
+
+  ```text
+  selectCase size
+      result = 0
+  endSelect
+  ```
+  → `job:2: error: This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.`
+
+- a `case` line with no open `selectCase` at all:
+
+  ```text
+  case 1
+  ```
+  → `job:1: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.`
+
+- a selection whose `endSelect` arrives with no `case` line before it:
+
+  ```text
+  selectCase batchSize
+  caseElse
+      result = 0
+  endSelect
+  ```
+  → `job:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case.`
+
+**Documented:** the manual's `selectCase_endSelect` section defines the structure — the test expression, case branches written with matches, and the optional `caseElse` (`selectCase_endSelect`, pp. 1-128–1-129). That CALYPSO reports any of these shapes is unverified (not verified on an installed 2021 build); each message names the defect the documented structure rules out.
+
+Default because every shape is a defect against the documented structure, not a judgment call about intent.
+
+### Reversed case range (error)
+
+A `case` range written from the higher value to the lower one:
+
+```text
+selectCase batchSize
+case 6 to 3
+    result = 0
+endSelect
+```
+
+```text
+job:2: error: This case range 6 to 3 runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values.
+```
+
+**Documented:** ranges are written with `to` from lower to higher (`selectCase_endSelect`, pp. 1-128–1-129). Both ends must be plain numbers for the check to compare them; a range over parameters or an `is` comparison stays silent.
+
+Default because the two plain numbers decide it: the shape is the written reversal of the documented form.
+
+### Duplicate case value (warning)
+
+A literal value an earlier case in the same selection already matches:
+
+```text
+selectCase size
+case 1, 2
+    result = 1
+case 2, 3
+    result = 2
+endSelect
+```
+
+```text
+job:4: warning: The case value 2 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate.
+```
+
+**Documented:** cases are tried in order and only the first match runs (`selectCase_endSelect`, pp. 1-128–1-129), so the later duplicate can never match — it is legal, hence a warning.
+
+The values are compared as written: plain numbers and quoted strings, exactly, case-sensitively for text. A nested selection keeps its own value set.
+
+### Stray or wrong-kind closer (error)
+
+A closer or branch keyword that closes no open block, or closes a block of another kind. The parsed nesting names both sides:
+
+```text
+if ready then
+for bin = 1 to 2
+endif
+next bin
+```
+
+```text
+job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.
+job:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.
+```
+
+A closer with nothing open at all names itself instead:
+
+```text
+endif
+```
+
+```text
+job:1: error: This endif closes no open block. Remove it or add the block it should close.
+```
+
+The same check covers an `else` with no open `if`, a second `else` for one `if`, and a `case` or `caseElse` with no open `selectCase`.
+
+**Documented:** each block is opened and closed by its own keywords ("PCM functions: Conditions/Loops", pp. 1-125–1-129). That CALYPSO reports a crossed closer is unverified (not verified on an installed 2021 build); the message names the block the closer consumed, which the linter's own parse determines.
+
+A `next` closer with no open `for` block stays silent, default and malformed alike: a line that merely begins with the keyword while no block is open drew no warning and the run continued ([observed](#malformed-next-closer-error)), so the linter does not speak before runtime evidence does.
+
+Default because the parsed nesting decides it: the tree records which closer consumed which block.
+
+### `elseif` line (error)
+
+A line that leads with `elseif`:
+
+```text
+if ready then
+    pack = true
+elseif count > 1 then
+    pack = false
+endif
+```
+
+```text
+job:3: error: PCM has no elseif; nest an if inside else to test another condition in the alternative branch.
+```
+
+**Documented:** to test another condition in the alternative branch, nest a separate `if` inside `else` (`if_else_endif`, pp. 1-126–1-127); `elseif` is not a documented form.
+
+Default because the shape cannot be what the author meant under the documented control flow.
+
+### `goto` without one destination (warning)
+
+A `goto` line that carries no destination, or more than one token after the keyword:
+
+```text
+goto
+```
+
+```text
+job:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.
+```
+
+**Linter-only:** the manual does not describe `goto`; the [control-flow reference](reference/control-flow.md#jump-with-goto) describes the forms, and the defect claim cannot yet be stated against the manual, so the check ships as a warning.
+
+Default-on because the shape is unambiguous; the warning kind follows the missing manual rule, not the certainty of the shape.
 
 ## Assignments and names
 
@@ -235,7 +402,7 @@ Default because the check recognizes the exact written form: a digit-leading tar
 
 ### Unterminated string literal (error)
 
-A line's quotes do not close. The rest of a line after the first `//` is treated as a comment, so the linter sees a string that itself contains `//` as unterminated.
+A line's quotes do not close.
 
 ```text
 message("ready
@@ -247,7 +414,7 @@ job:1: error: This string literal has no closing quote.
 
 **Documented:** quotes enclose text in PCM ("PCM syntax", p. 1-60).
 
-The message does not say what CALYPSO then does with the line. This check is also what keeps every other line check honest: a line with unclosed quoting cannot be split into tokens reliably, so all other checks skip it. This error points at exactly those lines.
+The message does not say what CALYPSO then does with the line. A `//` inside a quoted string is string content, not a comment — the comment rule cuts at the first `//` outside a literal — so the line's quotes close and the line checks like any other. This check is also what keeps every other line check honest: a line with unclosed quoting cannot be split into tokens reliably, so all other checks skip it. This error points at exactly those lines.
 
 ### Quoted Boolean (warning)
 
@@ -283,6 +450,28 @@ job:1: error: This condition uses a single = where PCM compares with ==. Replace
 
 Default because the shape is unambiguous: the tokenizer reads `==`, `<=`, and `>=` as their own tokens, so the check fires only where a lone `=` operator stands in a condition.
 
+### Bare non-Boolean condition (error)
+
+A condition that is one bare literal — a plain number or one quoted string — cannot be a Boolean test:
+
+```text
+if 3 then
+endif
+if "ready" then
+endif
+```
+
+```text
+job:1: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.
+job:3: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.
+```
+
+**Documented:** the manual's value classes are fixed — a number is a number and quoted text is text ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax", p. 1-60) — so a condition that is one bare literal cannot be a Boolean test; the derivation is the value classes alone. What CALYPSO does with such a condition is unverified (not verified on an installed 2021 build).
+
+A condition that is one name stays silent, because a name may hold a Boolean at run time; so do a signed number (the sign is the unary operator, making it an expression) and a parenthesized literal (a group). The check reads the parsed condition slot — the text between `if` and `then`, or after `until` — so a value written after `then` is not part of any condition.
+
+Default because the shape is one bare literal, decided by the written tokens alone.
+
 ### String literal as index (error)
 
 The brackets of an indexed access hold a quoted string instead of a number.
@@ -297,9 +486,25 @@ job:1: error: The index is a string literal, not a number; this access reports a
 
 **Documented:** the manual's expression-testing section says that if an error is encountered or parameters for variables have not been defined, messages to that effect are issued (p. 1-25). The `9999` fallback for an index that is not a number is unverified (not verified on an installed 2021 build); the [parameters page](reference/parameters.md) records the same unverified behavior for `offsets["4"]`.
 
-### Unbalanced parentheses (error)
+### Fractional literal index (warning)
 
-A line ends with unclosed `(` groups: a closing parenthesis is missing.
+The brackets of an indexed access hold a fractional number:
+
+```text
+PX[4.9] = 1
+```
+
+```text
+job:1: warning: The index is the fractional number 4.9; use an integer literal or a parameter with an integer value for the index.
+```
+
+**Documented:** the manual's indexed-access rule is to use an integer literal or a parameter with an integer value for the index ("Variables in PCM," pp. 1-60–1-61). What a fractional index does at run time is not stated here; the kind can rise when build evidence lands ([the Quirk table](grammar.md#the-quirk-table), quirk 35).
+
+Default because the written token decides it: one number literal with a decimal point inside brackets.
+
+### Unbalanced group (error)
+
+A line ends with unclosed `(` or `[` groups: a closing parenthesis or bracket is missing.
 
 ```text
 total = (count + 2 * 3
@@ -309,17 +514,33 @@ total = (count + 2 * 3
 job:1: error: A closing parenthesis is missing on this line. Add it where the expression ends.
 ```
 
-A `)` that closes nothing is not reported. `count + 3)` draws no report:
+A `)` or `]` that closes nothing is not an error. `count + 3)` draws no report by default; with `--extra-warnings` it is the [surplus-closer warning](#surplus-closer-warning):
 
 ```text
 total = count + 3)
 ```
 
-**Linter-only:** the check reports a line that ends with unclosed `(` groups and stays silent when a `)` closes nothing; both are behaviors of `pcm-lint` itself, checkable in this repository.
+**Linter-only:** the check reports a line that ends with unclosed `(` or `[` groups and stays silent when a closer closes nothing; both are behaviors of `pcm-lint` itself, checkable in this repository.
 
 The manual's "PCM syntax" page (p. 1-60) does not describe an unclosed parenthesis or its result. That CALYPSO gives the unclosed form no value (`nil`) at expression level, stores an empty value through the compile path, keeps the previous value on recalculation, and continues with the rest of the script is unverified (not verified on an installed 2021 build). A call's closing parenthesis is counted like any other, and a line whose quoting is unreliable gets the unterminated-string check alone.
 
-The extra grouping checks skip a line whose parentheses do not close cleanly in either direction, so a surplus `)` draws no warning with `--extra-warnings` either.
+The extra grouping checks skip a line whose groups do not close cleanly in either direction, so an unclosed group draws no grouping warning with `--extra-warnings` either; a surplus closer draws the surplus-closer warning there.
+
+### Surplus closer (warning)
+
+A closing parenthesis or bracket on the line closes nothing:
+
+```text
+total = count + 3)
+```
+
+```text
+job:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.
+```
+
+**Linter-only:** the shape is judged against the [grouping model](expressions.md) the linter states and checks against; the manual describes no surplus-closer rule, so the defect claim cannot be stated against the manual and the check ships as a warning.
+
+Behind `--extra-warnings` because a surplus closer can be a typo's visible half — the missing opening may be on another line the linter cannot see — so the shape can fire on scripts whose defect is elsewhere.
 
 ### Comparison with unparenthesized `+` or `-` (warning)
 
@@ -340,7 +561,7 @@ This is a shape check: it recognizes the two operators in one group, without eva
 
 ## Extra warnings (`--extra-warnings`)
 
-Three checks ship behind `-x` because each can fire on correct scripts. Combine the flag freely with `--external-params`; without it these three stay silent.
+Seven checks ship behind `-x` because each can fire on correct scripts. Combine the flag freely with `--external-params`; without it these seven stay silent.
 
 ### Case-twin names (warning)
 
@@ -392,6 +613,56 @@ job:1: warning: PCM groups chained ** from left to right: 2**3**2 is (2**3)**2. 
 
 Behind `-x` for the same reason: the chain is legal, and only the author knows which grouping was meant. A binary operator between the powers, inner parentheses, or a comma boundary keeps the powers separate and the line quiet.
 
+### `for`-header split (warning)
+
+The `for` header's split at the first `to` or `step` lands inside a name, so the header cannot be read as `index = start to end`:
+
+```text
+for tool = 2 to 8
+    count = tool + 1
+next tool
+```
+
+```text
+job:1: warning: This for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end. Rename the name that holds the keyword's spelling.
+```
+
+**Linter-only:** the split model is the [guide's own model](#notes-what-the-advisory-did-not-check) — the manual's documented loop syntax says nothing about how a header is split. An index named `tool` or `stop` is legal, so the shape can fire on correct scripts.
+
+Behind `-x` for exactly that reason. A header the strict reading also rejects — trailing text after the range, a second `step`, a blank start value — stays silent here; the [advisory's notes](#notes-what-the-advisory-did-not-check) record what it could not check.
+
+### Keyword-prefix name (warning)
+
+An assignment target's name starts with the spelling of a statement keyword:
+
+```text
+nextRun = 1
+```
+
+```text
+job:1: warning: The name nextRun starts with the spelling of the keyword next. Rename it if the overlap was not intended.
+```
+
+**Linter-only:** such a name is legal by the documented naming rules (pp. 1-10, 1-60), so only the coincidence with a keyword's spelling is flagged, the way the [case-twin message](#case-twin-names-warning) stays neutral about intent. Where two keywords overlap, the longest spelling is named.
+
+Behind `-x` because `form`, `toolbox`, and `nextstep` are all legal, ordinary names.
+
+### Keyword used as a name (warning)
+
+A line that leads with a statement keyword followed by `=` is read as that keyword's statement, not an assignment:
+
+```text
+case = 1
+```
+
+```text
+job:1: warning: PCM reads this line as the case statement, not an assignment to a name. Use a name that is not spelled like a keyword.
+```
+
+**Linter-only:** the parser's classification is checkable in this repository, and the name the line looks like it assigns is legal by the documented rules (pp. 1-10, 1-60) — the warning reports the reading, not a defect against a documented rule.
+
+Behind `-x` because the author may have meant exactly what the parser read.
+
 ## The external-parameter advisory (`--external-params`)
 
 Pass `-e` or `--external-params` and the linter also runs the advisory: it reads each line for bare names the script has not yet assigned on the paths reaching that line — external parameters (see [Vocabulary](#vocabulary)) — and reports one **advisory** per read:
@@ -409,8 +680,10 @@ The advisory follows the documented flow of the script:
 - `if` branches: paths through both branches are followed, and a read is reported unless some path reaching the line assigns the name.
 - `for`/`next` loops: the header assigns its index from that line on, and the advisory treats the body's assignments as not surviving past `next`, because the body may run zero times. **Observed in CALYPSO:** the zero-run case is real and harmless — a start already past the end, a reversed range such as `for i = 5 to 1` with the default step, skipped the body entirely and assigned nothing, and a forward loop placed after it ran unaffected — and where the body did run, its writes persisted past `next`: an accumulator seeded before the loop and incremented only inside the body still held its incremented value on the first line after the loop (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The [control-flow page](reference/control-flow.md#count-with-for) records the same observation from the runtime side. The advisory keeps its conservative model unchanged: it still treats body assignments as not surviving, so a read after the loop can stay advisory even where the run would have the value — that is the may-read contract reporting the situation, not a wrong answer, and no finding changes. Reads in the header's own start/end/step expressions are checked against the state before the loop, so `for i = i to 10` with unassigned `i` is reported on the header line.
 - `repeat`/`until` loops: the body runs at least once (documented), so its assignments survive past `until`.
+- `selectCase` blocks: the test expression's reads are checked, and each case branch is walked with the dispatch the manual documents — cases are tried in order and only the first match runs, so exactly one branch executes and only the names every branch leaves assigned survive the block.
+- A `goto` and the labels it jumps between are the runtime's pending-marker walk: the advisory checks the statements that walk executes. A statement a pending jump suppresses never runs, so its reads do not happen and it is skipped without a note; the statements after the jump's label run again and are checked.
 - Names are keyed case-sensitively, following the documented rule that PCM names are case-sensitive (p. 1-60). On a mismatched `next otherIndex` the advisory follows `otherIndex` and leaves the mismatch itself to the default check; that CALYPSO binds the index the same way is unverified (not verified on an installed 2021 build).
-- Indexed names are keyed as written: a write with a literal index registers the full indexed text, and a read with a literal index consults those keys (see [Indexed reads in the advisory](#indexed-reads-in-the-advisory)). A read whose index is an expression cannot be resolved to a key and stops the analysis at that line (see [Reads the advisory cannot resolve](#reads-the-advisory-cannot-resolve)).
+- Indexed names are keyed as written: a write with a literal index registers the full indexed text, and a read with a literal index consults those keys (see [Indexed reads in the advisory](#indexed-reads-in-the-advisory)).
 
 ### Indexed reads in the advisory
 
@@ -431,9 +704,9 @@ The read of `PX[2]` on the last line stays quiet — the write registered that e
 
 **Observed in CALYPSO:** reading an element of an indexed base that was never assigned warned in a dialog naming the full indexed form, base and index together, and the read returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The advisory keeps its may-read wording and does not predict that warning — reporting the situation, not the outcome, is its contract (see [Vocabulary](#vocabulary)).
 
-### Reads the advisory cannot resolve
+### Reads the advisory does not report
 
-When the brackets of a read hold an expression instead of a literal number — `counts[slot]` — the index cannot be resolved to a key, so that read goes unchecked and the analysis records its per-stop note at the line, then keeps covering the statements after it. The statement's own bare reads — `slot` itself here — still advisory:
+An indexed read whose brackets hold an expression — `counts[slot]` — cannot be resolved to a key, so the read itself is not reported; the read of the base name without its index is likewise not a bare read. The statement's own bare reads still report, and coverage continues past the statement:
 
 ```text
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
@@ -445,10 +718,9 @@ y = after
 ```text
 job:3: advisory: This script may read slot before assigning it. Check that a value is available when this line runs.
 job:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs.
-job: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.
 ```
 
-**Linter-only:** the per-stop note and the resumed coverage are behaviors of `pcm-lint` itself, checkable in this repository. The note never names which construct stopped the analysis, only the line; the same note appears for every other statement the advisory cannot check, described next.
+**Linter-only:** the unreported indexed read and the continued coverage are behaviors of `pcm-lint` itself, checkable in this repository.
 
 ### Notes: what the advisory did not check
 
@@ -456,45 +728,37 @@ The advisory is honest about its limits and reports one note per statement it co
 
 ```text
 a = 1
-selectCase a
-    b = readInput()
-endSelect
-if b > 0 then
-endif
+brokenLine =
+message(after)
 ```
 
 ```text
-job:5: advisory: This script may read b before assigning it. Check that a value is available when this line runs.
+job:3: advisory: This script may read after before assigning it. Check that a value is available when this line runs.
 job: note: External-parameter analysis did not check the statement at line 2; reads there may be missed.
 ```
 
-`selectCase` is such a stop for now: the analysis skips it, keeps going, and since the skipped statement's writes are not treated as assignments, the later read of `b` still advisories. A read whose index is an expression is another stop of the same kind (see [Reads the advisory cannot resolve](#reads-the-advisory-cannot-resolve)). A stop never names which construct caused it — no evidence supports per-construct claims — only the line.
+A line the advisory cannot read — quoting that does not close, text that is not one statement — stops only itself: the note names the line, and the walk continues with the rest of the path. A stop never names which construct caused the gap beyond the line it sits on — no evidence supports per-construct claims.
 
 Two further note forms exist:
 
-- A `for` loop whose header empties the start value under the header-splitting rule the linter models (an index name containing `to` or `step`, such as `for tool = 2 to 8`, or a `to` inside a quoted start value) is treated by the advisory as skipped, together with its body. That split rule is not described by the manual's documented loop syntax, and whether CALYPSO skips the loop is unverified (not verified on an installed 2021 build). A malformed `for` header — trailing text, a second `step`, a blank start value — gets no such claim: the advisory falls back to the ordinary per-stop note above:
+- A `for` loop whose header the linter's split empties the start value of (an index name containing `to` or `step`, such as `for tool = 2 to 8`, or a `to` inside a quoted start value) is not checked as a loop body, and the note says so in the linter's own terms — it makes no claim about what CALYPSO does with such a header:
 
   ```text
   for tool = 2 to 8
       count = tool + 1
   next tool
   ```
-  → `job: note: External-parameter analysis did not check the body of the loop at line 1; its start value is empty and CALYPSO skips it.`
+  → `job: note: External-parameter analysis did not check the body of the loop at line 1; the linter's header split leaves its start value empty.`
 
-- A `goto` anywhere in the script skips the advisory for the whole file:
+  A `for` header the strict reading rejects outright — trailing text, a second `step`, a blank start value — gets the ordinary per-stop note above for the header line, and the loop is still modeled: the body's reads are checked, and the closer's index survives it.
 
-  ```text
-  goto done
-  ...
-  done
-  ```
-  → `job: note: External-parameter analysis was skipped because the script contains goto.`
+- The statements a pending `goto` suppresses never run, so they are not checked and draw no note; the jump's own line and the statements after its label are checked like any others.
 
 Behind its own flag because the advisory is an analysis mode, not a noise dial: it switches on a whole class of findings the default checks never emit, and it can report a read that turns out to be supplied by the plan. That tolerance is built into the advisory's claim — "may read before assigning" — so run it when you want the class of question it answers, and ignore it when you do not.
 
 ## Coverage notes (`--verbose`)
 
-Pass `-v` or `--verbose` and the linter reports after each file's findings what the scan recognized, so a silent run can be told apart from a run that found nothing. The notes never change a finding, its order, or the exit status; without the flag the output is unchanged, byte for byte. The flag combines freely with `--external-params` and `--extra-warnings`; the advisory's notes come first, the coverage notes after them.
+Pass `-v` or `--verbose` and the linter reports after each file's findings what the parse recognized, so a silent run can be told apart from a run that found nothing. The notes never change a finding, its order, or the exit status; without the flag the output is unchanged, byte for byte. The flag combines freely with `--external-params` and `--extra-warnings`; the advisory's notes come first, the coverage notes after them.
 
 ```text
 if ready then
@@ -508,9 +772,9 @@ job: note: Coverage: read 3 lines; skipped 1 with unclosed quoting.
 job: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.
 ```
 
-- The first note counts the content lines the scan read — blank lines and comments are not read — and how many it skipped because their quoting was unreliable. A line with unreliable quoting gets the unterminated-string check alone, so it is counted where it is seen, not guessed at.
-- The second note pairs the blocks the scan recognized, by kind: `if`/`endif`, `for`/`next`, `repeat`/`until`, and `selectCase`/`endSelect`. An opening whose terminator is missing is reported by the default check and is not counted as paired.
-- A third note appears only when the scan dropped openings as uncertain — crossed closers, malformed headers, and the openings they poison count once each, because structure the scan could not trust suppressed the findings they would otherwise have produced:
+- The first note counts the content lines the parse read — blank lines and comments are not read — and how many it skipped because their quoting was unreliable. A line with unreliable quoting gets the unterminated-string check alone, so it is counted where it is seen, not guessed at.
+- The second note pairs the blocks the parse recognized, by kind: `if`/`endif`, `for`/`next`, `repeat`/`until`, and `selectCase`/`endSelect`. An opening whose terminator is missing is reported by the default check and is not counted as paired.
+- A third note appears only when the walk dropped openings as uncertain — crossed closers, malformed headers, and the openings they poison count once each. The [stray-or-wrong-kind-closer check](#stray-or-wrong-kind-closer-error) reports the crossing the drop would otherwise hide:
 
   ```text
   if a then
@@ -518,9 +782,9 @@ job: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.
   endif
   next b
   ```
-  → `job: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.` plus `job: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.` plus `job: note: Coverage: dropped 2 blocks as uncertain.`
+  → `job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.` plus `job:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.` plus `job: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.` plus `job: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.` plus `job: note: Coverage: dropped 2 blocks as uncertain.`
 
-On a non-empty file where the scan recognized no block boundary, no jump label, no statement keyword, no assignment target, and nothing that parses as a statement, one further note says so:
+On a non-empty file where the parse recognized no block boundary, no jump label, no statement keyword, no assignment target, and nothing that parses as a statement, one further note says so:
 
 ```text
 Dear colleague,

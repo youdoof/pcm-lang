@@ -581,3 +581,36 @@ func TestStartValueEmptyMirrorsTheSourceDerivedHeaderSplit(t *testing.T) {
 		}
 	}
 }
+
+func TestAdvisorySelectCaseEdges(t *testing.T) {
+	// A selection whose test expression the advisory cannot parse degrades
+	// to its per-stop note, and the branches are still walked; an unquoted
+	// name test is parsed and checked.
+	findings, notes := runAdvisory(t, "selectCase mode +\ncase 1\n    w = q\nendSelect\n")
+	checkFindings(t, findings, []Finding{advisoryAt(3, "q")})
+	checkNotes(t, notes, []string{skipNoteAt(1)})
+
+	// A case branch whose walk dies leaves the selection without a joining
+	// path, so nothing survives past it.
+	findings, notes = runAdvisory(t, "selectCase mode\ncase 1\n    w = foo()\nendSelect\nz = q\n")
+	checkFindings(t, findings, []Finding{advisoryAt(1, "mode")})
+	checkNotes(t, notes, []string{skipNoteAt(3)})
+
+	// A statement filed directly under the selection runs before the
+	// branches, so the branches see its assignments.
+	findings, notes = runAdvisory(t, "selectCase mode\nw = 1\ncase 1\n    z = w\nendSelect\n")
+	checkFindings(t, findings, []Finding{advisoryAt(1, "mode")})
+	checkNotes(t, notes, nil)
+}
+
+func TestAdvisorySelectCaseDegradedTest(t *testing.T) {
+	// A selection without a test expression degrades to its per-stop note;
+	// an opaque call in the test ends the walk where the test stands.
+	findings, notes := runAdvisory(t, "selectCase\ncase 1\n    w = q\nendSelect\nz = 1\n")
+	checkFindings(t, findings, []Finding{advisoryAt(3, "q")})
+	checkNotes(t, notes, []string{skipNoteAt(1)})
+
+	findings, notes = runAdvisory(t, "selectCase foo()\ncase 1\n    w = q\nendSelect\nz = 1\n")
+	checkFindings(t, findings, nil)
+	checkNotes(t, notes, []string{skipNoteAt(1)})
+}
