@@ -1,6 +1,10 @@
 package lint
 
-import "strings"
+import (
+	"strings"
+
+	"pcm-lang/internal/syntax"
+)
 
 type sourceLine struct {
 	number     int
@@ -12,8 +16,7 @@ type sourceLine struct {
 func sourceLines(source string) []sourceLine {
 	var lines []sourceLine
 	for number, line := range strings.Split(source, "\n") {
-		text, _, _ := strings.Cut(line, "//")
-		text = strings.TrimSpace(text)
+		text := syntax.CutComment(line)
 		if text == "" {
 			continue
 		}

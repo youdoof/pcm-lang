@@ -59,6 +59,7 @@ func TestLintForNextNeedsReliablePair(t *testing.T) {
 	writeScript(t, dir, "crossed", "if ready then\nfor bin = 2 to 8\nendif\nnext other\n")
 	writeScript(t, dir, "malformed", "for row = 1 to 3\n  for bin = \"a//b\" to 8\n  next other\nnext notRow\n")
 	checkRun(t, dir, []string{"crossed", "malformed", "missing"},
-		"malformed:2: error: This string literal has no closing quote.\n"+
+		"malformed:3: error: Expected index bin after next to match this for block.\n"+
+			"malformed:4: error: Expected index row after next to match this for block.\n"+
 			"missing:2: error: Missing next for this for block.\n", "", 1)
 }

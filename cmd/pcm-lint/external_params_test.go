@@ -129,13 +129,13 @@ message(inBranch)
 	writeScript(t, dir, "bad-call", "message(initial)\nmessage(unchecked,)\nmessage(later)\n")
 
 	defaultFinding := "blocks:5: error: Missing endif for this if block.\n"
-	cutStringFinding := "cut-string:2: error: This string literal has no closing quote.\n"
-	checkRun(t, dir, []string{"blocks", "cut-string", "bad-call"}, defaultFinding+cutStringFinding, "", 1)
+	// A // inside a quoted string is string content, so the middle call
+	// parses and its read is checked like any other.
+	checkRun(t, dir, []string{"blocks", "cut-string", "bad-call"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "blocks", "cut-string", "bad-call"},
 		advisory("blocks", 1, "initial")+advisory("blocks", 2, "low")+
 			advisory("blocks", 2, "high")+advisory("blocks", 3, "inLoop")+defaultFinding+stopNote("blocks", 5)+
-			advisory("cut-string", 1, "initial")+cutStringFinding+advisory("cut-string", 3, "later")+
-			stopNote("cut-string", 2)+
+			advisory("cut-string", 1, "initial")+advisory("cut-string", 2, "unchecked")+advisory("cut-string", 3, "later")+
 			advisory("bad-call", 1, "initial")+advisory("bad-call", 3, "later")+
 			stopNote("bad-call", 2), "", 1)
 }

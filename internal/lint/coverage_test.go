@@ -151,15 +151,14 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			wantMarker: true,
 		},
 		{
-			name: "an unterminated line the heuristic's = cut recognized is now unrecognized",
-			// Divergence, more exact: the shipped first-= cut read the masked
-			// text of a line whose quoting does not close, against
-			// recognizedAnything's own stated rule that such lines never
-			// count as recognized; the parser never reaches classification
-			// there, so the marker now fires.
+			name: "a // inside a string is content, so the line classifies",
+			// The comment cut once removed the closing quote and left the
+			// line unrecognized with a false unterminated-string error; the
+			// cut now respects string literals, the line parses, and the
+			// unbalanced-parentheses error is what fires.
 			source:     "total = (count + \"a//b\" + 3\n",
-			findings:   []Finding{{1, Error, "This string literal has no closing quote."}},
-			wantMarker: true,
+			findings:   []Finding{{1, Error, "A closing parenthesis is missing on this line. Add it where the expression ends."}},
+			wantMarker: false,
 		},
 		{
 			name: "a quote-blind inline repeat split is unrecognized on its own line",

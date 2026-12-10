@@ -27,11 +27,10 @@ func TestUnterminatedStringFindings(t *testing.T) {
 			},
 		},
 		{
-			name:   "a comment cut can remove the closing quote",
+			name: "a // inside a string is content, not a comment",
+			// The comment cut once removed the closing quote and reported
+			// the line unterminated; the cut now respects string literals.
 			source: "x = \"a//b\"\n",
-			want: []Finding{
-				{1, Error, "This string literal has no closing quote."},
-			},
 		},
 		{
 			name:   "closed quotes stay quiet",
