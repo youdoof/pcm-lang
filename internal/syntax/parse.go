@@ -14,10 +14,11 @@ type parser struct {
 // frame is one open block. body points at the slice new statements are
 // appended to; it moves to the else body when an if's else line arrives.
 type frame struct {
-	stmt    *Stmt
-	kind    Kind // if, for, repeat, selectCase, case
-	body    *[]*Stmt
-	sawElse bool
+	stmt        *Stmt
+	kind        Kind // if, for, repeat, selectCase, case
+	body        *[]*Stmt
+	sawElse     bool
+	sawCaseElse bool
 }
 
 func (p *parser) top() *frame {
@@ -71,9 +72,10 @@ func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 			p.append(stmt)
 			return
 		case "else":
-			p.elseLine(stmt)
+			p.elseLine(stmt, rest)
 			return
 		case "endif":
+			trailingText(stmt, rest, "endif")
 			p.closeBlock(stmt, If, "endif", EndIf)
 			return
 		case "next":
@@ -83,6 +85,7 @@ func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 			p.untilLine(stmt, rest)
 			return
 		case "endselect":
+			trailingText(stmt, rest, "endSelect")
 			p.closeBlock(stmt, SelectCase, "endSelect", EndSelect)
 			return
 		case "case":
@@ -174,10 +177,23 @@ func (p *parser) openFor(stmt *Stmt, rest string) {
 	} else {
 		stmt.End = strings.TrimSpace(right)
 	}
-	if !validTargetName(token{tkName, stmt.Index}) || stmt.Start == "" || stmt.End == "" {
+	if !validTargetName(token{tkName, stmt.Index}) || !isForPart(stmt.Start) || !isForPart(stmt.End) ||
+		(stmt.HasStep && !isForPart(stmt.Step)) {
 		stmt.addDiag("malformed for header")
 	}
 	p.open(stmt, For)
+}
+
+// isForPart reports whether one for-header part (start, end, or step) is
+// a well-formed expression; an empty part is malformed. The substring
+// split has already mangled parts holding a to or step of their own, so
+// the check records the degradation quirk 20 decides.
+func isForPart(text string) bool {
+	if text == "" {
+		return false
+	}
+	tokens, _ := lexLine(text)
+	return isExpression(tokens)
 }
 
 func (p *parser) openRepeat(stmt *Stmt, rest string) {
@@ -221,8 +237,9 @@ func (p *parser) openSelect(stmt *Stmt, rest string) {
 	p.open(stmt, SelectCase)
 }
 
-func (p *parser) elseLine(stmt *Stmt) {
+func (p *parser) elseLine(stmt *Stmt, rest string) {
 	stmt.Kind = Else
+	trailingText(stmt, rest, "else")
 	top := p.top()
 	if top == nil || top.kind != If {
 		stmt.addDiag("else with no open if")
@@ -241,9 +258,11 @@ func (p *parser) elseLine(stmt *Stmt) {
 
 func (p *parser) nextLine(stmt *Stmt, rest string) {
 	stmt.Kind = Next
-	if tail := strings.TrimSpace(rest); tail != "" {
+	tail := strings.TrimSpace(rest)
+	if tail != "" {
 		stmt.Index = tail
-		if len(singleField(tail)) != 1 {
+		tokens, _ := lexLine(tail)
+		if len(tokens) != 1 || tokens[0].kind != tkName || !validTargetName(tokens[0]) {
 			stmt.addDiag("malformed next closer")
 		}
 	} else if top := p.top(); top != nil && top.kind == For {
@@ -273,16 +292,32 @@ func (p *parser) caseLine(stmt *Stmt, rest string, kind Kind) {
 		p.append(stmt)
 		return
 	}
+	if top.sawCaseElse {
+		// Quirk 11: a branch after the default can never run.
+		stmt.addDiag(blockName(kind) + " after caseElse")
+	}
 	if kind == Case {
 		stmt.Matches = splitMatches(rest)
 		if len(stmt.Matches) == 0 {
 			stmt.addDiag("case without a match list")
 		}
-	} else if rest != "" {
-		stmt.addDiag("malformed caseElse")
+	} else {
+		if rest != "" {
+			stmt.addDiag("malformed caseElse")
+		}
+		top.sawCaseElse = true
 	}
 	top.stmt.Body = append(top.stmt.Body, stmt)
 	p.stack = append(p.stack, frame{stmt: stmt, kind: Case, body: &stmt.Body})
+}
+
+// trailingText reports text after a keyword whose documented form stands
+// alone: the closer keywords carry nothing. Mis-shaped input is reported,
+// never silently dropped.
+func trailingText(stmt *Stmt, rest string, kw string) {
+	if rest != "" {
+		stmt.addDiag(kw + " with trailing text")
+	}
 }
 
 // closeBlock appends a block closer and pops the block it closes. Case
@@ -296,7 +331,11 @@ func (p *parser) closeBlock(stmt *Stmt, want Kind, kw string, closer Kind) {
 		top = p.top()
 	}
 	if top == nil {
-		stmt.addDiag(kw + " closes no open block")
+		// A bare `next` closing nothing is quirk 10's recorded silence;
+		// every other stray closer is quirk 17's error.
+		if !(kw == "next" && stmt.Index == "") {
+			stmt.addDiag(kw + " closes no open block")
+		}
 		p.append(stmt)
 		return
 	}
