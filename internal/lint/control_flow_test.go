@@ -66,10 +66,22 @@ func TestMalformedHeaderFindings(t *testing.T) {
 			name:   "other malformed closers are not among the three forms",
 			source: "if x then\nendif extra\n",
 		},
+		{
+			name: "an uppercase if stays ambiguous",
+			// The shipped check required a lowercase `if` first word; the
+			// parser folds keyword casing, so the exact-case gate stays
+			// textual here until the flip decides it.
+			source: "IF ready\nendif\n",
+		},
+		{
+			name:   "a malformed header inside a block is still reported",
+			source: "for i = 1 to 2\nif b\nnext i\n",
+			want:   []Finding{{2, Error, missingThenMessage}},
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			checkFindings(t, malformedHeaderFindings(sourceLines(test.source)), test.want)
+			checkFindings(t, malformedHeaderFindings(parseSource(t, test.source)), test.want)
 		})
 	}
 }
