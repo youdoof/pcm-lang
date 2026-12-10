@@ -115,6 +115,17 @@ type Stmt struct {
 	// a command line that matched no PCM form at all.
 	AssignmentShaped bool
 
+	// ValueFailed reports that the statement's value slot — a command
+	// line's expression or an assignment's value — did not parse into one
+	// expression: the slot is empty (a malformed assignment), or the
+	// expression parse rejected its tokens. It is the structured verdict of
+	// the slot's own parse, so the checks read the verdict instead of
+	// matching diagnostic text; the slot's message still rides in Diags.
+	// The failure shapes the line-level group checks own — an unclosed or
+	// surplus group in the slot — are among them, and the lint side yields
+	// those lines to the group findings.
+	ValueFailed bool
+
 	// Unterminated reports that the statement's own line ends inside a
 	// string literal, as the lexer's string-token scan decided. Inline
 	// statements split out of a header do not set it: the header split is

@@ -43,9 +43,13 @@ func TestLintVerboseSkippedAndDroppedAndNonPCMAndEmpty(t *testing.T) {
 			"dropped.para: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\n"+
 			"dropped.para: note: Coverage: dropped 2 blocks as uncertain.\n", "", 1)
 	checkRun(t, dir, []string{"-v", "not-pcm.txt"},
-		"not-pcm.txt: note: Coverage: read 2 lines; skipped 0 with unclosed quoting.\n"+
+		// The prose lines form no expression, so quirk 37's value-slot
+		// error reports each; the notes still name the file unrecognized.
+		"not-pcm.txt:1: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
+			"not-pcm.txt:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
+			"not-pcm.txt: note: Coverage: read 2 lines; skipped 0 with unclosed quoting.\n"+
 			"not-pcm.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\n"+
-			"not-pcm.txt: note: No PCM block keywords or assignments recognized in this file.\n", "", 0)
+			"not-pcm.txt: note: No PCM block keywords or assignments recognized in this file.\n", "", 1)
 	checkRun(t, dir, []string{"-v", "empty.txt"},
 		"empty.txt: note: Coverage: read 0 lines; skipped 0 with unclosed quoting.\n", "", 0)
 }

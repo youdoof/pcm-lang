@@ -127,15 +127,21 @@ message(inBranch)
 	writeScript(t, dir, "cut-string", "message(initial)\nmessage(unchecked, \"a//b\")\nmessage(later)\n")
 	writeScript(t, dir, "bad-call", "message(initial)\nmessage(unchecked,)\nmessage(later)\n")
 
-	defaultFinding := "blocks:5: error: Missing endif for this if block.\n"
+	defaultFinding := "blocks:5: error: Missing endif for this if block.\n" +
+		// bad-call line 2's call carries an empty argument, so the line
+		// forms no expression: quirk 37's value-slot error reports it.
+		"bad-call:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"
 	// A // inside a quoted string is string content, so the middle call
 	// parses and its read is checked like any other.
 	checkRun(t, dir, []string{"blocks", "cut-string", "bad-call"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "blocks", "cut-string", "bad-call"},
 		advisory("blocks", 1, "initial")+advisory("blocks", 2, "low")+
-			advisory("blocks", 2, "high")+advisory("blocks", 3, "inLoop")+defaultFinding+stopNote("blocks", 5)+
+			advisory("blocks", 2, "high")+advisory("blocks", 3, "inLoop")+
+			"blocks:5: error: Missing endif for this if block.\n"+stopNote("blocks", 5)+
 			advisory("cut-string", 1, "initial")+advisory("cut-string", 2, "unchecked")+advisory("cut-string", 3, "later")+
-			advisory("bad-call", 1, "initial")+advisory("bad-call", 3, "later")+
+			advisory("bad-call", 1, "initial")+
+			"bad-call:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
+			advisory("bad-call", 3, "later")+
 			stopNote("bad-call", 2), "", 1)
 }
 
@@ -148,9 +154,19 @@ message(skipped)
 unknownStatement x
 message(after)
 `)
-	checkRun(t, dir, []string{"skips"}, "", "", 0)
+	checkRun(t, dir, []string{"skips"},
+		// The degraded lines the advisory skips draw quirk 37's value-slot
+		// errors too: an empty value, a value that is not one expression,
+		// and a line that forms no expression at all.
+		"skips:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.\n"+
+			"skips:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.\n"+
+			"skips:5: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n", "", 1)
 	checkRun(t, dir, []string{"--external-params", "skips"},
-		advisory("skips", 1, "first")+advisory("skips", 4, "skipped")+
+		advisory("skips", 1, "first")+
+			"skips:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.\n"+
+			"skips:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.\n"+
+			advisory("skips", 4, "skipped")+
+			"skips:5: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
 			advisory("skips", 6, "after")+
-			stopNote("skips", 2)+stopNote("skips", 3)+stopNote("skips", 5), "", 0)
+			stopNote("skips", 2)+stopNote("skips", 3)+stopNote("skips", 5), "", 1)
 }

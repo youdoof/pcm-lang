@@ -37,7 +37,7 @@ cover:
 		exit 1; \
 	fi
 
-# Build a host-native binary and run the full 101-case CLI acceptance suite
+# Build a host-native binary and run the full 102-case CLI acceptance suite
 # against it (tools/acceptance/). Same cases the clean Windows and Ubuntu
 # guests ran for the standalone release.
 release-smoke:
