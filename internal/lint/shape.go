@@ -4,9 +4,12 @@ import "strings"
 
 // Line-level shape checks on expressions. A shape check recognizes the literal
 // form of a line — tokens, signs, and grouping structure — without evaluating
-// values (see GLOSSARY.md, "shape check"). The scan below is the shared
-// machinery for these checks and for the later precedence warnings: it records
-// the parenthesis group each token of a line's masked code sits in.
+// values (see GLOSSARY.md, "shape check"). The scan below records the
+// parenthesis group each token of a line's masked code sits in. The
+// tree-evaluating checks live in expression_shape.go; this scan is their
+// machinery for the lines whose expressions the parser does not carry as
+// tree nodes yet (conditions, headers, degraded command lines), and the
+// condition check's own input.
 
 type shapeKind int
 
@@ -255,40 +258,4 @@ func chainsPower(tokens []shapeToken) bool {
 		}
 	}
 	return false
-}
-
-// expressionShapeFindings reports the line-level expression checks: unbalanced
-// parentheses and comparisons mixed with unparenthesized addition or
-// subtraction. As everywhere in the shipped machinery, lines whose
-// quoting is unreliable stay silent. The parenthesis check reports one
-// finding per line and only for the direction with evidence: a line that
-// ends with unclosed `(` groups. A `)` that closes nothing is ignored by the
-// evaluator, so it stays silent; such a line closes nothing cleanly either,
-// so the grouping checks skip it like any other unbalanced line.
-func expressionShapeFindings(lines []sourceLine) []Finding {
-	var findings []Finding
-	for _, line := range lines {
-		if !line.wellQuoted {
-			continue
-		}
-		scan := scanShape(line.maskedCode)
-		if !scan.balanced {
-			if scan.unclosed > 0 {
-				findings = append(findings, Finding{
-					Line:    line.number,
-					Kind:    Error,
-					Message: unbalancedParenthesesMessage,
-				})
-			}
-			continue
-		}
-		if mixesComparisonAndAdditive(scan.tokens) {
-			findings = append(findings, Finding{
-				Line:    line.number,
-				Kind:    Warning,
-				Message: "PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands.",
-			})
-		}
-	}
-	return findings
 }

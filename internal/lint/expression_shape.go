@@ -1,0 +1,411 @@
+package lint
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+
+	"pcm-lang/internal/syntax"
+)
+
+// The expression-shape and extra-warning checks, evaluated over the parsed
+// expression tree. A statement the parser carried as structure — an
+// assignment's target index and value, or a command line's expression — is
+// judged from the tree: the grouping predicates walk the Expr nodes instead
+// of counting parenthesis levels over a token stream. Every other statement
+// kind (if and until conditions, the for header, case match lists, goto
+// destinations), and every command line the parser degraded, keeps the
+// masked-line scan of shape.go: the condition-slot wiring to the expression
+// parser is deliberately deferred, and the scan is what reproduces today's
+// findings for those lines. Both paths meet in walkExprLines below.
+
+const andOrGroupingMessage = "and and or have the same precedence, so PCM groups this condition from left to right. Add inner parentheses to make the grouping explicit."
+
+const powerGroupingMessage = "PCM groups chained ** from left to right: 2**3**2 is (2**3)**2. Add parentheses to make the grouping explicit."
+
+const caseTwinMessage = "%s defines a separate parameter from %s; PCM names are case-sensitive."
+
+// comparisonAdditiveMessage states the defect and the fix. Which grouping
+// the runtime applies to a comparison sharing a group with unparenthesized
+// addition or subtraction is not supported by the manual or an observed
+// build; the message reports the linter's grouping model (docs/grammar.md,
+// "Precedence and grouping") and the guide carries the unverified prose.
+const comparisonAdditiveMessage = "PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands."
+
+// stmtExprUnits returns the expressions of one statement the parser carried
+// as tree nodes, in the order the line scan read them: an indexed
+// assignment's target index first, then the value. A degraded statement's
+// expressions are incomplete, and the statement kinds whose slots are still
+// text carry no expressions at all — both take the scan path (nil here). A
+// non-degraded Value belongs to a command line, so what remains after the
+// guard is either an assignment or an expression.
+func stmtExprUnits(stmt *syntax.Stmt) []*syntax.Expr {
+	if stmt.Degraded || stmt.Value == nil {
+		return nil
+	}
+	if stmt.Kind == syntax.Assignment {
+		units := []*syntax.Expr{stmt.Value}
+		if stmt.TargetIndexExpr != nil {
+			units = append([]*syntax.Expr{stmt.TargetIndexExpr}, units...)
+		}
+		return units
+	}
+	return []*syntax.Expr{stmt.Value}
+}
+
+// walkExprLines visits one input per physical line, in document order: the
+// statement's tree-carried expression units when the parser carried them,
+// and the masked line view either way (units nil means the scan path). An
+// inline repeat's body is its own statement sharing the opener's line; the
+// opener comes first and its whole-line scan is what the checks evaluated
+// before the port, so later statements on an already-visited line are
+// skipped. A line whose quoting does not close is visited by no check, as
+// everywhere in the shipped machinery.
+func walkExprLines(tree *syntax.Tree, visit func(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr)) {
+	last := 0
+	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
+		if stmt.Line == last {
+			return
+		}
+		last = stmt.Line
+		line, ok := statementLine(stmt)
+		if !ok {
+			return
+		}
+		visit(stmt, line, stmtExprUnits(stmt))
+	})
+}
+
+// expressionShapeFindings reports the line-level expression checks: unbalanced
+// parentheses and comparisons mixed with unparenthesized addition or
+// subtraction. Lines whose quoting is unreliable stay silent. The
+// parenthesis check reports one finding per line and only for the direction
+// with evidence: a line that ends with unclosed `(` groups. A `)` that
+// closes nothing is ignored by the evaluator, so it stays silent; such a
+// line closes nothing cleanly either, so the grouping checks skip it like
+// any other unbalanced line. On the tree path no parenthesis check is
+// needed: a parsed expression's groups close, and a line whose expression
+// failed to parse takes the scan path.
+func expressionShapeFindings(tree *syntax.Tree) []Finding {
+	var findings []Finding
+	walkExprLines(tree, func(_ *syntax.Stmt, line sourceLine, units []*syntax.Expr) {
+		if units == nil {
+			scan := scanShape(line.maskedCode)
+			if !scan.balanced {
+				if scan.unclosed > 0 {
+					findings = append(findings, Finding{
+						Line:    line.number,
+						Kind:    Error,
+						Message: unbalancedParenthesesMessage,
+					})
+				}
+				return
+			}
+			if mixesComparisonAndAdditive(scan.tokens) {
+				findings = append(findings, Finding{
+					Line:    line.number,
+					Kind:    Warning,
+					Message: comparisonAdditiveMessage,
+				})
+			}
+			return
+		}
+		if exprMixesComparisonAndAdditive(units) {
+			findings = append(findings, Finding{
+				Line:    line.number,
+				Kind:    Warning,
+				Message: comparisonAdditiveMessage,
+			})
+		}
+	})
+	return findings
+}
+
+// extraExpressionFindings reports the extra-warning line-level expression
+// checks. Like the default expression checks, lines whose quoting is
+// unreliable stay silent, and a line whose parentheses do not close cleanly
+// in either direction is skipped: the missing-closer line carries the
+// unbalanced-parentheses error instead of an unreliable grouping warning,
+// and a line with a surplus `)` is not reliable input for grouping either.
+func extraExpressionFindings(tree *syntax.Tree) []Finding {
+	var findings []Finding
+	walkExprLines(tree, func(_ *syntax.Stmt, line sourceLine, units []*syntax.Expr) {
+		var andOr, power bool
+		if units == nil {
+			scan := scanShape(line.maskedCode)
+			if !scan.balanced {
+				return
+			}
+			andOr = mixesLogicalOperators(scan.tokens)
+			power = chainsPower(scan.tokens)
+		} else {
+			andOr = exprMixesLogicalOperators(units)
+			for _, unit := range units {
+				power = power || exprChainsPower(unit)
+			}
+		}
+		if andOr {
+			findings = append(findings, Finding{line.number, Warning, andOrGroupingMessage})
+		}
+		if power {
+			findings = append(findings, Finding{line.number, Warning, powerGroupingMessage})
+		}
+	})
+	return findings
+}
+
+// caseTwinFindings reports a name that differs only in case from an earlier
+// one: PCM names are case-sensitive, so the two spellings define separate
+// parameters. The names counted are the advisory's exact-case name notion —
+// operand names and assignment targets, not call names or jump labels —
+// reporting each new spelling once, at the later occurrence's line, against
+// the first spelling of that name. Boolean literals stay out like the
+// advisory's read exemptions. The message is deliberately neutral:
+// case-distinct twins are legal, so it neither says error nor demands a fix.
+func caseTwinFindings(tree *syntax.Tree) []Finding {
+	var findings []Finding
+	spellings := make(map[string][]string) // folded name -> distinct spellings in order
+	add := func(line int, text string) {
+		switch strings.ToLower(text) {
+		case "true", "false", "pi":
+			return
+		}
+		if isPCMKeyword(text) {
+			return
+		}
+		folded := strings.ToLower(text)
+		seen := spellings[folded]
+		if len(seen) > 0 && seen[0] != text && !slices.Contains(seen, text) {
+			findings = append(findings, Finding{
+				Line:    line,
+				Kind:    Warning,
+				Message: fmt.Sprintf(caseTwinMessage, text, seen[0]),
+			})
+		}
+		if !slices.Contains(seen, text) {
+			spellings[folded] = append(seen, text)
+		}
+	}
+	walkExprLines(tree, func(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr) {
+		if isJumpLabel(line.text) {
+			return
+		}
+		if units == nil {
+			scanCaseTwinNames(line, func(text string) { add(line.number, text) })
+			return
+		}
+		// The line's names in token order: the assignment target first, then
+		// the index and value expressions.
+		if stmt.Kind == syntax.Assignment {
+			add(line.number, stmt.Target)
+		}
+		for _, unit := range units {
+			collectExprNames(unit, func(text string) { add(line.number, text) }, false)
+		}
+	})
+	return findings
+}
+
+// scanCaseTwinNames walks one masked line's tokens with the shipped
+// positional rules: the token right after a leading goto is a jump label,
+// and a name directly before `(` is a call name, which the advisory does
+// not count as a read. Kept for the lines whose expressions the parser does
+// not carry as tree nodes yet; the flip's condition-slot wiring moves them
+// onto the tree walk.
+func scanCaseTwinNames(line sourceLine, add func(text string)) {
+	scan := scanShape(line.maskedCode)
+	for i, token := range scan.tokens {
+		if token.kind != shapeName {
+			continue
+		}
+		if i == 1 && scan.tokens[0].kind == shapeName && strings.EqualFold(scan.tokens[0].text, "goto") {
+			continue // a goto target is a label, not a parameter
+		}
+		if i+1 < len(scan.tokens) && scan.tokens[i+1].kind == shapeOpen {
+			continue // a call name, which the advisory does not count as a read
+		}
+		add(token.text)
+	}
+}
+
+// collectExprNames reports the operand names an expression reads, in the
+// order the line scan saw them. A name standing directly at a call's opening
+// parenthesis is the call's name, which the scan did not count as a read; in
+// the tree that is the callee the call applies to — the name or attribute
+// its X side ends in (tail). The scan never saw a `.` (it is not an
+// expression token), so an attribute's receiver and its name read like two
+// adjacent operands and both count unless the attribute is called.
+func collectExprNames(e *syntax.Expr, add func(string), tail bool) {
+	switch e.Kind {
+	case syntax.NameExpr:
+		if !tail {
+			add(e.Text)
+		}
+	case syntax.GroupExpr, syntax.UnaryExpr:
+		collectExprNames(e.X, add, false)
+	case syntax.AttrExpr:
+		collectExprNames(e.X, add, false)
+		if !tail {
+			add(e.Text)
+		}
+	case syntax.IndexExpr:
+		collectExprNames(e.X, add, false)
+		collectExprNames(e.Y, add, false)
+	case syntax.CallExpr:
+		collectExprNames(e.X, add, true)
+		for _, arg := range e.Args {
+			collectExprNames(arg, add, false)
+		}
+	case syntax.BinaryExpr:
+		collectExprNames(e.X, add, false)
+		collectExprNames(e.Y, add, false)
+	}
+}
+
+// exprMixesComparisonAndAdditive reports whether a comparison operator and a
+// binary + or - share one parenthesis group between commas anywhere in the
+// units. That is the shape the documented one-level left-to-right grouping
+// leaves ambiguous; comma-separated call arguments are separate expressions
+// and never mix.
+func exprMixesComparisonAndAdditive(units []*syntax.Expr) bool {
+	return exprMixesKinds(units, isComparisonExpr, isAdditiveExpr)
+}
+
+// exprMixesLogicalOperators reports whether and and or share one parenthesis
+// group between commas anywhere in the units. The documented precedence
+// gives the two operators the same weight, so that shape groups left to
+// right; inner parentheses or a comma boundary make the grouping explicit
+// and stay quiet.
+func exprMixesLogicalOperators(units []*syntax.Expr) bool {
+	return exprMixesKinds(units, isAndExpr, isOrExpr)
+}
+
+// exprMixesKinds evaluates the two-kind mixing shape over the units. Within
+// a unit the contexts — the expression itself, a group's inner expression, a
+// call argument — are judged separately, as the scan's per-level flags were;
+// across units the level flags combine, because the line scan carried them
+// through the whole line and the tree splits an assignment's index from its
+// value that the scan read as one level.
+func exprMixesKinds(units []*syntax.Expr, isA, isB func(*syntax.Expr) bool) bool {
+	sawA, sawB := false, false
+	for _, unit := range units {
+		scan := &exprLevelScan{isA: isA, isB: isB}
+		scan.walk(unit)
+		if scan.mixed {
+			return true
+		}
+		sawA, sawB = sawA || scan.a, sawB || scan.b
+	}
+	return sawA && sawB
+}
+
+// isComparisonExpr, isAdditiveExpr, isAndExpr, and isOrExpr classify the
+// binary operator nodes the mixing predicates look for. Unary signs are
+// their own nodes and never match.
+func isComparisonExpr(e *syntax.Expr) bool {
+	return e.Kind == syntax.BinaryExpr && isComparisonOperator(e.Text)
+}
+
+func isAdditiveExpr(e *syntax.Expr) bool {
+	return e.Kind == syntax.BinaryExpr && (e.Text == "+" || e.Text == "-")
+}
+
+func isAndExpr(e *syntax.Expr) bool {
+	return e.Kind == syntax.BinaryExpr && strings.EqualFold(e.Text, "and")
+}
+
+func isOrExpr(e *syntax.Expr) bool {
+	return e.Kind == syntax.BinaryExpr && strings.EqualFold(e.Text, "or")
+}
+
+// exprLevelScan walks one expression unit tracking whether the operator
+// kinds it looks for co-occur. mixed reports a context — the unit itself, a
+// group's inner expression, or a call argument — that saw both kinds. a and
+// b are the unit's own level flags: the kinds seen at the level the unit's
+// root context spans. The descent follows the edges the line scan read at
+// one parenthesis level — binary and unary operands, indexed access (the
+// scan's brackets never opened a level), attribute receivers, and a call's
+// callee chain — and stops at the edges that opened a level or reset the
+// flags in the scan: a group's inner expression and a call's argument list
+// are contexts of their own.
+type exprLevelScan struct {
+	isA, isB func(*syntax.Expr) bool
+	a, b     bool
+	mixed    bool
+}
+
+func (s *exprLevelScan) context(e *syntax.Expr) {
+	inner := &exprLevelScan{isA: s.isA, isB: s.isB}
+	inner.walk(e)
+	if inner.mixed {
+		s.mixed = true
+	}
+}
+
+func (s *exprLevelScan) walk(e *syntax.Expr) {
+	if s.mixed {
+		return
+	}
+	switch e.Kind {
+	case syntax.GroupExpr:
+		s.context(e.X)
+	case syntax.CallExpr:
+		s.walk(e.X)
+		for _, arg := range e.Args {
+			s.context(arg)
+		}
+	case syntax.BinaryExpr:
+		if s.isA(e) {
+			s.a = true
+		} else if s.isB(e) {
+			s.b = true
+		}
+		s.walk(e.X)
+		s.walk(e.Y)
+	case syntax.UnaryExpr:
+		s.walk(e.X)
+	case syntax.IndexExpr:
+		s.walk(e.X)
+		s.walk(e.Y)
+	case syntax.AttrExpr:
+		s.walk(e.X)
+	}
+	if s.a && s.b {
+		s.mixed = true
+	}
+}
+
+// exprChainsPower reports whether two ** operators are separated only by
+// operands — the chain the documented left-associative grouping evaluates
+// as (2**3)**2. The parser builds that chain as a left spine, so the shape
+// is a ** node whose left operand is another ** node, within one context:
+// a group's inner expression or a call argument is judged on its own, and a
+// binary operator between the powers puts them in separate branches.
+func exprChainsPower(e *syntax.Expr) bool {
+	switch e.Kind {
+	case syntax.GroupExpr:
+		return exprChainsPower(e.X)
+	case syntax.CallExpr:
+		if exprChainsPower(e.X) {
+			return true
+		}
+		for _, arg := range e.Args {
+			if exprChainsPower(arg) {
+				return true
+			}
+		}
+		return false
+	case syntax.BinaryExpr:
+		if e.Text == "**" && e.X.Kind == syntax.BinaryExpr && e.X.Text == "**" {
+			return true
+		}
+		return exprChainsPower(e.X) || exprChainsPower(e.Y)
+	case syntax.UnaryExpr:
+		return exprChainsPower(e.X)
+	case syntax.IndexExpr:
+		return exprChainsPower(e.X) || exprChainsPower(e.Y)
+	case syntax.AttrExpr:
+		return exprChainsPower(e.X)
+	}
+	return false
+}

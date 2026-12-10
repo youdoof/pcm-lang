@@ -47,11 +47,11 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	findings = append(findings, loopFindings(parsed, fl, blocks)...)
 	findings = append(findings, assignmentFindings(parsed)...)
 	findings = append(findings, stringIndexFindings(parsed)...)
-	findings = append(findings, expressionShapeFindings(lines)...)
+	findings = append(findings, expressionShapeFindings(parsed)...)
 	findings = append(findings, conditionShapeFindings(parsed)...)
 	if options.ExtraWarnings {
-		findings = append(findings, caseTwinFindings(lines)...)
-		findings = append(findings, extraExpressionFindings(lines)...)
+		findings = append(findings, caseTwinFindings(parsed)...)
+		findings = append(findings, extraExpressionFindings(parsed)...)
 	}
 
 	var notes []string

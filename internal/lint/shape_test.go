@@ -274,13 +274,102 @@ func TestExpressionShapeFindings(t *testing.T) {
 			source: "x = (1 < 2) + 3\n",
 		},
 		{
+			// Call arguments are contexts of their own over the tree, as the
+			// scan's comma reset made them; the flip keeps the boundary.
+			name:   "separate call arguments stay separate",
+			source: "x = f(a < b, c + d)\n",
+		},
+		{
+			// The additive operand hides inside the call's argument context,
+			// which never mixes with the comparison outside it.
+			name:   "mixing inside call arguments stays quiet",
+			source: "x = a < f(b + c)\n",
+		},
+		{
+			name:   "an additive outside the call mixes with the comparison",
+			source: "x = a < f(b) + c\n",
+			want: []Finding{
+				{1, Warning, comparisonAdditiveMessage},
+			},
+		},
+		{
+			// The scan read an indexed target's brackets as level-transparent,
+			// so its index and value flags accumulated on one level; the
+			// tree's index and value units combine their level flags the same
+			// way (the bracket transparency is unverified — flip item).
+			name:   "index and value flags combine across the assignment",
+			source: "x[i < j] = k + 1\n",
+			want: []Finding{
+				{1, Warning, comparisonAdditiveMessage},
+			},
+		},
+		{
+			name:   "an additive inside the value's call arguments stays quiet",
+			source: "x[i < j] = f(k + l, m)\n",
+		},
+		{
+			// The condition slot is still text: the if line keeps the scan
+			// path, which is what pins the manifest's comparison-grouping
+			// fixture until the flip wires conditions to the parser.
+			name:   "a condition line keeps the scan path",
+			source: "if count + 1 > 3 then\nendif\n",
+			want: []Finding{
+				{1, Warning, comparisonAdditiveMessage},
+			},
+		},
+		{
+			// Added over the scan: the scan signed the + unary because the
+			// keyword then does not end an operand, while the tree reads then
+			// as an ordinary name operand. The keyword-operand quirk dies
+			// here; enumerated for the flip.
+			name:   "a keyword operand no longer hides the additive",
+			source: "x = a < then + 1\n",
+			want: []Finding{
+				{1, Warning, comparisonAdditiveMessage},
+			},
+		},
+		{
+			// The group's inner expression is a context of its own, and it
+			// mixes on its own terms, as the scan's inner level did.
+			name:   "mixing inside a group is reported",
+			source: "x = (a < b + c)\n",
+			want: []Finding{
+				{1, Warning, comparisonAdditiveMessage},
+			},
+		},
+		{
+			// A unary sign is not the additive operator; the tree's unary
+			// nodes never match the additive classifier.
+			name:   "a unary sign is not the additive operator",
+			source: "x = a < -y + 1\n",
+			want: []Finding{
+				{1, Warning, comparisonAdditiveMessage},
+			},
+		},
+		{
+			// The scan's brackets never opened a level, so an indexed read's
+			// operators sat at the surrounding level; the descent follows.
+			name:   "mixing through an indexed read",
+			source: "x = a < b[c + 1]\n",
+			want: []Finding{
+				{1, Warning, comparisonAdditiveMessage},
+			},
+		},
+		{
+			name:   "mixing through an attribute receiver",
+			source: "x = a.b < c + 1\n",
+			want: []Finding{
+				{1, Warning, comparisonAdditiveMessage},
+			},
+		},
+		{
 			name:   "an unreliable line stays silent",
 			source: "next \"i\"\n",
 		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			checkFindings(t, expressionShapeFindings(sourceLines(test.source)), test.want)
+			checkFindings(t, expressionShapeFindings(parseSource(t, test.source)), test.want)
 		})
 	}
 }
