@@ -16,6 +16,14 @@ func TestQuirkFindings(t *testing.T) {
 		want   []Finding
 	}{
 		{
+			// Quirk 37: the parser degrades the value slot at the parse seam,
+			// but until this rule no finding consumed the degradation, so the
+			// blatantly broken line passed with exit 0.
+			name:   "an assignment whose value does not parse is quirk 37's error",
+			source: "total = if ready = then 2.\n",
+			want:   []Finding{{1, Error, valueNotExpressionMessage}},
+		},
+		{
 			name:   "an elseif line is quirk 3's error",
 			source: "if a then\nelseif b then\nendif\n",
 			want:   []Finding{{2, Error, elseifMessage}},

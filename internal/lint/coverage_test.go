@@ -138,8 +138,10 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			name: "an empty value keeps the assignment shape recognized",
 			// Divergence, more exact: the shipped first-= cut required a
 			// nonempty value and left the file unrecognized; the parser
-			// matched the assignment form and named what is missing.
+			// matched the assignment form and named what is missing, and
+			// quirk 37's value-slot error reports the empty slot.
 			source:     "x =\n",
+			findings:   []Finding{{1, Error, valueMissingMessage}},
 			wantMarker: false,
 		},
 		{
@@ -150,8 +152,12 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			wantMarker: false,
 		},
 		{
-			name:       "text that matches no PCM form is unrecognized",
+			name: "text that matches no PCM form is unrecognized",
+			// Prose forms no expression, so quirk 37's value-slot error
+			// reports each line; the coverage marker still names the lines
+			// unrecognized.
 			source:     "Dear colleague,\nPlease review the attached report.\n",
+			findings:   []Finding{{1, Error, commandNotExpressionMessage}, {2, Error, commandNotExpressionMessage}},
 			wantMarker: true,
 		},
 		{

@@ -45,6 +45,9 @@ until ready = 1
 	checkRun(t, dir, []string{"two-names"},
 		"two-names:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
 			"two-names:2: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
+			// Line 6 forms no expression (two names before ==): quirk 37's
+			// value-slot error reports it since the finding landed.
+			"two-names:6: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
 			"two-names:11: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
 			"two-names:12: error: This until closes no open block. Remove it or add the block it should close.\n"+
 			"two-names:12: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n", "", 1)

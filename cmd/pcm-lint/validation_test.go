@@ -35,12 +35,18 @@ func TestValidationWholeFileDefaultChecks(t *testing.T) {
 func TestValidationSkipAndContinue(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "skips", "first = 1\nbrokenOne =\nskipped = oops no\nmessage(skipped)\nunknownStatement x\nmessage(after)\n")
-	// Without the advisory the default checks stay silent.
-	checkRun(t, dir, []string{"skips"}, "", "", 0)
+	// The broken value slots draw quirk 37's errors on their own lines.
+	checkRun(t, dir, []string{"skips"},
+		"skips:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.\n"+
+			"skips:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.\n"+
+			"skips:5: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n", "", 1)
 	checkRun(t, dir, []string{"-e", "skips"},
-		advisory("skips", 4, "skipped")+
+		"skips:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.\n"+
+			"skips:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.\n"+
+			advisory("skips", 4, "skipped")+
+			"skips:5: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
 			advisory("skips", 6, "after")+
-			stopNote("skips", 2)+stopNote("skips", 3)+stopNote("skips", 5), "", 0)
+			stopNote("skips", 2)+stopNote("skips", 3)+stopNote("skips", 5), "", 1)
 }
 
 // TestValidationNeverRunsLoopNote pins the second note form: a for header the

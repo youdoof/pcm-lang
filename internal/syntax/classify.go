@@ -69,6 +69,7 @@ func classifyCommand(stmt *Stmt, tokens []token) {
 		}
 		if len(value) == 0 {
 			stmt.addDiag("malformed assignment")
+			stmt.ValueFailed = true
 			return
 		}
 		stmt.Kind = Assignment
@@ -83,6 +84,7 @@ func classifyCommand(stmt *Stmt, tokens []token) {
 		stmt.Value, problem = parseExpr(value)
 		if stmt.Value == nil {
 			stmt.addDiag(problem)
+			stmt.ValueFailed = true
 		}
 		return
 	}
@@ -98,6 +100,7 @@ func classifyCommand(stmt *Stmt, tokens []token) {
 	stmt.Value, problem = parseExpr(tokens)
 	if stmt.Value == nil {
 		stmt.addDiag(problem)
+		stmt.ValueFailed = true
 	}
 }
 

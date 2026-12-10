@@ -30,6 +30,9 @@ const (
 	strayCloserMessage          = "This %s closes no open block. Remove it or add the block it should close."
 	wrongCloserMessage          = "This %s closes the %s block opened at line %d. Close each block with its own closing keyword."
 	gotoTargetMessage           = "A goto needs exactly one destination: a label name or a number. Write the destination after goto."
+	valueNotExpressionMessage   = "The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression."
+	valueMissingMessage         = "This assignment has no value after the =, so nothing is assigned. Write the value to assign."
+	commandNotExpressionMessage = "This command line does not form one expression. Write one expression, such as a call like message(\"ready\")."
 )
 
 // quirkFindings reports the structural quirks the parser and the flow pass
@@ -47,6 +50,8 @@ const (
 //     crossed closer is named instead of guessed by prefix. A next closer
 //     with no open block stays silent, per the recorded silences.
 //   - quirk 21, a goto without exactly one destination (warning).
+//   - quirk 37, a value slot the parser could not read as one expression —
+//     an assignment's value or a command line's expression (error).
 func quirkFindings(tree *syntax.Tree, fl *flow) []Finding {
 	closed := make(map[*syntax.Stmt]bool, len(fl.blocks))
 	var findings []Finding
@@ -95,6 +100,13 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 		if fields := strings.Fields(stmt.Text); len(fields) > 0 && strings.EqualFold(fields[0], "elseif") {
 			add(Finding{stmt.Line, Error, elseifMessage}) // quirk 3
 		}
+		if finding, ok := valueSlotFinding(stmt); ok {
+			add(finding) // quirk 37
+		}
+	case syntax.Assignment:
+		if finding, ok := valueSlotFinding(stmt); ok {
+			add(finding) // quirk 37
+		}
 	case syntax.Goto:
 		if stmt.Label == "" {
 			add(Finding{stmt.Line, Warning, gotoTargetMessage}) // quirk 21
@@ -116,6 +128,56 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 		}
 	case syntax.SelectCase:
 		selectionQuirkFindings(stmt, add)
+	}
+}
+
+// valueSlotFinding reports quirk 37's error for a statement whose value
+// slot the parser could not read as one expression. The parser records the
+// slot's verdict as ValueFailed — the empty slot of a malformed assignment,
+// or a value expression the parse rejected — so the check judges the
+// verdict and not diagnostic text. The message follows the slot's own
+// shape: an assignment attempt with nothing after the =, an assignment
+// value that is not one expression, or a command line that forms no
+// expression at all.
+//
+// Composition with the checks that already speak for a degraded line:
+//
+//   - An unbalanced line keeps the group findings — the unbalanced error
+//     for unclosed groups, quirk 30's surplus-closer warning for a closer
+//     that closes nothing — because a slot failure on such a line is that
+//     group shape or arrives with it, and the value-slot finding would
+//     restate it. The line's masked groups decide, over the same scan the
+//     line-level checks run.
+//   - An elseif line keeps quirk 3's error and an unterminated line the
+//     unterminated-string error: the parse routes both around the value
+//     slot, so neither carries the ValueFailed verdict.
+//   - An assignment the parser rejected at the target keeps the
+//     target findings and stays silent here: the parse stopped at the
+//     target and never judged the value, so the failure is the target's.
+//
+// The masked line is taken without the quoting guard statementLine hosts:
+// a value-slot failure's line always closes its quotes, because the parse
+// routes every quote-broken line to the unterminated-string path before
+// any value slot is classified, and the mask reads quoting by the same
+// rule the lexer does.
+func valueSlotFinding(stmt *syntax.Stmt) (Finding, bool) {
+	if !stmt.ValueFailed {
+		return Finding{}, false
+	}
+	masked, _ := maskStrings(stmt.Text)
+	if scan := scanShape(masked); !scan.balanced {
+		return Finding{}, false
+	}
+	switch {
+	case stmt.Kind == syntax.Assignment:
+		return Finding{stmt.Line, Error, valueNotExpressionMessage}, true
+	case stmt.AssignmentShaped:
+		// An assignment-shaped command line carries the verdict only when
+		// its value slot is empty: a rejected target stops the parse before
+		// the slot, so it never sets the verdict.
+		return Finding{stmt.Line, Error, valueMissingMessage}, true
+	default:
+		return Finding{stmt.Line, Error, commandNotExpressionMessage}, true
 	}
 }
 
