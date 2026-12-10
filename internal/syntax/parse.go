@@ -1,0 +1,365 @@
+package syntax
+
+import (
+	"fmt"
+	"strings"
+)
+
+// parser carries the open-block stack while statements are classified.
+type parser struct {
+	tree  *Tree
+	stack []frame
+}
+
+// frame is one open block. body points at the slice new statements are
+// appended to; it moves to the else body when an if's else line arrives.
+type frame struct {
+	stmt    *Stmt
+	kind    Kind // if, for, repeat, selectCase, case
+	body    *[]*Stmt
+	sawElse bool
+}
+
+func (p *parser) top() *frame {
+	if len(p.stack) == 0 {
+		return nil
+	}
+	return &p.stack[len(p.stack)-1]
+}
+
+func (p *parser) append(stmt *Stmt) {
+	if top := p.top(); top == nil {
+		p.tree.Stmts = append(p.tree.Stmts, stmt)
+	} else {
+		*top.body = append(*top.body, stmt)
+	}
+}
+
+// open appends a block opener and pushes its frame.
+func (p *parser) open(stmt *Stmt, kind Kind) {
+	p.append(stmt)
+	p.stack = append(p.stack, frame{stmt: stmt, kind: kind, body: &stmt.Body})
+}
+
+// line recognizes one statement in context. Keyword forms are matched on
+// the line's first word (case-folded, followed by a space or the end of
+// the line); everything else is a command line: an assignment or an
+// expression.
+func (p *parser) line(stmt *Stmt, tokens []token, text string) {
+	word, rest, isWord := leadingWord(text)
+	if isWord {
+		switch word {
+		case "if":
+			p.openIf(stmt, rest)
+			return
+		case "for":
+			p.openFor(stmt, rest)
+			return
+		case "repeat":
+			p.openRepeat(stmt, rest)
+			return
+		case "selectcase":
+			p.openSelect(stmt, rest)
+			return
+		case "goto":
+			classifyGoto(stmt, rest)
+			p.append(stmt)
+			return
+		case "elseif":
+			stmt.Kind = Expression
+			stmt.addDiag("elseif is not supported; nest an if inside else")
+			p.append(stmt)
+			return
+		case "else":
+			p.elseLine(stmt)
+			return
+		case "endif":
+			p.closeBlock(stmt, If, "endif", EndIf)
+			return
+		case "next":
+			p.nextLine(stmt, rest)
+			return
+		case "until":
+			p.untilLine(stmt, rest)
+			return
+		case "endselect":
+			p.closeBlock(stmt, SelectCase, "endSelect", EndSelect)
+			return
+		case "case":
+			p.caseLine(stmt, rest, Case)
+			return
+		case "caseelse":
+			p.caseLine(stmt, rest, CaseElse)
+			return
+		}
+	}
+	classifyLabelOrCommand(stmt, tokens, text)
+	if top := p.top(); top != nil && top.kind == SelectCase {
+		stmt.addDiag("statement outside a case branch")
+	}
+	p.append(stmt)
+}
+
+// finish reports every block still open at the end of the source. Case
+// branches report through their selection.
+func (p *parser) finish() {
+	for _, f := range p.stack {
+		if f.kind == Case {
+			continue
+		}
+		term := "endif"
+		switch f.kind {
+		case For:
+			term = "next"
+		case Repeat:
+			term = "until"
+		case SelectCase:
+			term = "endSelect"
+		}
+		f.stmt.addDiag(fmt.Sprintf("missing %s for the %s at line %d", term, blockName(f.kind), f.stmt.Line))
+	}
+}
+
+// blockName names a block kind in diagnostics.
+func blockName(k Kind) string {
+	switch k {
+	case If:
+		return "if"
+	case For:
+		return "for"
+	case Repeat:
+		return "repeat"
+	case SelectCase:
+		return "selectCase"
+	case Case:
+		return "case"
+	}
+	return string(k)
+}
+
+func (p *parser) openIf(stmt *Stmt, rest string) {
+	stmt.Kind = If
+	cond := rest
+	if idx := strings.Index(rest, "then"); idx >= 0 {
+		cond = rest[:idx]
+	}
+	stmt.Condition = strings.TrimSpace(cond)
+	if stmt.Condition == "" {
+		stmt.addDiag("empty condition")
+	}
+	p.open(stmt, If)
+}
+
+func (p *parser) openFor(stmt *Stmt, rest string) {
+	stmt.Kind = For
+	toIdx := strings.Index(strings.ToLower(rest), "to")
+	if toIdx < 0 {
+		stmt.addDiag("malformed for header")
+		p.open(stmt, For)
+		return
+	}
+	left, right := rest[:toIdx], rest[toIdx+2:]
+	eqIdx := strings.Index(left, "=")
+	if eqIdx < 0 {
+		stmt.addDiag("malformed for header")
+		p.open(stmt, For)
+		return
+	}
+	stmt.Index = strings.TrimSpace(left[:eqIdx])
+	stmt.Start = strings.TrimSpace(left[eqIdx+1:])
+	if stepIdx := strings.Index(strings.ToLower(right), "step"); stepIdx >= 0 {
+		stmt.End = strings.TrimSpace(right[:stepIdx])
+		stmt.Step = strings.TrimSpace(right[stepIdx+4:])
+		stmt.HasStep = true
+	} else {
+		stmt.End = strings.TrimSpace(right)
+	}
+	if !validTargetName(token{tkName, stmt.Index}) || stmt.Start == "" || stmt.End == "" {
+		stmt.addDiag("malformed for header")
+	}
+	p.open(stmt, For)
+}
+
+func (p *parser) openRepeat(stmt *Stmt, rest string) {
+	stmt.Kind = Repeat
+	if idx := indexWordFolded(rest, "until"); idx >= 0 {
+		body := strings.TrimSpace(rest[:idx])
+		stmt.Condition = strings.TrimSpace(rest[idx+len("until"):])
+		if body == "" {
+			stmt.addDiag("repeat without a body")
+		} else {
+			stmt.Body = append(stmt.Body, p.inlineStatement(stmt.Line, body))
+		}
+		p.append(stmt)
+		return
+	}
+	if rest != "" {
+		stmt.addDiag("malformed repeat header")
+	}
+	p.open(stmt, Repeat)
+}
+
+// inlineStatement classifies a statement written inside another line, as
+// an inline repeat's body is.
+func (p *parser) inlineStatement(line int, text string) *Stmt {
+	stmt := &Stmt{Kind: Expression, Line: line, Text: text}
+	tokens, unterminated := lexLine(text)
+	if unterminated {
+		stmt.addDiag("unterminated string literal")
+		return stmt
+	}
+	classifyCommand(stmt, tokens)
+	return stmt
+}
+
+func (p *parser) openSelect(stmt *Stmt, rest string) {
+	stmt.Kind = SelectCase
+	stmt.Condition = strings.TrimSpace(rest)
+	if stmt.Condition == "" {
+		stmt.addDiag("selectCase without a test expression")
+	}
+	p.open(stmt, SelectCase)
+}
+
+func (p *parser) elseLine(stmt *Stmt) {
+	stmt.Kind = Else
+	top := p.top()
+	if top == nil || top.kind != If {
+		stmt.addDiag("else with no open if")
+		p.append(stmt)
+		return
+	}
+	if top.sawElse {
+		stmt.addDiag(fmt.Sprintf("second else for the if at line %d", top.stmt.Line))
+		p.append(stmt)
+		return
+	}
+	p.append(stmt)
+	top.body = &top.stmt.ElseBody
+	top.sawElse = true
+}
+
+func (p *parser) nextLine(stmt *Stmt, rest string) {
+	stmt.Kind = Next
+	if tail := strings.TrimSpace(rest); tail != "" {
+		stmt.Index = tail
+		if len(singleField(tail)) != 1 {
+			stmt.addDiag("malformed next closer")
+		}
+	} else if top := p.top(); top != nil && top.kind == For {
+		stmt.addDiag("next without an index name")
+	}
+	p.closeBlock(stmt, For, "next", Next)
+}
+
+func (p *parser) untilLine(stmt *Stmt, rest string) {
+	stmt.Kind = Until
+	stmt.Condition = strings.TrimSpace(rest)
+	if stmt.Condition == "" {
+		stmt.addDiag("until without a condition")
+	}
+	p.closeBlock(stmt, Repeat, "until", Until)
+}
+
+func (p *parser) caseLine(stmt *Stmt, rest string, kind Kind) {
+	stmt.Kind = kind
+	top := p.top()
+	if top != nil && top.kind == Case {
+		p.stack = p.stack[:len(p.stack)-1]
+		top = p.top()
+	}
+	if top == nil || top.kind != SelectCase {
+		stmt.addDiag(blockName(kind) + " with no open selectCase")
+		p.append(stmt)
+		return
+	}
+	if kind == Case {
+		stmt.Matches = splitMatches(rest)
+		if len(stmt.Matches) == 0 {
+			stmt.addDiag("case without a match list")
+		}
+	} else if rest != "" {
+		stmt.addDiag("malformed caseElse")
+	}
+	top.stmt.Body = append(top.stmt.Body, stmt)
+	p.stack = append(p.stack, frame{stmt: stmt, kind: Case, body: &stmt.Body})
+}
+
+// closeBlock appends a block closer and pops the block it closes. Case
+// branches are transparent to it: they end where the selection moves on,
+// so a closer judges against the selection itself.
+func (p *parser) closeBlock(stmt *Stmt, want Kind, kw string, closer Kind) {
+	stmt.Kind = closer
+	top := p.top()
+	for top != nil && top.kind == Case && want != Case {
+		p.stack = p.stack[:len(p.stack)-1]
+		top = p.top()
+	}
+	if top == nil {
+		stmt.addDiag(kw + " closes no open block")
+		p.append(stmt)
+		return
+	}
+	if top.kind != want {
+		stmt.addDiag(fmt.Sprintf("%s closes the %s at line %d", kw, blockName(top.kind), top.stmt.Line))
+	}
+	p.append(stmt)
+	if want == SelectCase {
+		hasCase := false
+		for _, child := range top.stmt.Body {
+			if child.Kind == Case {
+				hasCase = true
+				break
+			}
+		}
+		if !hasCase {
+			top.stmt.addDiag("selectCase without a case")
+		}
+	}
+	p.stack = p.stack[:len(p.stack)-1]
+}
+
+// indexWordFolded finds word as a whole word, case-folded, in text, and
+// returns its offset, or -1.
+func indexWordFolded(text, word string) int {
+	lower := strings.ToLower(text)
+	for i := 0; i+len(word) <= len(lower); i++ {
+		if lower[i:i+len(word)] != word {
+			continue
+		}
+		if i > 0 && lower[i-1] != ' ' && lower[i-1] != '\t' {
+			continue
+		}
+		if j := i + len(word); j < len(lower) && lower[j] != ' ' && lower[j] != '\t' {
+			continue
+		}
+		return i
+	}
+	return -1
+}
+
+// splitMatches splits a case match list at commas outside quoted strings.
+func splitMatches(text string) []string {
+	var parts []string
+	inString := false
+	start := 0
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		if c == '"' {
+			if inString && i+1 < len(text) && text[i+1] == '"' {
+				i++
+				continue
+			}
+			inString = !inString
+		} else if c == ',' && !inString {
+			if part := strings.TrimSpace(text[start:i]); part != "" {
+				parts = append(parts, part)
+			}
+			start = i + 1
+		}
+	}
+	if part := strings.TrimSpace(text[start:]); part != "" {
+		parts = append(parts, part)
+	}
+	return parts
+}
