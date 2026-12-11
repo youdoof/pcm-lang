@@ -25,7 +25,7 @@ Exit statuses: `0` when no file had an error, `1` when any file had an error, `2
 
 **External parameter** — a parameter the script reads but never assigns. Its value, if any, comes from outside the script text: entered for the measurement plan, supplied by a hook that ran earlier, or imported from a parameter file. The linter cannot see those sources, so a read of such a name may find no value at runtime — or may work because the plan supplied one. That uncertainty is exactly what the `--external-params` advisory reports and why it is advisory.
 
-**Shape check** — a check that inspects the literal form of a line — tokens, signs, and grouping structure — without evaluating values. A shape check looks at how an expression is written, never at what it evaluates to. `step 0` is a shape check: the literal token `step 0` fires it, while a computed step such as `step increment` stays silent even when `increment` holds zero.
+**Shape check** — a check that inspects the literal form of a line — tokens, signs, and grouping structure — without evaluating values. A shape check looks at how an expression is written, never at what it evaluates to. `step 0` is a shape check: the literal token `step 0` fires it, while a computed step such as `step increment` stays silent even when `increment` holds zero (see [`step 0`](#step-0-warning)).
 
 **Default versus extra warning** — a check runs on every invocation when its false-positive profile is known and acceptable; it moves behind `--extra-warnings` (`-x`) exactly when it can fire on correct scripts. Opt-in does not mean unfinished or experimental, and the choice is about noise, never about the finding kind: extra checks still emit `warning` findings.
 
@@ -123,6 +123,46 @@ A `next` line that does name a single index keeps the [index-mismatch check](#fo
 
 Default because the check fires only when the malformed line would close an open for block — the context where the loop variable is lost — and the same line shapes stay silent outside any loop.
 
+### `step 0` (warning)
+
+A `for` header carries the literal step value `0`:
+
+```text
+for bin = 2 to 8 step 0
+    count = bin
+next bin
+```
+
+```text
+job:1: warning: step 0 adds nothing to the index. Use a nonzero step.
+```
+
+**Documented:** the manual's `for_next` defines the step as the value added to the index on each pass (`for_next`, pp. 1-125–1-126), so a step of `0` adds nothing to the index — the message states that derivation and nothing more. What the loop then does at run time is unverified (not verified on an installed 2021 build); the [control-flow page](reference/control-flow.md#count-with-for) carries the outcome the increment rule suggests.
+
+This is a [shape check](#vocabulary): the literal token `step 0` fires it, while a computed step such as `step increment` stays silent even when `increment` holds zero. The keyword matches without regard to case, but the step value must be the single token `0` — `step 00` and `step 0.0` stay silent — and trailing text after the step value does not hide the `0`. The warning is reported once per `for` line, and a loop whose closer is missing or mismatched still draws it.
+
+Default because the written token decides it: no value is evaluated, and a literal step of `0` is the documented increment written as nothing.
+
+### Loop index reassigned (warning)
+
+The body of a `for` loop assigns the loop's own index:
+
+```text
+for i = 1 to 3
+    i = 5
+next i
+```
+
+```text
+job:2: warning: The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.
+```
+
+**Linter-only:** the check recognizes the written shape — a plain assignment whose target is exactly the header's index name — and the message states only what the linter can and cannot verify. The [control-flow page](reference/control-flow.md#count-with-for) records the rule that motivates the check — PCM reads the index back before adding the step — as unverified (not verified on an installed 2021 build), so the message makes no run-time claim of its own.
+
+The match is the header's own name, exactly and case-sensitively, following the documented case-sensitivity of PCM names (p. 1-60): a body assignment to `I` in a loop over `i` stays silent, and so does an indexed write such as `i[2] = 3`, which names an element, not the index. Assignments inside `if` blocks nested in the body count, each reported at its own line; nested loops sharing one index report a shared body line once; and a loop whose `next` is missing still has its body checked, so the missing terminator does not hide a reassignment.
+
+Default because the target is named, not guessed: the warning fires only on an assignment whose target is the exact name the header declared, and reassigning that name is legal — hence a warning, not an error.
+
 ### Malformed block header (error)
 
 A header line that starts a block but is not a valid header of that block. Exactly four forms are reported:
@@ -149,7 +189,7 @@ A header line that starts a block but is not a valid header of that block. Exact
   ```
   → `job:1: error: The selectCase statement is missing its test expression.`
 
-- an `until` on its own line, with nothing after it — the condition lives on the `until` line, and a bare `until` has none:
+- an `until` on its own line, with nothing after it — the condition lives on the `until` line, and a bare `until` has none (outside any `repeat` the same line also draws the [stray-closer](#stray-or-wrong-kind-closer-error) error for closing no open block):
 
   ```text
   until
@@ -300,7 +340,20 @@ endif
 job:1: error: This endif closes no open block. Remove it or add the block it should close.
 ```
 
-The same check covers an `else` with no open `if`, a second `else` for one `if`, and a `case` or `caseElse` with no open `selectCase`.
+The same check covers an `else` with no open `if`, a second `else` for one `if`, an `endSelect` or `until` with no open block of their own kind, and a `case` or `caseElse` with no open `selectCase`.
+
+An `until` with no open `repeat` closes no open block whether it is bare or carries a condition, and the bare shape is also the [malformed-header check](#malformed-block-header-error)'s fourth form — so that one line draws both findings:
+
+```text
+until
+```
+
+```text
+job:1: error: The until statement is missing its condition.
+job:1: error: This until closes no open block. Remove it or add the block it should close.
+```
+
+An `until` that pairs with its own `repeat` — even bare — draws the missing-condition error alone, and an `until` closing a block of another kind is named as the wrong-kind closer. The `next` closer is the one exception to this family: a `next` with no open `for` stays silent, default and malformed alike, and the [observation behind that silence](#malformed-next-closer-error) is recorded with the malformed-closer check.
 
 **Documented:** each block is opened and closed by its own keywords ("PCM functions: Conditions/Loops", pp. 1-125–1-129). That CALYPSO reports a crossed closer is unverified (not verified on an installed 2021 build); the message names the block the closer consumed, which the linter's own parse determines.
 
@@ -702,6 +755,8 @@ job:1: warning: PCM reads this line as the case statement, not an assignment to 
 ```
 
 **Linter-only:** the parser's classification is checkable in this repository, and the name the line looks like it assigns is legal by the documented rules (pp. 1-10, 1-60) — the warning reports the reading, not a defect against a documented rule.
+
+The reading is not confined to the warning: every mode parses the line as that keyword's statement, so the default checks judge the statement they see, and a keyword-as-name line can draw an error about a statement its author never wrote. In default mode, the `case = 1` line above draws `job:1: error: This case has no open selectCase.` from the [case-structure check](#case-structure-error), and `until = 3` draws `job:1: error: This until closes no open block.` from the [stray-closer check](#stray-or-wrong-kind-closer-error); `if = 1` reads as an `if` header missing its `then`, and `goto = 1` as a `goto` missing its destination. The `-x` warning is added on top of whatever the default checks already said, never instead of them. Two lead keywords stay silent in default mode: `for = 1` sits under the malformed-`for`-header silence, and `selectCase = 1` carries text after the keyword, so it is not one of the four bare forms the [malformed-header check](#malformed-block-header-error) reports.
 
 Behind `-x` because the author may have meant exactly what the parser read.
 
