@@ -1052,6 +1052,18 @@
       }
     },
     {
+      "name": "a clean for header in a broken loop draws no split warning with -x",
+      "args": [
+        "-x",
+        "broken-loop-clean-header.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "broken-loop-clean-header.txt:2: error: Missing next for this for block.\n",
+        "stderr": ""
+      }
+    },
+    {
       "name": "next closer shapes with no open for block",
       "args": [
         "next-shapes-top-level.txt"

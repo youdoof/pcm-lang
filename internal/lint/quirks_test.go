@@ -368,6 +368,29 @@ func TestExtraQuirkFindings(t *testing.T) {
 			source: "for bin = 1 to 3\nnext bin\n",
 		},
 		{
+			// A loop that never closed degrades the for statement through the
+			// missing-closer diagnostic, not its header: the split warning is
+			// about the header's own shape, so the broken closer draws nothing
+			// from quirk 5.
+			name:   "a clean header in a loop that never closed stays quiet",
+			source: "for bin = 1 to 3\ntotal = total + bin\n",
+		},
+		{
+			// The glued closer leaves the for open at the parser too, so the
+			// same distinction holds: the header is clean, only the closer is
+			// broken. The glued line's own keyword-prefix warning stays.
+			name:   "a clean header above a glued next closer stays quiet",
+			source: "for i = 1 to 2\ntotal = total + i\nnextstep=0\n",
+			want:   []Finding{{3, Warning, "The name nextstep starts with the spelling of the keyword next. Rename it if the overlap was not intended."}},
+		},
+		{
+			// A header whose own split degraded keeps quirk 5's warning even
+			// when the loop is also broken: the two failures are independent.
+			name:   "a degraded header in a loop that never closed still warns",
+			source: "for tool = 2 to 8\ncount = tool + 1\n",
+			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
+		},
+		{
 			name:   "a target starting with a keyword's spelling is quirk 8's warning",
 			source: "nextRun = 1\n",
 			want:   []Finding{{1, Warning, "The name nextRun starts with the spelling of the keyword next. Rename it if the overlap was not intended."}},

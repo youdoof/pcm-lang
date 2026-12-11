@@ -133,6 +133,7 @@ func (p *parser) openFor(stmt *Stmt, rest string) {
 	toIdx := strings.Index(strings.ToLower(rest), "to")
 	if toIdx < 0 {
 		stmt.addDiag("malformed for header")
+		stmt.HeaderFailed = true
 		p.open(stmt, For)
 		return
 	}
@@ -140,6 +141,7 @@ func (p *parser) openFor(stmt *Stmt, rest string) {
 	eqIdx := strings.Index(left, "=")
 	if eqIdx < 0 {
 		stmt.addDiag("malformed for header")
+		stmt.HeaderFailed = true
 		p.open(stmt, For)
 		return
 	}
@@ -155,6 +157,7 @@ func (p *parser) openFor(stmt *Stmt, rest string) {
 	if !validTargetName(token{tkName, stmt.Index}) || !isForPart(stmt.Start) || !isForPart(stmt.End) ||
 		(stmt.HasStep && !isForPart(stmt.Step)) {
 		stmt.addDiag("malformed for header")
+		stmt.HeaderFailed = true
 	}
 	p.open(stmt, For)
 }

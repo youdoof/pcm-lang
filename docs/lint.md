@@ -671,7 +671,7 @@ job:1: warning: This for header's split at the first to or step lands inside a n
 
 **Linter-only:** the split model is the [guide's own model](#notes-what-the-advisory-did-not-check) — the manual's documented loop syntax says nothing about how a header is split. An index named `tool` or `stop` is legal, so the shape can fire on correct scripts.
 
-Behind `-x` for exactly that reason. A header the strict reading also rejects — trailing text after the range, a second `step`, a blank start value — stays silent here; the [advisory's notes](#notes-what-the-advisory-did-not-check) record what it could not check.
+Behind `-x` for exactly that reason. A header the strict reading also rejects — trailing text after the range, a second `step`, a blank start value — stays silent here; the [advisory's notes](#notes-what-the-advisory-did-not-check) record what it could not check. An unclosed loop does not draw it either: the warning judges the header's own shape, so a clean header stays quiet even when the `next` is missing or glued.
 
 ### Keyword-prefix name (warning)
 
