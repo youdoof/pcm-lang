@@ -355,7 +355,7 @@ An assignment target starts with a digit, which is not a valid parameter name. B
 ```
 
 ```text
-job:1: error: Assignment target 2offset starts with a digit.
+job:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
 ```
 
 ```text
