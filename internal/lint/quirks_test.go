@@ -442,6 +442,14 @@ func TestSurplusCloserWarning(t *testing.T) {
 			source: "total = (count + 2 * 3\n",
 		},
 		{
+			// The audit's anti-example shape: the scan's surplus-closer gate
+			// must read both group counters, or an unclosed `[` — unclosed
+			// parentheses 0, unclosed brackets 1 — draws a warning about a
+			// closer the line does not contain.
+			name:   "an unclosed bracket stays with the unbalanced error",
+			source: "total = count + PX[2\n",
+		},
+		{
 			name:   "balanced lines stay quiet",
 			source: "total = (count + 3)\nx = a[1]\n",
 		},
