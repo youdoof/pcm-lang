@@ -89,7 +89,7 @@ job:2: error: Expected index bin after next to match this for block.
 
 ### Malformed `next` closer (error)
 
-A `for` block closes with a `next` line that does not name one index: a bare `next`, or a `next` line whose tail after the keyword is not a single index name — glued text, extra names, anything else. The documented closer is `next` followed by the loop's index name (`for_next`, pp. 1-125–1-126), so neither shape is the form the manual defines, and each message names its own fate at run time:
+A `for` block closes with a `next` line that does not name one index: a bare `next`, or a `next` line whose tail after the keyword is not a single index name — glued text, extra names, anything else. The documented closer is `next` followed by the loop's index name (`for_next`, pp. 1-125–1-126), so neither shape is the form the manual defines. Each message states the defect; the bare closer's also names the fate the build observation below recorded:
 
 ```text
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
@@ -110,7 +110,7 @@ nextstep=0
 ```
 
 ```text
-job:4: error: The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next.
+job:4: error: The text after next is not a single index name, so the index name is broken. Name the loop index after next.
 ```
 
 **Observed in CALYPSO:** closing a `for` block with a bare `next` lost the loop variable — the run warned that the header's index was not defined inside the body — and the loop's index read-back then raised an unhandled-exception error dialog that aborted the whole **Compute**, so the statements after the loop did not run; an armed reproduction of the same closer in a later run drew the dialog repeatedly until the run was cancelled (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). A line that merely begins with the keyword while no block is open — a top-level assignment to a name such as `nextstep=0` — drew no warning and the run continued (checked on the same build and setup).
@@ -489,7 +489,7 @@ offsets["4"] = 12
 ```
 
 ```text
-job:1: error: The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.
+job:1: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.
 ```
 
 **Documented:** the manual's expression-testing section says that if an error is encountered or parameters for variables have not been defined, messages to that effect are issued (p. 1-25). The `9999` fallback for an index that is not a number is unverified (not verified on an installed 2021 build); the [parameters page](reference/parameters.md) records the same unverified behavior for `offsets["4"]`.
@@ -594,7 +594,7 @@ endif
 ```
 
 ```text
-job:1: warning: PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands.
+job:1: warning: The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands.
 ```
 
 **Documented:** the manual multiplies and divides before adding and subtracting ("PCM syntax", p. 1-60, and "Arithmetic and comparative operators in PCM", p. 1-61), so a comparison sharing one group with an unparenthesized `+` or `-` is ambiguous to read. That PCM then works from left to right within the group is unverified (not verified on an installed 2021 build); the [expressions page](reference/expressions.md) advises grouping the arithmetic on each side, as in `(2+1)<(3+1)`.
@@ -632,7 +632,7 @@ endif
 ```
 
 ```text
-job:1: warning: and and or have the same precedence, so PCM groups this condition from left to right. Add inner parentheses to make the grouping explicit.
+job:1: warning: and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit.
 ```
 
 The manual's "Logical operators" section (pp. 1-62–1-63) lists `and`, `or`, and `not` and shows them with parenthesized expressions, but states no precedence. The check treats the two binary operators as one precedence level, so the grouping follows from reading order, not from the words; that CALYPSO does the same is unverified (not verified on an installed 2021 build).
@@ -648,7 +648,7 @@ area = 2**3**2
 ```
 
 ```text
-job:1: warning: PCM groups chained ** from left to right: 2**3**2 is (2**3)**2. Add parentheses to make the grouping explicit.
+job:1: warning: Chained ** shares one group on this line; the linter reads 2**3**2 as (2**3)**2. Add parentheses to make the grouping explicit.
 ```
 
 **Documented:** the manual lists `**` as power ("Arithmetic and comparative operators in PCM", p. 1-61). The check assumes chained `**` groups left to right; that CALYPSO does the same is unverified (not verified on an installed 2021 build).

@@ -12,7 +12,7 @@ func TestStringIndexFindings(t *testing.T) {
 			name:   "literal index is reported",
 			source: "x = a[\"k\"]\n",
 			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
+				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
 			},
 		},
 		{
@@ -33,7 +33,7 @@ func TestStringIndexFindings(t *testing.T) {
 			name:   "an indexed assignment target is scanned",
 			source: "offsets[\"4\"] = 12\n",
 			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
+				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
 			},
 		},
 		{
@@ -42,7 +42,7 @@ func TestStringIndexFindings(t *testing.T) {
 			name:   "a condition slot keeps the line scan",
 			source: "if a[\"k\"] == 1 then\nendif\n",
 			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
+				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
 			},
 		},
 		{
@@ -51,28 +51,28 @@ func TestStringIndexFindings(t *testing.T) {
 			name:   "a goto destination keeps the line scan",
 			source: "goto a[\"k\"]\n",
 			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
+				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
 			},
 		},
 		{
 			name:   "a nested literal index is reported once",
 			source: "x = a[b[\"k\"]]\n",
 			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
+				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
 			},
 		},
 		{
 			name:   "a literal index inside a call argument is found",
 			source: "x = f(a[\"k\"])\n",
 			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
+				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
 			},
 		},
 		{
 			name:   "a literal index on a dotted chain is found",
 			source: "x = a.b[\"k\"]\n",
 			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
+				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
 			},
 		},
 		{
@@ -81,7 +81,7 @@ func TestStringIndexFindings(t *testing.T) {
 			name:   "a degraded value keeps the line scan",
 			source: "x = a[\"k\"]junk\n",
 			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
+				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
 			},
 		},
 		{
@@ -89,7 +89,7 @@ func TestStringIndexFindings(t *testing.T) {
 			name:   "a degraded index keeps the line scan",
 			source: "a[b[\"k\"]c] = 1\n",
 			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
+				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
 			},
 		},
 		{
@@ -99,7 +99,7 @@ func TestStringIndexFindings(t *testing.T) {
 			name:   "an inline repeat does not report twice",
 			source: "repeat a[\"k\"] = 1 until y\n",
 			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes."},
+				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
 			},
 		},
 	}
