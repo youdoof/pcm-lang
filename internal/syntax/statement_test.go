@@ -397,6 +397,51 @@ func TestParseValueFailed(t *testing.T) {
 	}
 }
 
+// The for header's structured verdict: HeaderFailed reports that the
+// header's own split failed — no to, no =, or a part that is not a
+// well-formed expression — while a missing or glued closer degrades the
+// statement without failing the header.
+func TestParseHeaderFailed(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   bool
+	}{
+		{name: "a clean header parses", source: "for bin = 1 to 3\nnext bin\n", want: false},
+		{name: "a header with no to fails", source: "for bin 1 3\nnext bin\n", want: true},
+		{name: "a header with no = fails", source: "for bin to 3\nnext bin\n", want: true},
+		{name: "a blank start value fails", source: "for bin = to 3\nnext bin\n", want: true},
+		{name: "a part that is not an expression fails", source: "for bin = 1 to 8 junk\nnext bin\n", want: true},
+		{name: "a quoted to inside the start value fails", source: "for i = \"to\" to 5\nnext i\n", want: true},
+		{name: "a missing closer never fails the header", source: "for bin = 1 to 3\ntotal = total + bin\n", want: false},
+		{name: "a glued closer never fails the header", source: "for i = 1 to 2\ntotal = total + i\nnextstep=0\n", want: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			tree, diags := Parse(test.source)
+			stmt := tree.Stmts[0]
+			if stmt.HeaderFailed != test.want {
+				t.Fatalf("HeaderFailed: got %v, want %v (kind %s, diags %+v)",
+					stmt.HeaderFailed, test.want, stmt.Kind, diags)
+			}
+		})
+	}
+}
+
+// The distinction the verdict exists for: a broken closer degrades the for
+// statement through the missing-closer diagnostic without failing the
+// header, so Degraded alone cannot gate the header checks.
+func TestParseHeaderFailedDistinctFromDegraded(t *testing.T) {
+	tree, _ := Parse("for bin = 1 to 3\ntotal = total + bin\n")
+	stmt := tree.Stmts[0]
+	if !stmt.Degraded {
+		t.Fatalf("Degraded: got false, want true (diags %+v)", stmt.Diags)
+	}
+	if stmt.HeaderFailed {
+		t.Fatalf("HeaderFailed: got true, want false (diags %+v)", stmt.Diags)
+	}
+}
+
 func TestParseGroupBalance(t *testing.T) {
 	tests := []struct {
 		name   string

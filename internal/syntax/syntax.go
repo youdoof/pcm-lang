@@ -126,6 +126,16 @@ type Stmt struct {
 	// those lines to the group findings.
 	ValueFailed bool
 
+	// HeaderFailed reports that a for statement's own header failed the
+	// parser's split — no to, no =, or a part that is not a well-formed
+	// expression. It is the structured verdict of the header's own parse,
+	// distinct from Degraded, which a broken closer also sets through the
+	// missing-closer diagnostic: a clean header above a missing or glued
+	// next is Degraded but not HeaderFailed. The checks read the verdict
+	// instead of matching diagnostic text; the header's message still rides
+	// in Diags.
+	HeaderFailed bool
+
 	// Unterminated reports that the statement's own line ends inside a
 	// string literal, as the lexer's string-token scan decided. Inline
 	// statements split out of a header do not set it: the header split is
