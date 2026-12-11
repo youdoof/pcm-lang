@@ -24,7 +24,7 @@ func TestLintWarningDoesNotAffectExitStatus(t *testing.T) {
 	writeScript(t, dir, "mixed", "flag = \"true\"\n2offset = 12\n")
 	checkRun(t, dir, []string{"mixed"},
 		warning("mixed", 1, `The parameter holds the text "true", not a Boolean. Use true or false without quotes.`)+
-			"mixed:2: error: Assignment target 2offset starts with a digit.\n", "", 1)
+			"mixed:2: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n", "", 1)
 }
 
 func TestLintTwoNameAssignmentTargets(t *testing.T) {
@@ -100,7 +100,7 @@ func TestLintDigitLeadingAssignments(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "assignment.para", "// setup\r\n\r\n2offset = 12\r\noffset2 = 12\r\n2offset=12")
 	checkRun(t, dir, []string{"assignment.para"},
-		"assignment.para:3: error: Assignment target 2offset starts with a digit.\n", "", 1)
+		"assignment.para:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n", "", 1)
 }
 
 func TestLintDigitLeadingAssignmentsDistinguishCodeAndStrings(t *testing.T) {
@@ -118,9 +118,9 @@ message("Quoted ""2offset = 12""")
 4offset = "A""=B" // quoted equals
 `)
 	checkRun(t, dir, []string{"spaced"},
-		"spaced:1: error: Assignment target 2offset starts with a digit.\n"+
-			"spaced:2: error: Assignment target 3offset starts with a digit.\n"+
-			"spaced:3: error: Assignment target 4offset starts with a digit.\n", "", 1)
+		"spaced:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
+			"spaced:2: error: The assignment target 3offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
+			"spaced:3: error: The assignment target 4offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n", "", 1)
 }
 
 func TestLintDigitLeadingAssignmentWithAmbiguousBlocks(t *testing.T) {
@@ -132,7 +132,7 @@ endif
 next Bin
 `)
 	checkRun(t, dir, []string{"crossed"},
-		"crossed:3: error: Assignment target 2offset starts with a digit.\n"+
+		"crossed:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
 			"crossed:4: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.\n"+
 			"crossed:5: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.\n", "", 1)
 }

@@ -61,7 +61,7 @@ func TestInvalidTargetMessage(t *testing.T) {
 		{"one plain name is valid", "offset", "", false},
 		{"one indexed name with a plain base is valid", "offset[2]", "", false},
 		{"digit-leading name keeps its message", "2offset",
-			"Assignment target 2offset starts with a digit.", true},
+			"The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", true},
 		{"digit-leading indexed base keeps its message", "2offset[1]",
 			"The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", true},
 		{"two plain names keep their message", "probe offset",
@@ -144,7 +144,7 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "digit-leading target",
 			source: "1x = 5\n",
 			want: []Finding{
-				{1, Error, "Assignment target 1x starts with a digit."},
+				{1, Error, "The assignment target 1x is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
 			},
 		},
 		{
@@ -169,7 +169,7 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "a spaced digit-leading line is not a label",
 			source: "5 = 3\n",
 			want: []Finding{
-				{1, Error, "Assignment target 5 starts with a digit."},
+				{1, Error, "The assignment target 5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
 			},
 		},
 		{
@@ -238,7 +238,7 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "digit-leading target and quoted Boolean on one line",
 			source: "1x = \"true\"\n",
 			want: []Finding{
-				{1, Error, "Assignment target 1x starts with a digit."},
+				{1, Error, "The assignment target 1x is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
 				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
 			},
 		},
@@ -304,7 +304,7 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "an inline repeat body classifies as its own statement",
 			source: "repeat 5 = 3 until done\n",
 			want: []Finding{
-				{1, Error, "Assignment target 5 starts with a digit."},
+				{1, Error, "The assignment target 5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
 			},
 		},
 		{
@@ -321,7 +321,7 @@ func TestAssignmentFindings(t *testing.T) {
 			source: "if x = 1 then\na b = 2\nelse\n1c = 3\nendif\n",
 			want: []Finding{
 				{2, Error, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target."},
-				{4, Error, "Assignment target 1c starts with a digit."},
+				{4, Error, "The assignment target 1c is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
 			},
 		},
 	}

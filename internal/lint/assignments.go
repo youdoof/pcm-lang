@@ -54,6 +54,13 @@ func digitLeadingMultiTokenTarget(target string) bool {
 	return len(fields) > 1 && digitLeadingName.MatchString(fields[0])
 }
 
+// digitLeadingTargetMessage is the digit-leading target's message, shared by
+// the plain target and the indexed base so both name the same defect and the
+// same fix.
+func digitLeadingTargetMessage(name string) string {
+	return "The assignment target " + name + " is not a valid parameter name; parameter names cannot start with a digit. Rename the target."
+}
+
 // invalidTargetMessage classifies an assignment target by shape and returns
 // the error message a target that is not one valid parameter name warrants,
 // with false for a valid target, which stays silent. Classification reads the
@@ -67,10 +74,10 @@ func invalidTargetMessage(target string) (string, bool) {
 		return "", false
 	}
 	if digitLeadingName.MatchString(target) {
-		return "Assignment target " + target + " starts with a digit.", true
+		return digitLeadingTargetMessage(target), true
 	}
 	if base, ok := indexedTargetBase(target); ok && digitLeadingName.MatchString(base) {
-		return "The assignment target " + base + " is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", true
+		return digitLeadingTargetMessage(base), true
 	}
 	if twoNameTarget(target) {
 		return "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.", true

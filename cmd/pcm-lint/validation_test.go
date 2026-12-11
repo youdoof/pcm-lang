@@ -26,7 +26,7 @@ func TestValidationWholeFileDefaultChecks(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "whole", "message(\"step one\")\nsum = 1\n2offset = 5\n")
 	checkRun(t, dir, []string{"whole"},
-		errFinding("whole", 3, "Assignment target 2offset starts with a digit."), "", 1)
+		errFinding("whole", 3, "The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target."), "", 1)
 }
 
 // TestValidationSkipAndContinue pins the per-stop note contract: the advisory
@@ -133,7 +133,7 @@ func TestValidationFindingOrdering(t *testing.T) {
 		warning("many", 12, "step 0 adds nothing to the index and the loop can repeat indefinitely. Use a nonzero step.") +
 		warning("many", 13, "The loop index bin is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body.") +
 		errFinding("many", 14, "Expected index bin after next to match this for block.") +
-		errFinding("many", 15, "Assignment target 3gamma starts with a digit.") +
+		errFinding("many", 15, "The assignment target 3gamma is not a valid parameter name; parameter names cannot start with a digit. Rename the target.") +
 		warning("many", 16, `The parameter holds the text "true", not a Boolean. Use true or false without quotes.`) +
 		errFinding("many", 17, "This string literal has no closing quote.") +
 		errFinding("many", 18, "A closing parenthesis or bracket is missing on this line. Add it where the expression ends.") +

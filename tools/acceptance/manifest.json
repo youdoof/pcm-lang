@@ -389,7 +389,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "other-default-rules.txt:3: error: Expected index bin after next to match this for block.\nother-default-rules.txt:4: error: Assignment target 2offset starts with a digit.\n",
+        "stdout": "other-default-rules.txt:3: error: Expected index bin after next to match this for block.\nother-default-rules.txt:4: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n",
         "stderr": ""
       }
     },
@@ -579,6 +579,17 @@
       "expect": {
         "exit": 1,
         "stdout": "digit-leading-indexed-target.txt:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "digit-leading assignment target",
+      "args": [
+        "digit-leading-target.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "digit-leading-target.txt:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n",
         "stderr": ""
       }
     },
