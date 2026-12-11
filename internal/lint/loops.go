@@ -7,7 +7,7 @@ import (
 	"pcm-lang/internal/syntax"
 )
 
-const stepZeroMessage = "step 0 adds nothing to the index and the loop can repeat indefinitely. Use a nonzero step."
+const stepZeroMessage = "step 0 adds nothing to the index. Use a nonzero step."
 
 // loopFindings warns about the for loops whose header or body works
 // against the documented loop semantics. Both warnings are shape checks:
@@ -90,7 +90,7 @@ func reassignmentFindings(loop *syntax.Stmt, index string, seen map[reassignment
 			return
 		}
 		if assignsIndex(line, index) {
-			message := fmt.Sprintf("The loop index %s is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body.", index)
+			message := fmt.Sprintf("The loop index %s is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.", index)
 			findings = append(findings, Finding{stmt.Line, Warning, message})
 		}
 	})

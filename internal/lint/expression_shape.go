@@ -19,9 +19,9 @@ import (
 // parser is deliberately deferred, and the scan is what reproduces today's
 // findings for those lines. Both paths meet in walkExprLines below.
 
-const andOrGroupingMessage = "and and or have the same precedence, so PCM groups this condition from left to right. Add inner parentheses to make the grouping explicit."
+const andOrGroupingMessage = "and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit."
 
-const powerGroupingMessage = "PCM groups chained ** from left to right: 2**3**2 is (2**3)**2. Add parentheses to make the grouping explicit."
+const powerGroupingMessage = "Chained ** shares one group on this line; the linter reads 2**3**2 as (2**3)**2. Add parentheses to make the grouping explicit."
 
 const caseTwinMessage = "%s defines a separate parameter from %s; PCM names are case-sensitive."
 
@@ -36,7 +36,7 @@ const surplusCloserMessage = "A closing parenthesis or bracket on this line clos
 // addition or subtraction is not supported by the manual or an observed
 // build; the message reports the linter's grouping model (docs/grammar.md,
 // "Precedence and grouping") and the guide carries the unverified prose.
-const comparisonAdditiveMessage = "PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands."
+const comparisonAdditiveMessage = "The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands."
 
 // stmtExprUnits returns the expressions of one statement the parser carried
 // as tree nodes, in the order the line scan read them: an indexed

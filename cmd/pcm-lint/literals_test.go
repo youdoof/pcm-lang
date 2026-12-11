@@ -17,12 +17,12 @@ literal = "offsets[4]"
 nested = outer[inner["c"]]
 `)
 	checkRun(t, dir, []string{"indices"},
-		"indices:1: error: The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.\n"+
-			"indices:2: error: The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.\n"+
-			"indices:3: error: The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.\n"+
-			"indices:4: error: The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.\n"+
+		"indices:1: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.\n"+
+			"indices:2: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.\n"+
+			"indices:3: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.\n"+
+			"indices:4: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.\n"+
 			"indices:7: warning: The index is the fractional number 4.9; use an integer literal or a parameter with an integer value for the index.\n"+
-			"indices:11: error: The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.\n", "", 1)
+			"indices:11: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.\n", "", 1)
 }
 
 func TestLintUnterminatedStringLiterals(t *testing.T) {

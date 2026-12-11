@@ -55,7 +55,7 @@ func stringIndexFindings(tree *syntax.Tree) []Finding {
 			findings = append(findings, Finding{
 				Line:    line.number,
 				Kind:    Error,
-				Message: "The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.",
+				Message: "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.",
 			})
 		}
 	})

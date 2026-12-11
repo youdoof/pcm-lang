@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-const andOrGroupingMessage = "and and or have the same precedence, so PCM groups this condition from left to right. Add inner parentheses to make the grouping explicit."
+const andOrGroupingMessage = "and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit."
 
 func caseTwin(path string, line int, later, earlier string) string {
 	return fmt.Sprintf("%s:%d: warning: %s defines a separate parameter from %s; PCM names are case-sensitive.\n", path, line, later, earlier)
@@ -51,7 +51,7 @@ endif
 	checkRun(t, dir, []string{"-x", "quiet.para"}, "", "", 0)
 }
 
-const powerGroupingMessage = "PCM groups chained ** from left to right: 2**3**2 is (2**3)**2. Add parentheses to make the grouping explicit."
+const powerGroupingMessage = "Chained ** shares one group on this line; the linter reads 2**3**2 as (2**3)**2. Add parentheses to make the grouping explicit."
 
 func TestLintChainedPower(t *testing.T) {
 	dir := t.TempDir()

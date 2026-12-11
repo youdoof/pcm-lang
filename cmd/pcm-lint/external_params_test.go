@@ -93,7 +93,7 @@ func TestLintExternalParametersStringIndexGetsNoStopNote(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "string-index", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\nPX[2] = 1\nx = PX[\"a\"]\ny = after\n")
 	checkRun(t, dir, []string{"--external-params", "string-index"},
-		"string-index:3: error: The index is a string literal, not a number; this access reports an internal evaluation error and falls back to element 9999. Use the number without quotes.\n"+
+		"string-index:3: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.\n"+
 			advisory("string-index", 4, "after"), "", 1)
 }
 

@@ -31,8 +31,8 @@ func TestLintForNextReportsNonIdentifierCloserTails(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "unrecognizable", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\nfor bin[slot] = 2 to 8\nnext other\nfor bin = 2 to 8\nnext \"Bin\"\nfor bin = 2 to 8\nnext 2bin\n")
 	checkRun(t, dir, []string{"unrecognizable"},
-		"unrecognizable:5: error: The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next.\n"+
-			"unrecognizable:7: error: The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next.\n", "", 1)
+		"unrecognizable:5: error: The text after next is not a single index name, so the index name is broken. Name the loop index after next.\n"+
+			"unrecognizable:7: error: The text after next is not a single index name, so the index name is broken. Name the loop index after next.\n", "", 1)
 }
 
 func TestLintNextCloserShapesStaySilentAtTopLevel(t *testing.T) {

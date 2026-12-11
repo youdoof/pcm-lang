@@ -266,7 +266,7 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "mixed grouping",
 			source: "x = 1 < 2 + 3\n",
 			want: []Finding{
-				{1, Warning, "PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands."},
+				{1, Warning, "The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands."},
 			},
 		},
 		{

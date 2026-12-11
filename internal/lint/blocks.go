@@ -64,7 +64,7 @@ func blockFindings(blocks []block) []Finding {
 // stated in two distinct messages, never one generic "bad next".
 const (
 	bareNextCloserMessage  = "A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next."
-	gluedNextCloserMessage = "The text after next is not a single index name, so the index name is broken and the loop body is silently truncated. Name the loop index after next."
+	gluedNextCloserMessage = "The text after next is not a single index name, so the index name is broken. Name the loop index after next."
 )
 
 // openBlockStack tracks the blocks opened but not yet closed during the

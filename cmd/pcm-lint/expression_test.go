@@ -4,7 +4,7 @@ import "testing"
 
 const unbalancedParenthesesMessage = "A closing parenthesis or bracket is missing on this line. Add it where the expression ends."
 
-const comparisonGroupingMessage = "PCM groups the comparison and the unparenthesized + or - on this line at one left-to-right level. Add parentheses around the operands."
+const comparisonGroupingMessage = "The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands."
 
 func TestLintUnbalancedParentheses(t *testing.T) {
 	dir := t.TempDir()

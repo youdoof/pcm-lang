@@ -31,7 +31,7 @@ Options:
 Default checks (always on):
   missing block terminator (error) — a recognized block never reaches its closing keyword.
   for/next index mismatch (error) — the name after next differs from the index in the for header.
-  malformed next closer (error) — a for block closes with a bare next, so the loop variable is lost and the run aborts, or with a tail after next that is not a single index name, so the index name is broken and the body truncates.
+  malformed next closer (error) — a for block closes with a bare next, so the loop variable is lost and the run aborts, or with a tail after next that is not a single index name, so the index name is broken.
   malformed block header (error) — an if without then or with no condition between if and then, a selectCase without a test expression, or a bare until; other malformed-looking headers stay silent.
   caseElse without case (error) — only the default branch can run, because no case precedes caseElse.
   case structure (error) — a branch after caseElse can never run; caseElse carries no text; a case has no match list; a selection has no case branch; a statement sits directly under a selectCase; a case has no open selectCase.
@@ -50,15 +50,15 @@ Default checks (always on):
   string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.
   fractional literal index (warning) — the brackets of an indexed access hold a fractional number, where the documented index is an integer literal or a parameter with an integer value.
   unbalanced group (error) — the line leaves a "(" or "[" unclosed; add the missing closing parenthesis or bracket where the expression ends.
-  step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index and can repeat indefinitely.
-  loop index reassigned (warning) — the body assigns the loop index, which PCM reads back before adding the step.
+  step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index.
+  loop index reassigned (warning) — the body assigns the loop index; the linter cannot verify how that changes the iteration.
   quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text "true" or "false" instead of the unquoted Boolean.
-  comparison with unparenthesized + or - (warning) — a comparison and a binary + or - share one parenthesis group, which PCM groups at one left-to-right level.
+  comparison with unparenthesized + or - (warning) — a comparison and a binary + or - share one parenthesis group, so the grouping is ambiguous.
 
 Extra checks, on with --extra-warnings:
   case-twin names (warning) — a name differs only in case from an earlier one, so the two spellings define separate parameters.
-  and/or mixing (warning) — and and or share one parenthesis group, which PCM groups from left to right.
-  chained ** (warning) — two ** operators share one parenthesis group, which PCM evaluates from left to right.
+  and/or mixing (warning) — and and or share one parenthesis group, so the grouping is ambiguous.
+  chained ** (warning) — two ** operators share one parenthesis group; the linter reads the chain from left to right.
   for-header split (warning) — the for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end.
   keyword-prefix name (warning) — an assignment target's name starts with the spelling of a statement keyword.
   keyword used as a name (warning) — the line leads with a statement keyword followed by =, so PCM reads it as that keyword's statement, not an assignment.

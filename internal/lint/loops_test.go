@@ -20,7 +20,7 @@ func TestLoopFindingsWarnAboutStepZeroAndIndexReassignment(t *testing.T) {
 	source := "for i = 1 to 10 step 0\ni = 3\nnext i\n"
 	checkFindings(t, runLoopFindings(t, source), []Finding{
 		{1, Warning, stepZeroMessage},
-		{2, Warning, "The loop index i is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
+		{2, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
 	})
 }
 
@@ -94,7 +94,7 @@ func TestLoopFindingsHeaderSplitFallback(t *testing.T) {
 			name:   "a mid-name to header keeps its reassignment warning through the fallback",
 			source: "for total = 1 to 5\ntotal = 3\nnext total\n",
 			want: []Finding{
-				{2, Warning, "The loop index total is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
+				{2, Warning, "The loop index total is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
 			},
 		},
 		{
@@ -188,7 +188,7 @@ func TestLoopFindingsBodyWalkShapes(t *testing.T) {
 			name:   "an inline repeat body reassignment reports from the fragment",
 			source: "for i = 1 to 2\nrepeat i = 3 until done\nnext i\n",
 			want: []Finding{
-				{2, Warning, "The loop index i is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
+				{2, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
 			},
 		},
 		{
@@ -197,7 +197,7 @@ func TestLoopFindingsBodyWalkShapes(t *testing.T) {
 			name:   "nested loops with one index report the shared body line once",
 			source: "for i = 1 to 2\nfor i = 1 to 2\ni = 3\nnext i\nnext i\n",
 			want: []Finding{
-				{3, Warning, "The loop index i is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
+				{3, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
 			},
 		},
 		{
@@ -207,14 +207,14 @@ func TestLoopFindingsBodyWalkShapes(t *testing.T) {
 			name:   "an unclosed loop's body still reports its reassignment",
 			source: "for i = 1 to 2\ni = 3\n",
 			want: []Finding{
-				{2, Warning, "The loop index i is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
+				{2, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
 			},
 		},
 		{
 			name:   "statements of a nested block inside the body are checked",
 			source: "for i = 1 to 2\nif a then\ni = 3\nendif\nnext i\n",
 			want: []Finding{
-				{3, Warning, "The loop index i is reassigned in the body; PCM reads the index back before adding the step, so this changes the iteration. Use a different variable for calculations in the body."},
+				{3, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
 			},
 		},
 	}
