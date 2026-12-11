@@ -1196,6 +1196,53 @@
         "stdout": "advisory-select.txt:1: advisory: This script may read mode before assigning it. Check that a value is available when this line runs.\nadvisory-select.txt:3: advisory: This script may read inCase before assigning it. Check that a value is available when this line runs.\nadvisory-select.txt:5: advisory: This script may read otherwise before assigning it. Check that a value is available when this line runs.\n",
         "stderr": ""
       }
+    },
+    {
+      "name": "unclosed bracket draws the unbalanced error by default",
+      "args": [
+        "unclosed-bracket.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unclosed-bracket.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unclosed bracket draws no surplus-closer warning with -x",
+      "args": [
+        "-x",
+        "unclosed-bracket.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unclosed-bracket.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unclosed paren draws no surplus-closer warning with -x",
+      "args": [
+        "-x",
+        "unbalanced-parentheses.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unbalanced-parentheses.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "surplus bracket still warns with -x",
+      "args": [
+        "-x",
+        "surplus-closer-bracket.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "surplus-closer-bracket.txt:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.\n",
+        "stderr": ""
+      }
     }
   ]
 }
