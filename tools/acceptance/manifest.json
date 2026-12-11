@@ -389,7 +389,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "other-default-rules.txt:3: error: Expected index bin after next to match this for block.\nother-default-rules.txt:4: error: Assignment target 2offset starts with a digit.\n",
+        "stdout": "other-default-rules.txt:3: error: Expected index bin after next to match this for block.\nother-default-rules.txt:4: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n",
         "stderr": ""
       }
     },
@@ -579,6 +579,17 @@
       "expect": {
         "exit": 1,
         "stdout": "digit-leading-indexed-target.txt:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "digit-leading assignment target",
+      "args": [
+        "digit-leading-target.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "digit-leading-target.txt:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n",
         "stderr": ""
       }
     },
@@ -1041,6 +1052,18 @@
       }
     },
     {
+      "name": "a clean for header in a broken loop draws no split warning with -x",
+      "args": [
+        "-x",
+        "broken-loop-clean-header.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "broken-loop-clean-header.txt:2: error: Missing next for this for block.\n",
+        "stderr": ""
+      }
+    },
+    {
       "name": "next closer shapes with no open for block",
       "args": [
         "next-shapes-top-level.txt"
@@ -1183,6 +1206,53 @@
       "expect": {
         "exit": 0,
         "stdout": "advisory-select.txt:1: advisory: This script may read mode before assigning it. Check that a value is available when this line runs.\nadvisory-select.txt:3: advisory: This script may read inCase before assigning it. Check that a value is available when this line runs.\nadvisory-select.txt:5: advisory: This script may read otherwise before assigning it. Check that a value is available when this line runs.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unclosed bracket draws the unbalanced error by default",
+      "args": [
+        "unclosed-bracket.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unclosed-bracket.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unclosed bracket draws no surplus-closer warning with -x",
+      "args": [
+        "-x",
+        "unclosed-bracket.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unclosed-bracket.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unclosed paren draws no surplus-closer warning with -x",
+      "args": [
+        "-x",
+        "unbalanced-parentheses.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unbalanced-parentheses.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "surplus bracket still warns with -x",
+      "args": [
+        "-x",
+        "surplus-closer-bracket.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "surplus-closer-bracket.txt:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.\n",
         "stderr": ""
       }
     }

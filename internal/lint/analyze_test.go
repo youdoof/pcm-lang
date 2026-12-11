@@ -8,7 +8,7 @@ func TestAnalyzeSortsFindingsIntoLineOrder(t *testing.T) {
 	source := "for i = 1 to 2\n1a = 3\nnext j\n"
 	findings, notes := Analyze(source, Options{})
 	checkFindings(t, findings, []Finding{
-		{2, Error, "Assignment target 1a starts with a digit."},
+		{2, Error, "The assignment target 1a is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
 		{3, Error, "Expected index i after next to match this for block."},
 	})
 	checkNotes(t, notes, nil)
@@ -19,7 +19,7 @@ func TestAnalyzeKeepsSameLineFindingsInCheckOrder(t *testing.T) {
 	// digit-leading error before the quoted-Boolean warning.
 	findings, _ := Analyze("1x = \"true\"\n", Options{})
 	checkFindings(t, findings, []Finding{
-		{1, Error, "Assignment target 1x starts with a digit."},
+		{1, Error, "The assignment target 1x is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
 		{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
 	})
 }

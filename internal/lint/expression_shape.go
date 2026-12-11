@@ -142,7 +142,11 @@ func extraExpressionFindings(tree *syntax.Tree) []Finding {
 		if units == nil {
 			scan := scanShape(line.maskedCode)
 			if !scan.balanced {
-				if scan.unclosed == 0 {
+				// The warning names a closer with nothing open, so a line
+				// with either kind of unclosed group keeps the unbalanced
+				// error alone: the paren and bracket forms obey the same
+				// documented skip (docs/lint.md, "Surplus closer").
+				if scan.unclosed == 0 && scan.unclosedIndex == 0 {
 					findings = append(findings, Finding{line.number, Warning, surplusCloserMessage}) // quirk 30
 				}
 				return

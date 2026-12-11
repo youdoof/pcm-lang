@@ -306,7 +306,10 @@ const (
 //     a name (the guide's split model): the header degrades, and the
 //     warning names the shape. A header the strict reading also rejects —
 //     trailing text, a second step, a blank start value — keeps the
-//     recorded silence (quirk 20).
+//     recorded silence (quirk 20). The gate is the header's own verdict
+//     (HeaderFailed), never the statement's Degraded: a broken closer —
+//     a missing or glued next — degrades the statement while the header
+//     stays clean, and a clean header draws nothing from quirk 5.
 //   - quirk 8, an assignment target whose name starts with a statement
 //     keyword's spelling.
 //   - quirk 25, a line that leads with a statement keyword followed by =:
@@ -315,7 +318,7 @@ func extraQuirkFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		switch {
-		case stmt.Kind == syntax.For && stmt.Degraded:
+		case stmt.Kind == syntax.For && stmt.HeaderFailed:
 			if _, strict := parseForHeader(forHeaderText(stmt.Text)); strict {
 				findings = append(findings, Finding{stmt.Line, Warning, forHeaderSplitMessage}) // quirk 5
 			}
