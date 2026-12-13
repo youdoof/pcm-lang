@@ -21,7 +21,7 @@ func TestQuirkFindings(t *testing.T) {
 			// but until this rule no finding consumed the degradation, so the
 			// blatantly broken line passed with exit 0.
 			name:   "an assignment whose value does not parse is quirk 37's error",
-			source: "total = if ready = then 2.\n",
+			source: "total = if ready then 2.\n",
 			want:   []Finding{{1, Error, valueNotExpressionMessage}},
 		},
 		{
@@ -41,7 +41,7 @@ func TestQuirkFindings(t *testing.T) {
 		},
 		{
 			name:   "degraded value slots report in line order, one per line",
-			source: "first =\nsecond = if a = then b.\nprobe offset\n",
+			source: "first =\nsecond = if a then b.\nprobe offset\n",
 			want: []Finding{
 				{1, Error, valueMissingMessage},
 				{2, Error, valueNotExpressionMessage},

@@ -48,6 +48,7 @@ Default checks (always on):
   two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.
   invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.
   malformed value expression (error) — an assignment's value is missing or not a well-formed expression, or a command line forms no expression; write one expression in the slot.
+  first-= split (error) — the linter splits a command line at its first =: a statement-level ==, >= or <= reads as an assignment, not a comparison; a second = leaves the value no expression; a quote or ( before the = makes the line one expression, not an assignment.
   unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.
   string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.
   fractional literal index (warning) — the brackets of an indexed access hold a fractional number, where the documented index is an integer literal or a parameter with an integer value.

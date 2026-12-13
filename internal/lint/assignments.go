@@ -138,7 +138,9 @@ func assignmentFindings(tree *syntax.Tree) []Finding {
 			}
 			return
 		}
-		if !stmt.AssignmentShaped {
+		if !stmt.AssignmentShaped || stmt.Split != syntax.SplitPlain {
+			// A line the first-= split reads otherwise than its spelling
+			// belongs to the split finding (quirk 42).
 			return
 		}
 		if target, assigned := assignmentTarget(line.maskedCode); assigned {

@@ -86,7 +86,7 @@ func walkExprLines(tree *syntax.Tree, visit func(stmt *syntax.Stmt, line sourceL
 // failed to parse takes the scan path.
 func expressionShapeFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
-	walkExprLines(tree, func(_ *syntax.Stmt, line sourceLine, units []*syntax.Expr) {
+	walkExprLines(tree, func(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr) {
 		if units == nil {
 			scan := scanShape(line.maskedCode)
 			if !scan.balanced {
@@ -99,7 +99,9 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 				}
 				return
 			}
-			if mixesComparisonAndAdditive(scan.tokens) {
+			// A line the first-= split reads otherwise than it is spelled
+			// has no comparison to group: quirk 42 names its defect.
+			if stmt.Split == syntax.SplitPlain && mixesComparisonAndAdditive(scan.tokens) {
 				findings = append(findings, Finding{
 					Line:    line.number,
 					Kind:    Warning,

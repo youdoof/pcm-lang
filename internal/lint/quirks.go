@@ -161,7 +161,9 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 // any value slot is classified, and the mask reads quoting by the same
 // rule the lexer does.
 func valueSlotFinding(stmt *syntax.Stmt) (Finding, bool) {
-	if !stmt.ValueFailed {
+	if !stmt.ValueFailed || stmt.Split != syntax.SplitPlain {
+		// A comparison or chained split fails its value slot by
+		// construction; quirk 42 names that line's defect.
 		return Finding{}, false
 	}
 	masked, _ := maskStrings(stmt.Text)

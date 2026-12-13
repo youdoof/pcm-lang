@@ -121,9 +121,9 @@ func TestParseCommandLines(t *testing.T) {
 			want:   []wantStmt{{Expression, 1, true}},
 		},
 		{
-			name:   "comparison survives as an expression",
+			name:   "a statement-level comparison splits at its first = into an assignment",
 			source: "a == b\n",
-			want:   []wantStmt{{Expression, 1, false}},
+			want:   []wantStmt{{Assignment, 1, true}},
 		},
 		{
 			name:   "dotted attribute reads are expressions",

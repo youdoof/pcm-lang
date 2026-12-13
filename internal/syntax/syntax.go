@@ -148,6 +148,15 @@ type Stmt struct {
 	// those lines to the group findings.
 	ValueFailed bool
 
+	// Split records how the first = character decided a command line,
+	// when that = is not the one plain assignment separator the line
+	// appears to hold (Linter-only; see SplitKind). SplitText carries the
+	// text the finding names: the target text before the first = for a
+	// comparison or ordering split, the value text for a chained split,
+	// and nothing for a guarded line.
+	Split     SplitKind
+	SplitText string
+
 	// HeaderFailed reports that a for statement's own header failed the
 	// parser's split — no to, no =, or a part that is not a well-formed
 	// expression. It is the structured verdict of the header's own parse,
@@ -256,3 +265,27 @@ func collectDiags(stmts []*Stmt) []Diagnostic {
 	}
 	return diags
 }
+
+// SplitKind names how a command line's first = character split it, for
+// the shapes where that split is not the plain assignment the line seems to
+// spell. The parser cuts a command line at its first = character, not at
+// an operator token, unless a quoted literal or an opening parenthesis
+// comes first, in which case the whole line is one expression
+// (Linter-only).
+type SplitKind int
+
+const (
+	// SplitPlain: no = at all, or one plain assignment separator.
+	SplitPlain SplitKind = iota
+	// SplitComparison: the first = opens ==, so the text before it is the
+	// assignment target and the value starts with the second =.
+	SplitComparison
+	// SplitOrdering: the first = closes >= or <=, so the target text ends
+	// with > or <, which no parameter name contains.
+	SplitOrdering
+	// SplitChained: a plain assignment whose value holds another lone =.
+	SplitChained
+	// SplitGuarded: a quoted literal or an opening parenthesis comes before
+	// a lone =, so the line is one expression and assigns nothing.
+	SplitGuarded
+)
