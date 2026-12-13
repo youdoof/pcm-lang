@@ -170,6 +170,10 @@ func valueSlotFinding(stmt *syntax.Stmt) (Finding, bool) {
 		// Quirk 44 names the merged operator characters the slot holds.
 		return Finding{}, false
 	}
+	if _, comma := decimalCommaFinding(stmt); comma {
+		// Quirk 45 names the number written with a comma.
+		return Finding{}, false
+	}
 	masked, _ := maskStrings(stmt.Text)
 	if scan := scanShape(masked); !scan.balanced {
 		return Finding{}, false
