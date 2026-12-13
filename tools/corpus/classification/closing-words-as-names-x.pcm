@@ -1,0 +1,17 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// With -x, a closing word used as a name is flagged for the block in which
+// the same line would read as the keyword; inside its own block the line is
+// that keyword's statement.
+
+case = 1
+if ready then
+    until = 4
+endif
+repeat
+    tries = 1
+until = 3
+
+// flags: --extra-warnings
+// expect: 6: warning: The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.
+// expect: 8: warning: The name until is spelled like the keyword until; inside an open repeat block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.
+// expect: 12: warning: This line is read as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword.

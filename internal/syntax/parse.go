@@ -36,6 +36,22 @@ func (p *parser) append(stmt *Stmt) {
 	}
 }
 
+// isOpen reports whether a block of the kind is open anywhere on the stack.
+func (p *parser) isOpen(kind Kind) bool {
+	for _, f := range p.stack {
+		if f.kind == kind {
+			return true
+		}
+	}
+	return false
+}
+
+// leadsWithLoneEquals reports whether the text after a leading word starts
+// with an = that is the assignment operator, not the start of ==.
+func leadsWithLoneEquals(rest string) bool {
+	return strings.HasPrefix(rest, "=") && !strings.HasPrefix(rest, "==")
+}
+
 // open appends a block opener and pushes its frame.
 func (p *parser) open(stmt *Stmt, kind Kind) {
 	p.append(stmt)
@@ -48,6 +64,11 @@ func (p *parser) open(stmt *Stmt, kind Kind) {
 // expression.
 func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 	word, rest, isWord := leadingWord(text)
+	if block, closing := ClosingWordBlock(word); isWord && closing && leadsWithLoneEquals(rest) && !p.isOpen(block) {
+		// A closing word assigned outside its own block is a name: the
+		// keyword reading belongs to the block's extent, not the word.
+		isWord = false
+	}
 	if isWord {
 		switch word {
 		case "if":

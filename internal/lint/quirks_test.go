@@ -255,6 +255,29 @@ func TestQuirkFindings(t *testing.T) {
 			want:   []Finding{{1, Error, "This endSelect closes no open block. Remove it or add the block it should close."}},
 		},
 		{
+			// A closing word followed by = with no block of its own kind open
+			// is an assignment, not a stray closer (SRC-CLS-15): the reading
+			// quirk 17 judges belongs to the block, not the word.
+			name:   "closing words assigned at the top level are names, not stray closers",
+			source: "until = 3\ncase = 1\ncaseElse = 1\nelse = 1\nendif = 1\nthen = 1\nendSelect = 1\nx = until + case\n",
+		},
+		{
+			name:   "a closing word assigned inside a block of another kind is a name",
+			source: "if a then\nuntil = 3\ncase = 1\nendif\nfor i = 1 to 2\nelse = 1\nendSelect = 2\nnext i\n",
+		},
+		{
+			// Inside a block of its own kind the word keeps its closer
+			// reading, so the shape still pairs and its findings still come
+			// from the statement it closes.
+			name:   "an until assigned inside its repeat still closes it",
+			source: "repeat\nx = 1\nuntil = 3\ny = 2\n",
+		},
+		{
+			name:   "a crossed until assigned under an if inside a repeat is quirk 17's error",
+			source: "repeat\nif a then\nuntil = 3\n",
+			want:   []Finding{{3, Error, "This until closes the if block opened at line 2. Close each block with its own closing keyword."}},
+		},
+		{
 			name:   "a goto without a destination is quirk 21's warning",
 			source: "goto\n",
 			want:   []Finding{{1, Warning, gotoTargetMessage}},
@@ -414,14 +437,41 @@ func TestExtraQuirkFindings(t *testing.T) {
 			source: "2offset = 1\n",
 		},
 		{
-			name:   "a keyword followed by = is quirk 25's warning",
-			source: "case = 1\n",
-			want:   []Finding{{1, Warning, "PCM reads this line as the case statement, not an assignment to a name. Use a name that is not spelled like a keyword."}},
+			name:   "a statement keyword followed by = is quirk 25's statement warning",
+			source: "goto = 1\n",
+			want:   []Finding{{1, Warning, "This line is read as the goto statement, not an assignment to a name. Use a name that is not spelled like a keyword."}},
 		},
 		{
-			name:   "until followed by = is quirk 25's warning",
-			source: "until = 3\n",
-			want:   []Finding{{1, Warning, "PCM reads this line as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword."}},
+			// Outside its own block a closing word followed by = is an
+			// assignment, so the warning names the block where the same
+			// line would turn into the keyword.
+			name:   "case assigned at the top level is quirk 25's name warning",
+			source: "case = 1\n",
+			want:   []Finding{{1, Warning, "The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword."}},
+		},
+		{
+			name:   "until assigned inside an if is quirk 25's name warning",
+			source: "if a > 1 then\nuntil = 3\nendif\n",
+			want:   []Finding{{2, Warning, "The name until is spelled like the keyword until; inside an open repeat block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword."}},
+		},
+		{
+			name:   "the name warning keeps the spelling as written",
+			source: "ENDIF = 1\n",
+			want:   []Finding{{1, Warning, "The name ENDIF is spelled like the keyword endif; inside an open if block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword."}},
+		},
+		{
+			name:   "a closing word with an empty value is still a name",
+			source: "endSelect =\n",
+			want:   []Finding{{1, Warning, "The name endSelect is spelled like the keyword endSelect; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword."}},
+		},
+		{
+			name:   "until followed by = inside its repeat is quirk 25's statement warning",
+			source: "repeat\nx = 1\nuntil = 3\n",
+			want:   []Finding{{3, Warning, "This line is read as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword."}},
+		},
+		{
+			name:   "then followed by = is not a statement word and stays quiet",
+			source: "then = 1\n",
 		},
 		{
 			name:   "a keyword without = stays quiet",

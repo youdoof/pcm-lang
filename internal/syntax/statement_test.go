@@ -512,8 +512,8 @@ func TestParseFunctionDefinitionBlock(t *testing.T) {
 }
 
 // Quirk 8: keyword-prefix names are legal names, so the lines are
-// ordinary assignments. Quirk 25: a keyword used as a name is read as
-// that statement, not an assignment.
+// ordinary assignments. Quirk 25: a statement keyword used as a name is
+// read as that statement, not an assignment.
 func TestParseKeywordNameShapes(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -524,8 +524,8 @@ func TestParseKeywordNameShapes(t *testing.T) {
 		{name: "iffy", source: "iffy = 1\n", kind: Assignment},
 		{name: "gotoLike", source: "gotoLike = 1\n", kind: Assignment},
 		{name: "untilized", source: "untilized = 2\n", kind: Assignment},
-		{name: "keyword as a case target", source: "case = 1\n", kind: Case},
-		{name: "keyword as an until target", source: "until = 3\n", kind: Until},
+		{name: "then is never a statement word", source: "then = 1\n", kind: Assignment},
+		{name: "a statement keyword stays its statement", source: "goto = 1\n", kind: Goto},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -536,6 +536,93 @@ func TestParseKeywordNameShapes(t *testing.T) {
 			if test.kind == Assignment {
 				checkDiags(t, diags, nil)
 			}
+		})
+	}
+}
+
+// The closing and branch words are not statement words (Linter-only): a
+// line that leads with one followed by a lone = is a command line unless a
+// block of the word's own kind is open, so at the top level, or inside a
+// block of another kind, it assigns the parameter it names. Inside its own
+// block the word keeps its closer or branch reading, and every other shape
+// of the word — bare, or with a condition or match list — keeps the
+// keyword reading and quirk 17's stray-closer diagnostics.
+func TestParseClosingWordsAsNames(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []wantStmt
+		diags  []Diagnostic
+	}{
+		{name: "until at the top level", source: "until = 3\n", want: []wantStmt{{Assignment, 1, false}}},
+		{name: "case at the top level", source: "case = 1\n", want: []wantStmt{{Assignment, 1, false}}},
+		{name: "caseElse at the top level", source: "caseElse = 1\n", want: []wantStmt{{Assignment, 1, false}}},
+		{name: "else at the top level", source: "else = 1\n", want: []wantStmt{{Assignment, 1, false}}},
+		{name: "endif at the top level", source: "endif = 1\n", want: []wantStmt{{Assignment, 1, false}}},
+		{name: "endSelect at the top level", source: "endSelect = 1\n", want: []wantStmt{{Assignment, 1, false}}},
+		{name: "the fold matches every casing", source: "ENDIF = 1\n", want: []wantStmt{{Assignment, 1, false}}},
+		{name: "no space before the =", source: "until=3\n", want: []wantStmt{{Assignment, 1, false}}},
+		{
+			name:   "until inside an if is a name",
+			source: "if a > 1 then\nuntil = 3\nendif\n",
+			want:   []wantStmt{{If, 1, false}, {Assignment, 2, false}, {EndIf, 3, false}},
+		},
+		{
+			name:   "else inside a for is a name",
+			source: "for i = 1 to 2\nelse = 1\nnext i\n",
+			want:   []wantStmt{{For, 1, false}, {Assignment, 2, false}, {Next, 3, false}},
+		},
+		{
+			name:   "until inside its repeat is the closer",
+			source: "repeat\nx = 1\nuntil = 3\n",
+			want:   []wantStmt{{Repeat, 1, false}, {Assignment, 2, false}, {Until, 3, false}},
+		},
+		{
+			name:   "until under an if inside a repeat is the closer",
+			source: "repeat\nif a > 1 then\nuntil = 3\n",
+			// A repeat is open, so the word keeps its closer reading; the
+			// crossed closer consumes the if and leaves the repeat open.
+			want: []wantStmt{{Repeat, 1, true}, {If, 2, false}, {Until, 3, true}},
+			diags: []Diagnostic{
+				{1, "missing until for the repeat at line 1"},
+				{3, "until closes the if at line 2"},
+			},
+		},
+		{
+			name:   "case inside its selection is a branch",
+			source: "selectCase k\ncase = 1\nx = 2\nendSelect\n",
+			want:   []wantStmt{{SelectCase, 1, false}, {Case, 2, false}, {Assignment, 3, false}, {EndSelect, 4, false}},
+		},
+		{
+			name:   "else inside its if is the branch word",
+			source: "if a > 1 then\nelse = 1\nendif\n",
+			want:   []wantStmt{{If, 1, false}, {Else, 2, true}, {EndIf, 3, false}},
+			diags:  []Diagnostic{{2, "else with trailing text"}},
+		},
+		{
+			name:   "a comparison is not a lone =",
+			source: "until == 3\n",
+			want:   []wantStmt{{Until, 1, true}},
+			diags:  []Diagnostic{{1, "until closes no open block"}},
+		},
+		{
+			name:   "a bare stray endif keeps the keyword reading",
+			source: "endif\n",
+			want:   []wantStmt{{EndIf, 1, true}},
+			diags:  []Diagnostic{{1, "endif closes no open block"}},
+		},
+		{
+			name:   "a stray case with a match list keeps the keyword reading",
+			source: "case 1\n",
+			want:   []wantStmt{{Case, 1, true}},
+			diags:  []Diagnostic{{1, "case with no open selectCase"}},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			tree, diags := Parse(test.source)
+			checkStmts(t, flatten(tree.Stmts), test.want)
+			checkDiags(t, diags, test.diags)
 		})
 	}
 }

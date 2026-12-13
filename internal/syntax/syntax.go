@@ -60,6 +60,28 @@ func CloserKind(opener Kind) (Kind, bool) {
 	return form.Closer, ok
 }
 
+// closingWords tables the closing and branch words that are not statement
+// words by the block whose extent gives them their keyword reading. Only
+// if, for, repeat, goto and selectCase begin a statement; each word here
+// closes or branches a block only while a block of its kind is open
+// (Linter-only). next is absent: its top-level reading is a separate open
+// decision, and it keeps its keyword reading everywhere for now.
+var closingWords = map[string]Kind{
+	"else":      If,
+	"endif":     If,
+	"until":     Repeat,
+	"case":      SelectCase,
+	"caseelse":  SelectCase,
+	"endselect": SelectCase,
+}
+
+// ClosingWordBlock returns the block kind a closing or branch word belongs
+// to, matched case-folded, and whether the word is one of them.
+func ClosingWordBlock(word string) (Kind, bool) {
+	kind, ok := closingWords[strings.ToLower(word)]
+	return kind, ok
+}
+
 // IsCloser reports whether the kind closes a block.
 func IsCloser(kind Kind) bool {
 	for _, form := range BlockForms {

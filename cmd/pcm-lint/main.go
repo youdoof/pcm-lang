@@ -63,7 +63,7 @@ Extra checks, on with --extra-warnings:
   chained ** (warning) — two ** operators share one parenthesis group; the linter reads the chain from left to right.
   for-header split (warning) — the for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end.
   keyword-prefix name (warning) — an assignment target's name starts with the spelling of a statement keyword.
-  keyword used as a name (warning) — the line leads with a statement keyword followed by =, so PCM reads it as that keyword's statement, not an assignment.
+  keyword used as a name (warning) — the line leads with a keyword followed by =: a statement keyword is read as its statement, not an assignment; a closing word such as case or until, outside a block of its own kind, assigns a name the same line inside that block would read as the keyword.
   surplus closer (warning) — a closing parenthesis or bracket on the line closes nothing.
 
 The repository's linter guide (docs/lint.md) describes every check with examples.

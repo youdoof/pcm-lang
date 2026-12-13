@@ -24,11 +24,12 @@ func TestLintFormedBlockHeadersStayQuiet(t *testing.T) {
 
 func TestLintAmbiguousHeadersStayQuiet(t *testing.T) {
 	dir := t.TempDir()
-	writeScript(t, dir, "ambiguous", "if \"oops\nIF ready\nuntil = 5\n")
+	writeScript(t, dir, "ambiguous", "if \"oops\nIF ready\nuntil done\n")
 	// The malformed-header check still keeps the exact-case gate the CLI
 	// contract pinned, but the structural quirk findings judge the tree the
 	// parser built: the case-folded IF at line 2 opens an if block, so the
-	// until at line 3 closes the wrong kind of block.
+	// until at line 3 closes the wrong kind of block. The until carries a
+	// condition: an until followed by = with no repeat open is a name.
 	checkRun(t, dir, []string{"ambiguous"},
 		"ambiguous:1: error: This string literal has no closing quote.\n"+
 			"ambiguous:3: error: This until closes the if block opened at line 2. Close each block with its own closing keyword.\n", "", 1)
