@@ -61,6 +61,7 @@ func classifyLabelOrCommand(stmt *Stmt, tokens []token, text string) {
 func classifyCommand(stmt *Stmt, tokens []token, text string) {
 	stmt.Kind = Expression
 	var problem string
+	tokens = splitGluedSign(tokens)
 	if splitAtFirstEquals(stmt, tokens, text) {
 		return
 	}
@@ -177,6 +178,32 @@ func splitAtFirstEquals(stmt *Stmt, tokens []token, text string) bool {
 		return true
 	}
 	return false
+}
+
+// splitGluedSign cuts a sign glued to the line's first = back off it. The
+// first-= split comes before any operator is read, so in a =-1 the value is
+// -1 and the line is the plain assignment a = -1 (Linter-only). The lexer
+// merges at most two operator characters, so the glued forms are exactly =-
+// and =+; a =+1 reads as a = +1, and the value slot judges the leading plus.
+// A quote or ( before the = leaves the tokens alone: that line is one
+// expression, judged as written.
+func splitGluedSign(tokens []token) []token {
+	for i, tok := range tokens {
+		if tok.kind == tkString || tok.text == "(" {
+			return tokens
+		}
+		if tok.kind != tkOp || !strings.Contains(tok.text, "=") {
+			continue
+		}
+		if i == 0 || (tok.text != "=-" && tok.text != "=+") {
+			return tokens
+		}
+		out := make([]token, 0, len(tokens)+1)
+		out = append(out, tokens[:i]...)
+		out = append(out, token{tkOp, "="}, token{tkOp, tok.text[1:]})
+		return append(out, tokens[i+1:]...)
+	}
+	return tokens
 }
 
 // textBeforeEquals returns the trimmed text before the line's first =
