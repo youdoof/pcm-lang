@@ -6,7 +6,12 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
+
+# Never run two releases of the same tag at once, and never cancel one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   # Refuse to release a commit whose CI run on master is not green. The
@@ -14,6 +19,7 @@ jobs:
   # workflow checks for itself.
   gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       actions: read
     steps:
@@ -36,10 +42,11 @@ jobs:
   linux:
     needs: gate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
 
@@ -56,7 +63,7 @@ jobs:
       - name: Acceptance
         run: python3 tools/acceptance/run_acceptance.py --exe dist/linux/pcm-lint --expect-version "$GITHUB_REF_NAME"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: linux
           path: dist/linux
@@ -64,10 +71,11 @@ jobs:
   windows:
     needs: gate
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
 
@@ -85,7 +93,7 @@ jobs:
       - name: Acceptance
         run: pwsh tools/acceptance/run_acceptance.ps1 -ExePath dist/windows/pcm-lint.exe -ExpectVersion $env:GITHUB_REF_NAME
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows
           path: dist/windows
@@ -93,16 +101,19 @@ jobs:
   publish:
     needs: [linux, windows]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       # gh needs the repository (and its tags) in --generate-notes.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: linux
           path: dist/linux
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: windows
           path: dist/windows
