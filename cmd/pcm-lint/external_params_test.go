@@ -128,17 +128,19 @@ message(inBranch)
 	writeScript(t, dir, "bad-call", "message(initial)\nmessage(unchecked,)\nmessage(later)\n")
 
 	defaultFinding := "blocks:5: error: Missing endif for this if block.\n" +
+		"cut-string:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n" +
 		// bad-call line 2's call carries an empty argument, so the line
 		// forms no expression: quirk 37's value-slot error reports it.
 		"bad-call:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"
-	// A // inside a quoted string is string content, so the middle call
-	// parses and its read is checked like any other.
+	// The cut at the first // leaves the middle call's string open, so the
+	// line is unterminated and its read goes unchecked behind a stop note.
 	checkRun(t, dir, []string{"blocks", "cut-string", "bad-call"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "blocks", "cut-string", "bad-call"},
 		advisory("blocks", 1, "initial")+advisory("blocks", 2, "low")+
 			advisory("blocks", 2, "high")+advisory("blocks", 3, "inLoop")+
 			"blocks:5: error: Missing endif for this if block.\n"+stopNote("blocks", 5)+
-			advisory("cut-string", 1, "initial")+advisory("cut-string", 2, "unchecked")+advisory("cut-string", 3, "later")+
+			advisory("cut-string", 1, "initial")+"cut-string:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n"+
+			advisory("cut-string", 3, "later")+stopNote("cut-string", 2)+
 			advisory("bad-call", 1, "initial")+
 			"bad-call:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
 			advisory("bad-call", 3, "later")+

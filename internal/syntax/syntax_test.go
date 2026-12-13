@@ -166,9 +166,9 @@ func TestParseCommandLines(t *testing.T) {
 			want:   []wantStmt{{Expression, 1, true}},
 		},
 		{
-			name:   "a // inside a string is content, so the assignment parses",
+			name:   "a // inside a string starts a comment, so the line degrades",
 			source: "label = \"A//B\"\n",
-			want:   []wantStmt{{Assignment, 1, false}},
+			want:   []wantStmt{{Expression, 1, true}},
 		},
 		{
 			name:   "doubled quotes inside a string stay terminated",
@@ -300,5 +300,47 @@ func TestBlockForms(t *testing.T) {
 	}
 	if IsCloser(Case) || IsCloser(If) || IsCloser(Goto) {
 		t.Fatalf("IsCloser reports a non-closer kind")
+	}
+}
+
+func TestCutCommentHasNoQuoteException(t *testing.T) {
+	tests := []struct{ raw, want string }{
+		{"x = 1 // note", "x = 1"},
+		{"// whole line", ""},
+		{`label = "A//B"`, `label = "A`},
+		{`x = "a" // "b`, `x = "a"`},
+		{"  plain  ", "plain"},
+	}
+	for _, test := range tests {
+		if got := CutComment(test.raw); got != test.want {
+			t.Errorf("CutComment(%q) = %q, want %q", test.raw, got, test.want)
+		}
+	}
+}
+
+func TestParseCommentInString(t *testing.T) {
+	tests := []struct {
+		name         string
+		source       string
+		unterminated bool
+		inString     bool
+	}{
+		{"a closed string holding //", "label = \"A//B\"\n", true, true},
+		{"a doubled quote before //", "label = \"A\"\"//B\"\n", true, true},
+		{"a stray quote in the comment", "label = \"A//B\" // say \"hi\n", true, true},
+		{"a string the author never closed", "label = \"A // note\n", true, false},
+		{"a // after the closing quote", "label = \"A\" // \"B\n", false, false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			stmts := parseStmts(t, test.source)
+			if len(stmts) != 1 {
+				t.Fatalf("got %d statements, want 1", len(stmts))
+			}
+			if stmts[0].Unterminated != test.unterminated || stmts[0].CommentInString != test.inString {
+				t.Errorf("Unterminated, CommentInString = %v, %v; want %v, %v",
+					stmts[0].Unterminated, stmts[0].CommentInString, test.unterminated, test.inString)
+			}
+		})
 	}
 }

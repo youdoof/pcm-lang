@@ -34,8 +34,11 @@ good = "a""b"
 commented = "closed" // tail
 "not code"
 `)
-	// A // inside a quoted string is string content, not a comment: the
-	// closing quote survives and the lines check like any other line.
+	// The comment starts at the first // even inside a quoted string, so
+	// lines 2 and 3 lose their closing quote and draw the comment-in-string
+	// error; a // after the closing quote is an ordinary comment.
 	checkRun(t, dir, []string{"quotes"},
-		"quotes:1: error: This string literal has no closing quote.\n", "", 1)
+		"quotes:1: error: This string literal has no closing quote.\n"+
+			"quotes:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n"+
+			"quotes:3: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n", "", 1)
 }

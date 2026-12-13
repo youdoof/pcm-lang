@@ -490,7 +490,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "skipped-quoting-parenthesis.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stdout": "skipped-quoting-parenthesis.txt:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n",
         "stderr": ""
       }
     },
