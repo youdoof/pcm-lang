@@ -68,7 +68,7 @@ corpus-real:
 release-smoke:
 	@tmp=$$(mktemp -d); \
 	go build -o "$$tmp/pcm-lint" ./cmd/pcm-lint && \
-	python3 tools/acceptance/run_acceptance.py --exe "$$tmp/pcm-lint"; \
+	go run ./cmd/acceptcheck --exe "$$tmp/pcm-lint"; \
 	status=$$?; rm -rf "$$tmp"; exit $$status
 
 # Push the current feature branch to the private CI mirror (remote `mirror`)
