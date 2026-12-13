@@ -1,7 +1,7 @@
-.PHONY: verify check-docs check-fmt vet build test cover release-smoke
+.PHONY: verify check-docs check-fmt vet build test cover corpus corpus-real release-smoke
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
-verify: check-fmt check-docs vet build test cover
+verify: check-fmt check-docs vet build test cover corpus
 
 check-docs:
 	@go run ./cmd/docscheck docs/lint.md
@@ -36,6 +36,30 @@ cover:
 		echo "FAIL: internal/lint coverage below the 99.2% floor."; \
 		exit 1; \
 	fi
+
+# Run the built binary over the committed lint-only fragments (tools/corpus/)
+# and fail on any unexpected or missing finding. Each fragment pins its own
+# findings; see tools/corpus/README.md for the format.
+corpus:
+	@tmp=$$(mktemp -d); \
+	go build -o "$$tmp/pcm-lint" ./cmd/pcm-lint && \
+	go run ./cmd/corpuscheck --exe "$$tmp/pcm-lint" tools/corpus; \
+	status=$$?; rm -rf "$$tmp"; exit $$status
+
+# Local-only drift report over the machine-local real-world corpus
+# (.scratch/corpus/, Git-ignored). Compares every .para file with its manifest
+# entry and reports unexpected findings, missing expectations, changed exit
+# status, and unmanifested scripts. Deliberately NOT part of `make verify`:
+# real scripts are evidence, never fixtures, so this never gates CI.
+corpus-real:
+	@if [ ! -f .scratch/corpus/manifest.json ]; then \
+		echo "corpus-real: no local corpus manifest; nothing to report (see .scratch/corpus/README.md)"; \
+		exit 0; \
+	fi; \
+	tmp=$$(mktemp -d); \
+	go build -o "$$tmp/pcm-lint" ./cmd/pcm-lint && \
+	go run ./cmd/corpusreal --exe "$$tmp/pcm-lint" --manifest .scratch/corpus/manifest.json; \
+	status=$$?; rm -rf "$$tmp"; exit $$status
 
 # Build a host-native binary and run the full 108-case CLI acceptance suite
 # against it (tools/acceptance/). Same cases the clean Windows and Ubuntu

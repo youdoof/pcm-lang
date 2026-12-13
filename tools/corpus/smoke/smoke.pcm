@@ -1,0 +1,12 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Harness self-check: one expected warning, one expected error, and a clean
+// line that must stay silent. If the harness matches at all, this passes.
+
+for i = 1 to 2 step 0
+    total = total + i
+next
+
+count = 1
+
+// expect: 5: warning: step 0 adds nothing to the index. Use a nonzero step.
+// expect: 7: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.
