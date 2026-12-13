@@ -1,17 +1,19 @@
 # pcm-lint CLI acceptance suite
 
-108 cases that pin the public CLI contract of `pcm-lint`: stdout, stderr,
+109 cases that pin the public CLI contract of `pcm-lint`: stdout, stderr,
 exit status, and physical line numbers. The suite covers every default check,
 the extra-warning checks as default-silent / `-x`-firing pairs, the opt-in
 external-parameter advisory with its loop semantics and per-stop notes, the
-help text, every LF/CRLF × BOM × final-newline combination, batch ordering,
+help text and version flag, every LF/CRLF × BOM × final-newline combination, batch ordering,
 argument handling, and input-failure continuation. Case names follow the
 guest-verification logs kept from the original release testing (maintainer-local,
 not published).
 
 - `manifest.json` — the cases: args, expected outputs, and per-OS overrides
   where the OS error text or path separator differs. `{run_dir}` and `{p}`
-  are placeholders for the run directory and native path separator.
+  are placeholders for the run directory and native path separator;
+  `{version}` is the version the executable should report (`dev` unless the
+  runner is told otherwise).
 - `fixtures/` — the exact input bytes staged into a fresh run directory per
   case. `missing/` and `added/` hold the eight line-ending variants each and
   are staged flat when a case names them. `.gitattributes` keeps these bytes
@@ -36,6 +38,10 @@ Against a specific executable, host or guest:
 python3 tools/acceptance/run_acceptance.py --exe /path/to/pcm-lint
 pwsh tools/acceptance/run_acceptance.ps1 -ExePath C:\path\to\pcm-lint.exe
 ```
+
+A release executable reports its tag from `--version`; a local build reports
+`dev`. Against a release executable, pass the tag it was built from:
+`--expect-version v0.3.0` (Python) or `-ExpectVersion v0.3.0` (PowerShell).
 
 For a clean-guest check, copy one release executable plus this `tools/acceptance/`
 folder into a writable folder under a standard account and run the runner for

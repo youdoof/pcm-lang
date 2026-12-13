@@ -1,6 +1,6 @@
 # Run the pcm-lint CLI acceptance suite against one executable.
 #
-# Usage: pwsh run_acceptance.ps1 -ExePath C:\path\to\pcm-lint.exe
+# Usage: pwsh run_acceptance.ps1 -ExePath C:\path\to\pcm-lint.exe [-ExpectVersion dev]
 #        (works in Windows PowerShell 5.1 and PowerShell 7+)
 #
 # Stages fixtures into a temporary run directory, executes each manifest case,
@@ -9,7 +9,9 @@
 
 param(
     [Parameter(Mandatory = $true)][string]$ExePath,
-    [string]$ManifestPath
+    [string]$ManifestPath,
+    # The version the executable reports: its release tag, or dev unstamped.
+    [string]$ExpectVersion = "dev"
 )
 
 Set-StrictMode -Version 2.0
@@ -48,7 +50,7 @@ try {
             Copy-Item -Force (Join-Path $here ("fixtures\" + $case.stage + "\*")) $runDir
         }
 
-        $subs = @{ "{run_dir}" = $runDir; "{p}" = [IO.Path]::DirectorySeparatorChar }
+        $subs = @{ "{run_dir}" = $runDir; "{p}" = [IO.Path]::DirectorySeparatorChar; "{version}" = $ExpectVersion }
         $argList = @()
         foreach ($arg in $case.args) {
             $text = [string]$arg

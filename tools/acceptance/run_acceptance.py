@@ -2,6 +2,7 @@
 """Run the pcm-lint CLI acceptance suite against one executable.
 
 Usage: python3 run_acceptance.py --exe /path/to/pcm-lint [--manifest manifest.json]
+                                  [--expect-version dev]
 
 Stages fixtures into a temporary run directory, executes each manifest case,
 and compares exit status, stdout, and stderr exactly. Prints one PASS/FAIL
@@ -23,8 +24,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 WINDOWS = sys.platform == "win32"
 
 
-def placeholder_substitutions(run_dir: str) -> dict:
-    return {"{run_dir}": run_dir, "{p}": os.sep}
+def placeholder_substitutions(run_dir: str, version: str) -> dict:
+    return {"{run_dir}": run_dir, "{p}": os.sep, "{version}": version}
 
 
 def substitute(text: str, subs: dict) -> str:
@@ -47,6 +48,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--exe", required=True)
     parser.add_argument("--manifest", default=str(HERE / "manifest.json"))
+    # The version the executable reports: its release tag, or dev unstamped.
+    parser.add_argument("--expect-version", default="dev")
     options = parser.parse_args()
 
     exe = pathlib.Path(options.exe).resolve()
@@ -60,7 +63,7 @@ def main() -> int:
             shutil.rmtree(run_dir, ignore_errors=True)
             run_dir.mkdir()
             stage_run_dir(HERE, case, run_dir)
-            subs = placeholder_substitutions(str(run_dir))
+            subs = placeholder_substitutions(str(run_dir), options.expect_version)
             args = [substitute(a, subs) for a in case["args"]]
             result = subprocess.run([str(exe)] + args, capture_output=True, cwd=run_dir)
             actual = {

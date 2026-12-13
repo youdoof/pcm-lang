@@ -1,8 +1,13 @@
 package main_test
 
-import "testing"
+import (
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"testing"
+)
 
-const usageHeaderText = `Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE...
+const usageHeaderText = `Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--version] [--] FILE...
 
 pcm-lint parses the PCM script into a syntax tree and evaluates its checks over the tree, printing each finding as "path:line: kind: message". Only error findings give exit status 1; warnings, advisories, and notes never do.
 
@@ -15,6 +20,8 @@ Options:
         Print coverage notes after each file's findings: the content lines read and skipped for unclosed quoting, blocks paired by kind and dropped as uncertain, and, when nothing in a non-empty file was recognized, a note saying so. The notes never change a finding, its order, or the exit status.
   --help, -h
         Print this usage text and exit.
+  --version
+        Print the version and exit: the release tag for a release build, dev for a local build.
   --
         End the options, so a file name after it may start with a dash.
 
@@ -76,7 +83,7 @@ func TestLintHelpAfterEndOfOptions(t *testing.T) {
 
 func TestLintShortOptionRejections(t *testing.T) {
 	dir := t.TempDir()
-	usageLineText := "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE...\n"
+	usageLineText := "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--version] [--] FILE...\n"
 	// Short forms are plain aliases: combined forms are not supported.
 	checkRun(t, dir, []string{"-ex"}, "", "Unknown option \"-ex\".\n"+usageLineText, 2)
 	// An unknown option reports usage on stderr even when -h follows it.
@@ -90,4 +97,39 @@ func TestLintHelpFlag(t *testing.T) {
 	checkRun(t, dir, []string{"-h"}, usageHeaderText, "", 0)
 	checkRun(t, dir, []string{"-h", "later.txt"}, usageHeaderText, "", 0)
 	checkRun(t, dir, []string{"-h", "--bad"}, usageHeaderText, "", 0)
+}
+
+func TestLintVersionFlag(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "later.txt", "if ready then\n")
+	// An unstamped build reports dev.
+	checkRun(t, dir, []string{"--version"}, "pcm-lint dev\n", "", 0)
+	// Like --help, it ends the run before any file is read.
+	checkRun(t, dir, []string{"--version", "later.txt"}, "pcm-lint dev\n", "", 0)
+	checkRun(t, dir, []string{"-x", "--version", "--bad"}, "pcm-lint dev\n", "", 0)
+	// The first of --help and --version wins.
+	checkRun(t, dir, []string{"--help", "--version"}, usageHeaderText, "", 0)
+	checkRun(t, dir, []string{"--version", "--help"}, "pcm-lint dev\n", "", 0)
+	// It has no short form, and after -- it is a file name.
+	usageLineText := "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--version] [--] FILE...\n"
+	checkRun(t, dir, []string{"-V"}, "", "Unknown option \"-V\".\n"+usageLineText, 2)
+	checkRun(t, dir, []string{"--", "--version"}, "", "--version: error: Cannot read file: file not found.\n", 2)
+}
+
+func TestLintVersionStamped(t *testing.T) {
+	stamped := filepath.Join(t.TempDir(), "pcm-lint-stamped")
+	if runtime.GOOS == "windows" {
+		stamped += ".exe"
+	}
+	build := exec.Command("go", "build", "-ldflags", "-X main.version=v9.8.7", "-o", stamped, ".")
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("stamped build: %v\n%s", err, out)
+	}
+	out, err := exec.Command(stamped, "--version").Output()
+	if err != nil {
+		t.Fatalf("run stamped build: %v", err)
+	}
+	if got, want := string(out), "pcm-lint v9.8.7\n"; got != want {
+		t.Errorf("stamped --version = %q, want %q", got, want)
+	}
 }
