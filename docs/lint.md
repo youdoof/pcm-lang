@@ -487,6 +487,31 @@ The single-token digit-leading target and the two plain names keep their own mes
 
 Default because the check recognizes the exact written form: a digit-leading target followed by more tokens before one `=`.
 
+### First-`=` split (error)
+
+The linter splits a command line at its first `=` character, not at an operator token. A quote or an opening parenthesis before that `=` stops the split, and the whole line is one expression. The check reports each line where that cut differs from what the line spells:
+
+```text
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+pieces == 3
+pieces >= 3
+total = pieces = 3
+count(pieces) = 3
+```
+
+```text
+job:2: error: This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to pieces. Use == only in a condition; write a single = to assign.
+job:3: error: The linter splits this line at its first =, inside >=, so the assignment target is pieces >, which is not a parameter name. Use >= only in a condition.
+job:4: error: This line has a second =. The linter splits an assignment at its first =, so the value pieces = 3 is not one expression. Assign each parameter on its own line.
+job:5: error: A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =.
+```
+
+**Linter-only:** the cut is the [parser's assignment contract](grammar.md#assignment), checkable in this repository. None of these lines is a documented statement as written: the documented assignment form is `name = value` ("PCM syntax," p. 1-60), and equality is written `==` inside a condition, where a single `=` marks assignment ("Arithmetic and comparative operators in PCM," p. 1-61). The same split in CALYPSO would make `pieces == 3` an assignment to `pieces` whose value is no number or text, and would make `count(pieces) = 3` and an index written with a parenthesis, such as `offsets[abs(pieces)] = 3`, assign nothing (not verified on an installed 2021 build).
+
+A `==`, `>=`, or `<=` in a value, as in `full = pieces >= 3`, or in a condition is an ordinary operator and stays silent. The check yields a line to the check that already speaks for it. A quoted target index such as `offsets["4"] = 12` keeps the [string-literal-index](#string-literal-as-index-error) error, because dropping the quotes fixes both. An unbalanced line keeps the [unbalanced-group](#unbalanced-group-error) error. The line's other assignment checks stand down, because the target they would read is not the line's target.
+
+Default because the written characters decide it: the position of the first `=`, and whether a quote or `(` comes before it.
+
 ### Unterminated string literal (error)
 
 A line's quotes do not close once its comment is cut.
@@ -596,7 +621,7 @@ Default because the written token decides it: one number literal with a decimal 
 An assignment's value slot holds nothing, or holds tokens that do not form one well-formed expression; a command line — a content line whose first word is no keyword — forms no expression at all:
 
 ```text
-total = if ready = then 2.
+total = if ready then 2.
 ```
 
 ```text
@@ -621,7 +646,7 @@ job:1: error: This command line does not form one expression. Write one expressi
 
 **Linter-only:** the check reports the parse's own verdict on the value slot — the parser either reads the slot as one expression or degrades the line — so the defect is the [parser's contract](grammar.md#statement-forms) itself, checkable in this repository. The assignment half leans on the documented form: in a script, write `name = value` ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax", p. 1-60), so an assignment with nothing after the `=` assigns nothing as written. What CALYPSO does with a value it cannot parse at run time is not stated here.
 
-The check yields the line to the check that already speaks for it: an unbalanced line keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, because a slot failure there is that group shape or arrives with it; an `elseif` line keeps the [elseif](#elseif-line-error) error; a line whose quotes do not close keeps the [unterminated-string](#unterminated-string-literal-error) check alone; and an assignment the parser rejected at the target keeps the [target checks](#invalid-assignment-target-error), since the parse stopped before the value. Two shapes stay silent by decision: a value spelled as one keyword-shaped token — `total = then` — reads as an ordinary parameter name ([the Quirk table](grammar.md#the-quirk-table), quirk 36), and a bare command word such as `gadget` is one expression as written, so whether the word names a built-in function is catalog validation, which stays out of scope ([What this document does not state](grammar.md#what-this-document-does-not-state)).
+The check yields the line to the check that already speaks for it: an unbalanced line keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, because a slot failure there is that group shape or arrives with it; an `elseif` line keeps the [elseif](#elseif-line-error) error; a line whose quotes do not close keeps the [unterminated-string](#unterminated-string-literal-error) check alone; an assignment the parser rejected at the target keeps the [target checks](#invalid-assignment-target-error), since the parse stopped before the value; and a value that holds a second `=` keeps the [first-`=` split](#first--split-error) error. Two shapes stay silent by decision: a value spelled as one keyword-shaped token — `total = then` — reads as an ordinary parameter name ([the Quirk table](grammar.md#the-quirk-table), quirk 36), and a bare command word such as `gadget` is one expression as written, so whether the word names a built-in function is catalog validation, which stays out of scope ([What this document does not state](grammar.md#what-this-document-does-not-state)).
 
 Default because the parser's verdict decides it: the check fires only where the parser could not read the slot as one expression.
 

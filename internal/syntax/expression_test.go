@@ -320,7 +320,6 @@ func TestParseExpressionIndexShapes(t *testing.T) {
 		source string
 		want   ExprKind
 	}{
-		{name: "string literal as index", source: "offsets[\"4\"] = 12\n", want: StringExpr},
 		{name: "fractional literal index", source: "PX[4.9] = 1\n", want: NumberExpr},
 		{name: "name index", source: "counts[slot] = 1\n", want: NameExpr},
 	}

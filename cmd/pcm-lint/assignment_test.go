@@ -45,9 +45,9 @@ until ready = 1
 	checkRun(t, dir, []string{"two-names"},
 		"two-names:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
 			"two-names:2: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
-			// Line 6 forms no expression (two names before ==): quirk 37's
-			// value-slot error reports it since the finding landed.
-			"two-names:6: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
+			// Line 6 splits at its first =, inside ==, so its target is
+			// the two names (quirk 42).
+			"two-names:6: error: The linter splits this line at its first =, inside ==, so the assignment target is probe offset, which is not a parameter name. Use == only in a condition.\n"+
 			"two-names:11: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
 			"two-names:12: error: This until closes no open block. Remove it or add the block it should close.\n"+
 			"two-names:12: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n", "", 1)
@@ -66,7 +66,9 @@ x = 2offset[1]
 	checkRun(t, dir, []string{"indexed-targets"},
 		"indexed-targets:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
 			"indexed-targets:2: error: The assignment target 2Offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
-			"indexed-targets:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n", "", 1)
+			"indexed-targets:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
+			// Line 6 splits at its first =, inside == (quirk 42).
+			"indexed-targets:6: error: The linter splits this line at its first =, inside ==, so the assignment target is 2offset[1], which is not a parameter name. Use == only in a condition.\n", "", 1)
 }
 
 // TestLintInvalidAssignmentTargets pins the check for an assignment target
@@ -105,8 +107,9 @@ func TestLintDigitLeadingAssignments(t *testing.T) {
 
 func TestLintDigitLeadingAssignmentsDistinguishCodeAndStrings(t *testing.T) {
 	dir := t.TempDir()
-	writeScript(t, dir, "quiet", `2offset == 12
-"2offset = 12"
+	// A statement-level 2offset == 12 is quirk 42's split, pinned with the
+	// indexed targets above; only text and comments stay quiet here.
+	writeScript(t, dir, "quiet", `"2offset = 12"
 message("Quoted ""2offset = 12""")
 // 2offset = 12
 2offset = // no value

@@ -288,14 +288,10 @@ func TestAssignmentFindings(t *testing.T) {
 			source: "x >= \"true\"\n",
 		},
 		{
-			// Added over the line scan: the tree sees the real assignment, so
-			// the parsed value is read even though an = inside the index
-			// moved the line-scan cut.
-			name:   "an indexed target with a comparison index reads the parsed value",
+			// The first-= split cuts inside the index's >=, so the line is
+			// no assignment and quirk 42 owns it.
+			name:   "an indexed target with a comparison index splits inside the index",
 			source: "a[i >= 1] = \"true\"\n",
-			want: []Finding{
-				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
-			},
 		},
 		{
 			// There is no one-line repeat: the text after repeat is dropped,

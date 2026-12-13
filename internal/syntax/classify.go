@@ -50,7 +50,7 @@ func classifyLabelOrCommand(stmt *Stmt, tokens []token, text string) {
 		stmt.Label = strings.TrimSpace(text[:len(text)-1])
 		return
 	}
-	classifyCommand(stmt, tokens)
+	classifyCommand(stmt, tokens, text)
 }
 
 // classifyCommand splits a command line into an assignment and an
@@ -58,10 +58,18 @@ func classifyLabelOrCommand(stmt *Stmt, tokens []token, text string) {
 // a lone = operator, then at least one value token. Anything else with a
 // lone = anywhere is a malformed assignment; the rest must form a valid
 // expression.
-func classifyCommand(stmt *Stmt, tokens []token) {
+func classifyCommand(stmt *Stmt, tokens []token, text string) {
 	stmt.Kind = Expression
 	var problem string
+	if splitAtFirstEquals(stmt, tokens, text) {
+		return
+	}
 	if target, index, indexTokens, value, ok := leadingAssignment(tokens); ok {
+		if loneEquals(value) >= 0 {
+			stmt.Split = SplitChained
+			_, after, _ := strings.Cut(text, "=")
+			stmt.SplitText = strings.TrimSpace(after)
+		}
 		stmt.AssignmentShaped = true
 		if !validTargetName(target) {
 			stmt.addDiag("invalid assignment target")
@@ -102,6 +110,81 @@ func classifyCommand(stmt *Stmt, tokens []token) {
 		stmt.addDiag(problem)
 		stmt.ValueFailed = true
 	}
+}
+
+// splitAtFirstEquals applies the first-= split for the shapes where it is
+// not the plain assignment the line appears to spell, and reports whether
+// it classified the line. The cut is the first = character, which the
+// lexer always keeps inside one operator token; a quoted literal or an
+// opening parenthesis before it makes the whole line one expression
+// (Linter-only). Merged operator spellings other than ==, >=, and <= are
+// left to the ordinary path, and a line that starts with its = has no
+// target text to judge.
+//
+//   - a quote or ( before a lone =: one expression, nothing assigned;
+//   - == : an assignment to the text before it, the value starting with =;
+//   - >= or <= : the target text ends with > or <, so it is no name.
+func splitAtFirstEquals(stmt *Stmt, tokens []token, text string) bool {
+	at, guarded := -1, false
+	for i, tok := range tokens {
+		if tok.kind == tkOp && strings.Contains(tok.text, "=") {
+			at = i
+			break
+		}
+		if tok.kind == tkString || tok.text == "(" {
+			guarded = true
+		}
+	}
+	if at <= 0 {
+		return false
+	}
+	switch op := tokens[at].text; {
+	case guarded:
+		if op != "=" {
+			return false // a comparison expression, judged as one
+		}
+		stmt.Split = SplitGuarded
+		stmt.AssignmentShaped = true
+		stmt.addDiag("a quote or ( before the = makes the line one expression")
+		return true
+	case op == "==":
+		stmt.Split = SplitComparison
+		stmt.SplitText = textBeforeEquals(text)
+		stmt.AssignmentShaped = true
+		probe := append(append([]token{}, tokens[:at]...), token{tkOp, "="}, token{tkName, "v"})
+		target, index, indexTokens, _, ok := leadingAssignment(probe)
+		if !ok || !validTargetName(target) {
+			stmt.addDiag("invalid assignment target")
+			return true
+		}
+		stmt.Kind = Assignment
+		stmt.Target = target.text
+		stmt.TargetIndex = index
+		if len(indexTokens) > 0 {
+			var problem string
+			if stmt.TargetIndexExpr, problem = parseExpr(indexTokens); stmt.TargetIndexExpr == nil {
+				stmt.addDiag(problem)
+			}
+		}
+		stmt.addDiag("the value after the first = starts with =")
+		stmt.ValueFailed = true
+		return true
+	case op == ">=" || op == "<=":
+		stmt.Split = SplitOrdering
+		stmt.SplitText = textBeforeEquals(text)
+		stmt.AssignmentShaped = true
+		stmt.addDiag("invalid assignment target")
+		return true
+	}
+	return false
+}
+
+// textBeforeEquals returns the trimmed text before the line's first =
+// character: the target text of the first-= split as written. It is called
+// only on a line with no quote before that =, so the = is code.
+func textBeforeEquals(text string) string {
+	before, _, _ := strings.Cut(text, "=")
+	return strings.TrimSpace(before)
 }
 
 // leadingAssignment matches [name ([ index ])] [=] and returns the target
