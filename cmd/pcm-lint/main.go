@@ -51,6 +51,7 @@ Default checks (always on):
   malformed value expression (error) — an assignment's value is missing or not a well-formed expression, or a command line forms no expression; write one expression in the slot.
   first-= split (error) — the linter splits a command line at its first =: a statement-level ==, >= or <= reads as an assignment, not a comparison; a second = leaves the value no expression; a quote or ( before the = makes the line one expression, not an assignment.
   merged operator characters (error) — two operator characters written together spell no PCM operator, such as *- in 2*-3 or ><; an operator glued before the assignment = is a compound assignment PCM does not have, and *, /, < or > glued after it starts the value with an operator.
+  decimal comma (error) — a number is written with a comma, such as 12,5; a PCM number takes a period as its decimal separator, and commas separate only a call's arguments.
   unterminated string literal (error) — the line's quotes do not close; the line gets this check alone, because its tokens cannot be recognized reliably.
   string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.
   fractional literal index (warning) — the brackets of an indexed access hold a fractional number, where the documented index is an integer literal or a parameter with an integer value.

@@ -1,0 +1,31 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A PCM number takes a period as its decimal separator. An operand that
+// starts with a digit and holds a comma is a number written with a comma,
+// in any evaluated slot. The commas between a call's arguments, the commas
+// of a case match list, and a comma in quoted text are not part of a number.
+
+offset = 2
+total = 12,5
+total = 1,000
+total = offset + 2,5
+total = (1,5) * 2
+if offset == 2,5 then
+endif
+for i = 1 to 2,5
+next i
+total = max(1,5)
+total = mod(17,5) + 1
+selectCase offset
+case 1,5
+total = 1
+endSelect
+label = "1,5"
+total = val("3,75")
+total = 12.5
+
+// expect: 8: error: The number 12,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
+// expect: 9: error: The number 1,000 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
+// expect: 10: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
+// expect: 11: error: The number 1,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
+// expect: 12: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
+// expect: 14: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
