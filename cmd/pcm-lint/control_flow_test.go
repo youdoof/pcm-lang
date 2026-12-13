@@ -24,6 +24,17 @@ func TestLintThenLessIfHeader(t *testing.T) {
 		"unclosed:1: error: Missing endif for this if block.\n", "", 1)
 }
 
+func TestLintOneLineRepeat(t *testing.T) {
+	dir := t.TempDir()
+	// There is no one-line repeat: an until on the repeat line closes
+	// nothing, so the loop is missing its until. A later until line
+	// closes the loop instead, and the run is silent.
+	writeScript(t, dir, "unclosed", "repeat pieces = 0 until pieces >= 3\nmessage(pieces)\n")
+	writeScript(t, dir, "captured", "repeat pieces = 0 until pieces >= 3\npieces = 0\nuntil pieces == 0\n")
+	checkRun(t, dir, []string{"unclosed", "captured"},
+		"unclosed:1: error: Missing until for this repeat block.\n", "", 1)
+}
+
 func TestLintFormedBlockHeadersStayQuiet(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "formed", "if total > 1 then\nendif\nselectCase total\nendSelect\nrepeat\nuntil total > 1\n")

@@ -269,9 +269,16 @@ func TestParseRepeatBlocks(t *testing.T) {
 			want:   []wantStmt{{Repeat, 1, false}, {Assignment, 2, false}, {Until, 3, false}},
 		},
 		{
-			name:   "inline repeat with body and condition",
-			source: "repeat f(1) until a == b\n",
-			want:   []wantStmt{{Repeat, 1, false}, {Expression, 1, false}},
+			// There is no one-line form: the until on the repeat line is
+			// dropped tail text, and the loop never closes.
+			name:   "an until on the repeat line closes nothing",
+			source: "repeat f(1) until a == b\ny = 1\n",
+			want:   []wantStmt{{Repeat, 1, true}, {Assignment, 2, false}},
+		},
+		{
+			name:   "a later until closes a repeat whose line carries one",
+			source: "repeat f(1) until a == b\ny = 1\nuntil y > 2\n",
+			want:   []wantStmt{{Repeat, 1, true}, {Assignment, 2, false}, {Until, 3, false}},
 		},
 		{
 			name:   "missing until degrades the repeat",
@@ -297,13 +304,19 @@ func TestParseRepeatConditions(t *testing.T) {
 	if got := tree.Stmts[0].Body[1].Condition; got != "checkStr" {
 		t.Fatalf("until condition: got %q, want %q", got, "checkStr")
 	}
-	tree, diags = Parse("repeat f(1) until a == b\n")
-	checkDiags(t, diags, nil)
-	if got := tree.Stmts[0].Condition; got != "a == b" {
-		t.Fatalf("inline until condition: got %q, want %q", got, "a == b")
+	// The condition comes from the later until line, never from the
+	// opener's own tail, and the opener's tail is no body statement.
+	tree, diags = Parse("repeat f(1) until a == b\ny = 1\nuntil y > 2\n")
+	checkDiags(t, diags, []Diagnostic{{Line: 1, Message: "malformed repeat header"}})
+	repeat := tree.Stmts[0]
+	if repeat.Condition != "" {
+		t.Fatalf("repeat header condition: got %q, want none", repeat.Condition)
 	}
-	if len(tree.Stmts[0].Body) != 1 {
-		t.Fatalf("inline repeat body: got %d statements, want 1", len(tree.Stmts[0].Body))
+	if got := repeat.Body[len(repeat.Body)-1].Condition; got != "y > 2" {
+		t.Fatalf("until condition: got %q, want %q", got, "y > 2")
+	}
+	if len(repeat.Body) != 2 || repeat.Body[0].Line != 2 {
+		t.Fatalf("repeat body: got %d statements, want line 2 and the until", len(repeat.Body))
 	}
 }
 

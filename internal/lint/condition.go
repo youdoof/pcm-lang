@@ -28,18 +28,13 @@ var decimalLiteral = regexp.MustCompile(`^[0-9]+(\.[0-9]*)?$`)
 // parser's slot — the text between if and the first then — so the check
 // reads the slot instead of scanning the whole line, and the text after
 // then no longer draws a condition finding. The glued-keyword lines the
-// parser reads as commands, and the inline fragments of a one-line repeat,
-// keep the masked-token scan: their condition shape is still only visible
-// as text. As everywhere in the shipped machinery, a line whose quoting is
-// unreliable stays silent, and one line reports at most once.
+// parser reads as commands keep the masked-token scan: their condition
+// shape is still only visible as text. As everywhere in the shipped
+// machinery, a line whose quoting is unreliable stays silent, and one line
+// reports at most once: each statement is its own line and reports once.
 func conditionShapeFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
-	fired := map[int]bool{}
 	report := func(line int, message string) {
-		if fired[line] {
-			return
-		}
-		fired[line] = true
 		findings = append(findings, Finding{Line: line, Kind: Error, Message: message})
 	}
 	slotCheck := func(stmt *syntax.Stmt) {
@@ -54,15 +49,14 @@ func conditionShapeFindings(tree *syntax.Tree) []Finding {
 	}
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		switch {
-		case stmt.Kind == syntax.If || stmt.Kind == syntax.Until ||
-			(stmt.Kind == syntax.Repeat && stmt.Condition != ""):
-			// The condition slots: an if header's condition, an until
-			// closer's condition, and a one-line repeat's until condition.
+		case stmt.Kind == syntax.If || stmt.Kind == syntax.Until:
+			// The condition slots: an if header's condition and an until
+			// closer's condition.
 			slotCheck(stmt)
 		case stmt.Kind == syntax.Expression && stmt.Degraded:
-			// A glued keyword (`if(a = b) then`) or an inline fragment: the
-			// masked-token scan over the statement's own line, which is what
-			// reproduces the shipped findings for them.
+			// A glued keyword (`if(a = b) then`): the masked-token scan
+			// over the statement's own line, which is what reproduces the
+			// shipped findings for them.
 			line, ok := statementLine(stmt)
 			if !ok {
 				return

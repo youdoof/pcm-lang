@@ -1,0 +1,2 @@
+repeat pieces = 0 until pieces >= 3
+message(pieces)

@@ -11,41 +11,12 @@ import (
 // directly; the terminator checks pair boundary events derived from the
 // tree's statements in document order (see scanTreeBlocks below).
 
-// inlineStatements collects the statements that belong to a one-line
-// repeat's own line: the flow pass marks the block inline, and its body
-// statements share the opener's physical line. The boundary walk below
-// reads one boundary event per statement, so without the exclusion the
-// inline body would add boundary events the physical line does not carry.
-func inlineStatements(f *flow) map[*syntax.Stmt]bool {
-	skip := map[*syntax.Stmt]bool{}
-	var add func(stmts []*syntax.Stmt)
-	add = func(stmts []*syntax.Stmt) {
-		for _, stmt := range stmts {
-			skip[stmt] = true
-			add(stmt.Body)
-			add(stmt.ElseBody)
-		}
-	}
-	for _, blk := range f.blocks {
-		if blk.inline {
-			add(blk.stmt.Body)
-			add(blk.stmt.ElseBody)
-		}
-	}
-	return skip
-}
-
 // treeBoundaryLines walks the tree in document order and returns the
-// masked-line view of every statement outside the inline bodies: the
-// boundary-event sequence, one line per statement, that blockBoundary
-// consumes below.
-func treeBoundaryLines(tree *syntax.Tree, f *flow) []sourceLine {
-	skip := inlineStatements(f)
+// masked-line view of every statement: the boundary-event sequence, one
+// line per statement, that blockBoundary consumes below.
+func treeBoundaryLines(tree *syntax.Tree) []sourceLine {
 	var lines []sourceLine
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
-		if skip[stmt] {
-			return
-		}
 		line, _ := statementLine(stmt)
 		lines = append(lines, line)
 	})
@@ -63,10 +34,10 @@ func treeBoundaryLines(tree *syntax.Tree, f *flow) []sourceLine {
 // the CLI contract pins them; the flow pass's own pairing (flowBlock.paired)
 // names mis-nested closers precisely, and activating that precision is the
 // deliberate flip's content.
-func scanTreeBlocks(tree *syntax.Tree, f *flow) (blocks []block, malformed []Finding, dropped int) {
+func scanTreeBlocks(tree *syntax.Tree) (blocks []block, malformed []Finding, dropped int) {
 	var stack openBlockStack
 	pushed := 0
-	for _, line := range treeBoundaryLines(tree, f) {
+	for _, line := range treeBoundaryLines(tree) {
 		kind, closes, valid := blockBoundary(line)
 		if kind == (blockKind{}) {
 			continue

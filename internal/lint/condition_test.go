@@ -19,9 +19,10 @@ func TestConditionShapeFindings(t *testing.T) {
 			want:   []Finding{{3, Error, conditionEqualsMessage}},
 		},
 		{
-			name:   "single = in an inline repeat condition",
-			source: "repeat f(1) until a = b\n",
-			want:   []Finding{{1, Error, conditionEqualsMessage}},
+			// The until on a repeat line is dropped tail text, not a
+			// condition, so its shape is not judged here.
+			name:   "single = after an until on the repeat line stays silent",
+			source: "repeat f(1) until a = b\nuntil a == b\n",
 		},
 		{
 			name:   "== stays quiet",
@@ -155,11 +156,10 @@ func TestConditionShapeFindings(t *testing.T) {
 			want:   nil,
 		},
 		{
-			// The repeat reports the condition once; the inline body shares
-			// the line and must not report it again.
-			name:   "an inline repeat reports its line once",
-			source: "repeat if(a=1) then z until b = 2\n",
-			want:   []Finding{{1, Error, conditionEqualsMessage}},
+			// A repeat line's whole tail is dropped: neither the glued
+			// keyword nor the until in it is a condition the check reads.
+			name:   "a repeat line's tail draws no condition finding",
+			source: "repeat if(a=1) then z until b = 2\nuntil b == 2\n",
 		},
 		{
 			// The parser reads a keyword glued to a parenthesis as a command,
@@ -167,6 +167,12 @@ func TestConditionShapeFindings(t *testing.T) {
 			name:   "a glued until keyword still fires",
 			source: "until(a = b)\n",
 			want:   []Finding{{1, Error, conditionEqualsMessage}},
+		},
+		{
+			// The parser cuts at the first then, here inside a string, so
+			// the slot's quoting never closes and the slot stays silent.
+			name:   "a condition the then cut leaves with open quoting stays silent",
+			source: "if x = \"a then b\" then\nendif\n",
 		},
 		{
 			name:   "a glued repeat keyword still fires",

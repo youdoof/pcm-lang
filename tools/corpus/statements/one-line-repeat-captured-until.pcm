@@ -1,0 +1,11 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// An until on the repeat line closes nothing, so the next line that starts
+// with until closes the loop: the lines between become its body, and the
+// repeat line's own text never runs. The pairing is sound, so the linter is
+// silent; the dropped repeat-line text is a separate check's finding.
+
+repeat pieces = 0 until pieces >= 3
+total = 0
+until total == 0
+
+// expect: none

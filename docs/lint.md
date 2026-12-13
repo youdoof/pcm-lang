@@ -72,6 +72,19 @@ nextbin
 
 That is deliberate: a line like `nextbin` counts as a closer for the linter, and the text glued after the keyword is read as the index name — so the [index-mismatch check](#fornext-index-mismatch-error) judges it, and `nextthing` closing `for bin = 1 to 3` draws that mismatch error for carrying the wrong name. Whether the script scanner in CALYPSO closes blocks on the same prefixes when the script runs inside a loop — the only place where a closer changes which statements execute — is unverified (not verified on an installed 2021 build); outside any block, the equivalent line-initial prefix drew no warning and the run continued, which the [malformed-closer section](#malformed-next-closer-error) records as observed. A "Missing next" report means the block held no line the linter reads as a closer — and a `nextbin` line does count. A `next` line whose tail is not a single index name at all is the malformed-closer check's business, described below.
 
+A `repeat` has no one-line form. The `until` closes the loop only at the start of its own line, so an `until` written on the `repeat` line closes nothing, and the loop is missing its `until`:
+
+```text
+repeat pieces = 0 until pieces >= 3
+message(pieces)
+```
+
+```text
+job:1: error: Missing until for this repeat block.
+```
+
+The manual writes the loop's body and its `until` on separate lines (`repeat_until`, p. 1-127) and shows no one-line form. That CALYPSO skips the text after `repeat` and looks for the `until` on a later line is unverified (not verified on an installed 2021 build). When a later line does start with `until`, it closes this loop and the lines in between become its body. The linter then reports nothing, because the pairing is sound; text after `repeat` is not reported yet.
+
 ### `for`/`next` index mismatch (error)
 
 The name after `next` differs from the index in the `for` header.

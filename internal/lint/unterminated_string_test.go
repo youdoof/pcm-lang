@@ -84,11 +84,11 @@ func TestUnterminatedStringFindings(t *testing.T) {
 			},
 		},
 		{
-			name:   "the quote-blind inline repeat split stays silent when the line's quotes close",
+			name:   "an until inside quotes on a repeat line stays silent when the line's quotes close",
 			source: "repeat x = \"until\" until y\n",
 		},
 		{
-			name:   "an inline repeat whose whole line is unterminated reports once",
+			name:   "a repeat line whose quoting never closes reports once",
 			source: "repeat until \"c\n",
 			want: []Finding{
 				{1, Error, "This string literal has no closing quote."},

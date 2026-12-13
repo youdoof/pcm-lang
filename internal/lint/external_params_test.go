@@ -473,12 +473,13 @@ func TestRepeatBodyPathDeathEndsTheWalk(t *testing.T) {
 	checkNotes(t, notes, []string{skipNoteAt(2)})
 }
 
-func TestInlineRepeatRunsAsARepeat(t *testing.T) {
-	// The tree pairs the one-line repeat form, so the advisory models it:
-	// the body runs at least once — its assignment survives past the line —
-	// and the header condition's reads are checked after that body pass.
-	findings, notes := runAdvisory(t, "repeat x = 1 until done\ny = x\n")
-	checkFindings(t, findings, []Finding{advisoryAt(1, "done")})
+func TestRepeatLineTailNeverRuns(t *testing.T) {
+	// There is no one-line repeat: the tail after repeat, its until
+	// included, is dropped. The tail's assignment never runs, so the body's
+	// read of x is unassigned, and the tail's condition reads nothing; the
+	// later until line is the loop's condition.
+	findings, notes := runAdvisory(t, "repeat x = 1 until done\ny = x\nuntil y > 0\n")
+	checkFindings(t, findings, []Finding{advisoryAt(2, "x")})
 	checkNotes(t, notes, nil)
 }
 

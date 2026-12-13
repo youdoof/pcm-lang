@@ -43,7 +43,10 @@ func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 	case forBlock.opening:
 		return forBlock, false, line.wellQuoted && forHeaderIndex(line.maskedCode) != ""
 	case repeatBlock.opening:
-		return repeatBlock, false, len(tail) == 0
+		// The reference opens a repeat on the keyword whatever follows it
+		// and drops the tail, an until included: there is no one-line
+		// form, so a repeat with a tail is a reliable opener.
+		return repeatBlock, false, len(tail) == 0 || line.wellQuoted
 	case strings.ToLower(selectBlock.opening):
 		return selectBlock, false, line.wellQuoted && len(tail) > 0
 	case strings.ToLower(selectBlock.closing):

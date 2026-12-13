@@ -35,7 +35,7 @@ type Options struct {
 func Analyze(source string, options Options) ([]Finding, []string) {
 	parsed, _ := syntax.Parse(source)
 	fl := newFlow(parsed)
-	treeBlocks, malformedClosers, dropped := scanTreeBlocks(parsed, fl)
+	treeBlocks, malformedClosers, dropped := scanTreeBlocks(parsed)
 	findings := blockFindings(treeBlocks)
 	findings = append(findings, unterminatedStringFindings(parsed)...)
 	findings = append(findings, malformedHeaderFindings(parsed)...)

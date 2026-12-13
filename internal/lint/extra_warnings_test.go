@@ -75,10 +75,9 @@ func TestExtraExpressionFindings(t *testing.T) {
 			want:   []Finding{{1, Warning, powerGroupingMessage}},
 		},
 		{
-			// The inline body shares the opener's line; the opener's
-			// whole-line scan is the one the checks evaluated before the
-			// port, so the line reports once.
-			name:   "an inline repeat body reports on its opener's line once",
+			// A repeat line is one statement, and the whole-line scan
+			// reads its tail as written, so the line reports once.
+			name:   "grouping in a repeat line's tail reports once",
 			source: "repeat x = a and b or c until done\n",
 			want:   []Finding{{1, Warning, andOrGroupingMessage}},
 		},
@@ -203,9 +202,9 @@ func TestCaseTwinFindings(t *testing.T) {
 			source: "x = foo(x)\nFOO = 1\n",
 		},
 		{
-			// The opener's scan registers A and reports a against it; the
-			// inline body shares the line and adds nothing twice.
-			name:   "an inline repeat body reports on its opener's line once",
+			// The repeat line's scan registers A and reports a against it,
+			// once for the one statement the line is.
+			name:   "a case twin in a repeat line's tail reports once",
 			source: "repeat A = 1 until a = 2\n",
 			want: []Finding{
 				{1, Warning, fmt.Sprintf(caseTwinMessage, "a", "A")},

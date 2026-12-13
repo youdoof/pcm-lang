@@ -1,0 +1,8 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// There is no one-line repeat: an until on the repeat line closes nothing,
+// so the loop is missing its until and swallows the lines after it.
+
+repeat pieces = 0 until pieces >= 3
+message(pieces)
+
+// expect: 5: error: Missing until for this repeat block.

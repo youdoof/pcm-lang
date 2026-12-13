@@ -506,6 +506,17 @@
       }
     },
     {
+      "name": "one-line repeat is missing its until",
+      "args": [
+        "one-line-repeat.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "one-line-repeat.txt:1: error: Missing until for this repeat block.\n",
+        "stderr": ""
+      }
+    },
+    {
       "name": "empty if condition (quirk 4)",
       "args": [
         "empty-condition.txt"

@@ -49,11 +49,11 @@ func TestQuirkFindings(t *testing.T) {
 			},
 		},
 		{
-			// The one-line repeat's body is its own statement sharing the
-			// opener's physical line; its empty value slot reports there.
-			name:   "an inline repeat body's empty value slot is quirk 37's error",
-			source: "repeat total = until ready\n",
-			want:   []Finding{{1, Error, valueMissingMessage}},
+			// A repeat line's tail is dropped text, never an assignment, so
+			// its empty value slot is not quirk 37's (the dropped tail is its
+			// own rule's finding).
+			name:   "an empty value slot in a repeat line's tail stays silent",
+			source: "repeat total = until ready\nuntil ready\n",
 		},
 		{
 			// A bare command word is one expression as written — a name — so

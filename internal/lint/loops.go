@@ -75,8 +75,7 @@ func loopIndex(stmt *syntax.Stmt, header sourceLine) string {
 // index. The tree is the extent: an unclosed loop still has a subtree, and
 // the walk ends where the tree says the loop's statements end. Each
 // statement is judged once across the whole run — the seen map is shared —
-// so a body line nested loops with one index both count reports once, while
-// an inline repeat's body fragment, a statement of its own, is still judged.
+// so a body line nested loops with one index both count reports once.
 func reassignmentFindings(loop *syntax.Stmt, index string, seen map[reassignmentKey]bool) []Finding {
 	var findings []Finding
 	walkStmts(loop.Body, func(stmt *syntax.Stmt) {
