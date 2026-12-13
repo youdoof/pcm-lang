@@ -33,8 +33,9 @@ func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 	}
 	switch strings.ToLower(word) {
 	case ifBlock.opening:
-		endsWithThen := len(tail) >= 2 && tail[len(tail)-1] == "then" || strings.HasSuffix(line.maskedCode, ")then")
-		return ifBlock, false, line.wellQuoted && word == ifBlock.opening && endsWithThen
+		// The reference pairs if blocks by their if and endif lines alone,
+		// so then plays no part: a then-less header is a reliable opener.
+		return ifBlock, false, line.wellQuoted && word == ifBlock.opening
 	case ifBlock.closing:
 		if word == ifBlock.closing {
 			return ifBlock, true, len(tail) == 0

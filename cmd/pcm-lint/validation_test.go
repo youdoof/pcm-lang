@@ -86,7 +86,7 @@ func TestValidationFindingOrdering(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "many", strings.Join([]string{
 		`message("a//b`,     // A1 unterminated string
-		`if ready`,          // A8 if without then
+		`if ready then go`,  // A8 text after then; unclosed
 		`selectCase`,        // A8 selectCase without test
 		`until`,             // A8 until without condition
 		`selectCase sample`, // opens the select for A7
@@ -120,7 +120,8 @@ func TestValidationFindingOrdering(t *testing.T) {
 	}, "\n")+"\n")
 
 	want := errFinding("many", 1, "This string literal has no closing quote.") +
-		errFinding("many", 2, "The if statement is missing its then.") +
+		errFinding("many", 2, "Missing endif for this if block.") +
+		errFinding("many", 2, "This if line has text after then. Move it to its own line inside the block.") +
 		errFinding("many", 3, "The selectCase statement is missing its test expression.") +
 		errFinding("many", 4, "The until statement is missing its condition.") +
 		errFinding("many", 4, "This until closes the selectCase block opened at line 3. Close each block with its own closing keyword.") +

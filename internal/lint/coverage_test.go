@@ -81,11 +81,11 @@ func TestAnalyzeCoverageNotesFollowTheAdvisoryNotes(t *testing.T) {
 }
 
 func TestAnalyzeCoverageNotesUseSingularForOneBlock(t *testing.T) {
-	findings, notes := Analyze("if a\nendif\n", Options{Verbose: true})
-	checkFindings(t, findings, []Finding{{1, Error, "The if statement is missing its then."}})
+	findings, notes := Analyze("if a then\nrepeat x\nuntil a\nendif\n", Options{Verbose: true})
+	checkFindings(t, findings, nil)
 	checkNotes(t, notes, []string{
-		"Coverage: read 2 lines; skipped 0 with unclosed quoting.",
-		"Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.",
+		"Coverage: read 4 lines; skipped 0 with unclosed quoting.",
+		"Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.",
 		"Coverage: dropped 1 block as uncertain.",
 	})
 }

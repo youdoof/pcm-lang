@@ -9,14 +9,59 @@ func TestMalformedHeaderFindings(t *testing.T) {
 		want   []Finding
 	}{
 		{
-			name:   "if without then",
+			// SRC-STM-09's reading: a header without then is complete, its
+			// condition the rest of the line (the then-less header row).
+			name:   "a then-less if header stays quiet",
 			source: "if x\nendif\n",
-			want:   []Finding{{1, Error, missingThenMessage}},
 		},
 		{
-			name:   "bare if",
+			name:   "a then-less if header with a parenthesized condition stays quiet",
+			source: "if (x == 1)\nendif\n",
+		},
+		{
+			// A bare if has nothing to test: quirk 4's empty condition.
+			name:   "bare if reports the missing condition",
 			source: "if\n",
-			want:   []Finding{{1, Error, missingThenMessage}},
+			want:   []Finding{{1, Error, missingIfConditionMessage}},
+		},
+		{
+			name:   "text after then",
+			source: "if x then y = 1\nendif\n",
+			want:   []Finding{{1, Error, textAfterThenMessage}},
+		},
+		{
+			name:   "a quoted literal after then",
+			source: "if x then \"done\"\nendif\n",
+			want:   []Finding{{1, Error, textAfterThenMessage}},
+		},
+		{
+			name:   "text after a compact )then",
+			source: "if (x)then y\nendif\n",
+			want:   []Finding{{1, Error, textAfterThenMessage}},
+		},
+		{
+			name:   "a comment after then stays quiet",
+			source: "if x then // note\nendif\n",
+		},
+		{
+			// The empty condition wins: one finding per header.
+			name:   "text after a then that leaves no condition reports the condition",
+			source: "if then y = 1\nendif\n",
+			want:   []Finding{{1, Error, missingIfConditionMessage}},
+		},
+		{
+			// Quirk 4's truncated cut: the first then sits inside a name, so
+			// the tail after it is that cut's text, with no separate finding.
+			name:   "a then inside a name is the truncated cut",
+			source: "if athena == 1 then\nendif\n",
+		},
+		{
+			name:   "a then inside a quoted string is the truncated cut",
+			source: "if x == \"then\" then\nendif\n",
+		},
+		{
+			name:   "a then running on into a name is not the cut word",
+			source: "if x == 1 thenx\nendif\n",
 		},
 		{
 			name:   "if with then stays quiet",
@@ -46,8 +91,10 @@ func TestMalformedHeaderFindings(t *testing.T) {
 			source: "if (x)then\nendif\n",
 		},
 		{
-			name:   "then in other casing stays ambiguous",
-			source: "if x THEN\nendif\n",
+			// The cut is exact-case, so THEN is part of a then-less header's
+			// condition and the header stays quiet.
+			name:   "then in other casing is part of the condition",
+			source: "if x THEN y\nendif\n",
 		},
 		{
 			name:   "unreliable quoting stays ambiguous",
@@ -94,8 +141,8 @@ func TestMalformedHeaderFindings(t *testing.T) {
 		},
 		{
 			name:   "a malformed header inside a block is still reported",
-			source: "for i = 1 to 2\nif b\nnext i\n",
-			want:   []Finding{{2, Error, missingThenMessage}},
+			source: "for i = 1 to 2\nif b then c\nnext i\n",
+			want:   []Finding{{2, Error, textAfterThenMessage}},
 		},
 	}
 	for _, test := range tests {
@@ -105,24 +152,31 @@ func TestMalformedHeaderFindings(t *testing.T) {
 	}
 }
 
-func TestMissingThenMirrorsTheBoundaryShape(t *testing.T) {
+func TestTextAfterThenFollowsTheParserCut(t *testing.T) {
 	tests := []struct {
-		name       string
-		tail       []string
-		maskedCode string
-		want       bool
+		name string
+		text string
+		want bool
 	}{
-		{"condition without then", []string{"x"}, "if x", true},
-		{"bare if", nil, "if", true},
-		{"then at the end", []string{"x", "then"}, "if x then", false},
-		{"compact )then", []string{"x)then"}, "if x)then", false},
-		{"then in other casing", []string{"x", "THEN"}, "if x THEN", false},
-		{"then with trailing text", []string{"x", "then", "extra"}, "if x then extra", true},
+		{"then-less header", "if x", false},
+		{"bare if", "if", false},
+		{"then at the end", "if x then", false},
+		{"then then spaces", "if x then   ", false},
+		{"compact )then", "if (x)then", false},
+		{"text after then", "if x then extra", true},
+		{"tab before then", "if x\tthen extra", true},
+		{"text after compact )then", "if (x)then extra", true},
+		{"then in other casing", "if x THEN extra", false},
+		{"then inside a name", "if athena then extra", false},
+		{"then running into a name", "if x thenx", false},
+		{"then followed by an operator", "if x then+1", true},
+		{"then inside a quoted literal after a space", `if "a then b" == c then`, false},
+		{"then after a closed literal", `if x == "a" then b`, true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if got := missingThen(test.tail, test.maskedCode); got != test.want {
-				t.Fatalf("missingThen(%q, %q) = %v, want %v", test.tail, test.maskedCode, got, test.want)
+			if got := textAfterThen(test.text); got != test.want {
+				t.Fatalf("textAfterThen(%q) = %v, want %v", test.text, got, test.want)
 			}
 		})
 	}

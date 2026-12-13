@@ -1,0 +1,20 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Anti-example for the malformed-header check: an if header without then is
+// complete, its condition the rest of the line, and it pairs with endif like
+// any if. A comment after then is not text after then, and a then inside a
+// longer name or a quoted string is the first-then cut, not a tail.
+
+if pieces >= 3
+    pieces = 0
+endif
+if (pieces == 0) // reset
+    pieces = 1
+else
+    pieces = 2
+endif
+if pieces == 1 then // done
+endif
+if label == "then" then
+endif
+
+// expect: none

@@ -108,13 +108,15 @@ func scanTreeBlocks(tree *syntax.Tree, f *flow) (blocks []block, malformed []Fin
 }
 
 // malformedHeaderFindings reports the documented malformed header forms
-// over the parsed tree's statements: an if header without then, an if
-// header whose first-then cut leaves no condition at all (quirk 4), a bare
-// selectCase, and a bare until. The parser's statement kinds recognize
-// the headers — the leading keyword and the quote state come from the
-// lexer, so the check no longer scans for line-initial keywords itself —
-// while the if form's exact-case gate and the then shape stay the shipped
-// text judgments the messages were written against. Every other way a
+// over the parsed tree's statements: an if header whose first-then cut
+// leaves no condition at all (quirk 4), an if header with text after its
+// then, a bare selectCase, and a bare until. A header without then is
+// complete — the condition is the rest of the line — and stays silent
+// (docs/grammar.md, the then-less header row). The parser's statement
+// kinds recognize the headers — the leading keyword and the quote state
+// come from the lexer, so the check no longer scans for line-initial
+// keywords itself — while the if form's exact-case gate stays the shipped
+// text judgment the messages were written against. Every other way a
 // header can look malformed stays ambiguous and silent, as shipped.
 func malformedHeaderFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
@@ -132,18 +134,18 @@ func malformedHeaderFindings(tree *syntax.Tree) []Finding {
 			if fields[0] != ifBlock.opening {
 				return
 			}
-			if missingThen(fields[1:], line.maskedCode) {
-				findings = append(findings, Finding{stmt.Line, Error, missingThenMessage})
-				return
-			}
 			if stmt.Condition == "" {
 				// Quirk 4: the cut at the first `then` left no condition
-				// between if and then — `if then`, or a then-led spelling
-				// such as `if thenX == 1 then`, which cuts at the first
-				// character. The dial (docs/grammar.md, quirk 4) reports the
-				// empty condition here; a cut that leaves a truncated
+				// between if and then — a bare `if`, `if then`, or a then-led
+				// spelling such as `if thenX == 1 then`, which cuts at the
+				// first character. The dial (docs/grammar.md, quirk 4) reports
+				// the empty condition here; a cut that leaves a truncated
 				// condition draws no separate finding.
 				findings = append(findings, Finding{stmt.Line, Error, missingIfConditionMessage})
+				return
+			}
+			if textAfterThen(stmt.Text) {
+				findings = append(findings, Finding{stmt.Line, Error, textAfterThenMessage})
 			}
 		case syntax.SelectCase:
 			if stmt.Condition == "" {
@@ -158,18 +160,35 @@ func malformedHeaderFindings(tree *syntax.Tree) []Finding {
 	return findings
 }
 
-// missingThen mirrors blockBoundary's then shape: the header must end with
-// then, allowing the compact )then form. A then in other casing keeps the
-// header's validity ambiguous, so it does not count as missing.
-func missingThen(tail []string, maskedCode string) bool {
-	if len(tail) >= 2 && tail[len(tail)-1] == "then" {
+// textAfterThen reports whether an if header continues after the then
+// that ends its condition. The cut is the parser's: the first exact-case
+// then after the keyword, matched as a substring. Only a then that stands
+// as its own word outside a quoted literal counts — after a space or a
+// closing parenthesis, and not running on into a name — so a cut inside a
+// longer name or a quoted string stays quirk 4's truncated cut, which draws no separate finding. The text
+// is the statement without its comment, so a comment after then is silent.
+func textAfterThen(text string) bool {
+	rest := text[len(ifBlock.opening):]
+	idx := strings.Index(rest, "then")
+	if idx <= 0 {
 		return false
 	}
-	if strings.HasSuffix(maskedCode, ")then") {
+	if masked, _ := maskStrings(rest); masked[idx] != 't' {
+		// The cut fell inside a quoted literal.
 		return false
 	}
-	if len(tail) >= 1 && strings.EqualFold(tail[len(tail)-1], "then") {
+	if before := rest[idx-1]; before != ' ' && before != '\t' && before != ')' {
 		return false
 	}
-	return !strings.HasSuffix(strings.ToLower(maskedCode), ")then")
+	tail := rest[idx+len("then"):]
+	if tail != "" && isNameByte(tail[0]) {
+		return false
+	}
+	return strings.TrimSpace(tail) != ""
+}
+
+// isNameByte matches the lexer's name characters (internal/syntax/lex.go):
+// a letter, a digit, an underscore, or any byte of a non-ASCII character.
+func isNameByte(c byte) bool {
+	return c == '_' || c >= 0x80 || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
 }
