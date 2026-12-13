@@ -11,7 +11,7 @@ This is not the acceptance suite. `tools/acceptance/` pins the public CLI
 contract (arguments, streams, exit status, line numbers); the table tests under
 `cmd/pcm-lint/` and `internal/lint/` pin the check logic. The corpus pins the
 per-quirk shapes end to end, one fragment per behavior the guide documents, so a
-rule change that alters output fails a small, named file instead of a 108-case
+rule change that alters output fails a small, named file instead of a 109-case
 manifest or a table row.
 
 ## Layout

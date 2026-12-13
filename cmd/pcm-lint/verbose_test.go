@@ -17,7 +17,7 @@ func TestLintVerboseRejectsTheVeSpelling(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "job", "message(\"ready\")\n")
 	checkRun(t, dir, []string{"-ve", "job"}, "",
-		"Unknown option \"-ve\".\nUsage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE...\n", 2)
+		"Unknown option \"-ve\".\nUsage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--version] [--] FILE...\n", 2)
 }
 
 func TestLintVerboseAfterEndOfOptionsIsAFileName(t *testing.T) {

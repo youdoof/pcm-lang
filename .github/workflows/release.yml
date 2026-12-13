@@ -10,8 +10,9 @@ permissions:
 
 jobs:
   # Build each target with the flags recorded in the release verification
-  # (README "Build and test"), run the 81-case CLI acceptance suite on a real
-  # OS of that target, and hand the exact built binary to the publish job.
+  # (README "Build and test"), stamp the tag as the --version value, run the
+  # CLI acceptance suite on a real OS of that target (expecting the stamped
+  # tag), and hand the exact built binary to the publish job.
   linux:
     runs-on: ubuntu-latest
     steps:
@@ -28,10 +29,11 @@ jobs:
         run: |
           mkdir -p dist/linux
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 \
-            go build -buildvcs=false -trimpath -o dist/linux/pcm-lint ./cmd/pcm-lint
+            go build -buildvcs=false -trimpath \
+            -ldflags "-X main.version=$GITHUB_REF_NAME" -o dist/linux/pcm-lint ./cmd/pcm-lint
 
       - name: Acceptance
-        run: python3 tools/acceptance/run_acceptance.py --exe dist/linux/pcm-lint
+        run: python3 tools/acceptance/run_acceptance.py --exe dist/linux/pcm-lint --expect-version "$GITHUB_REF_NAME"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -55,10 +57,11 @@ jobs:
         run: |
           mkdir -p dist/windows
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v1 \
-            go build -buildvcs=false -trimpath -o dist/windows/pcm-lint.exe ./cmd/pcm-lint
+            go build -buildvcs=false -trimpath \
+            -ldflags "-X main.version=$GITHUB_REF_NAME" -o dist/windows/pcm-lint.exe ./cmd/pcm-lint
 
       - name: Acceptance
-        run: pwsh tools/acceptance/run_acceptance.ps1 -ExePath dist/windows/pcm-lint.exe
+        run: pwsh tools/acceptance/run_acceptance.ps1 -ExePath dist/windows/pcm-lint.exe -ExpectVersion $env:GITHUB_REF_NAME
 
       - uses: actions/upload-artifact@v4
         with:

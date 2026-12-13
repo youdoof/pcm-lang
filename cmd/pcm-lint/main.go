@@ -10,7 +10,7 @@ import (
 	"pcm-lang/internal/lint"
 )
 
-const usageLine = "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--] FILE..."
+const usageLine = "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--version] [--] FILE..."
 
 const usage = usageLine + `
 
@@ -25,6 +25,8 @@ Options:
         Print coverage notes after each file's findings: the content lines read and skipped for unclosed quoting, blocks paired by kind and dropped as uncertain, and, when nothing in a non-empty file was recognized, a note saying so. The notes never change a finding, its order, or the exit status.
   --help, -h
         Print this usage text and exit.
+  --version
+        Print the version and exit: the release tag for a release build, dev for a local build.
   --
         End the options, so a file name after it may start with a dash.
 
@@ -67,7 +69,14 @@ Extra checks, on with --extra-warnings:
 The repository's linter guide (docs/lint.md) describes every check with examples.
 `
 
-var errHelp = errors.New("help requested")
+// version is stamped at release time with -ldflags "-X main.version=<tag>";
+// an unstamped build reports dev.
+var version = "dev"
+
+var (
+	errHelp    = errors.New("help requested")
+	errVersion = errors.New("version requested")
+)
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -78,6 +87,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		if errors.Is(err, errHelp) {
 			fmt.Fprint(stdout, usage)
+			return 0
+		}
+		if errors.Is(err, errVersion) {
+			fmt.Fprintf(stdout, "pcm-lint %s\n", version)
 			return 0
 		}
 		fmt.Fprintln(stderr, err)
@@ -118,6 +131,9 @@ func fileArguments(args []string) ([]string, lint.Options, error) {
 		}
 		if options && (arg == "--help" || arg == "-h") {
 			return nil, lint.Options{}, errHelp
+		}
+		if options && arg == "--version" {
+			return nil, lint.Options{}, errVersion
 		}
 		if options && (arg == "--external-params" || arg == "-e") {
 			lintOptions.ExternalParams = true

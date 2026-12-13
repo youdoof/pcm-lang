@@ -35,6 +35,9 @@ $LASTEXITCODE
 echo $?
 ```
 
+Run `./pcm-lint --version` to see which release you have; it prints the
+release tag, such as `pcm-lint v0.3.0`, or `pcm-lint dev` for a local build.
+
 Supply one or more file paths; the suffix can be anything or absent. Use `--`
 before a name beginning with `-`, for example `./pcm-lint -- -setup`. Files can
 mix UTF-8 (including a BOM) and Windows-1252 in the same run.
@@ -119,6 +122,9 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 go build \
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v1 go build \
   -buildvcs=false -trimpath -o "$release/windows-11-x64/pcm-lint.exe" ./cmd/pcm-lint
 ```
+
+A release build adds `-ldflags "-X main.version=<tag>"` so `--version` reports
+the tag; without it the binary reports `dev`.
 
 The Go tests launch a host-native build and check stdout, stderr, and exit status.
 To smoke-test the release binaries, copy each executable and the two reference
