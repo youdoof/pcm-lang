@@ -63,7 +63,7 @@ jobs:
             -ldflags "-X main.version=$GITHUB_REF_NAME" -o dist/linux/pcm-lint ./cmd/pcm-lint
 
       - name: Acceptance
-        run: python3 tools/acceptance/run_acceptance.py --exe dist/linux/pcm-lint --expect-version "$GITHUB_REF_NAME"
+        run: go run ./cmd/acceptcheck --exe dist/linux/pcm-lint --expect-version "$GITHUB_REF_NAME"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -93,7 +93,8 @@ jobs:
             -ldflags "-X main.version=$GITHUB_REF_NAME" -o dist/windows/pcm-lint.exe ./cmd/pcm-lint
 
       - name: Acceptance
-        run: pwsh tools/acceptance/run_acceptance.ps1 -ExePath dist/windows/pcm-lint.exe -ExpectVersion $env:GITHUB_REF_NAME
+        shell: bash
+        run: go run ./cmd/acceptcheck --exe dist/windows/pcm-lint.exe --expect-version "$GITHUB_REF_NAME"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
