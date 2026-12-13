@@ -20,6 +20,9 @@ A parameter a **PCM script** reads without assigning it in that script. Its valu
 **PCM linter**:
 A tool that reports potential problems in a **PCM script** without executing it.
 
+**Reference implementation**:
+The PCM implementation shipped inside CALYPSO 2021. Its behavior defines what a **PCM script** does; the **PCM linter**'s maintainers treat it as behavioral ground truth, and a claim about it enters public material only as **Observed in CALYPSO**.
+
 **Grammar document**:
 A formal, evidence-labeled description of **PCM**'s syntax — statement forms, token rules, and expression grammar — serving as the contract a tool checks **PCM** constructs against, as distinct from the prose **PCM Language Reference**.
 
