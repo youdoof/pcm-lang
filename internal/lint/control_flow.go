@@ -3,7 +3,7 @@ package lint
 import "pcm-lang/internal/syntax"
 
 const (
-	missingThenMessage        = "The if statement is missing its then."
+	textAfterThenMessage      = "This if line has text after then. Move it to its own line inside the block."
 	missingIfConditionMessage = "The if statement is missing its condition."
 	missingTestMessage        = "The selectCase statement is missing its test expression."
 	missingConditionMessage   = "The until statement is missing its condition."

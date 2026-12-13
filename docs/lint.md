@@ -167,14 +167,15 @@ Default because the target is named, not guessed: the warning fires only on an a
 
 A header line that starts a block but is not a valid header of that block. Exactly four forms are reported:
 
-- an `if` without `then`:
+- an `if` line with text after its `then` — a statement, a literal, or anything else that is not a comment. A header without `then` is complete and stays silent: its condition is the rest of the line, and it pairs with `endif` like any `if` (see the [then-less header row](grammar.md#the-quirk-table)):
 
   ```text
-  if pieces >= 3
+  if pieces >= 3 then pieces = 0
+  endif
   ```
-  → `job:1: error: The if statement is missing its then.`
+  → `job:1: error: This if line has text after then. Move it to its own line inside the block.`
 
-- an `if` whose header ends at `then` with no condition between `if` and `then` — the [first-`then` cut](grammar.md#the-quirk-table) left nothing to test, whether the header is bare (`if then`) or a `then`-led spelling cut at its first character (`if thenX == 1 then`):
+- an `if` whose header has no condition before `then` — the [first-`then` cut](grammar.md#the-quirk-table) left nothing to test, whether the header is a bare `if`, `if then`, or a `then`-led spelling cut at its first character (`if thenX == 1 then`):
 
   ```text
   if then
@@ -196,9 +197,9 @@ A header line that starts a block but is not a valid header of that block. Exact
   ```
   → `job:1: error: The until statement is missing its condition.`
 
-**Documented:** the manual defines the complete forms these headers are missing parts of — `if` with `then` and the condition between them, `selectCase` with a test expression, and `until` with a condition ("PCM functions: Conditions/Loops", pp. 1-126–1-129). That CALYPSO draws the message shown for a malformed header is unverified (not verified on an installed 2021 build); the message names the missing completion.
+**Documented:** the manual defines the complete forms these headers depart from — an `if` opening line that writes the condition between `if` and `then`, with the block's statements on the lines that follow, `selectCase` with a test expression, and `until` with a condition ("PCM functions: Conditions/Loops", pp. 1-126–1-129). That CALYPSO draws the message shown for a malformed header is unverified (not verified on an installed 2021 build); the message names what the line is missing or carries in excess.
 
-This is the one place where the linter reports a malformed-looking header line rather than staying silent: the four forms are unambiguous, so the check can distinguish them from headers it cannot be sure about. Anything else malformed about a header — keyword casing, odd quoting, a header that could be something else — stays silent here, and a first-`then` cut that leaves a truncated condition — text, but not the condition that was written — draws no separate finding; the [case-structure](#case-structure-error), [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error), and [bare non-Boolean condition](#bare-non-boolean-condition-error) checks name the shapes the parse does see.
+This is the one place where the linter reports a malformed-looking header line rather than staying silent: the four forms are unambiguous, so the check can distinguish them from headers it cannot be sure about. Anything else malformed about a header — keyword casing, odd quoting, a header that could be something else — stays silent here, and a first-`then` cut that leaves a truncated condition — text, but not the condition that was written — draws no separate finding, even though the rest of the line then follows a `then`: only a `then` standing as its own word outside a quoted literal starts the text-after-`then` form; the [case-structure](#case-structure-error), [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error), and [bare non-Boolean condition](#bare-non-boolean-condition-error) checks name the shapes the parse does see.
 
 ### `caseElse` with no `case` (error)
 

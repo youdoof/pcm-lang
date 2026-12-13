@@ -14,6 +14,9 @@ func TestBlockBoundaryRecognizesReliableOpenersAndClosers(t *testing.T) {
 	}{
 		{"if header ending in then", "if x then", ifBlock, false, true},
 		{"compact )then header", "if (x)then", ifBlock, false, true},
+		{"then-less if header", "if x", ifBlock, false, true},
+		{"if header with text after then", "if x then y", ifBlock, false, true},
+		{"folded IF header stays uncertain", "IF x then", ifBlock, false, false},
 		{"endif closer", "endif", ifBlock, true, true},
 		{"endif with trailing text is malformed", "endif extra", ifBlock, true, false},
 		{"folded endif spelling is not a boundary at all", "EndIf", blockKind{}, false, false},

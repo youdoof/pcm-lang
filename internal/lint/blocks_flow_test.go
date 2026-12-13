@@ -27,11 +27,18 @@ func TestTerminatorFindingsOverTheTree(t *testing.T) {
 		},
 		{
 			name:   "a malformed opener silences its own and its ancestor's kind",
+			source: "if a then\nIF b\nendif\n",
+		},
+		{
+			// A then-less header is a reliable opener: the reference pairs if
+			// blocks by their if and endif lines alone.
+			name:   "a then-less if header pairs like any if",
 			source: "if a then\nif b\nendif\n",
+			want:   []Finding{{1, Error, "Missing endif for this if block."}},
 		},
 		{
 			name:   "other kinds keep reporting around a malformed opener",
-			source: "for i = 1 to 2\nif b\n",
+			source: "for i = 1 to 2\nIF b\n",
 			want:   []Finding{{1, Error, "Missing next for this for block."}},
 		},
 		{
@@ -123,8 +130,13 @@ func TestTreeWalkDroppedCount(t *testing.T) {
 		},
 		{
 			name:   "a malformed opener drops its block",
-			source: "if a\nendif\n",
+			source: "IF a\nendif\n",
 			want:   1,
+		},
+		{
+			name:   "a then-less if header is not dropped",
+			source: "if a\nendif\n",
+			want:   0,
 		},
 		{
 			name:   "an unclosed reliable block still counts as returned",
@@ -133,7 +145,7 @@ func TestTreeWalkDroppedCount(t *testing.T) {
 		},
 		{
 			name:   "a malformed opener silencing its kind drops both",
-			source: "if a then\nif b\nendif\n",
+			source: "if a then\nIF b\nendif\n",
 			want:   2,
 		},
 		{

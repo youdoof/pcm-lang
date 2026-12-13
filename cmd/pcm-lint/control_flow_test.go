@@ -4,13 +4,24 @@ import "testing"
 
 func TestLintMalformedBlockHeaders(t *testing.T) {
 	dir := t.TempDir()
-	writeScript(t, dir, "headers", "if total > 1\nif\nselectCase\nuntil\n")
+	writeScript(t, dir, "headers", "if total > 1 then total = 0\nendif\nif\nendif\nselectCase\nuntil\n")
 	checkRun(t, dir, []string{"headers"},
-		"headers:1: error: The if statement is missing its then.\n"+
-			"headers:2: error: The if statement is missing its then.\n"+
-			"headers:3: error: The selectCase statement is missing its test expression.\n"+
-			"headers:4: error: The until statement is missing its condition.\n"+
-			"headers:4: error: This until closes the selectCase block opened at line 3. Close each block with its own closing keyword.\n", "", 1)
+		"headers:1: error: This if line has text after then. Move it to its own line inside the block.\n"+
+			"headers:3: error: The if statement is missing its condition.\n"+
+			"headers:5: error: The selectCase statement is missing its test expression.\n"+
+			"headers:6: error: The until statement is missing its condition.\n"+
+			"headers:6: error: This until closes the selectCase block opened at line 5. Close each block with its own closing keyword.\n", "", 1)
+}
+
+func TestLintThenLessIfHeader(t *testing.T) {
+	dir := t.TempDir()
+	// A header without then is complete: its condition is the rest of the
+	// line, and it pairs with endif like any if. A comment after then is
+	// not text after then.
+	writeScript(t, dir, "closed", "if total > 1\n    total = 0\nendif\nif (total == 0) // reset\n    total = 1\nendif\nif total == 1 then // done\nendif\n")
+	writeScript(t, dir, "unclosed", "if total > 1\n    total = 0\n")
+	checkRun(t, dir, []string{"closed", "unclosed"},
+		"unclosed:1: error: Missing endif for this if block.\n", "", 1)
 }
 
 func TestLintFormedBlockHeadersStayQuiet(t *testing.T) {

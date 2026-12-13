@@ -1,0 +1,15 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Text after the then of an if header is reported, whether a statement or a
+// literal, and after the compact )then form too. An unclosed then-less if
+// draws the missing terminator like any if.
+
+if pieces >= 3 then pieces = 0
+endif
+if (pieces == 0)then "reset"
+endif
+if pieces > 1
+    pieces = 1
+
+// expect: 6: error: This if line has text after then. Move it to its own line inside the block.
+// expect: 8: error: This if line has text after then. Move it to its own line inside the block.
+// expect: 10: error: Missing endif for this if block.
