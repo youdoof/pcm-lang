@@ -1,8 +1,10 @@
 name: CI
 
+# Any branch: origin only ever receives master, and the private CI mirror
+# receives feature branches from `make premerge`.
 on:
   push:
-    branches: [master]
+    branches: ["**"]
   pull_request:
 
 permissions:
