@@ -294,9 +294,10 @@ func caseElseTail(text string) string {
 // about truth), and each message stays neutral about intent the way the
 // case-twin message does.
 const (
-	forHeaderSplitMessage = "This for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end. Rename the name that holds the keyword's spelling."
-	keywordPrefixMessage  = "The name %s starts with the spelling of the keyword %s. Rename it if the overlap was not intended."
-	keywordNameMessage    = "PCM reads this line as the %s statement, not an assignment to a name. Use a name that is not spelled like a keyword."
+	forHeaderSplitMessage  = "This for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end. Rename the name that holds the keyword's spelling."
+	keywordPrefixMessage   = "The name %s starts with the spelling of the keyword %s. Rename it if the overlap was not intended."
+	keywordNameMessage     = "This line is read as the %s statement, not an assignment to a name. Use a name that is not spelled like a keyword."
+	closingWordNameMessage = "The name %s is spelled like the keyword %s; inside an open %s block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword."
 )
 
 // extraQuirkFindings reports the quirks whose dial puts them behind
@@ -312,8 +313,10 @@ const (
 //     stays clean, and a clean header draws nothing from quirk 5.
 //   - quirk 8, an assignment target whose name starts with a statement
 //     keyword's spelling.
-//   - quirk 25, a line that leads with a statement keyword followed by =:
-//     the parser reads it as that keyword's statement, not an assignment.
+//   - quirk 25, a line that leads with a keyword followed by =: either the
+//     parser reads it as that keyword's statement, not an assignment, or —
+//     a closing word with no block of its kind open — it is an assignment
+//     whose name would turn into the keyword inside that block.
 func extraQuirkFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
@@ -341,8 +344,11 @@ func extraQuirkFindings(tree *syntax.Tree) []Finding {
 }
 
 // keywordAsNameFinding reports quirk 25's warning for a line that leads
-// with a statement keyword followed by =: the parser reads that line as the
-// keyword's statement, not an assignment.
+// with a keyword followed by =. The parser's verdict picks the message: a
+// line it read as the keyword's statement draws the statement reading; a
+// closing word it left a command line — no block of the word's kind was
+// open — is a name, and the warning names the block in which the same line
+// would read as the keyword instead.
 func keywordAsNameFinding(stmt *syntax.Stmt) (Finding, bool) {
 	fields := strings.Fields(stmt.Text)
 	if len(fields) < 2 {
@@ -351,6 +357,10 @@ func keywordAsNameFinding(stmt *syntax.Stmt) (Finding, bool) {
 	keyword := statementKeyword(fields[0])
 	if keyword == "" || !strings.HasPrefix(strings.TrimSpace(stmt.Text[len(fields[0]):]), "=") {
 		return Finding{}, false
+	}
+	if block, closing := syntax.ClosingWordBlock(fields[0]); closing &&
+		(stmt.Kind == syntax.Assignment || stmt.Kind == syntax.Expression) {
+		return Finding{stmt.Line, Warning, fmt.Sprintf(closingWordNameMessage, fields[0], keyword, syntax.BlockName(block))}, true
 	}
 	return Finding{stmt.Line, Warning, fmt.Sprintf(keywordNameMessage, keyword)}, true
 }

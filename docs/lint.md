@@ -343,6 +343,17 @@ job:1: error: This endif closes no open block. Remove it or add the block it sho
 
 The same check covers an `else` with no open `if`, a second `else` for one `if`, an `endSelect` or `until` with no open block of their own kind, and a `case` or `caseElse` with no open `selectCase`.
 
+A closing or branch word followed by a lone `=` is a closer only while a block of its own kind is open. Otherwise the line is an ordinary assignment, and this check stays silent on it:
+
+```text
+until = 3
+if ready then
+    case = 1
+endif
+```
+
+Neither line is a stray closer: no `repeat` is open at line 1 and no `selectCase` at line 3, so the linter reads both as assignments to parameters named `until` and `case`. The [keyword-used-as-a-name](#keyword-used-as-a-name-warning) warning flags such names behind `-x`. A bare stray closer, or one carrying a condition or a match list (`endif`, `until x > 3`, `case 1`), is still reported here.
+
 An `until` with no open `repeat` closes no open block whether it is bare or carries a condition, and the bare shape is also the [malformed-header check](#malformed-block-header-error)'s fourth form — so that one line draws both findings:
 
 ```text
@@ -745,20 +756,34 @@ Behind `-x` because `form`, `toolbox`, and `nextstep` are all legal, ordinary na
 
 ### Keyword used as a name (warning)
 
-A line that leads with a statement keyword followed by `=` is read as that keyword's statement, not an assignment:
+A line that leads with a keyword followed by `=`. Only `if`, `for`, `repeat`, `goto`, and `selectCase` begin a statement, so a line that leads with one of them followed by `=` is read as that statement, not an assignment:
+
+```text
+goto = 1
+```
+
+```text
+job:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.
+job:1: warning: This line is read as the goto statement, not an assignment to a name. Use a name that is not spelled like a keyword.
+```
+
+The closing and branch words `else`, `endif`, `until`, `case`, `caseElse`, and `endSelect` are keywords only while a block of their own kind is open. Inside that block the line keeps the keyword reading and draws the same statement warning. With no such block open, at the top level or inside a block of another kind, the line is an ordinary assignment, and the warning names the block in which it would change meaning:
 
 ```text
 case = 1
+repeat
+    tries = 1
+until = 3
 ```
 
 ```text
-job:1: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.
-job:1: warning: PCM reads this line as the case statement, not an assignment to a name. Use a name that is not spelled like a keyword.
+job:1: warning: The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.
+job:4: warning: This line is read as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword.
 ```
 
-**Linter-only:** the parser's classification is checkable in this repository, and the name the line looks like it assigns is legal by the documented rules (pp. 1-10, 1-60) — the warning reports the reading, not a defect against a documented rule.
+**Linter-only:** the parser's classification is checkable in this repository, and the name the line looks like it assigns is legal by the documented rules (pp. 1-10, 1-60). The warning reports the reading, not a defect against a documented rule.
 
-The reading is not confined to the warning: every mode parses the line as that keyword's statement, so the default checks judge the statement they see, and a keyword-as-name line can draw an error about a statement its author never wrote. The `case = 1` line above draws the error in every mode, from the [case-structure check](#case-structure-error); `-x` adds the warning. Likewise `until = 3` draws `job:1: error: This until closes no open block.` from the [stray-closer check](#stray-or-wrong-kind-closer-error); `if = 1` reads as an `if` header missing its `then`, and `goto = 1` as a `goto` missing its destination. The `-x` warning is added on top of whatever the default checks already said, never instead of them. Two lead keywords stay silent in default mode: `for = 1` sits under the malformed-`for`-header silence, and `selectCase = 1` carries text after the keyword, so it is not one of the four bare forms the [malformed-header check](#malformed-block-header-error) reports.
+A statement reading is not confined to the warning. Every mode parses the line as that keyword's statement, so the default checks judge the statement they see, and the line can draw an error about a statement its author never wrote. `if = 1` reads as an `if` header missing its `then`, and `goto = 1` as a `goto` without one destination. The `-x` warning is added on top of whatever the default checks already said, never instead of them. Two lead keywords stay silent in default mode: `for = 1` falls under the malformed-`for`-header silence, and `selectCase = 1` carries text after the keyword, so it is not one of the four bare forms the [malformed-header check](#malformed-block-header-error) reports. A closing word assigned outside its own block draws nothing in default mode, because it is an assignment like any other.
 
 Behind `-x` because the author may have meant exactly what the parser read.
 

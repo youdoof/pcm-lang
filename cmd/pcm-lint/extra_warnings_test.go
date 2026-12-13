@@ -116,3 +116,33 @@ READY = 1
 `)
 	checkRun(t, dir, []string{"-x", "quiet.para"}, "", "", 0)
 }
+
+// Quirk 25 after the closing-word correction (Linter-only): a closing or
+// branch word followed by = is a name when no block of its own kind is
+// open, so the default run stays silent and -x names the block in which
+// the line would read as the keyword. then is no keyword at the head of a
+// line, so it stays silent in both modes. Inside its own block the word
+// keeps its keyword reading, and -x says so.
+func TestLintClosingWordsAsNames(t *testing.T) {
+	dir := t.TempDir()
+	writeScript(t, dir, "top.para", "until = 3\ncase = 1\ncaseElse = 1\nelse = 1\nendif = 1\nthen = 1\nendSelect = 1\n")
+	writeScript(t, dir, "inblock.para", "repeat\n    tries = 1\nuntil = 3\nselectCase k\ncase = 1\n    tray = 2\nendSelect\nif ready then\n    tray = 1\nelse = 1\n    tray = 2\nendif\n")
+	name := func(line int, word, block string) string {
+		return warning("top.para", line, "The name "+word+" is spelled like the keyword "+word+"; inside an open "+block+
+			" block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.")
+	}
+	statement := func(line int, word string) string {
+		return warning("inblock.para", line, "This line is read as the "+word+" statement, not an assignment to a name. Use a name that is not spelled like a keyword.")
+	}
+	checkRun(t, dir, []string{"top.para", "inblock.para"}, "", "", 0)
+	checkRun(t, dir, []string{"-x", "top.para", "inblock.para"},
+		name(1, "until", "repeat")+
+			name(2, "case", "selectCase")+
+			name(3, "caseElse", "selectCase")+
+			name(4, "else", "if")+
+			name(5, "endif", "if")+
+			name(7, "endSelect", "selectCase")+
+			statement(3, "until")+
+			statement(5, "case")+
+			statement(10, "else"), "", 0)
+}
