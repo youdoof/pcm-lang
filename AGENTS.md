@@ -12,7 +12,7 @@ Run `make verify` before calling any change done. The Makefile lists the chain. 
 - `check-docs` requires each rule section in `docs/lint.md` to name a finding kind (`error`/`warning`) and carry exactly one evidence label or the unverified clause.
 - `cover` sets a statement-coverage floor for `internal/lint`, defined in the Makefile. Raise it as coverage grows. Never lower it to get a change through.
 - `corpus` runs the built binary over `tools/corpus/`. Each fragment pins its findings exactly, so any unexpected or missing finding fails.
-- `make release-smoke` runs the 109-case acceptance suite in `tools/acceptance/`. Its manifest pins exact CLI output, so a CLI change fails it until the manifest is updated on purpose. CI also runs the suite on Ubuntu and Windows.
+- `release-smoke` runs the 109-case acceptance suite in `tools/acceptance/` against a host-native build. Its manifest pins exact CLI output, so a CLI change fails it until the manifest is updated on purpose. CI also runs it on Ubuntu and Windows, against a binary built with the release flags.
 - `make corpus-real` reports drift against the Git-ignored real-world corpus in `.scratch/corpus/`. It never gates anything: harvested scripts are evidence, never fixtures.
 - No gate needs a new dependency.
 
@@ -27,6 +27,8 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - CI: green on ubuntu-latest and windows-latest (run 48696942983, 2026-12-11)
 - acceptance, verbose coverage: green on ubuntu-latest and windows-latest (2026-12-11)
 - corpus: green in CI on ubuntu-latest (run 49057691903, 2026-12-13)
+- CI acceptance with release build flags and stamped version; least-privilege tokens, concurrency, timeouts and SHA-pinned actions: wired, unexercised (2026-12-13)
+- release gate job (green CI on the tagged commit), `make verify` in the release run, draft release with `--verify-tag`: wired, unexercised (2026-12-13)
 
 ## Known debts
 

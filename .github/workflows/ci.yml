@@ -5,30 +5,44 @@ on:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
+# One run per ref: a newer push to a pull request cancels the older run.
+# Runs on master are never cancelled; each commit there keeps its own result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
 
       - name: Verify
         run: make verify
 
-  # Run the CLI acceptance suite against a host-native build on both
-  # target OSes, so the published behavior is exercised on every change.
+  # Run the CLI acceptance suite on both target OSes against a binary built
+  # with the release job's exact flags and a stamped placeholder tag, so a
+  # green CI run predicts a green release run.
   acceptance:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      CI_VERSION: v0.0.0-ci
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
 
@@ -37,12 +51,14 @@ jobs:
         run: |
           suffix=""
           if [ "${{ matrix.os }}" = "windows-latest" ]; then suffix=".exe"; fi
-          go build -o "${{ runner.temp }}/accept/pcm-lint$suffix" ./cmd/pcm-lint
+          CGO_ENABLED=0 GOARCH=amd64 GOAMD64=v1 \
+            go build -buildvcs=false -trimpath \
+            -ldflags "-X main.version=$CI_VERSION" -o "${{ runner.temp }}/accept/pcm-lint$suffix" ./cmd/pcm-lint
 
       - name: Acceptance (Linux)
         if: matrix.os == 'ubuntu-latest'
-        run: python3 tools/acceptance/run_acceptance.py --exe "${{ runner.temp }}/accept/pcm-lint"
+        run: python3 tools/acceptance/run_acceptance.py --exe "${{ runner.temp }}/accept/pcm-lint" --expect-version "$CI_VERSION"
 
       - name: Acceptance (Windows)
         if: matrix.os == 'windows-latest'
-        run: pwsh tools/acceptance/run_acceptance.ps1 -ExePath "${{ runner.temp }}/accept/pcm-lint.exe"
+        run: pwsh tools/acceptance/run_acceptance.ps1 -ExePath "${{ runner.temp }}/accept/pcm-lint.exe" -ExpectVersion $env:CI_VERSION

@@ -4,22 +4,22 @@ How to publish a `pcm-lint` release. The tag-driven pipeline (`.github/workflows
 
 ## Preconditions
 
-1. `make verify` green.
-2. `make release-smoke` green against a host-native build.
-3. `master` pushed and its CI run green **on the commit to be tagged**. The machine-local pre-push guard refuses a `v*` tag otherwise; run `gh run list --branch master --limit 1` to check. Never tag past a red or pending run — investigate it first.
+1. `make verify` green. It includes the acceptance suite (`release-smoke`).
+2. `master` pushed and its CI run green **on the commit to be tagged**. The machine-local pre-push guard refuses a `v*` tag otherwise; run `gh run list --branch master --limit 1` to check. Never tag past a red or pending run — investigate it first.
 
 ## Tag and push
 
 1. Tag `master` with an annotated tag matching the prior pattern:
    `git tag -a vX.Y.Z -m "tag pcm-lint vX.Y.Z" master`
 2. Push `master` first, then the tag: `git push origin master && git push origin vX.Y.Z`.
-3. The pre-push guard allows `refs/tags/v*` but **blocks tag deletion**. To re-point a tag (e.g. the release run failed and the fix is now on `master`): `git tag -d vX.Y.Z && git tag -a vX.Y.Z -m "tag pcm-lint vX.Y.Z" master && git push --force origin vX.Y.Z`. A force-update matches the guard's `v*` carve-out; only re-point before any release has been published from that tag.
+3. The pre-push guard allows `refs/tags/v*` but **blocks tag deletion**. To re-point a tag (e.g. the release run failed and the fix is now on `master`): `git tag -d vX.Y.Z && git tag -a vX.Y.Z -m "tag pcm-lint vX.Y.Z" master && git push --force origin vX.Y.Z`. A force-update matches the guard's `v*` carve-out; only re-point before any release has been published from that tag. If the failed run already created a draft, delete it first (`gh release delete vX.Y.Z`, without `--cleanup-tag`), or the re-run cannot create the release.
 
 ## Watch the run
 
-1. `gh run watch <run-id>`; the run builds each target, runs acceptance on real runners, then publishes. Linux and Windows must both pass before `publish` runs.
-2. When green, confirm the release carries both archives and `SHA256SUMS.txt` (`gh release view vX.Y.Z --json assets`).
+1. `gh run watch <run-id>`; the run first checks that CI is green on the tagged commit, then builds each target, runs acceptance on real runners, and creates a **draft** release. Linux and Windows must both pass before `publish` runs.
+2. When green, confirm the draft carries both archives and `SHA256SUMS.txt` (`gh release view vX.Y.Z --json assets`).
 3. `--generate-notes` produces only the changelog link; edit the body to add a one-paragraph summary of what the release adds (`gh release edit vX.Y.Z --notes "..."`), keeping the changelog line.
+4. Publish the draft: `gh release edit vX.Y.Z --draft=false`. Nothing is public until this step.
 
 ## After publish
 
