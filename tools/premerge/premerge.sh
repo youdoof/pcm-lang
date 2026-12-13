@@ -21,11 +21,13 @@ sha="$(git rev-parse HEAD)"
 
 git push --force --quiet mirror "HEAD:refs/heads/$branch"
 
-# The run takes a few seconds to register after the push.
+# The run takes a few seconds to register after the push; the lookup can
+# fail in that window (on a fresh mirror the workflow itself is not yet
+# known), so keep polling through errors.
 run=""
 for _ in $(seq 1 30); do
     run="$(gh run list --repo "$repo" --workflow ci.yml --commit "$sha" --limit 1 \
-        --json databaseId --jq '.[0].databaseId // empty')"
+        --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)"
     [ -n "$run" ] && break
     sleep 2
 done
