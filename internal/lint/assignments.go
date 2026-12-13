@@ -85,7 +85,37 @@ func invalidTargetMessage(target string) (string, bool) {
 	if digitLeadingMultiTokenTarget(target) {
 		return "The assignment target " + target + " is not a valid parameter name, so nothing is assigned. Use a single name as the target.", true
 	}
+	if sign, ok := targetSign(target); ok {
+		return signedTargetMessage(target, sign), true
+	}
 	return "", false
+}
+
+// targetSign returns the first + or - the target text carries outside its
+// index brackets. In a value or a condition both characters are operators,
+// so no expression can spell a name that contains one; a sign inside the
+// brackets belongs to the index expression and is not part of the name.
+func targetSign(target string) (byte, bool) {
+	depth := 0
+	for i := 0; i < len(target); i++ {
+		switch c := target[i]; {
+		case c == '[':
+			depth++
+		case c == ']' && depth > 0:
+			depth--
+		case (c == '+' || c == '-') && depth == 0:
+			return c, true
+		}
+	}
+	return 0, false
+}
+
+// signedTargetMessage is the error for a target that carries a + or -
+// outside its index. It states the defect and the fix; whether CALYPSO
+// stores the value under that text is left to the guide.
+func signedTargetMessage(target string, sign byte) string {
+	return "The assignment target " + target + " contains " + string(sign) +
+		", which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores."
 }
 
 // indexedTargetBase returns the name an indexed assignment target is written

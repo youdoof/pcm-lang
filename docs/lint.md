@@ -487,6 +487,26 @@ The single-token digit-leading target and the two plain names keep their own mes
 
 Default because the check recognizes the exact written form: a digit-leading target followed by more tokens before one `=`.
 
+### Signed assignment target (error)
+
+An assignment target carries a `+` or a `-` outside its index brackets, as in `offset-1 = 3` or `-offset = 1`. In a value or a condition both characters are operators, so no later line can spell that name to read it back: `total = offset-1` reads `offset` minus `1`.
+
+```text
+offset-1 = 3
+-offset = 1
+```
+
+```text
+job:1: error: The assignment target offset-1 contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.
+job:2: error: The assignment target -offset contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.
+```
+
+**Linter-only:** the parser reads every `+` and `-` in a value or a condition as an operator, never as part of a name ([Names](grammar.md#names)), so no line the linter accepts can read a name that contains one. The manual documents `+` and `-` as arithmetic operators ("Arithmetic and comparative operators in PCM," p. 1-61), and its naming rule does not mention either character ("What are variables and parameters in PCM?", p. 1-10). Whether CALYPSO stores the value under the written target is unverified (not verified on an installed 2021 build).
+
+A sign inside the index, as in `offsets[i-1] = 2`, belongs to the index expression and stays silent, and so does a sign in the value, including a minus written against the `=` (`offset =-1`). A digit-leading target keeps its own message above when it reaches one, and a line that the [first-`=` split](#first--split-error) speaks for, such as `offset-1 == 3`, keeps that error alone.
+
+Default because the written characters decide it: a `+` or `-` before the `=` and outside the brackets.
+
 ### First-`=` split (error)
 
 The linter splits a command line at its first `=` character, not at an operator token. A quote or an opening parenthesis before that `=` stops the split, and the whole line is one expression. The check reports each line where that cut differs from what the line spells:

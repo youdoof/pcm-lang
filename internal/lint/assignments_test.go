@@ -78,6 +78,15 @@ func TestInvalidTargetMessage(t *testing.T) {
 			"The assignment target 5 KM K2 is not a valid parameter name, so nothing is assigned. Use a single name as the target.", true},
 		{"a valid name leading more tokens stays silent", "KM 5x", "", false},
 		{"one invalid token alone stays silent", "2x?", "", false},
+		{"a minus inside the name", "a-b", "The assignment target a-b contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.", true},
+		{"a plus inside the name", "a+b", "The assignment target a+b contains +, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.", true},
+		{"a leading minus", "-a", "The assignment target -a contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.", true},
+		{"a sign after the index", "x[1]-y", "The assignment target x[1]-y contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.", true},
+		{"a spaced minus between names", "a - b", "The assignment target a - b contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.", true},
+		{"a digit-leading spaced target keeps its message", "5 KM-1",
+			"The assignment target 5 KM-1 is not a valid parameter name, so nothing is assigned. Use a single name as the target.", true},
+		{"a minus inside the index stays silent", "a[i-1]", "", false},
+		{"a signed index stays silent", "a[-1]", "", false},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -85,6 +94,33 @@ func TestInvalidTargetMessage(t *testing.T) {
 			if invalid != test.want || message != test.message {
 				t.Fatalf("invalidTargetMessage(%q) = (%q, %v), want (%q, %v)",
 					test.target, message, invalid, test.message, test.want)
+			}
+		})
+	}
+}
+
+func TestTargetSign(t *testing.T) {
+	tests := []struct {
+		name   string
+		target string
+		sign   byte
+		found  bool
+	}{
+		{"plain name", "offset", 0, false},
+		{"minus in the name", "a-b", '-', true},
+		{"plus in the name", "a+b", '+', true},
+		{"first sign wins", "a+b-c", '+', true},
+		{"sign inside the index", "a[i-1]", 0, false},
+		{"sign inside a nested index", "a[b[i+1]]", 0, false},
+		{"sign after the index", "a[1]-b", '-', true},
+		{"stray closer does not go negative", "a]-b", '-', true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			sign, found := targetSign(test.target)
+			if sign != test.sign || found != test.found {
+				t.Fatalf("targetSign(%q) = (%q, %v), want (%q, %v)",
+					test.target, sign, found, test.sign, test.found)
 			}
 		})
 	}
@@ -160,6 +196,24 @@ func TestAssignmentFindings(t *testing.T) {
 			want: []Finding{
 				{1, Error, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target."},
 			},
+		},
+		{
+			name:   "a target with a sign",
+			source: "a-b = 3\n-a = 1\na+b = 2\n",
+			want: []Finding{
+				{1, Error, "The assignment target a-b contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores."},
+				{2, Error, "The assignment target -a contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores."},
+				{3, Error, "The assignment target a+b contains +, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores."},
+			},
+		},
+		{
+			name:   "a sign in the index or the value is not in the target",
+			source: "a[i-1] = 2\na[-1] = 2\nc = a-b\nc =-1\n",
+		},
+		{
+			// The first-= split (quirk 42) speaks for this line.
+			name:   "a signed target in a comparison split is left to the split",
+			source: "a-b == 3\n",
 		},
 		{
 			name:   "a statement head is not two names",
