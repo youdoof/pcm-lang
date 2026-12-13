@@ -46,5 +46,6 @@ These are follow-up candidates. Don't fix them silently. Each one gets its own t
 
 ## Conventions the gates cannot catch
 
+- Code changes go test-first, red before green, one slice at a time (the `tdd` skill). Write the expected findings first: a `tools/corpus/` fragment's `// expect:` lines, then `Analyze` table cases in `internal/lint`. Write each one before the code that produces it. Add a helper's unit test only for a branch `Analyze` cannot reach. The coverage floor catches missing tests, not tests written after the code.
 - Evidence labels follow `docs/reference/README.md`, which owns the label names. Whether a label fits its claim is a judgment call.
 - The public-surface check only knows its pattern list. Never paste material from `sources/` or `.scratch/` verbatim onto a public surface: this repo's GitHub remote, its issues and PRs, or any document shared off this machine.
