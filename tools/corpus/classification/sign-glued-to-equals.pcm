@@ -1,0 +1,10 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Anti-example for the value-slot error: a command line splits at its first
+// = before any operator is read, so a minus written against that = is the
+// sign of the value. Each line below is a plain assignment.
+
+offset =-1
+offsets[1] =-1
+offset=-pieces*2
+
+// expect: none

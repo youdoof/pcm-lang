@@ -1,6 +1,9 @@
 package syntax
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestParseFirstEqualsSplit(t *testing.T) {
 	tests := []struct {
@@ -23,7 +26,12 @@ func TestParseFirstEqualsSplit(t *testing.T) {
 		{"flag = a == b\n", SplitPlain, "", Assignment, "flag"},
 		{"count(x) == 1\n", SplitPlain, "", Expression, ""},
 		{"a <> b\n", SplitPlain, "", Expression, ""},
-		{"a =-1\n", SplitPlain, "", Expression, ""},
+		{"a =-1\n", SplitPlain, "", Assignment, "a"},
+		{"a[1] =-1\n", SplitPlain, "", Assignment, "a"},
+		{"a=-b\n", SplitPlain, "", Assignment, "a"},
+		{"x = a =-1\n", SplitPlain, "", Assignment, "x"},
+		{"count(x) =-1\n", SplitPlain, "", Expression, ""},
+		{"=-1\n", SplitPlain, "", Expression, ""},
 	}
 	for _, test := range tests {
 		t.Run(test.source, func(t *testing.T) {
@@ -51,5 +59,35 @@ func TestComparisonSplitKeepsTheTargetIndex(t *testing.T) {
 	tree, _ = Parse("a[i +] == b\n")
 	if tree.Stmts[0].TargetIndexExpr != nil || len(tree.Stmts[0].Diags) != 2 {
 		t.Fatalf("a broken index records its own diagnostic: %v", tree.Stmts[0].Diags)
+	}
+}
+
+// A minus glued to the first = is the value's sign: a =-1 parses exactly as
+// a = -1, with no diagnostic.
+func TestGluedSignIsThePlainAssignment(t *testing.T) {
+	for _, source := range []string{"a =-1\n", "a[1] =-1\n", "a=-b*2\n"} {
+		t.Run(source, func(t *testing.T) {
+			tree, _ := Parse(source)
+			stmt := tree.Stmts[0]
+			if stmt.Kind != Assignment || len(stmt.Diags) != 0 || stmt.Value == nil {
+				t.Fatalf("got kind %s, diags %v, value %v", stmt.Kind, stmt.Diags, stmt.Value)
+			}
+			spacedTree, _ := Parse(strings.Replace(source, "=", "= ", 1))
+			if got, want := stmt.Value.String(), spacedTree.Stmts[0].Value.String(); got != want {
+				t.Fatalf("value %s, want %s as with a space", got, want)
+			}
+		})
+	}
+}
+
+// A plus glued to the first = reads exactly as the spaced a = +1, whatever
+// the value slot then makes of a leading plus; the split adds no finding of
+// its own.
+func TestGluedPlusReadsAsTheSpacedForm(t *testing.T) {
+	glued, _ := Parse("a =+1\n")
+	spaced, _ := Parse("a = +1\n")
+	g, s := glued.Stmts[0], spaced.Stmts[0]
+	if g.Kind != s.Kind || g.Target != s.Target || len(g.Diags) != len(s.Diags) || g.ValueFailed != s.ValueFailed {
+		t.Fatalf("glued %s %q %v, spaced %s %q %v", g.Kind, g.Target, g.Diags, s.Kind, s.Target, s.Diags)
 	}
 }
