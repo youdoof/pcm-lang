@@ -100,7 +100,13 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 				return
 			}
 			// A line the first-= split reads otherwise than it is spelled
-			// has no comparison to group: quirk 42 names its defect.
+			// has no comparison to group: quirk 42 names its defect. A line
+			// holding merged operator characters has none either: the scan
+			// splits a pair such as -- that the lexer reads as one token,
+			// and quirk 44 names that pair.
+			if _, merged := mergedOperatorFinding(stmt); merged {
+				return
+			}
 			if stmt.Split == syntax.SplitPlain && mixesComparisonAndAdditive(scan.tokens) {
 				findings = append(findings, Finding{
 					Line:    line.number,

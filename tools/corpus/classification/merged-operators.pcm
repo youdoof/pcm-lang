@@ -1,0 +1,33 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Two operator characters written together are one token, and only **, ==,
+// <=, >= and <> are operators. A compound assignment and an operator glued
+// after the assignment = are named too. A spaced sign, a sign after a
+// two-character operator, and a sign glued to the assignment = are not pairs.
+
+offset = 2
+limit = 3
+total = 2*-3
+total = offset+-1
+if offset >< limit then
+endif
+if offset =< limit then
+endif
+total += 1
+total =*2
+for i = 1 to limit*-1
+next i
+total = 3 - -1
+total = offset>=-1
+total = offset<>limit
+total = 2**3
+total =-1
+label = "a*-b"
+message(offset * (-1))
+
+// expect: 9: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1).
+// expect: 10: error: The operator characters +- are written together, and PCM has no +- operator. Put the signed operand in parentheses, as in a * (-1).
+// expect: 11: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>.
+// expect: 13: error: The operator characters =< are written together, and PCM has no =< operator. To compare, write <=.
+// expect: 15: error: PCM has no += assignment: the linter splits the line at the =, so + is left at the end of the target. Write the full form, such as total = total + 1.
+// expect: 16: error: The linter splits this line at its first =, so the value starts with *, an operator with no operand before it. Write the value as one expression.
+// expect: 17: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1).

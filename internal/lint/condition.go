@@ -39,6 +39,10 @@ func conditionShapeFindings(tree *syntax.Tree) []Finding {
 	}
 	slotCheck := func(stmt *syntax.Stmt) {
 		condition := stmt.Condition
+		if _, merged := mergedOperatorFinding(stmt); merged {
+			// Quirk 44 names a merged pair such as =< or =- instead.
+			return
+		}
 		if conditionHasBareEquals(condition) {
 			report(stmt.Line, conditionEqualsMessage)
 			return
@@ -59,6 +63,9 @@ func conditionShapeFindings(tree *syntax.Tree) []Finding {
 			// shipped findings for them.
 			line, ok := statementLine(stmt)
 			if !ok {
+				return
+			}
+			if _, merged := mergedOperatorFinding(stmt); merged {
 				return
 			}
 			scan := scanShape(line.maskedCode)

@@ -166,6 +166,10 @@ func valueSlotFinding(stmt *syntax.Stmt) (Finding, bool) {
 		// construction; quirk 42 names that line's defect.
 		return Finding{}, false
 	}
+	if _, merged := mergedOperatorFinding(stmt); merged {
+		// Quirk 44 names the merged operator characters the slot holds.
+		return Finding{}, false
+	}
 	masked, _ := maskStrings(stmt.Text)
 	if scan := scanShape(masked); !scan.balanced {
 		return Finding{}, false
