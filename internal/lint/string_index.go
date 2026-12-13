@@ -21,12 +21,10 @@ import (
 // statement kind whose slots are still text (the condition and header
 // text, case match lists, goto destinations), keeps the masked line scan;
 // the scan is what reproduces today's findings there until the
-// condition-slot wiring lands. The per-line cap mirrors the line scan,
-// which reports at most once per line even where the tree represents one
-// physical line twice (an inline repeat's body).
+// condition-slot wiring lands. Each statement is its own physical line,
+// so a line reports at most once, as the line scan did.
 func stringIndexFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
-	seen := make(map[int]bool)
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		line, ok := statementLine(stmt)
 		if !ok || isJumpLabel(line.text) {
@@ -50,8 +48,7 @@ func stringIndexFindings(tree *syntax.Tree) []Finding {
 		if !fired {
 			fired = hasStringLiteralIndex(line.maskedCode)
 		}
-		if fired && !seen[line.number] {
-			seen[line.number] = true
+		if fired {
 			findings = append(findings, Finding{
 				Line:    line.number,
 				Kind:    Error,

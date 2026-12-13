@@ -63,16 +63,10 @@ func plural(count int, word string) string {
 
 // countLines counts the lines the parser read: every line the parse
 // produced a statement for was read, and a line whose quoting does not
-// close was skipped as unreliable. The first statement on a line carries
-// the line's whole text — an inline repeat's body fragments share their
-// opener's line — so its quoting state is the line's.
+// close was skipped as unreliable. The parser makes one statement per
+// physical line, so each statement counts its own line.
 func countLines(tree *syntax.Tree) (read, skipped int) {
-	seen := make(map[int]bool)
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
-		if seen[stmt.Line] {
-			return
-		}
-		seen[stmt.Line] = true
 		read++
 		if _, ok := statementLine(stmt); !ok {
 			skipped++

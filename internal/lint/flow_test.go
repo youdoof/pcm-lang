@@ -24,7 +24,6 @@ type blockAt struct {
 	close    int
 	elseLine int
 	paired   bool
-	inline   bool
 }
 
 func blocksOf(f *flow) []blockAt {
@@ -36,7 +35,6 @@ func blocksOf(f *flow) []blockAt {
 			close:    blk.close,
 			elseLine: blk.elseLine,
 			paired:   blk.paired,
-			inline:   blk.inline,
 		})
 	}
 	return got
@@ -65,39 +63,44 @@ func TestFlowBlockPairing(t *testing.T) {
 		{
 			name:   "if with else and endif",
 			source: "if a then\nx = 1\nelse\ny = 2\nendif\n",
-			want:   []blockAt{{syntax.If, 1, 5, 3, true, false}},
+			want:   []blockAt{{syntax.If, 1, 5, 3, true}},
 		},
 		{
 			name:   "if without else",
 			source: "if a then\nx = 1\nendif\n",
-			want:   []blockAt{{syntax.If, 1, 3, 0, true, false}},
+			want:   []blockAt{{syntax.If, 1, 3, 0, true}},
 		},
 		{
 			name:   "for closed by next",
 			source: "for i = 1 to 3\nx = i\nnext i\n",
-			want:   []blockAt{{syntax.For, 1, 3, 0, true, false}},
+			want:   []blockAt{{syntax.For, 1, 3, 0, true}},
 		},
 		{
 			name:   "repeat closed by until",
 			source: "repeat\nx = 1\nuntil done\n",
-			want:   []blockAt{{syntax.Repeat, 1, 3, 0, true, false}},
+			want:   []blockAt{{syntax.Repeat, 1, 3, 0, true}},
 		},
 		{
-			name:   "one-line repeat spans its own line",
+			name:   "an until on the repeat line closes nothing",
 			source: "repeat x = 1 until done\ny = 2\n",
-			want:   []blockAt{{syntax.Repeat, 1, 1, 0, true, true}},
+			want:   []blockAt{{syntax.Repeat, 1, 0, 0, false}},
+		},
+		{
+			name:   "a later until closes a repeat whose line carries one",
+			source: "repeat x = 1 until done\ny = 2\nuntil y > 2\n",
+			want:   []blockAt{{syntax.Repeat, 1, 3, 0, true}},
 		},
 		{
 			name:   "selectCase with branches and endSelect",
 			source: "selectCase x\ncase 1\na = 1\ncaseElse\nb = 2\nendSelect\n",
-			want:   []blockAt{{syntax.SelectCase, 1, 6, 0, true, false}},
+			want:   []blockAt{{syntax.SelectCase, 1, 6, 0, true}},
 		},
 		{
 			name:   "nested blocks pair individually",
 			source: "if a then\nfor i = 1 to 2\nnext i\nendif\n",
 			want: []blockAt{
-				{syntax.If, 1, 4, 0, true, false},
-				{syntax.For, 2, 3, 0, true, false},
+				{syntax.If, 1, 4, 0, true},
+				{syntax.For, 2, 3, 0, true},
 			},
 		},
 	}
@@ -120,32 +123,32 @@ func TestFlowDegradedPairing(t *testing.T) {
 		{
 			name:   "unclosed if at end of source",
 			source: "if a then\nx = 1\n",
-			want:   []blockAt{{syntax.If, 1, 0, 0, false, false}},
+			want:   []blockAt{{syntax.If, 1, 0, 0, false}},
 		},
 		{
 			name:   "if with else but no endif",
 			source: "if a then\nx = 1\nelse\n",
-			want:   []blockAt{{syntax.If, 1, 0, 3, false, false}},
+			want:   []blockAt{{syntax.If, 1, 0, 3, false}},
 		},
 		{
 			name:   "unclosed for swallows the rest",
 			source: "for i = 1 to 2\nx = 1\ny = 2\n",
-			want:   []blockAt{{syntax.For, 1, 0, 0, false, false}},
+			want:   []blockAt{{syntax.For, 1, 0, 0, false}},
 		},
 		{
 			name:   "endif closes the for it crosses",
 			source: "if a then\nfor b = 1 to 2\nendif\nnext b\n",
 			want: []blockAt{
-				{syntax.If, 1, 4, 0, false, false},
-				{syntax.For, 2, 3, 0, false, false},
+				{syntax.If, 1, 4, 0, false},
+				{syntax.For, 2, 3, 0, false},
 			},
 		},
 		{
 			name:   "mis-nested closer leaves the outer block unclosed",
 			source: "if a then\nfor b = 1 to 2\nendif\n",
 			want: []blockAt{
-				{syntax.If, 1, 0, 0, false, false},
-				{syntax.For, 2, 3, 0, false, false},
+				{syntax.If, 1, 0, 0, false},
+				{syntax.For, 2, 3, 0, false},
 			},
 		},
 		{
@@ -155,19 +158,19 @@ func TestFlowDegradedPairing(t *testing.T) {
 			name:   "next closes the if it crosses",
 			source: "for i = 1 to 2\nif a then\nnext i\n",
 			want: []blockAt{
-				{syntax.For, 1, 0, 0, false, false},
-				{syntax.If, 2, 3, 0, false, false},
+				{syntax.For, 1, 0, 0, false},
+				{syntax.If, 2, 3, 0, false},
 			},
 		},
 		{
 			name:   "degraded for header still opens its block",
 			source: "for i = 1 to 5 junk\nnext i\n",
-			want:   []blockAt{{syntax.For, 1, 2, 0, true, false}},
+			want:   []blockAt{{syntax.For, 1, 2, 0, true}},
 		},
 		{
 			name:   "selectCase closed by endif crosses",
 			source: "selectCase x\ncase 1\na = 1\nendif\n",
-			want:   []blockAt{{syntax.SelectCase, 1, 4, 0, false, false}},
+			want:   []blockAt{{syntax.SelectCase, 1, 4, 0, false}},
 		},
 		{
 			name:   "stray closers open and pair nothing",
@@ -177,7 +180,7 @@ func TestFlowDegradedPairing(t *testing.T) {
 		{
 			name:   "case branch left open at end of source",
 			source: "selectCase x\ncase 1\na = 1\n",
-			want:   []blockAt{{syntax.SelectCase, 1, 0, 0, false, false}},
+			want:   []blockAt{{syntax.SelectCase, 1, 0, 0, false}},
 		},
 	}
 	for _, test := range tests {
@@ -488,12 +491,12 @@ func TestFlowLoopExtents(t *testing.T) {
 			untilCond: "done == 1",
 		},
 		{
-			name:      "one-line repeat keeps its body statement on its own line",
-			source:    "repeat x = 1 until done\n",
+			name:      "a repeat line's until is dropped and a later until closes the loop",
+			source:    "repeat x = 1 until done\ny = 2\nuntil y > 2\n",
 			open:      1,
-			wantBody:  []int{1},
-			close:     1,
-			untilCond: "done",
+			wantBody:  []int{2},
+			close:     3,
+			untilCond: "y > 2",
 		},
 		{
 			name:     "unclosed loop has no closer",
@@ -524,11 +527,8 @@ func TestFlowLoopExtents(t *testing.T) {
 			if test.nextIndex != "" && blk.closer.Index != test.nextIndex {
 				t.Fatalf("next index: got %q, want %q", blk.closer.Index, test.nextIndex)
 			}
-			if test.untilCond != "" && !blk.inline && blk.closer.Condition != test.untilCond {
+			if test.untilCond != "" && blk.closer.Condition != test.untilCond {
 				t.Fatalf("until condition: got %q, want %q", blk.closer.Condition, test.untilCond)
-			}
-			if test.untilCond != "" && blk.inline && blk.stmt.Condition != test.untilCond {
-				t.Fatalf("inline until condition: got %q, want %q", blk.stmt.Condition, test.untilCond)
 			}
 		})
 	}
@@ -579,22 +579,22 @@ func TestFlowDegradedHeaders(t *testing.T) {
 		{
 			name:   "if without then still opens its block",
 			source: "if b\nx = 1\nendif\n",
-			want:   []blockAt{{syntax.If, 1, 3, 0, true, false}},
+			want:   []blockAt{{syntax.If, 1, 3, 0, true}},
 		},
 		{
 			name:   "malformed repeat header still opens its block",
 			source: "repeat junk\nx = 1\nuntil y\n",
-			want:   []blockAt{{syntax.Repeat, 1, 3, 0, true, false}},
+			want:   []blockAt{{syntax.Repeat, 1, 3, 0, true}},
 		},
 		{
 			name:   "selectCase without a test still opens its block",
 			source: "selectCase\ncase 1\nendSelect\n",
-			want:   []blockAt{{syntax.SelectCase, 1, 3, 0, true, false}},
+			want:   []blockAt{{syntax.SelectCase, 1, 3, 0, true}},
 		},
 		{
-			name:   "inline repeat with an empty body still spans its line",
+			name:   "a repeat line holding only an until never closes",
 			source: "repeat until done\nx = 1\n",
-			want:   []blockAt{{syntax.Repeat, 1, 1, 0, true, true}},
+			want:   []blockAt{{syntax.Repeat, 1, 0, 0, false}},
 		},
 	}
 	for _, test := range tests {

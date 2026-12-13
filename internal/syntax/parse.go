@@ -198,34 +198,14 @@ func isForPart(text string) bool {
 
 func (p *parser) openRepeat(stmt *Stmt, rest string) {
 	stmt.Kind = Repeat
-	if idx := indexWordFolded(rest, "until"); idx >= 0 {
-		body := strings.TrimSpace(rest[:idx])
-		stmt.Condition = strings.TrimSpace(rest[idx+len("until"):])
-		if body == "" {
-			stmt.addDiag("repeat without a body")
-		} else {
-			stmt.Body = append(stmt.Body, p.inlineStatement(stmt.Line, body))
-		}
-		p.append(stmt)
-		return
-	}
+	// There is no one-line form: the closer is found only at the start of
+	// a later line, so an until written on the opener's own line closes
+	// nothing. The whole tail, until included, is dropped text, and the
+	// body is the following lines (docs/grammar.md, the repeat contract).
 	if rest != "" {
 		stmt.addDiag("malformed repeat header")
 	}
 	p.open(stmt, Repeat)
-}
-
-// inlineStatement classifies a statement written inside another line, as
-// an inline repeat's body is.
-func (p *parser) inlineStatement(line int, text string) *Stmt {
-	stmt := &Stmt{Kind: Expression, Line: line, Text: text}
-	tokens, unterminated := lexLine(text)
-	if unterminated {
-		stmt.addDiag("unterminated string literal")
-		return stmt
-	}
-	classifyCommand(stmt, tokens)
-	return stmt
 }
 
 func (p *parser) openSelect(stmt *Stmt, rest string) {
@@ -356,25 +336,6 @@ func (p *parser) closeBlock(stmt *Stmt, want Kind, kw string, closer Kind) {
 		}
 	}
 	p.stack = p.stack[:len(p.stack)-1]
-}
-
-// indexWordFolded finds word as a whole word, case-folded, in text, and
-// returns its offset, or -1.
-func indexWordFolded(text, word string) int {
-	lower := strings.ToLower(text)
-	for i := 0; i+len(word) <= len(lower); i++ {
-		if lower[i:i+len(word)] != word {
-			continue
-		}
-		if i > 0 && lower[i-1] != ' ' && lower[i-1] != '\t' {
-			continue
-		}
-		if j := i + len(word); j < len(lower) && lower[j] != ' ' && lower[j] != '\t' {
-			continue
-		}
-		return i
-	}
-	return -1
 }
 
 // splitMatches splits a case match list at commas outside quoted strings.

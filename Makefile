@@ -61,7 +61,7 @@ corpus-real:
 	go run ./cmd/corpusreal --exe "$$tmp/pcm-lint" --manifest .scratch/corpus/manifest.json; \
 	status=$$?; rm -rf "$$tmp"; exit $$status
 
-# Build a host-native binary and run the full 109-case CLI acceptance suite
+# Build a host-native binary and run the full 110-case CLI acceptance suite
 # against it (tools/acceptance/). Same cases the clean Windows and Ubuntu
 # guests ran for the standalone release. Chained into `make verify` so a
 # manifest mismatch fails locally, not first in CI.

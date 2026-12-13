@@ -181,15 +181,11 @@ func TestLoopFindingsBodyWalkShapes(t *testing.T) {
 		want   []Finding
 	}{
 		{
-			// The inline body is its own statement in the tree, and its
-			// assignment to the index is the reassignment the flip lets
-			// speak; the whole line once read as an assignment to
-			// `repeat i`.
-			name:   "an inline repeat body reassignment reports from the fragment",
-			source: "for i = 1 to 2\nrepeat i = 3 until done\nnext i\n",
-			want: []Finding{
-				{2, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
-			},
+			// A repeat line's tail is dropped text, never a statement, so an
+			// index assignment written there is no reassignment: it never
+			// runs (the dropped tail is its own rule's finding).
+			name:   "an index assignment in a repeat line's tail is not a reassignment",
+			source: "for i = 1 to 2\nrepeat i = 3 until done\nuntil i > 1\nnext i\n",
 		},
 		{
 			// Nested loops with one index both count the shared body line;

@@ -81,7 +81,7 @@ func TestAnalyzeCoverageNotesFollowTheAdvisoryNotes(t *testing.T) {
 }
 
 func TestAnalyzeCoverageNotesUseSingularForOneBlock(t *testing.T) {
-	findings, notes := Analyze("if a then\nrepeat x\nuntil a\nendif\n", Options{Verbose: true})
+	findings, notes := Analyze("if a then\nfor x\nnext x\nendif\n", Options{Verbose: true})
 	checkFindings(t, findings, nil)
 	checkNotes(t, notes, []string{
 		"Coverage: read 4 lines; skipped 0 with unclosed quoting.",
@@ -177,7 +177,7 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			wantMarker: false,
 		},
 		{
-			name: "a quote-blind inline repeat split is unrecognized on its own line",
+			name: "a repeat line whose string never closes is unrecognized",
 			// Divergence, more exact, same family: the shipped repeat-prefix
 			// boundary recognized the header text of a line whose string
 			// never closes; the parse degrades the whole line before any
@@ -205,8 +205,7 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 }
 
 // The line counts come from the parsed tree: the lines the parse produced
-// statements for were read, a physical line carrying two statements (an
-// inline repeat and its body) is read once, and blank and comment-only
+// statements for were read, one line per statement, and blank and comment-only
 // lines are read by neither the parser nor the count.
 func TestAnalyzeCoverageCountsFromTheParsedTree(t *testing.T) {
 	tests := []struct {
@@ -215,12 +214,13 @@ func TestAnalyzeCoverageCountsFromTheParsedTree(t *testing.T) {
 		want   []string
 	}{
 		{
-			name:   "an inline repeat's two statements share one read line",
+			// A repeat line's tail is dropped text, not a second statement,
+			// and the opener is reliable: unclosed, not dropped.
+			name:   "a repeat line's tail is one read line",
 			source: "repeat x = 1 until done\n",
 			want: []string{
 				"Coverage: read 1 line; skipped 0 with unclosed quoting.",
 				"Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.",
-				"Coverage: dropped 1 block as uncertain.",
 			},
 		},
 		{

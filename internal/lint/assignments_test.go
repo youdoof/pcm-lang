@@ -298,23 +298,15 @@ func TestAssignmentFindings(t *testing.T) {
 			},
 		},
 		{
-			// Added over the line scan: the inline body is its own statement
-			// now, so the mis-shape reports from the body text rather than
-			// the whole physical line.
-			name:   "an inline repeat body classifies as its own statement",
-			source: "repeat 5 = 3 until done\n",
-			want: []Finding{
-				{1, Error, "The assignment target 5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
-			},
+			// There is no one-line repeat: the text after repeat is dropped,
+			// never classified as a statement, so its shape draws nothing
+			// here (the dropped tail is its own rule's finding).
+			name:   "a repeat line's tail is not classified as an assignment",
+			source: "repeat 5 = 3 until done\nx = 1\nuntil x > 0\n",
 		},
 		{
-			// Added over the line scan: the body's quoted value is the parsed
-			// assignment's value.
-			name:   "an inline repeat body with a quoted Boolean is read from the body",
-			source: "repeat x = \"true\" until y\n",
-			want: []Finding{
-				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
-			},
+			name:   "a quoted Boolean in a repeat line's tail is not read",
+			source: "repeat x = \"true\" until y\nx = 1\nuntil x > 0\n",
 		},
 		{
 			name:   "a mis-shape inside an if body and its else branch is found",

@@ -32,7 +32,9 @@ func TestBlockBoundaryRecognizesReliableOpenersAndClosers(t *testing.T) {
 		{"next glued expression tail is malformed", "next i+1", forBlock, true, false},
 		{"next prefix without space", "nextthing", forBlock, true, true},
 		{"repeat opener", "repeat", repeatBlock, false, true},
-		{"repeat with text is uncertain", "repeat x", repeatBlock, false, false},
+		{"repeat with a tail is a reliable opener", "repeat x", repeatBlock, false, true},
+		{"repeat with an until on its own line is a reliable opener", "repeat x = 1 until x > 0", repeatBlock, false, true},
+		{"folded REPEAT with a tail", "REPEAT x", repeatBlock, false, true},
 		{"until closer with condition", "until x", repeatBlock, true, true},
 		{"bare until is malformed", "until", repeatBlock, true, false},
 		{"until with assignment is malformed", "until = 1", repeatBlock, true, false},
@@ -69,6 +71,7 @@ func TestBlockBoundaryRejectsUnreliableQuoting(t *testing.T) {
 	}{
 		{"unterminated if header", "if \"x then"},
 		{"unterminated next", "next \"i"},
+		{"unterminated repeat tail", "repeat x = \"a"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

@@ -12,9 +12,7 @@ import "pcm-lang/internal/syntax"
 // the closer's line, 0 when the block never closes; closer is the statement
 // that closed the block — for a mis-nested closer, the block kind it
 // actually closed with, not the one it was written for. paired reports
-// whether that closer is the block's own kind. An inline repeat (the
-// one-line form) is its own extent: close equals open and there is no
-// closer statement.
+// whether that closer is the block's own kind.
 type flowBlock struct {
 	stmt     *syntax.Stmt // the block's opener
 	open     int          // the opener's line
@@ -22,7 +20,6 @@ type flowBlock struct {
 	elseLine int          // an if's else line, 0 when there is none
 	closer   *syntax.Stmt // the statement that closed the block, nil when unclosed
 	paired   bool         // the closer is the block's own closer kind
-	inline   bool         // a one-line repeat spans its opener line alone
 }
 
 // flowLabel is one top-level label. Labels live only at the top level of
@@ -187,15 +184,6 @@ func (f *flow) walkGotos(stmts []*syntax.Stmt) {
 // closed.
 func (f *flow) addBlock(stmt *syntax.Stmt) {
 	blk := &flowBlock{stmt: stmt, open: stmt.Line}
-	if stmt.Kind == syntax.Repeat && stmt.Condition != "" {
-		// The one-line form carries its until condition in the header and
-		// its body inline; it opens and closes on its own line.
-		blk.inline = true
-		blk.close = stmt.Line
-		blk.paired = true
-		f.record(blk)
-		return
-	}
 	if stmt.Kind == syntax.If {
 		for _, child := range stmt.Body {
 			if child.Kind == syntax.Else {

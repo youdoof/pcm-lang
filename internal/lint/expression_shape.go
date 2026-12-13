@@ -61,19 +61,11 @@ func stmtExprUnits(stmt *syntax.Stmt) []*syntax.Expr {
 
 // walkExprLines visits one input per physical line, in document order: the
 // statement's tree-carried expression units when the parser carried them,
-// and the masked line view either way (units nil means the scan path). An
-// inline repeat's body is its own statement sharing the opener's line; the
-// opener comes first and its whole-line scan is what the checks evaluated
-// before the port, so later statements on an already-visited line are
-// skipped. A line whose quoting does not close is visited by no check, as
-// everywhere in the shipped machinery.
+// and the masked line view either way (units nil means the scan path). The
+// parser makes one statement per physical line. A line whose quoting does
+// not close is visited by no check, as everywhere in the shipped machinery.
 func walkExprLines(tree *syntax.Tree, visit func(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr)) {
-	last := 0
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
-		if stmt.Line == last {
-			return
-		}
-		last = stmt.Line
 		line, ok := statementLine(stmt)
 		if !ok {
 			return

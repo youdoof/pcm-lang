@@ -323,24 +323,17 @@ func (a *externalParameterAnalysis) followFor(stmt *syntax.Stmt, assigned map[st
 // followRepeat analyzes one repeat loop. The body runs at least once, so its
 // assignments survive past until; the until condition's reads are checked
 // against the state after one body pass. A loop that never closed has no
-// until line, so nothing is checked there; an inline repeat keeps its
-// condition in the header.
+// until line, so nothing is checked there.
 func (a *externalParameterAnalysis) followRepeat(stmt *syntax.Stmt, assigned map[string]bool) map[string]bool {
 	blk := a.flow.byOpen[stmt.Line]
 	assigned = a.follow(stmt.Body, assigned)
 	if assigned == nil {
 		return nil
 	}
-	var condition string
-	var line int
-	switch {
-	case blk.closer != nil:
-		condition, line = blk.closer.Condition, blk.closer.Line
-	case blk.inline:
-		condition, line = stmt.Condition, stmt.Line
-	default:
+	if blk.closer == nil {
 		return assigned
 	}
+	condition, line := blk.closer.Condition, blk.closer.Line
 	parser := newExpressionParser(condition)
 	if parser.expression() && parser.token == "" {
 		a.findings = appendReadFindings(a.findings, line, parser.reads, assigned)
