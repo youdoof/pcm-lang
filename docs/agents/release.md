@@ -4,9 +4,8 @@ How to publish a `pcm-lint` release. The tag-driven pipeline (`.github/workflows
 
 ## Preconditions
 
-1. `make verify` green.
-2. `make release-smoke` green against a host-native build.
-3. `master` pushed and its CI run green **on the commit to be tagged**. The machine-local pre-push guard refuses a `v*` tag otherwise; run `gh run list --branch master --limit 1` to check. Never tag past a red or pending run — investigate it first.
+1. `make verify` green. It includes the acceptance suite (`release-smoke`).
+2. `master` pushed and its CI run green **on the commit to be tagged**. The machine-local pre-push guard refuses a `v*` tag otherwise; run `gh run list --branch master --limit 1` to check. Never tag past a red or pending run — investigate it first.
 
 ## Tag and push
 

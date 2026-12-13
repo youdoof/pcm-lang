@@ -1,7 +1,7 @@
 .PHONY: verify check-docs check-fmt vet build test cover corpus corpus-real release-smoke
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
-verify: check-fmt check-docs vet build test cover corpus
+verify: check-fmt check-docs vet build test cover corpus release-smoke
 
 check-docs:
 	@go run ./cmd/docscheck docs/lint.md
@@ -63,7 +63,8 @@ corpus-real:
 
 # Build a host-native binary and run the full 109-case CLI acceptance suite
 # against it (tools/acceptance/). Same cases the clean Windows and Ubuntu
-# guests ran for the standalone release.
+# guests ran for the standalone release. Chained into `make verify` so a
+# manifest mismatch fails locally, not first in CI.
 release-smoke:
 	@tmp=$$(mktemp -d); \
 	go build -o "$$tmp/pcm-lint" ./cmd/pcm-lint && \
