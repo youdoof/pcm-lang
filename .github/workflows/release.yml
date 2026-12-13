@@ -9,11 +9,32 @@ permissions:
   contents: write
 
 jobs:
+  # Refuse to release a commit whose CI run on master is not green. The
+  # machine-local pre-push guard checks this too, but it is optional, so the
+  # workflow checks for itself.
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Require green CI on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          conclusion="$(gh run list --workflow ci.yml --branch master --commit "$GITHUB_SHA" \
+            --limit 1 --json conclusion --jq '.[0].conclusion // "none"')"
+          if [ "$conclusion" != "success" ]; then
+            echo "::error::CI on $GITHUB_SHA is '$conclusion', not success. Push master, wait for green CI, then tag."
+            exit 1
+          fi
+
   # Build each target with the flags recorded in the release verification
   # (README "Build and test"), stamp the tag as the --version value, run the
   # CLI acceptance suite on a real OS of that target (expecting the stamped
   # tag), and hand the exact built binary to the publish job.
   linux:
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,8 +43,8 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Test
-        run: go test -count=1 ./...
+      - name: Verify
+        run: make verify
 
       - name: Build
         run: |
@@ -41,6 +62,7 @@ jobs:
           path: dist/linux
 
   windows:
+    needs: gate
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
