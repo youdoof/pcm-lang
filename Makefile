@@ -1,4 +1,4 @@
-.PHONY: verify check-docs check-fmt vet build test cover corpus corpus-real release-smoke
+.PHONY: verify check-docs check-fmt vet build test cover corpus corpus-real release-smoke premerge
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
 verify: check-fmt check-docs vet build test cover corpus release-smoke
@@ -70,3 +70,9 @@ release-smoke:
 	go build -o "$$tmp/pcm-lint" ./cmd/pcm-lint && \
 	python3 tools/acceptance/run_acceptance.py --exe "$$tmp/pcm-lint"; \
 	status=$$?; rm -rf "$$tmp"; exit $$status
+
+# Push the current feature branch to the private CI mirror (remote `mirror`)
+# and wait for its full CI run, Windows included. Run before merging to master.
+# Not part of `make verify`: it needs the network and the mirror remote.
+premerge:
+	@tools/premerge/premerge.sh

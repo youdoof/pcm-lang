@@ -16,6 +16,8 @@ Run `make verify` before calling any change done. The Makefile lists the chain. 
 - `make corpus-real` reports drift against the Git-ignored real-world corpus in `.scratch/corpus/`. It never gates anything: harvested scripts are evidence, never fixtures.
 - No gate needs a new dependency.
 
+Before merging a branch to `master`, run `make premerge`. It pushes the branch to the private CI mirror (remote `mirror`) and waits for the full CI run, Windows included. Push `master` to origin after every merge.
+
 Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath .githooks`. Both hooks first call an optional machine-local public-surface guard. The pre-push guard allows only `master` and `v*` tags to origin and blocks tag deletion.
 
 ## Ratchet ledger

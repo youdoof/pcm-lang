@@ -16,8 +16,10 @@ concurrency:
 jobs:
   # Refuse to release a commit whose CI run on master is not green. The
   # machine-local pre-push guard checks this too, but it is optional, so the
-  # workflow checks for itself.
+  # workflow checks for itself. It also stops the whole run anywhere but the
+  # public repository, so a tag pushed to the CI mirror publishes nothing.
   gate:
+    if: github.repository == 'youdoof/pcm-lang'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
