@@ -212,12 +212,13 @@ endSelect
 ```
 
 ```text
+job:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case.
 job:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.
 ```
 
 **Documented:** cases are tried in order and only the first match runs; `caseElse` runs when no case matched (`selectCase_endSelect`, pp. 1-128–1-129) — here, always, since there is no case to match. That CALYPSO warns about a `caseElse` with no preceding `case` is unverified (not verified on an installed 2021 build).
 
-A selection whose endSelect arrives with no `case` line at all — only `caseElse` branches, or nothing — draws the [case-structure](#case-structure-error) error on the selection's own line.
+A selection whose endSelect arrives with no `case` line at all — only `caseElse` branches, or nothing — draws the [case-structure](#case-structure-error) error on the selection's own line, which is the line-1 finding above.
 
 ### Case structure (error)
 
@@ -606,7 +607,7 @@ total = (count + 2 * 3
 ```
 
 ```text
-job:1: error: A closing parenthesis is missing on this line. Add it where the expression ends.
+job:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.
 ```
 
 A `)` or `]` that closes nothing is not an error. `count + 3)` draws no report by default; with `--extra-warnings` it is the [surplus-closer warning](#surplus-closer-warning):
@@ -751,12 +752,13 @@ case = 1
 ```
 
 ```text
+job:1: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.
 job:1: warning: PCM reads this line as the case statement, not an assignment to a name. Use a name that is not spelled like a keyword.
 ```
 
 **Linter-only:** the parser's classification is checkable in this repository, and the name the line looks like it assigns is legal by the documented rules (pp. 1-10, 1-60) — the warning reports the reading, not a defect against a documented rule.
 
-The reading is not confined to the warning: every mode parses the line as that keyword's statement, so the default checks judge the statement they see, and a keyword-as-name line can draw an error about a statement its author never wrote. In default mode, the `case = 1` line above draws `job:1: error: This case has no open selectCase.` from the [case-structure check](#case-structure-error), and `until = 3` draws `job:1: error: This until closes no open block.` from the [stray-closer check](#stray-or-wrong-kind-closer-error); `if = 1` reads as an `if` header missing its `then`, and `goto = 1` as a `goto` missing its destination. The `-x` warning is added on top of whatever the default checks already said, never instead of them. Two lead keywords stay silent in default mode: `for = 1` sits under the malformed-`for`-header silence, and `selectCase = 1` carries text after the keyword, so it is not one of the four bare forms the [malformed-header check](#malformed-block-header-error) reports.
+The reading is not confined to the warning: every mode parses the line as that keyword's statement, so the default checks judge the statement they see, and a keyword-as-name line can draw an error about a statement its author never wrote. The `case = 1` line above draws the error in every mode, from the [case-structure check](#case-structure-error); `-x` adds the warning. Likewise `until = 3` draws `job:1: error: This until closes no open block.` from the [stray-closer check](#stray-or-wrong-kind-closer-error); `if = 1` reads as an `if` header missing its `then`, and `goto = 1` as a `goto` missing its destination. The `-x` warning is added on top of whatever the default checks already said, never instead of them. Two lead keywords stay silent in default mode: `for = 1` sits under the malformed-`for`-header silence, and `selectCase = 1` carries text after the keyword, so it is not one of the four bare forms the [malformed-header check](#malformed-block-header-error) reports.
 
 Behind `-x` because the author may have meant exactly what the parser read.
 
@@ -830,9 +832,12 @@ message(after)
 ```
 
 ```text
+job:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.
 job:3: advisory: This script may read after before assigning it. Check that a value is available when this line runs.
 job: note: External-parameter analysis did not check the statement at line 2; reads there may be missed.
 ```
+
+The line-2 error is the default [malformed-value check](#malformed-value-expression-error), which runs whether or not the advisory is on.
 
 A line the advisory cannot read — quoting that does not close, text that is not one statement — stops only itself: the note names the line, and the walk continues with the rest of the path. A stop never names which construct caused the gap beyond the line it sits on — no evidence supports per-construct claims.
 
