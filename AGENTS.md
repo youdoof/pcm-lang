@@ -27,7 +27,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - format, vet: green
 - tests: green. `cmd/pcm-lint` holds the CLI fixtures (the contract layer). `internal/lint` holds in-package table tests (120 functions / 762 cases, 2026-12-10).
 - CI: green on ubuntu-latest and windows-latest (run 48696942983, 2026-12-11)
-- acceptance, verbose coverage: green on ubuntu-latest and windows-latest (2026-12-11)
+- acceptance, verbose coverage: green on ubuntu-latest and windows-latest via `cmd/acceptcheck` (run 49153464371, 2026-12-13)
 - corpus: green in CI on ubuntu-latest (run 49057691903, 2026-12-13)
 - CI acceptance with release build flags and stamped version; least-privilege tokens, concurrency, timeouts and SHA-pinned actions: green on ubuntu-latest and windows-latest (run 49152861393, 2026-12-13)
 - pre-merge CI on the private mirror (`make premerge`): green on ubuntu-latest and windows-latest (2026-12-13)
