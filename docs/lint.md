@@ -582,7 +582,7 @@ job:1: error: This condition uses a single = where PCM compares with ==. Replace
 
 **Documented:** the comparison table defines the comparison operators and gives equality as `==`; a single `=` is the assignment separator, not a comparison operator ("Arithmetic and comparative operators in PCM", p. 1-61). The [expressions reference](reference/expressions.md) states the same rule for conditions and records that the manual's "Logical operators" examples (p. 1-63) sometimes show `=` inside a comparison — an inconsistency in those examples, not a second equality operator. What CALYPSO does at run time with such a condition — whether the condition fails to compare, so neither branch runs, or the `until` loop ends after one pass — is unverified (not verified on an installed 2021 build).
 
-Default because the shape is unambiguous: the tokenizer reads `==`, `<=`, and `>=` as their own tokens, so the check fires only where a lone `=` operator stands in a condition.
+Default because the shape is unambiguous: the tokenizer reads `==`, `<=`, and `>=` as their own tokens, so the check fires only where a lone `=` operator stands in a condition. A `=` written against another operator character, as in `a =< b` or `a=-1`, is a merged pair, and the [merged-operator](#merged-operator-characters-error) error reports it instead.
 
 ### Bare non-Boolean condition (error)
 
@@ -666,9 +666,42 @@ job:1: error: This command line does not form one expression. Write one expressi
 
 **Linter-only:** the check reports the parse's own verdict on the value slot — the parser either reads the slot as one expression or degrades the line — so the defect is the [parser's contract](grammar.md#statement-forms) itself, checkable in this repository. The assignment half leans on the documented form: in a script, write `name = value` ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax", p. 1-60), so an assignment with nothing after the `=` assigns nothing as written. What CALYPSO does with a value it cannot parse at run time is not stated here.
 
-The check yields the line to the check that already speaks for it: an unbalanced line keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, because a slot failure there is that group shape or arrives with it; an `elseif` line keeps the [elseif](#elseif-line-error) error; a line whose quotes do not close keeps the [unterminated-string](#unterminated-string-literal-error) check alone; an assignment the parser rejected at the target keeps the [target checks](#invalid-assignment-target-error), since the parse stopped before the value; and a value that holds a second `=` keeps the [first-`=` split](#first--split-error) error. Two shapes stay silent by decision: a value spelled as one keyword-shaped token — `total = then` — reads as an ordinary parameter name ([the Quirk table](grammar.md#the-quirk-table), quirk 36), and a bare command word such as `gadget` is one expression as written, so whether the word names a built-in function is catalog validation, which stays out of scope ([What this document does not state](grammar.md#what-this-document-does-not-state)).
+The check yields the line to the check that already speaks for it: an unbalanced line keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, because a slot failure there is that group shape or arrives with it; an `elseif` line keeps the [elseif](#elseif-line-error) error; a line whose quotes do not close keeps the [unterminated-string](#unterminated-string-literal-error) check alone; an assignment the parser rejected at the target keeps the [target checks](#invalid-assignment-target-error), since the parse stopped before the value; a value that holds a second `=` keeps the [first-`=` split](#first--split-error) error; and a slot holding operator characters written together, such as `2*-3`, keeps the [merged-operator](#merged-operator-characters-error) error. Two shapes stay silent by decision: a value spelled as one keyword-shaped token — `total = then` — reads as an ordinary parameter name ([the Quirk table](grammar.md#the-quirk-table), quirk 36), and a bare command word such as `gadget` is one expression as written, so whether the word names a built-in function is catalog validation, which stays out of scope ([What this document does not state](grammar.md#what-this-document-does-not-state)).
 
 Default because the parser's verdict decides it: the check fires only where the parser could not read the slot as one expression.
+
+### Merged operator characters (error)
+
+Two operator characters written together, with no space between them, read as one token, and only `**`, `==`, `<=`, `>=`, and `<>` are operators. Any other pair, such as `*-` in `2*-3`, `+-`, or a reversed `><`, `=<`, or `=>`, is a token that names no operator. The check reads the expression slots of every line: a command line's value and target index, an `if`, `until`, or `selectCase` condition, the `for` header's start, end, and step, and each part of a case match list.
+
+```text
+x = 2*-3
+if count >< limit then
+endif
+```
+
+```text
+job:1: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1).
+job:2: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>.
+```
+
+On a command line, the `=` that separates the target from the value is not part of either expression, so a character written against it pairs with nothing. The check names the two shapes glued to that `=` instead: a compound assignment, which PCM does not have, and a value that starts with an operator.
+
+```text
+total += 1
+total =*2
+```
+
+```text
+job:1: error: PCM has no += assignment: the linter splits the line at the =, so + is left at the end of the target. Write the full form, such as total = total + 1.
+job:2: error: The linter splits this line at its first =, so the value starts with *, an operator with no operand before it. Write the value as one expression.
+```
+
+**Linter-only:** the lexer merges two adjacent operator characters into one token and never a third ([Operators and logical words](grammar.md#operators-and-logical-words)), and the parser cuts a command line at its first `=` ([Assignment](grammar.md#assignment)). The manual lists `**`, `==`, `<=`, `>=`, and `<>` as its only two-character operators ("PCM syntax", p. 1-60, and "Arithmetic and comparative operators in PCM", p. 1-61), and it writes a negative operand as one value, such as `-0.125`. What CALYPSO computes for an expression holding such a pair, or stores for a compound assignment, is unverified (not verified on an installed 2021 build).
+
+The pairs are read from the left, two characters at most, the way the lexer reads them: `2***3` holds `**` and then `*`, and `a>=-1` holds `>=` and then `-`, so neither has a merged pair, and a spaced sign such as `3 - -1` is not one either. A sign glued after the assignment `=` is the value's sign: `total =-1` is silent (see [First-`=` split](#first--split-error)), and `total =+1` keeps the [malformed-value](#malformed-value-expression-error) error. The check yields to the findings that already speak for a line: a line the first-`=` split reads otherwise keeps that error, a pair in the target outside its index keeps the [target checks](#signed-assignment-target-error), and an `elseif` line keeps the [elseif](#elseif-line-error) error. A `goto` destination is never evaluated, so it is not read. A line this check reports does not also draw the malformed-value or single-`=` error, or the [comparison-grouping](#comparison-with-unparenthesized--or---warning) warning, whose scan would split the pair the lexer reads as one token.
+
+Default because the written characters decide it: two adjacent operator characters that spell no operator, read the way the lexer reads them.
 
 ### Unbalanced group (error)
 
