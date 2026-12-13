@@ -57,7 +57,7 @@ func TestLintForNextNeedsReliablePair(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "missing", "\nfor bin = 2 to 8\n// next other\n")
 	writeScript(t, dir, "crossed", "if ready then\nfor bin = 2 to 8\nendif\nnext other\n")
-	writeScript(t, dir, "malformed", "for row = 1 to 3\n  for bin = \"a//b\" to 8\n  next other\nnext notRow\n")
+	writeScript(t, dir, "malformed", "for row = 1 to 3\n  for bin = \"ab\" to 8\n  next other\nnext notRow\n")
 	checkRun(t, dir, []string{"crossed", "malformed", "missing"},
 		"crossed:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.\n"+
 			"crossed:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.\n"+

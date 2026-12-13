@@ -1,0 +1,15 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A comment starts at the first // on the line, quoted text included. A //
+// inside a string the author closed cuts the closing quote away; a string
+// that never closed keeps the plain message; a // after the closing quote
+// is an ordinary comment.
+
+label = "A//B"
+path = "a""//b"
+note = "ready // later
+done = "yes" // a "comment
+message(done)
+
+// expect: 7: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.
+// expect: 8: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.
+// expect: 9: error: This string literal has no closing quote.

@@ -167,14 +167,13 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			wantMarker: true,
 		},
 		{
-			name: "a // inside a string is content, so the line classifies",
-			// The comment cut once removed the closing quote and left the
-			// line unrecognized with a false unterminated-string error; the
-			// cut now respects string literals, the line parses, and the
-			// unbalanced-parentheses error is what fires.
+			name: "a // inside a string cuts the literal, so the line is unrecognized",
+			// The comment starts at the first // on the line, quoted text
+			// included, so the closing quote is cut away and the line
+			// degrades before any form is matched.
 			source:     "total = (count + \"a//b\" + 3\n",
-			findings:   []Finding{{1, Error, "A closing parenthesis or bracket is missing on this line. Add it where the expression ends."}},
-			wantMarker: false,
+			findings:   []Finding{{1, Error, commentInStringMessage}},
+			wantMarker: true,
 		},
 		{
 			name: "a repeat line whose string never closes is unrecognized",

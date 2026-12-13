@@ -27,10 +27,32 @@ func TestUnterminatedStringFindings(t *testing.T) {
 			},
 		},
 		{
-			name: "a // inside a string is content, not a comment",
-			// The comment cut once removed the closing quote and reported
-			// the line unterminated; the cut now respects string literals.
+			name: "a // inside a closed string starts a comment",
+			// The cut has no quote exception, so the closing quote is cut
+			// away and the message names the // as the cause.
 			source: "x = \"a//b\"\n",
+			want:   []Finding{{1, Error, commentInStringMessage}},
+		},
+		{
+			name:   "a // after a doubled quote is still inside the string",
+			source: "x = \"a\"\"//b\"\n",
+			want:   []Finding{{1, Error, commentInStringMessage}},
+		},
+		{
+			name: "a // inside a string whose comment holds a stray quote",
+			// The author's reading cuts at the second //, after the string
+			// closes, so the stray quote in the comment does not matter.
+			source: "x = \"a//b\" // say \"hi\n",
+			want:   []Finding{{1, Error, commentInStringMessage}},
+		},
+		{
+			name:   "a // inside a string the author never closed is plain unterminated",
+			source: "message(\"ready // note\n",
+			want:   []Finding{{1, Error, unterminatedStringMessage}},
+		},
+		{
+			name:   "a // after the closing quote is an ordinary comment",
+			source: "x = \"a\" // \"b\n",
 		},
 		{
 			name:   "closed quotes stay quiet",

@@ -159,11 +159,15 @@ type Stmt struct {
 	HeaderFailed bool
 
 	// Unterminated reports that the statement's own line ends inside a
-	// string literal, as the lexer's string-token scan decided. Inline
-	// statements split out of a header do not set it: the header split is
-	// quote-blind, so its fragment can look unterminated on a line whose
-	// quotes close.
+	// string literal, as the lexer's string-token scan decided.
 	Unterminated bool
+
+	// CommentInString reports an Unterminated line whose comment cut fell
+	// inside a string literal the author closed: read with quotes
+	// protecting their content, the line's quoting closes, but the cut at
+	// the first // leaves the literal open. The line will not mean what it
+	// says.
+	CommentInString bool
 }
 
 func (stmt *Stmt) addDiag(message string) {
@@ -178,19 +182,29 @@ type Tree struct {
 }
 
 // CutComment cuts the comment off one physical line: the text before the
-// first // outside a quoted string literal, trimmed. The quote state is the
-// lexer's own: a doubled quote inside a literal is content, so `"a//b"`
-// keeps its closing quote and the manual's comment rule — a comment starts
-// at // and runs to the end of the line, with no exception for a // inside
-// a quoted string ("PCM syntax," p. 1-60) — cuts only where a comment can
-// actually start (Linter-only).
+// first // on the line, trimmed. The cut has no exception for a quoted
+// string, so `label = "A//B"` keeps `label = "A`. The manual's comment rule
+// — a comment starts at // and runs to the end of the line ("PCM syntax,"
+// p. 1-60) — states no exception either (Linter-only).
 func CutComment(raw string) string {
+	if before, _, found := strings.Cut(raw, "//"); found {
+		raw = before
+	}
+	return strings.TrimSpace(raw)
+}
+
+// quoteAwareCut is the author's reading of a line: the text before the
+// first // outside a quoted string literal, trimmed. A doubled quote inside
+// a literal is content, per the lexer's escape rule. It never decides
+// where a comment starts; it tells whether CutComment's cut broke a
+// literal the author closed.
+func quoteAwareCut(raw string) string {
 	inString := false
 	for i := 0; i < len(raw); i++ {
 		switch c := raw[i]; {
 		case c == '"':
 			if inString && i+1 < len(raw) && raw[i+1] == '"' {
-				i++ // a doubled quote is content, per the observed escape rule
+				i++
 				continue
 			}
 			inString = !inString
@@ -219,6 +233,9 @@ func Parse(source string) (*Tree, []Diagnostic) {
 			// stands for the whole line.
 			stmt.Kind = Expression
 			stmt.Unterminated = true
+			if _, authorOpen := lexLine(quoteAwareCut(raw)); !authorOpen {
+				stmt.CommentInString = true
+			}
 			stmt.addDiag("unterminated string literal")
 			p.append(stmt)
 			continue

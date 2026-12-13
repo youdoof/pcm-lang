@@ -489,19 +489,21 @@ Default because the check recognizes the exact written form: a digit-leading tar
 
 ### Unterminated string literal (error)
 
-A line's quotes do not close.
+A line's quotes do not close once its comment is cut.
 
 ```text
 message("ready
+label = "A//B"
 ```
 
 ```text
 job:1: error: This string literal has no closing quote.
+job:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.
 ```
 
-**Documented:** quotes enclose text in PCM ("PCM syntax", p. 1-60).
+**Documented:** quotes enclose text, and a comment starts with `//` and runs to the end of the line ("PCM syntax", p. 1-60).
 
-The message does not say what CALYPSO then does with the line. A `//` inside a quoted string is string content, not a comment — the comment rule cuts at the first `//` outside a literal — so the line's quotes close and the line checks like any other. This check is also what keeps every other line check honest: a line with unclosed quoting cannot be split into tokens reliably, so all other checks skip it. This error points at exactly those lines.
+The message does not say what CALYPSO then does with the line. The manual's comment rule states no exception for a quoted string, so the linter cuts each line at its first `//`, quoted text included: a `//` inside a string ends the literal on that line, and the line will not mean what it says. When the string's closing quote was written and only the cut removed it, the second message names the `//` as the cause; a `//` after the closing quote is an ordinary comment, and a string that never closes keeps the first message. Whether CALYPSO cuts a quoted `//` the same way is not verified on an installed 2021 build. This check is also what keeps every other line check honest: a line with unclosed quoting cannot be split into tokens reliably, so all other checks skip it. This error points at exactly those lines.
 
 ### Quoted Boolean (warning)
 

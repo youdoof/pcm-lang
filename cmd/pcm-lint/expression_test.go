@@ -27,10 +27,10 @@ endif
 `)
 	writeScript(t, dir, "skipped", `x = ("a//b" + 1
 `)
-	// The // inside the quoted string is content, so the string closes and
-	// the line's own unbalanced-parentheses error is what fires.
+	// The // inside the quoted string starts a comment, so the string never
+	// closes and the line is skipped behind the string finding.
 	checkRun(t, dir, []string{"quiet", "skipped"},
-		"skipped:1: error: "+unbalancedParenthesesMessage+"\n", "", 1)
+		"skipped:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n", "", 1)
 }
 
 func TestLintSurplusCloserStaysQuietByDefault(t *testing.T) {
@@ -51,10 +51,10 @@ func TestLintSkippedQuotingGetsOnlyTheStringFinding(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "skipped.para", `total = (count + "a//b//c" + 3
 `)
-	// The //s inside the quoted string are content; the line's own defect
-	// is the unclosed parenthesis, not the quoting.
+	// The first // inside the quoted string starts a comment, so the line's
+	// quoting never closes and only the string finding fires.
 	checkRun(t, dir, []string{"skipped.para"},
-		"skipped.para:1: error: "+unbalancedParenthesesMessage+"\n", "", 1)
+		"skipped.para:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n", "", 1)
 }
 
 func TestLintComparisonMixedWithUnparenthesizedAdditive(t *testing.T) {

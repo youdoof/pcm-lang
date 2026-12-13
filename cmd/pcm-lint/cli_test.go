@@ -112,7 +112,7 @@ func TestLintMissingEndifWithCompactThen(t *testing.T) {
 func TestLintAmbiguousBoundaries(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "crossed", "if ready then\nfor bin = 1 to 2\nendif\nnext bin\n\nrepeat\n")
-	writeScript(t, dir, "malformed", "if ready then\nif \"a//b\" then\nendif\nfor bin = 1 to 2\nnext\n")
+	writeScript(t, dir, "malformed", "if ready then\nif \"ab\" then\nendif\nfor bin = 1 to 2\nnext\n")
 	writeScript(t, dir, "malformed-closer", "if ready then\nendif extra\n")
 	writeScript(t, dir, "branches", "else\ncase 1\ncaseElse\nif ready then\nelse\nelse\nendif\n")
 	writeScript(t, dir, "literals", "\"if ready then\"\nif \"a\"\" then for b\" == label then // opening\nmessage(\"a//b\")\n\"endif\"\n")
@@ -128,7 +128,8 @@ func TestLintAmbiguousBoundaries(t *testing.T) {
 			"branches:2: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
 			"branches:3: error: This caseElse has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
 			"branches:6: error: The if at line 4 already has an else. Remove the second else.\n"+
-			"literals:2: error: Missing endif for this if block.\n", "", 1)
+			"literals:2: error: Missing endif for this if block.\n"+
+			"literals:3: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n", "", 1)
 }
 
 func TestLintPathsAndEncodings(t *testing.T) {
