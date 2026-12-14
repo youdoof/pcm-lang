@@ -357,6 +357,51 @@ job:4: warning: The case value 2 is already matched by an earlier case in this s
 
 The values are compared as written: plain numbers and quoted strings, exactly, case-sensitively for text. A nested selection keeps its own value set.
 
+### Case comparison without `is` (error)
+
+A `case` match starts with a comparison operator, `<`, `>`, or `=`, but has no `is` before it:
+
+```text
+selectCase weight
+case >= 5
+    result = 1
+case = 3
+    result = 2
+endSelect
+```
+
+```text
+job:2: error: This case match >= 5 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is >= 5.
+job:4: error: This case match = 3 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 3.
+```
+
+**Documented:** a case's matches are exact values, ranges written with `to`, or comparisons written with `is`, such as `is >= 5` (`selectCase_endSelect`, pp. 1-128–1-129). A match that starts with a comparison operator is none of the three. What CALYPSO does with such a match is unverified (not verified on an installed 2021 build).
+
+The fix writes the comparison with `is`. A lone `=` becomes `==`, the equality operator, so `case = 3` is fixed to `is == 3`; writing the value alone, `case 3`, matches the same way. Inside an open `selectCase`, `case = 1` is a case line with the match `= 1`, so it draws this error; outside one, it is an assignment (see [keyword used as a name](#keyword-used-as-a-name-warning)). The check reports the first such match on a case line. An `is` comparison is silent in any case of `is`, and so is an operator inside quoted text, as in `case "<5"`. A match whose operator characters spell no operator, such as `case >< 3`, keeps the [merged-operator](#merged-operator-characters-error) error alone.
+
+Default because the written characters decide it: the documented comparison form is written with `is`.
+
+### Quoted comma in a case list (warning)
+
+Quoted text in a `case` match list holds a comma:
+
+```text
+selectCase code
+case "a,b"
+    result = 1
+endSelect
+```
+
+```text
+job:2: warning: The quoted text "a,b" in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = "a,b", and match the parameter.
+```
+
+**Linter-only:** the parser splits a case's match list at commas outside quoted text ([selectCase](grammar.md#selectcase-case-caseelse-endselect)), so `"a,b"` is one match here. The check reports a list that has that reading only because its quoted commas are skipped, and that is checkable in this repository. The manual separates a case's matches with commas but states no rule for a comma inside quoted text, so the defect claim cannot be stated against it, and the check ships as a warning. That CALYPSO splits the list at every comma, quoted ones included, so that `case "a,b"` never matches the text `a,b`, is unverified (not verified on an installed 2021 build).
+
+Quoted matches without a comma, such as `case "a", "b"`, are silent, and so is quoted text with a comma outside a case list, such as `label = "a,b"`: that is the shape the message's fix writes. A quoted comma inside a call in the list, as in `case len("a,b")`, is reported too. The check reports the first such literal on a case line, after the line's errors.
+
+Default because the written characters decide it, and quoted text without a comma stays silent.
+
 ### Stray or wrong-kind closer (error)
 
 A closer or branch keyword that closes no open block, or closes a block of another kind. The parsed nesting names both sides:

@@ -21,6 +21,8 @@ const (
 	caseElseTrailingTextMessage = "This caseElse carries text after it; the documented form is caseElse alone. Remove the text."
 	caseNoMatchMessage          = "This case line has no match list. Write at least one value, range, or is-comparison to match."
 	reversedRangeMessage        = "This case range %s runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values."
+	caseMissingIsMessage        = "This case match %s starts with a comparison operator but has no is, so it is not written as a comparison. Write it as %s."
+	caseQuotedCommaMessage      = "The quoted text %s in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = %s, and match the parameter."
 	duplicateCaseMessage        = "The case value %s is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate."
 	selectNoCaseMessage         = "This selection has no case branch, so only its caseElse can run. Add at least one case."
 	outsideCaseMessage          = "This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch."
@@ -50,6 +52,8 @@ const (
 //     crossed closer is named instead of guessed by prefix. A next closer
 //     with no open block stays silent, per the recorded silences.
 //   - quirk 21, a goto without exactly one destination (warning).
+//   - quirks 50 and 51, a case match written as a comparison without is
+//     (error) and quoted text holding a comma in a match list (warning).
 //   - quirk 37, a value slot the parser could not read as one expression —
 //     an assignment's value or a command line's expression (error).
 //   - quirk 49, text after an else that splits its if, an endif that closes
@@ -251,11 +255,25 @@ func selectionQuirkFindings(stmt *syntax.Stmt, add func(Finding)) {
 // from the higher value to the lower one is quirk 12's error, and a literal
 // value an earlier case already matches is quirk 13's warning — the cases
 // are tried in order and only the first match runs, so a later duplicate
-// can never match (Documented, pp. 1-128–1-129). Each shape reports at most
-// once per case line, on the first offending part.
+// can never match (Documented, pp. 1-128–1-129). A part that starts with a
+// comparison operator but has no is is quirk 50's error: the documented
+// comparison is written with is (pp. 1-128–1-129), and a merged pair in the
+// part keeps quirk 44 instead. Quoted text holding a comma is quirk 51's
+// warning: the linter's split skips quoted commas, and that is the only
+// reading under which the list is well formed (Linter-only). Each shape
+// reports at most once per case line, on the first offending part, and the
+// comma warning comes after the line's errors.
 func matchListFindings(stmt *syntax.Stmt, seenValues map[string]bool, add func(Finding)) {
-	reversed, duplicate := false, false
+	reversed, duplicate, missingIs := false, false, false
+	comma := ""
 	for _, part := range stmt.Matches {
+		if literal, found := commaLiteral(part); found && comma == "" {
+			comma = literal
+		}
+		if !missingIs && strings.ContainsAny(part[:1], "<>=") && !hasMergedPair(part) {
+			add(Finding{stmt.Line, Error, fmt.Sprintf(caseMissingIsMessage, part, caseComparisonFix(part))}) // quirk 50
+			missingIs = true
+		}
 		if !reversed && reversedCaseRange(part) {
 			add(Finding{stmt.Line, Error, fmt.Sprintf(reversedRangeMessage, part)}) // quirk 12
 			reversed = true
@@ -267,6 +285,9 @@ func matchListFindings(stmt *syntax.Stmt, seenValues map[string]bool, add func(F
 			}
 			seenValues[part] = true
 		}
+	}
+	if comma != "" {
+		add(Finding{stmt.Line, Warning, fmt.Sprintf(caseQuotedCommaMessage, comma, comma)}) // quirk 51
 	}
 }
 
@@ -282,6 +303,36 @@ func reversedCaseRange(part string) bool {
 	left, leftOk := newDecimal(fields[0])
 	right, rightOk := newDecimal(fields[2])
 	return leftOk && rightOk && left > right
+}
+
+// hasMergedPair reports whether a match part holds two operator characters
+// that spell no PCM operator; the merged-operator check (quirk 44) owns
+// that part, since no is in front of it makes a comparison.
+func hasMergedPair(part string) bool {
+	masked, _ := maskStrings(part)
+	_, found := firstInvalidPair(masked, false)
+	return found
+}
+
+// commaLiteral returns the first quoted literal in a match part that holds
+// a comma.
+func commaLiteral(part string) (string, bool) {
+	for _, span := range quotedSpans(part) {
+		if literal := part[span[0] : span[1]+1]; strings.Contains(literal, ",") {
+			return literal, true
+		}
+	}
+	return "", false
+}
+
+// caseComparisonFix writes a match part that starts with a comparison
+// operator as the is-comparison the documented form takes. A lone = becomes
+// ==, the equality operator, since a comparison never takes a single =.
+func caseComparisonFix(part string) string {
+	if part[0] == '=' && !strings.HasPrefix(part, "==") {
+		part = "=" + part
+	}
+	return "is " + part
 }
 
 // newDecimal parses one plain decimal number, or reports failure.

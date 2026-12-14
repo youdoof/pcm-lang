@@ -1,0 +1,23 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A case match that starts with a comparison operator but has no is, and
+// quoted text in a case match list that holds a comma. An is comparison,
+// quoted matches without a comma, and the commas between matches stay silent.
+
+selectCase size
+case >= 5
+    result = 1
+case = 3
+    result = 2
+case "a,b"
+    result = 3
+case is >= 5
+    result = 4
+case "a", "b", 1 to 2
+    result = 5
+case is <> 0, "x"
+    result = 6
+endSelect
+
+// expect: 7: error: This case match >= 5 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is >= 5.
+// expect: 9: error: This case match = 3 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 3.
+// expect: 11: warning: The quoted text "a,b" in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = "a,b", and match the parameter.
