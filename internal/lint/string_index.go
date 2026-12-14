@@ -17,11 +17,11 @@ import (
 // value expression for an index node whose index is a string literal —
 // that walk sees exactly the bracket pairs the masked line scan sees,
 // because a fully parsed expression consumes every token of its line. A
-// statement whose expression the parser could not fully parse, and every
-// statement kind whose slots are still text (the condition and header
-// text, case match lists, goto destinations), keeps the masked line scan;
-// the scan is what reproduces today's findings there until the
-// condition-slot wiring lands. Each statement is its own physical line,
+// parsed condition slot (an if or until condition, a selectCase test) is
+// read from its tree alone. A statement whose expression the parser could
+// not fully parse, and every statement kind whose slots are still text (the
+// for header, case match lists, goto destinations), keeps the masked line
+// scan; the scan is what reproduces today's findings there. Each statement is its own physical line,
 // so a line reports at most once, as the line scan did.
 func stringIndexFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
@@ -43,6 +43,11 @@ func stringIndexFired(stmt *syntax.Stmt) bool {
 	if !ok || isJumpLabel(line.text) || hasDroppedTail(stmt) {
 		// A dropped tail is quirk 49's alone.
 		return false
+	}
+	if stmt.CondExpr != nil {
+		// A parsed condition slot is the whole slot; the scan has nothing
+		// more to see in it.
+		return exprHasStringLiteralIndex(stmt.CondExpr)
 	}
 	fired := false
 	switch stmt.Kind {
@@ -86,9 +91,10 @@ var fractionalLiteral = regexp.MustCompile(`^[0-9]+\.[0-9]*$`)
 
 // fractionalIndexFindings reports an indexed access whose bracket content is
 // a fractional number literal (quirk 35, a default warning). A clean
-// assignment or command line carries its indexed accesses as structure, and
-// the check walks the parsed expressions for an index node that is one
-// fractional number; every other statement keeps the masked-line scan over
+// assignment or command line, and a parsed condition slot, carries its
+// indexed accesses as structure, and the check walks the parsed expressions
+// for an index node that is one fractional number; every other statement
+// keeps the masked-line scan over
 // its bracket groups, the same split the string-literal-index check uses.
 // The per-line cap mirrors that check.
 func fractionalIndexFindings(tree *syntax.Tree) []Finding {
@@ -100,15 +106,20 @@ func fractionalIndexFindings(tree *syntax.Tree) []Finding {
 			return
 		}
 		index := ""
-		switch stmt.Kind {
-		case syntax.Assignment:
+		switch {
+		case stmt.CondExpr != nil:
+			// A parsed condition slot is read from its tree alone.
+			if index = exprFractionalLiteralIndex(stmt.CondExpr); index == "" {
+				return
+			}
+		case stmt.Kind == syntax.Assignment:
 			if stmt.Value != nil && (stmt.TargetIndex == "" || stmt.TargetIndexExpr != nil) {
 				index = exprFractionalLiteralIndex(stmt.TargetIndexExpr)
 				if index == "" {
 					index = exprFractionalLiteralIndex(stmt.Value)
 				}
 			}
-		case syntax.Expression:
+		case stmt.Kind == syntax.Expression:
 			if !stmt.Degraded && stmt.Value != nil {
 				index = exprFractionalLiteralIndex(stmt.Value)
 			}

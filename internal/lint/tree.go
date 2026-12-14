@@ -56,10 +56,9 @@ func walkExpr(e *syntax.Expr, tail bool, visit func(e *syntax.Expr, tail bool)) 
 // ok is false when the line's quoting does not
 // close — the state every masked-line check treats as unreliable.
 //
-// The statement slots the parser does not carry as structure yet (the if
-// and until condition text, the for header, case match lists, goto
-// destinations) keep this view; see the ported checks' comments and the
-// flip enumeration.
+// The statement slots the parser does not carry as structure yet (the for
+// header, case match lists, goto destinations, and a condition slot the
+// parser rejected) keep this view; see the ported checks' comments.
 func statementLine(stmt *syntax.Stmt) (line sourceLine, ok bool) {
 	masked, wellQuoted := maskStrings(stmt.Text)
 	return sourceLine{stmt.Line, stmt.Text, masked, wellQuoted}, wellQuoted

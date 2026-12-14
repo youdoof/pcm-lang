@@ -746,3 +746,43 @@ func TestParseLabelForms(t *testing.T) {
 		})
 	}
 }
+
+// The condition slots carry a parsed tree: the if condition (the text the
+// first-then cut leaves, when the rest of the header is that then alone or
+// nothing), the until condition, and the selectCase test. A slot the
+// expression parser rejects, and an if header whose cut leaves more than its
+// then behind, carry no tree; their text stays in Condition.
+func TestParseConditionExpr(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   string // the tree's canonical form; "" when no tree
+	}{
+		{name: "if condition", source: "if a + 1 > b then\nendif\n", want: "((a + 1) > b)"},
+		{name: "then-less if", source: "if ready\nendif\n", want: "ready"},
+		{name: "until condition", source: "repeat\nuntil n >= 3\n", want: "(n >= 3)"},
+		{name: "selectCase test", source: "selectCase f(x)\ncase 1\nendSelect\n", want: "f(x)"},
+		{name: "unparseable condition", source: "if ))) then\nendif\n"},
+		{name: "lone = fails the parse", source: "if a = b then\nendif\n"},
+		{name: "text after then", source: "if a then b = 1\nendif\n"},
+		{name: "cut inside a name", source: "if athen > 1 then\nendif\n"},
+		{name: "cut inside a string", source: "if a == \"then\" then\nendif\n"},
+		{name: "empty condition", source: "if then\nendif\n"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			tree, _ := Parse(test.source)
+			stmt := tree.Stmts[0]
+			if stmt.Kind == Repeat {
+				stmt = stmt.Body[0] // a closer sits in its block's body
+			}
+			got := ""
+			if stmt.CondExpr != nil {
+				got = stmt.CondExpr.String()
+			}
+			if got != test.want {
+				t.Fatalf("CondExpr: got %q, want %q", got, test.want)
+			}
+		})
+	}
+}

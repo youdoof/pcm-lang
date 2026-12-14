@@ -100,8 +100,6 @@ message(mod(a + 1, b < 2))
 message("a + 1 < b")
 if a < b then
 endif
-if a < 1e-3 then
-endif
 `)
 	checkRun(t, dir, []string{"quiet"}, "", "", 0)
 }

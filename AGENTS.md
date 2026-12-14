@@ -41,7 +41,7 @@ These are follow-up candidates. Don't fix them silently. Each one gets its own t
 - `for total` header-split skip: whether the body is skipped at runtime is still an open question.
 - A bare `next` at top level stays silent until it has been probed on a build.
 - The label exemption in `assignsIndex`.
-- Text slots: `if`/`until` conditions, `for` headers, `case` match lists and `goto` destinations still go through the masked scan for the string-index and expression-shape checks.
+- Text slots: `for` headers, `case` match lists, `goto` destinations, and any condition slot the parser rejects (or an `if` header with text after `then`) still go through the masked scan for the string-index and expression-shape checks. A condition slot that parses is read from its tree.
 - Casing: quirk 17 matches closers against the case-folded tree, while the terminator and malformed-header checks match exact case. The two need to be unified on purpose.
 - A parse failure in the target-index slot is recorded as a limitation and not reported.
 

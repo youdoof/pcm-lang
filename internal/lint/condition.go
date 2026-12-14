@@ -27,7 +27,9 @@ var decimalLiteral = regexp.MustCompile(`^[0-9]+(\.[0-9]*)?$`)
 // Boolean test (quirk 2). The if condition travels in the tree as the
 // parser's slot — the text between if and the first then — so the check
 // reads the slot instead of scanning the whole line, and the text after
-// then no longer draws a condition finding. The glued-keyword lines the
+// then no longer draws a condition finding. A slot the parser carried as a
+// tree is judged from the tree; one it rejected — a lone = among them, and
+// a merged operator pair — is judged from its masked text. The glued-keyword lines the
 // parser reads as commands keep the masked-token scan: their condition
 // shape is still only visible as text. As everywhere in the shipped
 // machinery, a line whose quoting is unreliable stays silent, and one line
@@ -38,6 +40,15 @@ func conditionShapeFindings(tree *syntax.Tree) []Finding {
 		findings = append(findings, Finding{Line: line, Kind: Error, Message: message})
 	}
 	slotCheck := func(stmt *syntax.Stmt) {
+		if root := stmt.CondExpr; root != nil {
+			// A parsed slot holds no lone = and no merged pair: neither is
+			// an operator the expression parser accepts. A bare literal is
+			// a tree that is one number or one string.
+			if root.Kind == syntax.NumberExpr || root.Kind == syntax.StringExpr {
+				report(stmt.Line, conditionBareLiteralMessage)
+			}
+			return
+		}
 		condition := stmt.Condition
 		if _, merged := mergedOperatorFinding(stmt); merged {
 			// Quirk 44 names a merged pair such as =< or =- instead.
