@@ -42,6 +42,8 @@ Default checks (always on):
   case structure (error) — a branch after caseElse can never run; caseElse carries no text; a case has no match list; a selection has no case branch; a statement sits directly under a selectCase; a case has no open selectCase.
   reversed case range (error) — a case range is written from the higher value to the lower one, where ranges run from lower to higher.
   duplicate case value (warning) — a literal value an earlier case in the same selection already matches; cases are tried in order and only the first match runs.
+  case comparison without is (error) — a case match starts with a comparison operator but has no is, where the documented comparison in a case is written with is, as in is >= 5.
+  quoted comma in a case list (warning) — quoted text in a case's match list holds a comma, which separates two matches when quoted characters are counted; put the text in a parameter before the selectCase.
   stray or wrong-kind closer (error) — a closer or branch keyword closes no open block, or closes a block of another kind; the parsed nesting names both sides.
   elseif line (error) — PCM has no elseif; the documented alternative branch nests an if inside else.
   bare non-Boolean condition (error) — the condition is one bare literal, a number or quoted text, which cannot be a Boolean test.
