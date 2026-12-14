@@ -5,7 +5,7 @@ How to publish a `pcm-lint` release. The tag-driven pipeline (`.github/workflows
 ## Preconditions
 
 1. `make verify` green. It includes the acceptance suite (`release-smoke`).
-2. `master` pushed and its CI run green **on the commit to be tagged**. The machine-local pre-push guard refuses a `v*` tag otherwise; run `gh run list --branch master --limit 1` to check. Never tag past a red or pending run — investigate it first.
+2. Every merge since the last release went through a green `make premerge`, and `master` is pushed. Origin runs no CI on `master`; the release run is the tagged commit's own test.
 
 ## Tag and push
 
@@ -16,7 +16,7 @@ How to publish a `pcm-lint` release. The tag-driven pipeline (`.github/workflows
 
 ## Watch the run
 
-1. `gh run watch <run-id>`; the run first checks that CI is green on the tagged commit, then builds each target, runs acceptance on real runners, and creates a **draft** release. Linux and Windows must both pass before `publish` runs.
+1. `gh run watch <run-id>`; the run builds each target, runs acceptance on real runners, and creates a **draft** release. Linux and Windows must both pass before `publish` runs.
 2. When green, confirm the draft carries both archives and `SHA256SUMS.txt` (`gh release view vX.Y.Z --json assets`).
 3. `--generate-notes` produces only the changelog link; edit the body to add a one-paragraph summary of what the release adds (`gh release edit vX.Y.Z --notes "..."`), keeping the changelog line.
 4. Publish the draft: `gh release edit vX.Y.Z --draft=false`. Nothing is public until this step.

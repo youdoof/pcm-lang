@@ -1,20 +1,22 @@
 name: CI
 
-# Any branch: origin only ever receives master, and the private CI mirror
-# receives feature branches from `make premerge`.
+# Feature branches only. `make premerge` pushes them to the private CI mirror,
+# the one place this workflow runs; origin only ever receives master and v*
+# tags, so it never triggers here. A release is tested by its own run
+# (release.yml). Run it by hand with workflow_dispatch.
 on:
   push:
-    branches: ["**"]
-  pull_request:
+    branches-ignore: [master]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# One run per ref: a newer push to a pull request cancels the older run.
-# Runs on master are never cancelled; each commit there keeps its own result.
+# One run per branch: a newer premerge push of the same branch cancels the
+# older run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   verify:

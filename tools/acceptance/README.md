@@ -46,8 +46,9 @@ Releases are verified in CI only. A run on a machine without Go would need a
 pre-built `acceptcheck` binary next to this folder (`go build ./cmd/acceptcheck`
 for that OS), started from the repository root or with `--manifest`.
 
-CI runs this suite on `ubuntu-latest` and `windows-latest` on every push and
-pull request (`.github/workflows/ci.yml`), and against the exact release
+CI runs this suite on `ubuntu-latest` and `windows-latest` for every feature
+branch `make premerge` pushes to the private CI mirror
+(`.github/workflows/ci.yml`), and against the exact release
 binaries before they are published (`.github/workflows/release.yml`).
 
 Provenance: reconstructed from the original guest-verification logs; the

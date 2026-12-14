@@ -16,7 +16,7 @@ Run `make verify` before calling any change done. The Makefile lists the chain. 
 - `make corpus-real` reports drift against the Git-ignored real-world corpus in `.scratch/corpus/`. It never gates anything: harvested scripts are evidence, never fixtures.
 - No gate needs a new dependency.
 
-Before merging a branch to `master`, run `make premerge`. It pushes the branch to the private CI mirror (remote `mirror`) and waits for the full CI run, Windows included. Push `master` to origin after every merge.
+Before merging a branch to `master`, run `make premerge`. It pushes the branch to the private CI mirror (remote `mirror`) and waits for the full CI run, Windows included. CI runs only on the mirror: pushes to origin run none, and a release run tests its tagged commit itself. Push `master` to origin after every merge.
 
 Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath .githooks`. Both hooks first call an optional machine-local public-surface guard. The pre-push guard allows only `master` and `v*` tags to origin and blocks tag deletion.
 
@@ -31,7 +31,8 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - corpus: green in CI on ubuntu-latest (run 49057691903, 2026-12-13)
 - CI acceptance with release build flags and stamped version; least-privilege tokens, concurrency, timeouts and SHA-pinned actions: green on ubuntu-latest and windows-latest (run 49152861393, 2026-12-13)
 - pre-merge CI on the private mirror (`make premerge`): green on ubuntu-latest and windows-latest (2026-12-13)
-- release gate job (green CI on the tagged commit), `make verify` in the release run, draft release with `--verify-tag`: green (release run 49162053398, v0.4.0, 2026-12-13)
+- `make verify` in the release run, draft release with `--verify-tag`: green (release run 49162053398, v0.4.0, 2026-12-13)
+- release run without the CI-green gate job, its jobs limited to the public repository: wired, unexercised (2026-12-13)
 
 ## Known debts
 
