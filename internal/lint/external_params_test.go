@@ -280,10 +280,20 @@ func TestNeverRunsPartition(t *testing.T) {
 			notes:  []string{"External-parameter analysis did not check the body of the loop at line 1; the linter's header split finds step before to, so the header has no end value."},
 		},
 		{
+			// Quirk 5 flags the header, so its reads as written are not the
+			// ones the split evaluates: the advisory leaves them unchecked.
 			name:   "a to-led start name leaves the start value empty",
 			source: "for i = total to 5\nw = q\nnext i\n",
-			want:   []Finding{advisoryAt(1, "total")},
 			notes:  []string{neverRunsNoteAt(1)},
+		},
+		{
+			// The split still finds an end and runs the body, but its end
+			// is max, and the step is s: the header's reads go unchecked
+			// behind the per-stop note, and the body is walked.
+			name:   "a step inside the end name leaves the header's reads unchecked",
+			source: "for i = 1 to maxSteps\nw = q\nnext i\n",
+			want:   []Finding{advisoryAt(2, "q")},
+			notes:  []string{skipNoteAt(1)},
 		},
 		{
 			name:   "a quoted start value without to keeps the loop running",
@@ -291,12 +301,10 @@ func TestNeverRunsPartition(t *testing.T) {
 			want:   []Finding{advisoryAt(2, "q")},
 		},
 		{
-			name: "an expression-index read in a never-runs header stays checked",
-			// The header parse is strict, so the indexed read reaches the
-			// advisory even though the loop's body is not checked; the
-			// per-stop note the indexed read once earned is gone.
+			name: "an expression-index read in a never-runs header is quirk 5's",
+			// Quirk 5 flags the header, so the indexed read as written is
+			// not checked, and the never-runs note stands alone.
 			source: "for total = 1 to PX[j]\nx = 1\nnext total\n",
-			want:   []Finding{advisoryAt(1, "j")},
 			notes:  []string{neverRunsNoteAt(1)},
 		},
 	}

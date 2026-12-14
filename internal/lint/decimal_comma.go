@@ -128,6 +128,9 @@ func decimalCommaFinding(stmt *syntax.Stmt) (Finding, bool) {
 	case syntax.If, syntax.Until, syntax.SelectCase:
 		return slotCommaFinding(stmt.Line, stmt.Condition)
 	case syntax.For:
+		if forHeaderShifted(stmt) {
+			return Finding{}, false // quirk 5's alone
+		}
 		return slotCommaFinding(stmt.Line, stmt.Start, stmt.End, stmt.Step)
 	}
 	return Finding{}, false

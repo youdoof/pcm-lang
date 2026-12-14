@@ -95,9 +95,9 @@ func callNameFindings(tree *syntax.Tree) []Finding {
 }
 
 // stmtCalledNames returns the names a statement calls, in written order. A
-// command line or condition slot the parser carried as a tree is read from
-// the tree. A condition slot the parser rejected, and the for header fields,
-// are still scanned as text. A degraded command line, a case match list,
+// command line, condition slot or sound for header the parser carried as
+// trees is read from the trees. A condition slot the parser rejected, and
+// the fields of a for header the verdict faulted, are still scanned as text. A degraded command line, a case match list,
 // and a goto destination are not read.
 func stmtCalledNames(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr) []string {
 	switch stmt.Kind {
@@ -106,7 +106,9 @@ func stmtCalledNames(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr) [
 			return slotCalledNames(stmt.Condition)
 		}
 	case syntax.For:
-		return slotCalledNames(stmt.Start, stmt.End, stmt.Step)
+		if units == nil {
+			return slotCalledNames(stmt.Start, stmt.End, stmt.Step)
+		}
 	default:
 		if startsWithLoopCloser(line) {
 			return nil

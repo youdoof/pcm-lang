@@ -104,7 +104,7 @@ message(after, tool)
 		return fmt.Sprintf("%s:%d: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.\n", path, line)
 	}
 	checkRun(t, dir, []string{"--external-params", "never-runs"},
-		advisory("never-runs", 1, "before")+split("never-runs", 2)+advisory("never-runs", 2, "lowLimit")+
+		advisory("never-runs", 1, "before")+split("never-runs", 2)+
 			advisory("never-runs", 5, "after")+advisory("never-runs", 5, "tool")+
 			neverRuns("never-runs", 2, "leaves its start value empty"), "", 0)
 
@@ -129,33 +129,38 @@ next bin
 	checkRun(t, dir, []string{"--external-params", "live"},
 		advisory("live", 2, "inLoop"), "", 0)
 
-	// A header the block scan recognizes but the strict parse rejects has
-	// no documented CALYPSO behavior, so the advisory degrades the whole
-	// loop as an unsupported statement: one per-stop note at the header,
-	// the body unchecked, and no consequence claimed about the start value.
+	// A header the strict parse rejects draws the header verdict, and the
+	// advisory degrades it as an unsupported statement: one per-stop note
+	// at the header, and the body walked with the loop semantics.
+	verdict := func(path string, line int, message string) string {
+		return fmt.Sprintf("%s:%d: error: %s"+" Write the header as for index = start to end, with an optional step increment.\n", path, line, message)
+	}
 	writeScript(t, dir, "trailing-junk", `for bin = low to 8 junk
     message(inLoop)
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "trailing-junk"},
-		advisory("trailing-junk", 2, "inLoop")+stopNote("trailing-junk", 1), "", 0)
+		verdict("trailing-junk", 1, "The end value of this for header, 8 junk, is not one expression.")+
+			advisory("trailing-junk", 2, "inLoop")+stopNote("trailing-junk", 1), "", 1)
 
 	writeScript(t, dir, "double-step", `for bin = low to 8 step 2 step 1
     message(inLoop)
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "double-step"},
-		advisory("double-step", 2, "inLoop")+stopNote("double-step", 1), "", 0)
+		verdict("double-step", 1, "The step value of this for header, 2 step 1, is not one expression.")+
+			advisory("double-step", 2, "inLoop")+stopNote("double-step", 1), "", 1)
 
-	// A blank start field also leaves the header without a usable parse,
-	// so it degrades as an unsupported statement rather than claiming the
-	// documented empty-start behavior.
+	// A blank start field also leaves the header without a usable parse:
+	// the verdict names it, and the advisory degrades the header as an
+	// unsupported statement.
 	writeScript(t, dir, "blank-start", `for bin = to 3 to 5
     message(inLoop)
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "blank-start"},
-		advisory("blank-start", 2, "inLoop")+stopNote("blank-start", 1), "", 0)
+		verdict("blank-start", 1, "This for header has no start value.")+
+			advisory("blank-start", 2, "inLoop")+stopNote("blank-start", 1), "", 1)
 
 	// A for header with no usable structure at all is not recognized by the
 	// block scan, so it degrades as an unsupported statement instead.
@@ -163,5 +168,5 @@ next bin
 next bin
 `)
 	checkRun(t, dir, []string{"--external-params", "no-structure"},
-		stopNote("no-structure", 1), "", 0)
+		verdict("no-structure", 1, "This for header has no start value.")+stopNote("no-structure", 1), "", 1)
 }

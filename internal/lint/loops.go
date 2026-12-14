@@ -32,7 +32,9 @@ func loopFindings(tree *syntax.Tree, f *flow) []Finding {
 		if !ok {
 			continue
 		}
-		if stepIsZero(header.maskedCode) {
+		// A shifted header is quirk 5's alone; its step is not the one
+		// written.
+		if !forHeaderShifted(fb.stmt) && stepIsZero(fb.stmt, header.maskedCode) {
 			findings = append(findings, Finding{fb.open, Warning, stepZeroMessage})
 		}
 		index := loopIndex(fb.stmt, header)
@@ -96,8 +98,13 @@ func reassignmentFindings(loop *syntax.Stmt, index string, seen map[reassignment
 	return findings
 }
 
-// stepIsZero reports whether a for header carries the literal step value 0.
-func stepIsZero(header string) bool {
+// stepIsZero reports whether a for header carries the literal step value 0:
+// a sound header's step tree is the number 0, and a header the verdict
+// faulted keeps the masked line scan.
+func stepIsZero(stmt *syntax.Stmt, header string) bool {
+	if stmt.ForFault == syntax.ForSound {
+		return stmt.StepExpr != nil && stmt.StepExpr.Kind == syntax.NumberExpr && stmt.StepExpr.Text == "0"
+	}
 	fields := strings.Fields(header)
 	for i := 0; i+1 < len(fields); i++ {
 		if strings.EqualFold(fields[i], "step") && fields[i+1] == "0" {

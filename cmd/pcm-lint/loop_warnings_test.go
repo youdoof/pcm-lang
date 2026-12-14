@@ -44,12 +44,12 @@ next bin
 for bin = 2 step 0
 next bin
 `)
-	// The last header, `for bin = 2 step 0`, has no to, so the parser
-	// degrades it and the guide keeps the header shape silent (quirk 20) —
-	// but the tree pairs the loop with its next, and the literal step 0 is
-	// quirk 9's warning either way.
+	// The last header, `for bin = 2 step 0`, has no to, so it draws the
+	// header verdict — but the tree pairs the loop with its next, and the
+	// literal step 0 is quirk 9's warning either way.
 	checkRun(t, dir, []string{"quiet"},
-		warning("quiet", 9, "step 0 adds nothing to the index. Use a nonzero step."), "", 0)
+		"quiet:9: error: This for header has no to, so it has no end value."+" Write the header as for index = start to end, with an optional step increment.\n"+
+			warning("quiet", 9, "step 0 adds nothing to the index. Use a nonzero step."), "", 1)
 }
 
 func TestLintLoopIndexReassignedInBody(t *testing.T) {
@@ -82,9 +82,11 @@ next bin
 		"unpaired:1: error: Missing next for this for block.\n"+
 			warning("unpaired", 2, "The loop index bin is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."), "", 1)
 
-	// An unrecognizable index leaves the header unreliable.
+	// An unrecognizable index leaves the header unreliable: the verdict
+	// names it, and no reassignment is judged.
 	writeScript(t, dir, "unrecognizable", "for bin[slot] = 2 to 8\nbin = 0\nnext other\n")
-	checkRun(t, dir, []string{"unrecognizable"}, "", "", 0)
+	checkRun(t, dir, []string{"unrecognizable"},
+		"unrecognizable:1: error: This for header does not start with an index name and =."+" Write the header as for index = start to end, with an optional step increment.\n", "", 1)
 }
 
 func TestLintLoopIndexReassignmentNestedLoops(t *testing.T) {

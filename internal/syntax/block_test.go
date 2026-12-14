@@ -192,11 +192,14 @@ func TestParseForBlocks(t *testing.T) {
 			end:    "protList.size",
 		},
 		{
+			// The split cuts at the to inside total: the start field is
+			// empty, so there is no index, and the end field runs from that
+			// to onward, as the reference cuts it.
 			name:           "an index containing to mangles the header",
 			source:         "for total = 1 to 5\nnext total\n",
 			index:          "",
 			start:          "",
-			end:            "",
+			end:            "tal = 1 to 5",
 			headerDegraded: true,
 		},
 	}

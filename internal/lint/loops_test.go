@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"slices"
 	"testing"
 
 	"pcm-lang/internal/syntax"
@@ -221,6 +222,8 @@ func TestLoopFindingsBodyWalkShapes(t *testing.T) {
 	}
 }
 
+// Only the literal step 0 draws the step-0 warning. A sound header reads
+// its step tree; a header the verdict faulted keeps the masked line scan.
 func TestStepIsZeroRecognizesOnlyTheLiteralZero(t *testing.T) {
 	tests := []struct {
 		header string
@@ -233,10 +236,14 @@ func TestStepIsZeroRecognizesOnlyTheLiteralZero(t *testing.T) {
 		{"for i = 1 to 10 step 0.0", false},
 		{"for i = 1 to 10", false},
 		{"for i = 1 to 10 step 1", false},
+		{"for i = 1 to 10 step 0 x", true},
+		{"for i = 1 to 10 step 1 x", false},
 	}
 	for _, test := range tests {
-		if got := stepIsZero(test.header); got != test.want {
-			t.Fatalf("stepIsZero(%q) = %v, want %v", test.header, got, test.want)
+		findings, _ := Analyze(test.header+"\nnext i\n", Options{})
+		got := slices.ContainsFunc(findings, func(f Finding) bool { return f.Message == stepZeroMessage })
+		if got != test.want {
+			t.Fatalf("step-0 warning on %q = %v, want %v (findings %+v)", test.header, got, test.want, findings)
 		}
 	}
 }

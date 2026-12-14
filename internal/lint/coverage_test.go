@@ -82,7 +82,9 @@ func TestAnalyzeCoverageNotesFollowTheAdvisoryNotes(t *testing.T) {
 
 func TestAnalyzeCoverageNotesUseSingularForOneBlock(t *testing.T) {
 	findings, notes := Analyze("if a then\nfor x\nnext x\nendif\n", Options{Verbose: true})
-	checkFindings(t, findings, nil)
+	checkFindings(t, findings, []Finding{
+		{2, Error, "This for header has no to, so it has no end value. Write the header as for index = start to end, with an optional step increment."},
+	})
 	checkNotes(t, notes, []string{
 		"Coverage: read 4 lines; skipped 0 with unclosed quoting.",
 		"Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.",
