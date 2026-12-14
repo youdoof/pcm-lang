@@ -32,6 +32,7 @@ Default checks (always on):
   function end inside a block (warning) — the only defineFunctionEnd after a defineFunctionStart sits inside a block the definition's body holds, not on the definition's own level.
   malformed next closer (error) — a for block closes with a bare next, so the loop variable is lost and the run aborts, or with a tail after next that is not a single index name, so the index name is broken.
   malformed block header (error) — an if line with text after its then or with no condition before then, a selectCase without a test expression, or a bare until; other malformed-looking headers stay silent.
+  malformed for header (error) — the for header's split leaves no to, no index name and =, or a start, end or step value that is empty or not one expression.
   text after a block word (error) — an else, endif, or repeat line carries text after its keyword, where the documented form writes the keyword alone on its line; the text is not judged as an expression.
   caseElse without case (error) — only the default branch can run, because no case precedes caseElse.
   case structure (error) — a branch after caseElse can never run; caseElse carries no text; a case has no match list; a selection has no case branch; a statement sits directly under a selectCase; a case has no open selectCase.

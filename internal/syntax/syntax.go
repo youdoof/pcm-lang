@@ -112,16 +112,22 @@ type Stmt struct {
 	Condition   string   // if and until conditions, and the selectCase test
 	Target      string   // assignment target base name
 	TargetIndex string   // assignment bracket index text, empty when not indexed
-	Index       string   // for-loop index from the header
-	Start       string   // for header start value
-	End         string   // for header end value
-	Step        string   // for header step value, empty when absent
+	Index       string   // for-loop index: the header's start field before its first =
+	Start       string   // for header start field after its first =, as the split cuts it
+	End         string   // for header end field, as the split cuts it
+	Step        string   // for header step field, as the split cuts it; empty when absent
 	Matches     []string // case match list parts
 	Label       string   // label name (colon dropped) or goto destination
 	HasStep     bool
 
 	Value           *Expr // parsed expression: a command line's expression or an assignment's value
 	TargetIndexExpr *Expr // parsed target index of an indexed assignment, nil when not indexed
+
+	// StartExpr, EndExpr and StepExpr are the for header's fields, parsed
+	// from the split's text (Start, End, Step). Each is nil when its field
+	// is not one well-formed expression; StepExpr is nil too when the header
+	// has no step.
+	StartExpr, EndExpr, StepExpr *Expr
 
 	// CondExpr is the parsed condition slot: an if condition, an until
 	// condition, or a selectCase test. It is nil when the slot's text is not
@@ -164,9 +170,12 @@ type Stmt struct {
 	Split     SplitKind
 	SplitText string
 
+	// ForFault is a for statement's header verdict: ForSound, or the first
+	// fault the split leaves (see ForFault).
+	ForFault ForFault
+
 	// HeaderFailed reports that a for statement's own header failed the
-	// parser's split — no to, no =, or a part that is not a well-formed
-	// expression. It is the structured verdict of the header's own parse,
+	// parser's split: its ForFault is not ForSound. It is the structured verdict of the header's own parse,
 	// distinct from Degraded, which a broken closer also sets through the
 	// missing-closer diagnostic: a clean header above a missing or glued
 	// next is Degraded but not HeaderFailed. The checks read the verdict
@@ -185,6 +194,24 @@ type Stmt struct {
 	// says.
 	CommentInString bool
 }
+
+// ForFault is the verdict of a for header's split. The header is cut the
+// way the reference cuts it: at the first to and the first step anywhere in
+// the header, case folded, with no word boundaries and quoted text included;
+// the start field is cut again at its first =, the index name before it and
+// the start value after it. The verdict names the first fault, in the
+// order the documented form for index = start to end [step increment]
+// reads.
+type ForFault int
+
+const (
+	ForSound       ForFault = iota // every field is one expression
+	ForNoTo                        // the header holds no to anywhere
+	ForNoIndex                     // the start field has no =, or no valid name before it
+	ForStartFailed                 // the start value is empty or not one expression
+	ForEndFailed                   // the end value is empty or not one expression
+	ForStepFailed                  // a step is written and its value is empty or not one expression
+)
 
 func (stmt *Stmt) addDiag(message string) {
 	stmt.Degraded = true

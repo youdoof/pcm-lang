@@ -434,12 +434,15 @@ func TestForHeaderSplitWarning(t *testing.T) {
 			source: "for bin = 1 to 5 step stepSize\nnext bin\n",
 		},
 		{
-			name:   "a header the strict reading also rejects keeps the recorded silence",
+			// Quirk 20's silence is retired: the header verdict speaks.
+			name:   "a header the strict reading also rejects draws the header verdict",
 			source: "for bin = low to 8 junk\nnext bin\n",
+			want:   []Finding{{1, Error, "The end value of this for header, 8 junk, is not one expression. Write the header as for index = start to end, with an optional step increment."}},
 		},
 		{
-			name:   "a blank start value keeps the recorded silence",
+			name:   "a blank start value draws the header verdict",
 			source: "for bin = to 3\nnext bin\n",
+			want:   []Finding{{1, Error, "This for header has no start value. Write the header as for index = start to end, with an optional step increment."}},
 		},
 		{
 			name:   "a clean header in a loop that never closed draws only the missing closer",

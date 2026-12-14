@@ -116,8 +116,11 @@ func TestAnalyzeFollowsJumpsInsideBlocks(t *testing.T) {
 		{
 			name:   "a jump in a loop body the header split cannot read keeps the zero-pass path",
 			source: "for i = 1 to 2 extra\ngoto out\nnext i\nx = q\nout:\n",
-			want:   []Finding{advisoryAt(4, "q")},
-			notes:  []string{skipNoteAt(1)},
+			want: []Finding{
+				{1, Error, "The end value of this for header, 2 extra, is not one expression. Write the header as for index = start to end, with an optional step increment."},
+				advisoryAt(4, "q"),
+			},
+			notes: []string{skipNoteAt(1)},
 		},
 	}
 	for _, test := range tests {

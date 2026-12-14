@@ -362,20 +362,28 @@ func (a *externalParameterAnalysis) followFor(stmt *syntax.Stmt, assigned map[st
 		}
 		return assigned
 	}
+	shifted := forHeaderShifted(stmt)
 	if gap := forSplitGap(forHeaderText(stmt.Text)); gap != "" {
 		// The guide's split model: a header the split cuts before its start
 		// value can be read is not checked as a loop body. The note records the gap
 		// the linter's own split leaves; it makes no claim about what
 		// CALYPSO does with such a header. Only a header that parses as a
 		// usable `index = start to end [step increment]` header reaches
-		// this path.
-		a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
+		// this path. Its reads as written are not the fields the split
+		// evaluates, so quirk 5 speaks for them and none is checked.
 		a.notes = append(a.notes, noteAt{stmt.Line, fmt.Sprintf(neverRunsNote, stmt.Line, gap)})
 		return assigned
 	}
-	a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
-	if parser.opaque {
-		return a.halt(stmt.Line)
+	if shifted {
+		// The split leaves a loop that runs, but its fields are not the
+		// ones written: the header's reads go unchecked behind the
+		// per-stop note, and the body is walked like any loop's.
+		a.stop(stmt.Line)
+	} else {
+		a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
+		if parser.opaque {
+			return a.halt(stmt.Line)
+		}
 	}
 	after := maps.Clone(assigned)
 	if blk.closer != nil && forIndexName.MatchString(blk.closer.Index) {

@@ -153,49 +153,57 @@ func (p *parser) openIf(stmt *Stmt, rest string) {
 
 func (p *parser) openFor(stmt *Stmt, rest string) {
 	stmt.Kind = For
-	toIdx := strings.Index(strings.ToLower(rest), "to")
-	if toIdx < 0 {
-		stmt.addDiag("malformed for header")
-		stmt.HeaderFailed = true
-		p.open(stmt, For)
-		return
-	}
-	left, right := rest[:toIdx], rest[toIdx+2:]
-	eqIdx := strings.Index(left, "=")
-	if eqIdx < 0 {
-		stmt.addDiag("malformed for header")
-		stmt.HeaderFailed = true
-		p.open(stmt, For)
-		return
-	}
-	stmt.Index = strings.TrimSpace(left[:eqIdx])
-	stmt.Start = strings.TrimSpace(left[eqIdx+1:])
-	if stepIdx := strings.Index(strings.ToLower(right), "step"); stepIdx >= 0 {
-		stmt.End = strings.TrimSpace(right[:stepIdx])
-		stmt.Step = strings.TrimSpace(right[stepIdx+4:])
-		stmt.HasStep = true
-	} else {
-		stmt.End = strings.TrimSpace(right)
-	}
-	if !validTargetName(token{tkName, stmt.Index}) || !isForPart(stmt.Start) || !isForPart(stmt.End) ||
-		(stmt.HasStep && !isForPart(stmt.Step)) {
+	stmt.ForFault = splitForHeader(stmt, rest)
+	if stmt.ForFault != ForSound {
 		stmt.addDiag("malformed for header")
 		stmt.HeaderFailed = true
 	}
 	p.open(stmt, For)
 }
 
-// isForPart reports whether one for-header part (start, end, or step) is
-// a well-formed expression; an empty part is malformed. The substring
-// split has already mangled parts holding a to or step of their own, so
-// the check records the degradation quirk 20 decides.
-func isForPart(text string) bool {
-	if text == "" {
-		return false
+// splitForHeader cuts a for header (the text after the keyword) into its
+// fields the way the reference does (see ForFault), fills the statement's
+// field text and trees, and returns the header's verdict. A step written
+// before the first to leaves no end value.
+func splitForHeader(stmt *Stmt, rest string) ForFault {
+	lower := strings.ToLower(rest)
+	toIdx := strings.Index(lower, "to")
+	if toIdx < 0 {
+		return ForNoTo
 	}
-	tokens, _ := lexLine(text)
-	expr, _ := parseExpr(tokens)
-	return expr != nil
+	startField := rest[:toIdx]
+	if eqIdx := strings.Index(startField, "="); eqIdx >= 0 {
+		stmt.Index = strings.TrimSpace(startField[:eqIdx])
+		stmt.Start = strings.TrimSpace(startField[eqIdx+1:])
+	} else {
+		stmt.Start = strings.TrimSpace(startField)
+	}
+	stepIdx := strings.Index(lower, "step")
+	switch {
+	case stepIdx > toIdx:
+		stmt.End = strings.TrimSpace(rest[toIdx+2 : stepIdx])
+	case stepIdx < 0:
+		stmt.End = strings.TrimSpace(rest[toIdx+2:])
+	}
+	if stepIdx >= 0 {
+		stmt.Step = strings.TrimSpace(rest[stepIdx+4:])
+		stmt.HasStep = true
+	}
+	stmt.StartExpr, stmt.EndExpr = parseSlot(stmt.Start), parseSlot(stmt.End)
+	if stmt.HasStep {
+		stmt.StepExpr = parseSlot(stmt.Step)
+	}
+	switch {
+	case !strings.Contains(startField, "=") || !validTargetName(token{tkName, stmt.Index}):
+		return ForNoIndex
+	case stmt.StartExpr == nil:
+		return ForStartFailed
+	case stmt.EndExpr == nil:
+		return ForEndFailed
+	case stmt.HasStep && stmt.StepExpr == nil:
+		return ForStepFailed
+	}
+	return ForSound
 }
 
 // parseSlot parses one header slot's text into an expression tree, or nil

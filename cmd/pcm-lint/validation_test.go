@@ -52,13 +52,14 @@ func TestValidationSkipAndContinue(t *testing.T) {
 
 // TestValidationNeverRunsLoopNote pins the second note form: a for header the
 // linter's to/step split empties marks the loop's body as unchecked, and
-// the header draws quirk 5's default warning.
+// the header draws quirk 5's default warning, which speaks for the header's
+// reads as written: the advisory checks none of them.
 func TestValidationNeverRunsLoopNote(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "never", "for tool = lowLimit to 8\n    message(inLoop)\nnext tool\n")
 	checkRun(t, dir, []string{"-e", "never"},
 		"never:1: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.\n"+
-			advisory("never", 1, "lowLimit")+neverRunsNote("never", 1), "", 0)
+			neverRunsNote("never", 1), "", 0)
 }
 
 // TestValidationEOFEdges pins report-then-exit behavior at the end of a file:

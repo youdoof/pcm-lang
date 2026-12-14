@@ -117,6 +117,10 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 		if finding, ok := valueSlotFinding(stmt); ok {
 			add(finding) // quirk 37
 		}
+	case syntax.For:
+		if finding, ok := forHeaderFinding(stmt); ok {
+			add(finding) // quirk 20
+		}
 	case syntax.Goto:
 		if stmt.Label == "" {
 			add(Finding{stmt.Line, Warning, gotoTargetMessage}) // quirk 21

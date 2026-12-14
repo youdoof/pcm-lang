@@ -3,6 +3,7 @@ package lint
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"pcm-lang/internal/syntax"
@@ -18,10 +19,11 @@ import (
 // that walk sees exactly the bracket pairs the masked line scan sees,
 // because a fully parsed expression consumes every token of its line. A
 // parsed condition slot (an if or until condition, a selectCase test) is
-// read from its tree alone. A statement whose expression the parser could
-// not fully parse, and every statement kind whose slots are still text (the
-// for header, case match lists, goto destinations), keeps the masked line
-// scan; the scan is what reproduces today's findings there. Each statement is its own physical line,
+// read from its tree alone, and so is a sound for header's set of field
+// trees; a shifted for header is quirk 5's alone. A statement whose
+// expression the parser could not fully parse, a for header the verdict
+// faulted, and every statement kind whose slots are still text (case match
+// lists, goto destinations), keeps the masked line scan; the scan is what reproduces today's findings there. Each statement is its own physical line,
 // so a line reports at most once, as the line scan did.
 func stringIndexFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
@@ -40,14 +42,19 @@ func stringIndexFindings(tree *syntax.Tree) []Finding {
 // stringIndexFired reports whether quirk 34 speaks for the statement.
 func stringIndexFired(stmt *syntax.Stmt) bool {
 	line, ok := statementLine(stmt)
-	if !ok || isJumpLabel(line.text) || hasDroppedTail(stmt) {
-		// A dropped tail is quirk 49's alone.
+	if !ok || isJumpLabel(line.text) || hasDroppedTail(stmt) || forHeaderShifted(stmt) {
+		// A dropped tail is quirk 49's alone, and a shifted for header
+		// quirk 5's.
 		return false
 	}
 	if stmt.CondExpr != nil {
 		// A parsed condition slot is the whole slot; the scan has nothing
 		// more to see in it.
 		return exprHasStringLiteralIndex(stmt.CondExpr)
+	}
+	if units := forHeaderUnits(stmt); stmt.Kind == syntax.For && units != nil {
+		// A sound for header's fields are the whole header past its index.
+		return slices.ContainsFunc(units, exprHasStringLiteralIndex)
 	}
 	fired := false
 	switch stmt.Kind {
@@ -102,7 +109,7 @@ func fractionalIndexFindings(tree *syntax.Tree) []Finding {
 	seen := make(map[int]bool)
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		line, ok := statementLine(stmt)
-		if !ok || isJumpLabel(line.text) {
+		if !ok || isJumpLabel(line.text) || forHeaderShifted(stmt) {
 			return
 		}
 		index := ""
@@ -110,6 +117,16 @@ func fractionalIndexFindings(tree *syntax.Tree) []Finding {
 		case stmt.CondExpr != nil:
 			// A parsed condition slot is read from its tree alone.
 			if index = exprFractionalLiteralIndex(stmt.CondExpr); index == "" {
+				return
+			}
+		case stmt.Kind == syntax.For && stmt.ForFault == syntax.ForSound:
+			// So is a sound for header's set of field trees.
+			for _, unit := range forHeaderUnits(stmt) {
+				if index == "" {
+					index = exprFractionalLiteralIndex(unit)
+				}
+			}
+			if index == "" {
 				return
 			}
 		case stmt.Kind == syntax.Assignment:

@@ -13,7 +13,8 @@ import (
 // assignment's target index and value, a command line's expression, or a
 // condition slot (an if or until condition, a selectCase test) — is judged
 // from the tree: the grouping predicates walk the Expr nodes instead of
-// counting parenthesis levels over a token stream. The for header, case
+// counting parenthesis levels over a token stream, and so is a sound for
+// header's set of field trees. A for header the verdict faulted, case
 // match lists, goto destinations, a condition slot the parser rejected, and
 // every command line the parser degraded keep the masked-line scan of
 // shape.go, which is what reproduces today's findings for those lines. Both
@@ -40,7 +41,8 @@ const comparisonAdditiveMessage = "The comparison and the unparenthesized + or -
 
 // stmtExprUnits returns the expressions of one statement the parser carried
 // as tree nodes, in the order the line scan read them: a condition slot's
-// tree, or an indexed assignment's target index first, then the value. A
+// tree, a sound for header's start, end and step trees, or an indexed
+// assignment's target index first, then the value. A
 // condition slot's tree is whole even when the block it opens or closes is
 // broken, so the statement's Degraded mark does not drop it. A degraded
 // command line's expressions are incomplete, and the statement kinds whose
@@ -50,6 +52,11 @@ const comparisonAdditiveMessage = "The comparison and the unparenthesized + or -
 func stmtExprUnits(stmt *syntax.Stmt) []*syntax.Expr {
 	if stmt.CondExpr != nil {
 		return []*syntax.Expr{stmt.CondExpr}
+	}
+	if stmt.Kind == syntax.For {
+		// A sound header's field trees are whole even when its loop's
+		// closer is broken, like a condition slot's.
+		return forHeaderUnits(stmt)
 	}
 	if stmt.Degraded || stmt.Value == nil {
 		return nil
@@ -70,11 +77,14 @@ func stmtExprUnits(stmt *syntax.Stmt) []*syntax.Expr {
 // parser makes one statement per physical line. A line whose quoting does
 // not close is visited by no check, as everywhere in the shipped machinery,
 // and neither is a block-word line carrying a dropped tail: quirk 49 reports
-// the tail as dropped, and the tail is never judged as an expression.
+// the tail as dropped, and the tail is never judged as an expression. A for
+// header quirk 5 flags is not visited either: its fields are not the ones
+// written.
 func walkExprLines(tree *syntax.Tree, visit func(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr)) {
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		line, ok := statementLine(stmt)
-		if !ok || hasDroppedTail(stmt) {
+		if !ok || hasDroppedTail(stmt) || forHeaderShifted(stmt) {
+			// A shifted for header is quirk 5's alone.
 			return
 		}
 		visit(stmt, line, stmtExprUnits(stmt))
@@ -216,10 +226,14 @@ func caseTwinFindings(tree *syntax.Tree) []Finding {
 			scanCaseTwinNames(line, func(text string) { add(line.number, text) })
 			return
 		}
-		// The line's names in token order: the assignment target first, then
-		// the index and value expressions.
+		// The line's names in token order: the assignment target or the
+		// for index first, then the index and value expressions or the
+		// header fields.
 		if stmt.Kind == syntax.Assignment {
 			add(line.number, stmt.Target)
+		}
+		if stmt.Kind == syntax.For {
+			add(line.number, stmt.Index)
 		}
 		for _, unit := range units {
 			collectExprNames(unit, func(text string) { add(line.number, text) })
@@ -232,8 +246,8 @@ func caseTwinFindings(tree *syntax.Tree) []Finding {
 // positional rules: the token right after a leading goto is a jump label,
 // and a name directly before `(` is a call name, which the advisory does
 // not count as a read. Kept for the lines whose expressions the parser does
-// not carry as tree nodes yet: the for header, case match lists, goto
-// destinations, and a condition slot the parser rejected.
+// not carry as tree nodes yet: a for header the verdict faulted, case match
+// lists, goto destinations, and a condition slot the parser rejected.
 func scanCaseTwinNames(line sourceLine, add func(text string)) {
 	scan := scanShape(line.maskedCode)
 	for i, token := range scan.tokens {

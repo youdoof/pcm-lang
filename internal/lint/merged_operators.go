@@ -134,6 +134,9 @@ func mergedOperatorFinding(stmt *syntax.Stmt) (Finding, bool) {
 	case syntax.If, syntax.Until, syntax.SelectCase:
 		return pairFinding(stmt.Condition)
 	case syntax.For:
+		if forHeaderShifted(stmt) {
+			return Finding{}, false // quirk 5's alone
+		}
 		return pairFinding(stmt.Start, stmt.End, stmt.Step)
 	case syntax.Case:
 		return pairFinding(stmt.Matches...)

@@ -211,7 +211,37 @@ job:1: warning: This for header's split at the first to and the first step anywh
 
 **Linter-only:** the manual documents the loop header as `for index=start to end [step]` (“PCM functions: Conditions/Loops,” `for_next`, pp. 1-125–1-126) but not how a header is split. The linter splits it the way it models the implementation: at the first `to` and the first `step` in the whole header, without regard to case or word boundaries, quoted text included. In the example the split ends the range at `max` and reads `s` as the step. An index named `tool` or `stop`, a start name such as `auto`, an index such as `stepLimit` whose `step` comes before the `to`, and a `"to"` inside a quoted start value all shift the split the same way. What CALYPSO then does with each shape — a changed loop count, a skipped loop, or a header it cannot split — is unverified (not verified on an installed 2021 build).
 
-The warning fires when the first `to` or the first `step` is not the keyword the header writes. A name that only starts with a keyword's spelling after that keyword — `to total`, `step stepSize` — stays silent, and so do keywords written in capitals where the header puts them. A header the strict reading also rejects — trailing text after the range, a second `step`, a blank start value — stays silent here; the [advisory's notes](#notes-what-the-advisory-did-not-check) record what it could not check. An unclosed loop does not draw it either: the warning judges the header's own text, so a clean header stays quiet even when the `next` is missing or glued.
+The warning fires when the first `to` or the first `step` is not the keyword the header writes. A name that only starts with a keyword's spelling after that keyword — `to total`, `step stepSize` — stays silent, and so do keywords written in capitals where the header puts them. A header with trailing text or another fault is judged against the `to` and `step` it writes as whole words outside quoted text, so `for tool = 2 to 8 junk` draws this warning. A header this warning flags draws nothing else: its fields are not the ones written, so the [malformed `for` header](#malformed-for-header-error) error, the header's expression, index and call-name checks, and the `step 0` warning yield, and the [advisory](#notes-what-the-advisory-did-not-check) checks none of the header's reads as written. An unclosed loop does not draw it either: the warning judges the header's own text, so a clean header stays quiet even when the `next` is missing or glued.
+
+### Malformed `for` header (error)
+
+The header's split leaves a field that is not one expression: a value missing, text after the range, a second `step`, or no index name and `=` before the start value:
+
+```text
+for i = 1 to 5 x
+next i
+```
+
+```text
+job:1: error: The end value of this for header, 5 x, is not one expression. Write the header as for index = start to end, with an optional step increment.
+```
+
+```text
+for i = to 5
+next i
+```
+
+```text
+job:1: error: This for header has no start value. Write the header as for index = start to end, with an optional step increment.
+```
+
+The other messages read `This for header has no to, so it has no end value.` and `This for header does not start with an index name and =.`, each with the same fix. The header is split as the [`for`-header split](#for-header-split-warning) describes: at the first `to` and the first `step`, with the start field cut again at its first `=`. The error names the first fault in the order the header reads (index, start, end, step), so `for i = 1 to 5 step 1 step 2` reports the step value `1 step 2`.
+
+**Documented:** the manual writes the loop header as `for index=start to end [step]` (“PCM functions: Conditions/Loops,” `for_next`, pp. 1-125–1-126), so a header whose index, start, end or written step is missing or is not one expression is outside the documented form. What CALYPSO does with such a header — the loop's body not running — is unverified (not verified on an installed 2021 build).
+
+The error yields the line to the check that already speaks for it, as the [malformed-value](#malformed-value-expression-error) error does: a header the [`for`-header split](#for-header-split-warning) warning flags keeps that warning alone; an unbalanced header keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, so `for i = ) to 3` draws only the surplus-closer warning behind `--extra-warnings`; and operator characters written together or a number written with a comma keep the [merged-operator](#merged-operator-characters-error) or [decimal-comma](#decimal-comma-error) error.
+
+Default because the parser's verdict decides it: the error fires only where the split leaves a field the parser cannot read as one expression.
 
 Default, and a warning: under the split the header does not mean what it says, so the shape is not a correct script that happens to fire, but the misreading rests on the linter's model of the split, not on the manual.
 
@@ -1207,7 +1237,9 @@ Two further note forms exist:
 
   The other three endings read `cuts the index name at its to, which leaves the header's = in the end value`, `finds step before to, so the header has no end value`, and `cuts its start value inside quoted text`.
 
-  A `for` header the strict reading rejects outright — trailing text, a second `step`, a blank start value — gets the ordinary per-stop note above for the header line, and the loop is still modeled: the body's reads are checked, and the closer's index survives it.
+  The header's own reads are not checked in that case either: under the split they are not the values the header writes. A header the split warning flags but that still leaves a loop that runs — `for i = 1 to maxSteps`, whose range the split ends at `max` with `s` as the step — gets the ordinary per-stop note above for the header line instead, and its body is walked like any loop's.
+
+  A `for` header the strict reading rejects outright — trailing text, a second `step`, a blank start value — draws the default [malformed `for` header](#malformed-for-header-error) error and gets the ordinary per-stop note above for the header line, and the loop is still modeled: the body's reads are checked, and the closer's index survives it.
 
 - The statements a pending `goto` suppresses never run, so they are not checked and draw no note. That holds whether the jump sits at the top level or inside a block. The jump's own line and the statements after its label are checked like any others.
 
