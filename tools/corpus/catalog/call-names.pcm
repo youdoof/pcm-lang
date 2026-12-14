@@ -1,0 +1,23 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A call whose name is not in the builtin catalog, and a call that spells a
+// catalog name in another case. A catalog name spelled exactly, a bare name
+// that matches a catalog name (a parameter read), and quoted text that
+// spells a call stay silent.
+
+total = nosuch(1)
+angle = SIN(0)
+if Sqrt(total) > 1 then
+    message("big")
+endif
+for i = 1 to Len("abc")
+next i
+total = sin(0) + sqrt(4)
+sin = 3
+total = sin + SIN
+message("nosuch(1)")
+total = sin (0)
+
+// expect: 7: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented.
+// expect: 8: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin.
+// expect: 9: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt.
+// expect: 12: error: Len is not a PCM function name, and PCM names are case-sensitive. Write the function as len.

@@ -915,6 +915,64 @@ job:1: warning: The comparison and the unparenthesized + or - on this line share
 
 This is a shape check: it recognizes the two operators in one group, without evaluating anything. Parenthesized forms such as `(count + 1) > 3` stay quiet, and operands on either side of a comma — the separate arguments of one call — never mix.
 
+### Unknown function name (error)
+
+A call names no function in the builtin catalog. The name is compared exactly as written, so a misspelled name, a name from another tool, and a word that is not a function all count:
+
+```text
+total = nosuch(1)
+area = sqared(2)
+both = and(ready, done)
+```
+
+```text
+job:1: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented.
+job:2: error: sqared is a DMIS preprocessor name, not a PCM function name. Write the function as squared.
+job:3: error: and is a logical operator, not a PCM function name. Write it between two operands, as in a and b.
+```
+
+**Documented:** a call uses each function's documented spelling and signature ("PCM syntax," p. 1-60), so a name outside the documented catalog is not a function. A function the script defines between `defineFunctionStart` and `defineFunctionEnd` is called with `executeFunctionNamed` and its name ("PCM functions: Measurement-specific and measurement plan-specific functions," pp. 1-85–1-87). `and` and `or` are logical operators ("Logical operators," pp. 1-62–1-63). What CALYPSO shows or stores for a call to an unknown name is unverified (not verified on an installed 2021 build); see [Call and expression mistakes](reference/expressions.md#call-and-expression-mistakes).
+
+The catalog is the [built-in functions page](reference/builtins.md): the linter's table is generated from it. Where that page records a name as easily taken for a function, the message says why and names the fix: the manual's spelling `calculatePointOnHelx` names `calculatePointOnHelix`; the DMIS preprocessor names `error`, `P1`, `setProbe`, and `sqared` (with `squared` for the last); `defineCFAttribute`, which is listed outside the function tables; and `and` or `or` in any case. A name the script defines with a quoted literal, as in `defineFunctionStart("SUM")`, draws its own message wherever the direct call stands in the script:
+
+```text
+defineFunctionStart("SUM")
+C = A + B
+defineFunctionEnd(C)
+ERG = SUM(1)
+```
+
+```text
+job:4: error: SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM").
+```
+
+A name followed by `(` is a call, with or without blanks before the parenthesis, so `sin (0)` is the call `sin`. A bare name is a parameter read, never a call: `sin = 3` and `total = sin + 1` are silent. Quoted text is never read, so `message("nosuch(1)")` is silent. A listed name with no handler behind it, such as `deleteTechnologyPoints`, is catalog data: it is neither reported nor suggested. A call to a function the script defines, written `executeFunctionNamed("SUM")`, is silent; its target is a value, so it is not resolved.
+
+The check reads every call on a command line that parses, in written order, and the calls in an `if`, `until`, or `selectCase` condition and in the `for` header's start, end, and step. In those header slots, `and`, `or`, and `not` before a parenthesis are operators. A line that starts with `next` or `until` is a loop closer to the [block scan](#missing-block-terminator-error), so its text is not read as a call. A case match list, a `goto` destination, and a command line that does not parse are not read either. A call whose name is written after a period, as in `a.b(1)`, is not checked.
+
+Default because the written name decides it, compared exactly against the catalog the linter ships.
+
+### Miscased function name (error)
+
+A call spells a catalog function in another case:
+
+```text
+angle = SIN(0)
+if Sqrt(total) > 1 then
+endif
+```
+
+```text
+job:1: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin.
+job:2: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt.
+```
+
+**Documented:** PCM names are case-sensitive ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax," p. 1-60), and a call uses the function's documented spelling (p. 1-60), so a differently cased spelling is a different name. What CALYPSO shows or stores for it is unverified (not verified on an installed 2021 build).
+
+The check reads the same calls as the [unknown-name](#unknown-function-name-error) check. Only a name a call reaches a handler through is suggested; a case variant of any other catalog name is reported as an unknown name. A name the catalog page records as easily taken for a function keeps that message, and a case variant of a name the script defines is an unknown name.
+
+Default because the written name decides it: no two catalog names differ only in case.
+
 ## Extra warnings (`--extra-warnings`)
 
 Seven checks ship behind `-x` because each can fire on correct scripts. Combine the flag freely with `--external-params`; without it these seven stay silent.

@@ -1,5 +1,7 @@
 package lint
 
+import "strings"
+
 //go:generate go run ../../cmd/catalogen -page ../../docs/reference/builtins.md -out catalog_gen.go
 
 // builtinFamily is the function table a catalog name belongs to. Each family
@@ -65,6 +67,25 @@ var builtinIndex = func() map[string]builtin {
 func lookupBuiltin(name string) (builtin, bool) {
 	b, ok := builtinIndex[name]
 	return b, ok
+}
+
+var builtinFoldIndex = func() map[string]builtin {
+	index := make(map[string]builtin, len(builtinCatalog))
+	for _, b := range builtinCatalog {
+		if b.hasHandler() {
+			index[strings.ToLower(b.name)] = b
+		}
+	}
+	return index
+}()
+
+// lookupBuiltinCaseVariant finds the catalog name that the given name
+// spells in another case. Only a name a call reaches a handler through is
+// found: the name rules never suggest any other. No two catalog names fold
+// to the same spelling, which a catalog test pins.
+func lookupBuiltinCaseVariant(name string) (builtin, bool) {
+	b, ok := builtinFoldIndex[strings.ToLower(name)]
+	return b, ok && b.name != name
 }
 
 // nearMissKind says why a name that looks like a builtin is not one.

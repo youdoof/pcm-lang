@@ -112,7 +112,8 @@ message(afterScript)
 		advisory("opaque", 1, "before")+advisory("opaque", 1, "inside")+stopNote("opaque", 1)+
 			advisory("script", 1, "nested")+advisory("script", 1, "nextArgument")+
 			advisory("script", 2, "scriptPath")+advisory("script", 2, "language")+stopNote("script", 2)+
-			advisory("wrong-case", 1, "arg")+stopNote("wrong-case", 1), "", 0)
+			"wrong-case:1: error: MESSAGE is not a PCM function name, and PCM names are case-sensitive. Write the function as message.\n"+
+			advisory("wrong-case", 1, "arg")+stopNote("wrong-case", 1), "", 1)
 }
 
 func TestLintExternalParametersCoverageAndDefaultFindings(t *testing.T) {

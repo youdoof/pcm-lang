@@ -53,6 +53,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	findings = append(findings, fractionalIndexFindings(parsed)...)
 	findings = append(findings, expressionShapeFindings(parsed)...)
 	findings = append(findings, conditionShapeFindings(parsed)...)
+	findings = append(findings, callNameFindings(parsed)...)
 	if options.ExtraWarnings {
 		findings = append(findings, caseTwinFindings(parsed)...)
 		findings = append(findings, extraExpressionFindings(parsed)...)
