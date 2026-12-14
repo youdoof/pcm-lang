@@ -1,0 +1,33 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Quirk 5, a default warning: the for header is split at the first to and
+// the first step anywhere in the line, case folded, so a name or quoted text
+// that holds either spelling shifts the split. A to at the start of the index
+// name, a to later in it, a step inside the end name, a step inside the index
+// name, and a to inside quoted start text each fire. The anti-examples below
+// the fired loops keep both keywords where the header writes them.
+
+for tool = 2 to 8
+next tool
+for stop = 1 to 5
+next stop
+for i = 1 to maxSteps
+next i
+for stepLimit = 1 to 5
+next stepLimit
+for i = "to" to 5
+next i
+
+for bin = 1 TO 5 STEP 2
+next bin
+for bin = 1 to total
+next bin
+for bin = 1 to 5 step stepSize
+next bin
+for bin = low to 8 junk
+next bin
+
+// expect: 9: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.
+// expect: 11: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.
+// expect: 13: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.
+// expect: 15: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.
+// expect: 17: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.

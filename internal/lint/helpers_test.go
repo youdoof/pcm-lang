@@ -47,7 +47,7 @@ func skipNoteAt(line int) string {
 }
 
 func neverRunsNoteAt(line int) string {
-	return fmt.Sprintf(neverRunsNote, line)
+	return fmt.Sprintf(neverRunsNote, line, splitGapStartEmpty)
 }
 
 // runAdvisory runs the external-parameter advisory over source: the parsed

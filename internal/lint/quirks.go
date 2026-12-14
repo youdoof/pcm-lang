@@ -370,7 +370,6 @@ func caseElseTail(text string) string {
 // about truth), and each message stays neutral about intent the way the
 // case-twin message does.
 const (
-	forHeaderSplitMessage  = "This for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end. Rename the name that holds the keyword's spelling."
 	keywordPrefixMessage   = "The name %s starts with the spelling of the keyword %s. Rename it if the overlap was not intended."
 	keywordNameMessage     = "This line is read as the %s statement, not an assignment to a name. Use a name that is not spelled like a keyword."
 	closingWordNameMessage = "The name %s is spelled like the keyword %s; inside an open %s block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword."
@@ -379,14 +378,6 @@ const (
 // extraQuirkFindings reports the quirks whose dial puts them behind
 // --extra-warnings because each can fire on a correct script:
 //
-//   - quirk 5, a for header whose split at the first to or step lands inside
-//     a name (the guide's split model): the header degrades, and the
-//     warning names the shape. A header the strict reading also rejects —
-//     trailing text, a second step, a blank start value — keeps the
-//     recorded silence (quirk 20). The gate is the header's own verdict
-//     (HeaderFailed), never the statement's Degraded: a broken closer —
-//     a missing or glued next — degrades the statement while the header
-//     stays clean, and a clean header draws nothing from quirk 5.
 //   - quirk 8, an assignment target whose name starts with a statement
 //     keyword's spelling.
 //   - quirk 25, a line that leads with a keyword followed by =: either the
@@ -398,9 +389,8 @@ func extraQuirkFindings(tree *syntax.Tree) []Finding {
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		switch {
 		case stmt.Kind == syntax.For && stmt.HeaderFailed:
-			if _, strict := parseForHeader(forHeaderText(stmt.Text)); strict {
-				findings = append(findings, Finding{stmt.Line, Warning, forHeaderSplitMessage}) // quirk 5
-			}
+			// A header that failed its own split is quirk 5's and quirk 20's
+			// to judge (forHeaderSplitFindings), not a keyword-as-name line.
 		default:
 			// Quirk 25 first: a line that leads with a statement keyword
 			// followed by = is the keyword's statement, so there is no
