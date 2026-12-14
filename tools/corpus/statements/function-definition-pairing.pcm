@@ -1,0 +1,23 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A function definition opened by defineFunctionStart pairs with the first
+// later defineFunctionEnd on its own level or an enclosing one. A paired
+// definition, one opened inside a block and ended after it, and a stray end
+// stay silent. A definition whose only later end sits inside a block is
+// reported, at its opener, with the block that holds the end.
+
+defineFunctionStart("SUM")
+C = A + B
+defineFunctionEnd(C)
+if ready then
+    defineFunctionStart("TWICE")
+    D = 2 * A
+endif
+defineFunctionEnd(D)
+defineFunctionEnd(0)
+defineFunctionStart("HALF")
+if A > 0 then
+    E = A / 2
+    defineFunctionEnd(E)
+endif
+
+// expect: 17: warning: The defineFunctionEnd at line 20 is inside the if at line 18, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead.

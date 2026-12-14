@@ -423,6 +423,47 @@ job:1: warning: A goto needs exactly one destination: a label name or a number. 
 
 Default-on because the shape is unambiguous; the warning kind follows the missing manual rule, not the certainty of the shape.
 
+### Unclosed function definition (error)
+
+A `defineFunctionStart` line opens a function definition that no later `defineFunctionEnd` line closes:
+
+```text
+defineFunctionStart("SUM")
+C = A + B
+```
+
+```text
+job:1: error: Missing defineFunctionEnd for this function definition; close it with defineFunctionEnd(value) on a line after the function body.
+```
+
+**Documented:** a script defines its own function between `defineFunctionStart(FunctionName)` and `defineFunctionEnd(ReturnValue)` ("PCM functions: Measurement-specific and measurement plan-specific functions," pp. 1-85–1-87), so a definition with no end does not have the documented form. Whether CALYPSO collects every statement after an unclosed opener into the function instead of running it is unverified (not verified on an installed 2021 build).
+
+The linter reads an opener as a command line whose value calls `defineFunctionStart`, spelled exactly so, and pairs it with the first later command line whose value calls `defineFunctionEnd` on the opener's own statement level or a level that encloses it. A definition opened inside an `if` and ended after its `endif` is paired. While a definition is open, a second `defineFunctionStart` belongs to its body and is not reported on its own. A `defineFunctionEnd` with no open definition is silent, and so is quoted text that spells either name.
+
+Default because the written lines decide the pairing.
+
+### Function end inside a block (warning)
+
+A function definition's only later `defineFunctionEnd` sits inside a block the definition's body holds, such as an `if` or its `else` branch, a loop, or a case branch, instead of on the definition's own level:
+
+```text
+defineFunctionStart("HALF")
+if A > 0 then
+    E = A / 2
+    defineFunctionEnd(E)
+endif
+```
+
+```text
+job:1: warning: The defineFunctionEnd at line 4 is inside the if at line 2, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead.
+```
+
+**Linter-only:** the linter pairs a definition only with an end on its own statement level or one that encloses it, and that is checkable in this repository. The manual's example writes the end after the body on the definition's own level (pp. 1-85–1-87) but states no rule for an end inside a block, so the defect claim cannot be stated against it and the check ships as a warning. Whether CALYPSO takes such a block into the function whole, so that its `defineFunctionEnd` never closes the definition, is unverified (not verified on an installed 2021 build).
+
+The message names the first such end and the outermost block holding it that the opener does not share: an opener in an `if` whose end sits in the `else` branch draws "the else branch of the if", and an end in another case branch names that `case`. An end on the definition's own level after a nested one pairs the definition, and nothing is reported. When the block holding the end never reaches its own closer, the [missing-terminator error](#missing-block-terminator-error) reports that block as well.
+
+Default because the written nesting decides it.
+
 ## Assignments and names
 
 ### Digit-leading assignment target (error)
