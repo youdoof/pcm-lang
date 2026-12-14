@@ -26,37 +26,39 @@ import (
 func stringIndexFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
-		line, ok := statementLine(stmt)
-		if !ok || isJumpLabel(line.text) {
-			return
-		}
-		fired := false
-		switch stmt.Kind {
-		case syntax.Assignment:
-			// Both expression slots parse, or the line keeps the scan: a
-			// failed index or value parse leaves bracket pairs the tree no
-			// longer names, and the scan sees them as written.
-			if stmt.Value != nil && (stmt.TargetIndex == "" || stmt.TargetIndexExpr != nil) {
-				fired = exprHasStringLiteralIndex(stmt.TargetIndexExpr) ||
-					exprHasStringLiteralIndex(stmt.Value)
-			}
-		case syntax.Expression:
-			if stmt.Value != nil {
-				fired = exprHasStringLiteralIndex(stmt.Value)
-			}
-		}
-		if !fired {
-			fired = hasStringLiteralIndex(line.maskedCode)
-		}
-		if fired {
+		if stringIndexFired(stmt) {
 			findings = append(findings, Finding{
-				Line:    line.number,
+				Line:    stmt.Line,
 				Kind:    Error,
 				Message: "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.",
 			})
 		}
 	})
 	return findings
+}
+
+// stringIndexFired reports whether quirk 34 speaks for the statement.
+func stringIndexFired(stmt *syntax.Stmt) bool {
+	line, ok := statementLine(stmt)
+	if !ok || isJumpLabel(line.text) {
+		return false
+	}
+	fired := false
+	switch stmt.Kind {
+	case syntax.Assignment:
+		// Both expression slots parse, or the line keeps the scan: a
+		// failed index or value parse leaves bracket pairs the tree no
+		// longer names, and the scan sees them as written.
+		if stmt.Value != nil && (stmt.TargetIndex == "" || stmt.TargetIndexExpr != nil) {
+			fired = exprHasStringLiteralIndex(stmt.TargetIndexExpr) ||
+				exprHasStringLiteralIndex(stmt.Value)
+		}
+	case syntax.Expression:
+		if stmt.Value != nil {
+			fired = exprHasStringLiteralIndex(stmt.Value)
+		}
+	}
+	return fired || hasStringLiteralIndex(line.maskedCode)
 }
 
 // exprHasStringLiteralIndex reports whether the expression contains an

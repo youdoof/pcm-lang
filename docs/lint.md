@@ -748,6 +748,26 @@ The manual's "PCM syntax" page (p. 1-60) does not describe an unclosed parenthes
 
 The extra grouping checks skip a line whose groups do not close cleanly in either direction, so an unclosed group draws no grouping warning with `--extra-warnings` either; a surplus closer draws the surplus-closer warning there.
 
+### Quoted bracket in a group (warning)
+
+Quoted text inside a parenthesis group, a call, or an index holds a bracket character of the group's own kind that the group does not pair. Counted with the quoted characters, the group closes somewhere else, or not at all.
+
+```text
+message("a)")
+message("a(b")
+```
+
+```text
+job:1: warning: The quoted text "a)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a)", and use the parameter inside the parentheses.
+job:2: warning: The quoted text "a(b" holds a ( that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a(b", and use the parameter inside the parentheses.
+```
+
+**Linter-only:** the lexer reads quoted text as one token, so a bracket inside it never opens or closes a group ([Grouping tokens](grammar.md#grouping-tokens)). The check reports a group that balances only because its quoted characters are skipped, and that is checkable in this repository. The manual states no rule for a bracket inside quoted text, so the defect claim cannot be stated against it, and the check ships as a warning. That CALYPSO finds a group's end by counting that group's own bracket characters with quoted text included is unverified (not verified on an installed 2021 build). Under that reading, `message("a)")` would end the call inside the quoted text and read the rest of the line as a new, unclosed string.
+
+Only the group's own kind counts: a quoted `]` inside parentheses, as in `message("a]")`, is silent. Balanced quoted text such as `message("Result (mm)")` is silent, and so are literals whose brackets pair with each other, such as the two in `message("(", ")")`. Quoted text outside any group, such as `label = "a)"`, is silent: that is the shape the message's fix writes. The check reads the same slots as the [merged-operator](#merged-operator-characters-error) check: a command line's value and target index, an `if`, `until`, or `selectCase` condition, the `for` header's start, end, and step, and each part of a case match list. It reports the first such group on a line, naming the first literal in it whose brackets do not pair. An unclosed group keeps the [unbalanced-group](#unbalanced-group-error) error, a quoted index keeps the [string-literal index](#string-literal-as-index-error) error, a line the first-`=` split reads otherwise keeps that error, and an `elseif` line keeps the [elseif](#elseif-line-error) error.
+
+Default because the written characters decide it, and quoted text that is balanced or stands outside any group stays silent.
+
 ### Surplus closer (warning)
 
 A closing parenthesis or bracket on the line closes nothing:

@@ -48,6 +48,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	findings = append(findings, mergedOperatorFindings(parsed)...)
 	findings = append(findings, decimalCommaFindings(parsed)...)
 	findings = append(findings, stringIndexFindings(parsed)...)
+	findings = append(findings, quotedBracketFindings(parsed)...)
 	findings = append(findings, fractionalIndexFindings(parsed)...)
 	findings = append(findings, expressionShapeFindings(parsed)...)
 	findings = append(findings, conditionShapeFindings(parsed)...)

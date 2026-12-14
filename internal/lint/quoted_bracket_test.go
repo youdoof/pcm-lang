@@ -1,0 +1,61 @@
+package lint
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestQuotedBracketAnalyze(t *testing.T) {
+	bracketAt := func(line int, literal, char, pair string) Finding {
+		return Finding{line, Warning, fmt.Sprintf("The quoted text %s holds a %s that leaves the %s around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = %s, and use the parameter inside the %s.", literal, char, pair, literal, pair)}
+	}
+	parens := func(line int, literal, char string) Finding { return bracketAt(line, literal, char, "parentheses") }
+	stringIndex := Finding{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."}
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
+		{"a quoted ) inside a call", `message("a)")`, []Finding{parens(1, `"a)"`, ")")}},
+		{"a quoted ) inside nested groups", `total = (("a)"))`, []Finding{parens(1, `"a)"`, ")")}},
+		{"a quoted ( keeps the group open", `message("a(b")`, []Finding{parens(1, `"a(b"`, "(")}},
+		{"a quoted ] inside an index", `total = x[("a]")]`, []Finding{bracketAt(1, `"a]"`, "]", "brackets")}},
+		{"a quoted index keeps quirk 34 alone", `total = x["a]"]`, []Finding{stringIndex}},
+		{"a quoted = is no split", `message("a=)")`, []Finding{parens(1, `"a=)"`, ")")}},
+		{"a doubled quote stays in the literal", `message("say ""a)""")`, []Finding{parens(1, `"say ""a)"""`, ")")}},
+		{"the first group on the line wins", `total = len("a)") + len("b)")`, []Finding{parens(1, `"a)"`, ")")}},
+		{"the first unpaired literal is named", `message("a", "b)", "c)")`, []Finding{parens(1, `"b)"`, ")")}},
+		{"an if condition", "if len(\"x)\") > 0 then\nendif", []Finding{parens(1, `"x)"`, ")")}},
+		{"an until condition", "repeat\nx = 1\nuntil len(\"x)\") > 0", []Finding{parens(3, `"x)"`, ")")}},
+		{"a selectCase test", "selectCase len(\"x)\")\ncase 1\nx = 1\nendSelect", []Finding{parens(1, `"x)"`, ")")}},
+		{"a for field", "for i = 1 to len(\"x)\")\nnext i", []Finding{parens(1, `"x)"`, ")")}},
+		{"a case part", "selectCase x\ncase 1, len(\"x)\")\ny = 1\nendSelect", []Finding{parens(2, `"x)"`, ")")}},
+		{"a quoted target index keeps quirk 42", `x[len("a)")] = 1`, []Finding{
+			{1, Error, guardedSplitMessage},
+		}},
+		{"a plain target index beside a value", `x[1] = len("a)")`, []Finding{parens(1, `"a)"`, ")")}},
+		{"balanced quoted text", `message("Result (mm)")`, nil},
+		{"a quoted bracket of the other kind", `message("a]")`, nil},
+		{"a quoted ) of the other kind inside an index", `total = x[len("a)")]`, []Finding{parens(1, `"a)"`, ")")}},
+		{"quoted text outside any group", `label = "a)"`, nil},
+		{"literals whose brackets cancel", `message("(", ")")`, nil},
+		{"an unbalanced line keeps the group error", `message("a)"`, []Finding{
+			{1, Error, unbalancedParenthesesMessage},
+		}},
+		{"a first-= split line keeps quirk 42", `total = f("a)") = 3`, []Finding{
+			{1, Error, fmt.Sprintf(chainedSplitMessage, `f("a)") = 3`)},
+		}},
+		{"an elseif line keeps quirk 3", `elseif message("a)")`, []Finding{
+			{1, Error, elseifMessage},
+		}},
+		{"a goto destination is never evaluated", `goto ("a)")`, []Finding{
+			{1, Warning, gotoTargetMessage},
+		}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, _ := Analyze(test.source, Options{})
+			checkFindings(t, got, test.want)
+		})
+	}
+}
