@@ -283,7 +283,7 @@ func TestFlowGotoPendingMarker(t *testing.T) {
 	tests := []struct {
 		name   string
 		source string
-		want   []int // the top-level lines the walk never executes
+		want   []int // the statement lines that never run, block structure and labels aside
 	}{
 		{
 			name:   "no goto skips nothing",
@@ -338,7 +338,7 @@ func TestFlowGotoPendingMarker(t *testing.T) {
 		{
 			name:   "a suppressed block opener keeps its body from running",
 			source: "goto done\nif a then\nx = 1\nendif\ny = 2\ndone:\n",
-			want:   []int{2, 5},
+			want:   []int{2, 3, 5},
 		},
 		{
 			name:   "second forward jump extends the suppression",
@@ -349,6 +349,36 @@ func TestFlowGotoPendingMarker(t *testing.T) {
 			// The pending marker clears at the nearest following label, so
 			// the statement between the jump and that label stays skipped
 			// even though an earlier label shares the name.
+			name:   "a nested jump skips the rest of its branch up to its label",
+			source: "if a then\ngoto skip\nx = 1\nskip:\ny = 2\nendif\nz = 3\n",
+			want:   []int{3},
+		},
+		{
+			name:   "a nested jump may jump: the statements after its block stay live",
+			source: "if a then\ngoto done\nendif\nx = 1\ndone:\ny = 2\n",
+			want:   nil,
+		},
+		{
+			name:   "the conditional exit of a top/done loop reaches done",
+			source: "top:\nif a then\ngoto done\nendif\ngoto top\ndone:\nx = 1\n",
+			want:   nil,
+		},
+		{
+			name:   "a jump out of a for body skips the rest of the body only",
+			source: "for i = 1 to 3\ngoto out\nx = 1\nnext i\ny = 2\nout:\nz = 3\n",
+			want:   []int{3},
+		},
+		{
+			name:   "a repeat body that always jumps leaves no path past until",
+			source: "repeat\ngoto out\nuntil a\nx = 1\nout:\ny = 2\n",
+			want:   []int{4},
+		},
+		{
+			name:   "a jump to a label in a branch that is not running never clears",
+			source: "if a then\ngoto inner\nx = 1\nelse\ninner:\nendif\n",
+			want:   []int{3},
+		},
+		{
 			name:   "duplicate labels clear at the nearest following one",
 			source: "mark:\ngoto mark\nx = 1\nmark:\ny = 2\n",
 			want:   []int{3},
@@ -364,8 +394,8 @@ func TestFlowGotoPendingMarker(t *testing.T) {
 	}
 }
 
-// The pass records every goto with its resolution against the top-level
-// labels, and the top-level labels themselves.
+// The pass records every goto with the labels its pending destination may
+// land on, and every label in document order, nested ones included.
 func TestFlowGotoResolution(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -375,37 +405,80 @@ func TestFlowGotoResolution(t *testing.T) {
 		{
 			name:   "forward jump resolves to the label after it",
 			source: "x = 1\ngoto packDone\npackDone:\ny = 2\n",
-			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "packDone"}, target: 3}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "packDone"}, targets: []int{3}}},
 		},
 		{
 			name:   "jump with no label ahead resolves backward to the first occurrence",
 			source: "mark:\nx = 1\ngoto mark\ny = 2\n",
-			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 3, Label: "mark"}, target: 1}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 3, Label: "mark"}, targets: []int{1}}},
 		},
 		{
 			name:   "duplicate labels resolve forward to the nearest following",
 			source: "mark:\ngoto mark\nmark:\ny = 2\n",
-			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "mark"}, target: 3}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "mark"}, targets: []int{3}}},
 		},
 		{
 			name:   "missing label leaves the jump dangling",
 			source: "x = 1\ngoto nowhere\n",
-			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "nowhere"}, target: 0}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "nowhere"}, targets: nil}},
 		},
 		{
 			name:   "degraded goto resolves nothing",
 			source: "goto a b\n",
-			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 1, Label: ""}, target: 0}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 1, Label: ""}, targets: nil}},
 		},
 		{
 			name:   "numbered destination resolves the matching numbered label",
 			source: "goto 200\nx = 1\n200\n",
-			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 1, Label: "200"}, target: 3}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 1, Label: "200"}, targets: []int{3}}},
 		},
 		{
-			name:   "goto inside a block resolves against top-level labels",
+			name:   "goto inside a block resolves against the enclosing list's later labels",
 			source: "if a then\ngoto done\nendif\ndone:\nx = 1\n",
-			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "done"}, target: 4}},
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "done"}, targets: []int{4}}},
+		},
+		{
+			name:   "a later label in the same branch catches the jump first",
+			source: "if a then\ngoto skip\nx = 1\nskip:\nendif\nskip:\n",
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "skip"}, targets: []int{4}}},
+		},
+		{
+			name:   "a label in a branch that is not running is no target",
+			source: "if a then\ngoto inner\nelse\ninner:\nendif\n",
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 2, Label: "inner"}, targets: nil}},
+		},
+		{
+			name:   "a label nested deeper than the jump's list is no target",
+			source: "goto inner\nif a then\ninner:\nendif\n",
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 1, Label: "inner"}, targets: nil}},
+		},
+		{
+			// A later pass runs the body with the destination pending, so
+			// the earlier label may catch it; when no pass is left the
+			// destination escapes to the later top-level label.
+			name:   "an earlier label in a for body may catch the jump on a later pass",
+			source: "for i = 1 to 3\nagain:\ngoto again\nnext i\nagain:\n",
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 3, Label: "again"}, targets: []int{2, 5}}},
+		},
+		{
+			name:   "an earlier label in a repeat body may catch the jump on a later pass",
+			source: "repeat\nagain:\nif a then\ngoto again\nendif\nuntil b\n",
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 4, Label: "again"}, targets: []int{2}}},
+		},
+		{
+			name:   "a jump from a case branch skips the other branches",
+			source: "selectCase x\ncase 1\ngoto L\ncase 2\nL:\nendSelect\nL:\n",
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 3, Label: "L"}, targets: []int{7}}},
+		},
+		{
+			name:   "a nested jump with no later label restarts at the first top-level occurrence",
+			source: "L:\nif a then\ngoto L\nendif\nL:\n",
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 3, Label: "L"}, targets: []int{5}}},
+		},
+		{
+			name:   "a nested backward jump restarts at the first top-level occurrence",
+			source: "L:\nx = 1\nif a then\ngoto L\nendif\n",
+			want:   []flowGoto{{stmt: &syntax.Stmt{Line: 4, Label: "L"}, targets: []int{1}}},
 		},
 	}
 	for _, test := range tests {
@@ -416,7 +489,7 @@ func TestFlowGotoResolution(t *testing.T) {
 			}
 			for i, got := range f.gotos {
 				want := test.want[i]
-				if got.stmt.Line != want.stmt.Line || got.stmt.Label != want.stmt.Label || got.target != want.target {
+				if got.stmt.Line != want.stmt.Line || got.stmt.Label != want.stmt.Label || !reflect.DeepEqual(got.targets, want.targets) {
 					t.Fatalf("goto %d\n got: %+v\nwant: %+v", i, got, want)
 				}
 			}
@@ -431,7 +504,7 @@ func TestFlowLabels(t *testing.T) {
 		want   []flowLabel
 	}{
 		{
-			name:   "top-level labels in order",
+			name:   "labels in order",
 			source: "start:\nx = 1\n200\ny = 2\n",
 			want: []flowLabel{
 				{stmt: &syntax.Stmt{Line: 1, Label: "start"}},
@@ -439,9 +512,12 @@ func TestFlowLabels(t *testing.T) {
 			},
 		},
 		{
-			name:   "a label inside a block is not a jump target",
-			source: "if a then\ninner:\nendif\n",
-			want:   nil,
+			name:   "labels inside blocks are listed with the top-level ones",
+			source: "start:\nif a then\ninner:\nendif\n",
+			want: []flowLabel{
+				{stmt: &syntax.Stmt{Line: 1, Label: "start"}},
+				{stmt: &syntax.Stmt{Line: 3, Label: "inner"}},
+			},
 		},
 	}
 	for _, test := range tests {

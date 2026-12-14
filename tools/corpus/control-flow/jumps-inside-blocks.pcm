@@ -1,0 +1,36 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A goto that runs inside a branch or loop body acts on the whole script:
+// the rest of its body is skipped, and the next label with its text, in the
+// same body or in an enclosing list, catches it. The external-parameter
+// advisory follows the jump: reads after the label are checked, and a name
+// assigned only on the path the jump skips is not assigned at the label.
+// The reads of count and i stay silent: every path assigns them.
+// flags: --external-params
+
+count = 0
+top:
+count = count + 1
+if count > 3 then
+goto done
+endif
+goto top
+done:
+message(extParam + count)
+
+if count == 4 then
+goto skip
+width = 1
+skip:
+message(width)
+endif
+
+for i = 1 to 3
+goto out
+next i
+height = 2
+out:
+message(height + i)
+
+// expect: 18: advisory: This script may read extParam before assigning it. Check that a value is available when this line runs.
+// expect: 24: advisory: This script may read width before assigning it. Check that a value is available when this line runs.
+// expect: 32: advisory: This script may read height before assigning it. Check that a value is available when this line runs.
