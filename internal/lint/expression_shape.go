@@ -10,14 +10,14 @@ import (
 
 // The expression-shape and extra-warning checks, evaluated over the parsed
 // expression tree. A statement the parser carried as structure — an
-// assignment's target index and value, or a command line's expression — is
-// judged from the tree: the grouping predicates walk the Expr nodes instead
-// of counting parenthesis levels over a token stream. Every other statement
-// kind (if and until conditions, the for header, case match lists, goto
-// destinations), and every command line the parser degraded, keeps the
-// masked-line scan of shape.go: the condition-slot wiring to the expression
-// parser is deliberately deferred, and the scan is what reproduces today's
-// findings for those lines. Both paths meet in walkExprLines below.
+// assignment's target index and value, a command line's expression, or a
+// condition slot (an if or until condition, a selectCase test) — is judged
+// from the tree: the grouping predicates walk the Expr nodes instead of
+// counting parenthesis levels over a token stream. The for header, case
+// match lists, goto destinations, a condition slot the parser rejected, and
+// every command line the parser degraded keep the masked-line scan of
+// shape.go, which is what reproduces today's findings for those lines. Both
+// paths meet in walkExprLines below.
 
 const andOrGroupingMessage = "and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit."
 
@@ -39,13 +39,18 @@ const surplusCloserMessage = "A closing parenthesis or bracket on this line clos
 const comparisonAdditiveMessage = "The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands."
 
 // stmtExprUnits returns the expressions of one statement the parser carried
-// as tree nodes, in the order the line scan read them: an indexed
-// assignment's target index first, then the value. A degraded statement's
-// expressions are incomplete, and the statement kinds whose slots are still
-// text carry no expressions at all — both take the scan path (nil here). A
-// non-degraded Value belongs to a command line, so what remains after the
-// guard is either an assignment or an expression.
+// as tree nodes, in the order the line scan read them: a condition slot's
+// tree, or an indexed assignment's target index first, then the value. A
+// condition slot's tree is whole even when the block it opens or closes is
+// broken, so the statement's Degraded mark does not drop it. A degraded
+// command line's expressions are incomplete, and the statement kinds whose
+// slots are still text carry no expressions at all — both take the scan
+// path (nil here). A non-degraded Value belongs to a command line, so what
+// remains after the guards is either an assignment or an expression.
 func stmtExprUnits(stmt *syntax.Stmt) []*syntax.Expr {
+	if stmt.CondExpr != nil {
+		return []*syntax.Expr{stmt.CondExpr}
+	}
 	if stmt.Degraded || stmt.Value == nil {
 		return nil
 	}
@@ -227,8 +232,8 @@ func caseTwinFindings(tree *syntax.Tree) []Finding {
 // positional rules: the token right after a leading goto is a jump label,
 // and a name directly before `(` is a call name, which the advisory does
 // not count as a read. Kept for the lines whose expressions the parser does
-// not carry as tree nodes yet; the flip's condition-slot wiring moves them
-// onto the tree walk.
+// not carry as tree nodes yet: the for header, case match lists, goto
+// destinations, and a condition slot the parser rejected.
 func scanCaseTwinNames(line sourceLine, add func(text string)) {
 	scan := scanShape(line.maskedCode)
 	for i, token := range scan.tokens {

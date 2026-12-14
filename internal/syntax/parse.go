@@ -138,13 +138,15 @@ func (p *parser) finish() {
 
 func (p *parser) openIf(stmt *Stmt, rest string) {
 	stmt.Kind = If
-	cond := rest
+	cond, after := rest, ""
 	if idx := strings.Index(rest, "then"); idx >= 0 {
-		cond = rest[:idx]
+		cond, after = rest[:idx], strings.TrimSpace(rest[idx+len("then"):])
 	}
 	stmt.Condition = strings.TrimSpace(cond)
 	if stmt.Condition == "" {
 		stmt.addDiag("empty condition")
+	} else if after == "" {
+		stmt.CondExpr = parseSlot(stmt.Condition)
 	}
 	p.open(stmt, If)
 }
@@ -196,6 +198,18 @@ func isForPart(text string) bool {
 	return expr != nil
 }
 
+// parseSlot parses one header slot's text into an expression tree, or nil
+// when the text is empty, ends inside a string, or is not one well-formed
+// expression.
+func parseSlot(text string) *Expr {
+	tokens, unterminated := lexLine(text)
+	if unterminated || len(tokens) == 0 {
+		return nil
+	}
+	expr, _ := parseExpr(tokens)
+	return expr
+}
+
 func (p *parser) openRepeat(stmt *Stmt, rest string) {
 	stmt.Kind = Repeat
 	// There is no one-line form: the closer is found only at the start of
@@ -214,6 +228,7 @@ func (p *parser) openSelect(stmt *Stmt, rest string) {
 	if stmt.Condition == "" {
 		stmt.addDiag("selectCase without a test expression")
 	}
+	stmt.CondExpr = parseSlot(stmt.Condition)
 	p.open(stmt, SelectCase)
 }
 
@@ -257,6 +272,7 @@ func (p *parser) untilLine(stmt *Stmt, rest string) {
 	if stmt.Condition == "" {
 		stmt.addDiag("until without a condition")
 	}
+	stmt.CondExpr = parseSlot(stmt.Condition)
 	p.closeBlock(stmt, Repeat, "until", Until)
 }
 

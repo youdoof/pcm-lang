@@ -123,6 +123,13 @@ type Stmt struct {
 	Value           *Expr // parsed expression: a command line's expression or an assignment's value
 	TargetIndexExpr *Expr // parsed target index of an indexed assignment, nil when not indexed
 
+	// CondExpr is the parsed condition slot: an if condition, an until
+	// condition, or a selectCase test. It is nil when the slot's text is not
+	// one well-formed expression, and for an if header whose first-then cut
+	// leaves anything but that then behind it: such a header's slot is not
+	// the condition that was written, and its text stays in Condition.
+	CondExpr *Expr
+
 	Body     []*Stmt
 	ElseBody []*Stmt
 
