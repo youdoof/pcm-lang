@@ -91,19 +91,23 @@ func TestMalformedCloserFindingsReportAGluedOrExtraCloserTail(t *testing.T) {
 
 func TestMalformedCloserDegradesDownstreamAnalysisOnce(t *testing.T) {
 	// The malformed closer pairs through the uncertain-block path, so the
-	// affected for blocks drop once and no per-line errors follow: the
-	// later named closer draws nothing, and the body lines keep their
-	// ordinary checks without a cascade.
+	// affected for blocks drop once and no per-line cascade follows: the
+	// body lines keep their ordinary checks, and a later named closer is
+	// reported only when no for is left for it to close.
 	tests := []struct {
 		name   string
 		source string
 		want   []Finding
 	}{
 		{
-			name:   "a bare closer silences only its own line",
+			// The bare next closes the loop, so the later named closer has
+			// no for left to close: quirk 10 reports it, and the body line
+			// keeps its ordinary checks.
+			name:   "a bare closer drops its loop once",
 			source: "for i = 1 to 2\nnext\nx = i\nnext i\n",
 			want: []Finding{
 				{2, Error, bareNextCloserMessage},
+				{4, Error, strayNextMessage},
 			},
 		},
 		{

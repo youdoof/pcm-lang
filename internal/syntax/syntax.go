@@ -64,11 +64,11 @@ func CloserKind(opener Kind) (Kind, bool) {
 // words by the block whose extent gives them their keyword reading. Only
 // if, for, repeat, goto and selectCase begin a statement; each word here
 // closes or branches a block only while a block of its kind is open
-// (Linter-only). next is absent: its top-level reading is a separate open
-// decision, and it keeps its keyword reading everywhere for now.
+// (Linter-only).
 var closingWords = map[string]Kind{
 	"else":      If,
 	"endif":     If,
+	"next":      For,
 	"until":     Repeat,
 	"case":      SelectCase,
 	"caseelse":  SelectCase,

@@ -1103,8 +1103,8 @@
         "next-shapes-top-level.txt"
       ],
       "expect": {
-        "exit": 0,
-        "stdout": "",
+        "exit": 1,
+        "stdout": "next-shapes-top-level.txt:2: error: This next closes no open for loop. Remove it or add the loop it should close.\nnext-shapes-top-level.txt:4: error: This next closes no open for loop. Remove it or add the loop it should close.\n",
         "stderr": ""
       }
     },

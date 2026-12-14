@@ -30,6 +30,7 @@ const (
 	noOpenIfMessage             = "This else has no open if. Remove it or add the if it belongs to."
 	noOpenSelectionMessage      = "This %s has no open selectCase. Remove it or add the selectCase it belongs to."
 	strayCloserMessage          = "This %s closes no open block. Remove it or add the block it should close."
+	strayNextMessage            = "This next closes no open for loop. Remove it or add the loop it should close."
 	wrongCloserMessage          = "This %s closes the %s block opened at line %d. Close each block with its own closing keyword."
 	gotoTargetMessage           = "A goto needs exactly one destination: a label name or a number. Write the destination after goto."
 	valueNotExpressionMessage   = "The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression."
@@ -140,6 +141,10 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 			add(Finding{stmt.Line, Error, fmt.Sprintf(strayCloserMessage, syntax.BlockName(stmt.Kind))}) // quirk 17
 		case paired && hasDroppedTail(stmt):
 			add(Finding{stmt.Line, Error, endifTailMessage}) // quirk 49
+		}
+	case syntax.Next:
+		if _, consumed := scope.closed[stmt]; !consumed {
+			add(Finding{stmt.Line, Error, strayNextMessage}) // quirk 10
 		}
 	case syntax.Repeat:
 		if hasDroppedTail(stmt) {

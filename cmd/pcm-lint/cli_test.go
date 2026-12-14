@@ -119,7 +119,7 @@ func TestLintAmbiguousBoundaries(t *testing.T) {
 
 	checkRun(t, dir, []string{"crossed", "malformed", "malformed-closer", "branches", "literals"},
 		"crossed:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.\n"+
-			"crossed:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.\n"+
+			"crossed:4: error: This next closes no open for loop. Remove it or add the loop it should close.\n"+
 			"crossed:6: error: Missing until for this repeat block.\n"+
 			"malformed:1: error: Missing endif for this if block.\n"+
 			"malformed:2: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.\n"+

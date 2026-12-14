@@ -6,10 +6,9 @@ import "testing"
 // flip activates: 3 (elseif), 11 (branch after caseElse), 14 (caseElse
 // trailing text, case with no matches), 15 (selection with no case), 16
 // (statement outside a case branch), 17 (stray or wrong-kind closer or
-// branch), 21 (goto without exactly one destination), and 37 (a value slot
-// the parser could not read as one expression). The recorded silences —
-// the bare next with no open block, and any next closer with no open
-// block — are pinned quiet.
+// branch), 21 (goto without exactly one destination), 10 (a next with no
+// open for), and 37 (a value slot the parser could not read as one
+// expression).
 func TestQuirkFindings(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -239,11 +238,12 @@ func TestQuirkFindings(t *testing.T) {
 			want:   []Finding{{1, Error, "This case has no open selectCase. Remove it or add the selectCase it belongs to."}},
 		},
 		{
-			// The recorded silences: a bare next with no open block (quirk 10)
-			// and a next closer with any tail outside a loop both stay silent,
+			// Quirk 10: a next with no open for, bare or with a tail, is
+			// reported; a name that only starts with next is not a closer,
 			// and a well-formed next closer pairs its loop quietly.
-			name:   "next closers outside a loop stay silent",
+			name:   "next closers outside a loop are quirk 10's error",
 			source: "next\nnext i\nnextstep=0\nfor i = 1 to 2\nnextbin\nnext i\n",
+			want:   []Finding{{1, Error, strayNextMessage}, {2, Error, strayNextMessage}},
 		},
 		{
 			name:   "a stray caseElse outside a selection is quirk 17's error",

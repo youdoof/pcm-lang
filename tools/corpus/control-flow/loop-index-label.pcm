@@ -1,0 +1,12 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Anti-example for the loop-index reassignment warning: a line that is one
+// token starting with a digit is a jump label, which runs nothing, so a
+// label spelled like an assignment to the index is not a reassignment. The
+// spaced line after it is an ordinary assignment and keeps the warning.
+
+for i = 1 to 3
+    5i=2
+    i = 2
+next i
+
+// expect: 9: warning: The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.
