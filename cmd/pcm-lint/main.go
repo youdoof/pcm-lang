@@ -56,6 +56,7 @@ Default checks (always on):
   string literal as index (error) — the brackets of an indexed access hold quoted text instead of a number.
   fractional literal index (warning) — the brackets of an indexed access hold a fractional number, where the documented index is an integer literal or a parameter with an integer value.
   unbalanced group (error) — the line leaves a "(" or "[" unclosed; add the missing closing parenthesis or bracket where the expression ends.
+  quoted bracket in a group (warning) — quoted text inside a group holds a bracket of the group's own kind that leaves the group unbalanced when quoted characters are counted; put the text in a parameter on its own line.
   step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index.
   loop index reassigned (warning) — the body assigns the loop index; the linter cannot verify how that changes the iteration.
   quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text "true" or "false" instead of the unquoted Boolean.

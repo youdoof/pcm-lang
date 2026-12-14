@@ -27,10 +27,14 @@ endif
 `)
 	writeScript(t, dir, "skipped", `x = ("a//b" + 1
 `)
-	// The // inside the quoted string starts a comment, so the string never
-	// closes and the line is skipped behind the string finding.
+	// The quoted ( never opens a group, so no unbalanced-group error; the
+	// call balances only because the quoted ( is skipped, which is the
+	// quoted-bracket warning. The // inside the quoted string starts a
+	// comment, so the string never closes and the line is skipped behind
+	// the string finding.
 	checkRun(t, dir, []string{"quiet", "skipped"},
-		"skipped:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n", "", 1)
+		"quiet:3: warning: The quoted text \"(unbalanced in text\" holds a ( that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = \"(unbalanced in text\", and use the parameter inside the parentheses.\n"+
+			"skipped:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n", "", 1)
 }
 
 func TestLintSurplusCloserStaysQuietByDefault(t *testing.T) {

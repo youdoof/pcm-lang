@@ -1,0 +1,21 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Quoted text inside a group holds a parenthesis or bracket of the group's
+// own kind that the group does not pair when quoted characters are counted.
+// Balanced quoted text, a quoted bracket of the other kind, quoted text
+// outside any group, and literals whose brackets cancel stay silent.
+
+label = "a)"
+message("a)")
+total = (("a)"))
+message("a(b")
+if len("x)") > 0 then
+endif
+message(label)
+message("Result (mm)")
+message("a]")
+message("(", ")")
+
+// expect: 8: warning: The quoted text "a)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a)", and use the parameter inside the parentheses.
+// expect: 9: warning: The quoted text "a)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a)", and use the parameter inside the parentheses.
+// expect: 10: warning: The quoted text "a(b" holds a ( that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a(b", and use the parameter inside the parentheses.
+// expect: 11: warning: The quoted text "x)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "x)", and use the parameter inside the parentheses.
