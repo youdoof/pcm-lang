@@ -93,6 +93,7 @@ func TestLintBlockTerminators(t *testing.T) {
 			"open.txt:6: error: Missing endSelect for this selectCase block.\n"+
 			"open.txt:7: error: This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.\n"+
 			"upper:1: error: Missing endif for this if block.\n"+
+			"upper:2: warning: This ENDIF is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif.\n"+
 			"partial:1: error: Missing endif for this if block.\n", "", 1)
 }
 

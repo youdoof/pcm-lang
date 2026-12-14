@@ -27,6 +27,12 @@ func TestTerminatorFindingsOverTheTree(t *testing.T) {
 		},
 		{
 			name:   "a malformed opener silences its own and its ancestor's kind",
+			source: "if a then\nif \"b\nendif\n",
+		},
+		{
+			// Only a lower-case if pairs: a miscased opener is no boundary,
+			// so the endif closes the outer if (quirk 68).
+			name:   "a miscased if opener takes no part in the pairing",
 			source: "if a then\nIF b\nendif\n",
 		},
 		{
@@ -38,7 +44,7 @@ func TestTerminatorFindingsOverTheTree(t *testing.T) {
 		},
 		{
 			name:   "other kinds keep reporting around a malformed opener",
-			source: "for i = 1 to 2\nIF b\n",
+			source: "for i = 1 to 2\nif \"b\n",
 			want:   []Finding{{1, Error, "Missing next for this for block."}},
 		},
 		{
@@ -155,8 +161,13 @@ func TestTreeWalkDroppedCount(t *testing.T) {
 		},
 		{
 			name:   "a malformed opener drops its block",
-			source: "IF a\nendif\n",
+			source: "if \"a\nendif\n",
 			want:   1,
+		},
+		{
+			name:   "a miscased if opener is pushed and dropped nowhere",
+			source: "IF a\nendif\n",
+			want:   0,
 		},
 		{
 			name:   "a then-less if header is not dropped",
@@ -170,7 +181,7 @@ func TestTreeWalkDroppedCount(t *testing.T) {
 		},
 		{
 			name:   "a malformed opener silencing its kind drops both",
-			source: "if a then\nIF b\nendif\n",
+			source: "if a then\nif \"b\nendif\n",
 			want:   2,
 		},
 		{

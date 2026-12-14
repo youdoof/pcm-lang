@@ -29,9 +29,9 @@ func conditionVerdictFinding(stmt *syntax.Stmt) (Finding, bool) {
 		// that is decided.
 		return Finding{}, false
 	}
-	if stmt.Kind == syntax.If && holdsMiscasedThen(stmt.Condition) {
-		// The condition swallowed a then spelled in another case; the
-		// miscased-word rule (CLS-R8) names that line.
+	if _, miscased := syntax.MiscasedThen(stmt.Condition); stmt.Kind == syntax.If && miscased {
+		// The condition swallowed a then spelled in another case; quirk 68
+		// names that line.
 		return Finding{}, false
 	}
 	if _, merged := mergedOperatorFinding(stmt); merged {
@@ -60,20 +60,4 @@ func conditionVerdictFinding(stmt *syntax.Stmt) (Finding, bool) {
 		return Finding{stmt.Line, Error, fmt.Sprintf(testVerdictMessage, stmt.Condition)}, true
 	}
 	return Finding{stmt.Line, Error, fmt.Sprintf(conditionVerdictMessage, where, stmt.Condition)}, true
-}
-
-// holdsMiscasedThen reports whether a condition holds, outside quoted
-// text, a whole word that spells then in another case: the exact-case cut
-// passed it by, so the condition runs on to the end of the header.
-func holdsMiscasedThen(condition string) bool {
-	masked, ok := maskStrings(condition)
-	if !ok {
-		return false
-	}
-	for _, token := range scanShape(masked).tokens {
-		if token.kind == shapeName && token.text != "then" && strings.EqualFold(token.text, "then") {
-			return true
-		}
-	}
-	return false
 }

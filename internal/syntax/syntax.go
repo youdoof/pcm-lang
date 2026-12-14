@@ -76,10 +76,55 @@ var closingWords = map[string]Kind{
 }
 
 // ClosingWordBlock returns the block kind a closing or branch word belongs
-// to, matched case-folded, and whether the word is one of them.
+// to, and whether the word is one of them: else and endif in exact lower
+// case, the other words case-folded (see ReadsAsKeyword).
 func ClosingWordBlock(word string) (Kind, bool) {
 	kind, ok := closingWords[strings.ToLower(word)]
-	return kind, ok
+	if !ok || !ReadsAsKeyword(word) {
+		return "", false
+	}
+	return kind, true
+}
+
+// The casing view every reader of a block word shares (SRC-CLS-26,
+// SRC-CLS-27). The if family — if (counted for nesting and pairing), then,
+// else and endif — is read only in exact lower case; for, next, repeat,
+// until, selectCase, case, caseElse and endSelect fold case. An if opener
+// is the one exception on the classification side: a line is an if
+// statement whatever the casing of its if, but only a lower-case if pairs
+// with an endif.
+var ifFamily = map[string]bool{"if": true, "then": true, "else": true, "endif": true}
+
+// ReadsAsKeyword reports whether a written word reads as the block word it
+// spells: an if-family word only in exact lower case, any other word in
+// any case.
+func ReadsAsKeyword(word string) bool {
+	return !ifFamily[strings.ToLower(word)] || ifFamily[word]
+}
+
+// MiscasedIfWord reports a word that spells an if-family word in another
+// case — `IF`, `Then`, `ELSE`, `EndIf` — and returns the lower-case word it
+// fails to be.
+func MiscasedIfWord(word string) (keyword string, ok bool) {
+	lower := strings.ToLower(word)
+	if ifFamily[lower] && word != lower {
+		return lower, true
+	}
+	return "", false
+}
+
+// MiscasedThen returns the first whole word of an if condition, outside
+// quoted text, that spells then in another case: the then cut matches only
+// the exact word, so the condition swallows it and runs on to the end of
+// the line.
+func MiscasedThen(condition string) (string, bool) {
+	tokens, _ := lexLine(condition)
+	for _, token := range tokens {
+		if keyword, ok := MiscasedIfWord(token.text); ok && token.kind == tkName && keyword == "then" {
+			return token.text, true
+		}
+	}
+	return "", false
 }
 
 // IsCloser reports whether the kind closes a block.
@@ -143,6 +188,12 @@ type Stmt struct {
 	// ValueFailed is the value slot's; an empty slot carries its own
 	// missing-condition diagnostic instead.
 	CondFailed bool
+
+	// Miscased holds the written spelling of an if-family word that leads
+	// the line in another case (see MiscasedIfWord): an if opener that
+	// never pairs, or an else or endif line read as a command line. It is
+	// empty otherwise, and for a closing word assigned with a lone =.
+	Miscased string
 
 	Body     []*Stmt
 	ElseBody []*Stmt

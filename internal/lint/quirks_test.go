@@ -509,8 +509,20 @@ func TestExtraQuirkFindings(t *testing.T) {
 		},
 		{
 			name:   "the name warning keeps the spelling as written",
-			source: "ENDIF = 1\n",
-			want:   []Finding{{1, Warning, "The name ENDIF is spelled like the keyword endif; inside an open if block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword."}},
+			source: "EndSelect = 1\n",
+			want:   []Finding{{1, Warning, "The name EndSelect is spelled like the keyword endSelect; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword."}},
+		},
+		{
+			// The if family is read only in lower case, so ENDIF and Else
+			// are never the keyword, inside an if or out (quirk 68): the
+			// keyword-as-name warning claims nothing, and the softer
+			// keyword-prefix warning names the overlap.
+			name:   "a miscased if-family name is never read as the keyword",
+			source: "ENDIF = 1\nif a then\nElse = 2\nendif\n",
+			want: []Finding{
+				{1, Warning, "The name ENDIF starts with the spelling of the keyword endif. Rename it if the overlap was not intended."},
+				{3, Warning, "The name Else starts with the spelling of the keyword else. Rename it if the overlap was not intended."},
+			},
 		},
 		{
 			name:   "a closing word with an empty value is still a name",

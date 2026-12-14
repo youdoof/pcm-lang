@@ -86,23 +86,18 @@ func scanTreeBlocks(tree *syntax.Tree) (blocks []block, malformed []Finding, dro
 // (docs/grammar.md, the then-less header row). The parser's statement
 // kinds recognize the headers — the leading keyword and the quote state
 // come from the lexer, so the check no longer scans for line-initial
-// keywords itself — while the if form's exact-case gate stays the shipped
-// text judgment the messages were written against. Every other way a
+// keywords itself — and the if form is judged only in lower case, the
+// casing every reader shares. Every other way a
 // header can look malformed stays ambiguous and silent, as shipped.
 func malformedHeaderFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		switch stmt.Kind {
 		case syntax.If:
-			// The shipped check required a lowercase `if` first word — other
-			// casings stayed ambiguous — so the kind alone is too wide a net
-			// and the exact-case gate stays textual until the flip.
-			line, wellQuoted := statementLine(stmt)
-			if !wellQuoted {
-				return
-			}
-			fields := strings.Fields(line.maskedCode)
-			if fields[0] != ifBlock.opening {
+			// A miscased if never pairs and draws its own missing endif
+			// (quirk 68's casing view, syntax.ReadsAsKeyword), so only a
+			// lower-case header is judged here.
+			if _, wellQuoted := statementLine(stmt); !wellQuoted || stmt.Miscased != "" {
 				return
 			}
 			if stmt.Condition == "" {

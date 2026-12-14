@@ -1,6 +1,10 @@
 package lint
 
-import "strings"
+import (
+	"strings"
+
+	"pcm-lang/internal/syntax"
+)
 
 // blockBoundary recognizes block openers and closers by their line-initial
 // keyword, matched case-insensitively. The keyword vocabularies shared with
@@ -13,15 +17,15 @@ func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 	}
 	// The loop scanners match these closing prefixes even without a space;
 	// docs/lint.md ("Missing block terminator") explains the choice to users.
-	lower := strings.ToLower(line.maskedCode)
-	if strings.HasPrefix(lower, forBlock.closing) {
+	closer, _ := loopCloserPrefix(line.maskedCode)
+	if closer == forBlock {
 		// A next closer is reliable only when its tail is a single index
 		// identifier; a bare next or any other tail is a malformed closer
 		// reported by scanTreeBlocks when a for block is open.
 		suffix := nextIndex(line.maskedCode)
 		return forBlock, true, line.wellQuoted && forIndexName.MatchString(suffix)
 	}
-	if strings.HasPrefix(lower, repeatBlock.closing) {
+	if closer == repeatBlock {
 		suffix := strings.TrimSpace(line.maskedCode[len(repeatBlock.closing):])
 		return repeatBlock, true, line.wellQuoted && suffix != "" && !strings.HasPrefix(suffix, "=")
 	}
@@ -40,7 +44,13 @@ func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 	case ifBlock.opening:
 		// The reference pairs if blocks by their if and endif lines alone,
 		// so then plays no part: a then-less header is a reliable opener.
-		return ifBlock, false, line.wellQuoted && word == ifBlock.opening
+		// Only a lower-case if pairs (syntax.ReadsAsKeyword): a miscased
+		// opener takes no part in the pairing and draws its own missing
+		// endif (miscasedIfWordFindings).
+		if !syntax.ReadsAsKeyword(word) {
+			return blockKind{}, false, false
+		}
+		return ifBlock, false, line.wellQuoted
 	case ifBlock.closing:
 		if word == ifBlock.closing {
 			return ifBlock, true, len(tail) == 0
@@ -58,6 +68,21 @@ func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 		return selectBlock, true, len(tail) == 0
 	}
 	return blockKind{}, false, false
+}
+
+// loopCloserPrefix reports a line that starts with next or until in any
+// case, no space needed: the loop closers match by folded prefix, unlike
+// the if family's exact-case words (syntax.ReadsAsKeyword). The boundary
+// layer and the call-name scan share it.
+func loopCloserPrefix(code string) (blockKind, bool) {
+	lower := strings.ToLower(code)
+	switch {
+	case strings.HasPrefix(lower, forBlock.closing):
+		return forBlock, true
+	case strings.HasPrefix(lower, repeatBlock.closing):
+		return repeatBlock, true
+	}
+	return blockKind{}, false
 }
 
 func nextIndex(closing string) string {

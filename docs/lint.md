@@ -62,6 +62,21 @@ job:1: error: Missing next for this for block.
 
 Default because the block pairing is reliable: the check fires only when no closing keyword pairs with the opener, and it stays silent when crossed or ambiguous closers make the pairing uncertain rather than guess.
 
+Casing differs by block. The `if` block's words, `if`, `then`, `else` and `endif`, pair and split only in exact lower case. `for`, `next`, `repeat`, `until`, `selectCase`, `case`, `caseElse` and `endSelect` are recognized in any casing. A line that starts with `IF` or `If` is still an `if` header, but no `endif` closes it, so the linter reports its missing `endif` and names the casing:
+
+```text
+IF ready THEN
+    total = 1
+ENDIF
+```
+
+```text
+job:1: error: Missing endif for this IF block: an if pairs only when written in lower case, so no endif closes it. Write if, then, else and endif in lower case.
+job:3: warning: This ENDIF is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif.
+```
+
+The `ENDIF` line is the [miscased-`if`-word](#miscased-if-word-warning) warning. `FOR … NEXT`, `REPEAT … UNTIL` and `SELECTCASE … ENDSELECT` pair as written. The casing split is Linter-only: the linter models the implementation's casing this way, and what CALYPSO does with an `IF` block is unverified (not verified on an installed 2021 build).
+
 The `next` and `until` closers match by prefix, not by whole word: any line starting with `next` closes a `for`, and any line starting with `until` closes a `repeat`, even without a space after the keyword. This block is complete and draws no report:
 
 ```text
@@ -274,7 +289,7 @@ An `until` line reads `The condition of this until line, …, is not one express
 
 **Documented:** the manual writes an `if` condition between `if` and `then`, an `until` condition after `until`, and a `selectCase` test expression after `selectCase` ("PCM functions: Conditions/Loops", pp. 1-126–1-129), so a condition or test that is not one expression is outside the documented form. What CALYPSO does with such a condition is unverified (not verified on an installed 2021 build): whether the block is skipped, or an operator with no left operand reads as comparing zero, so the test is false.
 
-The error yields the line to the check that already speaks for it, as the [malformed-value](#malformed-value-expression-error) and [malformed-`for`-header](#malformed-for-header-error) errors do. An unbalanced condition keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, so `if ))) then` draws only the surplus-closer warning, behind `--extra-warnings`. A lone `=` keeps the [single-`=`](#single--in-a-condition-error) error. Operator characters written together, or a number written with a comma, keep the [merged-operator](#merged-operator-characters-error) or [decimal-comma](#decimal-comma-error) error. An empty condition keeps the [malformed-block-header](#malformed-block-header-error) error, and so does an `if` header with text after its `then` or a `then` cut inside a longer name. A condition that holds `then` spelled in another case, as in `if x THEN`, stays silent here. A stray `until` keeps the [stray-closer](#stray-or-wrong-kind-closer-error) error, and `until = 3` inside its `repeat` stays silent.
+The error yields the line to the check that already speaks for it, as the [malformed-value](#malformed-value-expression-error) and [malformed-`for`-header](#malformed-for-header-error) errors do. An unbalanced condition keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, so `if ))) then` draws only the surplus-closer warning, behind `--extra-warnings`. A lone `=` keeps the [single-`=`](#single--in-a-condition-error) error. Operator characters written together, or a number written with a comma, keep the [merged-operator](#merged-operator-characters-error) or [decimal-comma](#decimal-comma-error) error. An empty condition keeps the [malformed-block-header](#malformed-block-header-error) error, and so does an `if` header with text after its `then` or a `then` cut inside a longer name. A condition that holds `then` spelled in another case, as in `if x THEN`, keeps the [miscased-`if`-word](#miscased-if-word-warning) warning. A stray `until` keeps the [stray-closer](#stray-or-wrong-kind-closer-error) error, and `until = 3` inside its `repeat` stays silent.
 
 Default because the parser's verdict decides it: the error fires only where the slot holds text the parser cannot read as one expression.
 
@@ -340,7 +355,7 @@ job:6: error: This repeat line has text after repeat. Move it to its own line in
 
 The text after the keyword is reported as text and is not judged as an expression: a string index, an ambiguous grouping, an unclosed group, or a name in it draws no other finding on that line. A comment after the keyword is not text. A `repeat` with an `until` on its own line is one case of this check: the loop's body still starts on the next line, so the loop also needs a later `until` line ([quirk 40](grammar.md#the-quirk-table)).
 
-`else` and `endif` are matched in exact lower case, and `repeat` in any case. A mixed-case `Else` or `ENDIF` draws no finding here. An `else` with no open `if`, a second `else`, and an `endif` that closes no block or a block of another kind keep the [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error) error alone. Inside an open `if`, `else = 1` and `endif = 1` are the branch and closing words with text after them, so they are reported here, and the `endif` still closes the `if`. Outside an `if` they are ordinary assignments. A line whose quotes do not close keeps the [unterminated-string](#unterminated-string-literal-error) error alone.
+`else` and `endif` are matched in exact lower case, and `repeat` in any case. A mixed-case `Else` or `ENDIF` draws the [miscased-`if`-word](#miscased-if-word-warning) warning instead. An `else` with no open `if`, a second `else`, and an `endif` that closes no block or a block of another kind keep the [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error) error alone. Inside an open `if`, `else = 1` and `endif = 1` are the branch and closing words with text after them, so they are reported here, and the `endif` still closes the `if`. Outside an `if` they are ordinary assignments. A line whose quotes do not close keeps the [unterminated-string](#unterminated-string-literal-error) error alone.
 
 Default because the written line decides it.
 
@@ -581,6 +596,33 @@ job:3: error: PCM has no elseif; nest an if inside else to test another conditio
 **Documented:** to test another condition in the alternative branch, nest a separate `if` inside `else` (`if_else_endif`, pp. 1-126–1-127); `elseif` is not a documented form.
 
 Default because the shape cannot be what the author meant under the documented control flow.
+
+### Miscased `if` word (warning)
+
+A word of the `if` block written in another case: an `EndIf` or `ENDIF`, an `Else` or `ELSE`, or a `Then` or `THEN` in an `if` header. The linter reads `if`, `then`, `else` and `endif` only in exact lower case, so each spelling misses what its author meant:
+
+```text
+if ready Then
+    total = 1
+ELSE
+    total = 2
+EndIf
+endif
+```
+
+```text
+job:1: warning: This Then is not read as then: if, then, else and endif are recognized only in lower case, so the condition runs on to the end of the line. Write then.
+job:3: warning: This ELSE is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else.
+job:5: warning: This EndIf is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif.
+```
+
+The `ELSE` line starts no branch, so `total = 2` stays in the first branch. The `EndIf` closes nothing, so the `endif` on line 6 closes the `if`. A miscased `then` is reported only when it is a whole word outside quoted text: `if a == "THEN"` and `if Thenceforth` are silent.
+
+**Linter-only:** the parser reads the four words only in exact lower case and every other block word in any casing ([Statement forms](grammar.md#statement-forms)), and that is checkable in this repository. The manual describes PCM syntax as case-sensitive ("PCM syntax", p. 1-60) but states no rule for these spellings, so the check ships as a warning. What CALYPSO does with a miscased `if` word is unverified (not verified on an installed 2021 build).
+
+A miscased `else` or `endif` line is a command line to the parser, so it draws this warning alone: `ENDIF extra` and `Else total = 0` are not also judged as expressions or assignments. A miscased `if` opener draws the [missing-terminator](#missing-block-terminator-error) error instead, because it never pairs. A miscased word followed by a lone `=`, such as `ENDIF = 1`, is an assignment to a name and stays silent here. The `-x` [keyword-prefix](#keyword-prefix-name-warning) warning names the overlap.
+
+Default because the written spelling decides it, and the lower-case words stay silent.
 
 ### `goto` without one destination (warning)
 
@@ -1158,7 +1200,7 @@ job:1: warning: A goto needs exactly one destination: a label name or a number. 
 job:1: warning: This line is read as the goto statement, not an assignment to a name. Use a name that is not spelled like a keyword.
 ```
 
-The closing and branch words `else`, `endif`, `next`, `until`, `case`, `caseElse`, and `endSelect` are keywords only while a block of their own kind is open. Inside that block the line keeps the keyword reading and draws the same statement warning. With no such block open, at the top level or inside a block of another kind, the line is an ordinary assignment, and the warning names the block in which it would change meaning:
+The closing and branch words `else`, `endif`, `next`, `until`, `case`, `caseElse`, and `endSelect` are keywords only while a block of their own kind is open. `else` and `endif` are keywords only in lower case, so `ENDIF = 1` is an assignment everywhere and draws no statement reading. Inside that block the line keeps the keyword reading and draws the same statement warning. With no such block open, at the top level or inside a block of another kind, the line is an ordinary assignment, and the warning names the block in which it would change meaning:
 
 ```text
 case = 1

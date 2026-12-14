@@ -206,6 +206,11 @@ func valueSlotFinding(stmt *syntax.Stmt) (Finding, bool) {
 		// construction; quirk 42 names that line's defect.
 		return Finding{}, false
 	}
+	if stmt.Miscased != "" {
+		// A miscased else or endif is a command line only because of its
+		// casing; quirk 68 names that line.
+		return Finding{}, false
+	}
 	if _, merged := mergedOperatorFinding(stmt); merged {
 		// Quirk 44 names the merged operator characters the slot holds.
 		return Finding{}, false
@@ -442,6 +447,11 @@ func keywordAsNameFinding(stmt *syntax.Stmt) (Finding, bool) {
 		return Finding{}, false
 	}
 	keyword := statementKeyword(fields[0])
+	if !syntax.ReadsAsKeyword(fields[0]) {
+		// A miscased if-family word is read as the keyword nowhere
+		// (quirk 68), so the name claims nothing.
+		return Finding{}, false
+	}
 	if keyword == "" || !strings.HasPrefix(strings.TrimSpace(stmt.Text[len(fields[0]):]), "=") {
 		return Finding{}, false
 	}

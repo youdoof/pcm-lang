@@ -1,0 +1,41 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// The if family (if, then, else, endif) is read only in exact lower case,
+// while for, next, repeat, until, selectCase and its words fold case. A
+// miscased endif closes nothing, a miscased else starts no branch, a
+// miscased then is swallowed by the condition, and a miscased if never pairs.
+
+if ready then
+    total = 1
+EndIf
+endif
+if ready Then
+    total = 2
+endif
+if ready then
+    total = 3
+ELSE
+    total = 4
+endif
+FOR bin = 1 TO 3
+    total = total + bin
+NEXT bin
+REPEAT
+    total = total + 1
+UNTIL total > 3
+SELECTCASE total
+CASE 1
+    total = 0
+ENDSELECT
+ENDIF
+Else
+IF ready THEN
+    total = 5
+ENDIF
+
+// expect: 9: warning: This EndIf is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif.
+// expect: 11: warning: This Then is not read as then: if, then, else and endif are recognized only in lower case, so the condition runs on to the end of the line. Write then.
+// expect: 16: warning: This ELSE is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else.
+// expect: 29: warning: This ENDIF is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif.
+// expect: 30: warning: This Else is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else.
+// expect: 31: error: Missing endif for this IF block: an if pairs only when written in lower case, so no endif closes it. Write if, then, else and endif in lower case.
+// expect: 33: warning: This ENDIF is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif.

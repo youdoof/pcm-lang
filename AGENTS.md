@@ -39,7 +39,6 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 These are follow-up candidates. Don't fix them silently. Each one gets its own ticket.
 
 - Text slots: `case` match lists, `goto` destinations, any condition slot the parser rejects (or an `if` header with text after `then`), and a `for` header the verdict faults still go through the masked scan for the string-index and expression-shape checks. A condition slot that parses, and a sound `for` header's fields, are read from their trees.
-- Casing: quirk 17 matches closers against the case-folded tree, while the terminator and malformed-header checks match exact case. The two need to be unified on purpose.
 - A parse failure in the target-index slot is recorded as a limitation and not reported.
 
 ## Conventions the gates cannot catch

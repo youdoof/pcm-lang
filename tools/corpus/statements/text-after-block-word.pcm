@@ -2,7 +2,7 @@
 // Text after else, endif, or repeat on the keyword's own line is reported,
 // and the tail is not judged as an expression. A comment after the keyword
 // is not text. A mixed-case Else is not the exact-case branch word, so it
-// draws no tail finding.
+// draws the miscased-word warning, not a tail finding.
 
 if pieces == 0 then
 message(1)
@@ -28,5 +28,6 @@ repeat = 3
 // expect: 12: error: This repeat line has text after repeat. Move it to its own line inside the loop.
 // expect: 16: error: This else line has text after else. Move it to its own line inside the else branch.
 // expect: 17: error: This endif line has text after endif. Move it to its own line after the block, or remove it.
+// expect: 22: warning: This Else is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else.
 // expect: 24: error: This repeat line has text after repeat. Move it to its own line inside the loop.
 // expect: 24: error: Missing until for this repeat block.
