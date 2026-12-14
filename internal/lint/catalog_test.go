@@ -1,6 +1,9 @@
 package lint
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestCatalogFamilySizes(t *testing.T) {
 	want := map[builtinFamily]int{
@@ -161,6 +164,25 @@ func TestCatalogPageNamesOutsideTheTablesAreNearMisses(t *testing.T) {
 	for _, name := range builtinOutsideTables {
 		if _, ok := lookupNearMiss(name); !ok {
 			t.Errorf("the page lists %q outside the function tables, but it has no near-miss entry", name)
+		}
+	}
+}
+
+// The case-variant lookup suggests one catalog name per folded spelling, so
+// no two catalog names may fold together, and no near miss may fold to a
+// catalog name the case-variant message would suggest in its place.
+func TestCatalogNamesFoldApart(t *testing.T) {
+	folded := map[string]string{}
+	for _, b := range builtinCatalog {
+		key := strings.ToLower(b.name)
+		if other, ok := folded[key]; ok {
+			t.Errorf("catalog names %q and %q fold to the same spelling", other, b.name)
+		}
+		folded[key] = b.name
+	}
+	for name := range builtinNearMisses {
+		if other, ok := folded[strings.ToLower(name)]; ok {
+			t.Errorf("near miss %q folds to catalog name %q", name, other)
 		}
 	}
 }

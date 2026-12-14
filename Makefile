@@ -25,15 +25,15 @@ test:
 
 # Statement-coverage floor for the in-package internal/lint table tests.
 # The CLI fixture suite in cmd/pcm-lint stays the contract layer; this gate
-# catches drift in the unit suite (floor 99.3%, suite currently at 99.3% —
+# catches drift in the unit suite (floor 99.4%, suite currently at 99.4% —
 # raise the floor as coverage grows, never lower it to make a change pass).
 cover:
 	@go test -count=1 -coverprofile=cover.out ./internal/lint || { rm -f cover.out; exit 1; }
 	@total=$$(go tool cover -func=cover.out | awk '/^total:/ {sub(/%/,"",$$3); print $$3}'); \
 	rm -f cover.out; \
 	echo "internal/lint statement coverage: $${total}%"; \
-	if awk -v t="$$total" 'BEGIN { exit !(t + 0 < 99.3) }'; then \
-		echo "FAIL: internal/lint coverage below the 99.3% floor."; \
+	if awk -v t="$$total" 'BEGIN { exit !(t + 0 < 99.4) }'; then \
+		echo "FAIL: internal/lint coverage below the 99.4% floor."; \
 		exit 1; \
 	fi
 

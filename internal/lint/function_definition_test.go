@@ -25,8 +25,13 @@ func TestFunctionDefinitionAnalyze(t *testing.T) {
 		{"the first end closes; a later stray end is silent", "defineFunctionStart(\"A\")\nx = 1\ndefineFunctionEnd(x)\ndefineFunctionEnd(x)", nil},
 		{"a stray end alone is silent", "defineFunctionEnd(0)", nil},
 		{"a later definition after a paired one", "defineFunctionStart(\"A\")\ndefineFunctionEnd(0)\ndefineFunctionStart(\"B\")", []Finding{unclosed(3)}},
-		{"the opener's name is exact-case", "definefunctionStart(\"A\")\nx = 1", nil},
-		{"the end's name is exact-case", "defineFunctionStart(\"A\")\ndefinefunctionEnd(0)", []Finding{unclosed(1)}},
+		{"the opener's name is exact-case", "definefunctionStart(\"A\")\nx = 1", []Finding{
+			{1, Error, "definefunctionStart is not a PCM function name, and PCM names are case-sensitive. Write the function as defineFunctionStart."},
+		}},
+		{"the end's name is exact-case", "defineFunctionStart(\"A\")\ndefinefunctionEnd(0)", []Finding{
+			unclosed(1),
+			{2, Error, "definefunctionEnd is not a PCM function name, and PCM names are case-sensitive. Write the function as defineFunctionEnd."},
+		}},
 		{"a quoted name is not a call", "label = \"defineFunctionStart(1)\"", nil},
 		{"a quoted end is not a call", "defineFunctionStart(\"A\")\nlabel = \"defineFunctionEnd(0)\"", []Finding{unclosed(1)}},
 		{"an opener inside an if, ended after it", "if ready then\ndefineFunctionStart(\"A\")\nx = 1\nendif\ndefineFunctionEnd(x)", nil},
