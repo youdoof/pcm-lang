@@ -88,7 +88,7 @@ func TestParseIfDiagnostics(t *testing.T) {
 		{
 			name:   "mismatched closer names the block it closes",
 			source: "for i = 1 to 3\nendif\nnext i\n",
-			want:   []Diagnostic{{2, "endif closes the for at line 1"}, {3, "next closes no open block"}},
+			want:   []Diagnostic{{2, "endif closes the for at line 1"}, {3, "next closes no open for"}},
 		},
 		{
 			name:   "else with no open if",
@@ -236,7 +236,7 @@ func TestParseForDiagnostics(t *testing.T) {
 		{
 			name:   "stray next degrades",
 			source: "next i\n",
-			want:   []Diagnostic{{1, "next closes no open block"}},
+			want:   []Diagnostic{{1, "next closes no open for"}},
 		},
 		{
 			name:   "malformed for header",

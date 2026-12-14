@@ -130,7 +130,7 @@ job:4: error: The text after next is not a single index name, so the index name 
 
 The two shapes above sit at the tool's boundary, and both sides are recorded: at run time the bare closer is fatal — the dialog repeats and the run stops, as observed above — while the linter reports a `next` line that would close an open `for` with a bare keyword or a glued, non-index tail as an error before anything runs, so the shape is corrected at the desk instead of met as a repeating dialog.
 
-That a non-identifier tail breaks the index name and silently truncates the body the same way is unverified (not verified on an installed 2021 build): the same run never executed a glued-tail closer inside a loop. A bare `next` outside any loop remains an open question: the linter stays silent on it, and whether CALYPSO tolerates that shape is unverified (not verified on an installed 2021 build), so the linter does not speak before runtime evidence does.
+That a non-identifier tail breaks the index name and silently truncates the body the same way is unverified (not verified on an installed 2021 build): the same run never executed a glued-tail closer inside a loop. A `next` line with no open `for` has [its own check](#next-with-no-open-for-error).
 
 A `next` line that does name a single index keeps the [index-mismatch check](#fornext-index-mismatch-error) unchanged: `for i = 1 to 2` closed by `next j` draws that error, not this one. A malformed closer does not cascade, either: the block pairing degrades through the uncertain-block machinery, so the statements after it keep their other checks while the pairing degrades once (the [coverage notes](#coverage-notes---verbose) report it as a dropped block), and the `--external-params` advisory degrades the loop the same way it degrades any statement it cannot check.
 
@@ -156,6 +156,25 @@ This is a [shape check](#vocabulary): the literal token `step 0` fires it, while
 
 Default because the written token decides it: no value is evaluated, and a literal step of `0` is the documented increment written as nothing.
 
+### `next` with no open `for` (error)
+
+A `next` line appears where no `for` block is open: at the top level, or inside an `if`, `repeat` or `selectCase` body with no loop around it. A bare `next` and a `next` with any text after it draw the same error:
+
+```text
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+if ready then
+    next
+endif
+```
+
+```text
+job:3: error: This next closes no open for loop. Remove it or add the loop it should close.
+```
+
+**Documented:** `next` closes a `for` loop (`for_next`, pp. 1-125–1-126), so a `next` with no open `for` closes nothing. The linter does not let it close the block around it: the `endif` above still pairs with its `if`, and only the `next` line is reported. That CALYPSO reads such a line as a parameter named `next`, warns that the parameter is not defined, and carries on is unverified (not verified on an installed 2021 build).
+
+`next = 1` with no open `for` is an assignment to a name, not a closer, and stays silent here. With `--extra-warnings` it draws the [keyword-used-as-a-name warning](#keyword-used-as-a-name-warning) that names the `for` block, inside which the same line would close the loop.
+
 ### Loop index reassigned (warning)
 
 The body of a `for` loop assigns the loop's own index:
@@ -172,7 +191,7 @@ job:2: warning: The loop index i is reassigned in the body; the linter cannot ve
 
 **Linter-only:** the check recognizes the written shape — a plain assignment whose target is exactly the header's index name — and the message states only what the linter can and cannot verify. The [control-flow page](reference/control-flow.md#count-with-for) records the rule that motivates the check — PCM reads the index back before adding the step — as unverified (not verified on an installed 2021 build), so the message makes no run-time claim of its own.
 
-The match is the header's own name, exactly and case-sensitively, following the documented case-sensitivity of PCM names (p. 1-60): a body assignment to `I` in a loop over `i` stays silent, and so does an indexed write such as `i[2] = 3`, which names an element, not the index. Assignments inside `if` blocks nested in the body count, each reported at its own line; nested loops sharing one index report a shared body line once; and a loop whose `next` is missing still has its body checked, so the missing terminator does not hide a reassignment.
+The match is the header's own name, exactly and case-sensitively, following the documented case-sensitivity of PCM names (p. 1-60): a body assignment to `I` in a loop over `i` stays silent, and so does an indexed write such as `i[2] = 3`, which names an element, not the index. Assignments inside `if` blocks nested in the body count, each reported at its own line; nested loops sharing one index report a shared body line once; and a loop whose `next` is missing still has its body checked, so the missing terminator does not hide a reassignment. A body line the parser reads as a jump label is not an assignment and stays silent: one token starting with a digit (`5i=2`), or one word before a final colon.
 
 Default because the target is named, not guessed: the warning fires only on an assignment whose target is the exact name the header declared, and reassigning that name is legal — hence a warning, not an error.
 
@@ -1076,7 +1095,7 @@ job:1: warning: A goto needs exactly one destination: a label name or a number. 
 job:1: warning: This line is read as the goto statement, not an assignment to a name. Use a name that is not spelled like a keyword.
 ```
 
-The closing and branch words `else`, `endif`, `until`, `case`, `caseElse`, and `endSelect` are keywords only while a block of their own kind is open. Inside that block the line keeps the keyword reading and draws the same statement warning. With no such block open, at the top level or inside a block of another kind, the line is an ordinary assignment, and the warning names the block in which it would change meaning:
+The closing and branch words `else`, `endif`, `next`, `until`, `case`, `caseElse`, and `endSelect` are keywords only while a block of their own kind is open. Inside that block the line keeps the keyword reading and draws the same statement warning. With no such block open, at the top level or inside a block of another kind, the line is an ordinary assignment, and the warning names the block in which it would change meaning:
 
 ```text
 case = 1

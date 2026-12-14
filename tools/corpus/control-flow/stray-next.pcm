@@ -1,0 +1,24 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A next with no open for closes nothing. It is reported at the top level
+// and inside an if, repeat or selectCase body with no loop around it, and
+// the body's own closer still pairs with its block.
+
+a = 1
+next
+next a
+if a == 1 then
+    next
+endif
+repeat
+    next a
+until a == 1
+selectCase a
+case 1
+    next
+endSelect
+
+// expect: 7: error: This next closes no open for loop. Remove it or add the loop it should close.
+// expect: 8: error: This next closes no open for loop. Remove it or add the loop it should close.
+// expect: 10: error: This next closes no open for loop. Remove it or add the loop it should close.
+// expect: 13: error: This next closes no open for loop. Remove it or add the loop it should close.
+// expect: 17: error: This next closes no open for loop. Remove it or add the loop it should close.

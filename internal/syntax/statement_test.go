@@ -142,8 +142,8 @@ func TestParseForHeaderParts(t *testing.T) {
 // The grammar's for/next section: the closer is the word `next` followed
 // by the loop's index name. Quirk 7 decides bare and non-name tails; the
 // mismatch itself (quirk 6) stays with the rule layer, which compares the
-// two extracted names. Quirk 10 records silence for a bare `next` with no
-// open `for`; a `next` naming an index with no open block is quirk 17.
+// two extracted names. Quirk 10: a `next` with no open `for`, bare or
+// named, closes nothing.
 func TestParseNextClosers(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -184,9 +184,11 @@ func TestParseNextClosers(t *testing.T) {
 			diagMsg: "malformed next closer",
 		},
 		{
-			name:   "bare next outside any loop is a recorded silence",
-			source: "next\n",
-			index:  "",
+			name:    "bare next outside any loop closes nothing",
+			source:  "next\n",
+			index:   "",
+			degrad:  true,
+			diagMsg: "next closes no open for",
 		},
 		{
 			name:   "glued closer text is a command line, so the for is left open",

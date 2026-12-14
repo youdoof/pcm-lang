@@ -1,8 +1,9 @@
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 // Anti-example for the stray-closer check: a closing or branch word followed
 // by = assigns a name when no block of its own kind is open, at the top
-// level or inside a block of another kind. Only if, for, repeat, goto and
-// selectCase begin a statement.
+// level or inside a block of another kind; next = 1 with no for open is an
+// assignment too. Only if, for, repeat, goto and selectCase begin a
+// statement.
 
 until = 3
 case = 1
@@ -11,6 +12,7 @@ else = 1
 endif = 1
 then = 1
 endSelect = 1
+next = 1
 if ready then
     until = 4
 endif

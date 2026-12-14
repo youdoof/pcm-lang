@@ -254,6 +254,14 @@ func (p *parser) elseLine(stmt *Stmt, rest string) {
 func (p *parser) nextLine(stmt *Stmt, rest string) {
 	stmt.Kind = Next
 	tail := strings.TrimSpace(rest)
+	if !p.isOpen(For) {
+		// Quirk 10: with no for open, next is no statement word, so the
+		// line closes nothing and leaves the blocks around it open.
+		stmt.Index = tail
+		stmt.addDiag("next closes no open for")
+		p.append(stmt)
+		return
+	}
 	if tail != "" {
 		stmt.Index = tail
 		tokens, _ := lexLine(tail)
@@ -327,11 +335,9 @@ func (p *parser) closeBlock(stmt *Stmt, want Kind, kw string, closer Kind) {
 		top = p.top()
 	}
 	if top == nil {
-		// A bare `next` closing nothing is quirk 10's recorded silence;
-		// every other stray closer is quirk 17's error.
-		if !(kw == "next" && stmt.Index == "") {
-			stmt.addDiag(kw + " closes no open block")
-		}
+		// Quirk 17: a stray closer. A next never gets here: nextLine
+		// handles the case with no for open.
+		stmt.addDiag(kw + " closes no open block")
 		p.append(stmt)
 		return
 	}

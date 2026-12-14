@@ -35,13 +35,15 @@ func TestLintForNextReportsNonIdentifierCloserTails(t *testing.T) {
 			"unrecognizable:7: error: The text after next is not a single index name, so the index name is broken. Name the loop index after next.\n", "", 1)
 }
 
-func TestLintNextCloserShapesStaySilentAtTopLevel(t *testing.T) {
-	// With no open for block, a bare next and a line-initial glued prefix
-	// keep their shipped silence; the glued prefix is an ordinary
-	// assignment at top level.
+func TestLintNextWithNoOpenForIsReported(t *testing.T) {
+	// With no open for block, a bare next and a next with any tail close
+	// nothing (quirk 10); a line-initial glued prefix and next = 1 are
+	// ordinary assignments at top level.
 	dir := t.TempDir()
-	writeScript(t, dir, "top-level", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\nnext\nnextstep=0\nnext i j\n")
-	checkRun(t, dir, []string{"top-level"}, "", "", 0)
+	writeScript(t, dir, "top-level", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\nnext\nnextstep=0\nnext i j\nnext = 1\n")
+	checkRun(t, dir, []string{"top-level"},
+		"top-level:2: error: This next closes no open for loop. Remove it or add the loop it should close.\n"+
+			"top-level:4: error: This next closes no open for loop. Remove it or add the loop it should close.\n", "", 1)
 }
 
 func TestLintForNextMatchesNestedLoops(t *testing.T) {
