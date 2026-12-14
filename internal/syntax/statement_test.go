@@ -493,11 +493,9 @@ func TestParseGroupBalance(t *testing.T) {
 	}
 }
 
-// The grammar records the function-definition block
-// (`defineFunctionStart(Name)` … `defineFunctionEnd(Value)`) so the parser
-// can pair it as the contract requires; until that lands, its lines read
-// as ordinary command lines and draw no structural finding — a recorded
-// limitation, not a tolerance.
+// The function-definition block (`defineFunctionStart(Name)` …
+// `defineFunctionEnd(Value)`) reads as ordinary command lines in the
+// parser; the lint pass pairs the definition (quirks 47 and 48).
 func TestParseFunctionDefinitionBlock(t *testing.T) {
 	source := "defineFunctionStart(MyAverage)\n" +
 		"result = (a + b) / 2\n" +

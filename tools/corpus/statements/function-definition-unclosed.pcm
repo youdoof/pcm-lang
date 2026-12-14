@@ -1,0 +1,11 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A function definition with no later defineFunctionEnd never closes. A
+// second defineFunctionStart after it is part of the open definition, so
+// only the first opener is reported.
+
+defineFunctionStart("SUM")
+C = A + B
+defineFunctionStart("TWICE")
+D = 2 * A
+
+// expect: 6: error: Missing defineFunctionEnd for this function definition; close it with defineFunctionEnd(value) on a line after the function body.
