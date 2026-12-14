@@ -245,8 +245,10 @@ func (a *externalParameterAnalysis) followIf(stmt *syntax.Stmt, assigned map[str
 		return assigned
 	}
 	if !elseSeparator(elseStmt.Text) {
-		// A marker the runtime does not split on — a spelling like ELSE
-		// falls through into the true branch, where the marker line runs
+		// A marker the runtime does not split on — else followed by a tab
+		// rather than a space (a miscased ELSE never reaches here: the
+		// parser reads it as a command line) — falls through into the true
+		// branch, where the marker line runs
 		// as the unsupported statement it is. The whole block therefore
 		// walks as one branch: the true statements, the marker line, then
 		// the would-be else body, and no branch assignment survives.

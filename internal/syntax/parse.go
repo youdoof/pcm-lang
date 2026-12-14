@@ -64,6 +64,18 @@ func (p *parser) open(stmt *Stmt, kind Kind) {
 // expression.
 func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 	word, rest, isWord := leadingWord(text)
+	written := text
+	if i := strings.IndexAny(text, " \t"); i >= 0 {
+		written = text[:i]
+	}
+	if isWord && word != "if" && !ReadsAsKeyword(written) {
+		// A miscased else or endif is no branch or closing word: the line
+		// is a command line (SRC-CLS-26).
+		isWord = false
+		if !leadsWithLoneEquals(rest) {
+			stmt.Miscased = written
+		}
+	}
 	if block, closing := ClosingWordBlock(word); isWord && closing && leadsWithLoneEquals(rest) && !p.isOpen(block) {
 		// A closing word assigned outside its own block is a name: the
 		// keyword reading belongs to the block's extent, not the word.
@@ -73,6 +85,16 @@ func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 		switch word {
 		case "if":
 			p.openIf(stmt, rest)
+			if written != word {
+				// Classification folds the opener, but only a lower-case
+				// if pairs: a miscased opener never reaches an endif, so it
+				// opens no frame and the lines after it stay where they are.
+				stmt.Miscased = written
+				stmt.addDiag("missing endif for the miscased if at line " + fmt.Sprint(stmt.Line))
+				p.append(stmt)
+				return
+			}
+			p.open(stmt, If)
 			return
 		case "for":
 			p.openFor(stmt, rest)
@@ -149,7 +171,6 @@ func (p *parser) openIf(stmt *Stmt, rest string) {
 		stmt.CondExpr = parseSlot(stmt.Condition)
 		stmt.CondFailed = stmt.CondExpr == nil
 	}
-	p.open(stmt, If)
 }
 
 func (p *parser) openFor(stmt *Stmt, rest string) {

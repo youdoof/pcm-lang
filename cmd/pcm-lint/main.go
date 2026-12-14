@@ -48,6 +48,7 @@ Default checks (always on):
   quoted comma in a case list (warning) — quoted text in a case's match list holds a comma, which separates two matches when quoted characters are counted; put the text in a parameter before the selectCase.
   stray or wrong-kind closer (error) — a closer or branch keyword closes no open block, or closes a block of another kind; the parsed nesting names both sides.
   elseif line (error) — PCM has no elseif; the documented alternative branch nests an if inside else.
+  miscased if word (warning) — else, endif or then is spelled in another case; only the lower-case words split, close or end the condition, so an ENDIF closes nothing, an ELSE starts no branch, and a Then is read as part of the condition.
   bare non-Boolean condition (error) — the condition is one bare literal, a number or quoted text, which cannot be a Boolean test.
   single = in a condition (error) — the condition compares with a single =; PCM requires == for equality, so the line cannot compare as written.
   goto without one destination (warning) — a goto carries no destination or more than one, where the documented form is goto followed by exactly one destination.

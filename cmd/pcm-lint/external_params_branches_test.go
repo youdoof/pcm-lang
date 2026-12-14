@@ -139,6 +139,7 @@ message(afterBranch)
 `)
 	checkRun(t, dir, []string{"--external-params", "upper"},
 		advisory("upper", 2, "beforeMarker")+
+			"upper:3: warning: This ELSE is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else.\n"+
 			advisory("upper", 4, "unsupportedBody")+
 			advisory("upper", 6, "afterBranch")+stopNote("upper", 3), "", 0)
 }

@@ -440,13 +440,23 @@ func TestOpaqueConditionStopsTheWalk(t *testing.T) {
 }
 
 func TestNonSeparatorElseMarkerFallsThrough(t *testing.T) {
-	// A marker the runtime does not split on — a spelling like ELSE — falls
-	// through into the true branch, where the marker line runs as the
-	// unsupported statement it is: the whole block walks as one branch, the
-	// marker earns its per-stop note, and no branch assignment survives.
-	findings, notes := runAdvisory(t, "if 1 == 2 then\nx = 1\nELSE\ny = 2\nendif\nz = x\n")
-	checkFindings(t, findings, []Finding{advisoryAt(6, "x")})
-	checkNotes(t, notes, []string{skipNoteAt(3)})
+	// A marker the runtime does not split on falls through into the true
+	// branch, where the marker line runs as the unsupported statement it
+	// is: the whole block walks as one branch, the marker earns its
+	// per-stop note, and no branch assignment survives. A miscased ELSE is
+	// a command line to the parser (quirk 68); an else followed by a tab
+	// is an else statement to the parser, but the runtime splits only on
+	// else alone or else and a space (SRC-CLS-27).
+	for name, marker := range map[string]string{
+		"a miscased ELSE":        "ELSE",
+		"an else and a tab text": "else\tw = 3",
+	} {
+		t.Run(name, func(t *testing.T) {
+			findings, notes := runAdvisory(t, "if 1 == 2 then\nx = 1\n"+marker+"\ny = 2\nendif\nz = x\n")
+			checkFindings(t, findings, []Finding{advisoryAt(6, "x")})
+			checkNotes(t, notes, []string{skipNoteAt(3)})
+		})
+	}
 }
 
 func TestUnrecognizedForHeaderModelsTheLoop(t *testing.T) {

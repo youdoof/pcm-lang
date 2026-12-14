@@ -206,6 +206,6 @@ func calledNames(e *syntax.Expr) []string {
 // a closer's tail, so it holds no call (docs/lint.md, "Missing block
 // terminator").
 func startsWithLoopCloser(line sourceLine) bool {
-	lower := strings.ToLower(line.maskedCode)
-	return strings.HasPrefix(lower, forBlock.closing) || strings.HasPrefix(lower, repeatBlock.closing)
+	_, ok := loopCloserPrefix(line.maskedCode)
+	return ok
 }

@@ -26,7 +26,9 @@ func TestDroppedTailAnalyze(t *testing.T) {
 		{"an = after else inside an if", "if a then\nelse = 1\nendif", Options{}, []Finding{elseTail(2)}},
 		{"a bare else is silent", "if a then\nx = 1\nelse\nx = 2\nendif", Options{}, nil},
 		{"a comment after else is silent", "if a then\nelse // other branch\nendif", Options{}, nil},
-		{"a mixed-case Else is not the branch word", "if a then\nElse total = 0\nendif", Options{}, nil},
+		{"a mixed-case Else is not the branch word; quirk 68 names it", "if a then\nElse total = 0\nendif", Options{}, []Finding{
+			{2, Warning, "This Else is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else."},
+		}},
 		{"a stray else keeps the stray-closer error alone", "else total = 0", Options{}, []Finding{
 			{1, Error, "This else has no open if. Remove it or add the if it belongs to."},
 		}},
@@ -40,8 +42,9 @@ func TestDroppedTailAnalyze(t *testing.T) {
 			{1, Error, "Missing next for this for block."},
 			{2, Error, "This endif closes the for block opened at line 1. Close each block with its own closing keyword."},
 		}},
-		{"a mixed-case ENDIF is not the closer word; its missing endif is the casing debt's", "if a then\nENDIF extra", Options{}, []Finding{
+		{"a mixed-case ENDIF is not the closer word; quirk 68 names it", "if a then\nENDIF extra", Options{}, []Finding{
 			{1, Error, "Missing endif for this if block."},
+			{2, Warning, "This ENDIF is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif."},
 		}},
 		{"text after repeat", "repeat total = 1\nx = x + 1\nuntil x > 3", Options{}, []Finding{repeatTail(1)}},
 		{"a repeat matches in any case", "Repeat total = 1\nuntil x > 3", Options{}, []Finding{repeatTail(1)}},

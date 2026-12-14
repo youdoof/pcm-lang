@@ -35,7 +35,8 @@ func TestConditionVerdict(t *testing.T) {
 			[]Finding{{2, Warning, fmt.Sprintf(keywordNameMessage, "until")}}},
 		// A miscased then is swallowed by the condition. Naming it is the
 		// miscased-word rule's (CLS-R8), so the verdict stays silent.
-		{"a miscased then stays with the miscased-word rule", "x = 1\nif x THEN\nendif\n", nil},
+		{"a miscased then stays with the miscased-word rule", "x = 1\nif x THEN\nendif\n",
+			[]Finding{{2, Warning, "This THEN is not read as then: if, then, else and endif are recognized only in lower case, so the condition runs on to the end of the line. Write then."}}},
 		{"a miscased then inside quotes is not a then", "x = 1\nif x \"THEN\" then\nendif\n",
 			[]Finding{{2, Error, "The condition of this if header, x \"THEN\"," + ifFix}}},
 		{"a sound condition", "a = 1\nif a > 0 then\nendif\n", nil},
