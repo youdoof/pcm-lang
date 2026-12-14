@@ -121,6 +121,10 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 		if finding, ok := forHeaderFinding(stmt); ok {
 			add(finding) // quirk 20
 		}
+	case syntax.If:
+		if finding, ok := conditionVerdictFinding(stmt); ok {
+			add(finding) // quirk 67
+		}
 	case syntax.Goto:
 		if stmt.Label == "" {
 			add(Finding{stmt.Line, Warning, gotoTargetMessage}) // quirk 21
@@ -146,6 +150,11 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 		case paired && hasDroppedTail(stmt):
 			add(Finding{stmt.Line, Error, endifTailMessage}) // quirk 49
 		}
+		if consumed {
+			if finding, ok := conditionVerdictFinding(stmt); ok {
+				add(finding) // quirk 67
+			}
+		}
 	case syntax.Next:
 		if _, consumed := scope.closed[stmt]; !consumed {
 			add(Finding{stmt.Line, Error, strayNextMessage}) // quirk 10
@@ -155,6 +164,9 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 			add(Finding{stmt.Line, Error, repeatTailMessage}) // quirk 49
 		}
 	case syntax.SelectCase:
+		if finding, ok := conditionVerdictFinding(stmt); ok {
+			add(finding) // quirk 67
+		}
 		selectionQuirkFindings(stmt, add)
 	}
 }

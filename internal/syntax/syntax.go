@@ -136,6 +136,14 @@ type Stmt struct {
 	// the condition that was written, and its text stays in Condition.
 	CondExpr *Expr
 
+	// CondFailed reports that a condition slot holds text that is not one
+	// expression: the slot is not empty, it is the condition that was
+	// written (an if header's cut leaves nothing after its then), and the
+	// expression parse rejected it. It is the slot's structured verdict, as
+	// ValueFailed is the value slot's; an empty slot carries its own
+	// missing-condition diagnostic instead.
+	CondFailed bool
+
 	Body     []*Stmt
 	ElseBody []*Stmt
 

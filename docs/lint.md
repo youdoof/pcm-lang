@@ -245,6 +245,39 @@ Default because the parser's verdict decides it: the error fires only where the 
 
 Default, and a warning: under the split the header does not mean what it says, so the shape is not a correct script that happens to fire, but the misreading rests on the linter's model of the split, not on the manual.
 
+### Malformed condition (error)
+
+An `if` condition, an `until` condition, or a `selectCase` test is there but is not one expression: an operator with nothing on one side, a lone `not`, or two operands with no operator between them:
+
+```text
+if pieces > then
+    pieces = 0
+endif
+```
+
+```text
+job:1: error: The condition of this if header, pieces >, is not one expression. Write the condition as one expression, such as count > 0.
+```
+
+```text
+selectCase tool slot
+case 1
+    message("one")
+endSelect
+```
+
+```text
+job:1: error: The test of this selectCase line, tool slot, is not one expression. Write the test as one expression, such as a name or a call.
+```
+
+An `until` line reads `The condition of this until line, …, is not one expression.`, with the `if` message's fix. The `if` condition is the text between `if` and its first `then`, or the rest of the line for a header without `then`. An `if > 0 then` draws the error too: the comparison has no left operand.
+
+**Documented:** the manual writes an `if` condition between `if` and `then`, an `until` condition after `until`, and a `selectCase` test expression after `selectCase` ("PCM functions: Conditions/Loops", pp. 1-126–1-129), so a condition or test that is not one expression is outside the documented form. What CALYPSO does with such a condition is unverified (not verified on an installed 2021 build): whether the block is skipped, or an operator with no left operand reads as comparing zero, so the test is false.
+
+The error yields the line to the check that already speaks for it, as the [malformed-value](#malformed-value-expression-error) and [malformed-`for`-header](#malformed-for-header-error) errors do. An unbalanced condition keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, so `if ))) then` draws only the surplus-closer warning, behind `--extra-warnings`. A lone `=` keeps the [single-`=`](#single--in-a-condition-error) error. Operator characters written together, or a number written with a comma, keep the [merged-operator](#merged-operator-characters-error) or [decimal-comma](#decimal-comma-error) error. An empty condition keeps the [malformed-block-header](#malformed-block-header-error) error, and so does an `if` header with text after its `then` or a `then` cut inside a longer name. A condition that holds `then` spelled in another case, as in `if x THEN`, stays silent here. A stray `until` keeps the [stray-closer](#stray-or-wrong-kind-closer-error) error, and `until = 3` inside its `repeat` stays silent.
+
+Default because the parser's verdict decides it: the error fires only where the slot holds text the parser cannot read as one expression.
+
 ### Malformed block header (error)
 
 A header line that starts a block but is not a valid header of that block. Exactly four forms are reported:
@@ -281,7 +314,7 @@ A header line that starts a block but is not a valid header of that block. Exact
 
 **Documented:** the manual defines the complete forms these headers depart from — an `if` opening line that writes the condition between `if` and `then`, with the block's statements on the lines that follow, `selectCase` with a test expression, and `until` with a condition ("PCM functions: Conditions/Loops", pp. 1-126–1-129). That CALYPSO draws the message shown for a malformed header is unverified (not verified on an installed 2021 build); the message names what the line is missing or carries in excess.
 
-This is the one place where the linter reports a malformed-looking header line rather than staying silent: the four forms are unambiguous, so the check can distinguish them from headers it cannot be sure about. Anything else malformed about a header — keyword casing, odd quoting, a header that could be something else — stays silent here, and a first-`then` cut that leaves a truncated condition — text, but not the condition that was written — draws no separate finding, even though the rest of the line then follows a `then`: only a `then` standing as its own word outside a quoted literal starts the text-after-`then` form; the [case-structure](#case-structure-error), [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error), and [bare non-Boolean condition](#bare-non-boolean-condition-error) checks name the shapes the parse does see.
+This is the one place where the linter reports a malformed-looking header line rather than staying silent: the four forms are unambiguous, so the check can distinguish them from headers it cannot be sure about. Anything else malformed about a header — keyword casing, odd quoting, a header that could be something else — stays silent here, and a first-`then` cut that leaves a truncated condition — text, but not the condition that was written — draws no separate finding, even though the rest of the line then follows a `then`: only a `then` standing as its own word outside a quoted literal starts the text-after-`then` form; the [case-structure](#case-structure-error), [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error), and [bare non-Boolean condition](#bare-non-boolean-condition-error) checks name the shapes the parse does see. A condition that is there but is not one expression is the [malformed-condition](#malformed-condition-error) error.
 
 ### Text after a block word (error)
 
