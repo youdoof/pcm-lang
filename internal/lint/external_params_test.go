@@ -262,8 +262,27 @@ func TestNeverRunsPartition(t *testing.T) {
 			notes:  []string{neverRunsNoteAt(1)},
 		},
 		{
-			name:   "a quoted start value containing to empties the split value",
+			name:   "a quoted start value containing to is cut inside the quotes",
 			source: "for i = \"a to b\" to 5\nw = q\nnext i\n",
+			notes:  []string{"External-parameter analysis did not check the body of the loop at line 1; the linter's header split cuts its start value inside quoted text."},
+		},
+		{
+			// Only a name-initial to leaves the start empty: a to later in
+			// the name keeps the name's prefix before the cut, and the end
+			// value takes the header's own =.
+			name:   "a to later in the index name puts the = in the end value",
+			source: "for stop = 1 to 5\nw = q\nnext stop\n",
+			notes:  []string{"External-parameter analysis did not check the body of the loop at line 1; the linter's header split cuts the index name at its to, which leaves the header's = in the end value."},
+		},
+		{
+			name:   "a step before the keyword to leaves no end value",
+			source: "for stepLimit = 1 to 5\nw = q\nnext stepLimit\n",
+			notes:  []string{"External-parameter analysis did not check the body of the loop at line 1; the linter's header split finds step before to, so the header has no end value."},
+		},
+		{
+			name:   "a to-led start name leaves the start value empty",
+			source: "for i = total to 5\nw = q\nnext i\n",
+			want:   []Finding{advisoryAt(1, "total")},
 			notes:  []string{neverRunsNoteAt(1)},
 		},
 		{
@@ -561,24 +580,28 @@ func TestParseForHeaderStrictness(t *testing.T) {
 	}
 }
 
-func TestStartValueEmptyMirrorsTheSourceDerivedHeaderSplit(t *testing.T) {
+func TestForSplitGapMirrorsTheSourceDerivedHeaderSplit(t *testing.T) {
 	tests := []struct {
 		header string
-		want   bool
+		want   string
 	}{
-		{"i = 1 to 5", false},
-		{"i = 1 to 5 step 0", false},
-		{"i = to 5", true},
-		{"total = 1 to 5", true},
-		{"i = 1 step 2 to 3", false},
-		{"i = \"a to b\" to 5", true},
-		{"i = \"ab\" to 5", false},
-		{"i to 5", false},
-		{"i = 5", false},
+		{"i = 1 to 5", ""},
+		{"i = 1 to 5 step 0", ""},
+		{"i = 1 to maxSteps", ""},
+		{"i = to 5", splitGapStartEmpty},
+		{"total = 1 to 5", splitGapStartEmpty},
+		{"stop = 1 to 5", splitGapIndexCut},
+		{"stepLimit = 1 to 5", splitGapStepFirst},
+		{"i = steps to 5", splitGapStepFirst},
+		{"i = 1 step 2 to 3", splitGapStepFirst},
+		{"i = \"a to b\" to 5", splitGapQuoted},
+		{"i = \"ab\" to 5", ""},
+		{"i to 5", ""},
+		{"i = 5", ""},
 	}
 	for _, test := range tests {
-		if got := startValueEmpty(test.header); got != test.want {
-			t.Fatalf("startValueEmpty(%q) = %v, want %v", test.header, got, test.want)
+		if got := forSplitGap(test.header); got != test.want {
+			t.Fatalf("forSplitGap(%q) = %q, want %q", test.header, got, test.want)
 		}
 	}
 }

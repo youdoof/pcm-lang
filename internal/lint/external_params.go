@@ -16,10 +16,16 @@ const (
 	// per-construct claims.
 	skipStatementNote = "External-parameter analysis did not check the statement at line %d; reads there may be missed."
 	// neverRunsNote marks a for loop whose header the linter's split model
-	// empties: the body is not checked as a loop body. The note records the
-	// gap the linter's own split leaves; it makes no claim about what
-	// CALYPSO does with such a header.
-	neverRunsNote = "External-parameter analysis did not check the body of the loop at line %d; the linter's header split leaves its start value empty."
+	// cuts before the start value can be read: the body is not checked as a
+	// loop body. The second verb names the gap (forSplitGap); the note
+	// records the gap the linter's own split leaves and makes no claim about
+	// what CALYPSO does with such a header.
+	neverRunsNote = "External-parameter analysis did not check the body of the loop at line %d; the linter's header split %s."
+
+	splitGapStartEmpty = "leaves its start value empty"
+	splitGapIndexCut   = "cuts the index name at its to, which leaves the header's = in the end value"
+	splitGapStepFirst  = "finds step before to, so the header has no end value"
+	splitGapQuoted     = "cuts its start value inside quoted text"
 )
 
 // externalParameterFindings evaluates the external-parameter advisory over
@@ -296,15 +302,15 @@ func (a *externalParameterAnalysis) followFor(stmt *syntax.Stmt, assigned map[st
 		}
 		return assigned
 	}
-	if startValueEmpty(stmt.Text) {
-		// The guide's split model: a header whose start value the split
-		// empties is not checked as a loop body. The note records the gap
+	if gap := forSplitGap(forHeaderText(stmt.Text)); gap != "" {
+		// The guide's split model: a header the split cuts before its start
+		// value can be read is not checked as a loop body. The note records the gap
 		// the linter's own split leaves; it makes no claim about what
 		// CALYPSO does with such a header. Only a header that parses as a
 		// usable `index = start to end [step increment]` header reaches
 		// this path.
 		a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
-		a.notes = append(a.notes, noteAt{stmt.Line, fmt.Sprintf(neverRunsNote, stmt.Line)})
+		a.notes = append(a.notes, noteAt{stmt.Line, fmt.Sprintf(neverRunsNote, stmt.Line, gap)})
 		return assigned
 	}
 	a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
@@ -360,63 +366,93 @@ func forHeaderText(text string) string {
 // names the header reaches — and reports whether the whole header matched
 // that structure.
 func parseForHeader(header string) (parser *expressionParser, strict bool) {
+	parser, _, strict = parseForHeaderKeywords(header)
+	return parser, strict
+}
+
+// forKeywords holds the byte offsets, in the header text, of the to and
+// step keywords a strict header parse took; step is -1 when the header has
+// no step part.
+type forKeywords struct {
+	to, step int
+}
+
+// parseForHeaderKeywords is parseForHeader that also reports where the
+// parse found its to and step keywords.
+func parseForHeaderKeywords(header string) (parser *expressionParser, at forKeywords, strict bool) {
+	at = forKeywords{to: -1, step: -1}
 	p := newExpressionParser(header)
+	offset := func() int { return len(header) - len(p.remaining) - len(p.token) }
 	if !p.isName {
-		return p, false
+		return p, at, false
 	}
 	p.advance()
 	if !p.take("=") {
-		return p, false
+		return p, at, false
 	}
 	if !p.expression() {
-		return p, false
+		return p, at, false
 	}
 	if !strings.EqualFold(p.token, "to") {
-		return p, false
+		return p, at, false
 	}
+	at.to = offset()
 	p.advance()
 	if !p.expression() {
-		return p, false
+		return p, at, false
 	}
 	if strings.EqualFold(p.token, "step") {
+		at.step = offset()
 		p.advance()
 		if !p.expression() {
-			return p, false
+			return p, at, false
 		}
 	}
-	return p, p.token == ""
+	return p, at, p.token == ""
 }
 
-// startValueEmpty mirrors CALYPSO's header split, a source-derived behavior
-// that has not been verified on an installed 2021 build: the lowercased line
-// is cut at the first `to` or `step` substring — no word boundaries, quoted
-// strings included. The start value is the text between the `=` and that cut;
-// when the cut lands inside the index name or inside a quoted start
-// expression, the value is empty and CALYPSO skips the loop with a warning.
+// forSplitGap mirrors CALYPSO's header split, a source-derived behavior
+// that has not been verified on an installed 2021 build: the header is cut at
+// the first to and the first step anywhere in it, case folded, with no word
+// boundaries and quoted text included. It returns the reason, worded for the
+// never-runs note, when the cut lands before the start value can be read, and
+// "" when the split leaves a start value to read:
+//
+//   - a step before the first to leaves no end value;
+//   - a to at the start of the index name, or straight after the =, leaves
+//     the start value empty;
+//   - a to later in the index name leaves the header's = in the end value;
+//   - a to inside a quoted start value cuts the quotes.
+//
 // The CALYPSO 2021 PCM guide documents only the loop syntax itself ("PCM
 // functions: Conditions/Loops," `for index=start to end [step]`,
-// pp. 1-125–1-126), not the split. Evidence caveats: for an index name
-// containing `step` the source-derived failure lands on the end value rather
-// than the start, and the outcome for a `to` buried mid-name is not fully
-// pinned down.
-func startValueEmpty(header string) bool {
-	lower := strings.ToLower(header)
-	equals := strings.Index(lower, "=")
+// pp. 1-125–1-126), not the split, so the note speaks for the linter's split
+// model only.
+func forSplitGap(header string) string {
+	equals := strings.Index(header, "=")
 	if equals < 0 {
-		return false
+		return ""
 	}
-	cut := strings.Index(lower, "to")
-	if step := strings.Index(lower, "step"); step >= 0 && (cut < 0 || step < cut) {
-		cut = step
+	to, step := indexFold(header, "to"), indexFold(header, "step")
+	if step >= 0 && (to < 0 || step < to) {
+		return splitGapStepFirst
 	}
-	if cut < 0 {
-		return false
+	switch {
+	case to < 0:
+		return ""
+	case to <= equals && strings.TrimSpace(header[:to]) == "":
+		return splitGapStartEmpty
+	case to <= equals:
+		return splitGapIndexCut
 	}
-	if cut <= equals {
-		return true
+	value := strings.TrimSpace(header[equals+1 : to])
+	if value == "" {
+		return splitGapStartEmpty
 	}
-	value := strings.TrimSpace(lower[equals+1 : cut])
-	return value == "" || strings.Count(value, "\"")%2 == 1
+	if strings.Count(value, "\"")%2 == 1 {
+		return splitGapQuoted
+	}
+	return ""
 }
 
 // stop records one note naming the line where coverage stopped.

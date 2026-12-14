@@ -1,5 +1,3 @@
-for tool = 2 to 8
-next tool
 nextRun = 1
 case = 1
 total = count + 3)

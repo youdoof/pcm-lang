@@ -12,8 +12,9 @@ func errFinding(path string, line int, message string) string {
 	return fmt.Sprintf("%s:%d: error: %s\n", path, line, message)
 }
 
-// neverRunsNote builds the second note form: one note per loop the analysis
-// could not check because CALYPSO skips it.
+// neverRunsNote builds the second note form for an index name that starts
+// with to: one note per loop the analysis could not check because the
+// linter's header split leaves its start value empty.
 func neverRunsNote(path string, line int) string {
 	return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; the linter's header split leaves its start value empty.\n", path, line)
 }
@@ -50,12 +51,14 @@ func TestValidationSkipAndContinue(t *testing.T) {
 }
 
 // TestValidationNeverRunsLoopNote pins the second note form: a for header the
-// documented to/step substring rule empties marks the loop's body as unchecked.
+// linter's to/step split empties marks the loop's body as unchecked, and
+// the header draws quirk 5's default warning.
 func TestValidationNeverRunsLoopNote(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "never", "for tool = lowLimit to 8\n    message(inLoop)\nnext tool\n")
 	checkRun(t, dir, []string{"-e", "never"},
-		advisory("never", 1, "lowLimit")+neverRunsNote("never", 1), "", 0)
+		"never:1: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.\n"+
+			advisory("never", 1, "lowLimit")+neverRunsNote("never", 1), "", 0)
 }
 
 // TestValidationEOFEdges pins report-then-exit behavior at the end of a file:

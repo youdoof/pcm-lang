@@ -176,6 +176,26 @@ The match is the header's own name, exactly and case-sensitively, following the 
 
 Default because the target is named, not guessed: the warning fires only on an assignment whose target is the exact name the header declared, and reassigning that name is legal — hence a warning, not an error.
 
+### `for`-header split (warning)
+
+The `for` header's split at the first `to` and the first `step` anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step the header writes:
+
+```text
+for i = 1 to maxSteps
+    count = count + 1
+next i
+```
+
+```text
+job:1: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.
+```
+
+**Linter-only:** the manual documents the loop header as `for index=start to end [step]` (“PCM functions: Conditions/Loops,” `for_next`, pp. 1-125–1-126) but not how a header is split. The linter splits it the way it models the implementation: at the first `to` and the first `step` in the whole header, without regard to case or word boundaries, quoted text included. In the example the split ends the range at `max` and reads `s` as the step. An index named `tool` or `stop`, a start name such as `auto`, an index such as `stepLimit` whose `step` comes before the `to`, and a `"to"` inside a quoted start value all shift the split the same way. What CALYPSO then does with each shape — a changed loop count, a skipped loop, or a header it cannot split — is unverified (not verified on an installed 2021 build).
+
+The warning fires when the first `to` or the first `step` is not the keyword the header writes. A name that only starts with a keyword's spelling after that keyword — `to total`, `step stepSize` — stays silent, and so do keywords written in capitals where the header puts them. A header the strict reading also rejects — trailing text after the range, a second `step`, a blank start value — stays silent here; the [advisory's notes](#notes-what-the-advisory-did-not-check) record what it could not check. An unclosed loop does not draw it either: the warning judges the header's own text, so a clean header stays quiet even when the `next` is missing or glued.
+
+Default, and a warning: under the split the header does not mean what it says, so the shape is not a correct script that happens to fire, but the misreading rests on the linter's model of the split, not on the manual.
+
 ### Malformed block header (error)
 
 A header line that starts a block but is not a valid header of that block. Exactly four forms are reported:
@@ -975,7 +995,7 @@ Default because the written name decides it: no two catalog names differ only in
 
 ## Extra warnings (`--extra-warnings`)
 
-Seven checks ship behind `-x` because each can fire on correct scripts. Combine the flag freely with `--external-params`; without it these seven stay silent.
+Six checks ship behind `-x` because each can fire on correct scripts. Combine the flag freely with `--external-params`; without it these six stay silent.
 
 ### Case-twin names (warning)
 
@@ -1026,24 +1046,6 @@ job:1: warning: Chained ** shares one group on this line; the linter reads 2**3*
 **Documented:** the manual lists `**` as power ("Arithmetic and comparative operators in PCM", p. 1-61). The check assumes chained `**` groups left to right; that CALYPSO does the same is unverified (not verified on an installed 2021 build).
 
 Behind `-x` for the same reason: the chain is legal, and only the author knows which grouping was meant. A binary operator between the powers, inner parentheses, or a comma boundary keeps the powers separate and the line quiet.
-
-### `for`-header split (warning)
-
-The `for` header's split at the first `to` or `step` lands inside a name, so the header cannot be read as `index = start to end`:
-
-```text
-for tool = 2 to 8
-    count = tool + 1
-next tool
-```
-
-```text
-job:1: warning: This for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end. Rename the name that holds the keyword's spelling.
-```
-
-**Linter-only:** the split model is the [guide's own model](#notes-what-the-advisory-did-not-check) — the manual's documented loop syntax says nothing about how a header is split. An index named `tool` or `stop` is legal, so the shape can fire on correct scripts.
-
-Behind `-x` for exactly that reason. A header the strict reading also rejects — trailing text after the range, a second `step`, a blank start value — stays silent here; the [advisory's notes](#notes-what-the-advisory-did-not-check) record what it could not check. An unclosed loop does not draw it either: the warning judges the header's own shape, so a clean header stays quiet even when the `next` is missing or glued.
 
 ### Keyword-prefix name (warning)
 
@@ -1175,7 +1177,7 @@ A line the advisory cannot read — quoting that does not close, text that is no
 
 Two further note forms exist:
 
-- A `for` loop whose header the linter's split empties the start value of (an index name containing `to` or `step`, such as `for tool = 2 to 8`, or a `to` inside a quoted start value) is not checked as a loop body, and the note says so in the linter's own terms — it makes no claim about what CALYPSO does with such a header:
+- A `for` loop whose header the linter's split cuts before the start value can be read is not checked as a loop body, and the note says so in the linter's own terms — it makes no claim about what CALYPSO does with such a header. The note names the cut: an index name that starts with `to` (`for tool = 2 to 8`) or a start name that does (`for i = total to 5`) leaves the start value empty; a `to` later in the index name (`for stop = 1 to 5`) leaves the header's `=` in the end value; a `step` before the first `to` (`for stepLimit = 1 to 5`) leaves no end value; and a `to` inside a quoted start value cuts the quotes. The header also draws the default [`for`-header split](#for-header-split-warning) warning:
 
   ```text
   for tool = 2 to 8
@@ -1183,6 +1185,8 @@ Two further note forms exist:
   next tool
   ```
   → `job: note: External-parameter analysis did not check the body of the loop at line 1; the linter's header split leaves its start value empty.`
+
+  The other three endings read `cuts the index name at its to, which leaves the header's = in the end value`, `finds step before to, so the header has no end value`, and `cuts its start value inside quoted text`.
 
   A `for` header the strict reading rejects outright — trailing text, a second `step`, a blank start value — gets the ordinary per-stop note above for the header line, and the loop is still modeled: the body's reads are checked, and the closer's index survives it.
 

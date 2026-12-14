@@ -97,25 +97,30 @@ for tool = lowLimit to 8
 next tool
 message(after, tool)
 `)
-	neverRuns := func(path string, line int) string {
-		return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; the linter's header split leaves its start value empty.\n", path, line)
+	neverRuns := func(path string, line int, gap string) string {
+		return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; the linter's header split %s.\n", path, line, gap)
+	}
+	split := func(path string, line int) string {
+		return fmt.Sprintf("%s:%d: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.\n", path, line)
 	}
 	checkRun(t, dir, []string{"--external-params", "never-runs"},
-		advisory("never-runs", 1, "before")+advisory("never-runs", 2, "lowLimit")+
+		advisory("never-runs", 1, "before")+split("never-runs", 2)+advisory("never-runs", 2, "lowLimit")+
 			advisory("never-runs", 5, "after")+advisory("never-runs", 5, "tool")+
-			neverRuns("never-runs", 2), "", 0)
+			neverRuns("never-runs", 2, "leaves its start value empty"), "", 0)
 
 	writeScript(t, dir, "quoted", `for bin = "total" to 8
     message(inLoop)
 next bin
 `)
-	checkRun(t, dir, []string{"--external-params", "quoted"}, neverRuns("quoted", 1), "", 0)
+	checkRun(t, dir, []string{"--external-params", "quoted"},
+		split("quoted", 1)+neverRuns("quoted", 1, "cuts its start value inside quoted text"), "", 0)
 
 	writeScript(t, dir, "step-index", `for stepCount = 1 to 3
     message(inLoop)
 next stepCount
 `)
-	checkRun(t, dir, []string{"--external-params", "step-index"}, neverRuns("step-index", 1), "", 0)
+	checkRun(t, dir, []string{"--external-params", "step-index"},
+		split("step-index", 1)+neverRuns("step-index", 1, "finds step before to, so the header has no end value"), "", 0)
 
 	writeScript(t, dir, "live", `for bin = 2 to 8
     message(inLoop)

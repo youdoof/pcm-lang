@@ -356,28 +356,82 @@ func TestValueSlotFindingYieldsToTheGroupChecks(t *testing.T) {
 	checkFindings(t, findings, []Finding{{1, Warning, surplusCloserMessage}})
 }
 
-// The extra-warning quirks: quirks 5, 8, and 25, each behind
-// --extra-warnings because the shape can fire on a correct script.
-func TestExtraQuirkFindings(t *testing.T) {
+// Quirk 5, a default warning: the for header is split at the first to and
+// the first step anywhere in the line, case folded, so a to or step inside a
+// name or quoted text shifts the split. The warning fires whenever either cut
+// is not the keyword the header writes; a header the strict reading rejects
+// keeps quirk 20's silence, and a broken closer never draws it.
+func TestForHeaderSplitWarning(t *testing.T) {
+	const split = "This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling."
 	tests := []struct {
 		name   string
 		source string
 		want   []Finding
 	}{
 		{
-			name:   "a for header whose split lands inside the index name is quirk 5's warning",
+			name:   "a to at the start of the index name fires",
 			source: "for tool = 2 to 8\nnext tool\n",
-			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
+			want:   []Finding{{1, Warning, split}},
 		},
 		{
-			name:   "a mid-name step splits the header too",
+			name:   "a to later in the index name fires",
 			source: "for stop = 1 to 5\nnext stop\n",
-			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
+			want:   []Finding{{1, Warning, split}},
 		},
 		{
-			name:   "a quoted to inside the start value splits the header",
+			name:   "a to inside the start name fires",
+			source: "for i = auto to 5\nnext i\n",
+			want:   []Finding{{1, Warning, split}},
+		},
+		{
+			name:   "an index named to fires",
+			source: "for to = 1 to 5\nnext to\n",
+			want:   []Finding{{1, Warning, split}},
+		},
+		{
+			// The whole-header step search: the end is cut to max and the
+			// step to s, both readable, so the old split-failure gate missed it.
+			name:   "a step inside the end name fires",
+			source: "for i = 1 to maxSteps\nnext i\n",
+			want:   []Finding{{1, Warning, split}},
+		},
+		{
+			name:   "a step at the start of the end name fires",
+			source: "for i = 1 to stepCount\nnext i\n",
+			want:   []Finding{{1, Warning, split}},
+		},
+		{
+			// A step before the keyword to: the old search began after to.
+			name:   "a step inside the index name fires",
+			source: "for stepLimit = 1 to 5\nnext stepLimit\n",
+			want:   []Finding{{1, Warning, split}},
+		},
+		{
+			name:   "a whole-word step inside an index bracket fires",
+			source: "for i = 1 to limits[step]\nnext i\n",
+			want:   []Finding{{1, Warning, split}},
+		},
+		{
+			name:   "a quoted to inside the start value fires",
 			source: "for i = \"to\" to 5\nnext i\n",
-			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
+			want:   []Finding{{1, Warning, split}},
+		},
+		{
+			name:   "a degraded header in a loop that never closed still fires",
+			source: "for tool = 2 to 8\ncount = tool + 1\n",
+			want:   []Finding{{1, Error, "Missing next for this for block."}, {1, Warning, split}},
+		},
+		{
+			name:   "uppercase keywords where the header writes them stay quiet",
+			source: "for bin = 1 TO 5 STEP 2\nnext bin\n",
+		},
+		{
+			name:   "a to-led name after the keyword to stays quiet",
+			source: "for bin = 1 to total\nnext bin\n",
+		},
+		{
+			name:   "a step-led name after the keyword step stays quiet",
+			source: "for bin = 1 to 5 step stepSize\nnext bin\n",
 		},
 		{
 			name:   "a header the strict reading also rejects keeps the recorded silence",
@@ -388,32 +442,27 @@ func TestExtraQuirkFindings(t *testing.T) {
 			source: "for bin = to 3\nnext bin\n",
 		},
 		{
-			name:   "a clean for header stays quiet",
-			source: "for bin = 1 to 3\nnext bin\n",
-		},
-		{
-			// A loop that never closed degrades the for statement through the
-			// missing-closer diagnostic, not its header: the split warning is
-			// about the header's own shape, so the broken closer draws nothing
-			// from quirk 5.
-			name:   "a clean header in a loop that never closed stays quiet",
+			name:   "a clean header in a loop that never closed draws only the missing closer",
 			source: "for bin = 1 to 3\ntotal = total + bin\n",
+			want:   []Finding{{1, Error, "Missing next for this for block."}},
 		},
-		{
-			// The glued closer leaves the for open at the parser too, so the
-			// same distinction holds: the header is clean, only the closer is
-			// broken. The glued line's own keyword-prefix warning stays.
-			name:   "a clean header above a glued next closer stays quiet",
-			source: "for i = 1 to 2\ntotal = total + i\nnextstep=0\n",
-			want:   []Finding{{3, Warning, "The name nextstep starts with the spelling of the keyword next. Rename it if the overlap was not intended."}},
-		},
-		{
-			// A header whose own split degraded keeps quirk 5's warning even
-			// when the loop is also broken: the two failures are independent.
-			name:   "a degraded header in a loop that never closed still warns",
-			source: "for tool = 2 to 8\ncount = tool + 1\n",
-			want:   []Finding{{1, Warning, forHeaderSplitMessage}},
-		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			findings, _ := Analyze(test.source, Options{})
+			checkFindings(t, findings, test.want)
+		})
+	}
+}
+
+// The extra-warning quirks: quirks 8 and 25, each behind
+// --extra-warnings because the shape can fire on a correct script.
+func TestExtraQuirkFindings(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
 		{
 			name:   "a target starting with a keyword's spelling is quirk 8's warning",
 			source: "nextRun = 1\n",

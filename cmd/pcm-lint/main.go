@@ -66,6 +66,7 @@ Default checks (always on):
   miscased function name (error) — a call spells a catalog function in another case; PCM names are case-sensitive.
   step 0 (warning) — the for header carries the literal step value 0, which adds nothing to the index.
   loop index reassigned (warning) — the body assigns the loop index; the linter cannot verify how that changes the iteration.
+  for-header split (warning) — the for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written.
   quoted Boolean (warning) — the assigned value is quoted text, so the parameter holds the text "true" or "false" instead of the unquoted Boolean.
   comparison with unparenthesized + or - (warning) — a comparison and a binary + or - share one parenthesis group, so the grouping is ambiguous.
 
@@ -73,7 +74,6 @@ Extra checks, on with --extra-warnings:
   case-twin names (warning) — a name differs only in case from an earlier one, so the two spellings define separate parameters.
   and/or mixing (warning) — and and or share one parenthesis group, so the grouping is ambiguous.
   chained ** (warning) — two ** operators share one parenthesis group; the linter reads the chain from left to right.
-  for-header split (warning) — the for header's split at the first to or step lands inside a name, so the header cannot be read as index = start to end.
   keyword-prefix name (warning) — an assignment target's name starts with the spelling of a statement keyword.
   keyword used as a name (warning) — the line leads with a keyword followed by =: a statement keyword is read as its statement, not an assignment; a closing word such as case or until, outside a block of its own kind, assigns a name the same line inside that block would read as the keyword.
   surplus closer (warning) — a closing parenthesis or bracket on the line closes nothing.

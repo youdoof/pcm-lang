@@ -1,0 +1,6 @@
+for i = 1 to maxSteps
+next i
+for stepLimit = 1 to 5
+next stepLimit
+for bin = 1 to total
+next bin
