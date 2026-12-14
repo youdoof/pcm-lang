@@ -40,7 +40,8 @@ func stringIndexFindings(tree *syntax.Tree) []Finding {
 // stringIndexFired reports whether quirk 34 speaks for the statement.
 func stringIndexFired(stmt *syntax.Stmt) bool {
 	line, ok := statementLine(stmt)
-	if !ok || isJumpLabel(line.text) {
+	if !ok || isJumpLabel(line.text) || hasDroppedTail(stmt) {
+		// A dropped tail is quirk 49's alone.
 		return false
 	}
 	fired := false

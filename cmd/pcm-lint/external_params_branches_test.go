@@ -153,7 +153,9 @@ endif
 message(shared)
 `)
 	checkRun(t, dir, []string{"--external-params", "else-detail"},
-		advisory("else-detail", 2, "left")+advisory("else-detail", 4, "right"), "", 0)
+		advisory("else-detail", 2, "left")+
+			"else-detail:3: error: This else line has text after else. Move it to its own line inside the else branch.\n"+
+			advisory("else-detail", 4, "right"), "", 1)
 }
 
 func TestLintExternalParametersBranchJoinWithoutSurvivors(t *testing.T) {

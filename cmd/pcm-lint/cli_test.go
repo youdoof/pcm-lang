@@ -124,6 +124,7 @@ func TestLintAmbiguousBoundaries(t *testing.T) {
 			"malformed:1: error: Missing endif for this if block.\n"+
 			"malformed:2: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.\n"+
 			"malformed:5: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.\n"+
+			"malformed-closer:2: error: This endif line has text after endif. Move it to its own line after the block, or remove it.\n"+
 			"branches:1: error: This else has no open if. Remove it or add the if it belongs to.\n"+
 			"branches:2: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
 			"branches:3: error: This caseElse has no open selectCase. Remove it or add the selectCase it belongs to.\n"+

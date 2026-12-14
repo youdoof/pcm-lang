@@ -1,0 +1,32 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Text after else, endif, or repeat on the keyword's own line is reported,
+// and the tail is not judged as an expression. A comment after the keyword
+// is not text. A mixed-case Else is not the exact-case branch word, so it
+// draws no tail finding.
+
+if pieces == 0 then
+message(1)
+else total = 0
+message(2)
+endif extra
+repeat total = offsets["4"] + 1 > 2
+total = total + 1
+until total > 3
+if pieces == 0 then
+else = 1
+endif = 2
+repeat // a comment
+total = total + 1
+until total > 3
+if pieces == 0 then
+Else total = 0
+endif // a comment
+repeat = 3
+
+// expect: 9: error: This else line has text after else. Move it to its own line inside the else branch.
+// expect: 11: error: This endif line has text after endif. Move it to its own line after the block, or remove it.
+// expect: 12: error: This repeat line has text after repeat. Move it to its own line inside the loop.
+// expect: 16: error: This else line has text after else. Move it to its own line inside the else branch.
+// expect: 17: error: This endif line has text after endif. Move it to its own line after the block, or remove it.
+// expect: 24: error: This repeat line has text after repeat. Move it to its own line inside the loop.
+// expect: 24: error: Missing until for this repeat block.

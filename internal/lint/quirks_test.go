@@ -50,10 +50,11 @@ func TestQuirkFindings(t *testing.T) {
 		},
 		{
 			// A repeat line's tail is dropped text, never an assignment, so
-			// its empty value slot is not quirk 37's (the dropped tail is its
-			// own rule's finding).
-			name:   "an empty value slot in a repeat line's tail stays silent",
+			// its empty value slot is not quirk 37's: quirk 49 reports the
+			// tail itself.
+			name:   "an empty value slot in a repeat line's tail is quirk 49's alone",
 			source: "repeat total = until ready\nuntil ready\n",
+			want:   []Finding{{1, Error, repeatTailMessage}},
 		},
 		{
 			// A bare command word is one expression as written — a name — so

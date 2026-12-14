@@ -52,7 +52,12 @@ const (
 //   - quirk 21, a goto without exactly one destination (warning).
 //   - quirk 37, a value slot the parser could not read as one expression —
 //     an assignment's value or a command line's expression (error).
+//   - quirk 49, text after an else that splits its if, an endif that closes
+//     its if, or a repeat opener (error); a stray or wrong-kind closer keeps
+//     quirk 17 alone.
 func quirkFindings(tree *syntax.Tree, fl *flow) []Finding {
+	// closed maps each closer that consumed a block to whether the block
+	// was its own kind.
 	closed := make(map[*syntax.Stmt]bool, len(fl.blocks))
 	var findings []Finding
 	add := func(f Finding) {
@@ -62,7 +67,7 @@ func quirkFindings(tree *syntax.Tree, fl *flow) []Finding {
 		if blk.closer == nil {
 			continue
 		}
-		closed[blk.closer] = true
+		closed[blk.closer] = blk.paired
 		if !blk.paired {
 			// Quirk 17: the closer consumed a block of another kind.
 			add(Finding{blk.closer.Line, Error, fmt.Sprintf(wrongCloserMessage,
@@ -75,9 +80,9 @@ func quirkFindings(tree *syntax.Tree, fl *flow) []Finding {
 
 // quirkScope carries what the walk needs to judge a statement against its
 // enclosing block: the parent statement, whether the walk is inside the
-// parent's else body, the closers the flow pass saw consume a block, and
-// the case values the enclosing selection has already matched (nil outside
-// a selection).
+// parent's else body, the closers the flow pass saw consume a block (and
+// whether each closed its own kind), and the case values the enclosing
+// selection has already matched (nil outside a selection).
 type quirkScope struct {
 	parent     *syntax.Stmt
 	inElse     bool
@@ -117,14 +122,24 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 			add(Finding{stmt.Line, Error, noOpenIfMessage}) // quirk 17
 		case scope.inElse:
 			add(Finding{stmt.Line, Error, fmt.Sprintf(secondElseMessage, scope.parent.Line)}) // quirk 17
+		case hasDroppedTail(stmt):
+			add(Finding{stmt.Line, Error, elseTailMessage}) // quirk 49
 		}
 	case syntax.Case, syntax.CaseElse:
 		if scope.parent == nil || scope.parent.Kind != syntax.SelectCase {
 			add(Finding{stmt.Line, Error, fmt.Sprintf(noOpenSelectionMessage, syntax.BlockName(stmt.Kind))}) // quirk 17
 		}
 	case syntax.EndIf, syntax.Until, syntax.EndSelect:
-		if !scope.closed[stmt] {
+		paired, consumed := scope.closed[stmt]
+		switch {
+		case !consumed:
 			add(Finding{stmt.Line, Error, fmt.Sprintf(strayCloserMessage, syntax.BlockName(stmt.Kind))}) // quirk 17
+		case paired && hasDroppedTail(stmt):
+			add(Finding{stmt.Line, Error, endifTailMessage}) // quirk 49
+		}
+	case syntax.Repeat:
+		if hasDroppedTail(stmt) {
+			add(Finding{stmt.Line, Error, repeatTailMessage}) // quirk 49
 		}
 	case syntax.SelectCase:
 		selectionQuirkFindings(stmt, add)
