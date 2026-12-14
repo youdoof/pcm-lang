@@ -16,6 +16,10 @@ const (
 	GroupExpr   ExprKind = "group"
 	UnaryExpr   ExprKind = "unary"
 	BinaryExpr  ExprKind = "binary"
+	// CaseTestExpr stands for the selection's test as the left operand of
+	// a case part's rebuilt is comparison (see CasePart). It names nothing
+	// and reads nothing.
+	CaseTestExpr ExprKind = "casetest"
 )
 
 // Expr is one node of a parsed expression. Leaves carry their token text
@@ -59,6 +63,8 @@ func (e *Expr) String() string {
 		return e.X.String() + "[" + e.Y.String() + "]"
 	case AttrExpr:
 		return e.X.String() + "." + e.Text
+	case CaseTestExpr:
+		return "(test)"
 	}
 	return e.Text
 }
@@ -294,6 +300,9 @@ func (p *exprParser) primary() *Expr {
 		return nil
 	}
 	switch tok.kind {
+	case tkCaseTest:
+		p.pos++
+		return &Expr{Kind: CaseTestExpr}
 	case tkNumber:
 		p.pos++
 		return &Expr{Kind: NumberExpr, Text: tok.text}

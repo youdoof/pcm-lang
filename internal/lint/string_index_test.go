@@ -46,13 +46,12 @@ func TestStringIndexFindings(t *testing.T) {
 			},
 		},
 		{
-			// A goto destination is text, not an expression, so the line keeps
-			// the scan.
-			name:   "a goto destination keeps the line scan",
+			// A goto destination is label text, never evaluated, so the
+			// index check does not read it (quirk 21 speaks alone; see
+			// TestGotoDestinationIsText).
+			name:   "a goto destination is not read",
 			source: "goto a[\"k\"]\n",
-			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
-			},
+			want:   nil,
 		},
 		{
 			name:   "a nested literal index is reported once",

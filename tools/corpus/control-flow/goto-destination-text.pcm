@@ -1,0 +1,21 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// flags: -x
+// A goto destination is label text, never evaluated, so the expression
+// checks do not read a goto line: a malformed destination draws only the
+// one-destination warning, never a grouping, index or call-name finding.
+// The anti-examples keep a sound goto to a named label and to a number.
+
+count = 1
+goto done)
+goto list(1
+goto list["x"]
+goto Message(1)
+goto done
+goto 10
+done:
+10
+
+// expect: 9: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.
+// expect: 10: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.
+// expect: 11: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.
+// expect: 12: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.

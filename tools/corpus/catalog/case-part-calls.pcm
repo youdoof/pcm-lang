@@ -1,0 +1,25 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Each case match part is evaluated as an expression, so its calls are
+// checked against the catalog like any other call: an exact value, both
+// bounds of a range, and the comparison after is. The anti-examples keep
+// a catalog call, a quoted call spelling, and a part that does not parse
+// (its calls stay unread, as in any slot the parser rejects).
+
+size = 1
+selectCase size
+case nosuch(1)
+    result = 1
+case SIN(0) to 2, 3 to Sqrt(16)
+    result = 2
+case is > Len("abc")
+    result = 3
+case sqrt(4), "nosuch(1)"
+    result = 4
+case nosuch(1) +
+    result = 5
+endSelect
+
+// expect: 10: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented.
+// expect: 12: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin.
+// expect: 12: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt.
+// expect: 14: error: Len is not a PCM function name, and PCM names are case-sensitive. Write the function as len.

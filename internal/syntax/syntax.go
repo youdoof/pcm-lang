@@ -154,15 +154,16 @@ type Stmt struct {
 	Line int
 	Text string
 
-	Condition   string   // if and until conditions, and the selectCase test
-	Target      string   // assignment target base name
-	TargetIndex string   // assignment bracket index text, empty when not indexed
-	Index       string   // for-loop index: the header's start field before its first =
-	Start       string   // for header start field after its first =, as the split cuts it
-	End         string   // for header end field, as the split cuts it
-	Step        string   // for header step field, as the split cuts it; empty when absent
-	Matches     []string // case match list parts
-	Label       string   // label name (colon dropped) or goto destination
+	Condition   string     // if and until conditions, and the selectCase test
+	Target      string     // assignment target base name
+	TargetIndex string     // assignment bracket index text, empty when not indexed
+	Index       string     // for-loop index: the header's start field before its first =
+	Start       string     // for header start field after its first =, as the split cuts it
+	End         string     // for header end field, as the split cuts it
+	Step        string     // for header step field, as the split cuts it; empty when absent
+	Matches     []string   // case match list parts
+	Parts       []CasePart // case match list parts, split and parsed; see CasePart
+	Label       string     // label name (colon dropped) or goto destination
 	HasStep     bool
 
 	Value           *Expr // parsed expression: a command line's expression or an assignment's value

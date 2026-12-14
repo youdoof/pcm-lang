@@ -11,6 +11,7 @@ const (
 	tkOp
 	tkPunct
 	tkOther
+	tkCaseTest // placeholder for a selection's test in a rebuilt is comparison; never lexed
 )
 
 type token struct {

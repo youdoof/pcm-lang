@@ -14,11 +14,13 @@ import (
 // condition slot (an if or until condition, a selectCase test) — is judged
 // from the tree: the grouping predicates walk the Expr nodes instead of
 // counting parenthesis levels over a token stream, and so is a sound for
-// header's set of field trees. A for header the verdict faulted, case
-// match lists, goto destinations, a condition slot the parser rejected, and
-// every command line the parser degraded keep the masked-line scan of
-// shape.go, which is what reproduces today's findings for those lines. Both
-// paths meet in walkExprLines below.
+// header's set of field trees, and a case line's match-part trees. A for
+// header the verdict faulted, a case line with a part that does not parse,
+// a condition slot the parser rejected, and every command line the parser
+// degraded keep the masked-line scan of shape.go, which is what reproduces
+// today's findings for those lines. Both paths meet in walkExprLines below.
+// A goto line takes neither: its destination is label text, never
+// evaluated.
 
 const andOrGroupingMessage = "and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit."
 
@@ -58,6 +60,9 @@ func stmtExprUnits(stmt *syntax.Stmt) []*syntax.Expr {
 		// closer is broken, like a condition slot's.
 		return forHeaderUnits(stmt)
 	}
+	if stmt.Kind == syntax.Case {
+		return casePartUnits(stmt)
+	}
 	if stmt.Degraded || stmt.Value == nil {
 		return nil
 	}
@@ -83,7 +88,7 @@ func stmtExprUnits(stmt *syntax.Stmt) []*syntax.Expr {
 func walkExprLines(tree *syntax.Tree, visit func(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr)) {
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		line, ok := statementLine(stmt)
-		if !ok || hasDroppedTail(stmt) || forHeaderShifted(stmt) {
+		if !ok || isGotoLine(stmt) || hasDroppedTail(stmt) || forHeaderShifted(stmt) {
 			// A shifted for header is quirk 5's alone.
 			return
 		}
@@ -246,16 +251,15 @@ func caseTwinFindings(tree *syntax.Tree) []Finding {
 // positional rules: the token right after a leading goto is a jump label,
 // and a name directly before `(` is a call name, which the advisory does
 // not count as a read. Kept for the lines whose expressions the parser does
-// not carry as tree nodes yet: a for header the verdict faulted, case match
-// lists, goto destinations, and a condition slot the parser rejected.
+// not carry as tree nodes: a for header the verdict faulted, a case line
+// with a part that does not parse, a condition slot the parser rejected,
+// and a degraded command line. A goto line is never walked: its
+// destination is label text.
 func scanCaseTwinNames(line sourceLine, add func(text string)) {
 	scan := scanShape(line.maskedCode)
 	for i, token := range scan.tokens {
 		if token.kind != shapeName {
 			continue
-		}
-		if i == 1 && scan.tokens[0].kind == shapeName && strings.EqualFold(scan.tokens[0].text, "goto") {
-			continue // a goto target is a label, not a parameter
 		}
 		if i+1 < len(scan.tokens) && scan.tokens[i+1].kind == shapeOpen {
 			continue // a call name, which the advisory does not count as a read
@@ -432,4 +436,20 @@ func exprChainsPower(e *syntax.Expr) bool {
 		return exprChainsPower(e.X)
 	}
 	return false
+}
+
+// casePartUnits returns a case line's part trees in written order, or nil
+// when any part does not parse: such a line keeps the masked line scan,
+// as a rejected condition slot does. A part's quoted text cut by a comma
+// the reference splits on is quirk 51's; the linter's split is the one
+// read here.
+func casePartUnits(stmt *syntax.Stmt) []*syntax.Expr {
+	var units []*syntax.Expr
+	for _, part := range stmt.Parts {
+		if !part.Parsed() {
+			return nil
+		}
+		units = append(units, part.Exprs()...)
+	}
+	return units
 }

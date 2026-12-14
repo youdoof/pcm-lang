@@ -334,6 +334,9 @@ func (p *parser) caseLine(stmt *Stmt, rest string, kind Kind) {
 	}
 	if kind == Case {
 		stmt.Matches = splitMatches(rest)
+		for _, match := range stmt.Matches {
+			stmt.Parts = append(stmt.Parts, parseCasePart(match))
+		}
 		if len(stmt.Matches) == 0 {
 			stmt.addDiag("case without a match list")
 		}
