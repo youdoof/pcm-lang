@@ -54,18 +54,51 @@ const (
 // it is reopened deliberately. An indexed read whose index is an expression
 // cannot be resolved to a key and is not reported; coverage continues past
 // the statement, and the statement's bare reads still report.
+//
+// A goto that runs ends the path through its list, and each label it may
+// land on joins the assignments the jump carries with the path that falls
+// through to the label. A jump to an earlier label (a backward jump, a later
+// loop pass) is met only after its label, so the walk repeats with the
+// states the previous walk recorded at each jump until they settle; only the
+// last walk's findings and notes are kept.
 func externalParameterFindings(tree *syntax.Tree, fl *flow) ([]Finding, []string) {
-	analysis := externalParameterAnalysis{
-		flow:    fl,
-		skipped: fl.skipped,
+	arrivals := map[int][]int{}
+	for _, g := range fl.gotos {
+		for _, line := range g.targets {
+			arrivals[line] = append(arrivals[line], g.stmt.Line)
+		}
 	}
-	analysis.follow(tree.Stmts, make(map[string]bool))
+	var earlier map[int]map[string]bool
+	var analysis externalParameterAnalysis
+	// Each walk can only shrink the states at the jumps, and one more walk
+	// than there are jumps settles them; the bound guards the loop.
+	for range len(fl.gotos) + 2 {
+		analysis = externalParameterAnalysis{
+			flow:     fl,
+			skipped:  fl.skipped,
+			arrivals: arrivals,
+			earlier:  earlier,
+			jumps:    map[int]map[string]bool{},
+		}
+		analysis.follow(tree.Stmts, make(map[string]bool))
+		if maps.EqualFunc(analysis.jumps, earlier, maps.Equal) {
+			break
+		}
+		earlier = analysis.jumps
+	}
 	return analysis.findings, analysis.noteMessages()
 }
 
 type externalParameterAnalysis struct {
 	flow     *flow // the shared pass; every block opener has its block in byOpen
 	skipped  map[int]bool
+	arrivals map[int][]int // label line -> the lines of the gotos that may land on it
+	// jumps holds the assignments at each goto this walk ran, by goto line;
+	// earlier holds the previous walk's, for the jumps this walk has not
+	// reached yet.
+	jumps    map[int]map[string]bool
+	earlier  map[int]map[string]bool
+	halts    int // the paths an unknown effect ended
 	findings []Finding
 	notes    []noteAt
 }
@@ -77,19 +110,40 @@ type noteAt struct {
 
 // follow checks a statement list in order and returns the names assigned on
 // every path that reaches its end. A nil result means no path reaches the
-// end. Labels carry no reads; block closers, else separators, case lines,
-// and gotos are structure the block cases, the branch walks, and the flow
-// pass's pending-marker walk already consumed, so they are never checked as
-// statements. A statement the pending-marker walk never executes is skipped
-// without a note: it does not run, so its reads do not happen.
+// end. Labels carry no reads: a label joins the paths that land on it.
+// Block closers, else separators and case lines are structure the block cases
+// and the branch walks already consumed, so they are never checked as
+// statements. A statement the flow pass's walk never runs is skipped without
+// a note: it does not run, so its reads do not happen.
 func (a *externalParameterAnalysis) follow(stmts []*syntax.Stmt, assigned map[string]bool) map[string]bool {
 	for _, stmt := range stmts {
 		if a.skipped[stmt.Line] {
 			continue
 		}
-		assigned = a.step(stmt, assigned)
+		if stmt.Kind == syntax.Label {
+			assigned = a.arrive(stmt, assigned)
+			continue
+		}
 		if assigned == nil {
-			return nil
+			continue
+		}
+		assigned = a.step(stmt, assigned)
+	}
+	return assigned
+}
+
+// arrive joins the path that falls through to a label with the assignments
+// of every jump that may land on it. A jump this walk has not reached yet
+// contributes what the previous walk recorded there, and nothing on the
+// first walk.
+func (a *externalParameterAnalysis) arrive(label *syntax.Stmt, assigned map[string]bool) map[string]bool {
+	for _, line := range a.arrivals[label.Line] {
+		state, ok := a.jumps[line]
+		if !ok {
+			state, ok = a.earlier[line]
+		}
+		if ok {
+			assigned = joinAssignments(assigned, maps.Clone(state))
 		}
 	}
 	return assigned
@@ -107,11 +161,17 @@ func (a *externalParameterAnalysis) step(stmt *syntax.Stmt, assigned map[string]
 		return a.followRepeat(stmt, assigned)
 	case syntax.SelectCase:
 		return a.followSelect(stmt, assigned)
+	case syntax.Goto:
+		// A degraded goto sets no pending marker, and its malformed shape
+		// is quirk 21's warning, not an advisory stop.
+		if stmt.Label == "" {
+			return assigned
+		}
+		a.jumps[stmt.Line] = maps.Clone(assigned)
+		return nil
 	case syntax.Label, syntax.Else, syntax.EndIf, syntax.Next, syntax.Until, syntax.EndSelect,
-		syntax.Goto, syntax.Case, syntax.CaseElse:
-		// Structure, not a statement with reads. A goto's pending marker is
-		// the flow pass's walk; its own malformed shape is quirk 21's
-		// warning, not an advisory stop.
+		syntax.Case, syntax.CaseElse:
+		// Structure, not a statement with reads.
 		return assigned
 	}
 	// The runtime's own classifier takes a digit-led single token for a
@@ -143,8 +203,7 @@ func (a *externalParameterAnalysis) followCommand(stmt *syntax.Stmt, assigned ma
 	if parser.opaque {
 		// An unknown effect happens before the statement completes: the
 		// reads before it were checked, the path past it is not followed.
-		a.stop(stmt.Line)
-		return nil
+		return a.halt(stmt.Line)
 	}
 	if target != "" {
 		assigned[target] = true
@@ -173,8 +232,7 @@ func (a *externalParameterAnalysis) followIf(stmt *syntax.Stmt, assigned map[str
 	}
 	a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
 	if parser.opaque {
-		a.stop(stmt.Line)
-		return nil
+		return a.halt(stmt.Line)
 	}
 	trueBranch := stmt.Body
 	elseStmt := a.elseStatement(stmt, blk)
@@ -246,8 +304,7 @@ func (a *externalParameterAnalysis) followSelect(stmt *syntax.Stmt, assigned map
 		if parser.expression() && parser.token == "" {
 			a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
 			if parser.opaque {
-				a.stop(stmt.Line)
-				return nil
+				return a.halt(stmt.Line)
 			}
 		} else {
 			a.stop(stmt.Line)
@@ -291,7 +348,10 @@ func (a *externalParameterAnalysis) followFor(stmt *syntax.Stmt, assigned map[st
 		if blk.closer != nil && len(seg) > 0 && seg[len(seg)-1] == blk.closer {
 			seg = seg[:len(seg)-1]
 		}
-		if a.follow(seg, maps.Clone(after)) == nil {
+		// An unknown effect in the body ends the walk past the loop; a
+		// jump out of the body leaves the zero-pass path running.
+		halts := a.halts
+		if a.follow(seg, maps.Clone(after)) == nil && a.halts > halts {
 			return nil
 		}
 		if blk.closer != nil {
@@ -315,8 +375,7 @@ func (a *externalParameterAnalysis) followFor(stmt *syntax.Stmt, assigned map[st
 	}
 	a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
 	if parser.opaque {
-		a.stop(stmt.Line)
-		return nil
+		return a.halt(stmt.Line)
 	}
 	after := maps.Clone(assigned)
 	if blk.closer != nil && forIndexName.MatchString(blk.closer.Index) {
@@ -344,8 +403,7 @@ func (a *externalParameterAnalysis) followRepeat(stmt *syntax.Stmt, assigned map
 	if parser.expression() && parser.token == "" {
 		a.findings = appendReadFindings(a.findings, line, parser.reads, assigned)
 		if parser.opaque {
-			a.stop(line)
-			return nil
+			return a.halt(line)
 		}
 	} else {
 		a.stop(line)
@@ -453,6 +511,14 @@ func forSplitGap(header string) string {
 		return splitGapQuoted
 	}
 	return ""
+}
+
+// halt records the stop note for an unknown effect, which ends the path: the
+// reads before it were checked, the path past it is not followed.
+func (a *externalParameterAnalysis) halt(line int) map[string]bool {
+	a.stop(line)
+	a.halts++
+	return nil
 }
 
 // stop records one note naming the line where coverage stopped.

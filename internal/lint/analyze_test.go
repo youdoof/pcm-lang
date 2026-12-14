@@ -62,3 +62,69 @@ func TestAnalyzeWalksThePendingMarkerPass(t *testing.T) {
 // pending-marker pass's executed statements, and a statement the walk never
 // executes is skipped without a note. The shapes below are pinned through
 // Analyze's advisory notes in external_params_test.go.
+
+// A goto that runs inside a branch or loop body acts on the whole script: the
+// rest of its body is skipped, the next label with its text in that body or
+// an enclosing list catches it, and a label inside a block that is not running
+// never does. The advisory follows each jump to its label and joins the jump's
+// assignments with the path that falls through to the label.
+func TestAnalyzeFollowsJumpsInsideBlocks(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+		notes  []string
+	}{
+		{
+			name:   "the conditional exit of a top/done loop reaches the reads after done",
+			source: "n = 0\ntop:\nn = n + 1\nif n > 3 then\ngoto done\nendif\ngoto top\ndone:\nx = q + n\n",
+			want:   []Finding{advisoryAt(9, "q")},
+		},
+		{
+			name:   "a forward jump inside one branch skips the rest of that branch up to its label",
+			source: "if 1 == 1 then\ngoto skip\nw = 1\nskip:\nx = w\nendif\n",
+			want:   []Finding{advisoryAt(5, "w")},
+		},
+		{
+			name:   "a jump out of a for body lands on the later top-level label",
+			source: "for i = 1 to 3\ngoto out\nnext i\nh = 2\nout:\nx = h + i\n",
+			want:   []Finding{advisoryAt(6, "h")},
+		},
+		{
+			name:   "a jump past an assignment leaves it unassigned at the label",
+			source: "if 1 == 1 then\ngoto L\nendif\nw = 1\nL:\nx = w\n",
+			want:   []Finding{advisoryAt(6, "w")},
+		},
+		{
+			name: "a label inside a branch that is not running never catches the jump",
+			// Were the else branch's label to catch the jump, the jump's
+			// path, which never assigns w, would join there.
+			source: "if 1 == 1 then\ngoto inner\nelse\nw = 1\ninner:\nx = w\nendif\n",
+		},
+		{
+			name:   "a label reached only by a backward jump carries the jump's assignments",
+			source: "goto B\nA:\nx = q\ngoto C\nB:\nq = 1\ngoto A\nC:\n",
+		},
+		{
+			name:   "a goto without one destination sets no pending marker",
+			source: "if 1 == 1 then\ngoto a b\nx = q\nendif\n",
+			want: []Finding{
+				{2, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto."},
+				advisoryAt(3, "q"),
+			},
+		},
+		{
+			name:   "a jump in a loop body the header split cannot read keeps the zero-pass path",
+			source: "for i = 1 to 2 extra\ngoto out\nnext i\nx = q\nout:\n",
+			want:   []Finding{advisoryAt(4, "q")},
+			notes:  []string{skipNoteAt(1)},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			findings, notes := Analyze(test.source, Options{ExternalParams: true})
+			checkFindings(t, findings, test.want)
+			checkNotes(t, notes, test.notes)
+		})
+	}
+}
