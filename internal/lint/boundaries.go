@@ -28,7 +28,12 @@ func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 	fields := strings.Fields(line.maskedCode)
 	word := fields[0]
 	tail := fields[1:]
-	if len(tail) != 0 && strings.HasPrefix(tail[0], "=") {
+	// A word followed by = is an assignment to a name, except where the
+	// parser keeps the keyword reading: repeat always opens a loop, and an
+	// exact-case endif with an if open closes it, its tail dropped. A stray
+	// endif = finds no open if, so it closes nothing here either.
+	keepsKeyword := strings.EqualFold(word, repeatBlock.opening) || word == ifBlock.closing
+	if len(tail) != 0 && strings.HasPrefix(tail[0], "=") && !keepsKeyword {
 		return blockKind{}, false, false
 	}
 	switch strings.ToLower(word) {

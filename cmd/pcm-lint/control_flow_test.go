@@ -28,11 +28,14 @@ func TestLintOneLineRepeat(t *testing.T) {
 	dir := t.TempDir()
 	// There is no one-line repeat: an until on the repeat line closes
 	// nothing, so the loop is missing its until. A later until line
-	// closes the loop instead, and the run is silent.
+	// closes the loop instead. Either way the repeat line's tail is text
+	// after repeat (quirk 49).
 	writeScript(t, dir, "unclosed", "repeat pieces = 0 until pieces >= 3\nmessage(pieces)\n")
 	writeScript(t, dir, "captured", "repeat pieces = 0 until pieces >= 3\npieces = 0\nuntil pieces == 0\n")
 	checkRun(t, dir, []string{"unclosed", "captured"},
-		"unclosed:1: error: Missing until for this repeat block.\n", "", 1)
+		"unclosed:1: error: Missing until for this repeat block.\n"+
+			"unclosed:1: error: This repeat line has text after repeat. Move it to its own line inside the loop.\n"+
+			"captured:1: error: This repeat line has text after repeat. Move it to its own line inside the loop.\n", "", 1)
 }
 
 func TestLintFormedBlockHeadersStayQuiet(t *testing.T) {

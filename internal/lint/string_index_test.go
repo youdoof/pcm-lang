@@ -93,14 +93,10 @@ func TestStringIndexFindings(t *testing.T) {
 			},
 		},
 		{
-			// A repeat line is one statement; the masked line scan still
-			// reads its tail as written (whether a dropped tail is judged at
-			// all is the dropped-tail rule's call).
-			name:   "a string index in a repeat line's tail reports once",
+			// A repeat line's tail is dropped text: quirk 49 reports it,
+			// and the tail is never judged as an expression.
+			name:   "a string index in a repeat line's tail is not judged",
 			source: "repeat a[\"k\"] = 1 until y\n",
-			want: []Finding{
-				{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."},
-			},
 		},
 	}
 	for _, test := range tests {

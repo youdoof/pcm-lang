@@ -75,11 +75,10 @@ func TestExtraExpressionFindings(t *testing.T) {
 			want:   []Finding{{1, Warning, powerGroupingMessage}},
 		},
 		{
-			// A repeat line is one statement, and the whole-line scan
-			// reads its tail as written, so the line reports once.
-			name:   "grouping in a repeat line's tail reports once",
+			// A repeat line's tail is dropped text: quirk 49 reports it,
+			// and the tail is never judged as an expression.
+			name:   "grouping in a repeat line's tail is not judged",
 			source: "repeat x = a and b or c until done\n",
-			want:   []Finding{{1, Warning, andOrGroupingMessage}},
 		},
 		{
 			name:   "mixing inside call arguments is reported",
@@ -202,13 +201,10 @@ func TestCaseTwinFindings(t *testing.T) {
 			source: "x = foo(x)\nFOO = 1\n",
 		},
 		{
-			// The repeat line's scan registers A and reports a against it,
-			// once for the one statement the line is.
-			name:   "a case twin in a repeat line's tail reports once",
+			// A repeat line's tail is dropped text: its names define
+			// nothing, so they neither register nor report as case twins.
+			name:   "names in a repeat line's tail are not case twins",
 			source: "repeat A = 1 until a = 2\n",
-			want: []Finding{
-				{1, Warning, fmt.Sprintf(caseTwinMessage, "a", "A")},
-			},
 		},
 		{
 			name:   "Boolean targets stay out",

@@ -214,6 +214,34 @@ A header line that starts a block but is not a valid header of that block. Exact
 
 This is the one place where the linter reports a malformed-looking header line rather than staying silent: the four forms are unambiguous, so the check can distinguish them from headers it cannot be sure about. Anything else malformed about a header — keyword casing, odd quoting, a header that could be something else — stays silent here, and a first-`then` cut that leaves a truncated condition — text, but not the condition that was written — draws no separate finding, even though the rest of the line then follows a `then`: only a `then` standing as its own word outside a quoted literal starts the text-after-`then` form; the [case-structure](#case-structure-error), [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error), and [bare non-Boolean condition](#bare-non-boolean-condition-error) checks name the shapes the parse does see.
 
+### Text after a block word (error)
+
+An `else`, `endif`, or `repeat` line that carries text after its keyword. Each of the three words stands alone on its line in the documented form, so the text is outside it:
+
+```text
+if pieces == 0 then
+    message("empty")
+else total = 0
+    message("full")
+endif done
+repeat pieces = pieces + 1
+until pieces >= 3
+```
+
+```text
+job:3: error: This else line has text after else. Move it to its own line inside the else branch.
+job:5: error: This endif line has text after endif. Move it to its own line after the block, or remove it.
+job:6: error: This repeat line has text after repeat. Move it to its own line inside the loop.
+```
+
+**Documented:** the manual writes `else` on its own line between the two branches and closes the block with `endif` ("PCM functions: Conditions/Loops," `if_else_endif`, pp. 1-126–1-127), and it writes `repeat` on the opening line with the loop's statements on the lines that follow (`repeat_until`, p. 1-127). That CALYPSO ignores the text, so a statement written there never runs, is unverified (not verified on an installed 2021 build). The message names the text and where to move it, not what happens to it.
+
+The text after the keyword is reported as text and is not judged as an expression: a string index, an ambiguous grouping, an unclosed group, or a name in it draws no other finding on that line. A comment after the keyword is not text. A `repeat` with an `until` on its own line is one case of this check: the loop's body still starts on the next line, so the loop also needs a later `until` line ([quirk 40](grammar.md#the-quirk-table)).
+
+`else` and `endif` are matched in exact lower case, and `repeat` in any case. A mixed-case `Else` or `ENDIF` draws no finding here. An `else` with no open `if`, a second `else`, and an `endif` that closes no block or a block of another kind keep the [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error) error alone. Inside an open `if`, `else = 1` and `endif = 1` are the branch and closing words with text after them, so they are reported here, and the `endif` still closes the `if`. Outside an `if` they are ordinary assignments. A line whose quotes do not close keeps the [unterminated-string](#unterminated-string-literal-error) error alone.
+
+Default because the written line decides it.
+
 ### `caseElse` with no `case` (error)
 
 A `caseElse` branch runs but no `case` line precedes it in the same `selectCase` block.
