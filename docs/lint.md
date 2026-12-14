@@ -638,6 +638,8 @@ job:1: warning: A goto needs exactly one destination: a label name or a number. 
 
 **Linter-only:** the manual does not describe `goto`; the [control-flow reference](reference/control-flow.md#jump-with-goto) describes the forms, and the defect claim cannot yet be stated against the manual, so the check ships as a warning.
 
+The destination is label text, never an expression, so this warning is the only finding a `goto` line draws: `goto list(1` and `goto list["x"]` are not read for grouping, index, or call-name findings.
+
 Default-on because the shape is unambiguous; the warning kind follows the missing manual rule, not the certainty of the shape.
 
 ### Unclosed function definition (error)
@@ -1092,7 +1094,7 @@ job:4: error: SUM is a function this script defines with defineFunctionStart, no
 
 A name followed by `(` is a call, with or without blanks before the parenthesis, so `sin (0)` is the call `sin`. A bare name is a parameter read, never a call: `sin = 3` and `total = sin + 1` are silent. Quoted text is never read, so `message("nosuch(1)")` is silent. A listed name with no handler behind it, such as `deleteTechnologyPoints`, is catalog data: it is neither reported nor suggested. A call to a function the script defines, written `executeFunctionNamed("SUM")`, is silent; its target is a value, so it is not resolved.
 
-The check reads every call on a command line that parses, in written order, and the calls in an `if`, `until`, or `selectCase` condition and in the `for` header's start, end, and step. In those header slots, `and`, `or`, and `not` before a parenthesis are operators. A line that starts with `next` or `until` is a loop closer to the [block scan](#missing-block-terminator-error), so its text is not read as a call. A case match list, a `goto` destination, and a command line that does not parse are not read either. A call whose name is written after a period, as in `a.b(1)`, is not checked.
+The check reads every call on a command line that parses, in written order, and the calls in an `if`, `until`, or `selectCase` condition, in the `for` header's start, end, and step, and in each `case` match: an exact value, both bounds of a range, and the comparison after `is`, so `case 1 to Sqrt(16)` is reported. In those header slots, `and`, `or`, and `not` before a parenthesis are operators. A line that starts with `next` or `until` is a loop closer to the [block scan](#missing-block-terminator-error), so its text is not read as a call. A case line with a match that does not parse, a `goto` destination, and a command line that does not parse are not read either. A call whose name is written after a period, as in `a.b(1)`, is not checked.
 
 Default because the written name decides it, compared exactly against the catalog the linter ships.
 

@@ -73,7 +73,8 @@ func TestCallNamesAnalyze(t *testing.T) {
 		{"operator words before groups in a condition are operators", "if (a) or (b) and(c) then\nendif\nif not(a) then\nendif", Options{}, nil},
 		{"a call after a name is not a call shape", "if a.b(1) > 1 then\nendif", Options{}, nil},
 		{"quoted text in a condition is silent", "if x == \"nosuch(1)\" then\nendif", Options{}, nil},
-		{"a case match list is not read", "selectCase x\ncase nosuch(1)\ny = 1\nendSelect", Options{}, nil},
+		{"a case match part is read", "selectCase x\ncase nosuch(1)\ny = 1\nendSelect", Options{},
+			[]Finding{{2, Error, "nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented."}}},
 		// The loop scans close a repeat or a for on a line that starts with
 		// until or next, with no space needed, so such a line is a closer
 		// and its text is no call.

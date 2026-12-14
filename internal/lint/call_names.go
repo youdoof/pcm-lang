@@ -97,8 +97,10 @@ func callNameFindings(tree *syntax.Tree) []Finding {
 // stmtCalledNames returns the names a statement calls, in written order. A
 // command line, condition slot or sound for header the parser carried as
 // trees is read from the trees. A condition slot the parser rejected, and
-// the fields of a for header the verdict faulted, are still scanned as text. A degraded command line, a case match list,
-// and a goto destination are not read.
+// the fields of a for header the verdict faulted, are still scanned as
+// text. A case line is read from its match-part trees when every part
+// parses. A degraded command line and a case line with a part that does
+// not parse are not read, and a goto line is never walked.
 func stmtCalledNames(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr) []string {
 	switch stmt.Kind {
 	case syntax.If, syntax.Until, syntax.SelectCase:

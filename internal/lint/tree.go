@@ -56,10 +56,21 @@ func walkExpr(e *syntax.Expr, tail bool, visit func(e *syntax.Expr, tail bool)) 
 // ok is false when the line's quoting does not
 // close — the state every masked-line check treats as unreliable.
 //
-// The statement slots the parser does not carry as structure yet (the for
-// header, case match lists, goto destinations, and a condition slot the
-// parser rejected) keep this view; see the ported checks' comments.
+// The slots the parser could not carry as trees (a for header the verdict
+// faulted, a case line with a part that does not parse, a condition slot
+// the parser rejected, a degraded command line) keep this view for the
+// expression checks; see the ported checks' comments. The text readers
+// (merged pair, decimal comma, quoted bracket, the single = in a condition)
+// read slot text by design: the shapes they name are the ones that make a
+// parse fail.
 func statementLine(stmt *syntax.Stmt) (line sourceLine, ok bool) {
 	masked, wellQuoted := maskStrings(stmt.Text)
 	return sourceLine{stmt.Line, stmt.Text, masked, wellQuoted}, wellQuoted
+}
+
+// isGotoLine reports a jump line. Its destination is label text that is
+// never evaluated, malformed or not, so no expression check reads the line:
+// a malformed destination is the one-destination warning's alone (quirk 21).
+func isGotoLine(stmt *syntax.Stmt) bool {
+	return stmt.Kind == syntax.Goto
 }
