@@ -1,0 +1,53 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// The condition verdict, a default error: an if condition, an until
+// condition and a selectCase test must each be one expression. An operator
+// with no operand before or after it, a lone not, and two operands with no
+// operator each fire. The anti-examples keep a sound condition, an
+// unbalanced condition (the group findings speak for it, as for the value
+// slot: a lone surplus closer is quirk 30, behind -x), a lone = (the
+// single-= check speaks), merged operator characters (quirk 44), a decimal
+// comma (quirk 45), and text after then (quirk 39 speaks).
+
+count = 1
+if count > then
+endif
+if > 0 then
+endif
+if count and then
+endif
+if not then
+endif
+repeat
+count = count + 1
+until count count
+selectCase count count
+case 1
+count = 2
+endSelect
+
+if count > 0 then
+endif
+if ))) then
+endif
+if (count > 0 then
+endif
+if count = 1 then
+endif
+if count >< 1 then
+endif
+if count == 2,5 then
+endif
+if count > then count = 0
+endif
+
+// expect: 12: error: The condition of this if header, count >, is not one expression. Write the condition as one expression, such as count > 0.
+// expect: 14: error: The condition of this if header, > 0, is not one expression. Write the condition as one expression, such as count > 0.
+// expect: 16: error: The condition of this if header, count and, is not one expression. Write the condition as one expression, such as count > 0.
+// expect: 18: error: The condition of this if header, not, is not one expression. Write the condition as one expression, such as count > 0.
+// expect: 22: error: The condition of this until line, count count, is not one expression. Write the condition as one expression, such as count > 0.
+// expect: 23: error: The test of this selectCase line, count count, is not one expression. Write the test as one expression, such as a name or a call.
+// expect: 32: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.
+// expect: 34: error: This condition uses a single = where PCM compares with ==. Replace = with ==.
+// expect: 36: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>.
+// expect: 38: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
+// expect: 40: error: This if line has text after then. Move it to its own line inside the block.

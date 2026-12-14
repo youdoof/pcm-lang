@@ -147,6 +147,7 @@ func (p *parser) openIf(stmt *Stmt, rest string) {
 		stmt.addDiag("empty condition")
 	} else if after == "" {
 		stmt.CondExpr = parseSlot(stmt.Condition)
+		stmt.CondFailed = stmt.CondExpr == nil
 	}
 	p.open(stmt, If)
 }
@@ -237,6 +238,7 @@ func (p *parser) openSelect(stmt *Stmt, rest string) {
 		stmt.addDiag("selectCase without a test expression")
 	}
 	stmt.CondExpr = parseSlot(stmt.Condition)
+	stmt.CondFailed = stmt.Condition != "" && stmt.CondExpr == nil
 	p.open(stmt, SelectCase)
 }
 
@@ -289,6 +291,7 @@ func (p *parser) untilLine(stmt *Stmt, rest string) {
 		stmt.addDiag("until without a condition")
 	}
 	stmt.CondExpr = parseSlot(stmt.Condition)
+	stmt.CondFailed = stmt.Condition != "" && stmt.CondExpr == nil
 	p.closeBlock(stmt, Repeat, "until", Until)
 }
 
