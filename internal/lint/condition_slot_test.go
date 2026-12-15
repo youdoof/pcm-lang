@@ -37,10 +37,10 @@ func TestConditionSlotTreesKeepFindings(t *testing.T) {
 		{"miscased call in an if condition", "if Message(x) > 1 then\nendif\n", []Finding{{1, Error, miscasedMsg}}},
 		{"logical word before a group is not a call", "if a and (b) then\nendif\n", nil},
 		// The lexer reads a signed exponent as a digit-led name, its sign, and
-		// a number (rule 53 will name the spelling), so the condition mixes
-		// a comparison with a subtraction exactly as the value slot does.
+		// a number, so the condition holds the same split as the value slot,
+		// and quirk 85 names the spelling in both.
 		{"signed exponent splits like the value slot", "if a < 1e-3 then\nendif\ny = a < 1e-3\n",
-			[]Finding{truthGroupingAt(1, "-", "<"), truthGroupingAt(3, "-", "<")}},
+			[]Finding{signedExponentAt(1, "1e-3", "-", "1e", "3", "0.001"), signedExponentAt(3, "1e-3", "-", "1e", "3", "0.001")}},
 		// A slot the parser rejects keeps the findings of its own text.
 		{"unclosed group", "if (a > 0 then\nendif\n", []Finding{{1, Error, unbalancedParenthesesMessage}}},
 		{"surplus closer", "repeat\nuntil x > 1)\n", []Finding{{2, Warning, surplusCloserMessage}}},

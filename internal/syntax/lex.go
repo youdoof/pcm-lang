@@ -17,10 +17,14 @@ const (
 type token struct {
 	kind tokenKind
 	text string
-	// before is the character written right before a name token, or 0 at
-	// the start of the lexed text. A logical word is an operator in the
+	// before is the character written right before a name or number
+	// token, or 0 at the start of the lexed text. A logical word is an operator in the
 	// reference only after a space or at the start (quirk 81).
 	before byte
+	// exponent is, for a + or - glued between a digit-led name such as 1e
+	// and a number, the whole spelling the sign was written inside, such as
+	// 1e-5; empty otherwise (quirk 85).
+	exponent string
 }
 
 func isDigit(c byte) bool { return c >= '0' && c <= '9' }
@@ -88,7 +92,17 @@ func lexLine(text string) (tokens []token, unterminated bool) {
 			if !isNumericRun(text[i:j]) {
 				kind = tkName // a digit-led name, rejected as a target later
 			}
-			tokens = append(tokens, token{kind: kind, text: text[i:j]})
+			var before byte
+			if i > 0 {
+				before = text[i-1]
+			}
+			tokens = append(tokens, token{kind: kind, text: text[i:j], before: before})
+			if spelling, ok := exponentSpelling(text, i, j); ok {
+				// The sign is one operator character: a digit follows it,
+				// so it merges with nothing.
+				tokens = append(tokens, token{kind: tkOp, text: text[j : j+1], exponent: spelling})
+				j++
+			}
 			i = j
 		case isOpChar(c):
 			j := i + 1
@@ -130,4 +144,25 @@ func isNumericRun(run string) bool {
 		}
 	}
 	return digits > 0
+}
+
+// exponentSpelling reports a signed exponent written from i: the
+// digit-led run text[i:j] is a number with one exponent letter, e or d in
+// any case, at its end, and a sign glued after it leads a plain number.
+// The spelling runs through that number.
+func exponentSpelling(text string, i, j int) (string, bool) {
+	run := text[i:j]
+	if len(run) < 2 || !strings.ContainsRune("eEdD", rune(run[len(run)-1])) ||
+		!isNumericRun(run[:len(run)-1]) || j+1 >= len(text) ||
+		(text[j] != '-' && text[j] != '+') || !isDigit(text[j+1]) {
+		return "", false
+	}
+	k := j + 1
+	for k < len(text) && (isNameChar(text[k]) || text[k] == '.') {
+		k++
+	}
+	if !isNumericRun(text[j+1 : k]) {
+		return "", false
+	}
+	return text[i:k], true
 }

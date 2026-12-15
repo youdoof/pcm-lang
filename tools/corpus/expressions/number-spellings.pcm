@@ -1,0 +1,55 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A PCM number is digits with at most one decimal point (quirk 85). Inside a longer expression, a signed exponent
+// such as 1e-5 is split at its sign, and a number that starts with its decimal point, such as .5, is no number.
+// A spelling that fills its slot, a group, an argument or an index alone keeps today's reading, and so do spaced signs.
+
+r = 1e-5 + 1
+r = 2 * 1e-5
+r = 1E+3 - x
+r = 1.5d-3 * 2
+if x > 1e-5 then
+endif
+r = .5 + 1
+r = x * .25
+if .5 > x then
+endif
+for i = 1 to n + .5
+next i
+r = max(1, .5 + 1)
+selectCase x
+case is > .5
+y = 1
+case is < 1e-3
+y = 2
+endSelect
+r = .5 + 1e-5
+x = 1e-5
+x = 1e+5
+x = -1e-5
+r = max(1e-5, 2)
+r = (1e-5) + 1
+r = y[1e-5]
+r = 1e5 + 1
+r = 1e - 5
+r = 0.5 + 1
+r = a.b + 1
+x = .5
+r = (.5) + 1
+x = -.5
+
+// expect: 6: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001.
+// expect: 7: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001.
+// expect: 8: error: The number 1E+3 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1E and 3. Write the plain decimal 1000.
+// expect: 9: error: The number 1.5d-3 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1.5d and 3. Write the plain decimal 0.0015.
+// expect: 10: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001.
+// expect: 12: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5.
+// expect: 13: error: The number .25 starts with its decimal point, but a PCM number starts with a digit. Write 0.25.
+// expect: 14: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5.
+// expect: 16: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5.
+// expect: 18: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5.
+// expect: 20: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5.
+// expect: 22: error: The number 1e-3 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 3. Write the plain decimal 0.001.
+// expect: 25: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5.
+// expect: 36: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.
+// expect: 37: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.
+// expect: 38: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.

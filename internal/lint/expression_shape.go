@@ -396,9 +396,10 @@ func truthGroupingFirst(units []*syntax.Expr) (string, string, bool) {
 }
 
 // takesTruthValue reports a binary operator that misreads a truth value on
-// its left: a comparison, or a + or -.
+// its left: a comparison, or a + or -. The sign of an exponent spelling
+// such as 1e-5 is quirk 85's: the author wrote no operator there.
 func takesTruthValue(e *syntax.Expr) bool {
-	return isComparisonOperator(e.Text) || e.Text == "+" || e.Text == "-"
+	return isComparisonOperator(e.Text) || (e.Text == "+" || e.Text == "-") && e.Exponent == ""
 }
 
 // isTruthValued reports an unparenthesized comparison or logical binary node.
@@ -414,8 +415,10 @@ func isComparisonExpr(e *syntax.Expr) bool {
 	return e.Kind == syntax.BinaryExpr && isComparisonOperator(e.Text)
 }
 
+// The sign of an exponent spelling such as 1e-5 is no addition the author
+// wrote: quirk 85 names it.
 func isAdditiveExpr(e *syntax.Expr) bool {
-	return e.Kind == syntax.BinaryExpr && (e.Text == "+" || e.Text == "-")
+	return e.Kind == syntax.BinaryExpr && (e.Text == "+" || e.Text == "-") && e.Exponent == ""
 }
 
 func isAndExpr(e *syntax.Expr) bool {

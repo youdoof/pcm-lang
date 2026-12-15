@@ -38,6 +38,12 @@ type Expr struct {
 	// before the word, or 0 at the start of the slot's text. Anything but a
 	// space means the word is glued on its left (quirk 81).
 	WordBefore byte
+
+	// Exponent is, for a binary + or -, the number spelling with an
+	// exponent the sign was written inside, such as 1e-5, which the lexer
+	// splits into a digit-led name, the sign, and a number; empty
+	// otherwise (quirk 85).
+	Exponent string
 }
 
 // String renders the expression in a canonical fully grouped form: every
@@ -177,6 +183,7 @@ func (p *exprParser) expr() *Expr {
 		if tok.kind == tkName {
 			left.WordBefore = tok.before
 		}
+		left.Exponent = tok.exponent
 	}
 }
 
@@ -343,6 +350,10 @@ func (p *exprParser) primary() *Expr {
 		}
 		return &Expr{Kind: NameExpr, Text: tok.text}
 	case tkPunct:
+		if number, ok := p.leadingDotNumber(); ok {
+			p.pos += 2
+			return &Expr{Kind: NumberExpr, Text: "." + number}
+		}
 		if tok.text == "(" {
 			p.pos++
 			inner := p.expr()
@@ -358,4 +369,34 @@ func (p *exprParser) primary() *Expr {
 		}
 	}
 	return nil
+}
+
+// leadingDotNumber reports a number written with its decimal point first,
+// such as .5, where an operand starts: a . with a plain number glued after
+// it. The model's number starts with a digit, so the parser reads this
+// one only so that quirk 85 can name it, and only inside a longer
+// expression. A spelling that is the whole of its slot, a group, a call
+// argument, or an index, a leading minus included, stays a parse failure,
+// as it was before the quirk had its own finding.
+func (p *exprParser) leadingDotNumber() (string, bool) {
+	if p.pos+1 >= len(p.tokens) {
+		return "", false
+	}
+	dot, number := p.tokens[p.pos], p.tokens[p.pos+1]
+	if dot.text != "." || number.kind != tkNumber || number.before != '.' {
+		return "", false
+	}
+	opens := func(at int) bool {
+		return at < 0 || p.tokens[at].kind == tkPunct && strings.Contains("([,", p.tokens[at].text)
+	}
+	before := p.pos - 1
+	if before >= 0 && p.tokens[before].kind == tkOp && p.tokens[before].text == "-" && opens(before-1) {
+		before--
+	}
+	after := p.pos + 2
+	closes := after == len(p.tokens) || p.tokens[after].kind == tkPunct && strings.Contains(")],", p.tokens[after].text)
+	if opens(before) && closes {
+		return "", false
+	}
+	return number.text, true
 }
