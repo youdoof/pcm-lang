@@ -41,6 +41,13 @@ const surplusCloserMessage = "A closing parenthesis or bracket on this line clos
 // "Precedence and grouping") and the guide carries the unverified prose.
 const comparisonAdditiveMessage = "The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands."
 
+// truthGroupingMessage states the defect (quirk 76): an operator that takes a
+// comparison's or a logical operator's truth value, with no parentheses
+// around it. Operators in one group read left to right, so the outer operator
+// tests or adds that truth value. The message names both operators and the
+// fix; the guide carries the unverified runtime prose.
+const truthGroupingMessage = "The %s on this line takes the unparenthesized %s on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own."
+
 // stmtExprUnits returns the expressions of one statement the parser carried
 // as tree nodes, in the order the line scan read them: a condition slot's
 // tree, a sound for header's start, end and step trees, or an indexed
@@ -137,6 +144,18 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 				})
 			}
 			return
+		}
+		// Case parts are not checked by the truth-grouping error yet
+		// (docs/lint.md, quirk 76): the other statements are.
+		if stmt.Kind != syntax.Case {
+			if outer, inner, found := truthGroupingFirst(units); found {
+				findings = append(findings, Finding{
+					Line:    line.number,
+					Kind:    Error,
+					Message: fmt.Sprintf(truthGroupingMessage, outer, inner),
+				})
+				return
+			}
 		}
 		if exprMixesComparisonAndAdditive(units) {
 			findings = append(findings, Finding{
@@ -325,6 +344,38 @@ func exprMixesKinds(units []*syntax.Expr, isA, isB func(*syntax.Expr) bool) bool
 		sawA, sawB = sawA || scan.a, sawB || scan.b
 	}
 	return sawA && sawB
+}
+
+// truthGroupingFirst returns the operator and the operand it takes, for the
+// first node in the units' written order that takes an unparenthesized
+// comparison or and/or truth value on its left. Only a comparison or a binary
+// + or - takes such a value wrongly: `a > 0 and b` groups as written, and an
+// and or or after a comparison is the logical chain quirk 32 reads.
+func truthGroupingFirst(units []*syntax.Expr) (string, string, bool) {
+	for _, unit := range units {
+		outer, inner, found := "", "", false
+		walkExpr(unit, false, func(e *syntax.Expr, _ bool) {
+			if !found && e.Kind == syntax.BinaryExpr && takesTruthValue(e) && isTruthValued(e.X) {
+				outer, inner, found = e.Text, e.X.Text, true
+			}
+		})
+		if found {
+			return outer, inner, true
+		}
+	}
+	return "", "", false
+}
+
+// takesTruthValue reports a binary operator that misreads a truth value on
+// its left: a comparison, or a + or -.
+func takesTruthValue(e *syntax.Expr) bool {
+	return isComparisonOperator(e.Text) || e.Text == "+" || e.Text == "-"
+}
+
+// isTruthValued reports an unparenthesized comparison or logical binary node.
+// A group is its own node, so a parenthesized operand never matches.
+func isTruthValued(e *syntax.Expr) bool {
+	return e != nil && e.Kind == syntax.BinaryExpr && (isComparisonOperator(e.Text) || isAndExpr(e) || isOrExpr(e))
 }
 
 // isComparisonExpr, isAdditiveExpr, isAndExpr, and isOrExpr classify the

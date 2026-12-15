@@ -673,13 +673,13 @@
       }
     },
     {
-      "name": "and/or mixing default silent",
+      "name": "and/or mixing after comparisons is a default error",
       "args": [
         "and-or-mixing.txt"
       ],
       "expect": {
-        "exit": 0,
-        "stdout": "",
+        "exit": 1,
+        "stdout": "and-or-mixing.txt:1: error: The > on this line takes the unparenthesized or on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.\n",
         "stderr": ""
       }
     },
@@ -690,8 +690,8 @@
         "and-or-mixing.txt"
       ],
       "expect": {
-        "exit": 0,
-        "stdout": "and-or-mixing.txt:1: warning: and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit.\n",
+        "exit": 1,
+        "stdout": "and-or-mixing.txt:1: error: The > on this line takes the unparenthesized or on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.\nand-or-mixing.txt:1: warning: and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit.\n",
         "stderr": ""
       }
     },
@@ -1300,6 +1300,17 @@
                 "stdout": "sign-after-operator.txt:1: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1).\nsign-after-operator.txt:2: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1).\nsign-after-operator.txt:3: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1).\n",
                 "stderr": ""
           }
+    },
+    {
+      "name": "a comparison and an operator on its left are a default error",
+      "args": [
+        "truth-grouping.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "truth-grouping.txt:1: error: The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.\ntruth-grouping.txt:3: error: The + on this line takes the unparenthesized < on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.\n",
+        "stderr": ""
+      }
     }
   ]
 }

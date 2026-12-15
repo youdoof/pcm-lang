@@ -28,7 +28,7 @@ func TestSignAfterOperatorFindings(t *testing.T) {
 		{"a spaced sign in a for field", "for i = 1 to limit * -1\nnext i", []Finding{signAfterAt(1, "*")}},
 		{"a spaced sign in a call argument", "message(sin(a * -2))", []Finding{signAfterAt(1, "*")}},
 		{"a spaced sign in the target index", "y[a - -1] = 2", []Finding{signAfterAt(1, "-")}},
-		{"one finding per statement", "x = a > -1 and b > -2", []Finding{signAfterAt(1, ">")}},
+		{"one finding per statement", "x = a * -1 and b * -2", []Finding{signAfterAt(1, "*")}},
 		{"a glued one-character sign is quirk 44's alone", "x = a*-1", []Finding{
 			{1, Error, "The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1)."},
 		}},

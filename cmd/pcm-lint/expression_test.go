@@ -76,12 +76,18 @@ endif
 `)
 	checkRun(t, dir, []string{"mixed.para"},
 		warning("mixed.para", 1, comparisonGroupingMessage)+
-			warning("mixed.para", 3, comparisonGroupingMessage)+
+			"mixed.para:3: error: "+truthGroupingFor("+", ">")+"\n"+
 			"mixed.para:5: error: This until closes no open block. Remove it or add the block it should close.\n"+
 			warning("mixed.para", 5, comparisonGroupingMessage)+
-			warning("mixed.para", 6, comparisonGroupingMessage)+
+			"mixed.para:6: error: "+truthGroupingFor("+", "==")+"\n"+
 			warning("mixed.para", 7, comparisonGroupingMessage)+
-			warning("mixed.para", 9, comparisonGroupingMessage), "", 1)
+			"mixed.para:9: error: "+truthGroupingFor("+", "<")+"\n", "", 1)
+}
+
+// truthGroupingFor spells the quirk 76 message for an operator that takes an
+// unparenthesized comparison on its left.
+func truthGroupingFor(outer, inner string) string {
+	return "The " + outer + " on this line takes the unparenthesized " + inner + " on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own."
 }
 
 func TestLintGroupedComparisonsStayQuiet(t *testing.T) {
