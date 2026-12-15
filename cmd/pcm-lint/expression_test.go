@@ -90,7 +90,7 @@ func TestLintGroupedComparisonsStayQuiet(t *testing.T) {
 endif
 if ((a + 1) < b) then
 endif
-if a < -1 then
+if a < (-1) then
 endif
 if -a < b then
 endif

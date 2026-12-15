@@ -70,9 +70,10 @@ func (e *Expr) String() string {
 }
 
 // parseExpr parses one expression from tokens under the Grammar
-// document's grouping model: not and unary - apply to the operand that
-// follows them, ** reduces first, * and / reduce next, and the remaining
-// binary operators form one flat tier, each tier reading left to right.
+// document's grouping model: not applies to the operand that follows it,
+// a leading sign takes the whole multiplication tier after it, ** reduces
+// first, * and / reduce next, and the remaining binary operators form one
+// flat tier, each tier reading left to right.
 // When the tokens are not one well-formed expression it returns nil and
 // the degraded shape's message: unclosed group, surplus closer, or
 // malformed expression.
@@ -136,9 +137,24 @@ func isFlatOp(tok token) bool {
 	return false
 }
 
-// expr parses the flat tier: + - < > <> == >= <= and or, left to right.
+// expr parses the flat tier: + - < > <> == >= <= and or, left to right. A
+// sign at the start of the expression, a slot, a group, or an argument
+// is subtraction from zero in the flat tier, so it takes the whole
+// multiplication tier that follows it: -2**2 is -(2**2) and -a * b is
+// -(a * b). A minus after an operator is not this sign; unary reads it
+// as an operand, and the grouping checks report it.
 func (p *exprParser) expr() *Expr {
-	left := p.mulTier()
+	var left *Expr
+	if tok, ok := p.peek(); ok && tok.kind == tkOp && tok.text == "-" {
+		p.pos++
+		operand := p.mulTier()
+		if operand == nil {
+			return nil
+		}
+		left = &Expr{Kind: UnaryExpr, Text: tok.text, X: operand}
+	} else {
+		left = p.mulTier()
+	}
 	if left == nil {
 		return nil
 	}
@@ -196,8 +212,11 @@ func (p *exprParser) powTier() *Expr {
 	}
 }
 
-// unary parses the prefix operators: not and unary -, each applying to
-// the operand that follows, stacking.
+// unary parses a prefix not, and a minus where an operand must stand
+// after an operator or another prefix: the minus after an operator is
+// the sign the grouping checks report (quirk 74), and parseExpr's leading
+// sign never reaches here. Each prefix applies to the operand that
+// follows, stacking.
 func (p *exprParser) unary() *Expr {
 	tok, ok := p.peek()
 	if !ok {

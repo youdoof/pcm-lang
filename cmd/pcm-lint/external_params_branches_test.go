@@ -71,7 +71,11 @@ else
 endif
 message(shared, alsoShared, uncertain)
 `)
-	checkRun(t, dir, []string{"--external-params", "signed"}, advisory("signed", 16, "uncertain"), "", 0)
+	// The spaced sign after < is quirk 74's error; the advisory still reads
+	// the comparison as unknown, so the proof's uncertain branch stays.
+	checkRun(t, dir, []string{"--external-params", "signed"},
+		"signed:11: error: The minus after the operator < is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a < (-1).\n"+
+			advisory("signed", 16, "uncertain"), "", 1)
 }
 
 func TestLintExternalParametersContinueSupportedBranches(t *testing.T) {

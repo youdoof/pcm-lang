@@ -1,5 +1,5 @@
 {
-  "comment": "110-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator, {version} the version the runner expects (--expect-version, default dev). Per-OS overrides under expect_windows/expect_linux.",
+  "comment": "112-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator, {version} the version the runner expects (--expect-version, default dev). Per-OS overrides under expect_windows/expect_linux.",
   "cases": [
     {
       "name": "relative reference file",
@@ -1289,6 +1289,17 @@
         "stdout": "surplus-closer-bracket.txt:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.\n",
         "stderr": ""
       }
+    },
+{
+          "name": "a minus after an operator is not a sign",
+          "args": [
+                "sign-after-operator.txt"
+          ],
+          "expect": {
+                "exit": 1,
+                "stdout": "sign-after-operator.txt:1: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1).\nsign-after-operator.txt:2: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1).\nsign-after-operator.txt:3: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1).\n",
+                "stderr": ""
+          }
     }
   ]
 }
