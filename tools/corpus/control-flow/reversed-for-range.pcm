@@ -1,0 +1,52 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Quirk 86, a default warning: a for range whose start and end are plain
+// numbers, start above end, with no step or a plain positive step, counts up
+// from past its end, so the body never runs. A negated number counts as
+// plain, the keywords fold case, and a loop inside a block is read too. The
+// anti-examples below count down, run one pass, read a name, step by a name or
+// a sign (quirk 20's fault), step 0 (quirk 9's alone), or shift the split
+// (quirk 5's alone).
+
+for i = 5 to 1
+next i
+for i = 10 to 2 step 2
+next i
+FOR i = 2.5 TO 1
+next i
+for i = -1 to -5
+next i
+for i = 1 to -1
+next i
+if ready then
+    for i = 3 to 0
+    next i
+endif
+
+for i = 5 to 1 step -1
+next i
+for i = 1 to 5
+next i
+for i = 3 to 3
+next i
+for i = 5 to limit
+next i
+for i = 5 to 1 step stride
+next i
+for i = 5 to 1 step +1
+next i
+for i = (5) to 1
+next i
+for i = 5 to 1 step 0
+next i
+for i = 5 to maxSteps
+next i
+
+// expect: 10: warning: This for range 5 to 1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step.
+// expect: 12: warning: This for range 10 to 2 starts above its end, and its step 2 counts up. Swap the start and end values, or count down with a negative step.
+// expect: 14: warning: This for range 2.5 to 1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step.
+// expect: 16: warning: This for range -1 to -5 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step.
+// expect: 18: warning: This for range 1 to -1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step.
+// expect: 21: warning: This for range 3 to 0 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step.
+// expect: 35: error: The step value of this for header, +1, is not one expression. Write the header as for index = start to end, with an optional step increment.
+// expect: 39: warning: step 0 adds nothing to the index. Use a nonzero step.
+// expect: 41: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.

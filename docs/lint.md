@@ -171,6 +171,28 @@ This is a [shape check](#vocabulary): the literal token `step 0` fires it, while
 
 Default because the written token decides it: no value is evaluated, and a literal step of `0` is the documented increment written as nothing.
 
+### Reversed `for` range (warning)
+
+A `for` header whose start and end are plain numbers, with the start above the end, and with no step or a plain positive one:
+
+```text
+for bin = 5 to 1
+    count = bin
+next bin
+```
+
+```text
+job:1: warning: This for range 5 to 1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step.
+```
+
+A written positive step gets a message that names the step and stops at the defect: `for bin = 10 to 2 step 2` draws `This for range 10 to 2 starts above its end, and its step 2 counts up. Swap the start and end values, or count down with a negative step.`
+
+**Observed in CALYPSO:** a reversed range with the default step, a start already past the end, skipped the body entirely, and the statements after the loop ran as usual (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08; see [Count with `for`](reference/control-flow.md#count-with-for)). That a written positive step such as `step 2` also runs no pass follows the same rule, that the index counts up from its start, but it is unverified (not verified on an installed 2021 build), so that message states the shape and the fix without the outcome.
+
+This is a [shape check](#vocabulary). Both ends must be plain numbers, and a minus written before one counts (`for i = 1 to -1`). A field that is a name, a call, a group such as `(5)`, or any longer expression stays silent. A negative step counts down, so `for i = 5 to 1 step -1` is legal and silent. A `step 0` header keeps only the [`step 0`](#step-0-warning) warning. A header the [`for`-header split](#for-header-split-warning) flags, or a [malformed `for` header](#malformed-for-header-error), keeps only that finding. The warning is reported once per `for` line, and a loop whose `next` is missing still draws it.
+
+A warning, unlike the [reversed case range](#reversed-case-range-error) error, because the same two values are a legal range once the step is negative: the fix may be a missing `step -1` rather than swapped values. Default because two plain numbers and the step's sign decide it, and no value is evaluated.
+
 ### `next` with no open `for` (error)
 
 A `next` line appears where no `for` block is open: at the top level, or inside an `if`, `repeat` or `selectCase` body with no loop around it. A bare `next` and a `next` with any text after it draw the same error:
