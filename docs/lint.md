@@ -1240,9 +1240,39 @@ job:4: error: The == on this line takes the unparenthesized or on its left, so t
 job:5: error: The <= on this line takes the unparenthesized <= on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.
 ```
 
-The check reads the same expression slots as the [sign-after-an-operator](#sign-after-an-operator-error) check, and reports the outermost such operator on each line. Some shapes read as written and stay silent: `count > 0 and ready`, a parenthesized comparison such as `(offset > 0) and (ready > 0)`, and a chain of `and` and `or` alone, which the [`and`/`or` mixing](#andor-mixing-warning) warning reads under `--extra-warnings`. Arithmetic on the left of a comparison is the [warning above](#comparison-with-unparenthesized--or---warning), and a line with this error does not draw that warning too. Case lines are not checked by this rule yet: their parts keep the warning above until their own rule lands.
+The check reads the same expression slots as the [sign-after-an-operator](#sign-after-an-operator-error) check, and reports the outermost such operator on each line. Some shapes read as written and stay silent: `count > 0 and ready`, a parenthesized comparison such as `(offset > 0) and (ready > 0)`, and a chain of `and` and `or` alone, which the [`and`/`or` mixing](#andor-mixing-warning) warning reads under `--extra-warnings`. Arithmetic on the left of a comparison is the [warning above](#comparison-with-unparenthesized--or---warning), and a line with this error does not draw that warning too. Case lines are not checked by this rule: a case bound with this shape is the [case-bound error](#case-bound-with-an-unparenthesized-operator-error)'s instead.
 
 **Documented:** the manual writes the operands of `and` and `or` in parentheses, `(Expression1) and (Expression2)`, and states no precedence between comparisons and logical operators ("Logical operators," pp. 1-62–1-63); each comparison operator yields the truth value of its comparison ("Arithmetic and comparative operators in PCM," p. 1-61). The linter reads the line from left to right, so `offset > 0 and ready > 0` is not `(offset > 0) and (ready > 0)`. That PCM takes the same left-to-right reading, and what it then computes, is unverified (not verified on an installed 2021 build).
+
+Default because the written line misgroups under the linter's own left-to-right grouping, and the fix costs only parentheses.
+
+### Case bound with an unparenthesized operator (error)
+
+A case range's upper bound, and the text after `is`, go into the comparison the selection builds on the test, with no parentheses around them. A bound that holds an unparenthesized `+`, `-`, comparison, `and`, or `or` is read from left to right with that comparison, and a range's upper bound that starts with a minus follows the comparison's operator with no operand before it. The check reads each case part and reports the first such part on a line:
+
+```text
+selectCase r
+case 1 to n - 1
+  r = 1
+case -10 to -5
+  r = 2
+case is > n - 1
+  r = 3
+case is >8 and number < 11
+  r = 4
+endSelect
+```
+
+```text
+job:2: error: The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1).
+job:4: error: The minus that starts this case range's upper bound follows the comparison the case builds, so it has no operand before it. Put the bound in parentheses, as in case -10 to (-5).
+job:6: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1).
+job:8: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1).
+```
+
+**Linter-only:** the parser's grouping model reads an unparenthesized bound the way it reads any unparenthesized expression, from left to right, so the test is compared with the start of the bound and the rest applies to that result ([Precedence and grouping](grammar.md#precedence-and-grouping)). What CALYPSO does with such a bound is unverified (not verified on an installed 2021 build). The message states the defect and the fix.
+
+A lower bound and an exact value stay silent, and so does a bound in parentheses, such as `case 1 to (n - 1)` or `case is > (n - 1)`, or a bound with only `*` or `/`, such as `case 1 to 2*n`. A minus that follows an `is` comparison's operator, as in `case is < -5`, is the [sign-after-an-operator](#sign-after-an-operator-error) error instead. An exact value part keeps the [arithmetic warning](#comparison-with-unparenthesized--or---warning), and a line this error reports loses that warning. The selection also tests its test again for each part it tries; that is recorded as a silence in the grammar, quirk 78.
 
 Default because the written line misgroups under the linter's own left-to-right grouping, and the fix costs only parentheses.
 

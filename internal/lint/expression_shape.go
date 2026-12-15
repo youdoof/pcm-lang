@@ -48,6 +48,18 @@ const comparisonAdditiveMessage = "The comparison and the unparenthesized + or -
 // fix; the guide carries the unverified runtime prose.
 const truthGroupingMessage = "The %s on this line takes the unparenthesized %s on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own."
 
+// caseRangeBoundMessage, caseBoundSignMessage and caseIsTailMessage state
+// quirk 77's three shapes: a range's upper bound with an unparenthesized
+// flat-tier operator, a range's upper bound that starts with a minus, and an
+// is tail whose rebuilt comparison takes a truth value on its left. The case
+// compares the test with the start of the bound and applies the rest to that
+// result; the guide carries the unverified runtime prose.
+const caseRangeBoundMessage = "The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1)."
+
+const caseBoundSignMessage = "The minus that starts this case range's upper bound follows the comparison the case builds, so it has no operand before it. Put the bound in parentheses, as in case -10 to (-5)."
+
+const caseIsTailMessage = "The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1)."
+
 // stmtExprUnits returns the expressions of one statement the parser carried
 // as tree nodes, in the order the line scan read them: a condition slot's
 // tree, a sound for header's start, end and step trees, or an indexed
@@ -153,6 +165,18 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 					Line:    line.number,
 					Kind:    Error,
 					Message: fmt.Sprintf(truthGroupingMessage, outer, inner),
+				})
+				return
+			}
+		}
+		// A case line whose bound or is tail the case's rebuilt comparison
+		// misgroups is quirk 77's alone: quirk 31's warning gives way to it.
+		if stmt.Kind == syntax.Case {
+			if message, found := caseBoundMessage(stmt); found {
+				findings = append(findings, Finding{
+					Line:    line.number,
+					Kind:    Error,
+					Message: message,
 				})
 				return
 			}
@@ -503,4 +527,49 @@ func casePartUnits(stmt *syntax.Stmt) []*syntax.Expr {
 		units = append(units, part.Exprs()...)
 	}
 	return units
+}
+
+// caseBoundMessage returns quirk 77's message for the first part of a case
+// line whose bound the case's rebuilt comparison misgroups, in written order.
+// A range's upper bound is inserted after the comparison, so a leading minus
+// there follows an operator, and an unparenthesized flat-tier operator in it
+// groups with the comparison from left to right. A lower bound is inserted
+// before the test, so it reads in written order and stays silent; an exact
+// value is parenthesized and stays silent too. An is tail misgroups when its
+// comparison takes a truth value on its left, which the rebuilt tree shows
+// as a truth-grouping shape, and the test placeholder never does. The caller
+// passes only lines whose every part parsed.
+func caseBoundMessage(stmt *syntax.Stmt) (string, bool) {
+	for _, part := range stmt.Parts {
+		switch part.Kind {
+		case syntax.CaseRange:
+			if part.Hi.Kind == syntax.UnaryExpr && part.Hi.Text == "-" {
+				return caseBoundSignMessage, true
+			}
+			if flatTierOutside(part.Hi) {
+				return caseRangeBoundMessage, true
+			}
+		case syntax.CaseIs:
+			if _, _, found := truthGroupingFirst([]*syntax.Expr{part.Value}); found {
+				return caseIsTailMessage, true
+			}
+		}
+	}
+	return "", false
+}
+
+// flatTierOutside reports whether an unparenthesized flat-tier operator, a
+// comparison, +, -, and, or, sits in the expression outside every group. The
+// parser reads those operators left to right with the comparison they are
+// inserted beside, so the flat tier inside a case bound misgroups; a power or
+// product does not. A group, call, or index holds its own operators, so the
+// descent stops at any node that is not a binary operator.
+func flatTierOutside(e *syntax.Expr) bool {
+	if e.Kind != syntax.BinaryExpr {
+		return false
+	}
+	if isComparisonOperator(e.Text) || e.Text == "+" || e.Text == "-" || isAndExpr(e) || isOrExpr(e) {
+		return true
+	}
+	return flatTierOutside(e.X) || flatTierOutside(e.Y)
 }

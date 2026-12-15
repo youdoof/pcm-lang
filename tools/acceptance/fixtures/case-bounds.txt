@@ -1,0 +1,10 @@
+n = 5
+r = 0
+selectCase r
+case 1 to n - 1
+r = 1
+case 1 to (n - 1)
+r = 2
+case is > n - 1
+r = 3
+endSelect

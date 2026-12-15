@@ -25,10 +25,11 @@ func TestCasePartTreesKeepFindings(t *testing.T) {
 		want   []Finding
 	}{
 		{"an is tail mixing a comparison with -", caseLines("case is > n - 1"),
-			[]Finding{{4, Warning, comparisonAdditiveMessage}}},
+			[]Finding{caseIsTailAt(4)}},
 		{"an is tail with a second comparison", caseLines("case is > 1 + 2 < 3"),
-			[]Finding{{4, Warning, comparisonAdditiveMessage}}},
-		{"a range upper bound with - is silent here", caseLines("case 1 to n - 1"), nil},
+			[]Finding{caseIsTailAt(4)}},
+		{"a range upper bound with - is quirk 77's", caseLines("case 1 to n - 1"),
+			[]Finding{caseRangeBoundAt(4)}},
 		{"and with or in an is tail", caseLines("case is > a and b or c"),
 			[]Finding{{4, Warning, andOrGroupingMessage}}},
 		{"chained power in a value", caseLines("case 2**3**2"),

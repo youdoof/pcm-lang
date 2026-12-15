@@ -1,5 +1,5 @@
 {
-  "comment": "112-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator, {version} the version the runner expects (--expect-version, default dev). Per-OS overrides under expect_windows/expect_linux.",
+  "comment": "114-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator, {version} the version the runner expects (--expect-version, default dev). Per-OS overrides under expect_windows/expect_linux.",
   "cases": [
     {
       "name": "relative reference file",
@@ -1309,6 +1309,17 @@
       "expect": {
         "exit": 1,
         "stdout": "truth-grouping.txt:1: error: The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.\ntruth-grouping.txt:3: error: The + on this line takes the unparenthesized < on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "case bounds with an unparenthesized operator are a default error",
+      "args": [
+        "case-bounds.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "case-bounds.txt:4: error: The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1).\ncase-bounds.txt:8: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1).\n",
         "stderr": ""
       }
     }

@@ -1,0 +1,45 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A case range's upper bound, or the text after is, that holds an unparenthesized
+// + - or comparison, and a range's upper bound that starts with a minus, group
+// with the case's own comparison from left to right. Lower bounds, exact values,
+// parenthesized bounds, and a bound with * alone stay silent.
+
+n = 5
+r = 0
+selectCase r
+case 1 to n - 1
+r = 1
+case -10 to (-5)
+r = 2
+case 1 to (n - 1)
+r = 3
+case -10 to -5
+r = 4
+case is > n - 1
+r = 5
+case is < (n - 1)
+r = 6
+case is >8 and number < 11
+r = 7
+case 1 to 2*n
+r = 8
+case -10 to 5
+r = 9
+case is > (n - 1)
+r = 10
+case 2 to n*2 - 1
+r = 11
+case n - 1 to 9
+r = 12
+case is > 1 + 2, 4 to 6
+r = 13
+caseElse
+r = 14
+endSelect
+
+// expect: 10: error: The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1).
+// expect: 16: error: The minus that starts this case range's upper bound follows the comparison the case builds, so it has no operand before it. Put the bound in parentheses, as in case -10 to (-5).
+// expect: 18: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1).
+// expect: 22: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1).
+// expect: 30: error: The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1).
+// expect: 34: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1).
