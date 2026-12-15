@@ -111,7 +111,7 @@ readme-not-pcm.txt: note: No PCM block keywords or assignments recognized in thi
 
 ### Build and test
 
-From the repository root in a POSIX shell with Go 1.24.4:
+From the repository root in a POSIX shell with Go 1.24.0 or later (the version `go.mod` names):
 
 ```sh
 go test -count=1 ./...
