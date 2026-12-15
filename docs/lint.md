@@ -742,6 +742,31 @@ A backward `goto` inside an `if`, a loop body, or a `case` branch is silent, and
 
 Default because the written lines between the label and the jump decide it.
 
+### `goto` out of a `repeat` body (warning)
+
+A `goto` inside a `repeat` body names a label that no line of that body can catch:
+
+```text
+n = 0
+repeat
+    n = n + 1
+    goto out
+until n > 3
+out:
+```
+
+```text
+job:4: warning: This goto leaves the repeat at line 2: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition.
+```
+
+A pending jump skips the rest of the body, but the `until` condition is still tested at the end of the pass. If the condition is false, the next pass starts with the jump still pending, so the whole body is skipped again and nothing it would change can change. Whether the condition is already true at that test is decided at run time, so the warning names the risk, not a certain hang. The message names the innermost `repeat` the jump leaves.
+
+**Linter-only:** the manual says that a `repeat` loop tests its condition after the definition runs and ends when the condition is fulfilled ("PCM functions: Conditions/Loops," `repeat_until`, p. 1-127). That the test still runs while a jump skips the body is not verified on an installed 2021 build. A run that never ends is no safe check, so the check ships as a warning.
+
+A label later in the same body, or inside a block of the body after the `goto`, catches the jump and is silent. A label earlier in the same body is silent too, because the next pass reaches it. A jump out of a `for` body is silent, and so is a `goto` that no path reaches. A `goto` whose destination no label spells draws [`goto` with no label](#goto-with-no-label-error) alone.
+
+Default because the written nesting of the jump and its labels decides it.
+
 ### Unclosed function definition (error)
 
 A `defineFunctionStart` line opens a function definition that no later `defineFunctionEnd` line closes:

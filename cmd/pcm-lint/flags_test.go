@@ -51,6 +51,7 @@ Default checks (always on):
   goto to a label in a block (warning) — every label with the goto's destination sits inside a block the jump cannot reach: a jump finds a label after it in its own block or an enclosing one, or at the top level.
   goto misread by a repeated label (warning) — a goto back to an earlier label lands on the first top-level label with that text, not on a nearer copy written between it and the goto.
   backward goto with no way out (warning) — a top-level goto jumps back to an earlier top-level label with no other goto between them, so nothing can leave the lines in between.
+  goto out of a repeat body (warning) — a goto inside a repeat body names a label outside it; until is still tested after each pass while the jump skips the body, so the loop never ends unless its condition is already true.
   digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.
   two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.
   invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.

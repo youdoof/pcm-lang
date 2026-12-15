@@ -1,0 +1,66 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A goto inside a repeat body whose destination no label in that body can
+// catch leaves the body pending: every later pass skips the body, but the
+// until condition is still tested after each one, so the loop never ends
+// unless the condition is already true. The anti-examples keep a label later
+// in the same body, a label later in a block inside the body, a jump out of
+// a for body, and a jump out that never runs.
+
+n = 0
+repeat
+n = n + 1
+goto out
+until n > 3
+out:
+
+repeat
+n = n + 1
+if n > 5 then
+goto past
+endif
+until n > 9
+past:
+
+repeat
+repeat
+n = n + 1
+goto onward
+until n > 2
+onward:
+n = n - 1
+until n > 4
+
+repeat
+n = n + 1
+if n > 5 then
+goto skip
+endif
+x = n
+skip:
+until n > 9
+
+repeat
+if n > 5 then
+goto inner
+n = 0
+inner:
+endif
+n = n + 1
+until n > 9
+
+for i = 1 to 3
+goto after
+next i
+after:
+
+repeat
+n = n + 1
+goto again
+goto gone
+again:
+until n > 9
+gone:
+
+// expect: 12: warning: This goto leaves the repeat at line 10: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition.
+// expect: 19: warning: This goto leaves the repeat at line 16: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition.
+// expect: 27: warning: This goto leaves the repeat at line 25: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition.
