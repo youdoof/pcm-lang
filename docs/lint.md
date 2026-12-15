@@ -642,6 +642,106 @@ The destination is label text, never an expression, so this warning is the only 
 
 Default-on because the shape is unambiguous; the warning kind follows the missing manual rule, not the certainty of the shape.
 
+### `goto` with no label (error)
+
+A `goto` names a destination that no label in the script spells exactly. Matching includes case and leading zeros, so `goto Done` does not find `done:`, and `goto 020` does not find `20`:
+
+```text
+state = "Ready"
+goto packdone
+state = "Waiting"
+packDone:
+message(state)
+```
+
+```text
+job:2: error: This goto names packdone, but the label at line 4 is packDone, and a jump matches label text exactly, case included. Write goto packDone, or rename the label.
+```
+
+When no label differs only in case, the message says that no label has the text: `This goto names done, but no label in the script has that text. Add the label at the top level, or correct the destination.`
+
+**Linter-only:** the [control-flow reference](reference/control-flow.md#jump-with-goto) defines a jump's target as a label with exactly the destination's text, so a destination that no label spells is outside that form. The finding rests on the text alone and makes no claim about the run. What CALYPSO does with such a jump is unverified (not verified on an installed 2021 build).
+
+Labels are searched at every depth: a destination whose label exists only inside a block draws the [label-in-a-block](#goto-to-a-label-in-a-block-warning) warning instead. A `goto` with no destination or more than one draws only [`goto` without one destination](#goto-without-one-destination-warning).
+
+Default because the written destination and labels decide it.
+
+### `goto` to a label in a block (warning)
+
+A `goto` names a label that exists, but every label with that text sits inside a block the jump cannot reach:
+
+```text
+goto retry
+for i = 1 to 3
+    retry:
+    x = i
+next i
+```
+
+```text
+job:1: warning: The label retry at line 3 is inside the for at line 2, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block.
+```
+
+A pending jump skips statements until a label with its text, and it does not enter a block it skips. It finds the first such label after it in its own block or in a block that encloses it, then on a later pass an earlier label in the loop body it runs in, and otherwise the first top-level label, by starting the script again. A label in the other branch of the jump's `if`, in another `case` branch, or in a sibling block cannot catch it. The message names the first label with the destination's text, and the outermost block holding it that the `goto` is not inside.
+
+**Linter-only:** the linter's jump model follows the [control-flow reference](reference/control-flow.md#jump-with-goto), and that a pending jump does not enter a block to look for a label is stated there as unverified. The manual does not describe jumps, so the check ships as a warning (not verified on an installed 2021 build).
+
+A forward jump to a label later in the same branch, and a jump back to a label earlier in the same loop body, are silent. When a block holding the label never reaches its closer, the [missing-terminator error](#missing-block-terminator-error) reports that block and this warning stays silent, because the nesting is not the one the author wrote.
+
+Default because the written nesting decides it.
+
+### `goto` misread by a repeated label (warning)
+
+A `goto` jumps back to a label written more than once at the top level, and the copy it lands on is not the nearest one:
+
+```text
+count = 0
+loop:
+count = count + 1
+if count > 2 then
+    goto finish
+endif
+loop:
+goto loop
+finish:
+```
+
+```text
+job:8: warning: This goto lands on the label loop at line 2, not the nearer one at line 7: a jump back finds the first label with that text. Give the two labels different names.
+```
+
+A jump with no matching label after it starts the script again and stops at the first label with its text, so a copy written between that label and the `goto` is passed over. The message names the copy nearest the `goto`.
+
+**Linter-only:** the restart from the top is the [control-flow reference](reference/control-flow.md#jump-with-goto)'s unverified account of a jump to an earlier label, and the manual does not describe jumps, so the check ships as a warning (not verified on an installed 2021 build).
+
+A repeated label that only forward jumps use is silent: each forward jump finds the next copy. A nearer copy inside a block is not counted, because a jump from outside the block does not reach it.
+
+Default because the order of the written labels decides it.
+
+### Backward `goto` with no way out (warning)
+
+A top-level `goto` jumps back to an earlier top-level label, and no other `goto` sits anywhere between the label and the jump:
+
+```text
+n = 0
+ready:
+n = n + 1
+message(n)
+goto ready
+```
+
+```text
+job:5: warning: This goto jumps back to the label ready at line 2 with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump.
+```
+
+The usual loop written with jumps has a conditional `goto` between the label and the jump back, such as `if n > 3 then` / `goto done` / `endif`. Any `goto` with a destination, at any depth between the two lines, counts as a way out, because conditions are not evaluated.
+
+**Linter-only:** the [control-flow reference](reference/control-flow.md#jump-with-goto) says that a jump to an earlier label starts a new pass and skips statements until that label, stated there as unverified. A run that never ends is no safe check on an installed build, so the check ships as a warning (not verified on an installed 2021 build).
+
+A backward `goto` inside an `if`, a loop body, or a `case` branch is silent, and so is one that no path reaches. A call that runs a function the script defines with `defineFunctionStart` is the one way out the check cannot see, if that function's body holds a jump.
+
+Default because the written lines between the label and the jump decide it.
+
 ### Unclosed function definition (error)
 
 A `defineFunctionStart` line opens a function definition that no later `defineFunctionEnd` line closes:

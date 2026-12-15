@@ -1,0 +1,19 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A goto whose destination matches no label anywhere in the script, compared
+// exactly, case and leading zeros included. A label that differs only in case
+// is named in the message. The anti-examples keep a forward jump to a named
+// label, a jump to a numbered label, and a degraded goto, which quirk 21 owns.
+
+state = "Ready"
+goto packDone
+goto Finish
+goto 020
+goto list(1
+state = "Waiting"
+packDone:
+finish:
+20
+
+// expect: 9: error: This goto names Finish, but the label at line 14 is finish, and a jump matches label text exactly, case included. Write goto finish, or rename the label.
+// expect: 10: error: This goto names 020, but no label in the script has that text. Add the label at the top level, or correct the destination.
+// expect: 11: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.

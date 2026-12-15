@@ -110,8 +110,8 @@ sin(2)
 SIN = 3
 for Index = 1 to 10
 next Index
-ready:
 goto ready
+ready:
 READY = 1
 `)
 	checkRun(t, dir, []string{"-x", "quiet.para"}, "", "", 0)

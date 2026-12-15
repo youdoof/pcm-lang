@@ -97,4 +97,4 @@ packDone:
 message(state)
 ```
 
-The forward jump skips the second assignment and resumes after `packDone:`, so the message is `Ready`. A jump to an earlier label starts a new pass through the script and skips statements until that label. A pending jump does not enter a branch or loop to look for a label inside it. If a destination is missing or misspelled, PCM can keep searching without reaching the end of the script; there is no missing-label warning on that path.
+The forward jump skips the second assignment and resumes after `packDone:`, so the message is `Ready`. A jump to an earlier label starts a new pass through the script and skips statements until that label. A pending jump does not enter a branch or loop to look for a label inside it. If a destination is missing or misspelled, PCM can keep searching without reaching the end of the script; there is no missing-label warning on that path. The linter reports a destination no label spells, a label a jump cannot reach, a jump back misread by a repeated label, and a jump back with no way out; see the [linter guide](../lint.md#goto-with-no-label-error).

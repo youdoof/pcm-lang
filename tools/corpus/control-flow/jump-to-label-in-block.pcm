@@ -1,0 +1,45 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A pending jump does not enter a block to look for a label: it finds a label
+// after it in its own block or an enclosing one, an earlier label in a loop
+// body on a later pass, or a top-level label by starting again from the top.
+// A goto whose only matching labels sit elsewhere is reported, naming the
+// outermost block holding the label that the goto is not inside. The
+// anti-examples keep a forward jump within one branch, a jump back to a label
+// earlier in the same loop body, and a label inside a block that never closes,
+// which the missing-terminator error reports instead.
+
+goto retry
+for i = 1 to 3
+if i > 1 then
+retry:
+endif
+next i
+
+if ready then
+goto inside
+endif
+if done then
+inside:
+endif
+
+if ready then
+goto skip
+x = 1
+skip:
+endif
+
+for j = 1 to 3
+again:
+x = j
+if x < 2 then
+goto again
+endif
+next j
+
+goto late
+if open then
+late:
+
+// expect: 11: warning: The label retry at line 14 is inside the for at line 12, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block.
+// expect: 19: warning: The label inside at line 22 is inside the if at line 21, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block.
+// expect: 40: error: Missing endif for this if block.
