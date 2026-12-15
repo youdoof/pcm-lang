@@ -1,0 +1,4 @@
+grid[1][2] = 5
+x = grid[1] + grid[2]
+x = max(a, b)[1]
+x = offsets[max(a, b)]
