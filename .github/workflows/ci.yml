@@ -50,6 +50,11 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # The release job runs the unit tests on Windows too; CI must run them
+      # there first, or a Windows-only failure surfaces only at release time.
+      - name: Test
+        run: go test -count=1 ./...
+
       - name: Build
         shell: bash
         run: |

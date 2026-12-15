@@ -18,7 +18,7 @@ func TestCommittedCatalogMatchesPage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(got, want) {
+	if !bytes.Equal(normalizeEOL(got), want) {
 		t.Error("internal/lint/catalog_gen.go is stale: run go generate ./internal/lint")
 	}
 }
@@ -51,6 +51,31 @@ func TestParsePage(t *testing.T) {
 	}
 	if strings.Join(outside, ",") != "defineCFAttribute,and" {
 		t.Errorf("outside = %v, want [defineCFAttribute and]", outside)
+	}
+}
+
+// A Windows checkout with line-ending conversion hands the page to the
+// generator with CRLF endings; the page must parse the same as its LF form.
+func TestParsePageAcceptsCRLF(t *testing.T) {
+	page := "# Built-in functions\n\n## Counts\n\n| Group | Names |\n\n" +
+		"## Mathematical functions\n\n" + header +
+		"| `abs` | General math | — | Observed in CALYPSO | — |\n\n" +
+		"## Measurement-specific and measurement plan-specific functions\n\n" + header +
+		"| `defineCFAttribute` | Measurement plan | — | Neither label | — |\n\n" +
+		"## Control-flow keywords\n\n" + header +
+		"| `for_next` | Control flow | — | Documented | — |\n\n" +
+		"## Logical operators without function-table rows\n\n" + header +
+		"| `and` | Logical operator | — | Documented | — |\n"
+	lf, _, err := parsePage(page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	crlf, _, err := parsePage(strings.ReplaceAll(page, "\n", "\r\n"))
+	if err != nil {
+		t.Fatalf("CRLF page: %v", err)
+	}
+	if len(crlf) != len(lf) || len(lf) != 2 || crlf[0] != lf[0] || crlf[1] != lf[1] {
+		t.Fatalf("CRLF entries = %v, want %v", crlf, lf)
 	}
 }
 
