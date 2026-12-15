@@ -31,8 +31,39 @@ func TestConditionVerdict(t *testing.T) {
 				{1, Error, "The condition of this if header, = 1," + ifFix},
 				{1, Warning, fmt.Sprintf(keywordNameMessage, "if")},
 			}},
-		{"until = inside its repeat stays with the closing-word question", "repeat\nuntil = 3\n",
-			[]Finding{{2, Warning, fmt.Sprintf(keywordNameMessage, "until")}}},
+		// Inside its repeat an until that starts with = closes the loop with a
+		// condition that is not one expression: quirk 67 reports it, with the
+		// sentence that says the line closes the loop. -x adds quirk 25 beside.
+		{"until = inside its repeat is quirk 67 with the closer hint", "repeat\nuntil = 3\n",
+			[]Finding{
+				{2, Error, "The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until."},
+				{2, Warning, fmt.Sprintf(keywordNameMessage, "until")},
+			}},
+		{"until =3 inside its repeat is quirk 67 with the closer hint", "repeat\nuntil =3\n",
+			[]Finding{
+				{2, Error, "The condition of this until line, =3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until."},
+				{2, Warning, fmt.Sprintf(keywordNameMessage, "until")},
+			}},
+		{"until == inside its repeat is quirk 67 without the hint", "repeat\nuntil == 3\n",
+			[]Finding{
+				{2, Error, "The condition of this until line, == 3, is not one expression. Write the condition as one expression, such as count > 0."},
+				{2, Warning, fmt.Sprintf(keywordNameMessage, "until")},
+			}},
+		{"UNTIL = inside its repeat is quirk 67 in any case", "repeat\nUNTIL = 3\n",
+			[]Finding{
+				{2, Error, "The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until."},
+				{2, Warning, fmt.Sprintf(keywordNameMessage, "until")},
+			}},
+		// A top-level until = is an assignment, not a closer: no verdict, and
+		// -x adds only quirk 25's name warning.
+		{"a top-level until = gets no verdict", "until = 3\n",
+			[]Finding{{1, Warning, "The name until is spelled like the keyword until; inside an open repeat block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword."}}},
+		{"an until with one-expression condition inside its repeat stays silent", "repeat\nuntil x == 3\n", nil},
+		{"glued =< inside its repeat keeps quirk 44", "repeat\nuntil =< 3\n",
+			[]Finding{
+				{2, Error, "The operator characters =< are written together, and PCM has no =< operator. To compare, write <=."},
+				{2, Warning, fmt.Sprintf(keywordNameMessage, "until")},
+			}},
 		// A miscased then is swallowed by the condition. Naming it is the
 		// miscased-word rule's (CLS-R8), so the verdict stays silent.
 		{"a miscased then stays with the miscased-word rule", "x = 1\nif x THEN\nendif\n",

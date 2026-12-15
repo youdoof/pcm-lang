@@ -1,0 +1,30 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// The condition verdict for an until that closes its repeat with a condition
+// starting with =: that condition is not one expression, so quirk 67 reports
+// the closer. A condition that starts with a single = also gets the sentence
+// saying the line closes the loop; == does not. An until whose condition is
+// one expression, and a top-level until = 3 (an assignment, quirk 17), stay
+// silent.
+
+count = 1
+repeat
+count = count + 1
+until = 3
+repeat
+count = count + 1
+until =3
+repeat
+count = count + 1
+until == 3
+repeat
+count = count + 1
+UNTIL = 3
+repeat
+count = count + 1
+until x == 3
+until = 3
+
+// expect: 12: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.
+// expect: 15: error: The condition of this until line, =3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.
+// expect: 18: error: The condition of this until line, == 3, is not one expression. Write the condition as one expression, such as count > 0.
+// expect: 21: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.

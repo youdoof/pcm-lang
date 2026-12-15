@@ -14,19 +14,16 @@ import (
 const (
 	conditionVerdictMessage = "The condition of this %s, %s, is not one expression. Write the condition as one expression, such as count > 0."
 	testVerdictMessage      = "The test of this selectCase line, %s, is not one expression. Write the test as one expression, such as a name or a call."
+	// untilCloserHint is added to quirk 67's message for an until whose
+	// condition starts with a lone =. It describes how the line is read and
+	// makes no claim about what a run does.
+	untilCloserHint = " Inside a repeat this line closes the loop; to assign a value, use a name other than until."
 )
 
 // conditionVerdictFinding reports quirk 67's error for a statement whose
 // condition slot the parser could not read as one expression (CondFailed).
 func conditionVerdictFinding(stmt *syntax.Stmt) (Finding, bool) {
 	if !stmt.CondFailed {
-		return Finding{}, false
-	}
-	if stmt.Kind == syntax.Until && strings.HasPrefix(stmt.Condition, "=") {
-		// until = 3 is a closing word followed by a lone =: whether it
-		// assigns to a name inside its own block is an open question
-		// (the closing-word tickets), and the line stays silent until
-		// that is decided.
 		return Finding{}, false
 	}
 	if _, miscased := syntax.MiscasedThen(stmt.Condition); stmt.Kind == syntax.If && miscased {
@@ -59,5 +56,17 @@ func conditionVerdictFinding(stmt *syntax.Stmt) (Finding, bool) {
 	case syntax.SelectCase:
 		return Finding{stmt.Line, Error, fmt.Sprintf(testVerdictMessage, stmt.Condition)}, true
 	}
-	return Finding{stmt.Line, Error, fmt.Sprintf(conditionVerdictMessage, where, stmt.Condition)}, true
+	message := fmt.Sprintf(conditionVerdictMessage, where, stmt.Condition)
+	if stmt.Kind == syntax.Until && startsWithLoneEquals(stmt.Condition) {
+		// An until that starts with a lone = is the loop's closer with = in
+		// its condition: say the line closes the loop, not that it assigns.
+		message += untilCloserHint
+	}
+	return Finding{stmt.Line, Error, message}, true
+}
+
+// startsWithLoneEquals reports whether a condition starts with = and not ==.
+func startsWithLoneEquals(condition string) bool {
+	trimmed := strings.TrimSpace(condition)
+	return strings.HasPrefix(trimmed, "=") && !strings.HasPrefix(trimmed, "==")
 }

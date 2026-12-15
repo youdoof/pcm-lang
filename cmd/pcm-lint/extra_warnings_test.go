@@ -137,10 +137,12 @@ func TestLintClosingWordsAsNames(t *testing.T) {
 	// Inside an open if, else = 1 is the else branch word with text after
 	// it (quirk 49); inside an open selectCase, case = 1 is a case whose
 	// match starts with a comparison operator and has no is (quirk 50).
-	// until = 3 inside its repeat stays silent by default.
+	// until = 3 inside its repeat closes the loop with a condition that is
+	// not one expression: quirk 67 reports it by default (ticket 65).
+	untilCloser := "inblock.para:3: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.\n"
 	caseMissingIs := "inblock.para:5: error: This case match = 1 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 1.\n"
 	elseTail := "inblock.para:10: error: This else line has text after else. Move it to its own line inside the else branch.\n"
-	checkRun(t, dir, []string{"top.para", "inblock.para"}, caseMissingIs+elseTail, "", 1)
+	checkRun(t, dir, []string{"top.para", "inblock.para"}, untilCloser+caseMissingIs+elseTail, "", 1)
 	checkRun(t, dir, []string{"-x", "top.para", "inblock.para"},
 		name(1, "until", "repeat")+
 			name(2, "case", "selectCase")+
@@ -148,6 +150,7 @@ func TestLintClosingWordsAsNames(t *testing.T) {
 			name(4, "else", "if")+
 			name(5, "endif", "if")+
 			name(7, "endSelect", "selectCase")+
+			untilCloser+
 			statement(3, "until")+
 			caseMissingIs+
 			statement(5, "case")+

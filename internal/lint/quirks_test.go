@@ -270,13 +270,21 @@ func TestQuirkFindings(t *testing.T) {
 			// Inside a block of its own kind the word keeps its closer
 			// reading, so the shape still pairs and its findings still come
 			// from the statement it closes.
+			// The pairing is sound; the closer's = 3 condition is not one
+			// expression, so quirk 67 reports it (ticket 65).
 			name:   "an until assigned inside its repeat still closes it",
 			source: "repeat\nx = 1\nuntil = 3\ny = 2\n",
+			want:   []Finding{{3, Error, "The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until."}},
 		},
 		{
-			name:   "a crossed until assigned under an if inside a repeat is quirk 17's error",
+			name: "a crossed until assigned under an if inside a repeat is quirk 17's error",
+			// Quirk 67 also reads the crossed closer's condition, as it does
+			// for a crossed until a a.
 			source: "repeat\nif a then\nuntil = 3\n",
-			want:   []Finding{{3, Error, "This until closes the if block opened at line 2. Close each block with its own closing keyword."}},
+			want: []Finding{
+				{3, Error, "This until closes the if block opened at line 2. Close each block with its own closing keyword."},
+				{3, Error, "The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until."},
+			},
 		},
 		{
 			name:   "a goto without a destination is quirk 21's warning",
