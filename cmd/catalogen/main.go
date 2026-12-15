@@ -71,6 +71,7 @@ type entry struct {
 // parsePage returns the catalog rows of the page and the names it lists
 // outside the function tables, each in page order.
 func parsePage(page string) ([]entry, []string, error) {
+	page = string(normalizeEOL([]byte(page)))
 	var entries []entry
 	var outside []string
 	seen := map[string]bool{}
@@ -158,3 +159,7 @@ func main() {
 		os.Exit(1)
 	}
 }
+
+// normalizeEOL turns CRLF line endings into LF. A Windows checkout with
+// line-ending conversion gives the page and the generated file CRLF.
+func normalizeEOL(b []byte) []byte { return bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n")) }
