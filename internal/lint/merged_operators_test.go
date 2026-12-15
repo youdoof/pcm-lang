@@ -118,8 +118,8 @@ func TestMergedOperatorFindings(t *testing.T) {
 		{"a run of three keeps the value-slot error", "x = 2***3", []Finding{
 			{1, Error, valueNotExpressionMessage},
 		}},
-		{"a spaced sign is silent", "x = 3 - -1", nil},
-		{"a sign after a two-character operator is silent", "x = a>=-1", nil},
+		{"a spaced sign is not a pair", "x = 3 - -1", []Finding{signAfterAt(1, "-")}},
+		{"a sign after a two-character operator is not a pair", "x = a>=-1", []Finding{signAfterAt(1, ">=")}},
 		{"a valid pair is silent", "x = a<>b", nil},
 		{"a quoted pair is silent", `label = "a*-b"`, nil},
 		{"a first-= split line keeps quirk 42", "total == a*-1", []Finding{

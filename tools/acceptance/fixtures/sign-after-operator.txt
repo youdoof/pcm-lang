@@ -1,0 +1,4 @@
+x = a >= -1
+total = 2**-3
+if offset == -1 then
+endif

@@ -31,3 +31,5 @@ message(offset * (-1))
 // expect: 15: error: PCM has no += assignment: the linter splits the line at the =, so + is left at the end of the target. Write the full form, such as total = total + 1.
 // expect: 16: error: The linter splits this line at its first =, so the value starts with *, an operator with no operand before it. Write the value as one expression.
 // expect: 17: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1).
+// expect: 19: error: The minus after the operator - is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a - (-1).
+// expect: 20: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1).

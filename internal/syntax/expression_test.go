@@ -162,9 +162,19 @@ func TestParseExpressionUnary(t *testing.T) {
 			want:   "((-a) + b)",
 		},
 		{
-			name:   "unary minus applies before power",
+			name:   "a leading minus is subtraction from zero in the flat tier, after power",
 			source: "x = -2**2\n",
-			want:   "((-2) ** 2)",
+			want:   "(-(2 ** 2))",
+		},
+		{
+			name:   "a leading minus takes the whole multiplication",
+			source: "x = -a * b\n",
+			want:   "(-(a * b))",
+		},
+		{
+			name:   "a sign after an operator stays a unary node for the grouping checks",
+			source: "x = 2 * -3\n",
+			want:   "(2 * (-3))",
 		},
 		{
 			name:   "power takes a negative exponent",

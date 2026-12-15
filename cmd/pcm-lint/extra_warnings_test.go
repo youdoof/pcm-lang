@@ -59,7 +59,7 @@ func TestLintChainedPower(t *testing.T) {
 total = base ** exp1 ** exp2
 if rate ** 2 ** 2 > limit then
 endif
-scaled = 2**3**-2
+scaled = 2**3**(-2)
 `)
 	// A warning-only run still exits 0, and without -x the check is silent.
 	checkRun(t, dir, []string{"power.para"}, "", "", 0)

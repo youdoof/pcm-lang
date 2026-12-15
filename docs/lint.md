@@ -1098,6 +1098,29 @@ The pairs are read from the left, two characters at most, the way the lexer read
 
 Default because the written characters decide it: two adjacent operator characters that spell no operator, read the way the lexer reads them.
 
+### Sign after an operator (error)
+
+A minus that follows an operator has no operand before it. PCM reads a sign only at the start of a value, a condition, a `for` field, a case part, a group, or an argument, so a minus written after `>=`, after `**`, or after a spaced `-`, `*`, or `==` is a subtraction with nothing on its left. The check reads the same expression slots as the [merged-operator](#merged-operator-characters-error) check, and reports the first such minus on each line:
+
+```text
+x = a >= -1
+total = 2**-3
+if offset == -1 then
+endif
+```
+
+```text
+job:1: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1).
+job:2: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1).
+job:3: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1).
+```
+
+A sign at the start of a value, a group, or an argument is silent, so `x = -1`, `x = -2**2`, `x = a * (-1)`, and `message(sin(-1))` draw nothing. A minus glued after a one-character operator, such as `*-` in `2*-3`, lexes as one invalid pair and is the [merged-operator](#merged-operator-characters-error) error alone.
+
+**Linter-only:** the parser's grouping model reads a sign only at the start of a slot, a group, or an argument, so the minus after an operator has no operand before it ([Precedence and grouping](grammar.md#precedence-and-grouping)). The lexer reads `>=` and then `-` in `a>=-1`, and `*` and then `-` in `a * -1`, so the pair is never one token here. What CALYPSO computes for such a line is unverified (not verified on an installed 2021 build).
+
+Default because the written characters decide it: a minus that follows a binary operator in an evaluated expression.
+
 ### Decimal comma (error)
 
 A number is written with a comma, such as `12,5` or `1,000`. An expression is cut into operands only at operator characters and at the logical words `and`, `or`, and `not`, so a comma stays inside the operand it is written in, unless it separates the arguments of a call. An operand that starts with a digit is a number, so one that holds a comma, even with a space after it as in `1, 5`, is a number written with a comma. The check reads the same slots as the [merged-operator](#merged-operator-characters-error) check: a command line's value and target index, an `if`, `until`, or `selectCase` condition, and the `for` header's start, end, and step.
