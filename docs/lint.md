@@ -1388,6 +1388,28 @@ A call inside an index, as on line 4, is silent, and so is an indexed name passe
 
 Default because the line is outside the indexing the linter reads, and the fix is one assignment.
 
+### Text operand of arithmetic (warning)
+
+Quoted text is text, not a number. Of the arithmetic operators, only `+` takes text, and it joins the two sides as text. A `-`, `*`, `/`, or `**` with a text operand has nothing to compute with. A leading minus counts, since it subtracts its operand from zero. A `+` with text on either side gives text, so arithmetic written after the join, as in `"Count: " + n - 1`, has a text operand too: the line groups from left to right, and the join comes first. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such operator on each line:
+
+```text
+label = "Count: " + n - 1
+total = "5" * 2
+label = "Count: " + (n - 1)
+total = 5 * 2
+```
+
+```text
+job:1: warning: The - has text as an operand, ("Count: " + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+job:2: warning: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+```
+
+The message shows a joined operand in the fully parenthesized form the linter reads. A `+` that joins, as in `1 + "5"`, is silent, and so is arithmetic in parentheses after the join, as on line 3, or before it, as in `n - 1 + "a"`. Only text the line itself writes is checked: a parameter that holds text, and a call that returns it, are not statically visible. A quoted operand in a target index puts a quote before the `=`, so that line keeps [quirk 42's error](#first--split-error).
+
+**Linter-only:** the parser gives an operand no value kind, so a quoted operand of arithmetic is well formed in its own reading ([Operands](grammar.md#operands)). The manual says that quoted text is text ("What are variables and parameters in PCM?", pp. 1-10–1-11) but states no rule for arithmetic on text, so the defect claim cannot be stated against the manual. That CALYPSO joins text with `+` and gives no value for the other arithmetic operators is unverified (not verified on an installed 2021 build).
+
+Default because the shape makes no number however the script runs, and the fix is to drop the quotes or add one pair of parentheses. It is a warning rather than an error, since the linter's grouping model accepts the line, and only the reference shows the missing value.
+
 ### Unknown function name (error)
 
 A call names no function in the builtin catalog. The name is compared exactly as written, so a misspelled name, a name from another tool, and a word that is not a function all count:

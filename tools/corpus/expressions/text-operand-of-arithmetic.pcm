@@ -1,0 +1,52 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// Text is never converted to a number. Only + takes a text operand, and it joins the two sides
+// as text. A text operand of -, *, / or ** (quirk 84) gives no value. Text joined by + is still
+// text, so arithmetic after it fails too. A + that joins and a number written without quotes stay silent.
+
+x = "5" * 2
+x = "a" - 1
+x = 10 / "2"
+x = 2 ** "3"
+x = -"5"
+x = "Count: " + n - 1
+x = ("a" + 1) * 2
+x = ("5") * 2
+x = 3 - 2 * "a"
+x = "a" - 1 - "b"
+if "5" * 2 > 3 then
+endif
+for i = 1 to "5" - 1
+next i
+message("a" * 2)
+x = arr[1] - "1"
+selectCase x
+case "a" - 1
+y = 1
+case is > "b" * 2
+y = 2
+endSelect
+x = 1 + "5"
+x = "a" + "b"
+x = "Count: " + (n - 1)
+x = n - 1 + "a"
+x = 2 * 3 + "a"
+x = 5 * 2
+if x == "a" then
+endif
+
+// expect: 6: warning: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 7: warning: The - has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 8: warning: The / has text as an operand, "2", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 9: warning: The ** has text as an operand, "3", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 10: warning: The - has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 11: warning: The - has text as an operand, ("Count: " + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 12: warning: The * has text as an operand, ("a" + 1), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 13: warning: The * has text as an operand, ("5"), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 14: warning: The * has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 15: warning: The - has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 16: warning: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 18: warning: The - has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 20: warning: The * has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 21: warning: The - has text as an operand, "1", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 23: warning: The - has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+// expect: 25: warning: The * has text as an operand, "b", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
