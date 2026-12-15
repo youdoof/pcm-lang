@@ -1,0 +1,4 @@
+x = ready and not done
+if ready or not done then
+endif
+total = pieces + not offset
