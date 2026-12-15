@@ -65,7 +65,7 @@ func classifyCommand(stmt *Stmt, tokens []token, text string) {
 	if splitAtFirstEquals(stmt, tokens, text) {
 		return
 	}
-	if target, index, indexTokens, value, ok := leadingAssignment(tokens); ok {
+	if target, index, indexTokens, more, value, ok := leadingAssignment(tokens); ok {
 		if loneEquals(value) >= 0 {
 			stmt.Split = SplitChained
 			_, after, _ := strings.Cut(text, "=")
@@ -89,6 +89,13 @@ func classifyCommand(stmt *Stmt, tokens []token, text string) {
 			if stmt.TargetIndexExpr == nil {
 				stmt.addDiag(problem)
 			}
+		}
+		for _, pair := range more {
+			expr, problem := parseExpr(pair)
+			if expr == nil {
+				stmt.addDiag(problem)
+			}
+			stmt.TargetMoreIndexExprs = append(stmt.TargetMoreIndexExprs, expr)
 		}
 		stmt.Value, problem = parseExpr(value)
 		if stmt.Value == nil {
@@ -153,8 +160,8 @@ func splitAtFirstEquals(stmt *Stmt, tokens []token, text string) bool {
 		stmt.SplitText = textBeforeEquals(text)
 		stmt.AssignmentShaped = true
 		probe := append(append([]token{}, tokens[:at]...), token{kind: tkOp, text: "="}, token{kind: tkName, text: "v"})
-		target, index, indexTokens, _, ok := leadingAssignment(probe)
-		if !ok || !validTargetName(target) {
+		target, index, indexTokens, more, _, ok := leadingAssignment(probe)
+		if !ok || len(more) > 0 || !validTargetName(target) {
 			stmt.addDiag("invalid assignment target")
 			return true
 		}
@@ -214,39 +221,50 @@ func textBeforeEquals(text string) string {
 	return strings.TrimSpace(before)
 }
 
-// leadingAssignment matches [name ([ index ])] [=] and returns the target
-// token, the bracket index text and tokens, and the value tokens
-// (possibly empty).
-func leadingAssignment(tokens []token) (target token, index string, indexTokens []token, value []token, ok bool) {
+// leadingAssignment matches [name ([ index ])...] [=] and returns the
+// target token, the first bracket index text and tokens, the tokens of each
+// later bracket pair (more), and the value tokens (possibly empty). A later
+// pair is no second dimension (quirk 82); it is matched only so the target
+// can be read and the finding can name it.
+func leadingAssignment(tokens []token) (target token, index string, indexTokens []token, more [][]token, value []token, ok bool) {
 	if len(tokens) < 2 || tokens[0].kind != tkName {
-		return token{}, "", nil, nil, false
+		return token{}, "", nil, nil, nil, false
 	}
 	rest := tokens[1:]
-	if len(rest) > 0 && rest[0].text == "[" {
-		depth := 0
-		closeAt := -1
-		for i, tok := range rest {
-			if tok.text == "[" {
-				depth++
-			} else if tok.text == "]" {
-				depth--
-				if depth == 0 {
-					closeAt = i
-					break
-				}
-			}
-		}
+	for len(rest) > 0 && rest[0].text == "[" {
+		closeAt := bracketClose(rest)
 		if closeAt < 2 {
-			return token{}, "", nil, nil, false
+			return token{}, "", nil, nil, nil, false
 		}
-		index = exprText(rest[1:closeAt])
-		indexTokens = rest[1:closeAt]
+		if indexTokens == nil {
+			index = exprText(rest[1:closeAt])
+			indexTokens = rest[1:closeAt]
+		} else {
+			more = append(more, rest[1:closeAt])
+		}
 		rest = rest[closeAt+1:]
 	}
 	if len(rest) == 0 || rest[0].kind != tkOp || rest[0].text != "=" {
-		return token{}, "", nil, nil, false
+		return token{}, "", nil, nil, nil, false
 	}
-	return tokens[0], index, indexTokens, rest[1:], true
+	return tokens[0], index, indexTokens, more, rest[1:], true
+}
+
+// bracketClose returns the position of the ] that closes the [ the tokens
+// start with, or -1 when it never closes.
+func bracketClose(tokens []token) int {
+	depth := 0
+	for i, tok := range tokens {
+		if tok.text == "[" {
+			depth++
+		} else if tok.text == "]" {
+			depth--
+			if depth == 0 {
+				return i
+			}
+		}
+	}
+	return -1
 }
 
 // exprText renders a token slice back to text with single spaces, for

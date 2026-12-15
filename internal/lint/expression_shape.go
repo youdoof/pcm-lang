@@ -86,11 +86,16 @@ func stmtExprUnits(stmt *syntax.Stmt) []*syntax.Expr {
 		return nil
 	}
 	if stmt.Kind == syntax.Assignment {
-		units := []*syntax.Expr{stmt.Value}
+		var units []*syntax.Expr
 		if stmt.TargetIndexExpr != nil {
-			units = append([]*syntax.Expr{stmt.TargetIndexExpr}, units...)
+			units = append(units, stmt.TargetIndexExpr)
 		}
-		return units
+		for _, index := range stmt.TargetMoreIndexExprs {
+			if index != nil {
+				units = append(units, index)
+			}
+		}
+		return append(units, stmt.Value)
 	}
 	return []*syntax.Expr{stmt.Value}
 }

@@ -169,6 +169,11 @@ type Stmt struct {
 	Value           *Expr // parsed expression: a command line's expression or an assignment's value
 	TargetIndexExpr *Expr // parsed target index of an indexed assignment, nil when not indexed
 
+	// TargetMoreIndexExprs holds the parsed index of each bracket pair the
+	// target writes after its first, as in m[1][2] = 5: no second dimension
+	// (quirk 82). An entry is nil when its text is not one expression.
+	TargetMoreIndexExprs []*Expr
+
 	// StartExpr, EndExpr and StepExpr are the for header's fields, parsed
 	// from the split's text (Start, End, Step). Each is nil when its field
 	// is not one well-formed expression; StepExpr is nil too when the header

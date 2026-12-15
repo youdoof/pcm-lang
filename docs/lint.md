@@ -1343,6 +1343,51 @@ A word glued only on its right, as on line 3, is silent, and so is a spaced word
 
 Default because the line is outside the grouping the linter reads, and the fix costs one space.
 
+### Second bracket pair on a name (error)
+
+A name takes one index in square brackets. A second bracket pair, as in `grid[1][2]`, does not make a two-level element. The check reads the same expression slots as the [glued logical word](#logical-word-glued-on-its-left-error) check, plus the assignment target, and reports the first such name on each line:
+
+```text
+grid[1][2] = 5
+x = grid[1][2] + 1
+x = grid[1] + grid[2]
+x = offsets[grid[3]]
+```
+
+```text
+job:1: error: The name grid has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.
+job:2: error: The name grid has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.
+```
+
+One bracket pair is silent, and so is an index that holds an indexed name, as on line 4. Three pairs, as in `grid[1][2][3]`, are one finding. A target is written first, so `grid[1][2] = cell[3][4]` names `grid`. A comparison line such as `grid[1][2] == 3` keeps the [first-`=` split](#first--split-error) error alone. Two pairs after a call draw the [bracket pair after a call](#bracket-pair-after-a-call-error) error instead.
+
+**Documented:** the manual's indexed parameters take one index in square brackets, `name[index]` ("Variables in PCM," pp. 1-60–1-61). The linter reads one index per name ([Operands](grammar.md#operands)), so it reports a second pair rather than guess at an element. What CALYPSO keys and computes for such a line is unverified (not verified on an installed 2021 build).
+
+Default because the line is outside the indexing the linter reads, and a second dimension has no documented form.
+
+### Bracket pair after a call (error)
+
+An index applies to a name, not to the result of a call. A bracket pair written right after a call's closing parenthesis, as in `max(a, b)[1]`, is not an index into what the call returns. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such call on each line:
+
+```text
+x = max(a, b)[1]
+if list(5, 6)[1] > 0 then
+endif
+x = offsets[max(a, b)]
+best = max(a, b)
+```
+
+```text
+job:1: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.
+job:2: error: The bracket pair after the call to list is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.
+```
+
+A call inside an index, as on line 4, is silent, and so is an indexed name passed to a call, such as `message(offsets[1])`. A case match list splits at every comma, so in a case part only a call with one argument, such as `case abs(n)[1]`, can carry this shape.
+
+**Documented:** a function's arguments are written in parentheses after its name ("PCM syntax," p. 1-60), and an indexed access is written `name[index]` ("Variables in PCM," pp. 1-60–1-61). The linter reads an index only on a name ([Operands](grammar.md#operands)), so it reports a pair after a call rather than guess at its meaning. What CALYPSO computes for such a line is unverified (not verified on an installed 2021 build).
+
+Default because the line is outside the indexing the linter reads, and the fix is one assignment.
+
 ### Unknown function name (error)
 
 A call names no function in the builtin catalog. The name is compared exactly as written, so a misspelled name, a name from another tool, and a word that is not a function all count:
