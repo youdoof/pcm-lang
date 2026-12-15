@@ -1410,6 +1410,28 @@ The message shows a joined operand in the fully parenthesized form the linter re
 
 Default because the shape makes no number however the script runs, and the fix is to drop the quotes or add one pair of parentheses. It is a warning rather than an error, since the linter's grouping model accepts the line, and only the reference shows the missing value.
 
+### Number spelling inside an expression (error)
+
+A PCM number is digits with at most one decimal point. Two other spellings come apart inside a longer expression. A signed exponent such as `1e-5` is split at its sign, so the line holds `1e`, the `-`, and `5`, not one small number. A number that starts with its decimal point, such as `.5`, is no number at all. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such spelling on each line:
+
+```text
+tolerance = 1e-5 + offset
+tolerance = 1e-5
+half = .5 + offset
+half = 0.5 + offset
+```
+
+```text
+job:1: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001.
+job:3: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5.
+```
+
+The exponent letter is `e` or `d`, in either case, and the sign is `-` or `+`. A spelling that stands alone as a whole value, as on line 2, or alone inside a group, a call argument, or an index, keeps the reading it had before this check: a whole exponent is silent, and a whole leading-dot number such as `x = .5` keeps the [malformed value expression](#malformed-value-expression-error) error. So does an exact case value such as `case 1e-5`, which is judged on its own. An exponent with no sign (`1e5`), a spaced sign (`1e - 5`), and a dot after a name (`a.5`) are not this shape. On a line with an exponent, the exponent's sign is not judged as a subtraction or addition, so the comparison grouping checks leave it to this finding.
+
+**Linter-only:** a number token is a run of digits with at most one fractional point, and the sign is the `-` or `+` operator ([Numbers, strings, and Booleans](grammar.md#numbers-strings-and-booleans)), so no expression the linter accepts reads `1e-5` or `.5` as one number. The manual writes numbers with a point as the decimal separator and shows no exponent form. That CALYPSO splits a signed exponent at its sign inside a longer expression, and does not read `.5` there as a number, is unverified (not verified on an installed 2021 build).
+
+Default because the spelling is outside the numbers the linter reads, and the fix is to write the plain decimal.
+
 ### Unknown function name (error)
 
 A call names no function in the builtin catalog. The name is compared exactly as written, so a misspelled name, a name from another tool, and a word that is not a function all count:
