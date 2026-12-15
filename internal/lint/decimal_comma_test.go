@@ -31,7 +31,9 @@ func TestDecimalCommaAnalyze(t *testing.T) {
 		{"a command line with no =", "12,5", []Finding{commaAt(1, "12,5")}},
 		{"a group after the comma stays in the operand", "total = 1,x[2] + 3", []Finding{commaAt(1, "1,x[2]")}},
 		{"the first comma number wins", "total = 1,5 + 2,5", []Finding{commaAt(1, "1,5")}},
-		{"a target outside its index is never evaluated", "2,5 = 3", nil},
+		{"a target outside its index is never evaluated", "2,5 = 3", []Finding{
+			{1, Error, digitLeadingTargetMessage("2,5")},
+		}},
 		{"an if condition", "if offset == 2,5 then\nendif", []Finding{commaAt(1, "2,5")}},
 		{"an until condition", "repeat\nx = 1\nuntil x > 2,5", []Finding{commaAt(3, "2,5")}},
 		{"a selectCase test", "selectCase 2,5\ncase 1\nx = 1\nendSelect", []Finding{commaAt(1, "2,5")}},
