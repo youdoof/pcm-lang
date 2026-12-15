@@ -15,5 +15,6 @@ next = 1
 // flags: --extra-warnings
 // expect: 6: warning: The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.
 // expect: 8: warning: The name until is spelled like the keyword until; inside an open repeat block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.
+// expect: 12: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.
 // expect: 12: warning: This line is read as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword.
 // expect: 13: warning: The name next is spelled like the keyword next; inside an open for block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.
