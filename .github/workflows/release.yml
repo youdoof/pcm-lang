@@ -102,9 +102,18 @@ jobs:
 
       - name: Package
         run: |
+          chmod +x dist/linux/pcm-lint
           tar -C dist/linux -czf pcm-lint-linux-amd64.tar.gz pcm-lint
           (cd dist/windows && zip "$GITHUB_WORKSPACE/pcm-lint-windows-amd64.zip" pcm-lint.exe)
           sha256sum pcm-lint-linux-amd64.tar.gz pcm-lint-windows-amd64.zip > SHA256SUMS.txt
+
+      # The artifact round-trip drops file modes; check the archive itself so a
+      # lost executable bit fails here, not in a user's shell.
+      - name: Check the packaged Linux binary runs
+        run: |
+          tar -C "$RUNNER_TEMP" -xzf pcm-lint-linux-amd64.tar.gz
+          test -x "$RUNNER_TEMP/pcm-lint"
+          "$RUNNER_TEMP/pcm-lint" --version
 
       # Created as a draft: the runbook adds a summary to the notes, then
       # publishes it. --verify-tag refuses to create a tag that is not pushed.
