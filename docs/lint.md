@@ -1321,6 +1321,28 @@ The parenthesized negation `not (offset > 0)` is silent, and so is a parenthesiz
 
 Default because the shape is a common way to misplace a negation and the fix is one pair of parentheses. It is a warning rather than an error, since the linter reads the line the way the reference does, and no line is misgrouped by the model.
 
+### Logical word glued on its left (error)
+
+An `and` or `or` is an operator only when a space comes before it. A word glued to the text on its left, such as a closing parenthesis, a closing bracket, a closing quote, or a tab, is not read as a logical word, so the text around it is not two operands. The check reads the same expression slots as the [`not` after an operator](#not-after-an-operator-error) check, and reports the first glued word on each line:
+
+```text
+if (a > 0)and(b > 0) then
+endif
+x = (a > 0) and(b > 0)
+total = (a)or b
+```
+
+```text
+job:1: error: The and is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and.
+job:4: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or.
+```
+
+A word glued only on its right, as on line 3, is silent, and so is a spaced word in any case, such as `a AND b`. A name that holds a logical word, such as `sand`, is one name. The message names the word as written, so `(a)OR(b)` names `OR`. A `not` glued to an operator, as in `a ==not b`, draws the [`not` after an operator](#not-after-an-operator-error) error instead.
+
+**Documented:** the manual writes the logical operators as separate words between parenthesized expressions, `(Expression1) and (Expression2)` ("Logical operators," pp. 1-62–1-63). The linter reads `and` and `or` as operators only after a space ([Operators and logical words](grammar.md#operators-and-logical-words)), so it reports a glued word rather than guess at its meaning. What CALYPSO computes for such a line is unverified (not verified on an installed 2021 build).
+
+Default because the line is outside the grouping the linter reads, and the fix costs one space.
+
 ### Unknown function name (error)
 
 A call names no function in the builtin catalog. The name is compared exactly as written, so a misspelled name, a name from another tool, and a word that is not a function all count:

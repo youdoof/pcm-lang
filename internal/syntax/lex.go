@@ -17,6 +17,10 @@ const (
 type token struct {
 	kind tokenKind
 	text string
+	// before is the character written right before a name token, or 0 at
+	// the start of the lexed text. A logical word is an operator in the
+	// reference only after a space or at the start (quirk 81).
+	before byte
 }
 
 func isDigit(c byte) bool { return c >= '0' && c <= '9' }
@@ -63,13 +67,17 @@ func lexLine(text string) (tokens []token, unterminated bool) {
 			if !closed {
 				return tokens, true
 			}
-			tokens = append(tokens, token{tkString, text[start:i]})
+			tokens = append(tokens, token{kind: tkString, text: text[start:i]})
 		case isNameStart(c):
 			j := i + 1
 			for j < len(text) && isNameChar(text[j]) {
 				j++
 			}
-			tokens = append(tokens, token{tkName, text[i:j]})
+			var before byte
+			if i > 0 {
+				before = text[i-1]
+			}
+			tokens = append(tokens, token{kind: tkName, text: text[i:j], before: before})
 			i = j
 		case isDigit(c):
 			j := i
@@ -80,7 +88,7 @@ func lexLine(text string) (tokens []token, unterminated bool) {
 			if !isNumericRun(text[i:j]) {
 				kind = tkName // a digit-led name, rejected as a target later
 			}
-			tokens = append(tokens, token{kind, text[i:j]})
+			tokens = append(tokens, token{kind: kind, text: text[i:j]})
 			i = j
 		case isOpChar(c):
 			j := i + 1
@@ -89,13 +97,13 @@ func lexLine(text string) (tokens []token, unterminated bool) {
 				// document): **, ==, <=, >=, <>.
 				j++
 			}
-			tokens = append(tokens, token{tkOp, text[i:j]})
+			tokens = append(tokens, token{kind: tkOp, text: text[i:j]})
 			i = j
 		case strings.ContainsRune("()[]:,.", rune(c)):
-			tokens = append(tokens, token{tkPunct, text[i : i+1]})
+			tokens = append(tokens, token{kind: tkPunct, text: text[i : i+1]})
 			i++
 		default:
-			tokens = append(tokens, token{tkOther, text[i : i+1]})
+			tokens = append(tokens, token{kind: tkOther, text: text[i : i+1]})
 			i++
 		}
 	}

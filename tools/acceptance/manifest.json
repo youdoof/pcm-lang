@@ -1335,6 +1335,17 @@
       }
     },
     {
+      "name": "a logical word glued on its left is a default error",
+      "args": [
+        "glued-logical-word.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "glued-logical-word.txt:1: error: The and is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and.\nglued-logical-word.txt:4: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or.\n",
+        "stderr": ""
+      }
+    },
+    {
       "name": "case bounds with an unparenthesized operator are a default error",
       "args": [
         "case-bounds.txt"

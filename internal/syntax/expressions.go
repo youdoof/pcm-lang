@@ -33,6 +33,11 @@ type Expr struct {
 	X    *Expr   // unary operand, binary left operand, group inner, index base, attribute receiver, callee
 	Y    *Expr   // binary right operand, index expression
 	Args []*Expr // call arguments
+
+	// WordBefore is, for a binary and or or, the character written right
+	// before the word, or 0 at the start of the slot's text. Anything but a
+	// space means the word is glued on its left (quirk 81).
+	WordBefore byte
 }
 
 // String renders the expression in a canonical fully grouped form: every
@@ -169,6 +174,9 @@ func (p *exprParser) expr() *Expr {
 			return nil
 		}
 		left = &Expr{Kind: BinaryExpr, Text: tok.text, X: left, Y: right}
+		if tok.kind == tkName {
+			left.WordBefore = tok.before
+		}
 	}
 }
 

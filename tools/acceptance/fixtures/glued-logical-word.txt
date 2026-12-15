@@ -1,0 +1,4 @@
+if (a > 0)and(b > 0) then
+endif
+x = (a > 0) and(b > 0)
+total = (a)or b
