@@ -1175,7 +1175,7 @@ total = count + 3)
 job:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.
 ```
 
-**Linter-only:** the shape is judged against the [grouping model](expressions.md) the linter states and checks against; the manual describes no surplus-closer rule, so the defect claim cannot be stated against the manual and the check ships as a warning.
+**Linter-only:** the shape is judged against the [grouping model](reference/expressions.md) the linter states and checks against; the manual describes no surplus-closer rule, so the defect claim cannot be stated against the manual and the check ships as a warning.
 
 Behind `--extra-warnings` because a surplus closer can be a typo's visible half — the missing opening may be on another line the linter cannot see — so the shape can fire on scripts whose defect is elsewhere.
 
