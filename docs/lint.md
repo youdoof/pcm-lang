@@ -787,7 +787,7 @@ Default because the written nesting decides it.
 
 ### Digit-leading assignment target (error)
 
-An assignment target starts with a digit, which is not a valid parameter name. Both the plain target and the name before indexed-access brackets are checked.
+An assignment target starts with a digit, which is not a valid parameter name. Both the plain target and the name before indexed-access brackets are checked. Whatever follows the first digit, the target is reported as written: letters as in `2offset`, a comma as in `2,5`, a period as in `2.5`, or a sign as in `2-offset`.
 
 ```text
 2offset = 4
@@ -804,6 +804,16 @@ job:1: error: The assignment target 2offset is not a valid parameter name; param
 ```text
 job:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
 ```
+
+```text
+2,5 = 3
+```
+
+```text
+job:1: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
+```
+
+A digit-led line with no blank in it, such as `2,5=3`, is a jump label, not an assignment, and stays silent. A digit-led target followed by more tokens, such as `2,5 KM = 1`, takes the [invalid assignment target](#invalid-assignment-target-error) error, and a line that the [first-`=` split](#first--split-error) speaks for, such as `2,5 == 3`, keeps that error alone.
 
 **Documented:** parameter names cannot start with a digit ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60).
 
@@ -1080,7 +1090,7 @@ job:2: error: The number 2,5 is written with a comma, and a PCM number takes a p
 
 **Documented:** a number uses a period as its decimal separator, as in `2.5` and `-0.125` ("PCM syntax" and "Variables in PCM", p. 1-60), and a call separates its arguments with commas, as in `mod(17,5)` ("PCM syntax", p. 1-60). What CALYPSO stores for a number written with a comma is unverified (not verified on an installed 2021 build); see [Common literal mistakes](reference/core-syntax.md#common-literal-mistakes).
 
-A comma between a call's arguments is not part of a number: `max(1,5)` is silent, and so is a comma inside quoted text, such as `val("3,75")`. A parenthesized group is one expression, so `(1,5)` is a number with a comma, and so is the `1,5` in `max((1,5), 2)`. A case match list splits at its commas before any part is read, so `case 1,5` lists two values and is silent. An operand that starts with a letter, such as `offset,5`, is not a number and keeps the [malformed-value](#malformed-value-expression-error) error. The target outside its index is never evaluated, so it is not read, and neither is a `goto` destination. A line the first-`=` split reads otherwise keeps that error, and an `elseif` line keeps the [elseif](#elseif-line-error) error. The check reports the first number with a comma on a line. A line it reports does not also draw the malformed-value error; a separate defect on the same line, such as a single `=` in the condition or a merged operator pair, keeps its own finding.
+A comma between a call's arguments is not part of a number: `max(1,5)` is silent, and so is a comma inside quoted text, such as `val("3,75")`. A parenthesized group is one expression, so `(1,5)` is a number with a comma, and so is the `1,5` in `max((1,5), 2)`. A case match list splits at its commas before any part is read, so `case 1,5` lists two values and is silent. An operand that starts with a letter, such as `offset,5`, is not a number and keeps the [malformed-value](#malformed-value-expression-error) error. The target outside its index is never evaluated, so it is not read, and neither is a `goto` destination; a digit-led target such as `2,5 = 3` draws the [digit-leading target](#digit-leading-assignment-target-error) error instead. A line the first-`=` split reads otherwise keeps that error, and an `elseif` line keeps the [elseif](#elseif-line-error) error. The check reports the first number with a comma on a line. A line it reports does not also draw the malformed-value error; a separate defect on the same line, such as a single `=` in the condition or a merged operator pair, keeps its own finding.
 
 Default because the written characters decide it: a digit-led operand that holds a comma.
 

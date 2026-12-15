@@ -6,10 +6,15 @@ import (
 	"strings"
 )
 
-var (
-	digitLeadingName = regexp.MustCompile(`^[0-9][\pL0-9_]*$`)
-	plainName        = regexp.MustCompile(`^[\pL_][\pL0-9_]*$`)
-)
+var plainName = regexp.MustCompile(`^[\pL_][\pL0-9_]*$`)
+
+// digitLeadingName reports whether text is one blank-free token whose first
+// character is an ASCII digit. A parameter name cannot start with a digit
+// (pp. 1-10, 1-60), whatever follows it: letters, a comma, a period, or a
+// sign, so the rest of the token does not change the verdict.
+func digitLeadingName(text string) bool {
+	return text != "" && text[0] >= '0' && text[0] <= '9' && len(strings.Fields(text)) == 1
+}
 
 // Statement keywords the scanner recognizes before any assignment target; a
 // target starting with one is a statement head, not two names. Every word
@@ -51,7 +56,7 @@ func twoNameTarget(target string) bool {
 // runtime evidence covers it.
 func digitLeadingMultiTokenTarget(target string) bool {
 	fields := strings.Fields(target)
-	return len(fields) > 1 && digitLeadingName.MatchString(fields[0])
+	return len(fields) > 1 && digitLeadingName(fields[0])
 }
 
 // digitLeadingTargetMessage is the digit-leading target's message, shared by
@@ -73,11 +78,11 @@ func invalidTargetMessage(target string) (string, bool) {
 	if plainName.MatchString(target) {
 		return "", false
 	}
-	if digitLeadingName.MatchString(target) {
-		return digitLeadingTargetMessage(target), true
-	}
-	if base, ok := indexedTargetBase(target); ok && digitLeadingName.MatchString(base) {
+	if base, ok := indexedTargetBase(target); ok && digitLeadingName(base) {
 		return digitLeadingTargetMessage(base), true
+	}
+	if digitLeadingName(target) {
+		return digitLeadingTargetMessage(target), true
 	}
 	if twoNameTarget(target) {
 		return "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.", true

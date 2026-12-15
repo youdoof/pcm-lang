@@ -1,0 +1,24 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A parameter name cannot start with a digit, whatever follows the digit:
+// letters, a comma, a period, a sign, or an index. A digit-led line with no
+// blank in it is a jump label, not an assignment, and stays silent.
+
+2,5 = 3
+2.5 = 3
+2,5offset = 4
+2,5[1] = 3
+2.5[i] = 3
+2-offset = 1
+2,5 KM = 1
+2,5=3
+2.5=3
+offset = 2.5
+offset2 = 3
+
+// expect: 6: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
+// expect: 7: error: The assignment target 2.5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
+// expect: 8: error: The assignment target 2,5offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
+// expect: 9: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
+// expect: 10: error: The assignment target 2.5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
+// expect: 11: error: The assignment target 2-offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
+// expect: 12: error: The assignment target 2,5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.
