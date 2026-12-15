@@ -19,7 +19,7 @@ endif
 
 Here only the first assignment to `packing` runs, setting it to `"Crate"`.
 
-A non-Boolean condition such as `if 3 then` issues a warning and runs neither branch. If a top-level `if` has no matching `endif`, PCM warns and skips the script lines from that `if` onward, while statements before it can still run (not verified on an installed 2021 build). See the [missing-`endif` example](../../examples/if-missing-endif.md) for what the editor displays and what `runPCMFile` returns.
+A non-Boolean condition such as `if 3 then` issues a warning and runs neither branch. If an `if` has no matching `endif`, PCM warns and skips from that `if` to the end of the line list that holds it. For a top-level `if`, that is the rest of the script, while statements before it can still run. For an `if` inside a branch, loop body, or case branch, only the rest of that body is skipped, and the statements after the enclosing block still run; the warning appears each time that body runs, and not at all if it never runs (not verified on an installed 2021 build). See the [missing-`endif` example](../../examples/if-missing-endif.md) for what the editor displays and what `runPCMFile` returns.
 
 ## Count with `for`
 
@@ -34,7 +34,7 @@ next bin
 
 **Documented:** the manual gives `(end - start + 1) / step` as the loop count (`for_next`, pp. 1-125–1-126). The example therefore visits `2`, `5`, and `8`, setting `total` to `15`. The remaining rules in this section are unverified: PCM evaluates the start, end, and step once before entering the loop; it runs the body at each index that has not passed the end in the direction of the step; an end value is visited only if a step lands on it; a negative step counts down, so `for bin = 8 to 2 step -3` visits `8`, `5`, and `2`; a start already past the end in the step's direction never runs the body; and the manual's count formula does not reliably describe these cases (not verified on an installed 2021 build).
 
-A missing `next` warns and skips the incomplete loop. If the start, end, or step evaluates to a non-number, PCM warns and skips the body. Match the name after `next` to the one after `for`: a mismatched `next otherIndex` makes `otherIndex` the index the loop updates. Keep the index unchanged in the body, since PCM reads it back before adding the step. Use a nonzero step; `step 0` adds nothing to the index and can repeat indefinitely. The mismatched-`next` binding, the read-back rule, and the `step 0` behavior are unverified (not verified on an installed 2021 build).
+A missing `next` warns and skips from the `for` on, with the same reach as a [missing `endif`](#branch-with-if). If the start, end, or step evaluates to a non-number, PCM warns and skips the body. Match the name after `next` to the one after `for`: a mismatched `next otherIndex` makes `otherIndex` the index the loop updates. Keep the index unchanged in the body, since PCM reads it back before adding the step. Use a nonzero step; `step 0` adds nothing to the index and can repeat indefinitely. The mismatched-`next` binding, the read-back rule, and the `step 0` behavior are unverified (not verified on an installed 2021 build).
 
 **Observed in CALYPSO:** a reversed range with the default step — the start already past the end — skipped the body entirely: an accumulator the body would have updated kept its starting value, and a following forward `for` loop in the same run still produced its full count, so the skipped loop did not contaminate later statements. When a loop body did run, an assignment made in the body still read its final value after the loop's `next`. Loop headers written with spaces (`for gg = 1 to 3`) and with tight spacing (`for tt=1 to 3`), each closed with a named `next` and the same three-iteration range, each ran to completion, with an accumulator in the body reaching `6` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). These observations cover the default-step reversed range and the header-spacing shapes shown; the remaining visit-set rules above stay unverified. The [external-parameter advisory](../../lint.md#the-external-parameter-advisory---external-params) restates this observation from the linter's side.
 
@@ -57,7 +57,7 @@ until attempts >= 3
 
 The body runs three times, leaving `attempts` at `3`.
 
-Without `until`, PCM warns and skips the incomplete loop. If the `until` expression returns a non-Boolean value, PCM warns after evaluating it and ends the loop, with the body already run for that iteration (not verified on an installed 2021 build).
+Without `until`, PCM warns and skips from the `repeat` on, with the same reach as a [missing `endif`](#branch-with-if). If the `until` expression returns a non-Boolean value, PCM warns after evaluating it and ends the loop, with the body already run for that iteration (not verified on an installed 2021 build).
 
 ## Select a case with `selectCase`
 
@@ -79,7 +79,7 @@ endSelect
 
 Here `6` matches both `3 to 6` and `is >= 5`. PCM sets `tray` to `"Standard"` and skips the later branches.
 
-Include at least one `case` before `caseElse`: with no `case`, only the default can run, and the documented semantics put that branch after all cases (`selectCase_endSelect`, pp. 1-128–1-129). Without `endSelect`, CALYPSO warns and skips the incomplete selection, and a block with only `caseElse` warns about the missing `case` (not verified on an installed 2021 build).
+Include at least one `case` before `caseElse`: with no `case`, only the default can run, and the documented semantics put that branch after all cases (`selectCase_endSelect`, pp. 1-128–1-129). Without `endSelect`, CALYPSO warns and skips from the `selectCase` on, with the same reach as a [missing `endif`](#branch-with-if), and a block with only `caseElse` warns about the missing `case` (not verified on an installed 2021 build).
 
 ## Jump with `goto`
 
@@ -87,7 +87,9 @@ The manual does not describe `goto`; every form and outcome in this section is u
 
 Write `goto` followed by a destination label on the same line. Define the target at the top level of the same script on its own line: use `packDone:` for `goto packDone`, or a bare numbered label such as `200` for `goto 200`. Match the label text exactly, including case, and omit the colon in `goto`.
 
-**Observed in CALYPSO:** a digit-leading label line written with an assignment after it — `5 KM=K*10` inside a `for` body — did not execute as an assignment: the loop's own accumulator ended at `7` after its three iterations, and the assignment's target read back as undefined, with the warning and the `9999` fallback. Had the line executed, the target would have read as a defined value (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The [invalid-assignment-target check](../../lint.md#invalid-assignment-target-error) pins the same observation on the linter's side.
+A numbered label is one token that starts with a digit. A digit-leading line with a blank in it, such as `5 KM=K*10`, is not a label: it is an ordinary statement whose target `5 KM` is not a valid name, so its value is evaluated and nothing is stored, while `5KM=K*10`, with no blank, is a label and runs nothing (not verified on an installed 2021 build).
+
+**Observed in CALYPSO:** the line `5 KM=K*10` inside a `for` body assigned nothing: the loop's own accumulator ended at `7` after its three iterations, and `KM` read back as undefined, with the warning and the `9999` fallback. Had the line assigned, `KM` would have read as a defined value (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The [invalid-assignment-target check](../lint.md#invalid-assignment-target-error) pins the same observation on the linter's side.
 
 ```text
 state = "Ready"
