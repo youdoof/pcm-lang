@@ -1,0 +1,26 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// The external-parameter advisory keys an element written or read with a
+// literal number index by that number rounded down, so 2.0, 02 and 2.9 all
+// name element 2, and -0.5 names element -1. A miss still names the indexed
+// text as written. An index that is an expression keeps no key: its read is
+// not reported. The fractional-index warning (quirk 35) stays beside it.
+// flags: --external-params
+
+PX[2.0] = 1
+a = PX[2]
+PY[02] = 1
+b = PY[2]
+PZ[2] = 1
+c = PZ[2.9]
+PN[-1] = 1
+d = PN[-0.5]
+PM[0] = 1
+e = PM[-0.5]
+f = PX[3.0]
+g = PX[1 + 1]
+
+// expect: 9: warning: The index is the fractional number 2.0; use an integer literal or a parameter with an integer value for the index.
+// expect: 14: warning: The index is the fractional number 2.9; use an integer literal or a parameter with an integer value for the index.
+// expect: 18: advisory: This script may read PM[-0.5] before assigning it. Check that a value is available when this line runs.
+// expect: 19: warning: The index is the fractional number 3.0; use an integer literal or a parameter with an integer value for the index.
+// expect: 19: advisory: This script may read PX[3.0] before assigning it. Check that a value is available when this line runs.

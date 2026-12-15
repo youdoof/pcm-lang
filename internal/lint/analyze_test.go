@@ -134,3 +134,77 @@ func TestAnalyzeFollowsJumpsInsideBlocks(t *testing.T) {
 		})
 	}
 }
+
+func TestAnalyzeAdvisoryKeysALiteralIndexByItsValue(t *testing.T) {
+	// The advisory keys an element written or read with a literal number
+	// index, optionally negated, by that number rounded down (SRC-EXP-30,
+	// source-read only), and a miss names the indexed text as written. An
+	// index that is an expression keeps no key.
+	fractional := func(line int, index string) Finding {
+		return Finding{line, Warning, "The index is the fractional number " + index + "; use an integer literal or a parameter with an integer value for the index."}
+	}
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
+		{
+			name:   "a write under 2.0 is the element a read of 2 finds",
+			source: "PX[2.0] = 1\na = PX[2]\n",
+			want:   []Finding{fractional(1, "2.0")},
+		},
+		{
+			name:   "a leading zero names the same element",
+			source: "PX[02] = 1\na = PX[2]\n",
+		},
+		{
+			name:   "a read under 2.9 rounds down to the written element",
+			source: "PX[2] = 1\na = PX[2.9]\n",
+			want:   []Finding{fractional(2, "2.9")},
+		},
+		{
+			name:   "a negative fraction rounds down to the next lower integer",
+			source: "PX[-1] = 1\na = PX[-0.5]\n",
+		},
+		{
+			name:   "a negative fraction does not round toward zero",
+			source: "PX[0] = 1\na = PX[-0.5]\n",
+			want:   []Finding{advisoryAt(2, "PX[-0.5]")},
+		},
+		{
+			name:   "a negated zero is element 0",
+			source: "PX[-0.0] = 1\na = PX[0]\n",
+		},
+		{
+			name:   "a miss names the indexed text as written",
+			source: "PX[2] = 1\na = PX[3.0]\n",
+			want:   []Finding{fractional(2, "3.0"), advisoryAt(2, "PX[3.0]")},
+		},
+		{
+			name:   "a key keeps its base's case",
+			source: "PX[2.0] = 1\na = px[2]\n",
+			want:   []Finding{fractional(1, "2.0"), advisoryAt(2, "px[2]")},
+		},
+		{
+			name:   "an exponent literal keys as written",
+			source: "PX[2e0] = 1\na = PX[2]\nb = PX[2e0]\n",
+			want:   []Finding{advisoryAt(2, "PX[2]")},
+		},
+		{
+			name:   "an expression-index write registers no key",
+			source: "PX[1 + 1] = 1\na = PX[2]\n",
+			want:   []Finding{advisoryAt(2, "PX[2]")},
+		},
+		{
+			name:   "an expression-index read is not reported",
+			source: "a = PX[1 + 1]\n",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			findings, notes := Analyze(test.source, Options{ExternalParams: true})
+			checkFindings(t, findings, test.want)
+			checkNotes(t, notes, nil)
+		})
+	}
+}

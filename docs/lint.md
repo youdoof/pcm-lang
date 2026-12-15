@@ -1352,11 +1352,11 @@ The advisory follows the documented flow of the script:
 - `selectCase` blocks: the test expression's reads are checked, and each case branch is walked with the dispatch the manual documents — cases are tried in order and only the first match runs, so exactly one branch executes and only the names every branch leaves assigned survive the block.
 - A `goto` and the labels it jumps between follow the linter's pending-marker model, at every depth. A `goto` inside a branch, loop body, or case branch may jump, so the path that skips it and the jump's path both stay live. The jump skips the rest of its own body, and the next label with its text later in that body or in an enclosing list catches it. A label inside a block that is not running never does. A label earlier in a loop body may catch the jump on a later pass. A statement no path reaches never runs, so its reads do not happen and it is skipped without a note. At a label, a name counts as assigned only when every path that reaches the label assigns it, the jumps that land there included. In the `top:` … `if count > 3 then` / `goto done` / `endif` / `goto top` / `done:` loop, the reads after `done:` are checked.
 - Names are keyed case-sensitively, following the documented rule that PCM names are case-sensitive (p. 1-60). On a mismatched `next otherIndex` the advisory follows `otherIndex` and leaves the mismatch itself to the default check; that CALYPSO binds the index the same way is unverified (not verified on an installed 2021 build).
-- Indexed names are keyed as written: a write with a literal index registers the full indexed text, and a read with a literal index consults those keys (see [Indexed reads in the advisory](#indexed-reads-in-the-advisory)).
+- Indexed names are keyed by element: a write with a literal index registers the base name with the index rounded down to an integer, and a read with a literal index consults those keys (see [Indexed reads in the advisory](#indexed-reads-in-the-advisory)).
 
 ### Indexed reads in the advisory
 
-A read with a literal index — `PX[9]` — is checked like any other read, against the indexed names the script has assigned by that line. A write to `PX[2]` registers the full indexed text `PX[2]` as written, and a read of another element under the same base with no matching write draws the ordinary advisory, naming the indexed text exactly as written:
+A read with a literal index — `PX[9]` — is checked like any other read, against the indexed names the script has assigned by that line. A literal index is one number, optionally negated. A write to `PX[2]` registers the key `PX[2]`, and a read of another element under the same base with no matching write draws the ordinary advisory, naming the indexed text exactly as written:
 
 ```text
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
@@ -1369,7 +1369,18 @@ y = PX[2]
 job:3: advisory: This script may read PX[9] before assigning it. Check that a value is available when this line runs.
 ```
 
-The read of `PX[2]` on the last line stays quiet — the write registered that exact key, case-sensitively, like the plain assignment keys. A write whose index is an expression registers no key, so a later read under a literal index of the same base still advisories.
+The read of `PX[2]` on the last line stays quiet — the write registered that key, case-sensitively, like the plain assignment keys. A write whose index is an expression registers no key, so a later read under a literal index of the same base still advisories.
+
+**Linter-only:** the advisory keys an element by its index rounded down to an integer, so `PX[2.0]`, `PX[02]` and `PX[2.9]` all name the element `PX[2]`, and `PX[-0.5]` names `PX[-1]`. A write under one spelling quiets a read under another:
+
+```text
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+PX[02] = 5
+x = PX[2]
+y = PX[2.9]
+```
+
+The read on line 3 is silent; line 4 draws only the [fractional-index](#fractional-literal-index-warning) warning. A number written with an exponent, such as `PX[2e0]`, keys as written. This is the linter's model, matching the [parameters reference](reference/parameters.md); that CALYPSO rounds the index down before it reads or writes the element is unverified (not verified on an installed 2021 build).
 
 **Observed in CALYPSO:** reading an element of an indexed base that was never assigned warned in a dialog naming the full indexed form, base and index together, and the read returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The advisory keeps its may-read wording and does not predict that warning — reporting the situation, not the outcome, is its contract (see [Vocabulary](#vocabulary)).
 
