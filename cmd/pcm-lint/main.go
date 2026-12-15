@@ -52,6 +52,10 @@ Default checks (always on):
   bare non-Boolean condition (error) — the condition is one bare literal, a number or quoted text, which cannot be a Boolean test.
   single = in a condition (error) — the condition compares with a single =; PCM requires == for equality, so the line cannot compare as written.
   goto without one destination (warning) — a goto carries no destination or more than one, where the documented form is goto followed by exactly one destination.
+  goto with no label (error) — a goto names a destination that no label in the script spells exactly, case and leading zeros included.
+  goto to a label in a block (warning) — every label with the goto's destination sits inside a block the jump cannot reach: a jump finds a label after it in its own block or an enclosing one, or at the top level.
+  goto misread by a repeated label (warning) — a goto back to an earlier label lands on the first top-level label with that text, not on a nearer copy written between it and the goto.
+  backward goto with no way out (warning) — a top-level goto jumps back to an earlier top-level label with no other goto between them, so nothing can leave the lines in between.
   digit-leading assignment target (error) — the assignment target, plain or before its brackets, starts with a digit, which is not a valid parameter name.
   two-name assignment target (error) — two names stand where one assignment target belongs, so nothing is assigned.
   invalid assignment target (error) — the assignment target starts with a digit and carries more names, so nothing is assigned; use a single parameter name as the target.

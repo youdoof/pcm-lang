@@ -1,0 +1,32 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A top-level goto back to an earlier top-level label, with no other goto at
+// any depth between the label and the jump, leaves nothing that can leave the
+// lines in between. The anti-examples keep a backward jump inside an if, a
+// backward jump with a conditional exit before it, and a backward jump that
+// never runs because nothing reaches it.
+
+n = 0
+again:
+n = n + 1
+if n < 3 then
+goto again
+endif
+
+poll:
+if n > 5 then
+goto ready
+endif
+goto poll
+ready:
+
+wait:
+n = n + 1
+for i = 1 to 2
+x = i
+next i
+goto wait
+
+spin:
+goto spin
+
+// expect: 27: warning: This goto jumps back to the label wait at line 22 with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump.

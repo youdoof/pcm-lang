@@ -53,7 +53,7 @@ func TestAnalyzeWalksThePendingMarkerPass(t *testing.T) {
 	// statement the runtime never executes — nothing here, since the jump
 	// is the last executed statement before the label — and the statements
 	// around it keep their coverage.
-	findings, notes := Analyze("x = y\ngoto somewhere\n", Options{ExternalParams: true})
+	findings, notes := Analyze("x = y\ngoto somewhere\nsomewhere:\n", Options{ExternalParams: true})
 	checkFindings(t, findings, []Finding{{1, Advisory, "This script may read y before assigning it. Check that a value is available when this line runs."}})
 	checkNotes(t, notes, nil)
 }
@@ -100,6 +100,9 @@ func TestAnalyzeFollowsJumpsInsideBlocks(t *testing.T) {
 			// Were the else branch's label to catch the jump, the jump's
 			// path, which never assigns w, would join there.
 			source: "if 1 == 1 then\ngoto inner\nelse\nw = 1\ninner:\nx = w\nendif\n",
+			want: []Finding{
+				{2, Warning, "The label inner at line 5 is inside the else branch of the if at line 1, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block."},
+			},
 		},
 		{
 			name:   "a label reached only by a backward jump carries the jump's assignments",

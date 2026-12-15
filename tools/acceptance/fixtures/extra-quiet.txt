@@ -1,5 +1,5 @@
-ready:
 goto ready
+ready:
 power = 2**3
 flag = ready and low
 message(True, FALSE)
