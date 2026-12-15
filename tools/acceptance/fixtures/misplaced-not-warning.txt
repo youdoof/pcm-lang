@@ -1,0 +1,4 @@
+x = not offset > 0
+if not count == 1 then
+endif
+x = not (offset > 0)

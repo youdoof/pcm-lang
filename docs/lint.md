@@ -1276,6 +1276,51 @@ A lower bound and an exact value stay silent, and so does a bound in parentheses
 
 Default because the written line misgroups under the linter's own left-to-right grouping, and the fix costs only parentheses.
 
+### `not` after an operator (error)
+
+A `not` that follows a binary operator, `and`, or `or` does not start an operand. Negation reads only at the start of an expression or of a parenthesized group, so the `not` after an operator has nothing to negate. The check reads the same expression slots as the [comparison with a truth value](#comparison-with-a-truth-value-on-its-left-error) check, and reports the first such `not` on each line:
+
+```text
+if ready and not done then
+endif
+x = ready == not y
+total = a + not b
+```
+
+```text
+job:1: error: The not after the operator and is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a and (not b).
+job:3: error: The not after the operator == is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a == (not b).
+job:4: error: The not after the operator + is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a + (not b).
+```
+
+The parenthesized form, `a and (not b)`, is silent, and so is a `not` inside a call argument, as in `sin(a, not b)`. A doubled `not` after an operator, as in `a and not not b`, is one finding. A line can draw this error and the [comparison error](#comparison-with-a-truth-value-on-its-left-error) together: `x = a and not b > 0` does both. Case lines are checked too, so a case part such as `case is > not n` draws this error.
+
+**Documented:** the manual writes negation as `not (expression)` ("Logical operators," p. 1-63). The linter reads a `not` after an operator as outside the grouping model, so it reports the line rather than guess at its meaning. What CALYPSO computes for such a line is unverified (not verified on an installed 2021 build).
+
+Default because the line is outside the grouping the linter reads, and the fix costs only one pair of parentheses.
+
+### `not` before a comparison or arithmetic (warning)
+
+A `not` writes its negation onto the one operand after it, so `not offset > 0` negates `offset` first and then compares the result. The check reads the same slots and reports a `not` whose operand is the left side of a comparison, `+`, `-`, `*`, `/`, or `**`:
+
+```text
+x = not offset > 0
+if not count == 1 then
+endif
+x = not (offset > 0)
+```
+
+```text
+job:1: warning: The not on this line negates only the operand after it, so the > then works on that result. Write the negation around the whole expression, as in not (x > 0).
+job:2: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0).
+```
+
+The parenthesized negation `not (offset > 0)` is silent, and so is a parenthesized `not` on the left, `(not offset) > 0`. A `not` before `and` or `or`, as in `not a and b`, is silent, because the logical operators take the negated truth value as written. A line with this warning and [quirk 76's error](#comparison-with-a-truth-value-on-its-left-error) reports both.
+
+**Linter-only:** the grouping model applies a unary `not` to the single operand after it, as the [precedence and grouping](grammar.md#precedence-and-grouping) section states. The manual writes the negation of a whole expression as `not (expression)` ("Logical operators," p. 1-63), so the parenthesized form is the documented one. What CALYPSO computes for an unparenthesized `not` is unverified (not verified on an installed 2021 build).
+
+Default because the shape is a common way to misplace a negation and the fix is one pair of parentheses. It is a warning rather than an error, since the linter reads the line the way the reference does, and no line is misgrouped by the model.
+
 ### Unknown function name (error)
 
 A call names no function in the builtin catalog. The name is compared exactly as written, so a misspelled name, a name from another tool, and a word that is not a function all count:

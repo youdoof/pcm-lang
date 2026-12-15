@@ -1,0 +1,36 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A not after a binary operator or a logical word does not start an operand, so the
+// line does not evaluate (quirk 79). A not in front of an unparenthesized comparison or
+// arithmetic negates only the operand after it (quirk 80). Parenthesized negations and
+// a not at the start of an expression, or inside a call argument, stay silent.
+
+ready = 1
+done = 0
+a = 2
+b = 3
+x = ready and not done
+x = ready or not done
+x = a == not b
+x = a + not b
+x = ready and (not done)
+x = not ready and done
+x = not (a > 0)
+x = sin(a, not b)
+x = not a > 0
+x = not a == b
+x = not a * 2
+x = (not a) > 0
+x = a and not done > 0
+if ready and not done then
+endif
+
+// expect: 11: error: The not after the operator and is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a and (not b).
+// expect: 12: error: The not after the operator or is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a or (not b).
+// expect: 13: error: The not after the operator == is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a == (not b).
+// expect: 14: error: The not after the operator + is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a + (not b).
+// expect: 19: warning: The not on this line negates only the operand after it, so the > then works on that result. Write the negation around the whole expression, as in not (x > 0).
+// expect: 20: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0).
+// expect: 21: warning: The not on this line negates only the operand after it, so the * then works on that result. Write the negation around the whole expression, as in not (x * 0).
+// expect: 23: error: The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.
+// expect: 23: error: The not after the operator and is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a and (not b).
+// expect: 24: error: The not after the operator and is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a and (not b).
