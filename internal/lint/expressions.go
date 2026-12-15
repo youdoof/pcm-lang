@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"math/big"
 	"regexp"
 	"strings"
 	"unicode"
@@ -62,11 +63,11 @@ func (p *expressionParser) statement() (target string, valid bool) {
 	if p.token == "[" {
 		// An expression index cannot be resolved to a key, so the write
 		// registers no assignment; its index reads are still checked.
-		key, literal, ok := p.bracketIndex(name)
+		text, literal, ok := p.bracketIndex(name)
 		if !literal {
-			key = ""
+			text = ""
 		}
-		return key, ok && p.take("=") && p.expression() && p.token == ""
+		return text, ok && p.take("=") && p.expression() && p.token == ""
 	}
 	return "", p.call(name) && p.token == ""
 }
@@ -186,12 +187,12 @@ func (p *expressionParser) operand() bool {
 			return p.call(name)
 		}
 		if p.token == "[" {
-			key, literal, ok := p.bracketIndex(name)
+			text, literal, ok := p.bracketIndex(name)
 			if ok && !p.opaque {
 				if literal {
-					p.reads = append(p.reads, key)
+					p.reads = append(p.reads, text)
 				} else {
-					p.indexedReads = append(p.indexedReads, key)
+					p.indexedReads = append(p.indexedReads, text)
 				}
 			}
 			return ok
@@ -212,28 +213,57 @@ func (p *expressionParser) operand() bool {
 }
 
 // bracketIndex parses the bracket group of an indexed access after the
-// caller saw the base name and its opening bracket. It reports the key the
-// access is written under: the base name as written plus the bracket content
-// as written, with its surrounding whitespace trimmed. A literal key results
-// only from exactly one numeric literal inside the brackets — the only index
-// form whose key an indexed write can register and a later read can match.
-// ok reports whether the bracket group parsed.
-func (p *expressionParser) bracketIndex(base string) (key string, literal, ok bool) {
+// caller saw the base name and its opening bracket. It reports the access as
+// written: the base name plus the bracket content, with its surrounding
+// whitespace trimmed. A literal access results only from exactly one numeric
+// literal inside the brackets, optionally negated — the only index form
+// whose key an indexed write can register and a later read can match (see
+// elementKey). ok reports whether the bracket group parsed.
+func (p *expressionParser) bracketIndex(base string) (text string, literal, ok bool) {
 	// The caller has already seen the opening bracket, which is still the
 	// current token; advance past it before the index expression. The
 	// current token then starts the bracket content as written.
 	p.advance()
 	start := p.token + p.remaining
-	first, numeric := p.token, p.isLiteral && !strings.HasPrefix(p.token, `"`)
 	if !p.expression() || p.token != "]" {
 		return "", false, false
 	}
 	index := strings.TrimSpace(start[:len(start)-len(p.token)-len(p.remaining)])
 	p.advance() // consume the checked ]
-	if numeric && index == first {
-		literal = true
+	return base + "[" + index + "]", literalIndex.MatchString(index), true
+}
+
+// literalIndex matches bracket content that is one numeric literal of the
+// advisory's token rules, optionally negated.
+var literalIndex = regexp.MustCompile(`^-?\s*(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eEdD]-?[0-9]+)?$`)
+
+// plainIndex matches a literal index with no exponent, splitting its sign,
+// integer digits and fraction digits.
+var plainIndex = regexp.MustCompile(`^(-?)\s*([0-9]*)(?:\.([0-9]*))?$`)
+
+// elementKey returns the advisory key for a read or written name. The
+// reference keys an element by its index value rounded down (SRC-EXP-30,
+// source-read only), so a literal index without an exponent is rewritten as
+// that integer: PX[2.0], PX[02] and PX[2.9] are all PX[2], and PX[-0.5] is
+// PX[-1]. Every other name, an exponent literal's included, keys as written.
+func elementKey(name string) string {
+	open := strings.IndexByte(name, '[')
+	if open < 0 || !strings.HasSuffix(name, "]") {
+		return name
 	}
-	return base + "[" + index + "]", literal, true
+	parts := plainIndex.FindStringSubmatch(name[open+1 : len(name)-1])
+	if parts == nil {
+		return name
+	}
+	// The digits always parse; the leading 0 covers an empty integer part.
+	whole, _ := new(big.Int).SetString("0"+parts[2], 10)
+	if parts[1] == "-" {
+		if strings.Trim(parts[3], "0") != "" {
+			whole.Add(whole, big.NewInt(1))
+		}
+		whole.Neg(whole)
+	}
+	return name[:open] + "[" + whole.String() + "]"
 }
 
 func (p *expressionParser) call(name string) bool {

@@ -75,6 +75,16 @@ func TestLintExternalParametersIndexedReadAdvisory(t *testing.T) {
 		advisory("indexed-read", 3, "PX[9]"), "", 0)
 }
 
+func TestLintExternalParametersLiteralIndexKeyedByValue(t *testing.T) {
+	// A literal index keys its element by the number rounded down, so the
+	// writes under 02 and -1 are the elements read as 2 and -0.5; a miss
+	// still names the indexed text as written.
+	dir := t.TempDir()
+	writeScript(t, dir, "index-value", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\nPX[02] = 5\nPX[-1] = 5\nx = PX[2] + PX[-0.5]\ny = PX[-1.5]\n")
+	checkRun(t, dir, []string{"--external-params", "index-value"},
+		advisory("index-value", 5, "PX[-1.5]"), "", 0)
+}
+
 func TestLintExternalParametersExpressionIndexNote(t *testing.T) {
 	// A read whose index is an expression cannot be resolved to a key: the
 	// read itself is not reported and the per-stop note it once earned is

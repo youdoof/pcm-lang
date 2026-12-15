@@ -49,7 +49,8 @@ const (
 // The recorded advisory model decisions carry over: a for body's assignments
 // do not survive past next (the body may run zero times), a repeat body's
 // assignments survive past until (the body runs at least once), indexed
-// writes register their full literal-index name, and a read of an indexed
+// writes register their literal-index name keyed by element (elementKey:
+// the index rounded down to an integer), and a read of an indexed
 // base name without its index stays unchecked — that omission stands unless
 // it is reopened deliberately. An indexed read whose index is an expression
 // cannot be resolved to a key and is not reported; coverage continues past
@@ -206,7 +207,7 @@ func (a *externalParameterAnalysis) followCommand(stmt *syntax.Stmt, assigned ma
 		return a.halt(stmt.Line)
 	}
 	if target != "" {
-		assigned[target] = true
+		assigned[elementKey(target)] = true
 	}
 	return assigned
 }
@@ -568,7 +569,7 @@ func appendReadFindings(findings []Finding, line int, reads []string, assigned m
 		case "true", "false", "pi":
 			continue
 		}
-		if !assigned[name] {
+		if !assigned[elementKey(name)] {
 			message := fmt.Sprintf("This script may read %s before assigning it. Check that a value is available when this line runs.", name)
 			findings = append(findings, Finding{
 				Line:    line,
