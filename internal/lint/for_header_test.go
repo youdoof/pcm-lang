@@ -81,7 +81,7 @@ func TestForHeaderTreesKeepFindings(t *testing.T) {
 		{"string index in the start", "for i = a[\"x\"] to 5\nnext i\n", []Finding{{1, Error, stringIndex}}},
 		{"string index in the step", "for i = 1 to 5 step a[\"x\"]\nnext i\n", []Finding{{1, Error, stringIndex}}},
 		{"fractional index in the end", "for i = 1 to a[1.5]\nnext i\n", []Finding{{1, Warning, fractional15}}},
-		{"comparison mixed with + in the end", "for i = 1 to a < b + 1\nnext i\n", []Finding{{1, Warning, comparisonAdditiveMessage}}},
+		{"comparison mixed with + in the end", "for i = 1 to a < b + 1\nnext i\n", []Finding{truthGroupingAt(1, "+", "<")}},
 		{"and and or share a group in the start", "for i = (a or b and c) to 5\nnext i\n", []Finding{{1, Warning, andOrGroupingMessage}}},
 		{"chained power in the end", "for i = 1 to 2**3**2\nnext i\n", []Finding{{1, Warning, powerGroupingMessage}}},
 		{"case twin in the end", "ready = 1\nfor i = 1 to Ready\nnext i\n", []Finding{{2, Warning, twinReady}}},

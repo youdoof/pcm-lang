@@ -266,7 +266,7 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "mixed grouping",
 			source: "x = 1 < 2 + 3\n",
 			want: []Finding{
-				{1, Warning, "The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands."},
+				truthGroupingAt(1, "+", "<"),
 			},
 		},
 		{
@@ -289,7 +289,7 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "an additive outside the call mixes with the comparison",
 			source: "x = a < f(b) + c\n",
 			want: []Finding{
-				{1, Warning, comparisonAdditiveMessage},
+				truthGroupingAt(1, "+", "<"),
 			},
 		},
 		{
@@ -325,7 +325,7 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "a keyword operand no longer hides the additive",
 			source: "x = a < then + 1\n",
 			want: []Finding{
-				{1, Warning, comparisonAdditiveMessage},
+				truthGroupingAt(1, "+", "<"),
 			},
 		},
 		{
@@ -334,7 +334,7 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "mixing inside a group is reported",
 			source: "x = (a < b + c)\n",
 			want: []Finding{
-				{1, Warning, comparisonAdditiveMessage},
+				truthGroupingAt(1, "+", "<"),
 			},
 		},
 		{
@@ -343,7 +343,7 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "a unary sign is not the additive operator",
 			source: "x = a < -y + 1\n",
 			want: []Finding{
-				{1, Warning, comparisonAdditiveMessage},
+				truthGroupingAt(1, "+", "<"),
 			},
 		},
 		{
@@ -359,7 +359,7 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "mixing through an attribute receiver",
 			source: "x = a.b < c + 1\n",
 			want: []Finding{
-				{1, Warning, comparisonAdditiveMessage},
+				truthGroupingAt(1, "+", "<"),
 			},
 		},
 		{

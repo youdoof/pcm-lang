@@ -1,0 +1,4 @@
+if pieces > 0 and ready > 0 then
+endif
+if 3 < count + 1 then
+endif
