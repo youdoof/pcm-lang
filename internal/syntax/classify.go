@@ -152,7 +152,7 @@ func splitAtFirstEquals(stmt *Stmt, tokens []token, text string) bool {
 		stmt.Split = SplitComparison
 		stmt.SplitText = textBeforeEquals(text)
 		stmt.AssignmentShaped = true
-		probe := append(append([]token{}, tokens[:at]...), token{tkOp, "="}, token{tkName, "v"})
+		probe := append(append([]token{}, tokens[:at]...), token{kind: tkOp, text: "="}, token{kind: tkName, text: "v"})
 		target, index, indexTokens, _, ok := leadingAssignment(probe)
 		if !ok || !validTargetName(target) {
 			stmt.addDiag("invalid assignment target")
@@ -200,7 +200,7 @@ func splitGluedSign(tokens []token) []token {
 		}
 		out := make([]token, 0, len(tokens)+1)
 		out = append(out, tokens[:i]...)
-		out = append(out, token{tkOp, "="}, token{tkOp, tok.text[1:]})
+		out = append(out, token{kind: tkOp, text: "="}, token{kind: tkOp, text: tok.text[1:]})
 		return append(out, tokens[i+1:]...)
 	}
 	return tokens

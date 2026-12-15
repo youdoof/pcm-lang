@@ -216,7 +216,7 @@ func splitForHeader(stmt *Stmt, rest string) ForFault {
 		stmt.StepExpr = parseSlot(stmt.Step)
 	}
 	switch {
-	case !strings.Contains(startField, "=") || !validTargetName(token{tkName, stmt.Index}):
+	case !strings.Contains(startField, "=") || !validTargetName(token{kind: tkName, text: stmt.Index}):
 		return ForNoIndex
 	case stmt.StartExpr == nil:
 		return ForStartFailed

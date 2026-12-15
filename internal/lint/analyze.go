@@ -55,6 +55,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	findings = append(findings, expressionShapeFindings(parsed)...)
 	findings = append(findings, signAfterOperatorFindings(parsed)...)
 	findings = append(findings, misplacedNotFindings(parsed)...)
+	findings = append(findings, gluedLogicalWordFindings(parsed)...)
 	findings = append(findings, conditionShapeFindings(parsed)...)
 	findings = append(findings, callNameFindings(parsed)...)
 	findings = append(findings, miscasedIfWordFindings(parsed)...)
