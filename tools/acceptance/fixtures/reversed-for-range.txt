@@ -1,0 +1,6 @@
+for bin = 5 to 1
+    count = bin
+next bin
+for bin = 5 to 1 step -1
+    count = bin
+next bin
