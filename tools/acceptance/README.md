@@ -13,7 +13,8 @@ not published).
   where the OS error text or path separator differs. `{run_dir}` and `{p}`
   are placeholders for the run directory and native path separator;
   `{version}` is the version the executable should report (`dev` unless the
-  runner is told otherwise).
+  runner is told otherwise), and `{guide_ref}` is the Git ref of the guide URL
+  in the help text: that version, or `master` for `dev`.
 - `fixtures/` — the exact input bytes staged into a fresh run directory per
   case. `missing/` and `added/` hold the eight line-ending variants each and
   are staged flat when a case names them. `.gitattributes` keeps these bytes
@@ -38,7 +39,7 @@ go run ./cmd/acceptcheck --exe /path/to/pcm-lint
 ```
 
 A release executable reports its tag from `--version`; a local build reports
-`dev`. Against a release executable, pass the tag it was built from:
+`dev`, and `--help` links the guide at the same ref. Against a release executable, pass the tag it was built from:
 `--expect-version v0.3.0`. The runner prints the executable's SHA-256 so the log
 can be tied to a release artifact.
 
