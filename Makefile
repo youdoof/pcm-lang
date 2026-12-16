@@ -1,7 +1,7 @@
-.PHONY: verify check-docs check-fmt vet build test cover corpus corpus-real release-smoke premerge
+.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
-verify: check-fmt check-docs vet build test cover corpus release-smoke
+verify: check-fmt check-docs check-scripts vet build test cover corpus release-smoke
 
 check-docs:
 	@go run ./cmd/docscheck docs/lint.md
@@ -13,6 +13,11 @@ check-fmt:
 		echo "$$files"; \
 		exit 1; \
 	fi
+
+# Offline checks for the release scripts: each tag-ready precondition
+# refusal, in throwaway repos with local bare remotes and a stubbed gh.
+check-scripts:
+	@bash tools/release/tag-ready-test.sh
 
 vet:
 	go vet ./...
@@ -76,3 +81,10 @@ release-smoke:
 # Not part of `make verify`: it needs the network and the mirror remote.
 premerge:
 	@tools/premerge/premerge.sh
+
+# On a clean master that matches origin/master: fast-forward the mirror's
+# master, dispatch ci.yml there on master and wait for it, Windows included.
+# Prints the run id and the tag command; never tags. Needs the network and
+# the mirror remote, so it is not part of `make verify`.
+tag-ready:
+	@tools/release/tag-ready.sh
