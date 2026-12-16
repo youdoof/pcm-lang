@@ -4,12 +4,9 @@
 # master), and watch the run. Never tags and never pushes a tag.
 # Usage: make tag-ready (on a clean master that matches origin/master).
 set -euo pipefail
+name=tag-ready
+source "$(cd "$(dirname "$0")" && pwd)/../lib/mirror-ci.sh"
 cd "$(git rev-parse --show-toplevel)"
-
-refuse() {
-    echo "tag-ready: $*" >&2
-    exit 1
-}
 
 branch="$(git symbolic-ref --short HEAD)"
 [ "$branch" = "master" ] || refuse "run this on master, not '$branch'."
@@ -19,13 +16,7 @@ sha="$(git rev-parse HEAD)"
 [ "$sha" = "$(git rev-parse origin/master)" ] ||
     refuse "master does not match origin/master; push or pull first."
 
-url="$(git remote get-url mirror 2>/dev/null)" || {
-    echo "tag-ready: no 'mirror' remote. Add the private CI mirror first:" >&2
-    echo "  git remote add mirror <url>" >&2
-    exit 1
-}
-repo="${url#*github.com[:/]}"
-repo="${repo%.git}"
+repo="$(mirror_repo)"
 
 # Bring the mirror's master up to HEAD, fast-forward only: a mirror master
 # that holds commits HEAD lacks means something is off, so stop rather than
@@ -50,24 +41,21 @@ list_runs() {
 before="$(list_runs 2>/dev/null || true)"
 gh workflow run ci.yml --repo "$repo" --ref master >/dev/null
 
-# The run takes a few seconds to register after the dispatch, and the lookup
-# can fail in that window, so keep polling through errors.
-run=""
-for _ in $(seq 1 30); do
-    for id in $(list_runs 2>/dev/null || true); do
+# Only a run absent from that list counts.
+find_new_run() {
+    local id
+    for id in $(list_runs); do
         if ! grep -qx "$id" <<<"$before"; then
-            run="$id"
-            break
+            echo "$id"
+            return
         fi
     done
-    [ -n "$run" ] && break
-    sleep 2
-done
+}
+run="$(poll_run find_new_run)"
 [ -n "$run" ] || refuse "no dispatched CI run for $sha on $repo after 60s."
 
 echo "tag-ready: watching $repo run $run for master @ ${sha:0:7}"
-gh run watch "$run" --repo "$repo" --exit-status --interval 10 >/dev/null ||
-    refuse "CI failed. Details: gh run view $run --repo $repo --log-failed"
+watch_run "$repo" "$run"
 
 cat <<MSG
 tag-ready: CI green on master @ ${sha:0:7}. For the release record:
