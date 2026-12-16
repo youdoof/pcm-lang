@@ -195,6 +195,11 @@ type Stmt struct {
 	// missing-condition diagnostic instead.
 	CondFailed bool
 
+	// ClosesNothing reports a next line read with no for open (quirk 10):
+	// the parser appends it to the open body without popping a block, so
+	// it is no block's closer even when it ends that body.
+	ClosesNothing bool
+
 	// Miscased holds the written spelling of an if-family word that leads
 	// the line in another case (see MiscasedIfWord): an if opener that
 	// never pairs, or an else or endif line read as a command line. It is

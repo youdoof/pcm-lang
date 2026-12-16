@@ -1,0 +1,19 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// After a crossed closer, a next with no for open closes nothing, whether
+// lines follow it or it ends the open block's body. The if it sits in is
+// not closed by it.
+
+if ready then
+    for bin = 1 to 2
+endif
+next bin
+endif
+if ready then
+    for bin = 1 to 2
+endif
+next bin
+
+// expect: 8: error: This endif closes the for block opened at line 7. Close each block with its own closing keyword. [stray-closer]
+// expect: 9: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]
+// expect: 13: error: This endif closes the for block opened at line 12. Close each block with its own closing keyword. [stray-closer]
+// expect: 14: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]

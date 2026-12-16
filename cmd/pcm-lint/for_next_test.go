@@ -63,7 +63,7 @@ func TestLintForNextNeedsReliablePair(t *testing.T) {
 	writeScript(t, dir, "malformed", "for row = 1 to 3\n  for bin = \"ab\" to 8\n  next other\nnext notRow\n")
 	checkRun(t, dir, []string{"crossed", "malformed", "missing"},
 		"crossed:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]\n"+
-			"crossed:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword. [stray-closer]\n"+
+			"crossed:4: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]\n"+
 			"malformed:3: error: Expected index bin after next to match this for block. [next-index-mismatch]\n"+
 			"malformed:4: error: Expected index row after next to match this for block. [next-index-mismatch]\n"+
 			"missing:2: error: Missing next for this for block. [unclosed-block]\n", "", 1)

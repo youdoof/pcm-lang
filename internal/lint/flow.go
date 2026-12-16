@@ -236,7 +236,8 @@ func flowStructure(kind syntax.Kind) bool {
 // the last statement of the block's final branch segment, because the
 // parser appends a closer to the block it pops — including a closer of the
 // wrong kind. A segment that does not end in a closer means the block never
-// closed.
+// closed. A next the parser appended with no for open (quirk 10) closes
+// nothing, so it is never the closer even when it ends the body.
 func (f *flow) addBlock(stmt *syntax.Stmt) {
 	blk := &flowBlock{stmt: stmt, open: stmt.Line}
 	if stmt.Kind == syntax.If {
@@ -251,7 +252,7 @@ func (f *flow) addBlock(stmt *syntax.Stmt) {
 	if blk.elseLine != 0 {
 		tail = stmt.ElseBody
 	}
-	if n := len(tail); n > 0 && syntax.IsCloser(tail[n-1].Kind) {
+	if n := len(tail); n > 0 && syntax.IsCloser(tail[n-1].Kind) && !tail[n-1].ClosesNothing {
 		blk.closer = tail[n-1]
 		blk.close = tail[n-1].Line
 		closer, _ := syntax.CloserKind(stmt.Kind)

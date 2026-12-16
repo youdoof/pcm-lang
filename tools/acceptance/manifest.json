@@ -952,7 +952,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "verbose-dropped.txt:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]\nverbose-dropped.txt:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword. [stray-closer]\nverbose-dropped.txt: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.\nverbose-dropped.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\nverbose-dropped.txt: note: Coverage: dropped 2 blocks as uncertain.\n",
+        "stdout": "verbose-dropped.txt:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]\nverbose-dropped.txt:4: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]\nverbose-dropped.txt: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.\nverbose-dropped.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\nverbose-dropped.txt: note: Coverage: dropped 2 blocks as uncertain.\n",
         "stderr": ""
       }
     },

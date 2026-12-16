@@ -289,6 +289,7 @@ func (p *parser) nextLine(stmt *Stmt, rest string) {
 		// Quirk 10: with no for open, next is no statement word, so the
 		// line closes nothing and leaves the blocks around it open.
 		stmt.Index = tail
+		stmt.ClosesNothing = true
 		stmt.addDiag("next closes no open for")
 		p.append(stmt)
 		return

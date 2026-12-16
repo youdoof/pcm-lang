@@ -136,10 +136,12 @@ func TestFlowDegradedPairing(t *testing.T) {
 			want:   []blockAt{{syntax.For, 1, 0, 0, false}},
 		},
 		{
-			name:   "endif closes the for it crosses",
+			name: "endif closes the for it crosses",
+			// The next finds no for open (quirk 10), so it closes nothing:
+			// the if is left without a closer.
 			source: "if a then\nfor b = 1 to 2\nendif\nnext b\n",
 			want: []blockAt{
-				{syntax.If, 1, 4, 0, false},
+				{syntax.If, 1, 0, 0, false},
 				{syntax.For, 2, 3, 0, false},
 			},
 		},
