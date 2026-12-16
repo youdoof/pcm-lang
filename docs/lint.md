@@ -1,6 +1,6 @@
 # PCM linter guide
 
-`pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 without executing them. [Download and run it](../README.md#pcm-linter) with one or more script paths; add `--external-params`, `--extra-warnings`, or `--verbose` for the optional analyses. Run `pcm-lint --help` for a one-line summary of every flag and check, and `pcm-lint --version` to print the version: the release tag, or `dev` for a local build.
+`pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 without executing them. [Download and run it](../README.md#pcm-linter) with one or more script paths; add `--external-params`, `--extra-warnings`, or `--verbose` for the optional analyses. Run `pcm-lint --help` for a one-line summary of each flag, and `pcm-lint --version` to print the version: the release tag, or `dev` for a local build.
 
 This page answers "what does this check mean" five minutes after the help text told you what the flag does. It describes each check in plain language, with a small example and the evidence behind it, so you never need to reverse-engineer what the tool is doing.
 
@@ -96,9 +96,10 @@ message(pieces)
 
 ```text
 job:1: error: Missing until for this repeat block.
+job:1: error: This repeat line has text after repeat. Move it to its own line inside the loop.
 ```
 
-The manual writes the loop's body and its `until` on separate lines (`repeat_until`, p. 1-127) and shows no one-line form. That CALYPSO skips the text after `repeat` and looks for the `until` on a later line is unverified (not verified on an installed 2021 build). When a later line does start with `until`, it closes this loop and the lines in between become its body. The linter then reports nothing, because the pairing is sound; text after `repeat` is not reported yet.
+The manual writes the loop's body and its `until` on separate lines (`repeat_until`, p. 1-127) and shows no one-line form. That CALYPSO skips the text after `repeat` and looks for the `until` on a later line is unverified (not verified on an installed 2021 build). When a later line does start with `until`, it closes this loop and the lines in between become its body. The pairing is then sound and draws no report, and the text after `repeat` is still the [text-after-a-block-word](#text-after-a-block-word-error) error.
 
 ### `for`/`next` index mismatch (error)
 
@@ -1538,7 +1539,7 @@ The message is deliberately neutral: the two spellings are legal, and only the a
 `and` and `or` share one parenthesis group in a condition.
 
 ```text
-if ready and count > 0 or pieces > 2 then
+if ready and (count > 0) or (pieces > 2) then
 endif
 ```
 
@@ -1547,6 +1548,8 @@ job:1: warning: and and or share one group in this condition, so which way it gr
 ```
 
 The manual's "Logical operators" section (pp. 1-62–1-63) lists `and`, `or`, and `not` and shows them with parenthesized expressions, but states no precedence. The check treats the two binary operators as one precedence level, so the grouping follows from reading order, not from the words; that CALYPSO does the same is unverified (not verified on an installed 2021 build).
+
+When a comparison in the group is not in parentheses, as in `ready and count > 0 or pieces > 2`, the line is also the default [comparison-with-a-truth-value](#comparison-with-a-truth-value-on-its-left-error) error.
 
 Behind `-x` because mixing the operators is often deliberate and correct. Inner parentheses or a comma boundary make the grouping explicit and keep the line quiet.
 
@@ -1606,12 +1609,13 @@ until = 3
 
 ```text
 job:1: warning: The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.
+job:4: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.
 job:4: warning: This line is read as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword.
 ```
 
 **Linter-only:** the parser's classification is checkable in this repository, and the name the line looks like it assigns is legal by the documented rules (pp. 1-10, 1-60). The warning reports the reading, not a defect against a documented rule.
 
-A statement reading is not confined to the warning. Every mode parses the line as that keyword's statement, so the default checks judge the statement they see, and the line can draw an error about a statement its author never wrote. `if = 1` reads as an `if` header missing its `then`, and `goto = 1` as a `goto` without one destination. The `-x` warning is added on top of whatever the default checks already said, never instead of them. Two lead keywords stay silent in default mode: `for = 1` falls under the malformed-`for`-header silence, and `selectCase = 1` carries text after the keyword, so it is not one of the four bare forms the [malformed-header check](#malformed-block-header-error) reports. A closing word assigned outside its own block draws nothing in default mode, because it is an assignment like any other.
+A statement reading is not confined to the warning. Every mode parses the line as that keyword's statement, so the default checks judge the statement they see, and the line can draw an error about a statement its author never wrote. `if = 1` and `selectCase = 1` read as a header whose condition or test, `= 1`, is not one expression ([malformed condition](#malformed-condition-error)); `repeat = 1` as a loop with text after `repeat` and no `until`; and `goto = 1` as a `goto` without one destination. The `-x` warning is added on top of whatever the default checks already said, never instead of them, except on `for = 1`, where the [malformed-`for`-header](#malformed-for-header-error) error speaks for the line alone. A closing word assigned outside its own block draws nothing in default mode, because it is an assignment like any other. Inside its own block it is the closer, so `until = 3` in the example above is also the malformed-condition error.
 
 Behind `-x` because the author may have meant exactly what the parser read.
 
