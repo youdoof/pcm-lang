@@ -41,5 +41,5 @@ func jumpOutOfRepeatFinding(f *flow, g flowGoto, paths map[*syntax.Stmt][]defSte
 			}
 		}
 	}
-	return Finding{g.stmt.Line, Warning, fmt.Sprintf(jumpOutOfRepeatMessage, loop.Line)}, true
+	return Finding{g.stmt.Line, Warning, fmt.Sprintf(jumpOutOfRepeatMessage, loop.Line), CheckGotoOutOfRepeat}, true
 }

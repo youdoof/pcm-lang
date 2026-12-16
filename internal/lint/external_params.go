@@ -558,6 +558,7 @@ func appendReadFindings(findings []Finding, line int, reads []string, assigned m
 				Line:    line,
 				Kind:    Advisory,
 				Message: message,
+				Check:   CheckExternalParameterRead,
 			})
 		}
 	}

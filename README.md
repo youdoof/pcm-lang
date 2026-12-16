@@ -50,7 +50,9 @@ mixing. Add `--external-params` for advisories about reads that may depend
 on values supplied outside the script and notes naming each statement the
 advisory could not check. Add `--verbose` for coverage notes after each file's findings: the content lines read and skipped for unclosed quoting, blocks paired by kind and dropped as uncertain, and, when nothing in a non-empty file was recognized, a note saying so. The notes never change a finding, its order, or the exit status. The [linter guide](docs/lint.md) lists every check,
 default and opt-in, with examples and the evidence behind it.
-Findings go to stdout with physical line numbers; notes follow a file's findings
+Findings go to stdout with physical line numbers, one per line as
+`path:line: kind: message [check-name]`; the check name finds the check's
+section in the guide. Notes carry no check name and follow a file's findings
 in line order. The advisory follows the script's executed paths: statements a
 pending `goto` suppresses never run, so they are not checked.
 Usage and input failures go to stderr and give exit status `2`.
@@ -70,7 +72,7 @@ if ready then
 ```
 
 ```text
-readme-missing-endif.txt:1: error: Missing endif for this if block.
+readme-missing-endif.txt:1: error: Missing endif for this if block. [unclosed-block]
 ```
 
 A `for` header and its `next` must name the same index:
@@ -81,7 +83,7 @@ next j
 ```
 
 ```text
-readme-next-mismatch.txt:2: error: Expected index i after next to match this for block.
+readme-next-mismatch.txt:2: error: Expected index i after next to match this for block. [next-index-mismatch]
 ```
 
 A quoted Boolean stores the text, not the value, so it is a warning and keeps
@@ -92,7 +94,7 @@ mode = "true"
 ```
 
 ```text
-readme-quoted-boolean.txt:1: warning: The parameter holds the text "true", not a Boolean. Use true or false without quotes.
+readme-quoted-boolean.txt:1: warning: The parameter holds the text "true", not a Boolean. Use true or false without quotes. [quoted-boolean]
 ```
 
 A file that is not PCM at all stays silent by default. With `--verbose` the
@@ -148,5 +150,5 @@ echo $?
 ```
 
 The first invocation is silent and exits `0`. The second exits `1` and writes
-`if-missing-endif.para:2: error: Missing endif for this if block.` to stdout.
+`if-missing-endif.para:2: error: Missing endif for this if block. [unclosed-block]` to stdout.
 Both leave stderr empty.

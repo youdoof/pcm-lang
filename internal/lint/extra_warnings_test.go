@@ -14,19 +14,19 @@ func TestExtraExpressionFindings(t *testing.T) {
 		{
 			name:   "and and or in one group",
 			source: "x = a and b or c\n",
-			want:   []Finding{{1, Warning, andOrGroupingMessage}},
+			want:   []Finding{{1, Warning, andOrGroupingMessage, CheckMixedAndOr}},
 		},
 		{
 			name:   "chained power",
 			source: "x = 2**3**2\n",
-			want:   []Finding{{1, Warning, powerGroupingMessage}},
+			want:   []Finding{{1, Warning, powerGroupingMessage, CheckChainedPower}},
 		},
 		{
 			name:   "both warnings on one line keep the and/or check first",
 			source: "x = a and b or c + 2**3**2\n",
 			want: []Finding{
-				{1, Warning, andOrGroupingMessage},
-				{1, Warning, powerGroupingMessage},
+				{1, Warning, andOrGroupingMessage, CheckMixedAndOr},
+				{1, Warning, powerGroupingMessage, CheckChainedPower},
 			},
 		},
 		{
@@ -47,7 +47,7 @@ func TestExtraExpressionFindings(t *testing.T) {
 			// the parser.
 			name:   "a condition line keeps the scan path",
 			source: "if ready and count > 0 or pieces > 2 then\nendif\n",
-			want:   []Finding{{1, Warning, andOrGroupingMessage}},
+			want:   []Finding{{1, Warning, andOrGroupingMessage, CheckMixedAndOr}},
 		},
 		{
 			// The scan carried its per-level flags across an indexed target's
@@ -56,7 +56,7 @@ func TestExtraExpressionFindings(t *testing.T) {
 			// way (bracket transparency is unverified — flip item).
 			name:   "index and value flags combine across the assignment",
 			source: "x[i and j] = k or l\n",
-			want:   []Finding{{1, Warning, andOrGroupingMessage}},
+			want:   []Finding{{1, Warning, andOrGroupingMessage, CheckMixedAndOr}},
 		},
 		{
 			name:   "mixing inside call arguments stays quiet",
@@ -72,7 +72,7 @@ func TestExtraExpressionFindings(t *testing.T) {
 			// the flip wires the header parts to the parser.
 			name:   "a for header keeps the scan path",
 			source: "for i = 2**3**2 to 10\nnext i\n",
-			want:   []Finding{{1, Warning, powerGroupingMessage}},
+			want:   []Finding{{1, Warning, powerGroupingMessage, CheckChainedPower}},
 		},
 		{
 			// A repeat line's tail is dropped text: quirk 49 reports it,
@@ -83,39 +83,39 @@ func TestExtraExpressionFindings(t *testing.T) {
 		{
 			name:   "mixing inside call arguments is reported",
 			source: "x = f(a and b or c)\n",
-			want:   []Finding{{1, Warning, andOrGroupingMessage}},
+			want:   []Finding{{1, Warning, andOrGroupingMessage, CheckMixedAndOr}},
 		},
 		{
 			// not is a unary node over the tree, as it was a sign-less
 			// operator to the scan; it neither mixes nor blocks.
 			name:   "not does not stand between the mixing operators",
 			source: "x = not a and b or c\n",
-			want:   []Finding{{1, Warning, andOrGroupingMessage}},
+			want:   []Finding{{1, Warning, andOrGroupingMessage, CheckMixedAndOr}},
 		},
 		{
 			name:   "a chain inside call arguments is reported",
 			source: "x = f(2**3**2)\n",
-			want:   []Finding{{1, Warning, powerGroupingMessage}},
+			want:   []Finding{{1, Warning, powerGroupingMessage, CheckChainedPower}},
 		},
 		{
 			name:   "a chain inside the callee's group is reported",
 			source: "x = (a**b**c)(d)\n",
-			want:   []Finding{{1, Warning, powerGroupingMessage}},
+			want:   []Finding{{1, Warning, powerGroupingMessage, CheckChainedPower}},
 		},
 		{
 			name:   "a unary sign does not separate the powers",
 			source: "x = 2**-3**2\n",
-			want:   []Finding{{1, Warning, powerGroupingMessage}},
+			want:   []Finding{{1, Warning, powerGroupingMessage, CheckChainedPower}},
 		},
 		{
 			name:   "a chain inside an indexed read is reported",
 			source: "x = a[b**c**d]\n",
-			want:   []Finding{{1, Warning, powerGroupingMessage}},
+			want:   []Finding{{1, Warning, powerGroupingMessage, CheckChainedPower}},
 		},
 		{
 			name:   "a chain inside the receiver's call arguments is reported",
 			source: "x = f(a**b**c).d\n",
-			want:   []Finding{{1, Warning, powerGroupingMessage}},
+			want:   []Finding{{1, Warning, powerGroupingMessage, CheckChainedPower}},
 		},
 	}
 	for _, test := range tests {
@@ -135,7 +135,7 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "a case-distinct spelling is reported once at the later line",
 			source: "a = 1\nA = 2\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a"), CheckCaseTwinName},
 			},
 		},
 		{
@@ -146,8 +146,8 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "each new spelling is reported against the first",
 			source: "aB = 1\nAB = 2\nAb = 3\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "AB", "aB")},
-				{3, Warning, fmt.Sprintf(caseTwinMessage, "Ab", "aB")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "AB", "aB"), CheckCaseTwinName},
+				{3, Warning, fmt.Sprintf(caseTwinMessage, "Ab", "aB"), CheckCaseTwinName},
 			},
 		},
 		{
@@ -170,7 +170,7 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "an indexed base counts as a name",
 			source: "a[1] = 2\nA[1] = 3\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a"), CheckCaseTwinName},
 			},
 		},
 		{
@@ -184,7 +184,7 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "a name registered on the scan path is reported from the tree path",
 			source: "if aB == 1 then\nAB = 2\nendif\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "AB", "aB")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "AB", "aB"), CheckCaseTwinName},
 			},
 		},
 		{
@@ -193,7 +193,7 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "an attribute receiver counts, a called attribute does not",
 			source: "x = a.b(x)\nA = 2\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a"), CheckCaseTwinName},
 			},
 		},
 		{
@@ -215,30 +215,30 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "operand names in a binary value count",
 			source: "x = a + b\nA = 1\nB = 2\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
-				{3, Warning, fmt.Sprintf(caseTwinMessage, "B", "b")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a"), CheckCaseTwinName},
+				{3, Warning, fmt.Sprintf(caseTwinMessage, "B", "b"), CheckCaseTwinName},
 			},
 		},
 		{
 			name:   "names inside an indexed read count",
 			source: "x = a[b]\nA = 1\nB = 2\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
-				{3, Warning, fmt.Sprintf(caseTwinMessage, "B", "b")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a"), CheckCaseTwinName},
+				{3, Warning, fmt.Sprintf(caseTwinMessage, "B", "b"), CheckCaseTwinName},
 			},
 		},
 		{
 			name:   "a name inside a group counts",
 			source: "x = (a)\nA = 1\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a"), CheckCaseTwinName},
 			},
 		},
 		{
 			name:   "a name under not counts",
 			source: "x = not a\nA = 1\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "A", "a"), CheckCaseTwinName},
 			},
 		},
 		{
@@ -247,7 +247,7 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "an uncalled attribute chain counts both names",
 			source: "x = a.b\nB = 2\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "B", "b")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "B", "b"), CheckCaseTwinName},
 			},
 		},
 		{
@@ -256,7 +256,7 @@ func TestCaseTwinFindings(t *testing.T) {
 			name:   "a call name on the scan path stays out",
 			source: "if foo(aB) == 1 then\nAB = 2\nendif\n",
 			want: []Finding{
-				{2, Warning, fmt.Sprintf(caseTwinMessage, "AB", "aB")},
+				{2, Warning, fmt.Sprintf(caseTwinMessage, "AB", "aB"), CheckCaseTwinName},
 			},
 		},
 	}

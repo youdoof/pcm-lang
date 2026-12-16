@@ -17,7 +17,7 @@ total = sin + SIN
 message("nosuch(1)")
 total = sin (0)
 
-// expect: 7: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented.
-// expect: 8: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin.
-// expect: 9: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt.
-// expect: 12: error: Len is not a PCM function name, and PCM names are case-sensitive. Write the function as len.
+// expect: 7: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented. [unknown-function]
+// expect: 8: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin. [miscased-function]
+// expect: 9: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt. [miscased-function]
+// expect: 12: error: Len is not a PCM function name, and PCM names are case-sensitive. Write the function as len. [miscased-function]

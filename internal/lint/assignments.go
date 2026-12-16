@@ -74,26 +74,26 @@ func digitLeadingTargetMessage(name string) string {
 // name, a digit-leading indexed base, two plain names — keep those messages;
 // the remaining digit-leading shape gets one error stating what the invalid
 // target costs: nothing is assigned, so a later read never sees the value.
-func invalidTargetMessage(target string) (string, bool) {
+func invalidTargetMessage(target string) (string, Check, bool) {
 	if plainName.MatchString(target) {
-		return "", false
+		return "", "", false
 	}
 	if base, ok := indexedTargetBase(target); ok && digitLeadingName(base) {
-		return digitLeadingTargetMessage(base), true
+		return digitLeadingTargetMessage(base), CheckDigitLedTarget, true
 	}
 	if digitLeadingName(target) {
-		return digitLeadingTargetMessage(target), true
+		return digitLeadingTargetMessage(target), CheckDigitLedTarget, true
 	}
 	if twoNameTarget(target) {
-		return "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.", true
+		return "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.", CheckTwoNameTarget, true
 	}
 	if digitLeadingMultiTokenTarget(target) {
-		return "The assignment target " + target + " is not a valid parameter name, so nothing is assigned. Use a single name as the target.", true
+		return "The assignment target " + target + " is not a valid parameter name, so nothing is assigned. Use a single name as the target.", CheckMultiTokenTarget, true
 	}
 	if sign, ok := targetSign(target); ok {
-		return signedTargetMessage(target, sign), true
+		return signedTargetMessage(target, sign), CheckSignedTarget, true
 	}
-	return "", false
+	return "", "", false
 }
 
 // targetSign returns the first + or - the target text carries outside its
@@ -179,8 +179,8 @@ func assignmentFindings(tree *syntax.Tree) []Finding {
 			return
 		}
 		if target, assigned := assignmentTarget(line.maskedCode); assigned {
-			if message, invalid := invalidTargetMessage(target); invalid {
-				findings = append(findings, Finding{stmt.Line, Error, message})
+			if message, check, invalid := invalidTargetMessage(target); invalid {
+				findings = append(findings, Finding{stmt.Line, Error, message, check})
 			}
 		}
 		if content, ok := assignedLiteral(line); ok && isBooleanLiteral(content) {
@@ -204,7 +204,7 @@ func literalValue(value *syntax.Expr) (string, bool) {
 // content; the message is composed inline in production, so the literal
 // lives here.
 func quotedBooleanFinding(line int, content string) Finding {
-	return Finding{line, Warning, "The parameter holds the text \"" + content + "\", not a Boolean. Use true or false without quotes."}
+	return Finding{line, Warning, "The parameter holds the text \"" + content + "\", not a Boolean. Use true or false without quotes.", CheckQuotedBoolean}
 }
 
 // assignedLiteral returns the content of the assigned value when that value is

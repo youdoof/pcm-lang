@@ -7,7 +7,7 @@ import (
 
 func TestJumpOutOfRepeatAnalyze(t *testing.T) {
 	leaves := func(line, repeatLine int) Finding {
-		return Finding{line, Warning, fmt.Sprintf("This goto leaves the repeat at line %d: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition.", repeatLine)}
+		return Finding{line, Warning, fmt.Sprintf("This goto leaves the repeat at line %d: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition.", repeatLine), CheckGotoOutOfRepeat}
 	}
 	tests := []struct {
 		name   string
@@ -28,19 +28,19 @@ func TestJumpOutOfRepeatAnalyze(t *testing.T) {
 		{"a label later in a block inside the body", "repeat\nif a then\ngoto in\nx = 1\nin:\nendif\nuntil b", nil},
 		{"a jump from a branch to a later label in the body", "repeat\nif a then\ngoto in\nendif\nx = 1\nin:\nuntil b\nin:", nil},
 		{"a label earlier in the same body waits for the next pass (quirk 87 alone)", "repeat\nin:\nif a then\ngoto in\nendif\nuntil b\nin:", []Finding{
-			{4, Warning, "This goto lands on the label in at line 2 only on the next pass of the repeat at line 1: the rest of this pass is skipped, and the until condition is still tested before the label runs. To stay in this pass, put the label after the goto."},
+			{4, Warning, "This goto lands on the label in at line 2 only on the next pass of the repeat at line 1: the rest of this pass is skipped, and the until condition is still tested before the label runs. To stay in this pass, put the label after the goto.", CheckGotoBackInLoopBody},
 		}},
 		{"a jump out of a for body", "for i = 1 to 3\ngoto out\nnext i\nout:", nil},
 		{"a jump out that never runs", "repeat\ngoto in\ngoto out\nin:\nuntil b\nout:", nil},
 		{"a degraded goto keeps quirk 21 alone", "repeat\ngoto a b\nuntil c", []Finding{
-			{2, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto."},
+			{2, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto.", CheckMalformedGoto},
 		}},
 		{"a dangling goto keeps quirk 69 alone", "repeat\ngoto out\nuntil b", []Finding{
-			{2, Error, "This goto names out, but no label in the script has that text. Add the label at the top level, or correct the destination."},
+			{2, Error, "This goto names out, but no label in the script has that text. Add the label at the top level, or correct the destination.", CheckUnknownLabel},
 		}},
 		{"a repeat closed by another kind's closer yields to the block findings", "repeat\ngoto out\nendif\nout:", []Finding{
-			{1, Error, "Missing until for this repeat block."},
-			{3, Error, "This endif closes the repeat block opened at line 1. Close each block with its own closing keyword."},
+			{1, Error, "Missing until for this repeat block.", CheckUnclosedBlock},
+			{3, Error, "This endif closes the repeat block opened at line 1. Close each block with its own closing keyword.", CheckStrayCloser},
 		}},
 	}
 	for _, tt := range tests {

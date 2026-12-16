@@ -40,6 +40,6 @@ goto late
 if open then
 late:
 
-// expect: 11: warning: The label retry at line 14 is inside the for at line 12, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block.
-// expect: 19: warning: The label inside at line 22 is inside the if at line 21, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block.
-// expect: 40: error: Missing endif for this if block.
+// expect: 11: warning: The label retry at line 14 is inside the for at line 12, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block. [goto-into-block]
+// expect: 19: warning: The label inside at line 22 is inside the if at line 21, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block. [goto-into-block]
+// expect: 40: error: Missing endif for this if block. [unclosed-block]

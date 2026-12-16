@@ -29,7 +29,7 @@ func numberSpellingFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkExprLines(tree, func(stmt *syntax.Stmt, _ sourceLine, units []*syntax.Expr) {
 		if message, found := numberSpellingFirst(units); found {
-			findings = append(findings, Finding{stmt.Line, Error, message})
+			findings = append(findings, Finding{stmt.Line, Error, message, CheckNumberSpelling})
 		}
 	})
 	return findings

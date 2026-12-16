@@ -7,7 +7,7 @@ import "testing"
 // letters, digits, and underscores, so the full line's findings are the spec.
 func TestDigitLedTargetAnalyze(t *testing.T) {
 	digitLed := func(line int, name string) Finding {
-		return Finding{line, Error, digitLeadingTargetMessage(name)}
+		return Finding{line, Error, digitLeadingTargetMessage(name), CheckDigitLedTarget}
 	}
 	tests := []struct {
 		name   string
@@ -21,17 +21,17 @@ func TestDigitLedTargetAnalyze(t *testing.T) {
 		{"an indexed period base", "2.5[i] = 3", []Finding{digitLed(1, "2.5")}},
 		{"a sign after the digit keeps the digit message", "2-offset = 1", []Finding{digitLed(1, "2-offset")}},
 		{"a comma target with a second name", "2,5 KM = 1", []Finding{
-			{1, Error, "The assignment target 2,5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
+			{1, Error, "The assignment target 2,5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.", CheckMultiTokenTarget},
 		}},
 		{"a comma index on a comma base keeps both", "2,5[1,5] = 3", []Finding{
 			digitLed(1, "2,5"),
-			{1, Error, "The number 1,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator."},
+			{1, Error, "The number 1,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.", CheckDecimalComma},
 		}},
 		{"a comma line with no blank is a label", "2,5=3", nil},
 		{"a period line with no blank is a label", "2.5=3", nil},
 		{"a digit after the first character is a name", "offset2 = 3", nil},
 		{"a comparison split keeps quirk 42", "2,5 == 3", []Finding{
-			{1, Error, "The linter splits this line at its first =, inside ==, so the assignment target is 2,5, which is not a parameter name. Use == only in a condition."},
+			{1, Error, "The linter splits this line at its first =, inside ==, so the assignment target is 2,5, which is not a parameter name. Use == only in a condition.", CheckFirstEqualsSplit},
 		}},
 	}
 	for _, test := range tests {

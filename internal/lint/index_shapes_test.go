@@ -5,12 +5,12 @@ import "testing"
 // secondBracketPairAt spells quirk 82 out in full, so the table pins the
 // wording the guide documents: the indexed name as written.
 func secondBracketPairAt(line int, name string) Finding {
-	return Finding{line, Error, "The name " + name + " has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index."}
+	return Finding{line, Error, "The name " + name + " has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.", CheckSecondIndex}
 }
 
 // indexAfterCallAt spells quirk 83 out in full: the callee as written.
 func indexAfterCallAt(line int, callee string) Finding {
-	return Finding{line, Error, "The bracket pair after the call to " + callee + " is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name."}
+	return Finding{line, Error, "The bracket pair after the call to " + callee + " is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.", CheckIndexAfterCall}
 }
 
 // TestIndexShapeFindings runs the whole default analysis, so each case
@@ -39,8 +39,8 @@ func TestIndexShapeFindings(t *testing.T) {
 		// A target index that does not parse is a recorded limitation
 		// (AGENTS.md, Known debts), so the pair is the line's one finding.
 		{"a second target index that does not parse still names the pair", "m[1][3 +] = 5", []Finding{secondBracketPairAt(1, "m")}},
-		{"a target with an empty value keeps quirk 37 alone", "m[1][2] =", []Finding{{1, Error, valueMissingMessage}}},
-		{"a comparison split keeps quirk 42 alone", "m[1][2] == 3", []Finding{{1, Error, "The linter splits this line at its first =, inside ==, so the assignment target is m[1][2], which is not a parameter name. Use == only in a condition."}}},
+		{"a target with an empty value keeps quirk 37 alone", "m[1][2] =", []Finding{{1, Error, valueMissingMessage, CheckMalformedValue}}},
+		{"a comparison split keeps quirk 42 alone", "m[1][2] == 3", []Finding{{1, Error, "The linter splits this line at its first =, inside ==, so the assignment target is m[1][2], which is not a parameter name. Use == only in a condition.", CheckFirstEqualsSplit}}},
 		{"an index after a call in a value", "q = list(5, 6)[1]", []Finding{indexAfterCallAt(1, "list")}},
 		{"an index after a call inside arithmetic", "q = max(1, 2)[1] + 1", []Finding{indexAfterCallAt(1, "max")}},
 		{"an index after a call in a call argument", "message(list(1, 2)[1])", []Finding{indexAfterCallAt(1, "list")}},

@@ -22,22 +22,22 @@ func TestMalformedHeaderFindings(t *testing.T) {
 			// A bare if has nothing to test: quirk 4's empty condition.
 			name:   "bare if reports the missing condition",
 			source: "if\n",
-			want:   []Finding{{1, Error, missingIfConditionMessage}},
+			want:   []Finding{{1, Error, missingIfConditionMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			name:   "text after then",
 			source: "if x then y = 1\nendif\n",
-			want:   []Finding{{1, Error, textAfterThenMessage}},
+			want:   []Finding{{1, Error, textAfterThenMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			name:   "a quoted literal after then",
 			source: "if x then \"done\"\nendif\n",
-			want:   []Finding{{1, Error, textAfterThenMessage}},
+			want:   []Finding{{1, Error, textAfterThenMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			name:   "text after a compact )then",
 			source: "if (x)then y\nendif\n",
-			want:   []Finding{{1, Error, textAfterThenMessage}},
+			want:   []Finding{{1, Error, textAfterThenMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			name:   "a comment after then stays quiet",
@@ -47,7 +47,7 @@ func TestMalformedHeaderFindings(t *testing.T) {
 			// The empty condition wins: one finding per header.
 			name:   "text after a then that leaves no condition reports the condition",
 			source: "if then y = 1\nendif\n",
-			want:   []Finding{{1, Error, missingIfConditionMessage}},
+			want:   []Finding{{1, Error, missingIfConditionMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			// Quirk 4's truncated cut: the first then sits inside a name, so
@@ -71,14 +71,14 @@ func TestMalformedHeaderFindings(t *testing.T) {
 			// Quirk 4: the then-cut left no condition between if and then.
 			name:   "an if header ending at then reports the missing condition",
 			source: "if then\nendif\n",
-			want:   []Finding{{1, Error, missingIfConditionMessage}},
+			want:   []Finding{{1, Error, missingIfConditionMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			// The first-then cut is a substring match, so a then-led spelling
 			// cuts at the first character and leaves the same empty condition.
 			name:   "a then-led spelling cuts the condition to empty",
 			source: "if thenX == 1 then\nendif\n",
-			want:   []Finding{{1, Error, missingIfConditionMessage}},
+			want:   []Finding{{1, Error, missingIfConditionMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			// The exact-case gate stands: an uppercase if keeps the header
@@ -103,12 +103,12 @@ func TestMalformedHeaderFindings(t *testing.T) {
 		{
 			name:   "bare selectCase",
 			source: "selectCase\nendSelect\n",
-			want:   []Finding{{1, Error, missingTestMessage}},
+			want:   []Finding{{1, Error, missingTestMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			name:   "folded bare selectCase",
 			source: "SELECTCASE\nendSelect\n",
-			want:   []Finding{{1, Error, missingTestMessage}},
+			want:   []Finding{{1, Error, missingTestMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			name:   "selectCase with a test stays quiet",
@@ -117,12 +117,12 @@ func TestMalformedHeaderFindings(t *testing.T) {
 		{
 			name:   "bare until",
 			source: "repeat\nuntil\n",
-			want:   []Finding{{2, Error, missingConditionMessage}},
+			want:   []Finding{{2, Error, missingConditionMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			name:   "folded bare until",
 			source: "repeat\nUNTIL\n",
-			want:   []Finding{{2, Error, missingConditionMessage}},
+			want:   []Finding{{2, Error, missingConditionMessage, CheckMalformedBlockHeader}},
 		},
 		{
 			name:   "until with a condition stays quiet",
@@ -142,7 +142,7 @@ func TestMalformedHeaderFindings(t *testing.T) {
 		{
 			name:   "a malformed header inside a block is still reported",
 			source: "for i = 1 to 2\nif b then c\nnext i\n",
-			want:   []Finding{{2, Error, textAfterThenMessage}},
+			want:   []Finding{{2, Error, textAfterThenMessage, CheckMalformedBlockHeader}},
 		},
 	}
 	for _, test := range tests {
@@ -191,7 +191,7 @@ func TestCaseElseFindings(t *testing.T) {
 		{
 			name:   "caseElse without a case",
 			source: "selectCase x\ncaseElse\nendSelect\n",
-			want:   []Finding{{2, Error, noCaseMessage}},
+			want:   []Finding{{2, Error, noCaseMessage, CheckCaseElseWithoutCase}},
 		},
 		{
 			name:   "a case before caseElse stays quiet",
@@ -200,7 +200,7 @@ func TestCaseElseFindings(t *testing.T) {
 		{
 			name:   "a later caseElse after a case stays quiet",
 			source: "selectCase x\ncaseElse\ncase 1\ncaseElse\nendSelect\n",
-			want:   []Finding{{2, Error, noCaseMessage}},
+			want:   []Finding{{2, Error, noCaseMessage, CheckCaseElseWithoutCase}},
 		},
 		{
 			name:   "caseElse inside a nested block belongs to the nested depth",
@@ -209,7 +209,7 @@ func TestCaseElseFindings(t *testing.T) {
 		{
 			name:   "a nested select owns its own caseElse",
 			source: "selectCase x\ncase 1\nselectCase y\ncaseElse\nendSelect\nendSelect\n",
-			want:   []Finding{{4, Error, noCaseMessage}},
+			want:   []Finding{{4, Error, noCaseMessage, CheckCaseElseWithoutCase}},
 		},
 		{
 			name:   "an unclosed select stays silent",
@@ -239,7 +239,7 @@ func TestCaseElseFindings(t *testing.T) {
 			// treated the pairings it could not vouch for.
 			name:   "a caseElse in a degraded for counts toward the selection",
 			source: "selectCase a\nfor i = 1\ncaseElse\nnext\nendSelect\n",
-			want:   []Finding{{3, Error, noCaseMessage}},
+			want:   []Finding{{3, Error, noCaseMessage, CheckCaseElseWithoutCase}},
 		},
 		{
 			name:   "a selection with a degraded closer stays silent",
@@ -254,7 +254,7 @@ func TestCaseElseFindings(t *testing.T) {
 			// walk, so both stray caseElse lines are judged against it.
 			name:   "case lines in an unpaired if count toward the selection",
 			source: "selectCase a\nif\ncaseElse\nelse\ncaseElse\nendif\nendSelect\n",
-			want:   []Finding{{3, Error, noCaseMessage}, {5, Error, noCaseMessage}},
+			want:   []Finding{{3, Error, noCaseMessage, CheckCaseElseWithoutCase}, {5, Error, noCaseMessage, CheckCaseElseWithoutCase}},
 		},
 		{
 			name:   "a caseElse in a reliable if's else branch belongs to the nested depth",
@@ -269,14 +269,14 @@ func TestCaseElseFindings(t *testing.T) {
 		{
 			name:   "a caseElse behind a degraded next counts toward the selection",
 			source: "selectCase a\nfor i = 1 to 2\ncaseElse\nnext 123\nendSelect\n",
-			want:   []Finding{{3, Error, noCaseMessage}},
+			want:   []Finding{{3, Error, noCaseMessage, CheckCaseElseWithoutCase}},
 		},
 		{
 			// A for closed by the wrong closer keeps its statements in the
 			// selection's walk: the pairing does not vouch for it.
 			name:   "a caseElse behind a for closed by the wrong closer counts toward the selection",
 			source: "selectCase a\nfor i = 1 to 2\ncaseElse\nendif\nendSelect\n",
-			want:   []Finding{{3, Error, noCaseMessage}},
+			want:   []Finding{{3, Error, noCaseMessage, CheckCaseElseWithoutCase}},
 		},
 	}
 	for _, test := range tests {

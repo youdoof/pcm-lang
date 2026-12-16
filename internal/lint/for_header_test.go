@@ -15,44 +15,44 @@ func TestForHeaderVerdict(t *testing.T) {
 		want   []Finding
 	}{
 		{"trailing text after the end", "for i = 1 to 5 x\nnext i\n",
-			[]Finding{{1, Error, "The end value of this for header, 5 x, is not one expression." + form}}},
+			[]Finding{{1, Error, "The end value of this for header, 5 x, is not one expression." + form, CheckMalformedForHeader}}},
 		{"a second step", "for i = 1 to 5 step 1 step 2\nnext i\n",
-			[]Finding{{1, Error, "The step value of this for header, 1 step 2, is not one expression." + form}}},
+			[]Finding{{1, Error, "The step value of this for header, 1 step 2, is not one expression." + form, CheckMalformedForHeader}}},
 		{"a doubled = before the start", "for i == 1 to 5\nnext i\n",
-			[]Finding{{1, Error, "The start value of this for header, = 1, is not one expression." + form}}},
+			[]Finding{{1, Error, "The start value of this for header, = 1, is not one expression." + form, CheckMalformedForHeader}}},
 		{"a blank start value", "for i = to 5\nnext i\n",
-			[]Finding{{1, Error, "This for header has no start value." + form}}},
+			[]Finding{{1, Error, "This for header has no start value." + form, CheckMalformedForHeader}}},
 		{"a blank end value", "for i = 1 to\nnext i\n",
-			[]Finding{{1, Error, "This for header has no end value." + form}}},
+			[]Finding{{1, Error, "This for header has no end value." + form, CheckMalformedForHeader}}},
 		// The start field runs up to the first to, so the step lands in it.
 		{"a step written before to lands in the start field", "for i = 1 step 2 to 5\nnext i\n",
-			[]Finding{{1, Error, "The start value of this for header, 1 step 2, is not one expression." + form}}},
+			[]Finding{{1, Error, "The start value of this for header, 1 step 2, is not one expression." + form, CheckMalformedForHeader}}},
 		{"a blank step value", "for i = 1 to 5 step\nnext i\n",
-			[]Finding{{1, Error, "This for header has no step value." + form}}},
+			[]Finding{{1, Error, "This for header has no step value." + form, CheckMalformedForHeader}}},
 		{"no to", "for i = 1\nnext i\n",
-			[]Finding{{1, Error, "This for header has no to, so it has no end value." + form}}},
+			[]Finding{{1, Error, "This for header has no to, so it has no end value." + form, CheckMalformedForHeader}}},
 		{"no index and =", "for x to 5\nnext x\n",
-			[]Finding{{1, Error, "This for header does not start with an index name and =." + form}}},
+			[]Finding{{1, Error, "This for header does not start with an index name and =." + form, CheckMalformedForHeader}}},
 		{"an index that is not a name", "for 3 = 1 to 5\nnext i\n",
-			[]Finding{{1, Error, "This for header does not start with an index name and =." + form}}},
+			[]Finding{{1, Error, "This for header does not start with an index name and =." + form, CheckMalformedForHeader}}},
 		{"a sound header", "for i = (1) to 5 step -1\nnext i\n", nil},
 		// A split that lands inside a name or quoted text is quirk 5's,
 		// whether or not the header reads strictly as written: its fields
 		// are not the ones written.
 		{"a shifted split with trailing text is quirk 5's", "for tool = 2 to 8 x\nnext tool\n",
-			[]Finding{{1, Warning, forHeaderSplitMessage}}},
+			[]Finding{{1, Warning, forHeaderSplitMessage, CheckForHeaderSplit}}},
 		{"a shifted split with no to keyword is quirk 5's", "for total = 1\nnext total\n",
-			[]Finding{{1, Warning, forHeaderSplitMessage}}},
+			[]Finding{{1, Warning, forHeaderSplitMessage, CheckForHeaderSplit}}},
 		{"a to inside quoted text with trailing text is quirk 5's", "for i = \"to\" to 5 x\nnext i\n",
-			[]Finding{{1, Warning, forHeaderSplitMessage}}},
+			[]Finding{{1, Warning, forHeaderSplitMessage, CheckForHeaderSplit}}},
 		{"a quoted step after the keyword step is not a shift", "for i = 1 to 5 step \"step\" step 2\nnext i\n",
-			[]Finding{{1, Error, "The step value of this for header, \"step\" step 2, is not one expression." + form}}},
+			[]Finding{{1, Error, "The step value of this for header, \"step\" step 2, is not one expression." + form, CheckMalformedForHeader}}},
 		// The verdict yields to the findings that already speak for the
 		// header's text.
 		{"an unclosed group keeps the unbalanced error", "for i = (1 to 5\nnext i\n",
-			[]Finding{{1, Error, unbalancedParenthesesMessage}}},
+			[]Finding{{1, Error, unbalancedParenthesesMessage, CheckUnbalancedGroup}}},
 		{"a lone surplus closer keeps quirk 30", "for i = ) to 3\nnext i\n",
-			[]Finding{{1, Warning, surplusCloserMessage}}},
+			[]Finding{{1, Warning, surplusCloserMessage, CheckSurplusCloser}}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -78,18 +78,18 @@ func TestForHeaderTreesKeepFindings(t *testing.T) {
 		source string
 		want   []Finding
 	}{
-		{"string index in the start", "for i = a[\"x\"] to 5\nnext i\n", []Finding{{1, Error, stringIndex}}},
-		{"string index in the step", "for i = 1 to 5 step a[\"x\"]\nnext i\n", []Finding{{1, Error, stringIndex}}},
-		{"fractional index in the end", "for i = 1 to a[1.5]\nnext i\n", []Finding{{1, Warning, fractional15}}},
+		{"string index in the start", "for i = a[\"x\"] to 5\nnext i\n", []Finding{{1, Error, stringIndex, CheckStringIndex}}},
+		{"string index in the step", "for i = 1 to 5 step a[\"x\"]\nnext i\n", []Finding{{1, Error, stringIndex, CheckStringIndex}}},
+		{"fractional index in the end", "for i = 1 to a[1.5]\nnext i\n", []Finding{{1, Warning, fractional15, CheckFractionalIndex}}},
 		{"comparison mixed with + in the end", "for i = 1 to a < b + 1\nnext i\n", []Finding{truthGroupingAt(1, "+", "<")}},
-		{"and and or share a group in the start", "for i = (a or b and c) to 5\nnext i\n", []Finding{{1, Warning, andOrGroupingMessage}}},
-		{"chained power in the end", "for i = 1 to 2**3**2\nnext i\n", []Finding{{1, Warning, powerGroupingMessage}}},
-		{"case twin in the end", "ready = 1\nfor i = 1 to Ready\nnext i\n", []Finding{{2, Warning, twinReady}}},
+		{"and and or share a group in the start", "for i = (a or b and c) to 5\nnext i\n", []Finding{{1, Warning, andOrGroupingMessage, CheckMixedAndOr}}},
+		{"chained power in the end", "for i = 1 to 2**3**2\nnext i\n", []Finding{{1, Warning, powerGroupingMessage, CheckChainedPower}}},
+		{"case twin in the end", "ready = 1\nfor i = 1 to Ready\nnext i\n", []Finding{{2, Warning, twinReady, CheckCaseTwinName}}},
 		{"case twin of the index", "Ready = 1\nfor ready = 1 to 5\nnext ready\n",
-			[]Finding{{2, Warning, "ready defines a separate parameter from Ready; PCM names are case-sensitive."}}},
-		{"unknown call in the end", "for i = 1 to foo(2)\nnext i\n", []Finding{{1, Error, unknownFoo}}},
-		{"miscased call in the step", "for i = 1 to 5 step Abs(2)\nnext i\n", []Finding{{1, Error, miscasedAbs}}},
-		{"step zero", "for i = 1 to 5 step 0\nnext i\n", []Finding{{1, Warning, stepZeroMessage}}},
+			[]Finding{{2, Warning, "ready defines a separate parameter from Ready; PCM names are case-sensitive.", CheckCaseTwinName}}},
+		{"unknown call in the end", "for i = 1 to foo(2)\nnext i\n", []Finding{{1, Error, unknownFoo, CheckUnknownFunction}}},
+		{"miscased call in the step", "for i = 1 to 5 step Abs(2)\nnext i\n", []Finding{{1, Error, miscasedAbs, CheckMiscasedFunction}}},
+		{"step zero", "for i = 1 to 5 step 0\nnext i\n", []Finding{{1, Warning, stepZeroMessage, CheckZeroStep}}},
 		{"a clean header", "for i = -1 to a + 1 step (2 * b)\nnext i\n", nil},
 	}
 	for _, test := range tests {
@@ -104,7 +104,7 @@ func TestForHeaderTreesKeepFindings(t *testing.T) {
 // speaks for it alone: the header's own checks yield, whichever field the
 // shape sits in. Each case pins the header line's full findings, -x on.
 func TestForHeaderShiftYields(t *testing.T) {
-	shifted := []Finding{{1, Warning, forHeaderSplitMessage}}
+	shifted := []Finding{{1, Warning, forHeaderSplitMessage, CheckForHeaderSplit}}
 	tests := []struct {
 		name   string
 		source string

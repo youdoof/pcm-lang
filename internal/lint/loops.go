@@ -35,7 +35,7 @@ func loopFindings(tree *syntax.Tree, f *flow) []Finding {
 		// A shifted header is quirk 5's alone; its step is not the one
 		// written.
 		if !forHeaderShifted(fb.stmt) && stepIsZero(fb.stmt, header.maskedCode) {
-			findings = append(findings, Finding{fb.open, Warning, stepZeroMessage})
+			findings = append(findings, Finding{fb.open, Warning, stepZeroMessage, CheckZeroStep})
 		}
 		index := loopIndex(fb.stmt, header)
 		if !forIndexName.MatchString(index) {
@@ -92,7 +92,7 @@ func reassignmentFindings(loop *syntax.Stmt, index string, seen map[reassignment
 		}
 		if assignsIndex(line, index) {
 			message := fmt.Sprintf("The loop index %s is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.", index)
-			findings = append(findings, Finding{stmt.Line, Warning, message})
+			findings = append(findings, Finding{stmt.Line, Warning, message, CheckLoopIndexReassigned})
 		}
 	})
 	return findings

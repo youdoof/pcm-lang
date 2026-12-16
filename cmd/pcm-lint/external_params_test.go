@@ -6,7 +6,7 @@ import (
 )
 
 func advisory(path string, line int, name string) string {
-	return fmt.Sprintf("%s:%d: advisory: This script may read %s before assigning it. Check that a value is available when this line runs.\n", path, line, name)
+	return fmt.Sprintf("%s:%d: advisory: This script may read %s before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n", path, line, name)
 }
 
 func stopNote(path string, line int) string {
@@ -103,7 +103,7 @@ func TestLintExternalParametersStringIndexGetsNoStopNote(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "string-index", "// lint-only fragment: pcm-lint fixture, not a runnable PCM script.\nPX[2] = 1\nx = PX[\"a\"]\ny = after\n")
 	checkRun(t, dir, []string{"--external-params", "string-index"},
-		"string-index:3: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.\n"+
+		"string-index:3: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes. [string-index]\n"+
 			advisory("string-index", 4, "after"), "", 1)
 }
 
@@ -122,7 +122,7 @@ message(afterScript)
 		advisory("opaque", 1, "before")+advisory("opaque", 1, "inside")+stopNote("opaque", 1)+
 			advisory("script", 1, "nested")+advisory("script", 1, "nextArgument")+
 			advisory("script", 2, "scriptPath")+advisory("script", 2, "language")+stopNote("script", 2)+
-			"wrong-case:1: error: MESSAGE is not a PCM function name, and PCM names are case-sensitive. Write the function as message.\n"+
+			"wrong-case:1: error: MESSAGE is not a PCM function name, and PCM names are case-sensitive. Write the function as message. [miscased-function]\n"+
 			advisory("wrong-case", 1, "arg")+stopNote("wrong-case", 1), "", 1)
 }
 
@@ -138,22 +138,22 @@ message(inBranch)
 	writeScript(t, dir, "cut-string", "message(initial)\nmessage(unchecked, \"a//b\")\nmessage(later)\n")
 	writeScript(t, dir, "bad-call", "message(initial)\nmessage(unchecked,)\nmessage(later)\n")
 
-	defaultFinding := "blocks:5: error: Missing endif for this if block.\n" +
-		"cut-string:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n" +
+	defaultFinding := "blocks:5: error: Missing endif for this if block. [unclosed-block]\n" +
+		"cut-string:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]\n" +
 		// bad-call line 2's call carries an empty argument, so the line
 		// forms no expression: quirk 37's value-slot error reports it.
-		"bad-call:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"
+		"bad-call:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\n"
 	// The cut at the first // leaves the middle call's string open, so the
 	// line is unterminated and its read goes unchecked behind a stop note.
 	checkRun(t, dir, []string{"blocks", "cut-string", "bad-call"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "blocks", "cut-string", "bad-call"},
 		advisory("blocks", 1, "initial")+advisory("blocks", 2, "low")+
 			advisory("blocks", 2, "high")+advisory("blocks", 3, "inLoop")+
-			"blocks:5: error: Missing endif for this if block.\n"+stopNote("blocks", 5)+
-			advisory("cut-string", 1, "initial")+"cut-string:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n"+
+			"blocks:5: error: Missing endif for this if block. [unclosed-block]\n"+stopNote("blocks", 5)+
+			advisory("cut-string", 1, "initial")+"cut-string:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]\n"+
 			advisory("cut-string", 3, "later")+stopNote("cut-string", 2)+
 			advisory("bad-call", 1, "initial")+
-			"bad-call:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
+			"bad-call:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\n"+
 			advisory("bad-call", 3, "later")+
 			stopNote("bad-call", 2), "", 1)
 }
@@ -171,15 +171,15 @@ message(after)
 		// The degraded lines the advisory skips draw quirk 37's value-slot
 		// errors too: an empty value, a value that is not one expression,
 		// and a line that forms no expression at all.
-		"skips:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.\n"+
-			"skips:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.\n"+
-			"skips:5: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n", "", 1)
+		"skips:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign. [malformed-value]\n"+
+			"skips:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]\n"+
+			"skips:5: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\n", "", 1)
 	checkRun(t, dir, []string{"--external-params", "skips"},
 		advisory("skips", 1, "first")+
-			"skips:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.\n"+
-			"skips:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.\n"+
+			"skips:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign. [malformed-value]\n"+
+			"skips:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]\n"+
 			advisory("skips", 4, "skipped")+
-			"skips:5: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
+			"skips:5: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\n"+
 			advisory("skips", 6, "after")+
 			stopNote("skips", 2)+stopNote("skips", 3)+stopNote("skips", 5), "", 1)
 }

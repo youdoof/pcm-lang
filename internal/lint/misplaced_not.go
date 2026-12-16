@@ -34,10 +34,10 @@ func misplacedNotFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkExprLines(tree, func(stmt *syntax.Stmt, _ sourceLine, units []*syntax.Expr) {
 		if op, found := notAfterOperatorFirst(units); found {
-			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(notAfterOperatorMessage, op, op)})
+			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(notAfterOperatorMessage, op, op), CheckNotAfterOperator})
 		}
 		if op, found := notBeforeOperatorFirst(units); found {
-			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(notBeforeOperatorMessage, op, op)})
+			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(notBeforeOperatorMessage, op, op), CheckNotBeforeComparison})
 		}
 	})
 	return findings

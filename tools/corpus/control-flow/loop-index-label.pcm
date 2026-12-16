@@ -9,4 +9,4 @@ for i = 1 to 3
     i = 2
 next i
 
-// expect: 9: warning: The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.
+// expect: 9: warning: The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body. [loop-index-reassigned]

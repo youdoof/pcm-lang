@@ -7,10 +7,10 @@ import (
 
 func TestCasePartsAnalyze(t *testing.T) {
 	missingIs := func(line int, part, fix string) Finding {
-		return Finding{line, Error, fmt.Sprintf("This case match %s starts with a comparison operator but has no is, so it is not written as a comparison. Write it as %s.", part, fix)}
+		return Finding{line, Error, fmt.Sprintf("This case match %s starts with a comparison operator but has no is, so it is not written as a comparison. Write it as %s.", part, fix), CheckCaseComparisonWithoutIs}
 	}
 	quotedComma := func(line int, literal string) Finding {
-		return Finding{line, Warning, fmt.Sprintf("The quoted text %s in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = %s, and match the parameter.", literal, literal)}
+		return Finding{line, Warning, fmt.Sprintf("The quoted text %s in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = %s, and match the parameter.", literal, literal), CheckQuotedCommaInCase}
 	}
 	selection := func(caseLine string) string {
 		return "selectCase x\n" + caseLine + "\ny = 1\nendSelect"
@@ -29,7 +29,7 @@ func TestCasePartsAnalyze(t *testing.T) {
 		{"an is comparison in capitals", selection("case IS <> 0"), nil},
 		{"a quoted operator", selection(`case "<5"`), nil},
 		{"a merged pair keeps quirk 44", selection("case >< 3"), []Finding{
-			{2, Error, "The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>."},
+			{2, Error, "The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>.", CheckMergedOperator},
 		}},
 		{"a quoted comma", selection(`case "a,b"`), []Finding{quotedComma(2, `"a,b"`)}},
 		{"a quoted comma in a later part", selection(`case 1, "a,b"`), []Finding{quotedComma(2, `"a,b"`)}},

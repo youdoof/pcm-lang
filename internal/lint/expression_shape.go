@@ -141,6 +141,7 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 						Line:    line.number,
 						Kind:    Error,
 						Message: unbalancedParenthesesMessage,
+						Check:   CheckUnbalancedGroup,
 					})
 				}
 				return
@@ -158,6 +159,7 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 					Line:    line.number,
 					Kind:    Warning,
 					Message: comparisonAdditiveMessage,
+					Check:   CheckArithmeticInComparison,
 				})
 			}
 			return
@@ -170,6 +172,7 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 					Line:    line.number,
 					Kind:    Error,
 					Message: fmt.Sprintf(truthGroupingMessage, outer, inner),
+					Check:   CheckOperatorAfterComparison,
 				})
 				return
 			}
@@ -182,6 +185,7 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 					Line:    line.number,
 					Kind:    Error,
 					Message: message,
+					Check:   CheckCaseBoundOperator,
 				})
 				return
 			}
@@ -191,6 +195,7 @@ func expressionShapeFindings(tree *syntax.Tree) []Finding {
 				Line:    line.number,
 				Kind:    Warning,
 				Message: comparisonAdditiveMessage,
+				Check:   CheckArithmeticInComparison,
 			})
 		}
 	})
@@ -217,7 +222,7 @@ func extraExpressionFindings(tree *syntax.Tree) []Finding {
 				// error alone: the paren and bracket forms obey the same
 				// documented skip (docs/lint.md, "Surplus closer").
 				if scan.unclosed == 0 && scan.unclosedIndex == 0 {
-					findings = append(findings, Finding{line.number, Warning, surplusCloserMessage}) // quirk 30
+					findings = append(findings, Finding{line.number, Warning, surplusCloserMessage, CheckSurplusCloser}) // quirk 30
 				}
 				return
 			}
@@ -230,10 +235,10 @@ func extraExpressionFindings(tree *syntax.Tree) []Finding {
 			}
 		}
 		if andOr {
-			findings = append(findings, Finding{line.number, Warning, andOrGroupingMessage})
+			findings = append(findings, Finding{line.number, Warning, andOrGroupingMessage, CheckMixedAndOr})
 		}
 		if power {
-			findings = append(findings, Finding{line.number, Warning, powerGroupingMessage})
+			findings = append(findings, Finding{line.number, Warning, powerGroupingMessage, CheckChainedPower})
 		}
 	})
 	return findings
@@ -265,6 +270,7 @@ func caseTwinFindings(tree *syntax.Tree) []Finding {
 				Line:    line,
 				Kind:    Warning,
 				Message: fmt.Sprintf(caseTwinMessage, text, seen[0]),
+				Check:   CheckCaseTwinName,
 			})
 		}
 		if !slices.Contains(seen, text) {

@@ -46,7 +46,7 @@ func reversedForRangeFindings(tree *syntax.Tree) []Finding {
 			}
 			message = fmt.Sprintf(reversedForStepMessage, strings.TrimSpace(stmt.Start), strings.TrimSpace(stmt.End), strings.TrimSpace(stmt.Step))
 		}
-		findings = append(findings, Finding{stmt.Line, Warning, message})
+		findings = append(findings, Finding{stmt.Line, Warning, message, CheckReversedForRange})
 	})
 	return findings
 }

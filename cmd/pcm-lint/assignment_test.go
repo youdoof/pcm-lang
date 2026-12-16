@@ -14,17 +14,17 @@ mixed = flag + "true"
 message("true")
 `)
 	checkRun(t, dir, []string{"booleans"},
-		warning("booleans", 1, `The parameter holds the text "true", not a Boolean. Use true or false without quotes.`)+
-			warning("booleans", 2, `The parameter holds the text "FALSE", not a Boolean. Use true or false without quotes.`)+
-			warning("booleans", 3, `The parameter holds the text "True", not a Boolean. Use true or false without quotes.`), "", 0)
+		warning("booleans", 1, `The parameter holds the text "true", not a Boolean. Use true or false without quotes.`, "quoted-boolean")+
+			warning("booleans", 2, `The parameter holds the text "FALSE", not a Boolean. Use true or false without quotes.`, "quoted-boolean")+
+			warning("booleans", 3, `The parameter holds the text "True", not a Boolean. Use true or false without quotes.`, "quoted-boolean"), "", 0)
 }
 
 func TestLintWarningDoesNotAffectExitStatus(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "mixed", "flag = \"true\"\n2offset = 12\n")
 	checkRun(t, dir, []string{"mixed"},
-		warning("mixed", 1, `The parameter holds the text "true", not a Boolean. Use true or false without quotes.`)+
-			"mixed:2: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n", "", 1)
+		warning("mixed", 1, `The parameter holds the text "true", not a Boolean. Use true or false without quotes.`, "quoted-boolean")+
+			"mixed:2: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n", "", 1)
 }
 
 func TestLintTwoNameAssignmentTargets(t *testing.T) {
@@ -43,14 +43,14 @@ case 1
 until ready = 1
 `)
 	checkRun(t, dir, []string{"two-names"},
-		"two-names:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
-			"two-names:2: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n"+
+		"two-names:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target. [two-name-target]\n"+
+			"two-names:2: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target. [two-name-target]\n"+
 			// Line 6 splits at its first =, inside ==, so its target is
 			// the two names (quirk 42).
-			"two-names:6: error: The linter splits this line at its first =, inside ==, so the assignment target is probe offset, which is not a parameter name. Use == only in a condition.\n"+
-			"two-names:11: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
-			"two-names:12: error: This until closes no open block. Remove it or add the block it should close.\n"+
-			"two-names:12: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n", "", 1)
+			"two-names:6: error: The linter splits this line at its first =, inside ==, so the assignment target is probe offset, which is not a parameter name. Use == only in a condition. [first-equals-split]\n"+
+			"two-names:11: error: This case has no open selectCase. Remove it or add the selectCase it belongs to. [stray-closer]\n"+
+			"two-names:12: error: This until closes no open block. Remove it or add the block it should close. [stray-closer]\n"+
+			"two-names:12: error: This condition uses a single = where PCM compares with ==. Replace = with ==. [single-equals-in-condition]\n", "", 1)
 }
 
 func TestLintDigitLeadingIndexedTargets(t *testing.T) {
@@ -64,11 +64,11 @@ x = 2offset[1]
 2offset[1]=5
 `)
 	checkRun(t, dir, []string{"indexed-targets"},
-		"indexed-targets:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
-			"indexed-targets:2: error: The assignment target 2Offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
-			"indexed-targets:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
+		"indexed-targets:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
+			"indexed-targets:2: error: The assignment target 2Offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
+			"indexed-targets:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
 			// Line 6 splits at its first =, inside == (quirk 42).
-			"indexed-targets:6: error: The linter splits this line at its first =, inside ==, so the assignment target is 2offset[1], which is not a parameter name. Use == only in a condition.\n", "", 1)
+			"indexed-targets:6: error: The linter splits this line at its first =, inside ==, so the assignment target is 2offset[1], which is not a parameter name. Use == only in a condition. [first-equals-split]\n", "", 1)
 }
 
 // TestLintInvalidAssignmentTargets pins the check for an assignment target
@@ -93,16 +93,16 @@ probe offset[1] = 2
 offset2 = 12
 `)
 	checkRun(t, dir, []string{"invalid-targets"},
-		"invalid-targets:2: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.\n"+
-			"invalid-targets:5: error: The assignment target 2 offset is not a valid parameter name, so nothing is assigned. Use a single name as the target.\n"+
-			"invalid-targets:8: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n", "", 1)
+		"invalid-targets:2: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target. [multi-token-target]\n"+
+			"invalid-targets:5: error: The assignment target 2 offset is not a valid parameter name, so nothing is assigned. Use a single name as the target. [multi-token-target]\n"+
+			"invalid-targets:8: error: This condition uses a single = where PCM compares with ==. Replace = with ==. [single-equals-in-condition]\n", "", 1)
 }
 
 func TestLintDigitLeadingAssignments(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "assignment.para", "// setup\r\n\r\n2offset = 12\r\noffset2 = 12\r\n2offset=12")
 	checkRun(t, dir, []string{"assignment.para"},
-		"assignment.para:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n", "", 1)
+		"assignment.para:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n", "", 1)
 }
 
 func TestLintDigitLeadingAssignmentsDistinguishCodeAndStrings(t *testing.T) {
@@ -121,9 +121,9 @@ message("Quoted ""2offset = 12""")
 4offset = "A""=B" // quoted equals
 `)
 	checkRun(t, dir, []string{"spaced"},
-		"spaced:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
-			"spaced:2: error: The assignment target 3offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
-			"spaced:3: error: The assignment target 4offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n", "", 1)
+		"spaced:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
+			"spaced:2: error: The assignment target 3offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
+			"spaced:3: error: The assignment target 4offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n", "", 1)
 }
 
 func TestLintDigitLeadingAssignmentWithAmbiguousBlocks(t *testing.T) {
@@ -135,7 +135,7 @@ endif
 next Bin
 `)
 	checkRun(t, dir, []string{"crossed"},
-		"crossed:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n"+
-			"crossed:4: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.\n"+
-			"crossed:5: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.\n", "", 1)
+		"crossed:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
+			"crossed:4: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]\n"+
+			"crossed:5: error: This next closes the if block opened at line 1. Close each block with its own closing keyword. [stray-closer]\n", "", 1)
 }

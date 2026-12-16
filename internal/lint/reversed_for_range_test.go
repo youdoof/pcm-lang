@@ -5,20 +5,20 @@ import "testing"
 // reversedForRangeAt spells quirk 86's default-step message out in full,
 // so the table pins the wording the guide documents.
 func reversedForRangeAt(line int, start, end string) Finding {
-	return Finding{line, Warning, "This for range " + start + " to " + end + " starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step."}
+	return Finding{line, Warning, "This for range " + start + " to " + end + " starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step.", CheckReversedForRange}
 }
 
 // reversedForStepAt spells quirk 86's message for a written positive step,
 // which names the defect without the unverified outcome.
 func reversedForStepAt(line int, start, end, step string) Finding {
-	return Finding{line, Warning, "This for range " + start + " to " + end + " starts above its end, and its step " + step + " counts up. Swap the start and end values, or count down with a negative step."}
+	return Finding{line, Warning, "This for range " + start + " to " + end + " starts above its end, and its step " + step + " counts up. Swap the start and end values, or count down with a negative step.", CheckReversedForRange}
 }
 
 // TestReversedForRangeFindings runs the whole default analysis, so each
 // case pins the header's complete output, including the quirks that share
 // it.
 func TestReversedForRangeFindings(t *testing.T) {
-	stepZero := Finding{1, Warning, "step 0 adds nothing to the index. Use a nonzero step."}
+	stepZero := Finding{1, Warning, "step 0 adds nothing to the index. Use a nonzero step.", CheckZeroStep}
 	tests := []struct {
 		name   string
 		source string
@@ -36,7 +36,7 @@ func TestReversedForRangeFindings(t *testing.T) {
 		{"both negated", "for i = -1 to -5\nnext i", []Finding{reversedForRangeAt(1, "-1", "-5")}},
 		{"inside a block", "if ready then\nfor i = 3 to 0\nnext i\nendif", []Finding{reversedForRangeAt(2, "3", "0")}},
 		{"a loop with no next keeps both", "for i = 5 to 1", []Finding{
-			{1, Error, "Missing next for this for block."},
+			{1, Error, "Missing next for this for block.", CheckUnclosedBlock},
 			reversedForRangeAt(1, "5", "1")}},
 		// A range that runs, or one the shape cannot judge, is silent.
 		{"a negative step counts down", "for i = 5 to 1 step -1\nnext i", nil},
@@ -49,14 +49,14 @@ func TestReversedForRangeFindings(t *testing.T) {
 		{"a computed end", "for i = 5 to 1 + 0\nnext i", nil},
 		{"a grouped start", "for i = (5) to 1\nnext i", nil},
 		{"a doubly negated end", "for i = 5 to --1\nnext i", []Finding{
-			{1, Error, "The operator characters -- are written together, and PCM has no -- operator. Put the signed operand in parentheses, as in a * (-1)."}}},
+			{1, Error, "The operator characters -- are written together, and PCM has no -- operator. Put the signed operand in parentheses, as in a * (-1).", CheckMergedOperator}}},
 		// A zero step is quirk 9's alone, a faulted header quirk 20's, and
 		// a shifted one quirk 5's.
 		{"step 0 keeps quirk 9 alone", "for i = 5 to 1 step 0\nnext i", []Finding{stepZero}},
 		{"a signed step faults the header", "for i = 5 to 1 step +1\nnext i", []Finding{
-			{1, Error, "The step value of this for header, +1, is not one expression. Write the header as for index = start to end, with an optional step increment."}}},
+			{1, Error, "The step value of this for header, +1, is not one expression. Write the header as for index = start to end, with an optional step increment.", CheckMalformedForHeader}}},
 		{"a shifted header keeps quirk 5 alone", "for stepLimit = 5 to 1\nnext stepLimit", []Finding{
-			{1, Warning, "This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling."}}},
+			{1, Warning, "This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.", CheckForHeaderSplit}}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

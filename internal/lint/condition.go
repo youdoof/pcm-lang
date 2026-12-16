@@ -36,8 +36,8 @@ var decimalLiteral = regexp.MustCompile(`^[0-9]+(\.[0-9]*)?$`)
 // reports at most once: each statement is its own line and reports once.
 func conditionShapeFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
-	report := func(line int, message string) {
-		findings = append(findings, Finding{Line: line, Kind: Error, Message: message})
+	report := func(line int, check Check, message string) {
+		findings = append(findings, Finding{line, Error, message, check})
 	}
 	slotCheck := func(stmt *syntax.Stmt) {
 		if root := stmt.CondExpr; root != nil {
@@ -45,7 +45,7 @@ func conditionShapeFindings(tree *syntax.Tree) []Finding {
 			// an operator the expression parser accepts. A bare literal is
 			// a tree that is one number or one string.
 			if root.Kind == syntax.NumberExpr || root.Kind == syntax.StringExpr {
-				report(stmt.Line, conditionBareLiteralMessage)
+				report(stmt.Line, CheckNonBooleanCondition, conditionBareLiteralMessage)
 			}
 			return
 		}
@@ -55,11 +55,11 @@ func conditionShapeFindings(tree *syntax.Tree) []Finding {
 			return
 		}
 		if conditionHasBareEquals(condition) {
-			report(stmt.Line, conditionEqualsMessage)
+			report(stmt.Line, CheckSingleEqualsInCondition, conditionEqualsMessage)
 			return
 		}
 		if conditionIsBareLiteral(condition) {
-			report(stmt.Line, conditionBareLiteralMessage)
+			report(stmt.Line, CheckNonBooleanCondition, conditionBareLiteralMessage)
 		}
 	}
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
@@ -82,7 +82,7 @@ func conditionShapeFindings(tree *syntax.Tree) []Finding {
 			scan := scanShape(line.maskedCode)
 			for _, start := range conditionStarts(scan.tokens) {
 				if hasBareEquals(scan.tokens[start:]) {
-					report(line.number, conditionEqualsMessage)
+					report(line.number, CheckSingleEqualsInCondition, conditionEqualsMessage)
 					break // one report per line, like the other line-level checks
 				}
 			}

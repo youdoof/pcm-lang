@@ -25,14 +25,14 @@ case m[1][2]
 x = 1
 endSelect
 
-// expect: 8: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.
-// expect: 9: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.
-// expect: 10: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.
-// expect: 11: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.
-// expect: 12: error: The bracket pair after the call to list is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.
-// expect: 13: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.
-// expect: 14: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.
-// expect: 16: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.
-// expect: 18: error: The bracket pair after the call to list is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.
-// expect: 19: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.
-// expect: 24: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.
+// expect: 8: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
+// expect: 9: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
+// expect: 10: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
+// expect: 11: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
+// expect: 12: error: The bracket pair after the call to list is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]
+// expect: 13: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]
+// expect: 14: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
+// expect: 16: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]
+// expect: 18: error: The bracket pair after the call to list is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]
+// expect: 19: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]
+// expect: 24: error: The name m has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]

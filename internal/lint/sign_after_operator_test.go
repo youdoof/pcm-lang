@@ -6,7 +6,7 @@ import "testing"
 // table pins the wording the guide documents rather than the production
 // helper.
 func signAfterAt(line int, op string) Finding {
-	return Finding{line, Error, "The minus after the operator " + op + " is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a " + op + " (-1)."}
+	return Finding{line, Error, "The minus after the operator " + op + " is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a " + op + " (-1).", CheckSignAfterOperator}
 }
 
 // TestSignAfterOperatorFindings runs the whole default analysis, so each
@@ -30,7 +30,7 @@ func TestSignAfterOperatorFindings(t *testing.T) {
 		{"a spaced sign in the target index", "y[a - -1] = 2", []Finding{signAfterAt(1, "-")}},
 		{"one finding per statement", "x = a * -1 and b * -2", []Finding{signAfterAt(1, "*")}},
 		{"a glued one-character sign is quirk 44's alone", "x = a*-1", []Finding{
-			{1, Error, "The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1)."},
+			{1, Error, "The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1).", CheckMergedOperator},
 		}},
 		{"a leading sign is silent", "x = -1", nil},
 		{"a leading sign before a power is silent", "x = -2**2", nil},

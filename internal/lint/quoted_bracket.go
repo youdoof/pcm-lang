@@ -155,7 +155,7 @@ func quotedBracketFinding(stmt *syntax.Stmt) (Finding, bool) {
 	}
 	for _, text := range texts {
 		if message, found := firstQuotedBracket(text); found {
-			return Finding{stmt.Line, Warning, message}, true
+			return Finding{stmt.Line, Warning, message, CheckQuotedBracketInGroup}, true
 		}
 	}
 	return Finding{}, false

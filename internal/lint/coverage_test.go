@@ -20,7 +20,7 @@ func TestAnalyzeLeavesCoverageNotesOffByDefault(t *testing.T) {
 
 func TestAnalyzeCoverageNotesReportSkippedLines(t *testing.T) {
 	findings, notes := Analyze("if ready then\nmessage(\"unclosed\nendif\n", Options{Verbose: true})
-	checkFindings(t, findings, []Finding{{2, Error, "This string literal has no closing quote."}})
+	checkFindings(t, findings, []Finding{{2, Error, "This string literal has no closing quote.", CheckUnterminatedString}})
 	checkNotes(t, notes, []string{
 		"Coverage: read 3 lines; skipped 1 with unclosed quoting.",
 		"Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.",
@@ -33,8 +33,8 @@ func TestAnalyzeCoverageNotesReportDroppedBlocks(t *testing.T) {
 	// crossing the drop used to hide.
 	findings, notes := Analyze("if a then\nfor b = 1 to 2\nendif\nnext b\n", Options{Verbose: true})
 	checkFindings(t, findings, []Finding{
-		{3, Error, "This endif closes the for block opened at line 2. Close each block with its own closing keyword."},
-		{4, Error, "This next closes the if block opened at line 1. Close each block with its own closing keyword."},
+		{3, Error, "This endif closes the for block opened at line 2. Close each block with its own closing keyword.", CheckStrayCloser},
+		{4, Error, "This next closes the if block opened at line 1. Close each block with its own closing keyword.", CheckStrayCloser},
 	})
 	checkNotes(t, notes, []string{
 		"Coverage: read 4 lines; skipped 0 with unclosed quoting.",
@@ -83,7 +83,7 @@ func TestAnalyzeCoverageNotesFollowTheAdvisoryNotes(t *testing.T) {
 func TestAnalyzeCoverageNotesUseSingularForOneBlock(t *testing.T) {
 	findings, notes := Analyze("if a then\nfor x\nnext x\nendif\n", Options{Verbose: true})
 	checkFindings(t, findings, []Finding{
-		{2, Error, "This for header has no to, so it has no end value. Write the header as for index = start to end, with an optional step increment."},
+		{2, Error, "This for header has no to, so it has no end value. Write the header as for index = start to end, with an optional step increment.", CheckMalformedForHeader},
 	})
 	checkNotes(t, notes, []string{
 		"Coverage: read 4 lines; skipped 0 with unclosed quoting.",
@@ -116,7 +116,7 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			// The goto's missing destination is quirk 21's warning; the line
 			// itself is still a recognized keyword form.
 			source:     "goto\n",
-			findings:   []Finding{{1, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto."}},
+			findings:   []Finding{{1, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto.", CheckMalformedGoto}},
 			wantMarker: false,
 		},
 		{
@@ -124,7 +124,7 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			// The stray endif is quirk 17's error; the line itself is still
 			// a recognized keyword form.
 			source:     "endif extra\n",
-			findings:   []Finding{{1, Error, "This endif closes no open block. Remove it or add the block it should close."}},
+			findings:   []Finding{{1, Error, "This endif closes no open block. Remove it or add the block it should close.", CheckStrayCloser}},
 			wantMarker: false,
 		},
 		{
@@ -133,7 +133,7 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			// cut; the parser now records the matched assignment form itself,
 			// so the marker stays silent for the same reason.
 			source:     "5 KM = K * 10\n",
-			findings:   []Finding{{1, Error, "The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target."}},
+			findings:   []Finding{{1, Error, "The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.", CheckMultiTokenTarget}},
 			wantMarker: false,
 		},
 		{
@@ -143,7 +143,7 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			// matched the assignment form and named what is missing, and
 			// quirk 37's value-slot error reports the empty slot.
 			source:     "x =\n",
-			findings:   []Finding{{1, Error, valueMissingMessage}},
+			findings:   []Finding{{1, Error, valueMissingMessage, CheckMalformedValue}},
 			wantMarker: false,
 		},
 		{
@@ -159,13 +159,13 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			// reports each line; the coverage marker still names the lines
 			// unrecognized.
 			source:     "Dear colleague,\nPlease review the attached report.\n",
-			findings:   []Finding{{1, Error, commandNotExpressionMessage}, {2, Error, commandNotExpressionMessage}},
+			findings:   []Finding{{1, Error, commandNotExpressionMessage, CheckMalformedValue}, {2, Error, commandNotExpressionMessage, CheckMalformedValue}},
 			wantMarker: true,
 		},
 		{
 			name:       "an unterminated line never classifies, so it is unrecognized",
 			source:     "message(\"unclosed\n",
-			findings:   []Finding{{1, Error, "This string literal has no closing quote."}},
+			findings:   []Finding{{1, Error, "This string literal has no closing quote.", CheckUnterminatedString}},
 			wantMarker: true,
 		},
 		{
@@ -174,7 +174,7 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			// included, so the closing quote is cut away and the line
 			// degrades before any form is matched.
 			source:     "total = (count + \"a//b\" + 3\n",
-			findings:   []Finding{{1, Error, commentInStringMessage}},
+			findings:   []Finding{{1, Error, commentInStringMessage, CheckUnterminatedString}},
 			wantMarker: true,
 		},
 		{
@@ -184,7 +184,7 @@ func TestAnalyzeCoverageNotesRecognizePerLine(t *testing.T) {
 			// never closes; the parse degrades the whole line before any
 			// form is matched.
 			source:     "repeat x = \"a until y\n",
-			findings:   []Finding{{1, Error, "This string literal has no closing quote."}},
+			findings:   []Finding{{1, Error, "This string literal has no closing quote.", CheckUnterminatedString}},
 			wantMarker: true,
 		},
 	}

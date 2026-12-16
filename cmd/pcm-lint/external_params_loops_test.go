@@ -57,7 +57,7 @@ next other
 message(other)
 message(bin)
 `)
-	defaultFinding := "mismatch:3: error: Expected index bin after next to match this for block.\n"
+	defaultFinding := "mismatch:3: error: Expected index bin after next to match this for block. [next-index-mismatch]\n"
 	checkRun(t, dir, []string{"mismatch"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "mismatch"},
 		defaultFinding+advisory("mismatch", 5, "bin"), "", 1)
@@ -101,7 +101,7 @@ message(after, tool)
 		return fmt.Sprintf("%s: note: External-parameter analysis did not check the body of the loop at line %d; the linter's header split %s.\n", path, line, gap)
 	}
 	split := func(path string, line int) string {
-		return fmt.Sprintf("%s:%d: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.\n", path, line)
+		return fmt.Sprintf("%s:%d: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]\n", path, line)
 	}
 	checkRun(t, dir, []string{"--external-params", "never-runs"},
 		advisory("never-runs", 1, "before")+split("never-runs", 2)+
@@ -133,7 +133,7 @@ next bin
 	// advisory degrades it as an unsupported statement: one per-stop note
 	// at the header, and the body walked with the loop semantics.
 	verdict := func(path string, line int, message string) string {
-		return fmt.Sprintf("%s:%d: error: %s"+" Write the header as for index = start to end, with an optional step increment.\n", path, line, message)
+		return fmt.Sprintf("%s:%d: error: %s"+" Write the header as for index = start to end, with an optional step increment. [malformed-for-header]\n", path, line, message)
 	}
 	writeScript(t, dir, "trailing-junk", `for bin = low to 8 junk
     message(inLoop)

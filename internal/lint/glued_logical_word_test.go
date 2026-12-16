@@ -5,7 +5,7 @@ import "testing"
 // gluedLogicalWordAt spells quirk 81 out in full, so the table pins the
 // wording the guide documents: the word as written and its left neighbor.
 func gluedLogicalWordAt(line int, word, neighbor string) Finding {
-	return Finding{line, Error, "The " + word + " is glued to the " + neighbor + " on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the " + word + "."}
+	return Finding{line, Error, "The " + word + " is glued to the " + neighbor + " on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the " + word + ".", CheckGluedLogicalWord}
 }
 
 // TestGluedLogicalWordFindings runs the whole default analysis, so each case

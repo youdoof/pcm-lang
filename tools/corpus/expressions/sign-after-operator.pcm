@@ -21,11 +21,11 @@ total = offset * (-1)
 total = (-1)
 total = -offset * limit
 
-// expect: 9: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1).
-// expect: 10: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1).
-// expect: 11: error: The minus after the operator - is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a - (-1).
-// expect: 12: error: The minus after the operator * is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a * (-1).
-// expect: 13: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1).
-// expect: 15: error: The minus after the operator * is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a * (-1).
-// expect: 17: error: The minus after the operator * is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a * (-1).
-// expect: 18: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1).
+// expect: 9: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1). [sign-after-operator]
+// expect: 10: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1). [sign-after-operator]
+// expect: 11: error: The minus after the operator - is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a - (-1). [sign-after-operator]
+// expect: 12: error: The minus after the operator * is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a * (-1). [sign-after-operator]
+// expect: 13: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1). [sign-after-operator]
+// expect: 15: error: The minus after the operator * is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a * (-1). [sign-after-operator]
+// expect: 17: error: The minus after the operator * is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a * (-1). [sign-after-operator]
+// expect: 18: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1). [merged-operator]

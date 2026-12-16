@@ -35,6 +35,7 @@ func stringIndexFindings(tree *syntax.Tree) []Finding {
 				Line:    stmt.Line,
 				Kind:    Error,
 				Message: "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.",
+				Check:   CheckStringIndex,
 			})
 		}
 	})
@@ -166,6 +167,7 @@ func fractionalIndexFindings(tree *syntax.Tree) []Finding {
 				Line:    line.number,
 				Kind:    Warning,
 				Message: fmt.Sprintf(fractionalIndexMessage, index),
+				Check:   CheckFractionalIndex,
 			})
 		}
 	})

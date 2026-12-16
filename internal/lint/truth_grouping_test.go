@@ -7,7 +7,7 @@ import "testing"
 // operator that takes the truth value, then the comparison or logical operator
 // on its left.
 func truthGroupingAt(line int, outer, inner string) Finding {
-	return Finding{line, Error, "The " + outer + " on this line takes the unparenthesized " + inner + " on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own."}
+	return Finding{line, Error, "The " + outer + " on this line takes the unparenthesized " + inner + " on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.", CheckOperatorAfterComparison}
 }
 
 // TestTruthGroupingFindings runs the whole default analysis, so each case pins
@@ -36,7 +36,7 @@ func TestTruthGroupingFindings(t *testing.T) {
 		// The line's arithmetic-first warning is quirk 31's only when no
 		// truth-grouping error reports the line.
 		{"left-order arithmetic stays quirk 31's", "x = count + 1 > 3", []Finding{
-			{1, Warning, "The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands."},
+			{1, Warning, "The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands.", CheckArithmeticInComparison},
 		}},
 		{"a line with an error drops quirk 31's warning for its arithmetic",
 			"x = count + 1 > 3 and b > 0", []Finding{truthGroupingAt(1, ">", "and")}},
@@ -48,7 +48,7 @@ func TestTruthGroupingFindings(t *testing.T) {
 		// Case parts are EXP-R4's; their comparison-with-arithmetic stays
 		// quirk 31's warning until then.
 		{"a case line keeps quirk 31's warning", caseLines("case 1 < 2 + 3"), []Finding{
-			{4, Warning, comparisonAdditiveMessage},
+			{4, Warning, comparisonAdditiveMessage, CheckArithmeticInComparison},
 		}},
 	}
 	for _, test := range tests {

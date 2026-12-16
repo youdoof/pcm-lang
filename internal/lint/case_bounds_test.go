@@ -6,15 +6,15 @@ import "testing"
 // messages out in full, so the table pins the wording the guide documents
 // rather than the production constants.
 func caseRangeBoundAt(line int) Finding {
-	return Finding{line, Error, "The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1)."}
+	return Finding{line, Error, "The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1).", CheckCaseBoundOperator}
 }
 
 func caseIsTailAt(line int) Finding {
-	return Finding{line, Error, "The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1)."}
+	return Finding{line, Error, "The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1).", CheckCaseBoundOperator}
 }
 
 func caseBoundSignAt(line int) Finding {
-	return Finding{line, Error, "The minus that starts this case range's upper bound follows the comparison the case builds, so it has no operand before it. Put the bound in parentheses, as in case -10 to (-5)."}
+	return Finding{line, Error, "The minus that starts this case range's upper bound follows the comparison the case builds, so it has no operand before it. Put the bound in parentheses, as in case -10 to (-5).", CheckCaseBoundOperator}
 }
 
 // TestCaseBoundFindings runs the whole analysis over a selection's case lines
@@ -38,7 +38,7 @@ func TestCaseBoundFindings(t *testing.T) {
 		{"an is tail with an additive", caseLines("case is > 1 + 2"), []Finding{caseIsTailAt(4)}},
 		{"an is tail with a second comparison", caseLines("case is > 1 + 2 < 3"), []Finding{caseIsTailAt(4)}},
 		{"an is tail with the manual's and", caseLines("case is >8 and number < 11"), []Finding{caseIsTailAt(4)}},
-		{"an is tail with a leading minus", caseLines("case is < -5"), []Finding{{4, Error, "The minus after the operator < is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a < (-1)."}}},
+		{"an is tail with a leading minus", caseLines("case is < -5"), []Finding{{4, Error, "The minus after the operator < is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a < (-1).", CheckSignAfterOperator}}},
 		{"a parenthesized range upper bound", caseLines("case 1 to (n - 1)"), nil},
 		{"a parenthesized minus in a range upper bound", caseLines("case -10 to (-5)"), nil},
 		{"a power in a range upper bound", caseLines("case 1 to 2*n"), nil},
@@ -68,7 +68,7 @@ func TestCaseBoundYieldsQuirk31(t *testing.T) {
 	}{
 		{"an is tail with a minus loses the warning", caseLines("case is > n - 1"), []Finding{caseIsTailAt(4)}},
 		{"a range bound with a minus is quirk 77 alone", caseLines("case 1 to n - 1"), []Finding{caseRangeBoundAt(4)}},
-		{"an exact value keeps the warning", caseLines("case 1 < 2 + 3"), []Finding{{4, Warning, comparisonAdditiveMessage}}},
+		{"an exact value keeps the warning", caseLines("case 1 < 2 + 3"), []Finding{{4, Warning, comparisonAdditiveMessage, CheckArithmeticInComparison}}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

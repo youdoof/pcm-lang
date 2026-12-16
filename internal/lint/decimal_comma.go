@@ -123,7 +123,7 @@ func decimalCommaFinding(stmt *syntax.Stmt) (Finding, bool) {
 		}
 		masked, _ := maskStrings(stmt.Text)
 		if number, found := firstCommaNumber(targetIndexOnly(masked)); found {
-			return Finding{stmt.Line, Error, fmt.Sprintf(decimalCommaMessage, number)}, true
+			return Finding{stmt.Line, Error, fmt.Sprintf(decimalCommaMessage, number), CheckDecimalComma}, true
 		}
 	case syntax.If, syntax.Until, syntax.SelectCase:
 		return slotCommaFinding(stmt.Line, stmt.Condition)
@@ -146,7 +146,7 @@ func slotCommaFinding(line int, texts ...string) (Finding, bool) {
 			return Finding{}, false
 		}
 		if number, found := firstCommaNumber(masked); found {
-			return Finding{line, Error, fmt.Sprintf(decimalCommaMessage, number)}, true
+			return Finding{line, Error, fmt.Sprintf(decimalCommaMessage, number), CheckDecimalComma}, true
 		}
 	}
 	return Finding{}, false

@@ -12,7 +12,7 @@ offsets[-1] = 2
 total = offset-1
 total =-1
 
-// expect: 6: error: The assignment target offset-1 contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.
-// expect: 7: error: The assignment target -offset contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.
-// expect: 8: error: The assignment target offset+2 contains +, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.
-// expect: 9: error: The assignment target offsets[1]-offset contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.
+// expect: 6: error: The assignment target offset-1 contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]
+// expect: 7: error: The assignment target -offset contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]
+// expect: 8: error: The assignment target offset+2 contains +, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]
+// expect: 9: error: The assignment target offsets[1]-offset contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]

@@ -39,6 +39,7 @@ func blockFindings(blocks []block) []Finding {
 				Line:    block.opening.number,
 				Kind:    Error,
 				Message: message,
+				Check:   CheckUnclosedBlock,
 			})
 			continue
 		}
@@ -51,6 +52,7 @@ func blockFindings(blocks []block) []Finding {
 					Line:    block.closing.number,
 					Kind:    Error,
 					Message: message,
+					Check:   CheckNextIndexMismatch,
 				})
 			}
 		}

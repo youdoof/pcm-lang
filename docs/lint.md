@@ -24,15 +24,15 @@ This page answers "what does this check mean" five minutes after the help text t
 Each finding is one line on stdout:
 
 ```text
-script:2: error: Missing next for this for block.
+script:2: error: Missing next for this for block. [unclosed-block]
 ```
 
-The number is the physical line number — blank lines and comments count. The kinds are:
+The number is the physical line number — blank lines and comments count. The name in square brackets at the end is the finding's **check name**: it names the check that produced the finding, and each check section below starts with its name, so searching this page for the name finds the explanation. A check keeps its name when its section is reworded, its severity changes, or it moves between the default checks and `--extra-warnings`. The kinds are:
 
 - **error** — a line or block that is broken against a rule stated in this guide, so it cannot be what the author meant. Any error in any file gives exit status `1`.
 - **warning** — a suspicious shape that is legal but usually not what the author meant. Warnings never change the exit status.
 - **advisory** — a judgment the linter can only guess at, printed when you pass `--external-params`. Advisories never change the exit status.
-- **note** — a coverage report after a file's findings, naming each statement the external-parameter analysis could not check or reporting what the `--verbose` coverage scan recognized. Notes never change the exit status.
+- **note** — a coverage report after a file's findings, naming each statement the external-parameter analysis could not check or reporting what the `--verbose` coverage scan recognized. Notes never change the exit status. A note is not a finding and carries no check name; neither does an input failure such as an unreadable file, which goes to stderr.
 
 Exit statuses: `0` when no file had an error, `1` when any file had an error, `2` for usage or input failures. A clean run is silent. Silence means no check fired; it does not mean the file was recognized as PCM. `pcm-lint` parses the script into a syntax tree and evaluates its checks over that tree, so a file it cannot fully parse still gets every check its parse supports, and the [coverage notes](#coverage-notes---verbose) report what a silent run saw.
 
@@ -62,6 +62,8 @@ Guide prose may state an outcome at any of the states above, and an unverified o
 
 ### Missing block terminator (error)
 
+Check name: `unclosed-block`
+
 A recognized block never reaches its closing keyword: an `if` without `endif`, a `for` without `next`, a `repeat` without `until`, a `selectCase` without `endSelect`.
 
 ```text
@@ -70,7 +72,7 @@ for bin = 1 to 3
 ```
 
 ```text
-job:1: error: Missing next for this for block.
+job:1: error: Missing next for this for block. [unclosed-block]
 ```
 
 **Documented:** the manual defines each block and its closing keyword — `for` with `next`, `if` with `endif`, and so on (see "PCM functions: Conditions/Loops", `for_next`, pp. 1-125–1-126; the same sections cover the other blocks). CALYPSO is expected to warn about an incomplete construct and skip from its opener to the end of the line list that holds it: for a top-level block, the rest of the script; for a block nested in a body, only the rest of that body, so the statements after the enclosing block still run (not verified on an installed 2021 build). The guide's [control flow](reference/control-flow.md) page spells out each block's rule.
@@ -86,8 +88,8 @@ ENDIF
 ```
 
 ```text
-job:1: error: Missing endif for this IF block: an if pairs only when written in lower case, so no endif closes it. Write if, then, else and endif in lower case.
-job:3: warning: This ENDIF is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif.
+job:1: error: Missing endif for this IF block: an if pairs only when written in lower case, so no endif closes it. Write if, then, else and endif in lower case. [unclosed-block]
+job:3: warning: This ENDIF is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif. [miscased-if-word]
 ```
 
 The `ENDIF` line is the [miscased-`if`-word](#miscased-if-word-warning) warning. `FOR … NEXT`, `REPEAT … UNTIL` and `SELECTCASE … ENDSELECT` pair as written. The casing split is Linter-only: the linter models the implementation's casing this way, and what CALYPSO does with an `IF` block is unverified (not verified on an installed 2021 build).
@@ -110,13 +112,15 @@ message(pieces)
 ```
 
 ```text
-job:1: error: Missing until for this repeat block.
-job:1: error: This repeat line has text after repeat. Move it to its own line inside the loop.
+job:1: error: Missing until for this repeat block. [unclosed-block]
+job:1: error: This repeat line has text after repeat. Move it to its own line inside the loop. [text-after-block-word]
 ```
 
 The manual writes the loop's body and its `until` on separate lines (`repeat_until`, p. 1-127) and shows no one-line form. That CALYPSO skips the text after `repeat` and looks for the `until` on a later line is unverified (not verified on an installed 2021 build). When a later line does start with `until`, it closes this loop and the lines in between become its body. The pairing is then sound and draws no report, and the text after `repeat` is still the [text-after-a-block-word](#text-after-a-block-word-error) error.
 
 ### `for`/`next` index mismatch (error)
+
+Check name: `next-index-mismatch`
 
 The name after `next` differs from the index in the `for` header.
 
@@ -126,12 +130,14 @@ next otherIndex
 ```
 
 ```text
-job:2: error: Expected index bin after next to match this for block.
+job:2: error: Expected index bin after next to match this for block. [next-index-mismatch]
 ```
 
 **Documented:** with a matching `next i`, CALYPSO increments the loop index `i` (`for_next`, pp. 1-125–1-126). That a mismatched `next otherIndex` makes `otherIndex` the index the loop updates — so the body runs over a different index than the header wrote — is unverified (not verified on an installed 2021 build), which is why the mismatch is worth an error.
 
 ### Malformed `next` closer (error)
+
+Check name: `malformed-next`
 
 A `for` block closes with a `next` line that does not name one index: a bare `next`, or a `next` line whose tail after the keyword is not a single index name — glued text, extra names, anything else. The documented closer is `next` followed by the loop's index name (`for_next`, pp. 1-125–1-126), so neither shape is the form the manual defines. Each message states the defect; the bare closer's also names the fate the build observation below recorded:
 
@@ -143,7 +149,7 @@ next
 ```
 
 ```text
-job:4: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.
+job:4: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next. [malformed-next]
 ```
 
 ```text
@@ -154,7 +160,7 @@ nextstep=0
 ```
 
 ```text
-job:4: error: The text after next is not a single index name, so the index name is broken. Name the loop index after next.
+job:4: error: The text after next is not a single index name, so the index name is broken. Name the loop index after next. [malformed-next]
 ```
 
 **Observed in CALYPSO:** closing a `for` block with a bare `next` lost the loop variable — the run warned that the header's index was not defined inside the body — and the loop's index read-back then raised an unhandled-exception error dialog that aborted the whole **Compute**, so the statements after the loop did not run; an armed reproduction of the same closer in a later run drew the dialog repeatedly until the run was cancelled (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). A line that merely begins with the keyword while no block is open — a top-level assignment to a name such as `nextstep=0` — drew no warning and the run continued (checked on the same build and setup).
@@ -169,6 +175,8 @@ Default because the check fires only when the malformed line would close an open
 
 ### `step 0` (warning)
 
+Check name: `zero-step`
+
 A `for` header carries the literal step value `0`:
 
 ```text
@@ -178,7 +186,7 @@ next bin
 ```
 
 ```text
-job:1: warning: step 0 adds nothing to the index. Use a nonzero step.
+job:1: warning: step 0 adds nothing to the index. Use a nonzero step. [zero-step]
 ```
 
 **Documented:** the manual's `for_next` defines the step as the value added to the index on each pass (`for_next`, pp. 1-125–1-126), so a step of `0` adds nothing to the index — the message states that derivation and nothing more. What the loop then does at run time is unverified (not verified on an installed 2021 build); the [control-flow page](reference/control-flow.md#count-with-for) carries the outcome the increment rule suggests.
@@ -189,6 +197,8 @@ Default because the written token decides it: no value is evaluated, and a liter
 
 ### Reversed `for` range (warning)
 
+Check name: `reversed-for-range`
+
 A `for` header whose start and end are plain numbers, with the start above the end, and with no step or a plain positive one:
 
 ```text
@@ -198,7 +208,7 @@ next bin
 ```
 
 ```text
-job:1: warning: This for range 5 to 1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step.
+job:1: warning: This for range 5 to 1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step. [reversed-for-range]
 ```
 
 A written positive step gets a message that names the step and stops at the defect: `for bin = 10 to 2 step 2` draws `This for range 10 to 2 starts above its end, and its step 2 counts up. Swap the start and end values, or count down with a negative step.`
@@ -211,6 +221,8 @@ A warning, unlike the [reversed case range](#reversed-case-range-error) error, b
 
 ### `next` with no open `for` (error)
 
+Check name: `next-without-for`
+
 A `next` line appears where no `for` block is open: at the top level, or inside an `if`, `repeat` or `selectCase` body with no loop around it. A bare `next` and a `next` with any text after it draw the same error:
 
 ```text
@@ -221,7 +233,7 @@ endif
 ```
 
 ```text
-job:3: error: This next closes no open for loop. Remove it or add the loop it should close.
+job:3: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]
 ```
 
 **Documented:** `next` closes a `for` loop (`for_next`, pp. 1-125–1-126), so a `next` with no open `for` closes nothing. The linter does not let it close the block around it: the `endif` above still pairs with its `if`, and only the `next` line is reported. That CALYPSO reads such a line as a parameter named `next`, warns that the parameter is not defined, and carries on is unverified (not verified on an installed 2021 build).
@@ -229,6 +241,8 @@ job:3: error: This next closes no open for loop. Remove it or add the loop it sh
 `next = 1` with no open `for` is an assignment to a name, not a closer, and stays silent here. With `--extra-warnings` it draws the [keyword-used-as-a-name warning](#keyword-used-as-a-name-warning) that names the `for` block, inside which the same line would close the loop.
 
 ### Loop index reassigned (warning)
+
+Check name: `loop-index-reassigned`
 
 The body of a `for` loop assigns the loop's own index:
 
@@ -239,7 +253,7 @@ next i
 ```
 
 ```text
-job:2: warning: The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.
+job:2: warning: The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body. [loop-index-reassigned]
 ```
 
 **Linter-only:** the check recognizes the written shape — a plain assignment whose target is exactly the header's index name — and the message states only what the linter can and cannot verify. The [control-flow page](reference/control-flow.md#count-with-for) records the rule that motivates the check — PCM reads the index back before adding the step — as unverified (not verified on an installed 2021 build), so the message makes no run-time claim of its own.
@@ -250,6 +264,8 @@ Default because the target is named, not guessed: the warning fires only on an a
 
 ### `for`-header split (warning)
 
+Check name: `for-header-split`
+
 The `for` header's split at the first `to` and the first `step` anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step the header writes:
 
 ```text
@@ -259,7 +275,7 @@ next i
 ```
 
 ```text
-job:1: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.
+job:1: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]
 ```
 
 **Linter-only:** the manual documents the loop header as `for index=start to end [step]` (“PCM functions: Conditions/Loops,” `for_next`, pp. 1-125–1-126) but not how a header is split. The linter splits it the way it models the implementation: at the first `to` and the first `step` in the whole header, without regard to case or word boundaries, quoted text included. In the example the split ends the range at `max` and reads `s` as the step. An index named `tool` or `stop`, a start name such as `auto`, an index such as `stepLimit` whose `step` comes before the `to`, and a `"to"` inside a quoted start value all shift the split the same way. What CALYPSO then does with each shape — a changed loop count, a skipped loop, or a header it cannot split — is unverified (not verified on an installed 2021 build).
@@ -267,6 +283,8 @@ job:1: warning: This for header's split at the first to and the first step anywh
 The warning fires when the first `to` or the first `step` is not the keyword the header writes. A name that only starts with a keyword's spelling after that keyword — `to total`, `step stepSize` — stays silent, and so do keywords written in capitals where the header puts them. A header with trailing text or another fault is judged against the `to` and `step` it writes as whole words outside quoted text, so `for tool = 2 to 8 junk` draws this warning. A header this warning flags draws nothing else: its fields are not the ones written, so the [malformed `for` header](#malformed-for-header-error) error, the header's expression, index and call-name checks, and the `step 0` warning yield, and the [advisory](#notes-what-the-advisory-did-not-check) checks none of the header's reads as written. An unclosed loop does not draw it either: the warning judges the header's own text, so a clean header stays quiet even when the `next` is missing or glued.
 
 ### Malformed `for` header (error)
+
+Check name: `malformed-for-header`
 
 The header's split leaves a field that is not one expression: a value missing, text after the range, a second `step`, or no index name and `=` before the start value:
 
@@ -276,7 +294,7 @@ next i
 ```
 
 ```text
-job:1: error: The end value of this for header, 5 x, is not one expression. Write the header as for index = start to end, with an optional step increment.
+job:1: error: The end value of this for header, 5 x, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
 ```
 
 ```text
@@ -285,7 +303,7 @@ next i
 ```
 
 ```text
-job:1: error: This for header has no start value. Write the header as for index = start to end, with an optional step increment.
+job:1: error: This for header has no start value. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
 ```
 
 The other messages read `This for header has no to, so it has no end value.` and `This for header does not start with an index name and =.`, each with the same fix. The header is split as the [`for`-header split](#for-header-split-warning) describes: at the first `to` and the first `step`, with the start field cut again at its first `=`. The error names the first fault in the order the header reads (index, start, end, step), so `for i = 1 to 5 step 1 step 2` reports the step value `1 step 2`.
@@ -300,6 +318,8 @@ Default, and a warning: under the split the header does not mean what it says, s
 
 ### Malformed condition (error)
 
+Check name: `malformed-condition`
+
 An `if` condition, an `until` condition, or a `selectCase` test is there but is not one expression: an operator with nothing on one side, a lone `not`, or two operands with no operator between them:
 
 ```text
@@ -309,7 +329,7 @@ endif
 ```
 
 ```text
-job:1: error: The condition of this if header, pieces >, is not one expression. Write the condition as one expression, such as count > 0.
+job:1: error: The condition of this if header, pieces >, is not one expression. Write the condition as one expression, such as count > 0. [malformed-condition]
 ```
 
 ```text
@@ -320,7 +340,7 @@ endSelect
 ```
 
 ```text
-job:1: error: The test of this selectCase line, tool slot, is not one expression. Write the test as one expression, such as a name or a call.
+job:1: error: The test of this selectCase line, tool slot, is not one expression. Write the test as one expression, such as a name or a call. [malformed-condition]
 ```
 
 An `until` line reads `The condition of this until line, …, is not one expression.`, with the `if` message's fix. Inside its `repeat`, an `until` whose condition starts with `=` is the closer with `=` in its condition, so `until = 3`, `until =3`, `until == 3`, and `UNTIL = 3` all draw this error. When the condition starts with a lone `=`, the message adds one sentence: `Inside a repeat this line closes the loop; to assign a value, use a name other than until.` That sentence says how the line is read and makes no claim about a run. The `if` condition is the text between `if` and its first `then`, or the rest of the line for a header without `then`. An `if > 0 then` draws the error too: the comparison has no left operand.
@@ -333,6 +353,8 @@ Default because the parser's verdict decides it: the error fires only where the 
 
 ### Malformed block header (error)
 
+Check name: `malformed-block-header`
+
 A header line that starts a block but is not a valid header of that block. Exactly four forms are reported:
 
 - an `if` line with text after its `then` — a statement, a literal, or anything else that is not a comment. A header without `then` is complete and stays silent: its condition is the rest of the line, and it pairs with `endif` like any `if` (see the [then-less header row](grammar.md#the-quirk-table)):
@@ -341,7 +363,7 @@ A header line that starts a block but is not a valid header of that block. Exact
   if pieces >= 3 then pieces = 0
   endif
   ```
-  → `job:1: error: This if line has text after then. Move it to its own line inside the block.`
+  → `job:1: error: This if line has text after then. Move it to its own line inside the block. [malformed-block-header]`
 
 - an `if` whose header has no condition before `then` — the [first-`then` cut](grammar.md#the-quirk-table) left nothing to test, whether the header is a bare `if`, `if then`, or a `then`-led spelling cut at its first character (`if thenX == 1 then`):
 
@@ -349,27 +371,29 @@ A header line that starts a block but is not a valid header of that block. Exact
   if then
   endif
   ```
-  → `job:1: error: The if statement is missing its condition.`
+  → `job:1: error: The if statement is missing its condition. [malformed-block-header]`
 
 - a `selectCase` with no test expression after it:
 
   ```text
   selectCase
   ```
-  → `job:1: error: The selectCase statement is missing its test expression.`
+  → `job:1: error: The selectCase statement is missing its test expression. [malformed-block-header]`
 
 - an `until` on its own line, with nothing after it — the condition lives on the `until` line, and a bare `until` has none (outside any `repeat` the same line also draws the [stray-closer](#stray-or-wrong-kind-closer-error) error for closing no open block):
 
   ```text
   until
   ```
-  → `job:1: error: The until statement is missing its condition.`
+  → `job:1: error: The until statement is missing its condition. [malformed-block-header]`
 
 **Documented:** the manual defines the complete forms these headers depart from — an `if` opening line that writes the condition between `if` and `then`, with the block's statements on the lines that follow, `selectCase` with a test expression, and `until` with a condition ("PCM functions: Conditions/Loops", pp. 1-126–1-129). That CALYPSO draws the message shown for a malformed header is unverified (not verified on an installed 2021 build); the message names what the line is missing or carries in excess.
 
 This is the one place where the linter reports a malformed-looking header line rather than staying silent: the four forms are unambiguous, so the check can distinguish them from headers it cannot be sure about. Anything else malformed about a header — keyword casing, odd quoting, a header that could be something else — stays silent here, and a first-`then` cut that leaves a truncated condition — text, but not the condition that was written — draws no separate finding, even though the rest of the line then follows a `then`: only a `then` standing as its own word outside a quoted literal starts the text-after-`then` form; the [case-structure](#case-structure-error), [stray-or-wrong-kind-closer](#stray-or-wrong-kind-closer-error), and [bare non-Boolean condition](#bare-non-boolean-condition-error) checks name the shapes the parse does see. A condition that is there but is not one expression is the [malformed-condition](#malformed-condition-error) error.
 
 ### Text after a block word (error)
+
+Check name: `text-after-block-word`
 
 An `else`, `endif`, or `repeat` line that carries text after its keyword. Each of the three words stands alone on its line in the documented form, so the text is outside it:
 
@@ -384,9 +408,9 @@ until pieces >= 3
 ```
 
 ```text
-job:3: error: This else line has text after else. Move it to its own line inside the else branch.
-job:5: error: This endif line has text after endif. Move it to its own line after the block, or remove it.
-job:6: error: This repeat line has text after repeat. Move it to its own line inside the loop.
+job:3: error: This else line has text after else. Move it to its own line inside the else branch. [text-after-block-word]
+job:5: error: This endif line has text after endif. Move it to its own line after the block, or remove it. [text-after-block-word]
+job:6: error: This repeat line has text after repeat. Move it to its own line inside the loop. [text-after-block-word]
 ```
 
 **Documented:** the manual writes `else` on its own line between the two branches and closes the block with `endif` ("PCM functions: Conditions/Loops," `if_else_endif`, pp. 1-126–1-127), and it writes `repeat` on the opening line with the loop's statements on the lines that follow (`repeat_until`, p. 1-127). That CALYPSO ignores the text, so a statement written there never runs, is unverified (not verified on an installed 2021 build). The message names the text and where to move it, not what happens to it.
@@ -399,6 +423,8 @@ Default because the written line decides it.
 
 ### `caseElse` with no `case` (error)
 
+Check name: `case-else-without-case`
+
 A `caseElse` branch runs but no `case` line precedes it in the same `selectCase` block.
 
 ```text
@@ -409,8 +435,8 @@ endSelect
 ```
 
 ```text
-job:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case.
-job:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.
+job:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case. [case-structure]
+job:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse. [case-else-without-case]
 ```
 
 **Documented:** cases are tried in order and only the first match runs; `caseElse` runs when no case matched (`selectCase_endSelect`, pp. 1-128–1-129) — here, always, since there is no case to match. That CALYPSO warns about a `caseElse` with no preceding `case` is unverified (not verified on an installed 2021 build).
@@ -418,6 +444,8 @@ job:2: error: No case precedes this caseElse, so only the default can run. Add a
 A selection whose endSelect arrives with no `case` line at all — only `caseElse` branches, or nothing — draws the [case-structure](#case-structure-error) error on the selection's own line, which is the line-1 finding above.
 
 ### Case structure (error)
+
+Check name: `case-structure`
 
 A `selectCase` block whose case structure cannot run as written:
 
@@ -431,7 +459,7 @@ A `selectCase` block whose case structure cannot run as written:
       result = 1
   endSelect
   ```
-  → `job:4: error: This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse.`
+  → `job:4: error: This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse. [case-structure]`
 
 - a `caseElse` with text after it, or a `case` with no match list — the documented forms are `caseElse` alone and a `case` with at least one match:
 
@@ -440,7 +468,7 @@ A `selectCase` block whose case structure cannot run as written:
   caseElse extra
   endSelect
   ```
-  → `job:2: error: This caseElse carries text after it; the documented form is caseElse alone. Remove the text.`
+  → `job:2: error: This caseElse carries text after it; the documented form is caseElse alone. Remove the text. [case-structure]`
 
 - a statement written directly under `selectCase`, outside every case branch:
 
@@ -449,14 +477,7 @@ A `selectCase` block whose case structure cannot run as written:
       result = 0
   endSelect
   ```
-  → `job:2: error: This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.`
-
-- a `case` line with no open `selectCase` at all:
-
-  ```text
-  case 1
-  ```
-  → `job:1: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.`
+  → `job:2: error: This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch. [case-structure]`
 
 - a selection whose `endSelect` arrives with no `case` line before it:
 
@@ -466,13 +487,17 @@ A `selectCase` block whose case structure cannot run as written:
       result = 0
   endSelect
   ```
-  → `job:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case.`
+  → `job:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case. [case-structure]`
+
+A `case` or `caseElse` line with no open `selectCase` at all is a [stray closer](#stray-or-wrong-kind-closer-error), not a case-structure finding.
 
 **Documented:** the manual's `selectCase_endSelect` section defines the structure — the test expression, case branches written with matches, and the optional `caseElse` (`selectCase_endSelect`, pp. 1-128–1-129). That CALYPSO reports any of these shapes is unverified (not verified on an installed 2021 build); each message names the defect the documented structure rules out.
 
 Default because every shape is a defect against the documented structure, not a judgment call about intent.
 
 ### Reversed case range (error)
+
+Check name: `reversed-case-range`
 
 A `case` range written from the higher value to the lower one:
 
@@ -484,7 +509,7 @@ endSelect
 ```
 
 ```text
-job:2: error: This case range 6 to 3 runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values.
+job:2: error: This case range 6 to 3 runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values. [reversed-case-range]
 ```
 
 **Documented:** ranges are written with `to` from lower to higher (`selectCase_endSelect`, pp. 1-128–1-129). Both ends must be plain numbers for the check to compare them; a range over parameters or an `is` comparison stays silent.
@@ -492,6 +517,8 @@ job:2: error: This case range 6 to 3 runs from the higher value to the lower one
 Default because the two plain numbers decide it: the shape is the written reversal of the documented form.
 
 ### Duplicate case value (warning)
+
+Check name: `duplicate-case-value`
 
 A literal value an earlier case in the same selection already matches:
 
@@ -505,7 +532,7 @@ endSelect
 ```
 
 ```text
-job:4: warning: The case value 2 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate.
+job:4: warning: The case value 2 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate. [duplicate-case-value]
 ```
 
 **Documented:** cases are tried in order and only the first match runs (`selectCase_endSelect`, pp. 1-128–1-129), so the later duplicate can never match — it is legal, hence a warning.
@@ -513,6 +540,8 @@ job:4: warning: The case value 2 is already matched by an earlier case in this s
 The values are compared as written: plain numbers and quoted strings, exactly, case-sensitively for text. A nested selection keeps its own value set.
 
 ### Case comparison without `is` (error)
+
+Check name: `case-comparison-without-is`
 
 A `case` match starts with a comparison operator, `<`, `>`, or `=`, but has no `is` before it:
 
@@ -526,8 +555,8 @@ endSelect
 ```
 
 ```text
-job:2: error: This case match >= 5 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is >= 5.
-job:4: error: This case match = 3 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 3.
+job:2: error: This case match >= 5 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is >= 5. [case-comparison-without-is]
+job:4: error: This case match = 3 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 3. [case-comparison-without-is]
 ```
 
 **Documented:** a case's matches are exact values, ranges written with `to`, or comparisons written with `is`, such as `is >= 5` (`selectCase_endSelect`, pp. 1-128–1-129). A match that starts with a comparison operator is none of the three. What CALYPSO does with such a match is unverified (not verified on an installed 2021 build).
@@ -537,6 +566,8 @@ The fix writes the comparison with `is`. A lone `=` becomes `==`, the equality o
 Default because the written characters decide it: the documented comparison form is written with `is`.
 
 ### Quoted comma in a case list (warning)
+
+Check name: `quoted-comma-in-case`
 
 Quoted text in a `case` match list holds a comma:
 
@@ -548,7 +579,7 @@ endSelect
 ```
 
 ```text
-job:2: warning: The quoted text "a,b" in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = "a,b", and match the parameter.
+job:2: warning: The quoted text "a,b" in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = "a,b", and match the parameter. [quoted-comma-in-case]
 ```
 
 **Linter-only:** the parser splits a case's match list at commas outside quoted text ([selectCase](grammar.md#selectcase-case-caseelse-endselect)), so `"a,b"` is one match here. The check reports a list that has that reading only because its quoted commas are skipped, and that is checkable in this repository. The manual separates a case's matches with commas but states no rule for a comma inside quoted text, so the defect claim cannot be stated against it, and the check ships as a warning. That CALYPSO splits the list at every comma, quoted ones included, so that `case "a,b"` never matches the text `a,b`, is unverified (not verified on an installed 2021 build).
@@ -558,6 +589,8 @@ Quoted matches without a comma, such as `case "a", "b"`, are silent, and so is q
 Default because the written characters decide it, and quoted text without a comma stays silent.
 
 ### Stray or wrong-kind closer (error)
+
+Check name: `stray-closer`
 
 A closer or branch keyword that closes no open block, or closes a block of another kind. The parsed nesting names both sides:
 
@@ -569,8 +602,8 @@ next bin
 ```
 
 ```text
-job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.
-job:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.
+job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]
+job:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword. [stray-closer]
 ```
 
 A closer with nothing open at all names itself instead:
@@ -580,7 +613,7 @@ endif
 ```
 
 ```text
-job:1: error: This endif closes no open block. Remove it or add the block it should close.
+job:1: error: This endif closes no open block. Remove it or add the block it should close. [stray-closer]
 ```
 
 The same check covers an `else` with no open `if`, a second `else` for one `if`, an `endSelect` or `until` with no open block of their own kind, and a `case` or `caseElse` with no open `selectCase`.
@@ -603,8 +636,8 @@ until
 ```
 
 ```text
-job:1: error: The until statement is missing its condition.
-job:1: error: This until closes no open block. Remove it or add the block it should close.
+job:1: error: The until statement is missing its condition. [malformed-block-header]
+job:1: error: This until closes no open block. Remove it or add the block it should close. [stray-closer]
 ```
 
 An `until` that pairs with its own `repeat` — even bare — draws the missing-condition error alone, and an `until` closing a block of another kind is named as the wrong-kind closer. The `next` closer is the one exception to this family: a `next` with no open `for` stays silent, default and malformed alike, and the [observation behind that silence](#malformed-next-closer-error) is recorded with the malformed-closer check.
@@ -617,6 +650,8 @@ Default because the parsed nesting decides it: the tree records which closer con
 
 ### `elseif` line (error)
 
+Check name: `elseif-line`
+
 A line that leads with `elseif`:
 
 ```text
@@ -628,7 +663,7 @@ endif
 ```
 
 ```text
-job:3: error: PCM has no elseif; nest an if inside else to test another condition in the alternative branch.
+job:3: error: PCM has no elseif; nest an if inside else to test another condition in the alternative branch. [elseif-line]
 ```
 
 **Documented:** to test another condition in the alternative branch, nest a separate `if` inside `else` (`if_else_endif`, pp. 1-126–1-127); `elseif` is not a documented form.
@@ -636,6 +671,8 @@ job:3: error: PCM has no elseif; nest an if inside else to test another conditio
 Default because the shape cannot be what the author meant under the documented control flow.
 
 ### Miscased `if` word (warning)
+
+Check name: `miscased-if-word`
 
 A word of the `if` block written in another case: an `EndIf` or `ENDIF`, an `Else` or `ELSE`, or a `Then` or `THEN` in an `if` header. The linter reads `if`, `then`, `else` and `endif` only in exact lower case, so each spelling misses what its author meant:
 
@@ -649,9 +686,9 @@ endif
 ```
 
 ```text
-job:1: warning: This Then is not read as then: if, then, else and endif are recognized only in lower case, so the condition runs on to the end of the line. Write then.
-job:3: warning: This ELSE is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else.
-job:5: warning: This EndIf is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif.
+job:1: warning: This Then is not read as then: if, then, else and endif are recognized only in lower case, so the condition runs on to the end of the line. Write then. [miscased-if-word]
+job:3: warning: This ELSE is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else. [miscased-if-word]
+job:5: warning: This EndIf is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif. [miscased-if-word]
 ```
 
 The `ELSE` line starts no branch, so `total = 2` stays in the first branch. The `EndIf` closes nothing, so the `endif` on line 6 closes the `if`. A miscased `then` is reported only when it is a whole word outside quoted text: `if a == "THEN"` and `if Thenceforth` are silent.
@@ -664,6 +701,8 @@ Default because the written spelling decides it, and the lower-case words stay s
 
 ### `goto` without one destination (warning)
 
+Check name: `malformed-goto`
+
 A `goto` line that carries no destination, or more than one token after the keyword:
 
 ```text
@@ -671,7 +710,7 @@ goto
 ```
 
 ```text
-job:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.
+job:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]
 ```
 
 **Linter-only:** the manual does not describe `goto`; the [control-flow reference](reference/control-flow.md#jump-with-goto) describes the forms, and the defect claim cannot yet be stated against the manual, so the check ships as a warning.
@@ -681,6 +720,8 @@ The destination is label text, never an expression, so this warning is the only 
 Default-on because the shape is unambiguous; the warning kind follows the missing manual rule, not the certainty of the shape.
 
 ### `goto` with no label (error)
+
+Check name: `unknown-label`
 
 A `goto` names a destination that no label in the script spells exactly. Matching includes case and leading zeros, so `goto Done` does not find `done:`, and `goto 020` does not find `20`:
 
@@ -693,7 +734,7 @@ message(state)
 ```
 
 ```text
-job:2: error: This goto names packdone, but the label at line 4 is packDone, and a jump matches label text exactly, case included. Write goto packDone, or rename the label.
+job:2: error: This goto names packdone, but the label at line 4 is packDone, and a jump matches label text exactly, case included. Write goto packDone, or rename the label. [unknown-label]
 ```
 
 When no label differs only in case, the message says that no label has the text: `This goto names done, but no label in the script has that text. Add the label at the top level, or correct the destination.`
@@ -706,6 +747,8 @@ Default because the written destination and labels decide it.
 
 ### `goto` to a label in a block (warning)
 
+Check name: `goto-into-block`
+
 A `goto` names a label that exists, but every label with that text sits inside a block the jump cannot reach:
 
 ```text
@@ -717,7 +760,7 @@ next i
 ```
 
 ```text
-job:1: warning: The label retry at line 3 is inside the for at line 2, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block.
+job:1: warning: The label retry at line 3 is inside the for at line 2, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block. [goto-into-block]
 ```
 
 A pending jump skips statements until a label with its text, and it does not enter a block it skips. It finds the first such label after it in its own block or in a block that encloses it, then on a later pass an earlier label in the loop body it runs in, and otherwise the first top-level label, by starting the script again. A label in the other branch of the jump's `if`, in another `case` branch, or in a sibling block cannot catch it. The message names the first label with the destination's text, and the outermost block holding it that the `goto` is not inside.
@@ -729,6 +772,8 @@ A forward jump to a label later in the same branch, and a jump back to a label e
 Default because the written nesting decides it.
 
 ### `goto` misread by a repeated label (warning)
+
+Check name: `goto-repeated-label`
 
 A `goto` jumps back to a label written more than once at the top level, and the copy it lands on is not the nearest one:
 
@@ -745,7 +790,7 @@ finish:
 ```
 
 ```text
-job:8: warning: This goto lands on the label loop at line 2, not the nearer one at line 7: a jump back finds the first label with that text. Give the two labels different names.
+job:8: warning: This goto lands on the label loop at line 2, not the nearer one at line 7: a jump back finds the first label with that text. Give the two labels different names. [goto-repeated-label]
 ```
 
 A jump with no matching label after it starts the script again and stops at the first label with its text, so a copy written between that label and the `goto` is passed over. The message names the copy nearest the `goto`.
@@ -758,6 +803,8 @@ Default because the order of the written labels decides it.
 
 ### Backward `goto` with no way out (warning)
 
+Check name: `goto-back-without-exit`
+
 A top-level `goto` jumps back to an earlier top-level label, and no other `goto` sits anywhere between the label and the jump:
 
 ```text
@@ -769,7 +816,7 @@ goto ready
 ```
 
 ```text
-job:5: warning: This goto jumps back to the label ready at line 2 with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump.
+job:5: warning: This goto jumps back to the label ready at line 2 with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump. [goto-back-without-exit]
 ```
 
 The usual loop written with jumps has a conditional `goto` between the label and the jump back, such as `if n > 3 then` / `goto done` / `endif`. Any `goto` with a destination, at any depth between the two lines, counts as a way out, because conditions are not evaluated.
@@ -781,6 +828,8 @@ A backward `goto` inside an `if`, a loop body, or a `case` branch is silent, and
 Default because the written lines between the label and the jump decide it.
 
 ### `goto` out of a `repeat` body (warning)
+
+Check name: `goto-out-of-repeat`
 
 A `goto` inside a `repeat` body names a label that no line of that body can catch:
 
@@ -794,7 +843,7 @@ out:
 ```
 
 ```text
-job:4: warning: This goto leaves the repeat at line 2: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition.
+job:4: warning: This goto leaves the repeat at line 2: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition. [goto-out-of-repeat]
 ```
 
 A pending jump skips the rest of the body, but the `until` condition is still tested at the end of the pass. If the condition is false, the next pass starts with the jump still pending, so the whole body is skipped again and nothing it would change can change. Whether the condition is already true at that test is decided at run time, so the warning names the risk, not a certain hang. The message names the innermost `repeat` the jump leaves.
@@ -806,6 +855,8 @@ A label later in the same body, or inside a block of the body after the `goto`, 
 Default because the written nesting of the jump and its labels decides it.
 
 ### `goto` back inside a loop body (warning)
+
+Check name: `goto-back-in-loop-body`
 
 A `goto` inside a `for` or `repeat` body names a label that sits earlier in a loop body around it, and no label later in the same pass catches it:
 
@@ -821,7 +872,7 @@ next i
 ```
 
 ```text
-job:6: warning: This goto lands on the label again at line 3 only on the next pass of the for at line 2: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass.
+job:6: warning: This goto lands on the label again at line 3 only on the next pass of the for at line 2: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass. [goto-back-in-loop-body]
 ```
 
 A pending jump only looks forward through the running lines, so it never goes back within the pass. The rest of the body is skipped, the loop advances (a `for` steps its index; a `repeat` tests its `until` condition), and the next pass starts at the label. That happens on every pass that runs the jump. On the last pass no pass is left, so the jump leaves the loop still pending. The message names the loop whose body holds the label, and adds the last-pass sentences only when no label outside that loop body can catch the jump. A label with the same text at the top level, before or after the loop, counts as a catch:
@@ -835,7 +886,7 @@ again:
 ```
 
 ```text
-job:3: warning: This goto lands on the label again at line 2 only on the next pass of the for at line 1: the rest of this pass is skipped, and the index steps before the label runs. To stay in this pass, put the label after the goto.
+job:3: warning: This goto lands on the label again at line 2 only on the next pass of the for at line 1: the rest of this pass is skipped, and the index steps before the label runs. To stay in this pass, put the label after the goto. [goto-back-in-loop-body]
 ```
 
 **Linter-only:** the manual describes `for` and `repeat` loops ("PCM functions: Conditions/Loops," `for_next` and `repeat_until`, pp. 1-125–1-127) but not jumps, and the [control-flow reference](reference/control-flow.md#jump-with-goto) says that a pending jump skips statements until a label with its text. That the jump resumes on the next pass rather than the current one, and that the last pass's jump leaves the loop, is not verified on an installed 2021 build; a loop that counts its passes around such a jump, and one whose last-pass jump a top-level label catches, would raise both to Observed. Whether the jump runs on the last pass is decided at run time, and a run that never ends is no safe check, so the check ships as a warning.
@@ -846,6 +897,8 @@ Default because the written nesting of the jump and its labels decides it.
 
 ### Unclosed function definition (error)
 
+Check name: `unclosed-function`
+
 A `defineFunctionStart` line opens a function definition that no later `defineFunctionEnd` line closes:
 
 ```text
@@ -854,7 +907,7 @@ C = A + B
 ```
 
 ```text
-job:1: error: Missing defineFunctionEnd for this function definition; close it with defineFunctionEnd(value) on a line after the function body.
+job:1: error: Missing defineFunctionEnd for this function definition; close it with defineFunctionEnd(value) on a line after the function body. [unclosed-function]
 ```
 
 **Documented:** a script defines its own function between `defineFunctionStart(FunctionName)` and `defineFunctionEnd(ReturnValue)` ("PCM functions: Measurement-specific and measurement plan-specific functions," pp. 1-85–1-87), so a definition with no end does not have the documented form. Whether CALYPSO collects every statement after an unclosed opener into the function instead of running it is unverified (not verified on an installed 2021 build).
@@ -864,6 +917,8 @@ The linter reads an opener as a command line whose value calls `defineFunctionSt
 Default because the written lines decide the pairing.
 
 ### Function end inside a block (warning)
+
+Check name: `function-end-in-block`
 
 A function definition's only later `defineFunctionEnd` sits inside a block the definition's body holds, such as an `if` or its `else` branch, a loop, or a case branch, instead of on the definition's own level:
 
@@ -876,7 +931,7 @@ endif
 ```
 
 ```text
-job:1: warning: The defineFunctionEnd at line 4 is inside the if at line 2, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead.
+job:1: warning: The defineFunctionEnd at line 4 is inside the if at line 2, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead. [function-end-in-block]
 ```
 
 **Linter-only:** the linter pairs a definition only with an end on its own statement level or one that encloses it, and that is checkable in this repository. The manual's example writes the end after the body on the definition's own level (pp. 1-85–1-87) but states no rule for an end inside a block, so the defect claim cannot be stated against it and the check ships as a warning. Whether CALYPSO takes such a block into the function whole, so that its `defineFunctionEnd` never closes the definition, is unverified (not verified on an installed 2021 build).
@@ -889,6 +944,8 @@ Default because the written nesting decides it.
 
 ### Digit-leading assignment target (error)
 
+Check name: `digit-led-target`
+
 An assignment target starts with a digit, which is not a valid parameter name. Both the plain target and the name before indexed-access brackets are checked. Whatever follows the first digit, the target is reported as written: letters as in `2offset`, a comma as in `2,5`, a period as in `2.5`, or a sign as in `2-offset`.
 
 ```text
@@ -896,7 +953,7 @@ An assignment target starts with a digit, which is not a valid parameter name. B
 ```
 
 ```text
-job:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
+job:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
 ```
 
 ```text
@@ -904,7 +961,7 @@ job:1: error: The assignment target 2offset is not a valid parameter name; param
 ```
 
 ```text
-job:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
+job:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
 ```
 
 ```text
@@ -912,7 +969,7 @@ job:1: error: The assignment target 2offset is not a valid parameter name; param
 ```
 
 ```text
-job:1: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
+job:1: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
 ```
 
 A digit-led line with no blank in it, such as `2,5=3`, is a jump label, not an assignment, and stays silent. A digit-led target followed by more tokens, such as `2,5 KM = 1`, takes the [invalid assignment target](#invalid-assignment-target-error) error, and a line that the [first-`=` split](#first--split-error) speaks for, such as `2,5 == 3`, keeps that error alone.
@@ -921,6 +978,8 @@ A digit-led line with no blank in it, such as `2,5=3`, is a jump label, not an a
 
 ### Two-name assignment target (error)
 
+Check name: `two-name-target`
+
 Two names stand where one assignment target belongs, so the line assigns nothing.
 
 ```text
@@ -928,7 +987,7 @@ total count = 3
 ```
 
 ```text
-job:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.
+job:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target. [two-name-target]
 ```
 
 **Documented:** parameter names contain no blanks ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60), so `total count` is not one valid name. That CALYPSO rejects the line as an invalid parameter name is unverified (not verified on an installed 2021 build).
@@ -936,6 +995,8 @@ job:1: error: Two names appear where one assignment target belongs, so nothing i
 Default because both checks recognize the exact written form: a name that starts with a digit, and two space-separated plain names before one `=`.
 
 ### Invalid assignment target (error)
+
+Check name: `multi-token-target`
 
 An assignment target starts with a digit and carries more tokens after it — for example a digit-leading name with a space and an expression on the right. Such a target is not one valid parameter name, so the line assigns nothing.
 
@@ -948,7 +1009,7 @@ x = KM
 ```
 
 ```text
-job:3: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.
+job:3: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target. [multi-token-target]
 ```
 
 The defect is the documented naming rule: parameter names cannot start with a digit and contain no blanks ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60), so `5 KM` is not one valid name.
@@ -961,6 +1022,8 @@ Default because the check recognizes the exact written form: a digit-leading tar
 
 ### Signed assignment target (error)
 
+Check name: `signed-target`
+
 An assignment target carries a `+` or a `-` outside its index brackets, as in `offset-1 = 3` or `-offset = 1`. In a value or a condition both characters are operators, so no later line can spell that name to read it back: `total = offset-1` reads `offset` minus `1`.
 
 ```text
@@ -969,8 +1032,8 @@ offset-1 = 3
 ```
 
 ```text
-job:1: error: The assignment target offset-1 contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.
-job:2: error: The assignment target -offset contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.
+job:1: error: The assignment target offset-1 contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]
+job:2: error: The assignment target -offset contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]
 ```
 
 **Linter-only:** the parser reads every `+` and `-` in a value or a condition as an operator, never as part of a name ([Names](grammar.md#names)), so no line the linter accepts can read a name that contains one. The manual documents `+` and `-` as arithmetic operators ("Arithmetic and comparative operators in PCM," p. 1-61), and its naming rule does not mention either character ("What are variables and parameters in PCM?", p. 1-10). Whether CALYPSO stores the value under the written target is unverified (not verified on an installed 2021 build).
@@ -980,6 +1043,8 @@ A sign inside the index, as in `offsets[i-1] = 2`, belongs to the index expressi
 Default because the written characters decide it: a `+` or `-` before the `=` and outside the brackets.
 
 ### First-`=` split (error)
+
+Check name: `first-equals-split`
 
 The linter splits a command line at its first `=` character, not at an operator token. A quote or an opening parenthesis before that `=` stops the split, and the whole line is one expression. The check reports each line where that cut differs from what the line spells:
 
@@ -992,10 +1057,10 @@ count(pieces) = 3
 ```
 
 ```text
-job:2: error: This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to pieces. Use == only in a condition; write a single = to assign.
-job:3: error: The linter splits this line at its first =, inside >=, so the assignment target is pieces >, which is not a parameter name. Use >= only in a condition.
-job:4: error: This line has a second =. The linter splits an assignment at its first =, so the value pieces = 3 is not one expression. Assign each parameter on its own line.
-job:5: error: A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =.
+job:2: error: This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to pieces. Use == only in a condition; write a single = to assign. [first-equals-split]
+job:3: error: The linter splits this line at its first =, inside >=, so the assignment target is pieces >, which is not a parameter name. Use >= only in a condition. [first-equals-split]
+job:4: error: This line has a second =. The linter splits an assignment at its first =, so the value pieces = 3 is not one expression. Assign each parameter on its own line. [first-equals-split]
+job:5: error: A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =. [first-equals-split]
 ```
 
 **Linter-only:** the cut is the [parser's assignment contract](grammar.md#assignment), checkable in this repository. None of these lines is a documented statement as written: the documented assignment form is `name = value` ("PCM syntax," p. 1-60), and equality is written `==` inside a condition, where a single `=` marks assignment ("Arithmetic and comparative operators in PCM," p. 1-61). The same split in CALYPSO would make `pieces == 3` an assignment to `pieces` whose value is no number or text, and would make `count(pieces) = 3` and an index written with a parenthesis, such as `offsets[abs(pieces)] = 3`, assign nothing (not verified on an installed 2021 build).
@@ -1006,6 +1071,8 @@ Default because the written characters decide it: the position of the first `=`,
 
 ### Unterminated string literal (error)
 
+Check name: `unterminated-string`
+
 A line's quotes do not close once its comment is cut.
 
 ```text
@@ -1014,8 +1081,8 @@ label = "A//B"
 ```
 
 ```text
-job:1: error: This string literal has no closing quote.
-job:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.
+job:1: error: This string literal has no closing quote. [unterminated-string]
+job:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]
 ```
 
 **Documented:** quotes enclose text, and a comment starts with `//` and runs to the end of the line ("PCM syntax", p. 1-60).
@@ -1024,6 +1091,8 @@ The message does not say what CALYPSO then does with the line. The manual's comm
 
 ### Quoted Boolean (warning)
 
+Check name: `quoted-boolean`
+
 The entire assigned value is the quoted word `true` or `false` (any casing), so the parameter holds text, not a Boolean.
 
 ```text
@@ -1031,7 +1100,7 @@ done = "true"
 ```
 
 ```text
-job:1: warning: The parameter holds the text "true", not a Boolean. Use true or false without quotes.
+job:1: warning: The parameter holds the text "true", not a Boolean. Use true or false without quotes. [quoted-boolean]
 ```
 
 **Documented:** a quoted value is text, not the Boolean ("PCM syntax", p. 1-60). The message does not claim what an `if` on such a parameter does, and shows the content it found rather than assuming a casing.
@@ -1039,6 +1108,8 @@ job:1: warning: The parameter holds the text "true", not a Boolean. Use true or 
 ## Expressions
 
 ### Single `=` in a condition (error)
+
+Check name: `single-equals-in-condition`
 
 A condition written with a single `=` — between `if` and `then`, or after `until` — does not compare. PCM compares with `<`, `>`, `<>`, `==`, `>=`, and `<=`; equality is `==`, and a single `=` marks assignment, which a condition cannot carry.
 
@@ -1049,7 +1120,7 @@ endif
 ```
 
 ```text
-job:1: error: This condition uses a single = where PCM compares with ==. Replace = with ==.
+job:1: error: This condition uses a single = where PCM compares with ==. Replace = with ==. [single-equals-in-condition]
 ```
 
 **Documented:** the comparison table defines the comparison operators and gives equality as `==`; a single `=` is the assignment separator, not a comparison operator ("Arithmetic and comparative operators in PCM", p. 1-61). The [expressions reference](reference/expressions.md) states the same rule for conditions and records that the manual's "Logical operators" examples (p. 1-63) sometimes show `=` inside a comparison — an inconsistency in those examples, not a second equality operator. What CALYPSO does at run time with such a condition — whether the condition fails to compare, so neither branch runs, or the `until` loop ends after one pass — is unverified (not verified on an installed 2021 build).
@@ -1057,6 +1128,8 @@ job:1: error: This condition uses a single = where PCM compares with ==. Replace
 Default because the shape is unambiguous: the tokenizer reads `==`, `<=`, and `>=` as their own tokens, so the check fires only where a lone `=` operator stands in a condition. A `=` written against another operator character, as in `a =< b` or `a=-1`, is a merged pair, and the [merged-operator](#merged-operator-characters-error) error reports it instead.
 
 ### Bare non-Boolean condition (error)
+
+Check name: `non-boolean-condition`
 
 A condition that is one bare literal — a plain number or one quoted string — cannot be a Boolean test:
 
@@ -1068,8 +1141,8 @@ endif
 ```
 
 ```text
-job:1: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.
-job:3: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.
+job:1: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression. [non-boolean-condition]
+job:3: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression. [non-boolean-condition]
 ```
 
 **Documented:** the manual's value classes are fixed — a number is a number and quoted text is text ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax", p. 1-60) — so a condition that is one bare literal cannot be a Boolean test; the derivation is the value classes alone. What CALYPSO does with such a condition is unverified (not verified on an installed 2021 build).
@@ -1080,6 +1153,8 @@ Default because the shape is one bare literal, decided by the written tokens alo
 
 ### String literal as index (error)
 
+Check name: `string-index`
+
 The brackets of an indexed access hold a quoted string instead of a number.
 
 ```text
@@ -1087,12 +1162,14 @@ offsets["4"] = 12
 ```
 
 ```text
-job:1: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.
+job:1: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes. [string-index]
 ```
 
 **Documented:** the manual's expression-testing section says that if an error is encountered or parameters for variables have not been defined, messages to that effect are issued (p. 1-25). The `9999` fallback for an index that is not a number is unverified (not verified on an installed 2021 build); the [parameters page](reference/parameters.md) records the same unverified behavior for `offsets["4"]`.
 
 ### Fractional literal index (warning)
+
+Check name: `fractional-index`
 
 The brackets of an indexed access hold a fractional number:
 
@@ -1101,7 +1178,7 @@ PX[4.9] = 1
 ```
 
 ```text
-job:1: warning: The index is the fractional number 4.9; use an integer literal or a parameter with an integer value for the index.
+job:1: warning: The index is the fractional number 4.9; use an integer literal or a parameter with an integer value for the index. [fractional-index]
 ```
 
 **Documented:** the manual's indexed-access rule is to use an integer literal or a parameter with an integer value for the index ("Variables in PCM," pp. 1-60–1-61). What a fractional index does at run time is not stated here; the kind can rise when build evidence lands ([the Quirk table](grammar.md#the-quirk-table), quirk 35).
@@ -1110,6 +1187,8 @@ Default because the written token decides it: one number literal with a decimal 
 
 ### Malformed value expression (error)
 
+Check name: `malformed-value`
+
 An assignment's value slot holds nothing, or holds tokens that do not form one well-formed expression; a command line — a content line whose first word is no keyword — forms no expression at all:
 
 ```text
@@ -1117,7 +1196,7 @@ total = if ready then 2.
 ```
 
 ```text
-job:1: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.
+job:1: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]
 ```
 
 ```text
@@ -1125,7 +1204,7 @@ total =
 ```
 
 ```text
-job:1: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.
+job:1: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign. [malformed-value]
 ```
 
 ```text
@@ -1133,7 +1212,7 @@ probe offset
 ```
 
 ```text
-job:1: error: This command line does not form one expression. Write one expression, such as a call like message("ready").
+job:1: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]
 ```
 
 **Linter-only:** the check reports the parse's own verdict on the value slot — the parser either reads the slot as one expression or degrades the line — so the defect is the [parser's contract](grammar.md#statement-forms) itself, checkable in this repository. The assignment half leans on the documented form: in a script, write `name = value` ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax", p. 1-60), so an assignment with nothing after the `=` assigns nothing as written. What CALYPSO does with a value it cannot parse at run time is not stated here.
@@ -1144,6 +1223,8 @@ Default because the parser's verdict decides it: the check fires only where the 
 
 ### Merged operator characters (error)
 
+Check name: `merged-operator`
+
 Two operator characters written together, with no space between them, read as one token, and only `**`, `==`, `<=`, `>=`, and `<>` are operators. Any other pair, such as `*-` in `2*-3`, `+-`, or a reversed `><`, `=<`, or `=>`, is a token that names no operator. The check reads the expression slots of every line: a command line's value and target index, an `if`, `until`, or `selectCase` condition, the `for` header's start, end, and step, and each part of a case match list.
 
 ```text
@@ -1153,8 +1234,8 @@ endif
 ```
 
 ```text
-job:1: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1).
-job:2: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>.
+job:1: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1). [merged-operator]
+job:2: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>. [merged-operator]
 ```
 
 On a command line, the `=` that separates the target from the value is not part of either expression, so a character written against it pairs with nothing. The check names the two shapes glued to that `=` instead: a compound assignment, which PCM does not have, and a value that starts with an operator.
@@ -1165,8 +1246,8 @@ total =*2
 ```
 
 ```text
-job:1: error: PCM has no += assignment: the linter splits the line at the =, so + is left at the end of the target. Write the full form, such as total = total + 1.
-job:2: error: The linter splits this line at its first =, so the value starts with *, an operator with no operand before it. Write the value as one expression.
+job:1: error: PCM has no += assignment: the linter splits the line at the =, so + is left at the end of the target. Write the full form, such as total = total + 1. [merged-operator]
+job:2: error: The linter splits this line at its first =, so the value starts with *, an operator with no operand before it. Write the value as one expression. [merged-operator]
 ```
 
 **Linter-only:** the lexer merges two adjacent operator characters into one token and never a third ([Operators and logical words](grammar.md#operators-and-logical-words)), and the parser cuts a command line at its first `=` ([Assignment](grammar.md#assignment)). The manual lists `**`, `==`, `<=`, `>=`, and `<>` as its only two-character operators ("PCM syntax", p. 1-60, and "Arithmetic and comparative operators in PCM", p. 1-61), and it writes a negative operand as one value, such as `-0.125`. What CALYPSO computes for an expression holding such a pair, or stores for a compound assignment, is unverified (not verified on an installed 2021 build).
@@ -1176,6 +1257,8 @@ The pairs are read from the left, two characters at most, the way the lexer read
 Default because the written characters decide it: two adjacent operator characters that spell no operator, read the way the lexer reads them.
 
 ### Sign after an operator (error)
+
+Check name: `sign-after-operator`
 
 A minus that follows an operator has no operand before it. PCM reads a sign only at the start of a value, a condition, a `for` field, a case part, a group, or an argument, so a minus written after `>=`, after `**`, or after a spaced `-`, `*`, or `==` is a subtraction with nothing on its left. The check reads the same expression slots as the [merged-operator](#merged-operator-characters-error) check, and reports the first such minus on each line:
 
@@ -1187,9 +1270,9 @@ endif
 ```
 
 ```text
-job:1: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1).
-job:2: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1).
-job:3: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1).
+job:1: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1). [sign-after-operator]
+job:2: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1). [sign-after-operator]
+job:3: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1). [sign-after-operator]
 ```
 
 A sign at the start of a value, a group, or an argument is silent, so `x = -1`, `x = -2**2`, `x = a * (-1)`, and `message(sin(-1))` draw nothing. A minus glued after a one-character operator, such as `*-` in `2*-3`, lexes as one invalid pair and is the [merged-operator](#merged-operator-characters-error) error alone.
@@ -1200,6 +1283,8 @@ Default because the written characters decide it: a minus that follows a binary 
 
 ### Decimal comma (error)
 
+Check name: `decimal-comma`
+
 A number is written with a comma, such as `12,5` or `1,000`. An expression is cut into operands only at operator characters and at the logical words `and`, `or`, and `not`, so a comma stays inside the operand it is written in, unless it separates the arguments of a call. An operand that starts with a digit is a number, so one that holds a comma, even with a space after it as in `1, 5`, is a number written with a comma. The check reads the same slots as the [merged-operator](#merged-operator-characters-error) check: a command line's value and target index, an `if`, `until`, or `selectCase` condition, and the `for` header's start, end, and step.
 
 ```text
@@ -1209,8 +1294,8 @@ endif
 ```
 
 ```text
-job:1: error: The number 12,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
-job:2: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
+job:1: error: The number 12,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]
+job:2: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]
 ```
 
 **Documented:** a number uses a period as its decimal separator, as in `2.5` and `-0.125` ("PCM syntax" and "Variables in PCM", p. 1-60), and a call separates its arguments with commas, as in `mod(17,5)` ("PCM syntax", p. 1-60). What CALYPSO stores for a number written with a comma is unverified (not verified on an installed 2021 build); see [Common literal mistakes](reference/core-syntax.md#common-literal-mistakes).
@@ -1221,6 +1306,8 @@ Default because the written characters decide it: a digit-led operand that holds
 
 ### Unbalanced group (error)
 
+Check name: `unbalanced-group`
+
 A line ends with unclosed `(` or `[` groups: a closing parenthesis or bracket is missing.
 
 ```text
@@ -1228,7 +1315,7 @@ total = (count + 2 * 3
 ```
 
 ```text
-job:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.
+job:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]
 ```
 
 A `)` or `]` that closes nothing is not an error. `count + 3)` draws no report by default; with `--extra-warnings` it is the [surplus-closer warning](#surplus-closer-warning):
@@ -1245,6 +1332,8 @@ The extra grouping checks skip a line whose groups do not close cleanly in eithe
 
 ### Quoted bracket in a group (warning)
 
+Check name: `quoted-bracket-in-group`
+
 Quoted text inside a parenthesis group, a call, or an index holds a bracket character of the group's own kind that the group does not pair. Counted with the quoted characters, the group closes somewhere else, or not at all.
 
 ```text
@@ -1253,8 +1342,8 @@ message("a(b")
 ```
 
 ```text
-job:1: warning: The quoted text "a)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a)", and use the parameter inside the parentheses.
-job:2: warning: The quoted text "a(b" holds a ( that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a(b", and use the parameter inside the parentheses.
+job:1: warning: The quoted text "a)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a)", and use the parameter inside the parentheses. [quoted-bracket-in-group]
+job:2: warning: The quoted text "a(b" holds a ( that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a(b", and use the parameter inside the parentheses. [quoted-bracket-in-group]
 ```
 
 **Linter-only:** the lexer reads quoted text as one token, so a bracket inside it never opens or closes a group ([Grouping tokens](grammar.md#grouping-tokens)). The check reports a group that balances only because its quoted characters are skipped, and that is checkable in this repository. The manual states no rule for a bracket inside quoted text, so the defect claim cannot be stated against it, and the check ships as a warning. That CALYPSO finds a group's end by counting that group's own bracket characters with quoted text included is unverified (not verified on an installed 2021 build). Under that reading, `message("a)")` would end the call inside the quoted text and read the rest of the line as a new, unclosed string.
@@ -1265,6 +1354,8 @@ Default because the written characters decide it, and quoted text that is balanc
 
 ### Surplus closer (warning)
 
+Check name: `surplus-closer`
+
 <!-- docscheck-flags: -x -->
 
 A closing parenthesis or bracket on the line closes nothing:
@@ -1274,7 +1365,7 @@ total = count + 3)
 ```
 
 ```text
-job:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.
+job:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches. [surplus-closer]
 ```
 
 **Linter-only:** the shape is judged against the [grouping model](reference/expressions.md) the linter states and checks against; the manual describes no surplus-closer rule, so the defect claim cannot be stated against the manual and the check ships as a warning.
@@ -1282,6 +1373,8 @@ job:1: warning: A closing parenthesis or bracket on this line closes nothing. Re
 Behind `--extra-warnings` because a surplus closer can be a typo's visible half — the missing opening may be on another line the linter cannot see — so the shape can fire on scripts whose defect is elsewhere.
 
 ### Comparison with unparenthesized `+` or `-` (warning)
+
+Check name: `arithmetic-in-comparison`
 
 A comparison operator and a binary `+` or `-` share one parenthesis group on the line, with the arithmetic on the comparison's left. The left order is the one the manual's arithmetic reads, so it is only ambiguous to read:
 
@@ -1291,7 +1384,7 @@ endif
 ```
 
 ```text
-job:1: warning: The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands.
+job:1: warning: The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands. [arithmetic-in-comparison]
 ```
 
 **Documented:** the manual multiplies and divides before adding and subtracting ("PCM syntax", p. 1-60, and "Arithmetic and comparative operators in PCM", p. 1-61), so `count + 1 > 3` compares the sum, and the warning is about reading the line. That PCM then works from left to right within the group is unverified (not verified on an installed 2021 build); the [expressions page](reference/expressions.md) advises grouping the arithmetic on each side, as in `(2+1)<(3+1)`.
@@ -1301,6 +1394,8 @@ Arithmetic on the comparison's right is the other order, `3 < count + 1`, which 
 This is a shape check: it recognizes the two operators in one group, without evaluating anything. Parenthesized forms such as `(count + 1) > 3` stay quiet, and operands on either side of a comma — the separate arguments of one call — never mix.
 
 ### Comparison with a truth value on its left (error)
+
+Check name: `operator-after-comparison`
 
 An operator takes a comparison's truth value, or an `and` or `or` result, on its left with no parentheses around it. The line reads from left to right, so the outer operator tests or adds that truth value. The check covers a comparison after a comparison, `and`, or `or`, and a `+` or `-` after a comparison, `and`, or `or`:
 
@@ -1313,10 +1408,10 @@ total = 0 <= limit <= 10
 ```
 
 ```text
-job:1: error: The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.
-job:3: error: The + on this line takes the unparenthesized < on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.
-job:4: error: The == on this line takes the unparenthesized or on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.
-job:5: error: The <= on this line takes the unparenthesized <= on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.
+job:1: error: The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
+job:3: error: The + on this line takes the unparenthesized < on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
+job:4: error: The == on this line takes the unparenthesized or on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
+job:5: error: The <= on this line takes the unparenthesized <= on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
 ```
 
 The check reads the same expression slots as the [sign-after-an-operator](#sign-after-an-operator-error) check, and reports the outermost such operator on each line. Some shapes read as written and stay silent: `count > 0 and ready`, a parenthesized comparison such as `(offset > 0) and (ready > 0)`, and a chain of `and` and `or` alone, which the [`and`/`or` mixing](#andor-mixing-warning) warning reads under `--extra-warnings`. Arithmetic on the left of a comparison is the [warning above](#comparison-with-unparenthesized--or---warning), and a line with this error does not draw that warning too. Case lines are not checked by this rule: a case bound with this shape is the [case-bound error](#case-bound-with-an-unparenthesized-operator-error)'s instead.
@@ -1326,6 +1421,8 @@ The check reads the same expression slots as the [sign-after-an-operator](#sign-
 Default because the written line misgroups under the linter's own left-to-right grouping, and the fix costs only parentheses.
 
 ### Case bound with an unparenthesized operator (error)
+
+Check name: `case-bound-operator`
 
 A case range's upper bound, and the text after `is`, go into the comparison the selection builds on the test, with no parentheses around them. A bound that holds an unparenthesized `+`, `-`, comparison, `and`, or `or` is read from left to right with that comparison, and a range's upper bound that starts with a minus follows the comparison's operator with no operand before it. The check reads each case part and reports the first such part on a line:
 
@@ -1343,10 +1440,10 @@ endSelect
 ```
 
 ```text
-job:2: error: The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1).
-job:4: error: The minus that starts this case range's upper bound follows the comparison the case builds, so it has no operand before it. Put the bound in parentheses, as in case -10 to (-5).
-job:6: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1).
-job:8: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1).
+job:2: error: The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1). [case-bound-operator]
+job:4: error: The minus that starts this case range's upper bound follows the comparison the case builds, so it has no operand before it. Put the bound in parentheses, as in case -10 to (-5). [case-bound-operator]
+job:6: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1). [case-bound-operator]
+job:8: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1). [case-bound-operator]
 ```
 
 **Linter-only:** the parser's grouping model reads an unparenthesized bound the way it reads any unparenthesized expression, from left to right, so the test is compared with the start of the bound and the rest applies to that result ([Precedence and grouping](grammar.md#precedence-and-grouping)). What CALYPSO does with such a bound is unverified (not verified on an installed 2021 build). The message states the defect and the fix.
@@ -1356,6 +1453,8 @@ A lower bound and an exact value stay silent, and so does a bound in parentheses
 Default because the written line misgroups under the linter's own left-to-right grouping, and the fix costs only parentheses.
 
 ### `not` after an operator (error)
+
+Check name: `not-after-operator`
 
 A `not` that follows a binary operator, `and`, or `or` does not start an operand. Negation reads only at the start of an expression or of a parenthesized group, so the `not` after an operator has nothing to negate. The check reads the same expression slots as the [comparison with a truth value](#comparison-with-a-truth-value-on-its-left-error) check, and reports the first such `not` on each line:
 
@@ -1367,9 +1466,9 @@ total = a + not b
 ```
 
 ```text
-job:1: error: The not after the operator and is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a and (not b).
-job:3: error: The not after the operator == is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a == (not b).
-job:4: error: The not after the operator + is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a + (not b).
+job:1: error: The not after the operator and is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a and (not b). [not-after-operator]
+job:3: error: The not after the operator == is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a == (not b). [not-after-operator]
+job:4: error: The not after the operator + is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a + (not b). [not-after-operator]
 ```
 
 The parenthesized form, `a and (not b)`, is silent, and so is a `not` inside a call argument, as in `sin(a, not b)`. A doubled `not` after an operator, as in `a and not not b`, is one finding. A line can draw this error and the [comparison error](#comparison-with-a-truth-value-on-its-left-error) together: `x = a and not b > 0` does both. Case lines are checked too, so a case part such as `case is > not n` draws this error.
@@ -1379,6 +1478,8 @@ The parenthesized form, `a and (not b)`, is silent, and so is a `not` inside a c
 Default because the line is outside the grouping the linter reads, and the fix costs only one pair of parentheses.
 
 ### `not` before a comparison or arithmetic (warning)
+
+Check name: `not-before-comparison`
 
 A `not` writes its negation onto the one operand after it, so `not offset > 0` negates `offset` first and then compares the result. The check reads the same slots and reports a `not` whose operand is the left side of a comparison, `+`, `-`, `*`, `/`, or `**`:
 
@@ -1390,8 +1491,8 @@ x = not (offset > 0)
 ```
 
 ```text
-job:1: warning: The not on this line negates only the operand after it, so the > then works on that result. Write the negation around the whole expression, as in not (x > 0).
-job:2: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0).
+job:1: warning: The not on this line negates only the operand after it, so the > then works on that result. Write the negation around the whole expression, as in not (x > 0). [not-before-comparison]
+job:2: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0). [not-before-comparison]
 ```
 
 The parenthesized negation `not (offset > 0)` is silent, and so is a parenthesized `not` on the left, `(not offset) > 0`. A `not` before `and` or `or`, as in `not a and b`, is silent, because the logical operators take the negated truth value as written. A line with this warning and [quirk 76's error](#comparison-with-a-truth-value-on-its-left-error) reports both.
@@ -1401,6 +1502,8 @@ The parenthesized negation `not (offset > 0)` is silent, and so is a parenthesiz
 Default because the shape is a common way to misplace a negation and the fix is one pair of parentheses. It is a warning rather than an error, since the linter reads the line the way the reference does, and no line is misgrouped by the model.
 
 ### Logical word glued on its left (error)
+
+Check name: `glued-logical-word`
 
 An `and` or `or` is an operator only when a space comes before it. A word glued to the text on its left, such as a closing parenthesis, a closing bracket, a closing quote, or a tab, is not read as a logical word, so the text around it is not two operands. The check reads the same expression slots as the [`not` after an operator](#not-after-an-operator-error) check, and reports the first glued word on each line:
 
@@ -1412,8 +1515,8 @@ total = (a)or b
 ```
 
 ```text
-job:1: error: The and is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and.
-job:4: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or.
+job:1: error: The and is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and. [glued-logical-word]
+job:4: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or. [glued-logical-word]
 ```
 
 A word glued only on its right, as on line 3, is silent, and so is a spaced word in any case, such as `a AND b`. A name that holds a logical word, such as `sand`, is one name. The message names the word as written, so `(a)OR(b)` names `OR`. A `not` glued to an operator, as in `a ==not b`, draws the [`not` after an operator](#not-after-an-operator-error) error instead.
@@ -1423,6 +1526,8 @@ A word glued only on its right, as on line 3, is silent, and so is a spaced word
 Default because the line is outside the grouping the linter reads, and the fix costs one space.
 
 ### Second bracket pair on a name (error)
+
+Check name: `second-index`
 
 A name takes one index in square brackets. A second bracket pair, as in `grid[1][2]`, does not make a two-level element. The check reads the same expression slots as the [glued logical word](#logical-word-glued-on-its-left-error) check, plus the assignment target, and reports the first such name on each line:
 
@@ -1434,8 +1539,8 @@ x = offsets[grid[3]]
 ```
 
 ```text
-job:1: error: The name grid has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.
-job:2: error: The name grid has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.
+job:1: error: The name grid has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
+job:2: error: The name grid has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
 ```
 
 One bracket pair is silent, and so is an index that holds an indexed name, as on line 4. Three pairs, as in `grid[1][2][3]`, are one finding. A target is written first, so `grid[1][2] = cell[3][4]` names `grid`. A comparison line such as `grid[1][2] == 3` keeps the [first-`=` split](#first--split-error) error alone. Two pairs after a call draw the [bracket pair after a call](#bracket-pair-after-a-call-error) error instead.
@@ -1445,6 +1550,8 @@ One bracket pair is silent, and so is an index that holds an indexed name, as on
 Default because the line is outside the indexing the linter reads, and a second dimension has no documented form.
 
 ### Bracket pair after a call (error)
+
+Check name: `index-after-call`
 
 An index applies to a name, not to the result of a call. A bracket pair written right after a call's closing parenthesis, as in `max(a, b)[1]`, is not an index into what the call returns. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such call on each line:
 
@@ -1457,8 +1564,8 @@ best = max(a, b)
 ```
 
 ```text
-job:1: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.
-job:2: error: The bracket pair after the call to list is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.
+job:1: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]
+job:2: error: The bracket pair after the call to list is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]
 ```
 
 A call inside an index, as on line 4, is silent, and so is an indexed name passed to a call, such as `message(offsets[1])`. A case match list splits at every comma, so in a case part only a call with one argument, such as `case abs(n)[1]`, can carry this shape.
@@ -1468,6 +1575,8 @@ A call inside an index, as on line 4, is silent, and so is an indexed name passe
 Default because the line is outside the indexing the linter reads, and the fix is one assignment.
 
 ### Text operand of arithmetic (warning)
+
+Check name: `text-in-arithmetic`
 
 Quoted text is text, not a number. Of the arithmetic operators, only `+` takes text, and it joins the two sides as text. A `-`, `*`, `/`, or `**` with a text operand has nothing to compute with. A leading minus counts, since it subtracts its operand from zero. A `+` with text on either side gives text, so arithmetic written after the join, as in `"Count: " + n - 1`, has a text operand too: the line groups from left to right, and the join comes first. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such operator on each line:
 
@@ -1479,8 +1588,8 @@ total = 5 * 2
 ```
 
 ```text
-job:1: warning: The - has text as an operand, ("Count: " + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
-job:2: warning: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.
+job:1: warning: The - has text as an operand, ("Count: " + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+job:2: warning: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
 ```
 
 The message shows a joined operand in the fully parenthesized form the linter reads. A `+` that joins, as in `1 + "5"`, is silent, and so is arithmetic in parentheses after the join, as on line 3, or before it, as in `n - 1 + "a"`. Only text the line itself writes is checked: a parameter that holds text, and a call that returns it, are not statically visible. A quoted operand in a target index puts a quote before the `=`, so that line keeps [quirk 42's error](#first--split-error).
@@ -1490,6 +1599,8 @@ The message shows a joined operand in the fully parenthesized form the linter re
 Default because the shape makes no number however the script runs, and the fix is to drop the quotes or add one pair of parentheses. It is a warning rather than an error, since the linter's grouping model accepts the line, and only the reference shows the missing value.
 
 ### Number spelling inside an expression (error)
+
+Check name: `number-spelling`
 
 A PCM number is digits with at most one decimal point. Two other spellings come apart inside a longer expression. A signed exponent such as `1e-5` is split at its sign, so the line holds `1e`, the `-`, and `5`, not one small number. A number that starts with its decimal point, such as `.5`, is no number at all. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such spelling on each line:
 
@@ -1501,8 +1612,8 @@ half = 0.5 + offset
 ```
 
 ```text
-job:1: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001.
-job:3: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5.
+job:1: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001. [number-spelling]
+job:3: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]
 ```
 
 The exponent letter is `e` or `d`, in either case, and the sign is `-` or `+`. A spelling that stands alone as a whole value, as on line 2, or alone inside a group, a call argument, or an index, keeps the reading it had before this check: a whole exponent is silent, and a whole leading-dot number such as `x = .5` keeps the [malformed value expression](#malformed-value-expression-error) error. So does an exact case value such as `case 1e-5`, which is judged on its own. An exponent with no sign (`1e5`), a spaced sign (`1e - 5`), and a dot after a name (`a.5`) are not this shape. On a line with an exponent, the exponent's sign is not judged as a subtraction or addition, so the comparison grouping checks leave it to this finding.
@@ -1513,6 +1624,8 @@ Default because the spelling is outside the numbers the linter reads, and the fi
 
 ### Unknown function name (error)
 
+Check name: `unknown-function`
+
 A call names no function in the builtin catalog. The name is compared exactly as written, so a misspelled name, a name from another tool, and a word that is not a function all count:
 
 ```text
@@ -1522,9 +1635,9 @@ both = and(ready, done)
 ```
 
 ```text
-job:1: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented.
-job:2: error: sqared is a DMIS preprocessor name, not a PCM function name. Write the function as squared.
-job:3: error: and is a logical operator, not a PCM function name. Write it between two operands, as in a and b.
+job:1: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented. [unknown-function]
+job:2: error: sqared is a DMIS preprocessor name, not a PCM function name. Write the function as squared. [unknown-function]
+job:3: error: and is a logical operator, not a PCM function name. Write it between two operands, as in a and b. [unknown-function]
 ```
 
 **Documented:** a call uses each function's documented spelling and signature ("PCM syntax," p. 1-60), so a name outside the documented catalog is not a function. A function the script defines between `defineFunctionStart` and `defineFunctionEnd` is called with `executeFunctionNamed` and its name ("PCM functions: Measurement-specific and measurement plan-specific functions," pp. 1-85–1-87). `and` and `or` are logical operators ("Logical operators," pp. 1-62–1-63). What CALYPSO shows or stores for a call to an unknown name is unverified (not verified on an installed 2021 build); see [Call and expression mistakes](reference/expressions.md#call-and-expression-mistakes).
@@ -1539,7 +1652,7 @@ ERG = SUM(1)
 ```
 
 ```text
-job:4: error: SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM").
+job:4: error: SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM"). [unknown-function]
 ```
 
 A name followed by `(` is a call, with or without blanks before the parenthesis, so `sin (0)` is the call `sin`. A bare name is a parameter read, never a call: `sin = 3` and `total = sin + 1` are silent. Quoted text is never read, so `message("nosuch(1)")` is silent. A listed name with no handler behind it, such as `deleteTechnologyPoints`, is catalog data: it is neither reported nor suggested. A call to a function the script defines, written `executeFunctionNamed("SUM")`, is silent; its target is a value, so it is not resolved.
@@ -1550,6 +1663,8 @@ Default because the written name decides it, compared exactly against the catalo
 
 ### Miscased function name (error)
 
+Check name: `miscased-function`
+
 A call spells a catalog function in another case:
 
 ```text
@@ -1559,8 +1674,8 @@ endif
 ```
 
 ```text
-job:1: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin.
-job:2: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt.
+job:1: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin. [miscased-function]
+job:2: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt. [miscased-function]
 ```
 
 **Documented:** PCM names are case-sensitive ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax," p. 1-60), and a call uses the function's documented spelling (p. 1-60), so a differently cased spelling is a different name. What CALYPSO shows or stores for it is unverified (not verified on an installed 2021 build).
@@ -1575,6 +1690,8 @@ Six checks ship behind `-x` because each can fire on correct scripts. Combine th
 
 ### Case-twin names (warning)
 
+Check name: `case-twin-name`
+
 A name differs only in case from an earlier one in the script, so the two spellings define separate parameters.
 
 ```text
@@ -1583,7 +1700,7 @@ RESULT = 2
 ```
 
 ```text
-job:2: warning: RESULT defines a separate parameter from result; PCM names are case-sensitive.
+job:2: warning: RESULT defines a separate parameter from result; PCM names are case-sensitive. [case-twin-name]
 ```
 
 **Documented:** PCM names are case-sensitive (p. 1-10, p. 1-60).
@@ -1591,6 +1708,8 @@ job:2: warning: RESULT defines a separate parameter from result; PCM names are c
 The message is deliberately neutral: the two spellings are legal, and only the author knows whether two parameters or one was meant. The check reports the later occurrence, against the first spelling it saw, and never says "error" or demands a fix. Behind `-x` because a large script can legitimately hold `Count` and `count` as different parameters; whether that is intended is not decidable from the script alone.
 
 ### `and`/`or` mixing (warning)
+
+Check name: `mixed-and-or`
 
 `and` and `or` share one parenthesis group in a condition.
 
@@ -1600,7 +1719,7 @@ endif
 ```
 
 ```text
-job:1: warning: and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit.
+job:1: warning: and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit. [mixed-and-or]
 ```
 
 The manual's "Logical operators" section (pp. 1-62–1-63) lists `and`, `or`, and `not` and shows them with parenthesized expressions, but states no precedence. The check treats the two binary operators as one precedence level, so the grouping follows from reading order, not from the words; that CALYPSO does the same is unverified (not verified on an installed 2021 build).
@@ -1611,6 +1730,8 @@ Behind `-x` because mixing the operators is often deliberate and correct. Inner 
 
 ### Chained `**` (warning)
 
+Check name: `chained-power`
+
 Two `**` operators share one parenthesis group, separated only by operands.
 
 ```text
@@ -1618,7 +1739,7 @@ area = 2**3**2
 ```
 
 ```text
-job:1: warning: Chained ** shares one group on this line; the linter reads 2**3**2 as (2**3)**2. Add parentheses to make the grouping explicit.
+job:1: warning: Chained ** shares one group on this line; the linter reads 2**3**2 as (2**3)**2. Add parentheses to make the grouping explicit. [chained-power]
 ```
 
 **Documented:** the manual lists `**` as power ("Arithmetic and comparative operators in PCM", p. 1-61). The check assumes chained `**` groups left to right; that CALYPSO does the same is unverified (not verified on an installed 2021 build).
@@ -1627,6 +1748,8 @@ Behind `-x` for the same reason: the chain is legal, and only the author knows w
 
 ### Keyword-prefix name (warning)
 
+Check name: `keyword-prefix-name`
+
 An assignment target's name starts with the spelling of a statement keyword:
 
 ```text
@@ -1634,7 +1757,7 @@ nextRun = 1
 ```
 
 ```text
-job:1: warning: The name nextRun starts with the spelling of the keyword next. Rename it if the overlap was not intended.
+job:1: warning: The name nextRun starts with the spelling of the keyword next. Rename it if the overlap was not intended. [keyword-prefix-name]
 ```
 
 **Linter-only:** such a name is legal by the documented naming rules (pp. 1-10, 1-60), so only the coincidence with a keyword's spelling is flagged, the way the [case-twin message](#case-twin-names-warning) stays neutral about intent. Where two keywords overlap, the longest spelling is named.
@@ -1643,6 +1766,8 @@ Behind `-x` because `form`, `toolbox`, and `nextstep` are all legal, ordinary na
 
 ### Keyword used as a name (warning)
 
+Check name: `keyword-as-name`
+
 A line that leads with a keyword followed by `=`. Only `if`, `for`, `repeat`, `goto`, and `selectCase` begin a statement, so a line that leads with one of them followed by `=` is read as that statement, not an assignment:
 
 ```text
@@ -1650,8 +1775,8 @@ goto = 1
 ```
 
 ```text
-job:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.
-job:1: warning: This line is read as the goto statement, not an assignment to a name. Use a name that is not spelled like a keyword.
+job:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]
+job:1: warning: This line is read as the goto statement, not an assignment to a name. Use a name that is not spelled like a keyword. [keyword-as-name]
 ```
 
 The closing and branch words `else`, `endif`, `next`, `until`, `case`, `caseElse`, and `endSelect` are keywords only while a block of their own kind is open. `else` and `endif` are keywords only in lower case, so `ENDIF = 1` is an assignment everywhere and draws no statement reading. Inside that block the line keeps the keyword reading and draws the same statement warning. With no such block open, at the top level or inside a block of another kind, the line is an ordinary assignment, and the warning names the block in which it would change meaning:
@@ -1664,9 +1789,9 @@ until = 3
 ```
 
 ```text
-job:1: warning: The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.
-job:4: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.
-job:4: warning: This line is read as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword.
+job:1: warning: The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword. [keyword-as-name]
+job:4: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until. [malformed-condition]
+job:4: warning: This line is read as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword. [keyword-as-name]
 ```
 
 **Linter-only:** the parser's classification is checkable in this repository, and the name the line looks like it assigns is legal by the documented rules (pp. 1-10, 1-60). The warning reports the reading, not a defect against a documented rule.
@@ -1677,6 +1802,8 @@ Behind `-x` because the author may have meant exactly what the parser read.
 
 ## The external-parameter advisory (`--external-params`)
 
+Check name: `external-parameter-read`
+
 Pass `-e` or `--external-params` and the linter also runs the advisory: it reads each line for bare names the script has not yet assigned on the paths reaching that line — external parameters (see [Vocabulary](#vocabulary)) — and reports one **advisory** per read:
 
 ```text
@@ -1684,7 +1811,7 @@ total = total + 1
 ```
 
 ```text
-job:1: advisory: This script may read total before assigning it. Check that a value is available when this line runs.
+job:1: advisory: This script may read total before assigning it. Check that a value is available when this line runs. [external-parameter-read]
 ```
 
 The advisory follows the documented flow of the script:
@@ -1709,7 +1836,7 @@ y = PX[2]
 ```
 
 ```text
-job:3: advisory: This script may read PX[9] before assigning it. Check that a value is available when this line runs.
+job:3: advisory: This script may read PX[9] before assigning it. Check that a value is available when this line runs. [external-parameter-read]
 ```
 
 The read of `PX[2]` on the last line stays quiet — the write registered that key, case-sensitively, like the plain assignment keys. A write whose index is an expression registers no key, so a later read under a literal index of the same base still advisories.
@@ -1739,8 +1866,8 @@ y = after
 ```
 
 ```text
-job:3: advisory: This script may read slot before assigning it. Check that a value is available when this line runs.
-job:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs.
+job:3: advisory: This script may read slot before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+job:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs. [external-parameter-read]
 ```
 
 **Linter-only:** the unreported indexed read and the continued coverage are behaviors of `pcm-lint` itself, checkable in this repository.
@@ -1756,8 +1883,8 @@ message(after)
 ```
 
 ```text
-job:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.
-job:3: advisory: This script may read after before assigning it. Check that a value is available when this line runs.
+job:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign. [malformed-value]
+job:3: advisory: This script may read after before assigning it. Check that a value is available when this line runs. [external-parameter-read]
 job: note: External-parameter analysis did not check the statement at line 2; reads there may be missed.
 ```
 
@@ -1797,7 +1924,7 @@ endif
 ```
 
 ```text
-job:2: error: This string literal has no closing quote.
+job:2: error: This string literal has no closing quote. [unterminated-string]
 job: note: Coverage: read 3 lines; skipped 1 with unclosed quoting.
 job: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.
 ```
@@ -1812,7 +1939,7 @@ job: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.
   endif
   next b
   ```
-  → `job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.` plus `job:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.` plus `job: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.` plus `job: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.` plus `job: note: Coverage: dropped 2 blocks as uncertain.`
+  → `job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]` plus `job:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword. [stray-closer]` plus `job: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.` plus `job: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.` plus `job: note: Coverage: dropped 2 blocks as uncertain.`
 
 On a non-empty file where the parse recognized no block boundary, no jump label, no statement keyword, no assignment target, and nothing that parses as a statement, one further note says so:
 

@@ -6,12 +6,12 @@ import "testing"
 // wording the guide documents: the operator the not follows, and the
 // parenthesized fix with that operator in it.
 func notAfterOperatorAt(line int, op, example string) Finding {
-	return Finding{line, Error, "The not after the operator " + op + " is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in " + example + "."}
+	return Finding{line, Error, "The not after the operator " + op + " is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in " + example + ".", CheckNotAfterOperator}
 }
 
 // notBeforeOperatorAt spells quirk 80 out in full.
 func notBeforeOperatorAt(line int, op string) Finding {
-	return Finding{line, Warning, "The not on this line negates only the operand after it, so the " + op + " then works on that result. Write the negation around the whole expression, as in not (x " + op + " 0)."}
+	return Finding{line, Warning, "The not on this line negates only the operand after it, so the " + op + " then works on that result. Write the negation around the whole expression, as in not (x " + op + " 0).", CheckNotBeforeComparison}
 }
 
 // TestNotAfterOperatorFindings runs the whole default analysis, so each case
@@ -33,7 +33,7 @@ func TestNotAfterOperatorFindings(t *testing.T) {
 		{"a not after an and in a call argument", "x = sin(a and not b)", []Finding{notAfterOperatorAt(1, "and", "a and (not b)")}},
 		{"a doubled not after an and", "x = a and not not b", []Finding{notAfterOperatorAt(1, "and", "a and (not b)")}},
 		{"a not after an and before an arithmetic", "x = a and not b > 0", []Finding{
-			{1, Error, "The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own."},
+			{1, Error, "The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.", CheckOperatorAfterComparison},
 			notAfterOperatorAt(1, "and", "a and (not b)"),
 		}},
 		// A parenthesized not is a group's own start, and a not that begins

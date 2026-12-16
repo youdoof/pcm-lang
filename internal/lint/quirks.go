@@ -76,7 +76,7 @@ func quirkFindings(tree *syntax.Tree, fl *flow) []Finding {
 		if !blk.paired {
 			// Quirk 17: the closer consumed a block of another kind.
 			add(Finding{blk.closer.Line, Error, fmt.Sprintf(wrongCloserMessage,
-				syntax.BlockName(blk.closer.Kind), syntax.BlockName(blk.stmt.Kind), blk.stmt.Line)})
+				syntax.BlockName(blk.closer.Kind), syntax.BlockName(blk.stmt.Kind), blk.stmt.Line), CheckStrayCloser})
 		}
 	}
 	walkQuirks(tree.Stmts, quirkScope{closed: closed}, add)
@@ -108,7 +108,7 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 	switch stmt.Kind {
 	case syntax.Expression:
 		if fields := strings.Fields(stmt.Text); len(fields) > 0 && strings.EqualFold(fields[0], "elseif") {
-			add(Finding{stmt.Line, Error, elseifMessage}) // quirk 3
+			add(Finding{stmt.Line, Error, elseifMessage, CheckElseifLine}) // quirk 3
 		}
 		if finding, ok := valueSlotFinding(stmt); ok {
 			add(finding) // quirk 37
@@ -127,28 +127,28 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 		}
 	case syntax.Goto:
 		if stmt.Label == "" {
-			add(Finding{stmt.Line, Warning, gotoTargetMessage}) // quirk 21
+			add(Finding{stmt.Line, Warning, gotoTargetMessage, CheckMalformedGoto}) // quirk 21
 		}
 	case syntax.Else:
 		switch {
 		case scope.parent == nil || scope.parent.Kind != syntax.If:
-			add(Finding{stmt.Line, Error, noOpenIfMessage}) // quirk 17
+			add(Finding{stmt.Line, Error, noOpenIfMessage, CheckStrayCloser}) // quirk 17
 		case scope.inElse:
-			add(Finding{stmt.Line, Error, fmt.Sprintf(secondElseMessage, scope.parent.Line)}) // quirk 17
+			add(Finding{stmt.Line, Error, fmt.Sprintf(secondElseMessage, scope.parent.Line), CheckStrayCloser}) // quirk 17
 		case hasDroppedTail(stmt):
-			add(Finding{stmt.Line, Error, elseTailMessage}) // quirk 49
+			add(Finding{stmt.Line, Error, elseTailMessage, CheckTextAfterBlockWord}) // quirk 49
 		}
 	case syntax.Case, syntax.CaseElse:
 		if scope.parent == nil || scope.parent.Kind != syntax.SelectCase {
-			add(Finding{stmt.Line, Error, fmt.Sprintf(noOpenSelectionMessage, syntax.BlockName(stmt.Kind))}) // quirk 17
+			add(Finding{stmt.Line, Error, fmt.Sprintf(noOpenSelectionMessage, syntax.BlockName(stmt.Kind)), CheckStrayCloser}) // quirk 17
 		}
 	case syntax.EndIf, syntax.Until, syntax.EndSelect:
 		paired, consumed := scope.closed[stmt]
 		switch {
 		case !consumed:
-			add(Finding{stmt.Line, Error, fmt.Sprintf(strayCloserMessage, syntax.BlockName(stmt.Kind))}) // quirk 17
+			add(Finding{stmt.Line, Error, fmt.Sprintf(strayCloserMessage, syntax.BlockName(stmt.Kind)), CheckStrayCloser}) // quirk 17
 		case paired && hasDroppedTail(stmt):
-			add(Finding{stmt.Line, Error, endifTailMessage}) // quirk 49
+			add(Finding{stmt.Line, Error, endifTailMessage, CheckTextAfterBlockWord}) // quirk 49
 		}
 		if consumed {
 			if finding, ok := conditionVerdictFinding(stmt); ok {
@@ -157,11 +157,11 @@ func quirkStatementFindings(stmt *syntax.Stmt, scope quirkScope, add func(Findin
 		}
 	case syntax.Next:
 		if _, consumed := scope.closed[stmt]; !consumed {
-			add(Finding{stmt.Line, Error, strayNextMessage}) // quirk 10
+			add(Finding{stmt.Line, Error, strayNextMessage, CheckNextWithoutFor}) // quirk 10
 		}
 	case syntax.Repeat:
 		if hasDroppedTail(stmt) {
-			add(Finding{stmt.Line, Error, repeatTailMessage}) // quirk 49
+			add(Finding{stmt.Line, Error, repeatTailMessage, CheckTextAfterBlockWord}) // quirk 49
 		}
 	case syntax.SelectCase:
 		if finding, ok := conditionVerdictFinding(stmt); ok {
@@ -225,14 +225,14 @@ func valueSlotFinding(stmt *syntax.Stmt) (Finding, bool) {
 	}
 	switch {
 	case stmt.Kind == syntax.Assignment:
-		return Finding{stmt.Line, Error, valueNotExpressionMessage}, true
+		return Finding{stmt.Line, Error, valueNotExpressionMessage, CheckMalformedValue}, true
 	case stmt.AssignmentShaped:
 		// An assignment-shaped command line carries the verdict only when
 		// its value slot is empty: a rejected target stops the parse before
 		// the slot, so it never sets the verdict.
-		return Finding{stmt.Line, Error, valueMissingMessage}, true
+		return Finding{stmt.Line, Error, valueMissingMessage, CheckMalformedValue}, true
 	default:
-		return Finding{stmt.Line, Error, commandNotExpressionMessage}, true
+		return Finding{stmt.Line, Error, commandNotExpressionMessage, CheckMalformedValue}, true
 	}
 }
 
@@ -248,19 +248,19 @@ func selectionQuirkFindings(stmt *syntax.Stmt, add func(Finding)) {
 		switch child.Kind {
 		case syntax.Case, syntax.CaseElse:
 			if seenCaseElse {
-				add(Finding{child.Line, Error, caseAfterCaseElseMessage}) // quirk 11
+				add(Finding{child.Line, Error, caseAfterCaseElseMessage, CheckCaseStructure}) // quirk 11
 			}
 			if child.Kind == syntax.Case {
 				hasCase = true
 				if len(child.Matches) == 0 {
-					add(Finding{child.Line, Error, caseNoMatchMessage}) // quirk 14
+					add(Finding{child.Line, Error, caseNoMatchMessage, CheckCaseStructure}) // quirk 14
 				} else {
 					matchListFindings(child, seenValues, add) // quirks 12 and 13
 				}
 			} else {
 				seenCaseElse = true
 				if caseElseTail(child.Text) != "" {
-					add(Finding{child.Line, Error, caseElseTrailingTextMessage}) // quirk 14
+					add(Finding{child.Line, Error, caseElseTrailingTextMessage, CheckCaseStructure}) // quirk 14
 				}
 			}
 		case syntax.EndSelect, syntax.EndIf, syntax.Next, syntax.Until:
@@ -268,11 +268,11 @@ func selectionQuirkFindings(stmt *syntax.Stmt, add func(Finding)) {
 			// shape the flow pass reports (quirk 17); it is not a statement
 			// outside a case branch.
 		default:
-			add(Finding{child.Line, Error, outsideCaseMessage}) // quirk 16
+			add(Finding{child.Line, Error, outsideCaseMessage, CheckCaseStructure}) // quirk 16
 		}
 	}
 	if !hasCase && len(stmt.Body) > 0 && stmt.Body[len(stmt.Body)-1].Kind == syntax.EndSelect {
-		add(Finding{stmt.Line, Error, selectNoCaseMessage}) // quirk 15
+		add(Finding{stmt.Line, Error, selectNoCaseMessage, CheckCaseStructure}) // quirk 15
 	}
 }
 
@@ -297,23 +297,23 @@ func matchListFindings(stmt *syntax.Stmt, seenValues map[string]bool, add func(F
 			comma = literal
 		}
 		if !missingIs && strings.ContainsAny(part[:1], "<>=") && !hasMergedPair(part) {
-			add(Finding{stmt.Line, Error, fmt.Sprintf(caseMissingIsMessage, part, caseComparisonFix(part))}) // quirk 50
+			add(Finding{stmt.Line, Error, fmt.Sprintf(caseMissingIsMessage, part, caseComparisonFix(part)), CheckCaseComparisonWithoutIs}) // quirk 50
 			missingIs = true
 		}
 		if !reversed && reversedCaseRange(part) {
-			add(Finding{stmt.Line, Error, fmt.Sprintf(reversedRangeMessage, part)}) // quirk 12
+			add(Finding{stmt.Line, Error, fmt.Sprintf(reversedRangeMessage, part), CheckReversedCaseRange}) // quirk 12
 			reversed = true
 		}
 		if !duplicate && literalCaseValue(part) != "" {
 			if seenValues[part] {
-				add(Finding{stmt.Line, Warning, fmt.Sprintf(duplicateCaseMessage, part)}) // quirk 13
+				add(Finding{stmt.Line, Warning, fmt.Sprintf(duplicateCaseMessage, part), CheckDuplicateCaseValue}) // quirk 13
 				duplicate = true
 			}
 			seenValues[part] = true
 		}
 	}
 	if comma != "" {
-		add(Finding{stmt.Line, Warning, fmt.Sprintf(caseQuotedCommaMessage, comma, comma)}) // quirk 51
+		add(Finding{stmt.Line, Warning, fmt.Sprintf(caseQuotedCommaMessage, comma, comma), CheckQuotedCommaInCase}) // quirk 51
 	}
 }
 
@@ -457,9 +457,9 @@ func keywordAsNameFinding(stmt *syntax.Stmt) (Finding, bool) {
 	}
 	if block, closing := syntax.ClosingWordBlock(fields[0]); closing &&
 		(stmt.Kind == syntax.Assignment || stmt.Kind == syntax.Expression) {
-		return Finding{stmt.Line, Warning, fmt.Sprintf(closingWordNameMessage, fields[0], keyword, syntax.BlockName(block))}, true
+		return Finding{stmt.Line, Warning, fmt.Sprintf(closingWordNameMessage, fields[0], keyword, syntax.BlockName(block)), CheckKeywordAsName}, true
 	}
-	return Finding{stmt.Line, Warning, fmt.Sprintf(keywordNameMessage, keyword)}, true
+	return Finding{stmt.Line, Warning, fmt.Sprintf(keywordNameMessage, keyword), CheckKeywordAsName}, true
 }
 
 // keywordPrefixFinding reports quirk 8's warning for an assignment-shaped
@@ -475,7 +475,7 @@ func keywordPrefixFinding(stmt *syntax.Stmt) (Finding, bool) {
 		target = base
 	}
 	if keyword := keywordPrefixOf(target); keyword != "" {
-		return Finding{stmt.Line, Warning, fmt.Sprintf(keywordPrefixMessage, target, keyword)}, true
+		return Finding{stmt.Line, Warning, fmt.Sprintf(keywordPrefixMessage, target, keyword), CheckKeywordPrefixName}, true
 	}
 	return Finding{}, false
 }

@@ -26,7 +26,7 @@ func signAfterOperatorFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkExprLines(tree, func(stmt *syntax.Stmt, _ sourceLine, units []*syntax.Expr) {
 		if op, found := firstSignAfterOperator(units); found {
-			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(signAfterOperatorMessage, op, op)})
+			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(signAfterOperatorMessage, op, op), CheckSignAfterOperator})
 		}
 	})
 	return findings

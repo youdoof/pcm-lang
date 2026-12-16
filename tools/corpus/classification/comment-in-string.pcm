@@ -10,6 +10,6 @@ note = "ready // later
 done = "yes" // a "comment
 message(done)
 
-// expect: 7: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.
-// expect: 8: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.
-// expect: 9: error: This string literal has no closing quote.
+// expect: 7: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]
+// expect: 8: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]
+// expect: 9: error: This string literal has no closing quote. [unterminated-string]

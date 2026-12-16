@@ -76,7 +76,7 @@ func labelInBlockFinding(f *flow, jump, label *syntax.Stmt, paths map[*syntax.St
 	}
 	fork, _ := forkFrom(paths[jump], labelPath)
 	holder := labelPath[fork]
-	return Finding{jump.Line, Warning, fmt.Sprintf(jumpLabelInBlockMessage, label.Label, label.Line, holder.describe())}, true
+	return Finding{jump.Line, Warning, fmt.Sprintf(jumpLabelInBlockMessage, label.Label, label.Line, holder.describe()), CheckGotoIntoBlock}, true
 }
 
 const jumpMisreadByDuplicateMessage = "This goto lands on the label %s at line %d, not the nearer one at line %d: a jump back finds the first label with that text. Give the two labels different names."
@@ -111,7 +111,7 @@ func misreadByDuplicateFinding(f *flow, g flowGoto, paths map[*syntax.Stmt][]def
 	if nearer == nil {
 		return Finding{}, false
 	}
-	return Finding{g.stmt.Line, Warning, fmt.Sprintf(jumpMisreadByDuplicateMessage, landing.Label, landing.Line, nearer.Line)}, true
+	return Finding{g.stmt.Line, Warning, fmt.Sprintf(jumpMisreadByDuplicateMessage, landing.Label, landing.Line, nearer.Line), CheckGotoRepeatedLabel}, true
 }
 
 const jumpNoWayOutMessage = "This goto jumps back to the label %s at line %d with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump."
@@ -133,7 +133,7 @@ func noWayOutFinding(f *flow, g flowGoto, paths map[*syntax.Stmt][]defStep) (Fin
 			return Finding{}, false
 		}
 	}
-	return Finding{g.stmt.Line, Warning, fmt.Sprintf(jumpNoWayOutMessage, landing.Label, landing.Line)}, true
+	return Finding{g.stmt.Line, Warning, fmt.Sprintf(jumpNoWayOutMessage, landing.Label, landing.Line), CheckGotoBackWithoutExit}, true
 }
 
 // noLabelFinding reports quirk 69: the first label whose text differs only
@@ -141,10 +141,10 @@ func noWayOutFinding(f *flow, g flowGoto, paths map[*syntax.Stmt][]defStep) (Fin
 func noLabelFinding(f *flow, jump *syntax.Stmt) Finding {
 	for _, l := range f.labels {
 		if strings.EqualFold(l.stmt.Label, jump.Label) {
-			return Finding{jump.Line, Error, fmt.Sprintf(jumpCaseOnlyMessage, jump.Label, l.stmt.Line, l.stmt.Label, l.stmt.Label)}
+			return Finding{jump.Line, Error, fmt.Sprintf(jumpCaseOnlyMessage, jump.Label, l.stmt.Line, l.stmt.Label, l.stmt.Label), CheckUnknownLabel}
 		}
 	}
-	return Finding{jump.Line, Error, fmt.Sprintf(jumpNoLabelMessage, jump.Label)}
+	return Finding{jump.Line, Error, fmt.Sprintf(jumpNoLabelMessage, jump.Label), CheckUnknownLabel}
 }
 
 // firstLabelNamed returns the first label, at any depth, whose text is

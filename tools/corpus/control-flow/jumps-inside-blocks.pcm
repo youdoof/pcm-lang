@@ -31,6 +31,6 @@ height = 2
 out:
 message(height + i)
 
-// expect: 18: advisory: This script may read extParam before assigning it. Check that a value is available when this line runs.
-// expect: 24: advisory: This script may read width before assigning it. Check that a value is available when this line runs.
-// expect: 32: advisory: This script may read height before assigning it. Check that a value is available when this line runs.
+// expect: 18: advisory: This script may read extParam before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+// expect: 24: advisory: This script may read width before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+// expect: 32: advisory: This script may read height before assigning it. Check that a value is available when this line runs. [external-parameter-read]

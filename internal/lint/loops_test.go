@@ -20,8 +20,8 @@ func runLoopFindings(t *testing.T, source string) []Finding {
 func TestLoopFindingsWarnAboutStepZeroAndIndexReassignment(t *testing.T) {
 	source := "for i = 1 to 10 step 0\ni = 3\nnext i\n"
 	checkFindings(t, runLoopFindings(t, source), []Finding{
-		{1, Warning, stepZeroMessage},
-		{2, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
+		{1, Warning, stepZeroMessage, CheckZeroStep},
+		{2, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.", CheckLoopIndexReassigned},
 	})
 }
 
@@ -53,7 +53,7 @@ func TestLoopFindingsBoundaries(t *testing.T) {
 			name:   "step 0 is reported even when the loop never closes",
 			source: "for i = 1 to 2 step 0\n",
 			want: []Finding{
-				{1, Warning, stepZeroMessage},
+				{1, Warning, stepZeroMessage, CheckZeroStep},
 			},
 		},
 		{
@@ -63,7 +63,7 @@ func TestLoopFindingsBoundaries(t *testing.T) {
 			name:   "a same-kind malformed opener no longer silences the loop around it",
 			source: "for i = 1 to 2 step 0\nfor j\n",
 			want: []Finding{
-				{1, Warning, stepZeroMessage},
+				{1, Warning, stepZeroMessage, CheckZeroStep},
 			},
 		},
 		{
@@ -95,7 +95,7 @@ func TestLoopFindingsHeaderSplitFallback(t *testing.T) {
 			name:   "a mid-name to header keeps its reassignment warning through the fallback",
 			source: "for total = 1 to 5\ntotal = 3\nnext total\n",
 			want: []Finding{
-				{2, Warning, "The loop index total is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
+				{2, Warning, "The loop index total is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.", CheckLoopIndexReassigned},
 			},
 		},
 		{
@@ -106,7 +106,7 @@ func TestLoopFindingsHeaderSplitFallback(t *testing.T) {
 			name:   "trailing junk after the step value keeps the step 0 warning through the fallback",
 			source: "for i = 1 to 2 step 0 extra\nnext i\n",
 			want: []Finding{
-				{1, Warning, stepZeroMessage},
+				{1, Warning, stepZeroMessage, CheckZeroStep},
 			},
 		},
 	}
@@ -140,7 +140,7 @@ func TestLoopFindingsFollowTheTreePairing(t *testing.T) {
 			name:   "a crossed closer leaves the loop open, and it still participates",
 			source: "for i = 1 to 2 step 0\nif a then\nnext i\n",
 			want: []Finding{
-				{1, Warning, stepZeroMessage},
+				{1, Warning, stepZeroMessage, CheckZeroStep},
 			},
 		},
 		{
@@ -150,7 +150,7 @@ func TestLoopFindingsFollowTheTreePairing(t *testing.T) {
 			name:   "a glued next-prefix assignment no longer silences the loop",
 			source: "for i = 1 to 2 step 0\nnextrun = 1\nx = i\nnext i\n",
 			want: []Finding{
-				{1, Warning, stepZeroMessage},
+				{1, Warning, stepZeroMessage, CheckZeroStep},
 			},
 		},
 		{
@@ -160,7 +160,7 @@ func TestLoopFindingsFollowTheTreePairing(t *testing.T) {
 			name:   "a mismatched closer keeps the loop checks running",
 			source: "for i = 1 to 2 step 0\nnext j\n",
 			want: []Finding{
-				{1, Warning, stepZeroMessage},
+				{1, Warning, stepZeroMessage, CheckZeroStep},
 			},
 		},
 	}
@@ -194,7 +194,7 @@ func TestLoopFindingsBodyWalkShapes(t *testing.T) {
 			name:   "nested loops with one index report the shared body line once",
 			source: "for i = 1 to 2\nfor i = 1 to 2\ni = 3\nnext i\nnext i\n",
 			want: []Finding{
-				{3, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
+				{3, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.", CheckLoopIndexReassigned},
 			},
 		},
 		{
@@ -204,14 +204,14 @@ func TestLoopFindingsBodyWalkShapes(t *testing.T) {
 			name:   "an unclosed loop's body still reports its reassignment",
 			source: "for i = 1 to 2\ni = 3\n",
 			want: []Finding{
-				{2, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
+				{2, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.", CheckLoopIndexReassigned},
 			},
 		},
 		{
 			name:   "statements of a nested block inside the body are checked",
 			source: "for i = 1 to 2\nif a then\ni = 3\nendif\nnext i\n",
 			want: []Finding{
-				{3, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."},
+				{3, Warning, "The loop index i is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.", CheckLoopIndexReassigned},
 			},
 		},
 	}

@@ -29,4 +29,4 @@ goto wait
 spin:
 goto spin
 
-// expect: 27: warning: This goto jumps back to the label wait at line 22 with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump.
+// expect: 27: warning: This goto jumps back to the label wait at line 22 with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump. [goto-back-without-exit]

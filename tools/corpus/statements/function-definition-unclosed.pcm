@@ -8,4 +8,4 @@ C = A + B
 defineFunctionStart("TWICE")
 D = 2 * A
 
-// expect: 6: error: Missing defineFunctionEnd for this function definition; close it with defineFunctionEnd(value) on a line after the function body.
+// expect: 6: error: Missing defineFunctionEnd for this function definition; close it with defineFunctionEnd(value) on a line after the function body. [unclosed-function]

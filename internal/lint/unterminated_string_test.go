@@ -23,7 +23,7 @@ func TestUnterminatedStringFindings(t *testing.T) {
 			name:   "unterminated quote",
 			source: "x = \"abc\n",
 			want: []Finding{
-				{1, Error, "This string literal has no closing quote."},
+				{1, Error, "This string literal has no closing quote.", CheckUnterminatedString},
 			},
 		},
 		{
@@ -31,24 +31,24 @@ func TestUnterminatedStringFindings(t *testing.T) {
 			// The cut has no quote exception, so the closing quote is cut
 			// away and the message names the // as the cause.
 			source: "x = \"a//b\"\n",
-			want:   []Finding{{1, Error, commentInStringMessage}},
+			want:   []Finding{{1, Error, commentInStringMessage, CheckUnterminatedString}},
 		},
 		{
 			name:   "a // after a doubled quote is still inside the string",
 			source: "x = \"a\"\"//b\"\n",
-			want:   []Finding{{1, Error, commentInStringMessage}},
+			want:   []Finding{{1, Error, commentInStringMessage, CheckUnterminatedString}},
 		},
 		{
 			name: "a // inside a string whose comment holds a stray quote",
 			// The author's reading cuts at the second //, after the string
 			// closes, so the stray quote in the comment does not matter.
 			source: "x = \"a//b\" // say \"hi\n",
-			want:   []Finding{{1, Error, commentInStringMessage}},
+			want:   []Finding{{1, Error, commentInStringMessage, CheckUnterminatedString}},
 		},
 		{
 			name:   "a // inside a string the author never closed is plain unterminated",
 			source: "message(\"ready // note\n",
-			want:   []Finding{{1, Error, unterminatedStringMessage}},
+			want:   []Finding{{1, Error, unterminatedStringMessage, CheckUnterminatedString}},
 		},
 		{
 			name:   "a // after the closing quote is an ordinary comment",
@@ -66,43 +66,43 @@ func TestUnterminatedStringFindings(t *testing.T) {
 			name:   "unterminated string inside an if body",
 			source: "a: if ready\nmessage(\"unclosed\nendif\n",
 			want: []Finding{
-				{2, Error, "This string literal has no closing quote."},
+				{2, Error, "This string literal has no closing quote.", CheckUnterminatedString},
 			},
 		},
 		{
 			name:   "unterminated string inside an else body",
 			source: "if x\ny = 1\nelse\nz = \"a\nendif\n",
 			want: []Finding{
-				{4, Error, "This string literal has no closing quote."},
+				{4, Error, "This string literal has no closing quote.", CheckUnterminatedString},
 			},
 		},
 		{
 			name:   "unterminated string inside a for body",
 			source: "for i = 1 to 3\ns = \"a\nnext i\n",
 			want: []Finding{
-				{2, Error, "This string literal has no closing quote."},
+				{2, Error, "This string literal has no closing quote.", CheckUnterminatedString},
 			},
 		},
 		{
 			name:   "unterminated string inside a case branch",
 			source: "selectCase x\ncase 1\nm = \"a\nendSelect\n",
 			want: []Finding{
-				{3, Error, "This string literal has no closing quote."},
+				{3, Error, "This string literal has no closing quote.", CheckUnterminatedString},
 			},
 		},
 		{
 			name:   "a goto line with an unterminated string",
 			source: "goto \"a\n",
 			want: []Finding{
-				{1, Error, "This string literal has no closing quote."},
+				{1, Error, "This string literal has no closing quote.", CheckUnterminatedString},
 			},
 		},
 		{
 			name:   "each unterminated line reports once",
 			source: "x = \"a\ny = \"b\n",
 			want: []Finding{
-				{1, Error, "This string literal has no closing quote."},
-				{2, Error, "This string literal has no closing quote."},
+				{1, Error, "This string literal has no closing quote.", CheckUnterminatedString},
+				{2, Error, "This string literal has no closing quote.", CheckUnterminatedString},
 			},
 		},
 		{
@@ -113,7 +113,7 @@ func TestUnterminatedStringFindings(t *testing.T) {
 			name:   "a repeat line whose quoting never closes reports once",
 			source: "repeat until \"c\n",
 			want: []Finding{
-				{1, Error, "This string literal has no closing quote."},
+				{1, Error, "This string literal has no closing quote.", CheckUnterminatedString},
 			},
 		},
 	}

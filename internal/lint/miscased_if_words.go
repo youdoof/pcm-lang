@@ -23,7 +23,7 @@ func miscasedIfWordFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		if word, ok := syntax.MiscasedThen(stmt.Condition); stmt.Kind == syntax.If && stmt.Miscased == "" && ok {
-			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(miscasedThenMessage, word)})
+			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(miscasedThenMessage, word), CheckMiscasedIfWord})
 		}
 		if stmt.Miscased == "" {
 			return
@@ -31,14 +31,14 @@ func miscasedIfWordFindings(tree *syntax.Tree) []Finding {
 		if stmt.Kind == syntax.If {
 			// Quirk 18: the opener takes no part in the block pairing, so
 			// its missing endif is reported here, naming the casing.
-			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(miscasedIfMessage, stmt.Miscased)})
+			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(miscasedIfMessage, stmt.Miscased), CheckUnclosedBlock})
 			return
 		}
 		switch keyword, _ := syntax.MiscasedIfWord(stmt.Miscased); keyword {
 		case "endif":
-			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(miscasedEndifMessage, stmt.Miscased)})
+			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(miscasedEndifMessage, stmt.Miscased), CheckMiscasedIfWord})
 		case "else":
-			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(miscasedElseMessage, stmt.Miscased)})
+			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(miscasedElseMessage, stmt.Miscased), CheckMiscasedIfWord})
 		}
 	})
 	return findings

@@ -18,6 +18,6 @@ case is <> 0, "x"
     result = 6
 endSelect
 
-// expect: 7: error: This case match >= 5 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is >= 5.
-// expect: 9: error: This case match = 3 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 3.
-// expect: 11: warning: The quoted text "a,b" in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = "a,b", and match the parameter.
+// expect: 7: error: This case match >= 5 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is >= 5. [case-comparison-without-is]
+// expect: 9: error: This case match = 3 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 3. [case-comparison-without-is]
+// expect: 11: warning: The quoted text "a,b" in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = "a,b", and match the parameter. [quoted-comma-in-case]

@@ -20,4 +20,4 @@ if A > 0 then
     defineFunctionEnd(E)
 endif
 
-// expect: 17: warning: The defineFunctionEnd at line 20 is inside the if at line 18, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead.
+// expect: 17: warning: The defineFunctionEnd at line 20 is inside the if at line 18, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead. [function-end-in-block]

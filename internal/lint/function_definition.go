@@ -84,9 +84,9 @@ func (scan *functionDefinitionScan) report() {
 	case scan.opener == nil:
 	case scan.nested != nil:
 		scan.findings = append(scan.findings, Finding{scan.opener.Line, Warning,
-			fmt.Sprintf(functionEndInsideMessage, scan.nested.Line, scan.holder.describe())})
+			fmt.Sprintf(functionEndInsideMessage, scan.nested.Line, scan.holder.describe()), CheckFunctionEndInBlock})
 	default:
-		scan.findings = append(scan.findings, Finding{scan.opener.Line, Error, functionDefinitionUnclosedMessage})
+		scan.findings = append(scan.findings, Finding{scan.opener.Line, Error, functionDefinitionUnclosedMessage, CheckUnclosedFunction})
 	}
 }
 

@@ -87,7 +87,7 @@ func firstInvalidPair(masked string, bracketsOnly bool) (string, bool) {
 // mergedPairFinding builds the finding for one pair that spells no
 // operator.
 func mergedPairFinding(line int, pair string) Finding {
-	return Finding{line, Error, fmt.Sprintf(mergedOperatorMessage, pair, pair, mergedPairFix(pair))}
+	return Finding{line, Error, fmt.Sprintf(mergedOperatorMessage, pair, pair, mergedPairFix(pair)), CheckMergedOperator}
 }
 
 // operatorRunAt returns the operator characters starting at i, at most two:
@@ -174,11 +174,11 @@ func commandMergedFinding(stmt *syntax.Stmt) (Finding, bool) {
 			if op == '+' || op == '-' {
 				operand = "1"
 			}
-			return Finding{stmt.Line, Error, fmt.Sprintf(compoundAssignMessage, opText, opText, opText, operand)}, true
+			return Finding{stmt.Line, Error, fmt.Sprintf(compoundAssignMessage, opText, opText, opText, operand), CheckMergedOperator}, true
 		}
 	}
 	if run := operatorRunAt(value, 0); run != "" && strings.IndexByte("*/<>", run[0]) >= 0 {
-		return Finding{stmt.Line, Error, fmt.Sprintf(gluedValueMessage, run)}, true
+		return Finding{stmt.Line, Error, fmt.Sprintf(gluedValueMessage, run), CheckMergedOperator}, true
 	}
 	if pair, found := firstInvalidPair(target, true); found {
 		return mergedPairFinding(stmt.Line, pair), true

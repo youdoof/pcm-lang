@@ -8,8 +8,8 @@ func TestAnalyzeSortsFindingsIntoLineOrder(t *testing.T) {
 	source := "for i = 1 to 2\n1a = 3\nnext j\n"
 	findings, notes := Analyze(source, Options{})
 	checkFindings(t, findings, []Finding{
-		{2, Error, "The assignment target 1a is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
-		{3, Error, "Expected index i after next to match this for block."},
+		{2, Error, "The assignment target 1a is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", CheckDigitLedTarget},
+		{3, Error, "Expected index i after next to match this for block.", CheckNextIndexMismatch},
 	})
 	checkNotes(t, notes, nil)
 }
@@ -19,8 +19,8 @@ func TestAnalyzeKeepsSameLineFindingsInCheckOrder(t *testing.T) {
 	// digit-leading error before the quoted-Boolean warning.
 	findings, _ := Analyze("1x = \"true\"\n", Options{})
 	checkFindings(t, findings, []Finding{
-		{1, Error, "The assignment target 1x is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
-		{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
+		{1, Error, "The assignment target 1x is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", CheckDigitLedTarget},
+		{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes.", CheckQuotedBoolean},
 	})
 }
 
@@ -32,8 +32,8 @@ func TestAnalyzeRunsExtraWarningsOnlyWhenRequested(t *testing.T) {
 
 	findings, notes = Analyze(source, Options{ExtraWarnings: true})
 	checkFindings(t, findings, []Finding{
-		{2, Warning, "A defines a separate parameter from a; PCM names are case-sensitive."},
-		{3, Warning, powerGroupingMessage},
+		{2, Warning, "A defines a separate parameter from a; PCM names are case-sensitive.", CheckCaseTwinName},
+		{3, Warning, powerGroupingMessage, CheckChainedPower},
 	})
 	checkNotes(t, notes, nil)
 }
@@ -54,7 +54,7 @@ func TestAnalyzeWalksThePendingMarkerPass(t *testing.T) {
 	// is the last executed statement before the label — and the statements
 	// around it keep their coverage.
 	findings, notes := Analyze("x = y\ngoto somewhere\nsomewhere:\n", Options{ExternalParams: true})
-	checkFindings(t, findings, []Finding{{1, Advisory, "This script may read y before assigning it. Check that a value is available when this line runs."}})
+	checkFindings(t, findings, []Finding{{1, Advisory, "This script may read y before assigning it. Check that a value is available when this line runs.", CheckExternalParameterRead}})
 	checkNotes(t, notes, nil)
 }
 
@@ -101,7 +101,7 @@ func TestAnalyzeFollowsJumpsInsideBlocks(t *testing.T) {
 			// path, which never assigns w, would join there.
 			source: "if 1 == 1 then\ngoto inner\nelse\nw = 1\ninner:\nx = w\nendif\n",
 			want: []Finding{
-				{2, Warning, "The label inner at line 5 is inside the else branch of the if at line 1, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block."},
+				{2, Warning, "The label inner at line 5 is inside the else branch of the if at line 1, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block.", CheckGotoIntoBlock},
 			},
 		},
 		{
@@ -112,7 +112,7 @@ func TestAnalyzeFollowsJumpsInsideBlocks(t *testing.T) {
 			name:   "a goto without one destination sets no pending marker",
 			source: "if 1 == 1 then\ngoto a b\nx = q\nendif\n",
 			want: []Finding{
-				{2, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto."},
+				{2, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto.", CheckMalformedGoto},
 				advisoryAt(3, "q"),
 			},
 		},
@@ -120,7 +120,7 @@ func TestAnalyzeFollowsJumpsInsideBlocks(t *testing.T) {
 			name:   "a jump in a loop body the header split cannot read keeps the zero-pass path",
 			source: "for i = 1 to 2 extra\ngoto out\nnext i\nx = q\nout:\n",
 			want: []Finding{
-				{1, Error, "The end value of this for header, 2 extra, is not one expression. Write the header as for index = start to end, with an optional step increment."},
+				{1, Error, "The end value of this for header, 2 extra, is not one expression. Write the header as for index = start to end, with an optional step increment.", CheckMalformedForHeader},
 				advisoryAt(4, "q"),
 			},
 			notes: []string{skipNoteAt(1)},
@@ -141,7 +141,7 @@ func TestAnalyzeAdvisoryKeysALiteralIndexByItsValue(t *testing.T) {
 	// source-read only), and a miss names the indexed text as written. An
 	// index that is an expression keeps no key.
 	fractional := func(line int, index string) Finding {
-		return Finding{line, Warning, "The index is the fractional number " + index + "; use an integer literal or a parameter with an integer value for the index."}
+		return Finding{line, Warning, "The index is the fractional number " + index + "; use an integer literal or a parameter with an integer value for the index.", CheckFractionalIndex}
 	}
 	tests := []struct {
 		name   string

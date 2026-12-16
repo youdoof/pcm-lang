@@ -11,10 +11,10 @@ func TestJumpBackInsideLoopAnalyze(t *testing.T) {
 	const escapes = "On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass."
 	const caught = "To stay in this pass, put the label after the goto."
 	nextPass := func(line int, label string, labelLine int, loop string, loopLine int, pass, tail string) Finding {
-		return Finding{line, Warning, fmt.Sprintf("This goto lands on the label %s at line %d only on the next pass of the %s at line %d: %s %s", label, labelLine, loop, loopLine, pass, tail)}
+		return Finding{line, Warning, fmt.Sprintf("This goto lands on the label %s at line %d only on the next pass of the %s at line %d: %s %s", label, labelLine, loop, loopLine, pass, tail), CheckGotoBackInLoopBody}
 	}
 	leavesRepeat := func(line, repeatLine int) Finding {
-		return Finding{line, Warning, fmt.Sprintf("This goto leaves the repeat at line %d: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition.", repeatLine)}
+		return Finding{line, Warning, fmt.Sprintf("This goto leaves the repeat at line %d: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition.", repeatLine), CheckGotoOutOfRepeat}
 	}
 	tests := []struct {
 		name   string
@@ -40,11 +40,11 @@ func TestJumpBackInsideLoopAnalyze(t *testing.T) {
 		{"a repeat inside a for keeps quirk 73 alone", "for i = 1 to 2\nback:\nrepeat\ngoto back\nuntil b\nnext i", []Finding{leavesRepeat(4, 3)}},
 		{"a jump back that never runs", "for i = 1 to 2\nback:\ngoto on\ngoto back\non:\nnext i", nil},
 		{"a degraded goto keeps quirk 21 alone", "for i = 1 to 2\nback:\ngoto back b\nnext i", []Finding{
-			{3, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto."},
+			{3, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto.", CheckMalformedGoto},
 		}},
 		{"a for closed by another kind's closer yields to the block findings", "for i = 1 to 2\nback:\ngoto back\nendif", []Finding{
-			{1, Error, "Missing next for this for block."},
-			{4, Error, "This endif closes the for block opened at line 1. Close each block with its own closing keyword."},
+			{1, Error, "Missing next for this for block.", CheckUnclosedBlock},
+			{4, Error, "This endif closes the for block opened at line 1. Close each block with its own closing keyword.", CheckStrayCloser},
 		}},
 	}
 	for _, tt := range tests {

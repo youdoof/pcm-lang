@@ -34,10 +34,10 @@ func indexShapeFindings(tree *syntax.Tree) []Finding {
 			name, found = secondBracketPairFirst(units)
 		}
 		if found {
-			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(secondBracketPairMessage, name)})
+			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(secondBracketPairMessage, name), CheckSecondIndex})
 		}
 		if callee, found := indexAfterCallFirst(units); found {
-			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(indexAfterCallMessage, callee)})
+			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(indexAfterCallMessage, callee), CheckIndexAfterCall})
 		}
 	})
 	return findings

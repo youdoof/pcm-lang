@@ -16,7 +16,7 @@ ERG = executeFunctionNamed("SUM")
 both = ready and (done)
 deleteTechnologyPoints(1)
 
-// expect: 8: error: calculatePointOnHelx is the manual's spelling, not a PCM function name. Write the function as calculatePointOnHelix.
-// expect: 9: error: sqared is a DMIS preprocessor name, not a PCM function name. Write the function as squared.
-// expect: 10: error: and is a logical operator, not a PCM function name. Write it between two operands, as in a and b.
-// expect: 14: error: SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM").
+// expect: 8: error: calculatePointOnHelx is the manual's spelling, not a PCM function name. Write the function as calculatePointOnHelix. [unknown-function]
+// expect: 9: error: sqared is a DMIS preprocessor name, not a PCM function name. Write the function as squared. [unknown-function]
+// expect: 10: error: and is a logical operator, not a PCM function name. Write it between two operands, as in a and b. [unknown-function]
+// expect: 14: error: SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM"). [unknown-function]
