@@ -89,10 +89,3 @@ func lineOf(t *testing.T, text string) sourceLine {
 func kindToken(kind shapeKind, text string, level int) shapeToken {
 	return shapeToken{kind: kind, text: text, level: level}
 }
-
-func runStatement(t *testing.T, text string) (target string, valid bool, parser *expressionParser) {
-	t.Helper()
-	parser = newExpressionParser(text)
-	target, valid = parser.statement()
-	return target, valid, parser
-}

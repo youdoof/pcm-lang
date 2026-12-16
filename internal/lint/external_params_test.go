@@ -1,7 +1,6 @@
 package lint
 
 import (
-	"reflect"
 	"testing"
 )
 
@@ -422,11 +421,16 @@ func TestUnclosedIfDegradesTheRemainder(t *testing.T) {
 	checkNotes(t, notes, []string{skipNoteAt(1)})
 }
 
-func TestIfWithoutThenDegradesTheWholeBlock(t *testing.T) {
-	// A paired if whose condition the statement parse rejects — here the
-	// missing then — degrades the whole block as one unsupported statement;
-	// the walk resumes after its closer.
-	findings, notes := runAdvisory(t, "if b\nx = 1\nendif\ny = z\n")
+func TestThenLessIfReadsItsCondition(t *testing.T) {
+	// A then-less header is complete: its condition is the rest of the line
+	// (grammar row 38), so the condition is read and the block is walked
+	// like any if's. A condition with no tree degrades the whole block as
+	// one unsupported statement, and the walk resumes after its closer.
+	findings, notes := runAdvisory(t, "if b\nx = c\nendif\ny = z\n")
+	checkFindings(t, findings, []Finding{advisoryAt(1, "b"), advisoryAt(2, "c"), advisoryAt(4, "z")})
+	checkNotes(t, notes, nil)
+
+	findings, notes = runAdvisory(t, "if b +\nx = c\nendif\ny = z\n")
 	checkFindings(t, findings, []Finding{advisoryAt(4, "z")})
 	checkNotes(t, notes, []string{skipNoteAt(1)})
 }
@@ -559,40 +563,6 @@ func TestJoinAssignmentsIntersectsReachedPaths(t *testing.T) {
 				if !got[name] {
 					t.Fatalf("joinAssignments = %v, want %v", got, test.want)
 				}
-			}
-		})
-	}
-}
-
-func TestParseForHeaderStrictness(t *testing.T) {
-	tests := []struct {
-		name         string
-		header       string
-		reads        []string
-		indexedReads []string
-		opaque       bool
-		strict       bool
-	}{
-		{"plain range", "i = 1 to 5", nil, nil, false, true},
-		{"reads in all three parts", "i = n to m step s", []string{"n", "m", "s"}, nil, false, true},
-		{"folded keywords", "i = n TO m STEP s", []string{"n", "m", "s"}, nil, false, true},
-		{"an expression-index read lands in indexedReads", "i = 1 to PX[j]", []string{"j"}, []string{"PX[j]"}, false, true},
-		{"trailing text after the increment", "i = 1 to 5 step 2 extra", nil, nil, false, false},
-		{"missing increment", "i = 1 to 5 step", nil, nil, false, false},
-		{"start runs into to", "i = to 5", []string{"to"}, nil, false, false},
-		{"too instead of to", "i = 1 too 3", nil, nil, false, false},
-		{"no assignment sign", "1 = 2 to 3", nil, nil, false, false},
-		{"no assignment sign after a name", "i to 5", nil, nil, false, false},
-		{"nothing after the assignment sign", "i =", nil, nil, false, false},
-		{"no end value", "i = 1 to", nil, nil, false, false},
-		{"opaque call in the start", "i = foo() to 5", nil, nil, true, true},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			parser, strict := parseForHeader(test.header)
-			if !reflect.DeepEqual(parser.reads, test.reads) || !reflect.DeepEqual(parser.indexedReads, test.indexedReads) || parser.opaque != test.opaque || strict != test.strict {
-				t.Fatalf("parseForHeader(%q) = (%q, %q, %v, %v), want (%q, %q, %v, %v)",
-					test.header, parser.reads, parser.indexedReads, parser.opaque, strict, test.reads, test.indexedReads, test.opaque, test.strict)
 			}
 		})
 	}

@@ -1,0 +1,24 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// The external-parameter advisory reads every case match part: a range's
+// bounds, an is part's operand, and an exact value. The parts run before
+// any branch, so a branch's assignment never covers a later part, while
+// an assignment before the selection does. The test placeholder of an is
+// part reads nothing.
+// flags: --external-params
+
+limit = 10
+selectCase limit
+case is > lower
+    upper = 1
+case lower to upper
+    width = 2
+case limit, step
+    width = 3
+caseElse
+    width = 4
+endSelect
+
+// expect: 11: advisory: This script may read lower before assigning it. Check that a value is available when this line runs.
+// expect: 13: advisory: This script may read lower before assigning it. Check that a value is available when this line runs.
+// expect: 13: advisory: This script may read upper before assigning it. Check that a value is available when this line runs.
+// expect: 15: advisory: This script may read step before assigning it. Check that a value is available when this line runs.

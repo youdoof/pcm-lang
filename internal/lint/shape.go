@@ -1,6 +1,9 @@
 package lint
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
 
 // Line-level shape checks on expressions. A shape check recognizes the literal
 // form of a line — tokens, signs, and grouping structure — without evaluating
@@ -277,6 +280,22 @@ func chainsPower(tokens []shapeToken) bool {
 				current.blocked = true
 			}
 		}
+	}
+	return false
+}
+
+// expressionToken matches one token of the masked line scan: a name, a
+// literal (quoted text or a number, with an optional exponent), or an
+// operator or punctuation mark.
+var expressionToken = regexp.MustCompile(`^(?:` +
+	`([\pL_][\pL\pN_]*)|` + // name
+	`("(?:[^"]|"")*"|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eEdD]-?[0-9]+)?)|` + // literal
+	`\*\*|<>|<=|>=|==|[-+*/=<>(),\[\]])`)
+
+func isComparisonOperator(token string) bool {
+	switch token {
+	case "<", ">", "<>", "==", ">=", "<=":
+		return true
 	}
 	return false
 }

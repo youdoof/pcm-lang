@@ -34,12 +34,12 @@ func forHeaderSplitFindings(tree *syntax.Tree) []Finding {
 // the header writes: the one a strict parse takes, or, for a header the
 // strict parse rejects, the first whole word outside quoted text.
 func forHeaderSplitShifted(header string) bool {
-	_, at, strict := parseForHeaderKeywords(header)
+	to, step, strict := syntax.ForKeywords(header)
 	if !strict {
 		masked, _ := maskStrings(header)
-		at = forKeywords{to: wordIndexFold(masked, "to"), step: wordIndexFold(masked, "step")}
+		to, step = wordIndexFold(masked, "to"), wordIndexFold(masked, "step")
 	}
-	return indexFold(header, "to") != at.to || indexFold(header, "step") != at.step
+	return indexFold(header, "to") != to || indexFold(header, "step") != step
 }
 
 // wordIndexFold returns the byte offset of the first ASCII case-folded
