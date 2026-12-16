@@ -40,7 +40,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 
 These are follow-up candidates. Don't fix them silently. Each one gets its own ticket.
 
-- Text slots: a case line with a match that does not parse, any condition slot the parser rejects (or an `if` header with text after `then`), and a `for` header the verdict faults still go through the masked scan for the string-index and expression-shape checks. A condition slot that parses, a sound `for` header's fields, and a case line's matches are read from their trees; a `goto` line is never read as an expression. The read advisory still runs its own expression parser.
+- Text slots: a case line with a match that does not parse, any condition slot the parser rejects (or an `if` header with text after `then`), and a `for` header the verdict faults still go through the masked scan for the string-index and expression-shape checks. A condition slot that parses, a sound `for` header's fields, and a case line's matches are read from their trees; a `goto` line is never read as an expression. The read advisory reads the same trees, and a slot with no tree is its per-stop note.
 - A parse failure in the target-index slot is recorded as a limitation and not reported.
 
 ## Conventions the gates cannot catch

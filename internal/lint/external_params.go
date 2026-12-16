@@ -184,24 +184,41 @@ func (a *externalParameterAnalysis) step(stmt *syntax.Stmt, assigned map[string]
 	return a.followCommand(stmt, assigned)
 }
 
-// followCommand checks one command line: an assignment, a call, or a bare
-// expression. A line the statement parse cannot read — quoting that does
-// not close, or text that is not one statement — degrades to its per-stop
-// note, and the walk continues with the rest of the path.
+// followCommand checks one command line from its trees: an assignment,
+// whose index and value are read and whose target, a name or an element
+// with a literal index, is assigned; or a call statement. A line with no
+// tree to read — quoting that does not close, a value or index the parser
+// rejects, a target with a second index, an expression line that is not a
+// call, or a tree with a shape the advisory has no reading for — degrades
+// to its per-stop note, and the walk continues with the rest of the path.
 func (a *externalParameterAnalysis) followCommand(stmt *syntax.Stmt, assigned map[string]bool) map[string]bool {
-	line, readable := statementLine(stmt)
-	parser := newExpressionParser(line.text)
+	var trees []*syntax.Expr
 	var target string
-	var valid bool
-	if readable {
-		target, valid = parser.statement()
+	switch {
+	case stmt.Kind == syntax.Assignment && stmt.Value != nil && len(stmt.TargetMoreIndexExprs) == 0 &&
+		(stmt.TargetIndex == "" || stmt.TargetIndexExpr != nil):
+		target = stmt.Target
+		if stmt.TargetIndexExpr != nil {
+			// An expression index cannot be resolved to a key, so the write
+			// registers no assignment; its index reads are still checked.
+			index, literal := literalIndex(stmt.TargetIndexExpr)
+			target = ""
+			if literal {
+				target = stmt.Target + "[" + index + "]"
+			}
+			trees = append(trees, stmt.TargetIndexExpr)
+		}
+		trees = append(trees, stmt.Value)
+	case stmt.Kind == syntax.Expression && stmt.Value != nil && stmt.Value.Kind == syntax.CallExpr:
+		trees = append(trees, stmt.Value)
 	}
-	if !valid {
+	reads, ok := readTrees(trees...)
+	if len(trees) == 0 || !ok {
 		a.stop(stmt.Line)
 		return assigned
 	}
-	a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
-	if parser.opaque {
+	a.findings = appendReadFindings(a.findings, stmt.Line, reads.names, assigned)
+	if reads.opaque {
 		// An unknown effect happens before the statement completes: the
 		// reads before it were checked, the path past it is not followed.
 		return a.halt(stmt.Line)
@@ -210,6 +227,23 @@ func (a *externalParameterAnalysis) followCommand(stmt *syntax.Stmt, assigned ma
 		assigned[elementKey(target)] = true
 	}
 	return assigned
+}
+
+// checkSlot checks the reads of one slot's tree at a line. A slot with no
+// tree, or with a shape the advisory has no reading for, degrades to its
+// per-stop note. It reports false when an unknown call ends the path there.
+func (a *externalParameterAnalysis) checkSlot(line int, assigned map[string]bool, trees ...*syntax.Expr) bool {
+	reads, ok := readTrees(trees...)
+	if !ok {
+		a.stop(line)
+		return true
+	}
+	a.findings = appendReadFindings(a.findings, line, reads.names, assigned)
+	if reads.opaque {
+		a.halt(line)
+		return false
+	}
+	return true
 }
 
 // followIf checks one if statement over its flow pairing. A block the pass
@@ -225,16 +259,14 @@ func (a *externalParameterAnalysis) followIf(stmt *syntax.Stmt, assigned map[str
 		a.stop(stmt.Line)
 		return assigned
 	}
-	parser := newExpressionParser(stmt.Text)
-	guaranteedBoolean, valid := parser.condition()
-	if !valid {
+	if stmt.CondExpr == nil {
 		a.stop(stmt.Line)
 		return assigned
 	}
-	a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
-	if parser.opaque {
-		return a.halt(stmt.Line)
+	if !a.checkSlot(stmt.Line, assigned, stmt.CondExpr) {
+		return nil
 	}
+	guaranteedBoolean := provenComparison(stmt.CondExpr)
 	trueBranch := stmt.Body
 	elseStmt := a.elseStatement(stmt, blk)
 	if elseStmt != nil {
@@ -292,7 +324,11 @@ func elseSeparator(text string) bool {
 }
 
 // followSelect analyzes one selection over the parsed case structure. The
-// test expression's reads are checked against the incoming state; each case
+// test expression's reads are checked against the incoming state. Each case
+// line's match parts are read against that state too: the reference
+// evaluates every part as an expression (SRC-EXP-33) before the branch it
+// guards runs, so no branch's assignment covers a later part. A case line
+// with a part that does not parse degrades to its per-stop note. Each case
 // branch and the caseElse branch are walked with a clone of the incoming
 // state, because the cases are tried in order and only the first match runs:
 // exactly one branch executes, and the join keeps only the names every
@@ -300,23 +336,18 @@ func elseSeparator(text string) bool {
 // directly under the selection (the misplaced-statement shape quirk 16
 // reports) runs where it stands, before the branches.
 func (a *externalParameterAnalysis) followSelect(stmt *syntax.Stmt, assigned map[string]bool) map[string]bool {
-	if stmt.Condition == "" {
-		a.stop(stmt.Line)
-	} else {
-		parser := newExpressionParser(stmt.Condition)
-		if parser.expression() && parser.token == "" {
-			a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
-			if parser.opaque {
-				return a.halt(stmt.Line)
-			}
-		} else {
-			a.stop(stmt.Line)
-		}
+	if !a.checkSlot(stmt.Line, assigned, stmt.CondExpr) {
+		return nil
 	}
 	var joined map[string]bool
 	for _, child := range stmt.Body {
 		switch child.Kind {
-		case syntax.Case, syntax.CaseElse:
+		case syntax.Case:
+			if !a.checkSlot(child.Line, assigned, caseTrees(child)...) {
+				return nil
+			}
+			joined = joinAssignments(joined, a.follow(child.Body, maps.Clone(assigned)))
+		case syntax.CaseElse:
 			joined = joinAssignments(joined, a.follow(child.Body, maps.Clone(assigned)))
 		default:
 			assigned = a.step(child, assigned)
@@ -336,7 +367,7 @@ func (a *externalParameterAnalysis) followSelect(stmt *syntax.Stmt, assigned map
 // survives past it.
 func (a *externalParameterAnalysis) followFor(stmt *syntax.Stmt, assigned map[string]bool) map[string]bool {
 	blk := a.flow.byOpen[stmt.Line]
-	parser, strict := parseForHeader(forHeaderText(stmt.Text))
+	_, _, strict := syntax.ForKeywords(forHeaderText(stmt.Text))
 	if !strict {
 		// No documented CALYPSO behavior covers a header the strict parse
 		// rejects — trailing text after the range, a doubled step, or a
@@ -382,11 +413,8 @@ func (a *externalParameterAnalysis) followFor(stmt *syntax.Stmt, assigned map[st
 		// ones written: the header's reads go unchecked behind the
 		// per-stop note, and the body is walked like any loop's.
 		a.stop(stmt.Line)
-	} else {
-		a.findings = appendReadFindings(a.findings, stmt.Line, parser.reads, assigned)
-		if parser.opaque {
-			return a.halt(stmt.Line)
-		}
+	} else if !a.checkSlot(stmt.Line, assigned, forHeaderUnits(stmt)...) {
+		return nil
 	}
 	after := maps.Clone(assigned)
 	if blk.closer != nil && forIndexName.MatchString(blk.closer.Index) {
@@ -409,15 +437,8 @@ func (a *externalParameterAnalysis) followRepeat(stmt *syntax.Stmt, assigned map
 	if blk.closer == nil {
 		return assigned
 	}
-	condition, line := blk.closer.Condition, blk.closer.Line
-	parser := newExpressionParser(condition)
-	if parser.expression() && parser.token == "" {
-		a.findings = appendReadFindings(a.findings, line, parser.reads, assigned)
-		if parser.opaque {
-			return a.halt(line)
-		}
-	} else {
-		a.stop(line)
+	if !a.checkSlot(blk.closer.Line, assigned, blk.closer.CondExpr) {
+		return nil
 	}
 	return assigned
 }
@@ -429,55 +450,17 @@ func forHeaderText(text string) string {
 	return strings.TrimSpace(text[len(fields[0]):])
 }
 
-// parseForHeader parses the text after the for keyword as
-// `index = start to end [step increment]`. It returns the parser that read
-// the header — its reads, indexed reads, and opaque-call flag carry the
-// names the header reaches — and reports whether the whole header matched
-// that structure.
-func parseForHeader(header string) (parser *expressionParser, strict bool) {
-	parser, _, strict = parseForHeaderKeywords(header)
-	return parser, strict
-}
-
-// forKeywords holds the byte offsets, in the header text, of the to and
-// step keywords a strict header parse took; step is -1 when the header has
-// no step part.
-type forKeywords struct {
-	to, step int
-}
-
-// parseForHeaderKeywords is parseForHeader that also reports where the
-// parse found its to and step keywords.
-func parseForHeaderKeywords(header string) (parser *expressionParser, at forKeywords, strict bool) {
-	at = forKeywords{to: -1, step: -1}
-	p := newExpressionParser(header)
-	offset := func() int { return len(header) - len(p.remaining) - len(p.token) }
-	if !p.isName {
-		return p, at, false
-	}
-	p.advance()
-	if !p.take("=") {
-		return p, at, false
-	}
-	if !p.expression() {
-		return p, at, false
-	}
-	if !strings.EqualFold(p.token, "to") {
-		return p, at, false
-	}
-	at.to = offset()
-	p.advance()
-	if !p.expression() {
-		return p, at, false
-	}
-	if strings.EqualFold(p.token, "step") {
-		at.step = offset()
-		p.advance()
-		if !p.expression() {
-			return p, at, false
+// caseTrees returns a case line's match part trees in written order, with
+// a nil tree standing for a part that does not parse.
+func caseTrees(stmt *syntax.Stmt) []*syntax.Expr {
+	var trees []*syntax.Expr
+	for _, part := range stmt.Parts {
+		if !part.Parsed() {
+			return []*syntax.Expr{nil}
 		}
+		trees = append(trees, part.Exprs()...)
 	}
-	return p, at, p.token == ""
+	return trees
 }
 
 // forSplitGap mirrors CALYPSO's header split, a source-derived behavior

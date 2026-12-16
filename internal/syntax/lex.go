@@ -25,6 +25,8 @@ type token struct {
 	// and a number, the whole spelling the sign was written inside, such as
 	// 1e-5; empty otherwise (quirk 85).
 	exponent string
+	// pos is the token's byte offset in the lexed text.
+	pos int
 }
 
 func isDigit(c byte) bool { return c >= '0' && c <= '9' }
@@ -71,7 +73,7 @@ func lexLine(text string) (tokens []token, unterminated bool) {
 			if !closed {
 				return tokens, true
 			}
-			tokens = append(tokens, token{kind: tkString, text: text[start:i]})
+			tokens = append(tokens, token{kind: tkString, text: text[start:i], pos: start})
 		case isNameStart(c):
 			j := i + 1
 			for j < len(text) && isNameChar(text[j]) {
@@ -81,7 +83,7 @@ func lexLine(text string) (tokens []token, unterminated bool) {
 			if i > 0 {
 				before = text[i-1]
 			}
-			tokens = append(tokens, token{kind: tkName, text: text[i:j], before: before})
+			tokens = append(tokens, token{kind: tkName, text: text[i:j], before: before, pos: i})
 			i = j
 		case isDigit(c):
 			j := i
@@ -96,11 +98,11 @@ func lexLine(text string) (tokens []token, unterminated bool) {
 			if i > 0 {
 				before = text[i-1]
 			}
-			tokens = append(tokens, token{kind: kind, text: text[i:j], before: before})
+			tokens = append(tokens, token{kind: kind, text: text[i:j], before: before, pos: i})
 			if spelling, ok := exponentSpelling(text, i, j); ok {
 				// The sign is one operator character: a digit follows it,
 				// so it merges with nothing.
-				tokens = append(tokens, token{kind: tkOp, text: text[j : j+1], exponent: spelling})
+				tokens = append(tokens, token{kind: tkOp, text: text[j : j+1], exponent: spelling, pos: j})
 				j++
 			}
 			i = j
@@ -111,13 +113,13 @@ func lexLine(text string) (tokens []token, unterminated bool) {
 				// document): **, ==, <=, >=, <>.
 				j++
 			}
-			tokens = append(tokens, token{kind: tkOp, text: text[i:j]})
+			tokens = append(tokens, token{kind: tkOp, text: text[i:j], pos: i})
 			i = j
 		case strings.ContainsRune("()[]:,.", rune(c)):
-			tokens = append(tokens, token{kind: tkPunct, text: text[i : i+1]})
+			tokens = append(tokens, token{kind: tkPunct, text: text[i : i+1], pos: i})
 			i++
 		default:
-			tokens = append(tokens, token{kind: tkOther, text: text[i : i+1]})
+			tokens = append(tokens, token{kind: tkOther, text: text[i : i+1], pos: i})
 			i++
 		}
 	}
