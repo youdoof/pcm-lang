@@ -48,6 +48,14 @@ func TestSubstitute(t *testing.T) {
 	if want := "/tmp/run/a.txt says v1.2.3"; got != want {
 		t.Errorf("substitute = %q, want %q", got, want)
 	}
+	// {guide_ref} is the Git ref the help text's guide URL points at: the
+	// release tag, or master for an unstamped dev build.
+	for version, want := range map[string]string{"v1.2.3": "blob/v1.2.3/", "dev": "blob/master/"} {
+		got := substitute("blob/{guide_ref}/", placeholders("/tmp/run", "/", version))
+		if got != want {
+			t.Errorf("version %s: {guide_ref} = %q, want %q", version, got, want)
+		}
+	}
 }
 
 func TestExpectedForAppliesOnlyTheHostOverride(t *testing.T) {

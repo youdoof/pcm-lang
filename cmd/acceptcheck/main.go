@@ -9,7 +9,7 @@
 // Each manifest case runs in a fresh run directory staged from the fixtures
 // folder next to the manifest: the fixture root minus the stage-only folders,
 // then the case's own stage folder copied flat on top. The placeholders
-// {run_dir}, {p} and {version} are substituted in the arguments and in every
+// {run_dir}, {p}, {version} and {guide_ref} are substituted in the arguments and in every
 // expected string, and the host's per-OS override (expect_windows or
 // expect_linux) replaces the fields it names. Exit status, stdout and stderr
 // must match exactly. Exits 0 only when every case passes.
@@ -155,8 +155,14 @@ func parseManifest(data []byte) (*manifest, error) {
 }
 
 // placeholders returns the substitution pairs for one run directory.
+// {guide_ref} is the Git ref of the guide URL in the help text: the release
+// tag, or master for a dev build.
 func placeholders(runDir, sep, version string) []string {
-	return []string{"{run_dir}", runDir, "{p}", sep, "{version}", version}
+	guideRef := version
+	if guideRef == "dev" {
+		guideRef = "master"
+	}
+	return []string{"{run_dir}", runDir, "{p}", sep, "{version}", version, "{guide_ref}", guideRef}
 }
 
 func substitute(s string, subs []string) string {
