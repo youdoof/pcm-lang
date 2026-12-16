@@ -5,10 +5,9 @@ Maintainers: `make check-docs` runs every example pair on this page against a
 fresh build and fails unless stdout matches the output block exactly. A pair
 is a column-0 ```text input block followed, with only whitespace between, by a
 ```text block whose lines start with `job:`; the input runs as a file named
-`job`. Flags come from the top-level section: -x under "Extra warnings", -e
-under "The external-parameter advisory", --verbose under "Coverage notes".
-An example that needs other flags carries a marker line inside its heading
-section, before its blocks, such as:
+`job`. Flags come from the name of the top-level section; the mapping lives in
+topLevelFlags in cmd/docscheck/examples.go. An example that needs other flags
+carries a marker line inside its heading section, before its blocks, such as:
 
     <!- - docscheck-flags: -x - ->
 

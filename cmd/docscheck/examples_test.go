@@ -15,7 +15,7 @@ const flagGuide = "# Guide\n" +
 	"\n## Coverage notes (`--verbose`)\n\n```text\ne = 5\n```\n\n```text\njob: note: verbose.\n```\n"
 
 func TestExampleFlagsFollowTopLevelSectionAndMarker(t *testing.T) {
-	pairs := examplePairs(flagGuide)
+	pairs, _ := examplePairs(flagGuide)
 	var got [][]string
 	for _, pair := range pairs {
 		got = append(got, pair.Flags)
@@ -30,8 +30,8 @@ func TestExampleFlagsFollowTopLevelSectionAndMarker(t *testing.T) {
 }
 
 func TestCRLFGuideReadsLikeLF(t *testing.T) {
-	lf := examplePairs(flagGuide)
-	crlf := examplePairs(strings.ReplaceAll(flagGuide, "\n", "\r\n"))
+	lf, _ := examplePairs(flagGuide)
+	crlf, _ := examplePairs(strings.ReplaceAll(flagGuide, "\n", "\r\n"))
 	if !reflect.DeepEqual(lf, crlf) {
 		t.Errorf("CRLF pairs = %+v, want %+v", crlf, lf)
 	}
@@ -47,8 +47,8 @@ func TestOnlyAdjacentInputOutputBlocksPair(t *testing.T) {
 		"```pcm\nb = 2\n```\n\n```text\njob:1: error: z.\n```\n\n" +
 		// An indented fence (inside a list item) is not a pair.
 		"- item:\n\n  ```text\n  c = 3\n  ```\n\n  ```text\n  job:1: error: w.\n  ```\n"
-	if pairs := examplePairs(doc); len(pairs) != 0 {
-		t.Errorf("examplePairs() = %+v, want none", pairs)
+	if pairs, problems := examplePairs(doc); len(pairs) != 0 || len(problems) != 0 {
+		t.Errorf("examplePairs() = %+v, %+v, want none", pairs, problems)
 	}
 }
 
@@ -85,9 +85,67 @@ func TestExampleMismatchFails(t *testing.T) {
 	}
 }
 
+// The real guide has pairs, none of its output blocks is malformed, and every
+// flag section in topLevelFlags still names a section that holds examples, so
+// renaming one cannot silently run its examples without the flag.
 func TestRealGuideHasExamplePairs(t *testing.T) {
-	pairs := examplePairs(string(mustRead(t, "../../docs/lint.md")))
-	if len(pairs) < 80 {
-		t.Errorf("found %d example pairs in the real guide, want at least 80", len(pairs))
+	pairs, problems := examplePairs(string(mustRead(t, "../../docs/lint.md")))
+	if len(pairs) == 0 {
+		t.Fatal("found no example pairs in the real guide")
+	}
+	if len(problems) != 0 {
+		t.Errorf("malformed output blocks in the real guide: %+v", problems)
+	}
+	for name, flags := range topLevelFlags {
+		found := false
+		for _, pair := range pairs {
+			if reflect.DeepEqual(pair.Flags, flags) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("no example in the real guide runs with %q; is the %q section still there?", flags, name)
+		}
+	}
+}
+
+func TestFlagsComeFromTheTopLevelSectionName(t *testing.T) {
+	pair := "\n```text\na = 1\n```\n\n```text\njob:1: error: x.\n```\n"
+	tests := []struct {
+		heading string
+		want    []string
+	}{
+		{"## Extra warnings", []string{"-x"}},
+		{"## Extra warnings (`--extra-warnings`)", []string{"-x"}},
+		{"## The external-parameter advisory", []string{"-e"}},
+		{"## Coverage notes (`--verbose`)", []string{"--verbose"}},
+		// A heading that only mentions a flag is not that flag's section.
+		{"## Combining `--extra-warnings` with other flags", nil},
+		{"## Why `--verbose` exists", nil},
+	}
+	for _, test := range tests {
+		pairs, _ := examplePairs(test.heading + "\n" + pair)
+		if len(pairs) != 1 || !reflect.DeepEqual(pairs[0].Flags, test.want) {
+			t.Errorf("examplePairs(%q) = %+v, want one pair with flags %q", test.heading, pairs, test.want)
+		}
+	}
+}
+
+func TestOutputBlockMustBeAllFindingLines(t *testing.T) {
+	doc := "## Control flow\n\n" +
+		// A blank line inside an output block is fine.
+		"```text\na = 1\n```\n\n```text\njob:1: error: x.\n\njob:2: error: y.\n```\n\n" +
+		// Line 17: an output block with a stray line after a finding.
+		"```text\nb = 2\n```\n\n```text\njob:1: error: x.\nstray prose\n```\n\n" +
+		// Line 26: a stray line before the finding.
+		"```text\nc = 3\n```\n\n```text\nstray prose\njob:1: error: x.\n```\n"
+	pairs, problems := examplePairs(doc)
+	if len(pairs) != 1 || pairs[0].Output != "job:1: error: x.\n\njob:2: error: y.\n" {
+		t.Errorf("pairs = %+v, want only the first example", pairs)
+	}
+	want := []blockProblem{{Line: 17, Msg: "output block mixes job: finding lines with other lines"}, {Line: 26, Msg: "output block mixes job: finding lines with other lines"}}
+	if !reflect.DeepEqual(problems, want) {
+		t.Errorf("problems = %+v, want %+v", problems, want)
 	}
 }

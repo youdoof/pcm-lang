@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -97,4 +98,15 @@ func mustRead(t *testing.T, path string) []byte {
 		t.Fatalf("reading %s: %v", path, err)
 	}
 	return data
+}
+
+// A Windows checkout may hold the guide with CRLF line endings; the shape
+// check reads it like LF, failures included.
+func TestCRLFDocsCheckReadsLikeLF(t *testing.T) {
+	doc := "### Example rule (error)\n\nNo evidence.\n\n### Other rule (warning)\n\n**Documented:** yes.\n"
+	lf := checkDocs("test.md", doc)
+	crlf := checkDocs("test.md", strings.ReplaceAll(doc, "\n", "\r\n"))
+	if len(lf) != 1 || !reflect.DeepEqual(crlf, lf) {
+		t.Errorf("CRLF failures = %q, want %q (one failure)", crlf, lf)
+	}
 }
