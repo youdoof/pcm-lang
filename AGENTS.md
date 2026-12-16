@@ -34,7 +34,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - pre-merge CI on the private mirror (`make premerge`): green on ubuntu-latest and windows-latest (2026-12-13)
 - `make verify` in the release run, draft release with `--verify-tag`: green (release run 49162053398, v0.4.0, 2026-12-13)
 - release run without the CI-green gate job, its jobs limited to the public repository: green (release runs 49537922225, v0.5.0, and 49704988645, v0.6.0, 2026-12-15)
-- `make tag-ready` (CI dispatched on the mirror's `master` at the exact commit to tag): wired, unexercised. Its offline precondition checks (`check-scripts`, in `make verify`): green locally (2026-12-16)
+- `make tag-ready` (CI dispatched on the mirror's `master` at the exact commit to tag): green on ubuntu-latest and windows-latest (run 49800391452, 2026-12-16). Its offline precondition checks (`check-scripts`, in `make verify`): green locally (2026-12-16)
 
 ## Known debts
 
