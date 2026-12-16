@@ -29,6 +29,10 @@ A formal, evidence-labeled description of **PCM**'s syntax — statement forms, 
 **Quirk**:
 A behavior of **PCM** as implemented in ZEISS CALYPSO 2021 that differs from what the language documentation or a script author would naturally expect. The **PCM linter** reports a quirk it can recognize statically as a finding with its own severity and evidence label, rather than silently tolerating it.
 
+**Check name**:
+The stable identifier a **PCM linter** finding prints after its message, naming the check that produced it. There is one check name per check section of the linter guide, and it stays the same when that section is reworded, its severity changes, or it moves between default and extra warnings. Distinct from a **Quirk**, which is a behavior of **PCM**; check names are what users see.
+_Avoid_: rule ID, quirk number, check code
+
 **Shape check**:
 A recognition method that inspects the literal form of an expression — tokens, signs, and grouping structure — without evaluating values. The **PCM linter** uses shape checks wherever a behavior depends only on form, such as a literal `step 0` or operator grouping; the behavior itself carries its evidence label like any other claim. Distinct from value evaluation, which stays out of scope.
 
