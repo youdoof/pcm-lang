@@ -640,11 +640,9 @@ job:1: error: The until statement is missing its condition. [malformed-block-hea
 job:1: error: This until closes no open block. Remove it or add the block it should close. [stray-closer]
 ```
 
-An `until` that pairs with its own `repeat` — even bare — draws the missing-condition error alone, and an `until` closing a block of another kind is named as the wrong-kind closer. The `next` closer is the one exception to this family: a `next` with no open `for` stays silent, default and malformed alike, and the [observation behind that silence](#malformed-next-closer-error) is recorded with the malformed-closer check.
+An `until` that pairs with its own `repeat` — even bare — draws the missing-condition error alone, and an `until` closing a block of another kind is named as the wrong-kind closer. A `next` with no open `for` has [its own check](#next-with-no-open-for-error).
 
 **Documented:** each block is opened and closed by its own keywords ("PCM functions: Conditions/Loops", pp. 1-125–1-129). That CALYPSO reports a crossed closer is unverified (not verified on an installed 2021 build); the message names the block the closer consumed, which the linter's own parse determines.
-
-A `next` closer with no open `for` block stays silent, default and malformed alike: a line that merely begins with the keyword while no block is open drew no warning and the run continued ([observed](#malformed-next-closer-error)), so the linter does not speak before runtime evidence does.
 
 Default because the parsed nesting decides it: the tree records which closer consumed which block.
 
