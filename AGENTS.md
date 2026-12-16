@@ -12,7 +12,7 @@ Run `make verify` before calling any change done. The Makefile lists the chain. 
 - `check-docs` requires each rule section in `docs/lint.md` to name a finding kind (`error`/`warning`) and carry exactly one evidence label or the unverified clause.
 - `cover` sets a statement-coverage floor for `internal/lint`, defined in the Makefile. Raise it as coverage grows. Never lower it to get a change through.
 - `corpus` runs the built binary over `tools/corpus/`. Each fragment pins its findings exactly, so any unexpected or missing finding fails.
-- `release-smoke` runs the 121-case acceptance suite in `tools/acceptance/` against a host-native build. Its manifest pins exact CLI output, so a CLI change fails it until the manifest is updated on purpose. CI also runs it on Ubuntu and Windows, against a binary built with the release flags.
+- `release-smoke` runs the acceptance suite in `tools/acceptance/` against a host-native build. Its manifest pins exact CLI output, so a CLI change fails it until the manifest is updated on purpose. CI also runs it on Ubuntu and Windows, against a binary built with the release flags.
 - `make corpus-real` reports drift against the Git-ignored real-world corpus in `.scratch/corpus/`. It never gates anything: harvested scripts are evidence, never fixtures.
 - No gate needs a new dependency.
 

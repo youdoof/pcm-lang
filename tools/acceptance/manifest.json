@@ -1,5 +1,5 @@
 {
-  "comment": "121-case pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator, {version} the version the runner expects (--expect-version, default dev). Per-OS overrides under expect_windows/expect_linux.",
+  "comment": "pcm-lint CLI acceptance suite; {run_dir} is the run directory, {p} the native path separator, {version} the version the runner expects (--expect-version, default dev). Per-OS overrides under expect_windows/expect_linux.",
   "cases": [
     {
       "name": "relative reference file",
