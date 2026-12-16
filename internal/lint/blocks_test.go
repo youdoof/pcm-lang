@@ -14,7 +14,7 @@ func TestMalformedCloserFindingsReportABareNextCloser(t *testing.T) {
 			name:   "a bare next closing an open for block is reported",
 			source: "for i = 1 to 2\nnext\n",
 			want: []Finding{
-				{2, Error, "A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next."},
+				{2, Error, "A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.", CheckMalformedNext},
 			},
 		},
 		{
@@ -40,28 +40,28 @@ func TestMalformedCloserFindingsReportAGluedOrExtraCloserTail(t *testing.T) {
 			name:   "a glued assignment prefix closing an open for block is reported",
 			source: "for i = 1 to 2\nnextstep=0\n",
 			want: []Finding{
-				{2, Error, gluedNextCloserMessage},
+				{2, Error, gluedNextCloserMessage, CheckMalformedNext},
 			},
 		},
 		{
 			name:   "a digit-leading tail closing an open for block is reported",
 			source: "for i = 1 to 2\nnext 2bin\n",
 			want: []Finding{
-				{2, Error, gluedNextCloserMessage},
+				{2, Error, gluedNextCloserMessage, CheckMalformedNext},
 			},
 		},
 		{
 			name:   "an extra-name tail closing an open for block is reported",
 			source: "for i = 1 to 2\nnext i j\n",
 			want: []Finding{
-				{2, Error, gluedNextCloserMessage},
+				{2, Error, gluedNextCloserMessage, CheckMalformedNext},
 			},
 		},
 		{
 			name:   "a quoted tail closing an open for block is reported",
 			source: "for i = 1 to 2\nnext \"i\"\n",
 			want: []Finding{
-				{2, Error, gluedNextCloserMessage},
+				{2, Error, gluedNextCloserMessage, CheckMalformedNext},
 			},
 		},
 		{
@@ -106,22 +106,22 @@ func TestMalformedCloserDegradesDownstreamAnalysisOnce(t *testing.T) {
 			name:   "a bare closer drops its loop once",
 			source: "for i = 1 to 2\nnext\nx = i\nnext i\n",
 			want: []Finding{
-				{2, Error, bareNextCloserMessage},
-				{4, Error, strayNextMessage},
+				{2, Error, bareNextCloserMessage, CheckMalformedNext},
+				{4, Error, strayNextMessage, CheckNextWithoutFor},
 			},
 		},
 		{
 			name:   "a bare closer silences the outer loop's mismatch too",
 			source: "for a = 1 to 2\nfor b = 1 to 2\nnext\nnext a\n",
 			want: []Finding{
-				{3, Error, bareNextCloserMessage},
+				{3, Error, bareNextCloserMessage, CheckMalformedNext},
 			},
 		},
 		{
 			name:   "a glued closer silences only its own line",
 			source: "for i = 1 to 2\nnextstep=0\nx = i\nnext i\n",
 			want: []Finding{
-				{2, Error, gluedNextCloserMessage},
+				{2, Error, gluedNextCloserMessage, CheckMalformedNext},
 			},
 		},
 	}

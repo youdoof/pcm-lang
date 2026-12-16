@@ -18,7 +18,7 @@ caseElse
     width = 4
 endSelect
 
-// expect: 11: advisory: This script may read lower before assigning it. Check that a value is available when this line runs.
-// expect: 13: advisory: This script may read lower before assigning it. Check that a value is available when this line runs.
-// expect: 13: advisory: This script may read upper before assigning it. Check that a value is available when this line runs.
-// expect: 15: advisory: This script may read step before assigning it. Check that a value is available when this line runs.
+// expect: 11: advisory: This script may read lower before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+// expect: 13: advisory: This script may read lower before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+// expect: 13: advisory: This script may read upper before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+// expect: 15: advisory: This script may read step before assigning it. Check that a value is available when this line runs. [external-parameter-read]

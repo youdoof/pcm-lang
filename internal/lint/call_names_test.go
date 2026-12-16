@@ -7,10 +7,10 @@ import "testing"
 // line's full findings.
 func TestCallNamesAnalyze(t *testing.T) {
 	unknown := func(line int, name string) Finding {
-		return Finding{line, Error, name + " is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented."}
+		return Finding{line, Error, name + " is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented.", CheckUnknownFunction}
 	}
 	miscased := func(line int, name, catalog string) Finding {
-		return Finding{line, Error, name + " is not a PCM function name, and PCM names are case-sensitive. Write the function as " + catalog + "."}
+		return Finding{line, Error, name + " is not a PCM function name, and PCM names are case-sensitive. Write the function as " + catalog + ".", CheckMiscasedFunction}
 	}
 	tests := []struct {
 		name    string
@@ -36,30 +36,30 @@ func TestCallNamesAnalyze(t *testing.T) {
 		{"a block name is never suggested", "x = IF_ENDIF(1)", Options{}, []Finding{unknown(1, "IF_ENDIF")}},
 		// A near miss names why the name is not a function.
 		{"the manual's spelling", "p = calculatePointOnHelx(1, 2, 3, 4, 5)", Options{}, []Finding{
-			{1, Error, "calculatePointOnHelx is the manual's spelling, not a PCM function name. Write the function as calculatePointOnHelix."},
+			{1, Error, "calculatePointOnHelx is the manual's spelling, not a PCM function name. Write the function as calculatePointOnHelix.", CheckUnknownFunction},
 		}},
 		{"a preprocessor name with a catalog twin", "total = sqared(2)", Options{}, []Finding{
-			{1, Error, "sqared is a DMIS preprocessor name, not a PCM function name. Write the function as squared."},
+			{1, Error, "sqared is a DMIS preprocessor name, not a PCM function name. Write the function as squared.", CheckUnknownFunction},
 		}},
 		{"a preprocessor name", "error(1)", Options{}, []Finding{
-			{1, Error, "error is a DMIS preprocessor name, not a PCM function name. Call a function from the documented catalog, spelled exactly as documented."},
+			{1, Error, "error is a DMIS preprocessor name, not a PCM function name. Call a function from the documented catalog, spelled exactly as documented.", CheckUnknownFunction},
 		}},
 		{"an operator word written as a call", "total = and(1, 2)", Options{}, []Finding{
-			{1, Error, "and is a logical operator, not a PCM function name. Write it between two operands, as in a and b."},
+			{1, Error, "and is a logical operator, not a PCM function name. Write it between two operands, as in a and b.", CheckUnknownFunction},
 		}},
 		{"an operator word in another case", "OR(a, b)", Options{}, []Finding{
-			{1, Error, "OR is a logical operator, not a PCM function name. Write it between two operands, as in a or b."},
+			{1, Error, "OR is a logical operator, not a PCM function name. Write it between two operands, as in a or b.", CheckUnknownFunction},
 		}},
 		{"an operator word before a group is the operator", "total = a and (b)\nx = not(false)", Options{}, nil},
 		{"a name outside the function tables", "defineCFAttribute(1)", Options{}, []Finding{
-			{1, Error, "defineCFAttribute is listed outside the PCM function tables, so it is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented."},
+			{1, Error, "defineCFAttribute is listed outside the PCM function tables, so it is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented.", CheckUnknownFunction},
 		}},
 		// A function the script defines is called with executeFunctionNamed.
 		{"a direct call to a function the script defines", "defineFunctionStart(\"SUM\")\nC = A + B\ndefineFunctionEnd(C)\nERG = SUM(1)", Options{}, []Finding{
-			{4, Error, `SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM").`},
+			{4, Error, `SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM").`, CheckUnknownFunction},
 		}},
 		{"a direct call before the definition", "ERG = SUM()\ndefineFunctionStart(\"SUM\")\nC = 1\ndefineFunctionEnd(C)", Options{}, []Finding{
-			{1, Error, `SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM").`},
+			{1, Error, `SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM").`, CheckUnknownFunction},
 		}},
 		{"executeFunctionNamed is the documented call", "defineFunctionStart(\"SUM\")\nC = 1\ndefineFunctionEnd(C)\nERG = executeFunctionNamed(\"SUM\")", Options{}, nil},
 		{"a defined name in another case is an unknown name", "defineFunctionStart(\"SUM\")\nC = 1\ndefineFunctionEnd(C)\nERG = Sum(1)", Options{}, []Finding{unknown(4, "Sum")}},
@@ -74,13 +74,13 @@ func TestCallNamesAnalyze(t *testing.T) {
 		{"a call after a name is not a call shape", "if a.b(1) > 1 then\nendif", Options{}, nil},
 		{"quoted text in a condition is silent", "if x == \"nosuch(1)\" then\nendif", Options{}, nil},
 		{"a case match part is read", "selectCase x\ncase nosuch(1)\ny = 1\nendSelect", Options{},
-			[]Finding{{2, Error, "nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented."}}},
+			[]Finding{{2, Error, "nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented.", CheckUnknownFunction}}},
 		// The loop scans close a repeat or a for on a line that starts with
 		// until or next, with no space needed, so such a line is a closer
 		// and its text is no call.
 		{"an until glued to its condition closes the repeat", "repeat\nn = n + 1\nuntil(n < 2)", Options{}, nil},
 		{"a line that starts with next is not judged", "for i = 1 to 2\nNEXT(i)\nnextValue = nosuch(1)", Options{}, []Finding{
-			{2, Error, "The text after next is not a single index name, so the index name is broken. Name the loop index after next."},
+			{2, Error, "The text after next is not a single index name, so the index name is broken. Name the loop index after next.", CheckMalformedNext},
 		}},
 	}
 	for _, tt := range tests {

@@ -65,7 +65,7 @@ func forHeaderFinding(stmt *syntax.Stmt) (Finding, bool) {
 	if scan := scanShape(masked); !scan.balanced {
 		return Finding{}, false
 	}
-	return Finding{stmt.Line, Error, forFaultMessage(stmt)}, true
+	return Finding{stmt.Line, Error, forFaultMessage(stmt), CheckMalformedForHeader}, true
 }
 
 // forFaultMessage words the verdict for the header's first fault: a

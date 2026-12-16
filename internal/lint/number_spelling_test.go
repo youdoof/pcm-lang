@@ -5,18 +5,18 @@ import "testing"
 // signedExponentAt spells quirk 85's exponent message out in full, so the
 // table pins the wording the guide documents.
 func signedExponentAt(line int, spelling, sign, mantissa, power, decimal string) Finding {
-	return Finding{line, Error, "The number " + spelling + " is written with an exponent, but a PCM number is digits with at most one decimal point, so the " + sign + " splits it into " + mantissa + " and " + power + ". Write the plain decimal " + decimal + "."}
+	return Finding{line, Error, "The number " + spelling + " is written with an exponent, but a PCM number is digits with at most one decimal point, so the " + sign + " splits it into " + mantissa + " and " + power + ". Write the plain decimal " + decimal + ".", CheckNumberSpelling}
 }
 
 // leadingDotAt spells quirk 85's leading-dot message out in full.
 func leadingDotAt(line int, spelling, fix string) Finding {
-	return Finding{line, Error, "The number " + spelling + " starts with its decimal point, but a PCM number starts with a digit. Write " + fix + "."}
+	return Finding{line, Error, "The number " + spelling + " starts with its decimal point, but a PCM number starts with a digit. Write " + fix + ".", CheckNumberSpelling}
 }
 
 // valueSlotAt is quirk 37's value-slot error, which a whole-slot leading
 // dot keeps.
 func valueSlotAt(line int) Finding {
-	return Finding{line, Error, "The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression."}
+	return Finding{line, Error, "The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.", CheckMalformedValue}
 }
 
 // TestNumberSpellingFindings runs the whole default analysis, so each case
@@ -63,7 +63,7 @@ func TestNumberSpellingFindings(t *testing.T) {
 		{"a leading dot in a call argument with more", `r = max(1, .5 + 1)`, []Finding{leadingDotAt(1, ".5", "0.5")}},
 		{"a leading dot in an is tail", "selectCase x\ncase is > .5\ny = 1\nendSelect", []Finding{leadingDotAt(2, ".5", "0.5")}},
 		{"a leading dot after a sign", `r = 1 - -.5`, []Finding{
-			{1, Error, "The minus after the operator - is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a - (-1)."},
+			{1, Error, "The minus after the operator - is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a - (-1).", CheckSignAfterOperator},
 			leadingDotAt(1, ".5", "0.5")}},
 		{"a leading dot before an exponent, first in written order", `r = .5 + 1e-5`, []Finding{leadingDotAt(1, ".5", "0.5")}},
 		{"an exponent before a leading dot, first in written order", `r = 1e-5 + .5`, []Finding{signedExponentAt(1, "1e-5", "-", "1e", "5", "0.00001")}},

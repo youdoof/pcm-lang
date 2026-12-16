@@ -10,6 +10,6 @@ endif
 if pieces > 1
     pieces = 1
 
-// expect: 6: error: This if line has text after then. Move it to its own line inside the block.
-// expect: 8: error: This if line has text after then. Move it to its own line inside the block.
-// expect: 10: error: Missing endif for this if block.
+// expect: 6: error: This if line has text after then. Move it to its own line inside the block. [malformed-block-header]
+// expect: 8: error: This if line has text after then. Move it to its own line inside the block. [malformed-block-header]
+// expect: 10: error: Missing endif for this if block. [unclosed-block]

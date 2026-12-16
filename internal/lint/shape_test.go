@@ -244,14 +244,14 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "a line ending with an unclosed group",
 			source: "x = (1 + 2\n",
 			want: []Finding{
-				{1, Error, unbalancedParenthesesMessage},
+				{1, Error, unbalancedParenthesesMessage, CheckUnbalancedGroup},
 			},
 		},
 		{
 			name:   "an unclosed line is not also checked for mixing",
 			source: "x = (1 < 2 + 3\n",
 			want: []Finding{
-				{1, Error, unbalancedParenthesesMessage},
+				{1, Error, unbalancedParenthesesMessage, CheckUnbalancedGroup},
 			},
 		},
 		{
@@ -300,7 +300,7 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "index and value flags combine across the assignment",
 			source: "x[i < j] = k + 1\n",
 			want: []Finding{
-				{1, Warning, comparisonAdditiveMessage},
+				{1, Warning, comparisonAdditiveMessage, CheckArithmeticInComparison},
 			},
 		},
 		{
@@ -314,7 +314,7 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "a condition line keeps the scan path",
 			source: "if count + 1 > 3 then\nendif\n",
 			want: []Finding{
-				{1, Warning, comparisonAdditiveMessage},
+				{1, Warning, comparisonAdditiveMessage, CheckArithmeticInComparison},
 			},
 		},
 		{
@@ -352,7 +352,7 @@ func TestExpressionShapeFindings(t *testing.T) {
 			name:   "mixing through an indexed read",
 			source: "x = a < b[c + 1]\n",
 			want: []Finding{
-				{1, Warning, comparisonAdditiveMessage},
+				{1, Warning, comparisonAdditiveMessage, CheckArithmeticInComparison},
 			},
 		},
 		{

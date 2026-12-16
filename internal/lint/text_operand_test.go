@@ -6,7 +6,7 @@ import "testing"
 // the guide documents: the operator and its text operand as the tree
 // renders it.
 func textOperandAt(line int, op, operand string) Finding {
-	return Finding{line, Warning, "The " + op + " has text as an operand, " + operand + ", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses."}
+	return Finding{line, Warning, "The " + op + " has text as an operand, " + operand + ", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.", CheckTextInArithmetic}
 }
 
 // TestTextOperandFindings runs the whole default analysis, so each case
@@ -30,7 +30,7 @@ func TestTextOperandFindings(t *testing.T) {
 		{"in a call argument", `message("a" * 2)`, []Finding{textOperandAt(1, "*", `"a"`)}},
 		// A quote in the target index comes before the first =, so the line
 		// is one expression and quirk 42 speaks for it.
-		{"in a target index it keeps quirk 42", `arr[2 * "1"] = 0`, []Finding{{1, Error, "A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =."}}},
+		{"in a target index it keeps quirk 42", `arr[2 * "1"] = 0`, []Finding{{1, Error, "A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =.", CheckFirstEqualsSplit}}},
 		{"in a case match", "selectCase x\ncase \"a\" - 1\ny = 1\nendSelect", []Finding{textOperandAt(2, "-", `"a"`)}},
 		{"in an is tail", "selectCase x\ncase is > \"b\" * 2\ny = 1\nendSelect", []Finding{textOperandAt(2, "*", `"b"`)}},
 		// A leading minus is subtraction from zero, a group around text is

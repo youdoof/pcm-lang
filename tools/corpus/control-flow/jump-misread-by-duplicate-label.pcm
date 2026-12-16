@@ -19,4 +19,4 @@ part:
 goto part
 part:
 
-// expect: 14: warning: This goto lands on the label loop at line 8, not the nearer one at line 13: a jump back finds the first label with that text. Give the two labels different names.
+// expect: 14: warning: This goto lands on the label loop at line 8, not the nearer one at line 13: a jump back finds the first label with that text. Give the two labels different names. [goto-repeated-label]

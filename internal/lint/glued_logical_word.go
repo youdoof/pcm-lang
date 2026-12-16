@@ -25,7 +25,7 @@ func gluedLogicalWordFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkExprLines(tree, func(stmt *syntax.Stmt, _ sourceLine, units []*syntax.Expr) {
 		if word, before, found := gluedLogicalWordFirst(units); found {
-			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(gluedLogicalWordMessage, word, neighborName(before), word)})
+			findings = append(findings, Finding{stmt.Line, Error, fmt.Sprintf(gluedLogicalWordMessage, word, neighborName(before), word), CheckGluedLogicalWord})
 		}
 	})
 	return findings

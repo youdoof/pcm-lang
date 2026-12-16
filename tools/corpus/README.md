@@ -47,16 +47,17 @@ Every fragment declares its expectations. Annotations are PCM comments, count
 as physical lines like any other comment, and must start at column 1:
 
 ```
-// expect: <line>: <kind>: <exact message>
+// expect: <line>: <kind>: <exact message> [<check-name>]
 // expect: none
 // flags: --extra-warnings --external-params
 ```
 
 - `<line>` is the physical line number the finding reports.
 - `<kind>` is `error`, `warning`, or `advisory`.
-- `<message>` must match the finding text exactly. A deliberate wording change
-  updates the fragment in the same change that updates the guide and the
-  acceptance manifest.
+- `<message>` must match the finding text exactly, ending with the finding's
+  check name in square brackets, as `pcm-lint` prints it. A deliberate wording
+  change updates the fragment in the same change that updates the guide and
+  the acceptance manifest.
 - `// expect: none` pins a fragment that must stay silent. Every fragment needs
   either at least one `expect` line or the explicit `none`; a missing
   annotation is a harness error, not silence by default.
@@ -77,7 +78,7 @@ Example:
 for bin = 1 to 3
 next
 
-// expect: 3: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.
+// expect: 3: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next. [malformed-next]
 ```
 
 ## Run it

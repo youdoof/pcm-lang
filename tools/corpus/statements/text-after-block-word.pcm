@@ -23,11 +23,11 @@ Else total = 0
 endif // a comment
 repeat = 3
 
-// expect: 9: error: This else line has text after else. Move it to its own line inside the else branch.
-// expect: 11: error: This endif line has text after endif. Move it to its own line after the block, or remove it.
-// expect: 12: error: This repeat line has text after repeat. Move it to its own line inside the loop.
-// expect: 16: error: This else line has text after else. Move it to its own line inside the else branch.
-// expect: 17: error: This endif line has text after endif. Move it to its own line after the block, or remove it.
-// expect: 22: warning: This Else is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else.
-// expect: 24: error: This repeat line has text after repeat. Move it to its own line inside the loop.
-// expect: 24: error: Missing until for this repeat block.
+// expect: 9: error: This else line has text after else. Move it to its own line inside the else branch. [text-after-block-word]
+// expect: 11: error: This endif line has text after endif. Move it to its own line after the block, or remove it. [text-after-block-word]
+// expect: 12: error: This repeat line has text after repeat. Move it to its own line inside the loop. [text-after-block-word]
+// expect: 16: error: This else line has text after else. Move it to its own line inside the else branch. [text-after-block-word]
+// expect: 17: error: This endif line has text after endif. Move it to its own line after the block, or remove it. [text-after-block-word]
+// expect: 22: warning: This Else is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else. [miscased-if-word]
+// expect: 24: error: This repeat line has text after repeat. Move it to its own line inside the loop. [text-after-block-word]
+// expect: 24: error: Missing until for this repeat block. [unclosed-block]

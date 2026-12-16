@@ -19,10 +19,10 @@ endif
 repeat
 until (a > 0)or(b > 0)
 
-// expect: 9: error: The and is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and.
-// expect: 10: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or.
-// expect: 11: error: The and is glued to the ] on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and.
-// expect: 12: error: The or is glued to the " on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or.
-// expect: 13: error: The and is glued to the tab on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and.
-// expect: 17: error: The AND is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the AND.
-// expect: 20: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or.
+// expect: 9: error: The and is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and. [glued-logical-word]
+// expect: 10: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or. [glued-logical-word]
+// expect: 11: error: The and is glued to the ] on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and. [glued-logical-word]
+// expect: 12: error: The or is glued to the " on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or. [glued-logical-word]
+// expect: 13: error: The and is glued to the tab on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and. [glued-logical-word]
+// expect: 17: error: The AND is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the AND. [glued-logical-word]
+// expect: 20: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or. [glued-logical-word]

@@ -24,7 +24,7 @@ func unterminatedStringFindings(tree *syntax.Tree) []Finding {
 				if stmt.CommentInString {
 					message = commentInStringMessage
 				}
-				findings = append(findings, Finding{Line: stmt.Line, Kind: Error, Message: message})
+				findings = append(findings, Finding{Line: stmt.Line, Kind: Error, Message: message, Check: CheckUnterminatedString})
 			}
 			walk(stmt.Body)
 			walk(stmt.ElseBody)

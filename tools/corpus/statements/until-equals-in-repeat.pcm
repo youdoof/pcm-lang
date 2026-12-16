@@ -24,7 +24,7 @@ count = count + 1
 until x == 3
 until = 3
 
-// expect: 12: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.
-// expect: 15: error: The condition of this until line, =3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.
-// expect: 18: error: The condition of this until line, == 3, is not one expression. Write the condition as one expression, such as count > 0.
-// expect: 21: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.
+// expect: 12: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until. [malformed-condition]
+// expect: 15: error: The condition of this until line, =3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until. [malformed-condition]
+// expect: 18: error: The condition of this until line, == 3, is not one expression. Write the condition as one expression, such as count > 0. [malformed-condition]
+// expect: 21: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until. [malformed-condition]

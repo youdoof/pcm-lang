@@ -7,19 +7,19 @@ import (
 
 func TestLabelReachabilityAnalyze(t *testing.T) {
 	noLabel := func(line int, destination string) Finding {
-		return Finding{line, Error, fmt.Sprintf("This goto names %s, but no label in the script has that text. Add the label at the top level, or correct the destination.", destination)}
+		return Finding{line, Error, fmt.Sprintf("This goto names %s, but no label in the script has that text. Add the label at the top level, or correct the destination.", destination), CheckUnknownLabel}
 	}
 	caseOnly := func(line int, destination string, labelLine int, label string) Finding {
-		return Finding{line, Error, fmt.Sprintf("This goto names %s, but the label at line %d is %s, and a jump matches label text exactly, case included. Write goto %s, or rename the label.", destination, labelLine, label, label)}
+		return Finding{line, Error, fmt.Sprintf("This goto names %s, but the label at line %d is %s, and a jump matches label text exactly, case included. Write goto %s, or rename the label.", destination, labelLine, label, label), CheckUnknownLabel}
 	}
 	inBlock := func(line int, label string, labelLine int, block string) Finding {
-		return Finding{line, Warning, fmt.Sprintf("The label %s at line %d is inside %s, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block.", label, labelLine, block)}
+		return Finding{line, Warning, fmt.Sprintf("The label %s at line %d is inside %s, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block.", label, labelLine, block), CheckGotoIntoBlock}
 	}
 	misread := func(line int, label string, landing, nearer int) Finding {
-		return Finding{line, Warning, fmt.Sprintf("This goto lands on the label %s at line %d, not the nearer one at line %d: a jump back finds the first label with that text. Give the two labels different names.", label, landing, nearer)}
+		return Finding{line, Warning, fmt.Sprintf("This goto lands on the label %s at line %d, not the nearer one at line %d: a jump back finds the first label with that text. Give the two labels different names.", label, landing, nearer), CheckGotoRepeatedLabel}
 	}
 	noWayOut := func(line int, label string, labelLine int) Finding {
-		return Finding{line, Warning, fmt.Sprintf("This goto jumps back to the label %s at line %d with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump.", label, labelLine)}
+		return Finding{line, Warning, fmt.Sprintf("This goto jumps back to the label %s at line %d with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump.", label, labelLine), CheckGotoBackWithoutExit}
 	}
 	tests := []struct {
 		name   string
@@ -37,7 +37,7 @@ func TestLabelReachabilityAnalyze(t *testing.T) {
 		{"a goto inside a block with no label", "if ready then\ngoto done\nendif", []Finding{noLabel(2, "done")}},
 		{"a goto that never runs is still reported", "goto done\ngoto nowhere\ndone:", []Finding{noLabel(2, "nowhere")}},
 		{"a degraded goto keeps quirk 21 alone", "goto a b", []Finding{
-			{1, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto."},
+			{1, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto.", CheckMalformedGoto},
 		}},
 
 		// Quirk 70: the only matching labels sit where the goto cannot reach.
@@ -53,17 +53,17 @@ func TestLabelReachabilityAnalyze(t *testing.T) {
 		{"a forward jump within one branch", "if a then\ngoto in\nx = 1\nin:\nendif", nil},
 		{"a jump out to an enclosing list", "if a then\ngoto out\nendif\nout:", nil},
 		{"a jump back within a loop body (quirk 87 alone)", "for i = 1 to 3\nin:\ngoto in\nnext i", []Finding{
-			{3, Warning, "This goto lands on the label in at line 2 only on the next pass of the for at line 1: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass."},
+			{3, Warning, "This goto lands on the label in at line 2 only on the next pass of the for at line 1: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass.", CheckGotoBackInLoopBody},
 		}},
 		{"a jump back within a repeat body (quirk 87 alone)", "repeat\nin:\nif a then\ngoto in\nendif\nuntil b", []Finding{
-			{4, Warning, "This goto lands on the label in at line 2 only on the next pass of the repeat at line 1: the rest of this pass is skipped, and the until condition is still tested before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass."},
+			{4, Warning, "This goto lands on the label in at line 2 only on the next pass of the repeat at line 1: the rest of this pass is skipped, and the until condition is still tested before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass.", CheckGotoBackInLoopBody},
 		}},
 		{"a backward jump to a top-level label", "top:\nif a then\ngoto top\nendif", nil},
 		{"a label in a block that never closes yields", "goto in\nif a then\nin:", []Finding{
-			{2, Error, "Missing endif for this if block."},
+			{2, Error, "Missing endif for this if block.", CheckUnclosedBlock},
 		}},
 		{"a label in a block nested in one that never closes yields", "goto in\nfor i = 1 to 2\nif a then\nin:\nendif", []Finding{
-			{2, Error, "Missing next for this for block."},
+			{2, Error, "Missing next for this for block.", CheckUnclosedBlock},
 		}},
 
 		// Quirk 71: a jump back lands on the first copy of a repeated label.
@@ -78,7 +78,7 @@ func TestLabelReachabilityAnalyze(t *testing.T) {
 		{"a jump back to the line before", "ready:\ngoto ready", []Finding{noWayOut(2, "ready", 1)}},
 		{"a jump back over blocks with no goto", "top:\nif a then\nx = 1\nendif\nfor i = 1 to 2\nnext i\ngoto top", []Finding{noWayOut(7, "top", 1)}},
 		{"a goto with no destination sets no way out", "top:\ngoto\ngoto top", []Finding{
-			{2, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto."},
+			{2, Warning, "A goto needs exactly one destination: a label name or a number. Write the destination after goto.", CheckMalformedGoto},
 			noWayOut(3, "top", 1),
 		}},
 		{"a jump back with an exit between", "top:\nif a then\ngoto out\nendif\ngoto top\nout:", nil},

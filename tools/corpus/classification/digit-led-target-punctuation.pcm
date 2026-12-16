@@ -15,10 +15,10 @@
 offset = 2.5
 offset2 = 3
 
-// expect: 6: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
-// expect: 7: error: The assignment target 2.5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
-// expect: 8: error: The assignment target 2,5offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
-// expect: 9: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
-// expect: 10: error: The assignment target 2.5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
-// expect: 11: error: The assignment target 2-offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.
-// expect: 12: error: The assignment target 2,5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.
+// expect: 6: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
+// expect: 7: error: The assignment target 2.5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
+// expect: 8: error: The assignment target 2,5offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
+// expect: 9: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
+// expect: 10: error: The assignment target 2.5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
+// expect: 11: error: The assignment target 2-offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
+// expect: 12: error: The assignment target 2,5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target. [multi-token-target]

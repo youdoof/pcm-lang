@@ -6,9 +6,11 @@ import (
 )
 
 func TestFunctionDefinitionAnalyze(t *testing.T) {
-	unclosed := func(line int) Finding { return Finding{line, Error, functionDefinitionUnclosedMessage} }
+	unclosed := func(line int) Finding {
+		return Finding{line, Error, functionDefinitionUnclosedMessage, CheckUnclosedFunction}
+	}
 	endInside := func(line, endLine int, block string) Finding {
-		return Finding{line, Warning, fmt.Sprintf("The defineFunctionEnd at line %d is inside %s, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead.", endLine, block)}
+		return Finding{line, Warning, fmt.Sprintf("The defineFunctionEnd at line %d is inside %s, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead.", endLine, block), CheckFunctionEndInBlock}
 	}
 	tests := []struct {
 		name   string
@@ -26,11 +28,11 @@ func TestFunctionDefinitionAnalyze(t *testing.T) {
 		{"a stray end alone is silent", "defineFunctionEnd(0)", nil},
 		{"a later definition after a paired one", "defineFunctionStart(\"A\")\ndefineFunctionEnd(0)\ndefineFunctionStart(\"B\")", []Finding{unclosed(3)}},
 		{"the opener's name is exact-case", "definefunctionStart(\"A\")\nx = 1", []Finding{
-			{1, Error, "definefunctionStart is not a PCM function name, and PCM names are case-sensitive. Write the function as defineFunctionStart."},
+			{1, Error, "definefunctionStart is not a PCM function name, and PCM names are case-sensitive. Write the function as defineFunctionStart.", CheckMiscasedFunction},
 		}},
 		{"the end's name is exact-case", "defineFunctionStart(\"A\")\ndefinefunctionEnd(0)", []Finding{
 			unclosed(1),
-			{2, Error, "definefunctionEnd is not a PCM function name, and PCM names are case-sensitive. Write the function as defineFunctionEnd."},
+			{2, Error, "definefunctionEnd is not a PCM function name, and PCM names are case-sensitive. Write the function as defineFunctionEnd.", CheckMiscasedFunction},
 		}},
 		{"a quoted name is not a call", "label = \"defineFunctionStart(1)\"", nil},
 		{"a quoted end is not a call", "defineFunctionStart(\"A\")\nlabel = \"defineFunctionEnd(0)\"", []Finding{unclosed(1)}},
@@ -60,7 +62,7 @@ func TestFunctionDefinitionAnalyze(t *testing.T) {
 		{"a nested end before a reachable one is silent", "defineFunctionStart(\"A\")\nif a then\ndefineFunctionEnd(0)\nendif\ndefineFunctionEnd(1)", nil},
 		{"an end inside a body block that never closes", "defineFunctionStart(\"A\")\nif a then\nx = 1\ndefineFunctionEnd(x)", []Finding{
 			endInside(1, 4, "the if at line 2"),
-			{2, Error, "Missing endif for this if block."},
+			{2, Error, "Missing endif for this if block.", CheckUnclosedBlock},
 		}},
 	}
 	for _, test := range tests {

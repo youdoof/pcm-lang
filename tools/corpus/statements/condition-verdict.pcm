@@ -40,14 +40,14 @@ endif
 if count > then count = 0
 endif
 
-// expect: 12: error: The condition of this if header, count >, is not one expression. Write the condition as one expression, such as count > 0.
-// expect: 14: error: The condition of this if header, > 0, is not one expression. Write the condition as one expression, such as count > 0.
-// expect: 16: error: The condition of this if header, count and, is not one expression. Write the condition as one expression, such as count > 0.
-// expect: 18: error: The condition of this if header, not, is not one expression. Write the condition as one expression, such as count > 0.
-// expect: 22: error: The condition of this until line, count count, is not one expression. Write the condition as one expression, such as count > 0.
-// expect: 23: error: The test of this selectCase line, count count, is not one expression. Write the test as one expression, such as a name or a call.
-// expect: 32: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.
-// expect: 34: error: This condition uses a single = where PCM compares with ==. Replace = with ==.
-// expect: 36: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>.
-// expect: 38: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
-// expect: 40: error: This if line has text after then. Move it to its own line inside the block.
+// expect: 12: error: The condition of this if header, count >, is not one expression. Write the condition as one expression, such as count > 0. [malformed-condition]
+// expect: 14: error: The condition of this if header, > 0, is not one expression. Write the condition as one expression, such as count > 0. [malformed-condition]
+// expect: 16: error: The condition of this if header, count and, is not one expression. Write the condition as one expression, such as count > 0. [malformed-condition]
+// expect: 18: error: The condition of this if header, not, is not one expression. Write the condition as one expression, such as count > 0. [malformed-condition]
+// expect: 22: error: The condition of this until line, count count, is not one expression. Write the condition as one expression, such as count > 0. [malformed-condition]
+// expect: 23: error: The test of this selectCase line, count count, is not one expression. Write the test as one expression, such as a name or a call. [malformed-condition]
+// expect: 32: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]
+// expect: 34: error: This condition uses a single = where PCM compares with ==. Replace = with ==. [single-equals-in-condition]
+// expect: 36: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>. [merged-operator]
+// expect: 38: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]
+// expect: 40: error: This if line has text after then. Move it to its own line inside the block. [malformed-block-header]

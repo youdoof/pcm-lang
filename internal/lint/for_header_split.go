@@ -23,7 +23,7 @@ func forHeaderSplitFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		if stmt.Kind == syntax.For && forHeaderSplitShifted(forHeaderText(stmt.Text)) {
-			findings = append(findings, Finding{stmt.Line, Warning, forHeaderSplitMessage})
+			findings = append(findings, Finding{stmt.Line, Warning, forHeaderSplitMessage, CheckForHeaderSplit})
 		}
 	})
 	return findings

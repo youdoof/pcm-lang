@@ -54,7 +54,7 @@ func conditionVerdictFinding(stmt *syntax.Stmt) (Finding, bool) {
 	case syntax.Until:
 		where = "until line"
 	case syntax.SelectCase:
-		return Finding{stmt.Line, Error, fmt.Sprintf(testVerdictMessage, stmt.Condition)}, true
+		return Finding{stmt.Line, Error, fmt.Sprintf(testVerdictMessage, stmt.Condition), CheckMalformedCondition}, true
 	}
 	message := fmt.Sprintf(conditionVerdictMessage, where, stmt.Condition)
 	if stmt.Kind == syntax.Until && startsWithLoneEquals(stmt.Condition) {
@@ -62,7 +62,7 @@ func conditionVerdictFinding(stmt *syntax.Stmt) (Finding, bool) {
 		// its condition: say the line closes the loop, not that it assigns.
 		message += untilCloserHint
 	}
-	return Finding{stmt.Line, Error, message}, true
+	return Finding{stmt.Line, Error, message, CheckMalformedCondition}, true
 }
 
 // startsWithLoneEquals reports whether a condition starts with = and not ==.

@@ -19,8 +19,8 @@ e = PM[-0.5]
 f = PX[3.0]
 g = PX[1 + 1]
 
-// expect: 9: warning: The index is the fractional number 2.0; use an integer literal or a parameter with an integer value for the index.
-// expect: 14: warning: The index is the fractional number 2.9; use an integer literal or a parameter with an integer value for the index.
-// expect: 18: advisory: This script may read PM[-0.5] before assigning it. Check that a value is available when this line runs.
-// expect: 19: warning: The index is the fractional number 3.0; use an integer literal or a parameter with an integer value for the index.
-// expect: 19: advisory: This script may read PX[3.0] before assigning it. Check that a value is available when this line runs.
+// expect: 9: warning: The index is the fractional number 2.0; use an integer literal or a parameter with an integer value for the index. [fractional-index]
+// expect: 14: warning: The index is the fractional number 2.9; use an integer literal or a parameter with an integer value for the index. [fractional-index]
+// expect: 18: advisory: This script may read PM[-0.5] before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+// expect: 19: warning: The index is the fractional number 3.0; use an integer literal or a parameter with an integer value for the index. [fractional-index]
+// expect: 19: advisory: This script may read PX[3.0] before assigning it. Check that a value is available when this line runs. [external-parameter-read]

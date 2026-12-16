@@ -8,4 +8,4 @@ repeat pieces = 0 until pieces >= 3
 total = 0
 until total == 0
 
-// expect: 7: error: This repeat line has text after repeat. Move it to its own line inside the loop.
+// expect: 7: error: This repeat line has text after repeat. Move it to its own line inside the loop. [text-after-block-word]

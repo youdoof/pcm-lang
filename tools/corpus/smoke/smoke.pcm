@@ -8,5 +8,5 @@ next
 
 count = 1
 
-// expect: 5: warning: step 0 adds nothing to the index. Use a nonzero step.
-// expect: 7: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.
+// expect: 5: warning: step 0 adds nothing to the index. Use a nonzero step. [zero-step]
+// expect: 7: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next. [malformed-next]

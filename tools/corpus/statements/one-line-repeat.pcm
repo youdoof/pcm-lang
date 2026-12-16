@@ -5,5 +5,5 @@
 repeat pieces = 0 until pieces >= 3
 message(pieces)
 
-// expect: 5: error: This repeat line has text after repeat. Move it to its own line inside the loop.
-// expect: 5: error: Missing until for this repeat block.
+// expect: 5: error: This repeat line has text after repeat. Move it to its own line inside the loop. [text-after-block-word]
+// expect: 5: error: Missing until for this repeat block. [unclosed-block]

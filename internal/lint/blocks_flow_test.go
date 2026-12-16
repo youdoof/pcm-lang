@@ -23,7 +23,7 @@ func TestTerminatorFindingsOverTheTree(t *testing.T) {
 		{
 			name:   "unclosed reliable if",
 			source: "if a then\nx = 1\n",
-			want:   []Finding{{1, Error, "Missing endif for this if block."}},
+			want:   []Finding{{1, Error, "Missing endif for this if block.", CheckUnclosedBlock}},
 		},
 		{
 			name:   "a malformed opener silences its own and its ancestor's kind",
@@ -40,12 +40,12 @@ func TestTerminatorFindingsOverTheTree(t *testing.T) {
 			// blocks by their if and endif lines alone.
 			name:   "a then-less if header pairs like any if",
 			source: "if a then\nif b\nendif\n",
-			want:   []Finding{{1, Error, "Missing endif for this if block."}},
+			want:   []Finding{{1, Error, "Missing endif for this if block.", CheckUnclosedBlock}},
 		},
 		{
 			name:   "other kinds keep reporting around a malformed opener",
 			source: "for i = 1 to 2\nif \"b\n",
-			want:   []Finding{{1, Error, "Missing next for this for block."}},
+			want:   []Finding{{1, Error, "Missing next for this for block.", CheckUnclosedBlock}},
 		},
 		{
 			name:   "uncertain unclosed openings stay silent",
@@ -69,24 +69,24 @@ func TestTerminatorFindingsOverTheTree(t *testing.T) {
 			// closes nothing, so the loop is missing its until.
 			name:   "an until on the repeat line leaves the loop unclosed",
 			source: "repeat x = 1 until done\n",
-			want:   []Finding{{1, Error, "Missing until for this repeat block."}},
+			want:   []Finding{{1, Error, "Missing until for this repeat block.", CheckUnclosedBlock}},
 		},
 		{
 			name:   "a repeat line holding only an until is unclosed",
 			source: "repeat until done\nx = 1\n",
-			want:   []Finding{{1, Error, "Missing until for this repeat block."}},
+			want:   []Finding{{1, Error, "Missing until for this repeat block.", CheckUnclosedBlock}},
 		},
 		{
 			name:   "a repeat with any tail is a reliable opener",
 			source: "REPEAT x = 1\ny = 2\n",
-			want:   []Finding{{1, Error, "Missing until for this repeat block."}},
+			want:   []Finding{{1, Error, "Missing until for this repeat block.", CheckUnclosedBlock}},
 		},
 		{
 			// A later repeat nests inside the one-line opener and takes the
 			// only until, so the outer opener is the one left unclosed.
 			name:   "a later repeat block takes the until and the repeat line stays open",
 			source: "repeat x = 1 until x > 0\nrepeat\ny = 1\nuntil y > 2\n",
-			want:   []Finding{{1, Error, "Missing until for this repeat block."}},
+			want:   []Finding{{1, Error, "Missing until for this repeat block.", CheckUnclosedBlock}},
 		},
 		{
 			name:   "a repeat tail with unclosed quoting stays uncertain",
@@ -214,7 +214,7 @@ func TestTerminatorMismatchOverTheTree(t *testing.T) {
 		{
 			name:   "mismatched next index",
 			source: "for i = 1 to 2\nnext j\n",
-			want:   []Finding{{2, Error, "Expected index i after next to match this for block."}},
+			want:   []Finding{{2, Error, "Expected index i after next to match this for block.", CheckNextIndexMismatch}},
 		},
 		{
 			name:   "non-name for index stays quiet",
@@ -227,17 +227,17 @@ func TestTerminatorMismatchOverTheTree(t *testing.T) {
 		{
 			name:   "missing next",
 			source: "for i = 1 to 2\n",
-			want:   []Finding{{1, Error, "Missing next for this for block."}},
+			want:   []Finding{{1, Error, "Missing next for this for block.", CheckUnclosedBlock}},
 		},
 		{
 			name:   "missing endSelect",
 			source: "selectCase x\n",
-			want:   []Finding{{1, Error, "Missing endSelect for this selectCase block."}},
+			want:   []Finding{{1, Error, "Missing endSelect for this selectCase block.", CheckUnclosedBlock}},
 		},
 		{
 			name:   "missing until",
 			source: "repeat\n",
-			want:   []Finding{{1, Error, "Missing until for this repeat block."}},
+			want:   []Finding{{1, Error, "Missing until for this repeat block.", CheckUnclosedBlock}},
 		},
 	}
 	for _, test := range tests {

@@ -30,7 +30,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "{run_dir}{p}PCM café broken setup:2: error: Missing endif for this if block.\n",
+        "stdout": "{run_dir}{p}PCM café broken setup:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -42,7 +42,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "lf-0bom-0nl.para:2: error: Missing endif for this if block.\n",
+        "stdout": "lf-0bom-0nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -54,7 +54,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "lf-0bom-1nl.para:2: error: Missing endif for this if block.\n",
+        "stdout": "lf-0bom-1nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -66,7 +66,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "lf-1bom-0nl.para:2: error: Missing endif for this if block.\n",
+        "stdout": "lf-1bom-0nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -78,7 +78,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "lf-1bom-1nl.para:2: error: Missing endif for this if block.\n",
+        "stdout": "lf-1bom-1nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -90,7 +90,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "crlf-0bom-0nl.para:2: error: Missing endif for this if block.\n",
+        "stdout": "crlf-0bom-0nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -102,7 +102,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "crlf-0bom-1nl.para:2: error: Missing endif for this if block.\n",
+        "stdout": "crlf-0bom-1nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -114,7 +114,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "crlf-1bom-0nl.para:2: error: Missing endif for this if block.\n",
+        "stdout": "crlf-1bom-0nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -126,7 +126,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "crlf-1bom-1nl.para:2: error: Missing endif for this if block.\n",
+        "stdout": "crlf-1bom-1nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -234,7 +234,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "utf8.para:2: error: Missing endif for this if block.\nlegacy.txt:2: error: Missing endif for this if block.\n",
+        "stdout": "utf8.para:2: error: Missing endif for this if block. [unclosed-block]\nlegacy.txt:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -246,7 +246,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "z.para:1: error: Missing endif for this if block.\nz.para:4: error: Missing until for this repeat block.\na.txt:2: error: Missing endif for this if block.\n",
+        "stdout": "z.para:1: error: Missing endif for this if block. [unclosed-block]\nz.para:4: error: Missing until for this repeat block. [unclosed-block]\na.txt:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -258,7 +258,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "-setup:2: error: Missing endif for this if block.\n",
+        "stdout": "-setup:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -301,7 +301,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "read.txt:3: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "read.txt:3: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -314,7 +314,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "loop.para:5: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "loop.para:5: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -339,7 +339,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "loop-error.para:3: error: Missing endif for this if block.\nloop-error.para: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\njump-error.para:3: error: Missing endif for this if block.\n",
+        "stdout": "loop-error.para:3: error: Missing endif for this if block. [unclosed-block]\nloop-error.para: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\njump-error.para:3: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -351,7 +351,7 @@
       ],
       "expect": {
         "exit": 2,
-        "stdout": "a.txt:2: error: Missing endif for this if block.\n",
+        "stdout": "a.txt:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": "nonexistent-file: error: Cannot read file: file not found.\n"
       }
     },
@@ -363,7 +363,7 @@
       ],
       "expect": {
         "exit": 2,
-        "stdout": "a.txt:2: error: Missing endif for this if block.\n",
+        "stdout": "a.txt:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": "folder: error: Cannot read file: is a directory.\n"
       },
       "expect_windows": {
@@ -378,7 +378,7 @@
       ],
       "expect": {
         "exit": 2,
-        "stdout": "a.txt:2: error: Missing endif for this if block.\n",
+        "stdout": "a.txt:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": "unmapped-1252: error: Cannot decode file: byte 0x81 is unmapped in Windows-1252.\n"
       }
     },
@@ -389,7 +389,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "other-default-rules.txt:3: error: Expected index bin after next to match this for block.\nother-default-rules.txt:4: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n",
+        "stdout": "other-default-rules.txt:3: error: Expected index bin after next to match this for block. [next-index-mismatch]\nother-default-rules.txt:4: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n",
         "stderr": ""
       }
     },
@@ -413,7 +413,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "bypass.txt:1: advisory: This script may read mode before assigning it. Check that a value is available when this line runs.\nbypass.txt:6: advisory: This script may read slot before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "bypass.txt:1: advisory: This script may read mode before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nbypass.txt:6: advisory: This script may read slot before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -424,7 +424,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "unterminated-string.txt:1: error: This string literal has no closing quote.\n",
+        "stdout": "unterminated-string.txt:1: error: This string literal has no closing quote. [unterminated-string]\n",
         "stderr": ""
       }
     },
@@ -435,7 +435,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "two-name-target.txt:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.\n",
+        "stdout": "two-name-target.txt:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target. [two-name-target]\n",
         "stderr": ""
       }
     },
@@ -446,7 +446,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "invalid-assignment-target.txt:3: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.\n",
+        "stdout": "invalid-assignment-target.txt:3: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target. [multi-token-target]\n",
         "stderr": ""
       }
     },
@@ -457,7 +457,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "string-literal-index.txt:1: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.\n",
+        "stdout": "string-literal-index.txt:1: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes. [string-index]\n",
         "stderr": ""
       }
     },
@@ -468,7 +468,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "unbalanced-parentheses.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stdout": "unbalanced-parentheses.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]\n",
         "stderr": ""
       }
     },
@@ -490,7 +490,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "skipped-quoting-parenthesis.txt:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n",
+        "stdout": "skipped-quoting-parenthesis.txt:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]\n",
         "stderr": ""
       }
     },
@@ -501,7 +501,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "malformed-headers.txt:1: error: Missing endif for this if block.\nmalformed-headers.txt:1: error: This if line has text after then. Move it to its own line inside the block.\nmalformed-headers.txt:2: error: The selectCase statement is missing its test expression.\nmalformed-headers.txt:3: error: The until statement is missing its condition.\nmalformed-headers.txt:3: error: This until closes the selectCase block opened at line 2. Close each block with its own closing keyword.\n",
+        "stdout": "malformed-headers.txt:1: error: Missing endif for this if block. [unclosed-block]\nmalformed-headers.txt:1: error: This if line has text after then. Move it to its own line inside the block. [malformed-block-header]\nmalformed-headers.txt:2: error: The selectCase statement is missing its test expression. [malformed-block-header]\nmalformed-headers.txt:3: error: The until statement is missing its condition. [malformed-block-header]\nmalformed-headers.txt:3: error: This until closes the selectCase block opened at line 2. Close each block with its own closing keyword. [stray-closer]\n",
         "stderr": ""
       }
     },
@@ -512,7 +512,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "one-line-repeat.txt:1: error: Missing until for this repeat block.\none-line-repeat.txt:1: error: This repeat line has text after repeat. Move it to its own line inside the loop.\n",
+        "stdout": "one-line-repeat.txt:1: error: Missing until for this repeat block. [unclosed-block]\none-line-repeat.txt:1: error: This repeat line has text after repeat. Move it to its own line inside the loop. [text-after-block-word]\n",
         "stderr": ""
       }
     },
@@ -523,7 +523,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "empty-condition.txt:1: error: The if statement is missing its condition.\n",
+        "stdout": "empty-condition.txt:1: error: The if statement is missing its condition. [malformed-block-header]\n",
         "stderr": ""
       }
     },
@@ -534,7 +534,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "malformed-value.txt:1: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.\n",
+        "stdout": "malformed-value.txt:1: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]\n",
         "stderr": ""
       }
     },
@@ -545,7 +545,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "caseelse-no-case.txt:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case.\ncaseelse-no-case.txt:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n",
+        "stdout": "caseelse-no-case.txt:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case. [case-structure]\ncaseelse-no-case.txt:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse. [case-else-without-case]\n",
         "stderr": ""
       }
     },
@@ -556,7 +556,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "step-zero.txt:1: warning: step 0 adds nothing to the index. Use a nonzero step.\n",
+        "stdout": "step-zero.txt:1: warning: step 0 adds nothing to the index. Use a nonzero step. [zero-step]\n",
         "stderr": ""
       }
     },
@@ -567,7 +567,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "for-header-split.txt:1: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.\nfor-header-split.txt:3: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.\n",
+        "stdout": "for-header-split.txt:1: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]\nfor-header-split.txt:3: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]\n",
         "stderr": ""
       }
     },
@@ -578,7 +578,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "loop-index-reassigned.txt:2: warning: The loop index bin is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.\n",
+        "stdout": "loop-index-reassigned.txt:2: warning: The loop index bin is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body. [loop-index-reassigned]\n",
         "stderr": ""
       }
     },
@@ -589,7 +589,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "quoted-boolean.txt:1: warning: The parameter holds the text \"true\", not a Boolean. Use true or false without quotes.\n",
+        "stdout": "quoted-boolean.txt:1: warning: The parameter holds the text \"true\", not a Boolean. Use true or false without quotes. [quoted-boolean]\n",
         "stderr": ""
       }
     },
@@ -600,7 +600,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "digit-leading-indexed-target.txt:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n",
+        "stdout": "digit-leading-indexed-target.txt:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n",
         "stderr": ""
       }
     },
@@ -611,7 +611,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "digit-leading-target.txt:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target.\n",
+        "stdout": "digit-leading-target.txt:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n",
         "stderr": ""
       }
     },
@@ -622,7 +622,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "comparison-grouping.txt:1: warning: The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands.\n",
+        "stdout": "comparison-grouping.txt:1: warning: The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands. [arithmetic-in-comparison]\n",
         "stderr": ""
       }
     },
@@ -633,7 +633,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "default-quiet.txt:1: warning: This THEN is not read as then: if, then, else and endif are recognized only in lower case, so the condition runs on to the end of the line. Write then.\n",
+        "stdout": "default-quiet.txt:1: warning: This THEN is not read as then: if, then, else and endif are recognized only in lower case, so the condition runs on to the end of the line. Write then. [miscased-if-word]\n",
         "stderr": ""
       }
     },
@@ -668,7 +668,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "case-twins.txt:2: warning: RESULT defines a separate parameter from result; PCM names are case-sensitive.\ncase-twins.txt:4: warning: OFFSET defines a separate parameter from offset; PCM names are case-sensitive.\n",
+        "stdout": "case-twins.txt:2: warning: RESULT defines a separate parameter from result; PCM names are case-sensitive. [case-twin-name]\ncase-twins.txt:4: warning: OFFSET defines a separate parameter from offset; PCM names are case-sensitive. [case-twin-name]\n",
         "stderr": ""
       }
     },
@@ -679,7 +679,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "and-or-mixing.txt:1: error: The > on this line takes the unparenthesized or on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.\n",
+        "stdout": "and-or-mixing.txt:1: error: The > on this line takes the unparenthesized or on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]\n",
         "stderr": ""
       }
     },
@@ -691,7 +691,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "and-or-mixing.txt:1: error: The > on this line takes the unparenthesized or on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.\nand-or-mixing.txt:1: warning: and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit.\n",
+        "stdout": "and-or-mixing.txt:1: error: The > on this line takes the unparenthesized or on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]\nand-or-mixing.txt:1: warning: and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit. [mixed-and-or]\n",
         "stderr": ""
       }
     },
@@ -714,7 +714,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "chained-power.txt:1: warning: Chained ** shares one group on this line; the linter reads 2**3**2 as (2**3)**2. Add parentheses to make the grouping explicit.\n",
+        "stdout": "chained-power.txt:1: warning: Chained ** shares one group on this line; the linter reads 2**3**2 as (2**3)**2. Add parentheses to make the grouping explicit. [chained-power]\n",
         "stderr": ""
       }
     },
@@ -726,7 +726,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-loop.txt:1: advisory: This script may read start before assigning it. Check that a value is available when this line runs.\nadvisory-loop.txt:6: advisory: This script may read total before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "advisory-loop.txt:1: advisory: This script may read start before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-loop.txt:6: advisory: This script may read total before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -738,7 +738,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-loop-header.txt:1: advisory: This script may read i before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "advisory-loop-header.txt:1: advisory: This script may read i before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -750,7 +750,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-repeat.txt:1: advisory: This script may read first before assigning it. Check that a value is available when this line runs.\nadvisory-repeat.txt:3: advisory: This script may read input before assigning it. Check that a value is available when this line runs.\nadvisory-repeat.txt:5: advisory: This script may read ready before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "advisory-repeat.txt:1: advisory: This script may read first before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-repeat.txt:3: advisory: This script may read input before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-repeat.txt:5: advisory: This script may read ready before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -762,7 +762,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "advisory-skips.txt:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign.\nadvisory-skips.txt:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.\nadvisory-skips.txt:4: advisory: This script may read skipped before assigning it. Check that a value is available when this line runs.\nadvisory-skips.txt:5: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\nadvisory-skips.txt:6: advisory: This script may read after before assigning it. Check that a value is available when this line runs.\nadvisory-skips.txt: note: External-parameter analysis did not check the statement at line 2; reads there may be missed.\nadvisory-skips.txt: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\nadvisory-skips.txt: note: External-parameter analysis did not check the statement at line 5; reads there may be missed.\n",
+        "stdout": "advisory-skips.txt:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign. [malformed-value]\nadvisory-skips.txt:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]\nadvisory-skips.txt:4: advisory: This script may read skipped before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-skips.txt:5: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\nadvisory-skips.txt:6: advisory: This script may read after before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-skips.txt: note: External-parameter analysis did not check the statement at line 2; reads there may be missed.\nadvisory-skips.txt: note: External-parameter analysis did not check the statement at line 3; reads there may be missed.\nadvisory-skips.txt: note: External-parameter analysis did not check the statement at line 5; reads there may be missed.\n",
         "stderr": ""
       }
     },
@@ -774,7 +774,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-branch-skips.txt:2: advisory: This script may read beforeLoop before assigning it. Check that a value is available when this line runs.\nadvisory-branch-skips.txt:3: advisory: This script may read mode before assigning it. Check that a value is available when this line runs.\nadvisory-branch-skips.txt:5: advisory: This script may read inSelection before assigning it. Check that a value is available when this line runs.\nadvisory-branch-skips.txt:8: advisory: This script may read covered before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "advisory-branch-skips.txt:2: advisory: This script may read beforeLoop before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-branch-skips.txt:3: advisory: This script may read mode before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-branch-skips.txt:5: advisory: This script may read inSelection before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-branch-skips.txt:8: advisory: This script may read covered before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -786,7 +786,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "advisory-ordering.txt:1: advisory: This script may read initial before assigning it. Check that a value is available when this line runs.\nadvisory-ordering.txt:2: advisory: This script may read low before assigning it. Check that a value is available when this line runs.\nadvisory-ordering.txt:2: advisory: This script may read high before assigning it. Check that a value is available when this line runs.\nadvisory-ordering.txt:3: advisory: This script may read inLoop before assigning it. Check that a value is available when this line runs.\nadvisory-ordering.txt:5: error: Missing endif for this if block.\nadvisory-ordering.txt: note: External-parameter analysis did not check the statement at line 5; reads there may be missed.\n",
+        "stdout": "advisory-ordering.txt:1: advisory: This script may read initial before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-ordering.txt:2: advisory: This script may read low before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-ordering.txt:2: advisory: This script may read high before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-ordering.txt:3: advisory: This script may read inLoop before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-ordering.txt:5: error: Missing endif for this if block. [unclosed-block]\nadvisory-ordering.txt: note: External-parameter analysis did not check the statement at line 5; reads there may be missed.\n",
         "stderr": ""
       }
     },
@@ -798,7 +798,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-never-runs.txt:1: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.\nadvisory-never-runs.txt: note: External-parameter analysis did not check the body of the loop at line 1; the linter's header split leaves its start value empty.\n",
+        "stdout": "advisory-never-runs.txt:1: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]\nadvisory-never-runs.txt: note: External-parameter analysis did not check the body of the loop at line 1; the linter's header split leaves its start value empty.\n",
         "stderr": ""
       }
     },
@@ -810,7 +810,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "advisory-degraded-loop.txt:1: error: The end value of this for header, 8 junk, is not one expression. Write the header as for index = start to end, with an optional step increment.\nadvisory-degraded-loop.txt:2: advisory: This script may read inLoop before assigning it. Check that a value is available when this line runs.\nadvisory-degraded-loop.txt: note: External-parameter analysis did not check the statement at line 1; reads there may be missed.\n",
+        "stdout": "advisory-degraded-loop.txt:1: error: The end value of this for header, 8 junk, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]\nadvisory-degraded-loop.txt:2: advisory: This script may read inLoop before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-degraded-loop.txt: note: External-parameter analysis did not check the statement at line 1; reads there may be missed.\n",
         "stderr": ""
       }
     },
@@ -822,7 +822,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-indexed-read.txt:3: advisory: This script may read PX[9] before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "advisory-indexed-read.txt:3: advisory: This script may read PX[9] before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -834,7 +834,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-indexed-expression.txt:3: advisory: This script may read slot before assigning it. Check that a value is available when this line runs.\nadvisory-indexed-expression.txt:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "advisory-indexed-expression.txt:3: advisory: This script may read slot before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-indexed-expression.txt:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -846,7 +846,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "advisory-string-index.txt:3: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.\nadvisory-string-index.txt:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "advisory-string-index.txt:3: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes. [string-index]\nadvisory-string-index.txt:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -857,7 +857,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "not-pcm.txt:1: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\nnot-pcm.txt:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n",
+        "stdout": "not-pcm.txt:1: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\nnot-pcm.txt:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\n",
         "stderr": ""
       }
     },
@@ -870,7 +870,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "check.pcm1:2: error: Missing endif for this if block.\nCHECK.PCM:2: error: Missing endif for this if block.\ncheck-no-ext:2: error: Missing endif for this if block.\n",
+        "stdout": "check.pcm1:2: error: Missing endif for this if block. [unclosed-block]\nCHECK.PCM:2: error: Missing endif for this if block. [unclosed-block]\ncheck-no-ext:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -940,7 +940,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "verbose-skipped.txt:2: error: This string literal has no closing quote.\nverbose-skipped.txt: note: Coverage: read 3 lines; skipped 1 with unclosed quoting.\nverbose-skipped.txt: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.\n",
+        "stdout": "verbose-skipped.txt:2: error: This string literal has no closing quote. [unterminated-string]\nverbose-skipped.txt: note: Coverage: read 3 lines; skipped 1 with unclosed quoting.\nverbose-skipped.txt: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.\n",
         "stderr": ""
       }
     },
@@ -952,7 +952,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "verbose-dropped.txt:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.\nverbose-dropped.txt:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword.\nverbose-dropped.txt: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.\nverbose-dropped.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\nverbose-dropped.txt: note: Coverage: dropped 2 blocks as uncertain.\n",
+        "stdout": "verbose-dropped.txt:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]\nverbose-dropped.txt:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword. [stray-closer]\nverbose-dropped.txt: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.\nverbose-dropped.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\nverbose-dropped.txt: note: Coverage: dropped 2 blocks as uncertain.\n",
         "stderr": ""
       }
     },
@@ -964,7 +964,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "readme-not-pcm.txt:1: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\nreadme-not-pcm.txt:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\nreadme-not-pcm.txt: note: Coverage: read 2 lines; skipped 0 with unclosed quoting.\nreadme-not-pcm.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\nreadme-not-pcm.txt: note: No PCM block keywords or assignments recognized in this file.\n",
+        "stdout": "readme-not-pcm.txt:1: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\nreadme-not-pcm.txt:2: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\nreadme-not-pcm.txt: note: Coverage: read 2 lines; skipped 0 with unclosed quoting.\nreadme-not-pcm.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\nreadme-not-pcm.txt: note: No PCM block keywords or assignments recognized in this file.\n",
         "stderr": ""
       }
     },
@@ -977,7 +977,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "read.txt:3: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs.\nread.txt: note: Coverage: read 2 lines; skipped 0 with unclosed quoting.\nread.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\n",
+        "stdout": "read.txt:3: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nread.txt: note: Coverage: read 2 lines; skipped 0 with unclosed quoting.\nread.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\n",
         "stderr": ""
       }
     },
@@ -990,7 +990,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "readme-quoted-boolean.txt:1: warning: The parameter holds the text \"true\", not a Boolean. Use true or false without quotes.\nreadme-quoted-boolean.txt: note: Coverage: read 1 line; skipped 0 with unclosed quoting.\nreadme-quoted-boolean.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\n",
+        "stdout": "readme-quoted-boolean.txt:1: warning: The parameter holds the text \"true\", not a Boolean. Use true or false without quotes. [quoted-boolean]\nreadme-quoted-boolean.txt: note: Coverage: read 1 line; skipped 0 with unclosed quoting.\nreadme-quoted-boolean.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\n",
         "stderr": ""
       }
     },
@@ -1002,7 +1002,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "readme-missing-endif.txt:1: error: Missing endif for this if block.\nreadme-missing-endif.txt: note: Coverage: read 1 line; skipped 0 with unclosed quoting.\nreadme-missing-endif.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\n",
+        "stdout": "readme-missing-endif.txt:1: error: Missing endif for this if block. [unclosed-block]\nreadme-missing-endif.txt: note: Coverage: read 1 line; skipped 0 with unclosed quoting.\nreadme-missing-endif.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.\n",
         "stderr": ""
       }
     },
@@ -1014,7 +1014,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "-v:1: error: Missing endif for this if block.\n",
+        "stdout": "-v:1: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -1037,7 +1037,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "readme-missing-endif.txt:1: error: Missing endif for this if block.\n",
+        "stdout": "readme-missing-endif.txt:1: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -1048,7 +1048,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "readme-next-mismatch.txt:2: error: Expected index i after next to match this for block.\n",
+        "stdout": "readme-next-mismatch.txt:2: error: Expected index i after next to match this for block. [next-index-mismatch]\n",
         "stderr": ""
       }
     },
@@ -1059,7 +1059,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "readme-quoted-boolean.txt:1: warning: The parameter holds the text \"true\", not a Boolean. Use true or false without quotes.\n",
+        "stdout": "readme-quoted-boolean.txt:1: warning: The parameter holds the text \"true\", not a Boolean. Use true or false without quotes. [quoted-boolean]\n",
         "stderr": ""
       }
     },
@@ -1070,7 +1070,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "bare-next-closer.txt:4: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.\n",
+        "stdout": "bare-next-closer.txt:4: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next. [malformed-next]\n",
         "stderr": ""
       }
     },
@@ -1081,7 +1081,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "glued-next-closer.txt:4: error: The text after next is not a single index name, so the index name is broken. Name the loop index after next.\n",
+        "stdout": "glued-next-closer.txt:4: error: The text after next is not a single index name, so the index name is broken. Name the loop index after next. [malformed-next]\n",
         "stderr": ""
       }
     },
@@ -1093,7 +1093,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "broken-loop-clean-header.txt:2: error: Missing next for this for block.\n",
+        "stdout": "broken-loop-clean-header.txt:2: error: Missing next for this for block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -1104,7 +1104,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "next-shapes-top-level.txt:2: error: This next closes no open for loop. Remove it or add the loop it should close.\nnext-shapes-top-level.txt:4: error: This next closes no open for loop. Remove it or add the loop it should close.\n",
+        "stdout": "next-shapes-top-level.txt:2: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]\nnext-shapes-top-level.txt:4: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]\n",
         "stderr": ""
       }
     },
@@ -1115,7 +1115,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "condition-equals.txt:1: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n",
+        "stdout": "condition-equals.txt:1: error: This condition uses a single = where PCM compares with ==. Replace = with ==. [single-equals-in-condition]\n",
         "stderr": ""
       }
     },
@@ -1126,7 +1126,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "condition-equals-until.txt:4: error: This condition uses a single = where PCM compares with ==. Replace = with ==.\n",
+        "stdout": "condition-equals-until.txt:4: error: This condition uses a single = where PCM compares with ==. Replace = with ==. [single-equals-in-condition]\n",
         "stderr": ""
       }
     },
@@ -1148,7 +1148,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "elseif.txt:3: error: PCM has no elseif; nest an if inside else to test another condition in the alternative branch.\n",
+        "stdout": "elseif.txt:3: error: PCM has no elseif; nest an if inside else to test another condition in the alternative branch. [elseif-line]\n",
         "stderr": ""
       }
     },
@@ -1159,7 +1159,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "bare-condition.txt:1: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.\nbare-condition.txt:3: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.\n",
+        "stdout": "bare-condition.txt:1: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression. [non-boolean-condition]\nbare-condition.txt:3: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression. [non-boolean-condition]\n",
         "stderr": ""
       }
     },
@@ -1170,7 +1170,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "case-structure.txt:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\ncase-structure.txt:4: error: This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse.\ncase-structure.txt:4: error: This case range 6 to 3 runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values.\ncase-structure.txt:10: warning: The case value 2 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate.\ncase-structure.txt:13: error: This selection has no case branch, so only its caseElse can run. Add at least one case.\ncase-structure.txt:14: error: This caseElse carries text after it; the documented form is caseElse alone. Remove the text.\ncase-structure.txt:14: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n",
+        "stdout": "case-structure.txt:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse. [case-else-without-case]\ncase-structure.txt:4: error: This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse. [case-structure]\ncase-structure.txt:4: error: This case range 6 to 3 runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values. [reversed-case-range]\ncase-structure.txt:10: warning: The case value 2 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate. [duplicate-case-value]\ncase-structure.txt:13: error: This selection has no case branch, so only its caseElse can run. Add at least one case. [case-structure]\ncase-structure.txt:14: error: This caseElse carries text after it; the documented form is caseElse alone. Remove the text. [case-structure]\ncase-structure.txt:14: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse. [case-else-without-case]\n",
         "stderr": ""
       }
     },
@@ -1181,7 +1181,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "goto-target.txt:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.\n",
+        "stdout": "goto-target.txt:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]\n",
         "stderr": ""
       }
     },
@@ -1192,7 +1192,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "fractional-index.txt:1: warning: The index is the fractional number 4.9; use an integer literal or a parameter with an integer value for the index.\n",
+        "stdout": "fractional-index.txt:1: warning: The index is the fractional number 4.9; use an integer literal or a parameter with an integer value for the index. [fractional-index]\n",
         "stderr": ""
       }
     },
@@ -1215,7 +1215,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "extra-flip.txt:1: warning: The name nextRun starts with the spelling of the keyword next. Rename it if the overlap was not intended.\nextra-flip.txt:2: warning: The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.\nextra-flip.txt:3: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.\n",
+        "stdout": "extra-flip.txt:1: warning: The name nextRun starts with the spelling of the keyword next. Rename it if the overlap was not intended. [keyword-prefix-name]\nextra-flip.txt:2: warning: The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword. [keyword-as-name]\nextra-flip.txt:3: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches. [surplus-closer]\n",
         "stderr": ""
       }
     },
@@ -1227,7 +1227,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-jump-walk.txt:5: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "advisory-jump-walk.txt:5: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -1239,7 +1239,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "advisory-select.txt:1: advisory: This script may read mode before assigning it. Check that a value is available when this line runs.\nadvisory-select.txt:3: advisory: This script may read inCase before assigning it. Check that a value is available when this line runs.\nadvisory-select.txt:5: advisory: This script may read otherwise before assigning it. Check that a value is available when this line runs.\n",
+        "stdout": "advisory-select.txt:1: advisory: This script may read mode before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-select.txt:3: advisory: This script may read inCase before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nadvisory-select.txt:5: advisory: This script may read otherwise before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n",
         "stderr": ""
       }
     },
@@ -1250,7 +1250,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "unclosed-bracket.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stdout": "unclosed-bracket.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]\n",
         "stderr": ""
       }
     },
@@ -1262,7 +1262,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "unclosed-bracket.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stdout": "unclosed-bracket.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]\n",
         "stderr": ""
       }
     },
@@ -1274,7 +1274,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "unbalanced-parentheses.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends.\n",
+        "stdout": "unbalanced-parentheses.txt:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]\n",
         "stderr": ""
       }
     },
@@ -1286,7 +1286,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "surplus-closer-bracket.txt:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.\n",
+        "stdout": "surplus-closer-bracket.txt:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches. [surplus-closer]\n",
         "stderr": ""
       }
     },
@@ -1297,7 +1297,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "sign-after-operator.txt:1: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1).\nsign-after-operator.txt:2: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1).\nsign-after-operator.txt:3: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1).\n",
+        "stdout": "sign-after-operator.txt:1: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1). [sign-after-operator]\nsign-after-operator.txt:2: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1). [sign-after-operator]\nsign-after-operator.txt:3: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1). [sign-after-operator]\n",
         "stderr": ""
       }
     },
@@ -1308,7 +1308,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "truth-grouping.txt:1: error: The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.\ntruth-grouping.txt:3: error: The + on this line takes the unparenthesized < on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own.\n",
+        "stdout": "truth-grouping.txt:1: error: The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]\ntruth-grouping.txt:3: error: The + on this line takes the unparenthesized < on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]\n",
         "stderr": ""
       }
     },
@@ -1319,7 +1319,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "misplaced-not.txt:1: error: The not after the operator and is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a and (not b).\nmisplaced-not.txt:2: error: The not after the operator or is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a or (not b).\nmisplaced-not.txt:4: error: The not after the operator + is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a + (not b).\n",
+        "stdout": "misplaced-not.txt:1: error: The not after the operator and is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a and (not b). [not-after-operator]\nmisplaced-not.txt:2: error: The not after the operator or is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a or (not b). [not-after-operator]\nmisplaced-not.txt:4: error: The not after the operator + is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a + (not b). [not-after-operator]\n",
         "stderr": ""
       }
     },
@@ -1330,7 +1330,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "misplaced-not-warning.txt:1: warning: The not on this line negates only the operand after it, so the > then works on that result. Write the negation around the whole expression, as in not (x > 0).\nmisplaced-not-warning.txt:2: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0).\n",
+        "stdout": "misplaced-not-warning.txt:1: warning: The not on this line negates only the operand after it, so the > then works on that result. Write the negation around the whole expression, as in not (x > 0). [not-before-comparison]\nmisplaced-not-warning.txt:2: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0). [not-before-comparison]\n",
         "stderr": ""
       }
     },
@@ -1341,7 +1341,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "glued-logical-word.txt:1: error: The and is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and.\nglued-logical-word.txt:4: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or.\n",
+        "stdout": "glued-logical-word.txt:1: error: The and is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and. [glued-logical-word]\nglued-logical-word.txt:4: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or. [glued-logical-word]\n",
         "stderr": ""
       }
     },
@@ -1352,7 +1352,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "case-bounds.txt:4: error: The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1).\ncase-bounds.txt:8: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1).\n",
+        "stdout": "case-bounds.txt:4: error: The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1). [case-bound-operator]\ncase-bounds.txt:8: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1). [case-bound-operator]\n",
         "stderr": ""
       }
     },
@@ -1363,7 +1363,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "index-shapes.txt:1: error: The name grid has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.\nindex-shapes.txt:3: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name.\n",
+        "stdout": "index-shapes.txt:1: error: The name grid has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]\nindex-shapes.txt:3: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]\n",
         "stderr": ""
       }
     },
@@ -1374,7 +1374,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "text-operand.txt:1: warning: The - has text as an operand, (\"Count: \" + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.\ntext-operand.txt:3: warning: The * has text as an operand, \"5\", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.\n",
+        "stdout": "text-operand.txt:1: warning: The - has text as an operand, (\"Count: \" + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]\ntext-operand.txt:3: warning: The * has text as an operand, \"5\", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]\n",
         "stderr": ""
       }
     },
@@ -1385,7 +1385,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "number-spellings.txt:1: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001.\nnumber-spellings.txt:3: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5.\n",
+        "stdout": "number-spellings.txt:1: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001. [number-spelling]\nnumber-spellings.txt:3: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]\n",
         "stderr": ""
       }
     },
@@ -1396,7 +1396,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "reversed-for-range.txt:1: warning: This for range 5 to 1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step.\n",
+        "stdout": "reversed-for-range.txt:1: warning: This for range 5 to 1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step. [reversed-for-range]\n",
         "stderr": ""
       }
     },
@@ -1407,7 +1407,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "jump-back-inside-loop-body.txt:6: warning: This goto lands on the label retry at line 3 only on the next pass of the for at line 2: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass.\n",
+        "stdout": "jump-back-inside-loop-body.txt:6: warning: This goto lands on the label retry at line 3 only on the next pass of the for at line 2: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass. [goto-back-in-loop-body]\n",
         "stderr": ""
       }
     }

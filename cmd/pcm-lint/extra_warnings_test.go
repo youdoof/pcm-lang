@@ -8,7 +8,7 @@ import (
 const andOrGroupingMessage = "and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit."
 
 func caseTwin(path string, line int, later, earlier string) string {
-	return fmt.Sprintf("%s:%d: warning: %s defines a separate parameter from %s; PCM names are case-sensitive.\n", path, line, later, earlier)
+	return fmt.Sprintf("%s:%d: warning: %s defines a separate parameter from %s; PCM names are case-sensitive. [case-twin-name]\n", path, line, later, earlier)
 }
 
 func TestLintAndOrMixing(t *testing.T) {
@@ -22,19 +22,19 @@ flag = ready OR low AND high
 	// The until at line 4 closes no open block: the structural quirk
 	// finding is an error, and it fires without -x as well.
 	checkRun(t, dir, []string{"mixed.para"},
-		"mixed.para:4: error: This until closes no open block. Remove it or add the block it should close.\n", "", 1)
+		"mixed.para:4: error: This until closes no open block. Remove it or add the block it should close. [stray-closer]\n", "", 1)
 	checkRun(t, dir, []string{"-x", "mixed.para"},
-		warning("mixed.para", 1, andOrGroupingMessage)+
-			warning("mixed.para", 2, andOrGroupingMessage)+
-			"mixed.para:4: error: This until closes no open block. Remove it or add the block it should close.\n"+
-			warning("mixed.para", 4, andOrGroupingMessage)+
-			warning("mixed.para", 5, andOrGroupingMessage), "", 1)
+		warning("mixed.para", 1, andOrGroupingMessage, "mixed-and-or")+
+			warning("mixed.para", 2, andOrGroupingMessage, "mixed-and-or")+
+			"mixed.para:4: error: This until closes no open block. Remove it or add the block it should close. [stray-closer]\n"+
+			warning("mixed.para", 4, andOrGroupingMessage, "mixed-and-or")+
+			warning("mixed.para", 5, andOrGroupingMessage, "mixed-and-or"), "", 1)
 	checkRun(t, dir, []string{"--extra-warnings", "mixed.para"},
-		warning("mixed.para", 1, andOrGroupingMessage)+
-			warning("mixed.para", 2, andOrGroupingMessage)+
-			"mixed.para:4: error: This until closes no open block. Remove it or add the block it should close.\n"+
-			warning("mixed.para", 4, andOrGroupingMessage)+
-			warning("mixed.para", 5, andOrGroupingMessage), "", 1)
+		warning("mixed.para", 1, andOrGroupingMessage, "mixed-and-or")+
+			warning("mixed.para", 2, andOrGroupingMessage, "mixed-and-or")+
+			"mixed.para:4: error: This until closes no open block. Remove it or add the block it should close. [stray-closer]\n"+
+			warning("mixed.para", 4, andOrGroupingMessage, "mixed-and-or")+
+			warning("mixed.para", 5, andOrGroupingMessage, "mixed-and-or"), "", 1)
 }
 
 func TestLintAndOrGroupedStaysQuiet(t *testing.T) {
@@ -64,10 +64,10 @@ scaled = 2**3**(-2)
 	// A warning-only run still exits 0, and without -x the check is silent.
 	checkRun(t, dir, []string{"power.para"}, "", "", 0)
 	checkRun(t, dir, []string{"-x", "power.para"},
-		warning("power.para", 1, powerGroupingMessage)+
-			warning("power.para", 2, powerGroupingMessage)+
-			warning("power.para", 3, powerGroupingMessage)+
-			warning("power.para", 5, powerGroupingMessage), "", 0)
+		warning("power.para", 1, powerGroupingMessage, "chained-power")+
+			warning("power.para", 2, powerGroupingMessage, "chained-power")+
+			warning("power.para", 3, powerGroupingMessage, "chained-power")+
+			warning("power.para", 5, powerGroupingMessage, "chained-power"), "", 0)
 }
 
 func TestLintUngroupedPowersStayQuiet(t *testing.T) {
@@ -129,19 +129,19 @@ func TestLintClosingWordsAsNames(t *testing.T) {
 	writeScript(t, dir, "inblock.para", "repeat\n    tries = 1\nuntil = 3\nselectCase k\ncase = 1\n    tray = 2\nendSelect\nif ready then\n    tray = 1\nelse = 1\n    tray = 2\nendif\n")
 	name := func(line int, word, block string) string {
 		return warning("top.para", line, "The name "+word+" is spelled like the keyword "+word+"; inside an open "+block+
-			" block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.")
+			" block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword.", "keyword-as-name")
 	}
 	statement := func(line int, word string) string {
-		return warning("inblock.para", line, "This line is read as the "+word+" statement, not an assignment to a name. Use a name that is not spelled like a keyword.")
+		return warning("inblock.para", line, "This line is read as the "+word+" statement, not an assignment to a name. Use a name that is not spelled like a keyword.", "keyword-as-name")
 	}
 	// Inside an open if, else = 1 is the else branch word with text after
 	// it (quirk 49); inside an open selectCase, case = 1 is a case whose
 	// match starts with a comparison operator and has no is (quirk 50).
 	// until = 3 inside its repeat closes the loop with a condition that is
 	// not one expression: quirk 67 reports it by default (ticket 65).
-	untilCloser := "inblock.para:3: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until.\n"
-	caseMissingIs := "inblock.para:5: error: This case match = 1 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 1.\n"
-	elseTail := "inblock.para:10: error: This else line has text after else. Move it to its own line inside the else branch.\n"
+	untilCloser := "inblock.para:3: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until. [malformed-condition]\n"
+	caseMissingIs := "inblock.para:5: error: This case match = 1 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 1. [case-comparison-without-is]\n"
+	elseTail := "inblock.para:10: error: This else line has text after else. Move it to its own line inside the else branch. [text-after-block-word]\n"
 	checkRun(t, dir, []string{"top.para", "inblock.para"}, untilCloser+caseMissingIs+elseTail, "", 1)
 	checkRun(t, dir, []string{"-x", "top.para", "inblock.para"},
 		name(1, "until", "repeat")+

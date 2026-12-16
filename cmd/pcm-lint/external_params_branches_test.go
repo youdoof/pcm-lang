@@ -74,7 +74,7 @@ message(shared, alsoShared, uncertain)
 	// The spaced sign after < is quirk 74's error; the advisory still reads
 	// the comparison as unknown, so the proof's uncertain branch stays.
 	checkRun(t, dir, []string{"--external-params", "signed"},
-		"signed:11: error: The minus after the operator < is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a < (-1).\n"+
+		"signed:11: error: The minus after the operator < is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a < (-1). [sign-after-operator]\n"+
 			advisory("signed", 16, "uncertain"), "", 1)
 }
 
@@ -111,18 +111,18 @@ endif
 message(covered, selected, last, afterJoin)
 `)
 
-	defaultFinding := "stopped:5: error: Expected index index after next to match this for block.\n" +
+	defaultFinding := "stopped:5: error: Expected index index after next to match this for block. [next-index-mismatch]\n" +
 		// Line 19's call carries an empty argument, so the line forms no
 		// expression: quirk 37's value-slot error reports it.
-		"stopped:19: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"
+		"stopped:19: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\n"
 	checkRun(t, dir, []string{"stopped"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "stopped"},
 		advisory("stopped", 2, "beforeLoop")+advisory("stopped", 3, "low")+
 			advisory("stopped", 3, "high")+advisory("stopped", 4, "inLoop")+
-			"stopped:5: error: Expected index index after next to match this for block.\n"+
+			"stopped:5: error: Expected index index after next to match this for block. [next-index-mismatch]\n"+
 			advisory("stopped", 7, "onOtherBranch")+
 			advisory("stopped", 13, "mode")+advisory("stopped", 15, "inSelection")+
-			"stopped:19: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\").\n"+
+			"stopped:19: error: This command line does not form one expression. Write one expression, such as a call like message(\"ready\"). [malformed-value]\n"+
 			advisory("stopped", 20, "afterMalformed")+
 			advisory("stopped", 22, "beforeJoin")+
 			advisory("stopped", 25, "beforeOpaque")+advisory("stopped", 25, "arg")+
@@ -143,7 +143,7 @@ message(afterBranch)
 `)
 	checkRun(t, dir, []string{"--external-params", "upper"},
 		advisory("upper", 2, "beforeMarker")+
-			"upper:3: warning: This ELSE is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else.\n"+
+			"upper:3: warning: This ELSE is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else. [miscased-if-word]\n"+
 			advisory("upper", 4, "unsupportedBody")+
 			advisory("upper", 6, "afterBranch")+stopNote("upper", 3), "", 0)
 }
@@ -159,7 +159,7 @@ message(shared)
 `)
 	checkRun(t, dir, []string{"--external-params", "else-detail"},
 		advisory("else-detail", 2, "left")+
-			"else-detail:3: error: This else line has text after else. Move it to its own line inside the else branch.\n"+
+			"else-detail:3: error: This else line has text after else. Move it to its own line inside the else branch. [text-after-block-word]\n"+
 			advisory("else-detail", 4, "right"), "", 1)
 }
 

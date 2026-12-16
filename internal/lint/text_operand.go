@@ -20,7 +20,7 @@ func textOperandFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkExprLines(tree, func(stmt *syntax.Stmt, _ sourceLine, units []*syntax.Expr) {
 		if op, operand, found := textOperandFirst(units); found {
-			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(textOperandMessage, op, operand)})
+			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(textOperandMessage, op, operand), CheckTextInArithmetic})
 		}
 	})
 	return findings

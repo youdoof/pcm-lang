@@ -5,30 +5,30 @@ import (
 	"testing"
 )
 
-func warning(path string, line int, message string) string {
-	return fmt.Sprintf("%s:%d: warning: %s\n", path, line, message)
+func warning(path string, line int, message, check string) string {
+	return fmt.Sprintf("%s:%d: warning: %s [%s]\n", path, line, message, check)
 }
 
 func TestLintStepZeroWarns(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "step-zero.para", "for bin = 2 to 8 step 0\nmessage(bin)\nnext bin\n")
 	checkRun(t, dir, []string{"step-zero.para"},
-		warning("step-zero.para", 1, "step 0 adds nothing to the index. Use a nonzero step."), "", 0)
+		warning("step-zero.para", 1, "step 0 adds nothing to the index. Use a nonzero step.", "zero-step"), "", 0)
 }
 
 func TestLintStepZeroKeywordCasing(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "cased", "FOR bin = 2 TO 8 STEP 0\nnext bin\n")
 	checkRun(t, dir, []string{"cased"},
-		warning("cased", 1, "step 0 adds nothing to the index. Use a nonzero step."), "", 0)
+		warning("cased", 1, "step 0 adds nothing to the index. Use a nonzero step.", "zero-step"), "", 0)
 }
 
 func TestLintStepZeroWarnsWithoutCloser(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "unclosed", "for bin = 2 to 8 step 0\nmessage(bin)\n")
 	checkRun(t, dir, []string{"unclosed"},
-		"unclosed:1: error: Missing next for this for block.\n"+
-			warning("unclosed", 1, "step 0 adds nothing to the index. Use a nonzero step."), "", 1)
+		"unclosed:1: error: Missing next for this for block. [unclosed-block]\n"+
+			warning("unclosed", 1, "step 0 adds nothing to the index. Use a nonzero step.", "zero-step"), "", 1)
 }
 
 func TestLintStepZeroNearMisses(t *testing.T) {
@@ -48,19 +48,19 @@ next bin
 	// header verdict — but the tree pairs the loop with its next, and the
 	// literal step 0 is quirk 9's warning either way.
 	checkRun(t, dir, []string{"quiet"},
-		"quiet:9: error: This for header has no to, so it has no end value."+" Write the header as for index = start to end, with an optional step increment.\n"+
-			warning("quiet", 9, "step 0 adds nothing to the index. Use a nonzero step."), "", 1)
+		"quiet:9: error: This for header has no to, so it has no end value."+" Write the header as for index = start to end, with an optional step increment. [malformed-for-header]\n"+
+			warning("quiet", 9, "step 0 adds nothing to the index. Use a nonzero step.", "zero-step"), "", 1)
 }
 
 func TestLintLoopIndexReassignedInBody(t *testing.T) {
 	message := "The loop index bin is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."
 	dir := t.TempDir()
 	writeScript(t, dir, "reassign.para", "for bin = 2 to 8\nbin = bin + 1\nnext bin\n")
-	checkRun(t, dir, []string{"reassign.para"}, warning("reassign.para", 2, message), "", 0)
+	checkRun(t, dir, []string{"reassign.para"}, warning("reassign.para", 2, message, "loop-index-reassigned"), "", 0)
 
 	writeScript(t, dir, "twice", "for bin = 2 to 8\nbin = 0\nbin = bin + step\nnext bin\n")
 	checkRun(t, dir, []string{"twice"},
-		warning("twice", 2, message)+warning("twice", 3, message), "", 0)
+		warning("twice", 2, message, "loop-index-reassigned")+warning("twice", 3, message, "loop-index-reassigned"), "", 0)
 }
 
 func TestLintLoopIndexReassignmentNearMisses(t *testing.T) {
@@ -79,14 +79,14 @@ next bin
 	// reports alongside the missing-terminator error.
 	writeScript(t, dir, "unpaired", "for bin = 2 to 8\nbin = 0\n// next bin\n")
 	checkRun(t, dir, []string{"unpaired"},
-		"unpaired:1: error: Missing next for this for block.\n"+
-			warning("unpaired", 2, "The loop index bin is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."), "", 1)
+		"unpaired:1: error: Missing next for this for block. [unclosed-block]\n"+
+			warning("unpaired", 2, "The loop index bin is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.", "loop-index-reassigned"), "", 1)
 
 	// An unrecognizable index leaves the header unreliable: the verdict
 	// names it, and no reassignment is judged.
 	writeScript(t, dir, "unrecognizable", "for bin[slot] = 2 to 8\nbin = 0\nnext other\n")
 	checkRun(t, dir, []string{"unrecognizable"},
-		"unrecognizable:1: error: This for header does not start with an index name and =."+" Write the header as for index = start to end, with an optional step increment.\n", "", 1)
+		"unrecognizable:1: error: This for header does not start with an index name and =."+" Write the header as for index = start to end, with an optional step increment. [malformed-for-header]\n", "", 1)
 }
 
 func TestLintLoopIndexReassignmentNestedLoops(t *testing.T) {
@@ -100,6 +100,6 @@ row = row + 1
 next row
 `)
 	checkRun(t, dir, []string{"nested"},
-		warning("nested", 3, inner)+
-			warning("nested", 5, "The loop index row is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body."), "", 0)
+		warning("nested", 3, inner, "loop-index-reassigned")+
+			warning("nested", 5, "The loop index row is reassigned in the body; the linter cannot verify how that changes the iteration. Use a different variable for calculations in the body.", "loop-index-reassigned"), "", 0)
 }

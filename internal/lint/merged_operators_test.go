@@ -68,15 +68,15 @@ func TestMergedPairFix(t *testing.T) {
 // mergedAt spells the merged-pair finding out in full, independent of the
 // production helper.
 func mergedAt(line int, pair string) Finding {
-	return Finding{line, Error, fmt.Sprintf(mergedOperatorMessage, pair, pair, mergedPairFix(pair))}
+	return Finding{line, Error, fmt.Sprintf(mergedOperatorMessage, pair, pair, mergedPairFix(pair)), CheckMergedOperator}
 }
 
 func compoundAt(line int, op, operand string) Finding {
-	return Finding{line, Error, fmt.Sprintf(compoundAssignMessage, op, op, op, operand)}
+	return Finding{line, Error, fmt.Sprintf(compoundAssignMessage, op, op, op, operand), CheckMergedOperator}
 }
 
 func gluedAt(line int, run string) Finding {
-	return Finding{line, Error, fmt.Sprintf(gluedValueMessage, run)}
+	return Finding{line, Error, fmt.Sprintf(gluedValueMessage, run), CheckMergedOperator}
 }
 
 // TestMergedOperatorFindings runs the whole default analysis, so each case
@@ -95,7 +95,7 @@ func TestMergedOperatorFindings(t *testing.T) {
 		{"a guarded line is read whole", "message(a =< b)", []Finding{mergedAt(1, "=<")}},
 		{"a pair in the target index", "y[a+-1] = 2", []Finding{mergedAt(1, "+-")}},
 		{"a pair in the target name is the target's", "a+-b = 1", []Finding{
-			{1, Error, "The assignment target a+-b contains +, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores."},
+			{1, Error, "The assignment target a+-b contains +, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.", CheckSignedTarget},
 		}},
 		{"a compound plus", "total += 1", []Finding{compoundAt(1, "+", "1")}},
 		{"a glued compound minus", "total-= 1", []Finding{compoundAt(1, "-", "1")}},
@@ -109,38 +109,38 @@ func TestMergedOperatorFindings(t *testing.T) {
 		{"a value glued to >", "total =>1", []Finding{gluedAt(1, ">")}},
 		{"a glued minus is a negative value", "total =-1", nil},
 		{"a glued plus keeps the value-slot error", "total =+1", []Finding{
-			{1, Error, valueNotExpressionMessage},
+			{1, Error, valueNotExpressionMessage, CheckMalformedValue},
 		}},
 		{"a pair after a glued plus", "total =+-1", []Finding{mergedAt(1, "+-")}},
 		{"a spaced operator start keeps the value-slot error", "total = *2", []Finding{
-			{1, Error, valueNotExpressionMessage},
+			{1, Error, valueNotExpressionMessage, CheckMalformedValue},
 		}},
 		{"a run of three keeps the value-slot error", "x = 2***3", []Finding{
-			{1, Error, valueNotExpressionMessage},
+			{1, Error, valueNotExpressionMessage, CheckMalformedValue},
 		}},
 		{"a spaced sign is not a pair", "x = 3 - -1", []Finding{signAfterAt(1, "-")}},
 		{"a sign after a two-character operator is not a pair", "x = a>=-1", []Finding{signAfterAt(1, ">=")}},
 		{"a valid pair is silent", "x = a<>b", nil},
 		{"a quoted pair is silent", `label = "a*-b"`, nil},
 		{"a first-= split line keeps quirk 42", "total == a*-1", []Finding{
-			{1, Error, "This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to total. Use == only in a condition; write a single = to assign."},
+			{1, Error, "This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to total. Use == only in a condition; write a single = to assign.", CheckFirstEqualsSplit},
 		}},
 		{"an elseif line keeps quirk 3", "if a == 1 then\nelseif a >< b then\nendif", []Finding{
-			{2, Error, elseifMessage},
+			{2, Error, elseifMessage, CheckElseifLine},
 		}},
 		{"an if condition", "if a >< b then\nendif", []Finding{mergedAt(1, "><")}},
 		{"a reversed ordering replaces the single-= error", "if a =< b then\nendif", []Finding{mergedAt(1, "=<")}},
 		{"a glued sign replaces the single-= error", "if a=-1 then\nendif", []Finding{mergedAt(1, "=-")}},
 		{"a single = keeps its error", "if a = 1 then\nendif", []Finding{
-			{1, Error, conditionEqualsMessage},
+			{1, Error, conditionEqualsMessage, CheckSingleEqualsInCondition},
 		}},
 		{"text after then is not the condition", "if a > b then x = 2*-3\nendif", []Finding{
-			{1, Error, "This if line has text after then. Move it to its own line inside the block."},
+			{1, Error, "This if line has text after then. Move it to its own line inside the block.", CheckMalformedBlockHeader},
 		}},
 		{"a condition cut inside quotes is skipped", `if a == "then" then` + "\nendif", nil},
 		{"a glued keyword line", "if(a =< b) then\nendif", []Finding{
 			mergedAt(1, "=<"),
-			{2, Error, "This endif closes no open block. Remove it or add the block it should close."},
+			{2, Error, "This endif closes no open block. Remove it or add the block it should close.", CheckStrayCloser},
 		}},
 		{"an until condition", "repeat\nx = 1\nuntil a +- b", []Finding{mergedAt(3, "+-")}},
 		{"a selectCase test", "selectCase a*-1\ncase 1\nx = 1\nendSelect", []Finding{mergedAt(1, "*-")}},
@@ -152,7 +152,7 @@ func TestMergedOperatorFindings(t *testing.T) {
 		{"a sign glued to the for header's = is the start value", "for i =-1 to 3\nnext i", nil},
 		{"a merged pair takes the line from the grouping warning", "x = a --> b", []Finding{mergedAt(1, "--")}},
 		{"a goto destination is never evaluated", "goto a*-b", []Finding{
-			{1, Warning, gotoTargetMessage},
+			{1, Warning, gotoTargetMessage, CheckMalformedGoto},
 		}},
 	}
 	for _, test := range tests {

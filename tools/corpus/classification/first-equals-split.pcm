@@ -19,10 +19,10 @@ if pieces == 3 then
 endif
 offsets["4"] = 12
 
-// expect: 10: error: This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to pieces. Use == only in a condition; write a single = to assign.
-// expect: 11: error: The linter splits this line at its first =, inside >=, so the assignment target is pieces >, which is not a parameter name. Use >= only in a condition.
-// expect: 12: error: The linter splits this line at its first =, inside <=, so the assignment target is pieces <, which is not a parameter name. Use <= only in a condition.
-// expect: 13: error: This line has a second =. The linter splits an assignment at its first =, so the value pieces = 3 is not one expression. Assign each parameter on its own line.
-// expect: 14: error: A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =.
-// expect: 15: error: A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =.
-// expect: 20: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.
+// expect: 10: error: This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to pieces. Use == only in a condition; write a single = to assign. [first-equals-split]
+// expect: 11: error: The linter splits this line at its first =, inside >=, so the assignment target is pieces >, which is not a parameter name. Use >= only in a condition. [first-equals-split]
+// expect: 12: error: The linter splits this line at its first =, inside <=, so the assignment target is pieces <, which is not a parameter name. Use <= only in a condition. [first-equals-split]
+// expect: 13: error: This line has a second =. The linter splits an assignment at its first =, so the value pieces = 3 is not one expression. Assign each parameter on its own line. [first-equals-split]
+// expect: 14: error: A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =. [first-equals-split]
+// expect: 15: error: A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =. [first-equals-split]
+// expect: 20: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes. [string-index]

@@ -10,9 +10,9 @@ func TestLintUnbalancedParentheses(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "parens.para", "total = (a + 1\r\nopen = sin(0\r\nclosed = sin(0)\nflag = a + 1 < (b\n")
 	checkRun(t, dir, []string{"parens.para"},
-		"parens.para:1: error: "+unbalancedParenthesesMessage+"\n"+
-			"parens.para:2: error: "+unbalancedParenthesesMessage+"\n"+
-			"parens.para:4: error: "+unbalancedParenthesesMessage+"\n", "", 1)
+		"parens.para:1: error: "+unbalancedParenthesesMessage+" [unbalanced-group]\n"+
+			"parens.para:2: error: "+unbalancedParenthesesMessage+" [unbalanced-group]\n"+
+			"parens.para:4: error: "+unbalancedParenthesesMessage+" [unbalanced-group]\n", "", 1)
 }
 
 func TestLintBalancedParenthesesStayQuiet(t *testing.T) {
@@ -33,8 +33,8 @@ endif
 	// comment, so the string never closes and the line is skipped behind
 	// the string finding.
 	checkRun(t, dir, []string{"quiet", "skipped"},
-		"quiet:3: warning: The quoted text \"(unbalanced in text\" holds a ( that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = \"(unbalanced in text\", and use the parameter inside the parentheses.\n"+
-			"skipped:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n", "", 1)
+		"quiet:3: warning: The quoted text \"(unbalanced in text\" holds a ( that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = \"(unbalanced in text\", and use the parameter inside the parentheses. [quoted-bracket-in-group]\n"+
+			"skipped:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]\n", "", 1)
 }
 
 func TestLintSurplusCloserStaysQuietByDefault(t *testing.T) {
@@ -47,8 +47,8 @@ closed = (a + 1) + 3
 	// is quirk 30's warning.
 	checkRun(t, dir, []string{"surplus.para"}, "", "", 0)
 	checkRun(t, dir, []string{"-x", "surplus.para"},
-		warning("surplus.para", 1, "A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.")+
-			warning("surplus.para", 2, "A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches."), "", 0)
+		warning("surplus.para", 1, "A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.", "surplus-closer")+
+			warning("surplus.para", 2, "A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches.", "surplus-closer"), "", 0)
 }
 
 func TestLintSkippedQuotingGetsOnlyTheStringFinding(t *testing.T) {
@@ -58,7 +58,7 @@ func TestLintSkippedQuotingGetsOnlyTheStringFinding(t *testing.T) {
 	// The first // inside the quoted string starts a comment, so the line's
 	// quoting never closes and only the string finding fires.
 	checkRun(t, dir, []string{"skipped.para"},
-		"skipped.para:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n", "", 1)
+		"skipped.para:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]\n", "", 1)
 }
 
 func TestLintComparisonMixedWithUnparenthesizedAdditive(t *testing.T) {
@@ -75,13 +75,13 @@ if a < (b) + 1 then
 endif
 `)
 	checkRun(t, dir, []string{"mixed.para"},
-		warning("mixed.para", 1, comparisonGroupingMessage)+
-			"mixed.para:3: error: "+truthGroupingFor("+", ">")+"\n"+
-			"mixed.para:5: error: This until closes no open block. Remove it or add the block it should close.\n"+
-			warning("mixed.para", 5, comparisonGroupingMessage)+
-			"mixed.para:6: error: "+truthGroupingFor("+", "==")+"\n"+
-			warning("mixed.para", 7, comparisonGroupingMessage)+
-			"mixed.para:9: error: "+truthGroupingFor("+", "<")+"\n", "", 1)
+		warning("mixed.para", 1, comparisonGroupingMessage, "arithmetic-in-comparison")+
+			"mixed.para:3: error: "+truthGroupingFor("+", ">")+" [operator-after-comparison]\n"+
+			"mixed.para:5: error: This until closes no open block. Remove it or add the block it should close. [stray-closer]\n"+
+			warning("mixed.para", 5, comparisonGroupingMessage, "arithmetic-in-comparison")+
+			"mixed.para:6: error: "+truthGroupingFor("+", "==")+" [operator-after-comparison]\n"+
+			warning("mixed.para", 7, comparisonGroupingMessage, "arithmetic-in-comparison")+
+			"mixed.para:9: error: "+truthGroupingFor("+", "<")+" [operator-after-comparison]\n", "", 1)
 }
 
 // truthGroupingFor spells the quirk 76 message for an operator that takes an

@@ -6,11 +6,11 @@ func TestLintMalformedBlockHeaders(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "headers", "if total > 1 then total = 0\nendif\nif\nendif\nselectCase\nuntil\n")
 	checkRun(t, dir, []string{"headers"},
-		"headers:1: error: This if line has text after then. Move it to its own line inside the block.\n"+
-			"headers:3: error: The if statement is missing its condition.\n"+
-			"headers:5: error: The selectCase statement is missing its test expression.\n"+
-			"headers:6: error: The until statement is missing its condition.\n"+
-			"headers:6: error: This until closes the selectCase block opened at line 5. Close each block with its own closing keyword.\n", "", 1)
+		"headers:1: error: This if line has text after then. Move it to its own line inside the block. [malformed-block-header]\n"+
+			"headers:3: error: The if statement is missing its condition. [malformed-block-header]\n"+
+			"headers:5: error: The selectCase statement is missing its test expression. [malformed-block-header]\n"+
+			"headers:6: error: The until statement is missing its condition. [malformed-block-header]\n"+
+			"headers:6: error: This until closes the selectCase block opened at line 5. Close each block with its own closing keyword. [stray-closer]\n", "", 1)
 }
 
 func TestLintThenLessIfHeader(t *testing.T) {
@@ -21,7 +21,7 @@ func TestLintThenLessIfHeader(t *testing.T) {
 	writeScript(t, dir, "closed", "if total > 1\n    total = 0\nendif\nif (total == 0) // reset\n    total = 1\nendif\nif total == 1 then // done\nendif\n")
 	writeScript(t, dir, "unclosed", "if total > 1\n    total = 0\n")
 	checkRun(t, dir, []string{"closed", "unclosed"},
-		"unclosed:1: error: Missing endif for this if block.\n", "", 1)
+		"unclosed:1: error: Missing endif for this if block. [unclosed-block]\n", "", 1)
 }
 
 func TestLintOneLineRepeat(t *testing.T) {
@@ -33,9 +33,9 @@ func TestLintOneLineRepeat(t *testing.T) {
 	writeScript(t, dir, "unclosed", "repeat pieces = 0 until pieces >= 3\nmessage(pieces)\n")
 	writeScript(t, dir, "captured", "repeat pieces = 0 until pieces >= 3\npieces = 0\nuntil pieces == 0\n")
 	checkRun(t, dir, []string{"unclosed", "captured"},
-		"unclosed:1: error: Missing until for this repeat block.\n"+
-			"unclosed:1: error: This repeat line has text after repeat. Move it to its own line inside the loop.\n"+
-			"captured:1: error: This repeat line has text after repeat. Move it to its own line inside the loop.\n", "", 1)
+		"unclosed:1: error: Missing until for this repeat block. [unclosed-block]\n"+
+			"unclosed:1: error: This repeat line has text after repeat. Move it to its own line inside the loop. [text-after-block-word]\n"+
+			"captured:1: error: This repeat line has text after repeat. Move it to its own line inside the loop. [text-after-block-word]\n", "", 1)
 }
 
 func TestLintFormedBlockHeadersStayQuiet(t *testing.T) {
@@ -44,7 +44,7 @@ func TestLintFormedBlockHeadersStayQuiet(t *testing.T) {
 	checkRun(t, dir, []string{"formed"},
 		// The headers are formed; the selection at line 3 has no case branch,
 		// which is quirk 15's error.
-		"formed:3: error: This selection has no case branch, so only its caseElse can run. Add at least one case.\n", "", 1)
+		"formed:3: error: This selection has no case branch, so only its caseElse can run. Add at least one case. [case-structure]\n", "", 1)
 }
 
 func TestLintAmbiguousHeadersStayQuiet(t *testing.T) {
@@ -55,24 +55,24 @@ func TestLintAmbiguousHeadersStayQuiet(t *testing.T) {
 	// if pairs, so the IF at line 2 opens no block and draws its own missing
 	// endif, and the until at line 3 closes nothing.
 	checkRun(t, dir, []string{"ambiguous"},
-		"ambiguous:1: error: This string literal has no closing quote.\n"+
-			"ambiguous:2: error: Missing endif for this IF block: an if pairs only when written in lower case, so no endif closes it. Write if, then, else and endif in lower case.\n"+
-			"ambiguous:3: error: This until closes no open block. Remove it or add the block it should close.\n", "", 1)
+		"ambiguous:1: error: This string literal has no closing quote. [unterminated-string]\n"+
+			"ambiguous:2: error: Missing endif for this IF block: an if pairs only when written in lower case, so no endif closes it. Write if, then, else and endif in lower case. [unclosed-block]\n"+
+			"ambiguous:3: error: This until closes no open block. Remove it or add the block it should close. [stray-closer]\n", "", 1)
 }
 
 func TestLintBareUntilReplacesSilentMissingUntil(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "bare-until", "repeat\nattempts = 0\nuntil\n")
 	checkRun(t, dir, []string{"bare-until"},
-		"bare-until:3: error: The until statement is missing its condition.\n", "", 1)
+		"bare-until:3: error: The until statement is missing its condition. [malformed-block-header]\n", "", 1)
 }
 
 func TestLintCaseElseWithoutCase(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "no-case", "selectCase batchSize\ncaseElse\n    tray = \"Other\"\nendSelect\n")
 	checkRun(t, dir, []string{"no-case"},
-		"no-case:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case.\n"+
-			"no-case:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n", "", 1)
+		"no-case:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case. [case-structure]\n"+
+			"no-case:2: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse. [case-else-without-case]\n", "", 1)
 }
 
 func TestLintCaseElseWithCaseStaysQuiet(t *testing.T) {
@@ -86,11 +86,11 @@ func TestLintCaseElseCountsCasesAtItsOwnDepth(t *testing.T) {
 	writeScript(t, dir, "inner-case", "selectCase outer\n    case 1\n    selectCase inner\n        caseElse\n    endSelect\nendSelect\n")
 	writeScript(t, dir, "outer-case", "selectCase outer\n    selectCase inner\n        case 1\n    endSelect\n    caseElse\nendSelect\n")
 	checkRun(t, dir, []string{"inner-case", "outer-case"},
-		"inner-case:3: error: This selection has no case branch, so only its caseElse can run. Add at least one case.\n"+
-			"inner-case:4: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n"+
-			"outer-case:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case.\n"+
-			"outer-case:2: error: This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.\n"+
-			"outer-case:5: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse.\n", "", 1)
+		"inner-case:3: error: This selection has no case branch, so only its caseElse can run. Add at least one case. [case-structure]\n"+
+			"inner-case:4: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse. [case-else-without-case]\n"+
+			"outer-case:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case. [case-structure]\n"+
+			"outer-case:2: error: This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch. [case-structure]\n"+
+			"outer-case:5: error: No case precedes this caseElse, so only the default can run. Add at least one case before caseElse. [case-else-without-case]\n", "", 1)
 }
 
 func TestLintCaseElseStaysQuietWhenSelectIsUncertain(t *testing.T) {
@@ -100,5 +100,5 @@ func TestLintCaseElseStaysQuietWhenSelectIsUncertain(t *testing.T) {
 	// silent, but the tree records the selection closing with no case, so
 	// quirk 15 still reports it.
 	checkRun(t, dir, []string{"uncertain"},
-		"uncertain:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case.\n", "", 1)
+		"uncertain:1: error: This selection has no case branch, so only its caseElse can run. Add at least one case. [case-structure]\n", "", 1)
 }

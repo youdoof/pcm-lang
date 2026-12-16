@@ -71,7 +71,7 @@ func statementSplitFindings(tree *syntax.Tree) []Finding {
 		default:
 			return
 		}
-		findings = append(findings, Finding{stmt.Line, Error, message})
+		findings = append(findings, Finding{stmt.Line, Error, message, CheckFirstEqualsSplit})
 	})
 	return findings
 }

@@ -31,7 +31,7 @@ message("goto packDone", sampleCount)
 message("ready") // goto packDone
 `)
 
-	defaultFinding := "jump:5: error: Missing endif for this if block.\n"
+	defaultFinding := "jump:5: error: Missing endif for this if block. [unclosed-block]\n"
 	checkRun(t, dir, []string{"jump", "mentions"}, defaultFinding, "", 1)
 	checkRun(t, dir, []string{"--external-params", "jump", "mentions"},
 		advisory("jump", 1, "sampleCount")+defaultFinding+stopNote("jump", 2)+
@@ -45,7 +45,7 @@ func TestLintBareGotoDoesNotSkipExternalParameters(t *testing.T) {
 	// per-statement note.
 	checkRun(t, dir, []string{"--external-params", "bare"},
 		advisory("bare", 1, "sampleCount")+
-			"bare:2: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto.\n", "", 0)
+			"bare:2: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]\n", "", 0)
 }
 
 func TestLintExternalParametersContinuePastUnjumpedLabels(t *testing.T) {

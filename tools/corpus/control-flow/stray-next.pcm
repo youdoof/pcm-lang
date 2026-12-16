@@ -17,8 +17,8 @@ case 1
     next
 endSelect
 
-// expect: 7: error: This next closes no open for loop. Remove it or add the loop it should close.
-// expect: 8: error: This next closes no open for loop. Remove it or add the loop it should close.
-// expect: 10: error: This next closes no open for loop. Remove it or add the loop it should close.
-// expect: 13: error: This next closes no open for loop. Remove it or add the loop it should close.
-// expect: 17: error: This next closes no open for loop. Remove it or add the loop it should close.
+// expect: 7: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]
+// expect: 8: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]
+// expect: 10: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]
+// expect: 13: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]
+// expect: 17: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]

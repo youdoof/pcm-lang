@@ -83,7 +83,7 @@ func selectionFindings(fl *flow, stmts []*syntax.Stmt, seenCase *bool) []Finding
 			*seenCase = true
 		case syntax.CaseElse:
 			if !*seenCase {
-				findings = append(findings, Finding{stmt.Line, Error, noCaseMessage})
+				findings = append(findings, Finding{stmt.Line, Error, noCaseMessage, CheckCaseElseWithoutCase})
 			}
 		case syntax.If, syntax.For, syntax.Repeat, syntax.SelectCase:
 			if !blockShelters(fl, stmt) {

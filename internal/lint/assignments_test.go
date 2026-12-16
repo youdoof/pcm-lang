@@ -91,7 +91,7 @@ func TestInvalidTargetMessage(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			message, invalid := invalidTargetMessage(test.target)
+			message, _, invalid := invalidTargetMessage(test.target)
 			if invalid != test.want || message != test.message {
 				t.Fatalf("invalidTargetMessage(%q) = (%q, %v), want (%q, %v)",
 					test.target, message, invalid, test.message, test.want)
@@ -181,30 +181,30 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "digit-leading target",
 			source: "1x = 5\n",
 			want: []Finding{
-				{1, Error, "The assignment target 1x is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
+				{1, Error, "The assignment target 1x is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", CheckDigitLedTarget},
 			},
 		},
 		{
 			name:   "digit-leading indexed base",
 			source: "1a[2] = 3\n",
 			want: []Finding{
-				{1, Error, "The assignment target 1a is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
+				{1, Error, "The assignment target 1a is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", CheckDigitLedTarget},
 			},
 		},
 		{
 			name:   "two-name target",
 			source: "a b = 1\n",
 			want: []Finding{
-				{1, Error, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target."},
+				{1, Error, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.", CheckTwoNameTarget},
 			},
 		},
 		{
 			name:   "a target with a sign",
 			source: "a-b = 3\n-a = 1\na+b = 2\n",
 			want: []Finding{
-				{1, Error, "The assignment target a-b contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores."},
-				{2, Error, "The assignment target -a contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores."},
-				{3, Error, "The assignment target a+b contains +, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores."},
+				{1, Error, "The assignment target a-b contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.", CheckSignedTarget},
+				{2, Error, "The assignment target -a contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.", CheckSignedTarget},
+				{3, Error, "The assignment target a+b contains +, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores.", CheckSignedTarget},
 			},
 		},
 		{
@@ -224,7 +224,7 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "a spaced digit-leading line is not a label",
 			source: "5 = 3\n",
 			want: []Finding{
-				{1, Error, "The assignment target 5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
+				{1, Error, "The assignment target 5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", CheckDigitLedTarget},
 			},
 		},
 		{
@@ -235,28 +235,28 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "digit-leading multi-token target",
 			source: "5 KM = K * 10\n",
 			want: []Finding{
-				{1, Error, "The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
+				{1, Error, "The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.", CheckMultiTokenTarget},
 			},
 		},
 		{
 			name:   "digit-leading multi-token target with a spaced digit token",
 			source: "2 offset = 12\n",
 			want: []Finding{
-				{1, Error, "The assignment target 2 offset is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
+				{1, Error, "The assignment target 2 offset is not a valid parameter name, so nothing is assigned. Use a single name as the target.", CheckMultiTokenTarget},
 			},
 		},
 		{
 			name:   "digit-leading multi-token indexed target",
 			source: "5 KM[2] = 1\n",
 			want: []Finding{
-				{1, Error, "The assignment target 5 KM[2] is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
+				{1, Error, "The assignment target 5 KM[2] is not a valid parameter name, so nothing is assigned. Use a single name as the target.", CheckMultiTokenTarget},
 			},
 		},
 		{
 			name:   "digit-leading multi-token target yields one finding per line",
 			source: "for k = 1 to 2\n5 KM = K * 10\nnext k\nx = KM\ny = KM\n",
 			want: []Finding{
-				{2, Error, "The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target."},
+				{2, Error, "The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target.", CheckMultiTokenTarget},
 			},
 		},
 		{
@@ -271,14 +271,14 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "quoted Boolean",
 			source: "x = \"true\"\n",
 			want: []Finding{
-				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
+				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes.", CheckQuotedBoolean},
 			},
 		},
 		{
 			name:   "quoted Boolean in other casing",
 			source: "x = \"True\"\n",
 			want: []Finding{
-				{1, Warning, "The parameter holds the text \"True\", not a Boolean. Use true or false without quotes."},
+				{1, Warning, "The parameter holds the text \"True\", not a Boolean. Use true or false without quotes.", CheckQuotedBoolean},
 			},
 		},
 		{
@@ -293,8 +293,8 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "digit-leading target and quoted Boolean on one line",
 			source: "1x = \"true\"\n",
 			want: []Finding{
-				{1, Error, "The assignment target 1x is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
-				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
+				{1, Error, "The assignment target 1x is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", CheckDigitLedTarget},
+				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes.", CheckQuotedBoolean},
 			},
 		},
 		{
@@ -307,8 +307,8 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "two-name target with a quoted Boolean keeps both findings",
 			source: "a b = \"true\"\n",
 			want: []Finding{
-				{1, Error, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target."},
-				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes."},
+				{1, Error, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.", CheckTwoNameTarget},
+				{1, Warning, "The parameter holds the text \"true\", not a Boolean. Use true or false without quotes.", CheckQuotedBoolean},
 			},
 		},
 		{
@@ -363,8 +363,8 @@ func TestAssignmentFindings(t *testing.T) {
 			name:   "a mis-shape inside an if body and its else branch is found",
 			source: "if x = 1 then\na b = 2\nelse\n1c = 3\nendif\n",
 			want: []Finding{
-				{2, Error, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target."},
-				{4, Error, "The assignment target 1c is not a valid parameter name; parameter names cannot start with a digit. Rename the target."},
+				{2, Error, "Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target.", CheckTwoNameTarget},
+				{4, Error, "The assignment target 1c is not a valid parameter name; parameter names cannot start with a digit. Rename the target.", CheckDigitLedTarget},
 			},
 		},
 	}

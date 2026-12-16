@@ -19,7 +19,7 @@ case nosuch(1) +
     result = 5
 endSelect
 
-// expect: 10: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented.
-// expect: 12: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin.
-// expect: 12: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt.
-// expect: 14: error: Len is not a PCM function name, and PCM names are case-sensitive. Write the function as len.
+// expect: 10: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented. [unknown-function]
+// expect: 12: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin. [miscased-function]
+// expect: 12: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt. [miscased-function]
+// expect: 14: error: Len is not a PCM function name, and PCM names are case-sensitive. Write the function as len. [miscased-function]

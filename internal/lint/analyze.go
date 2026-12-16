@@ -15,10 +15,13 @@ const (
 	Advisory FindingKind = "advisory"
 )
 
+// Finding is one reported defect. Check names the guide section that
+// explains it, and every finding carries one (ADR 0003).
 type Finding struct {
 	Line    int
 	Kind    FindingKind
 	Message string
+	Check   Check
 }
 
 // Options selects which optional analyses Analyze runs. The default checks

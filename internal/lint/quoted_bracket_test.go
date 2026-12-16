@@ -7,10 +7,10 @@ import (
 
 func TestQuotedBracketAnalyze(t *testing.T) {
 	bracketAt := func(line int, literal, char, pair string) Finding {
-		return Finding{line, Warning, fmt.Sprintf("The quoted text %s holds a %s that leaves the %s around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = %s, and use the parameter inside the %s.", literal, char, pair, literal, pair)}
+		return Finding{line, Warning, fmt.Sprintf("The quoted text %s holds a %s that leaves the %s around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = %s, and use the parameter inside the %s.", literal, char, pair, literal, pair), CheckQuotedBracketInGroup}
 	}
 	parens := func(line int, literal, char string) Finding { return bracketAt(line, literal, char, "parentheses") }
-	stringIndex := Finding{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes."}
+	stringIndex := Finding{1, Error, "The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes.", CheckStringIndex}
 	tests := []struct {
 		name   string
 		source string
@@ -31,7 +31,7 @@ func TestQuotedBracketAnalyze(t *testing.T) {
 		{"a for field", "for i = 1 to len(\"x)\")\nnext i", []Finding{parens(1, `"x)"`, ")")}},
 		{"a case part", "selectCase x\ncase 1, len(\"x)\")\ny = 1\nendSelect", []Finding{parens(2, `"x)"`, ")")}},
 		{"a quoted target index keeps quirk 42", `x[len("a)")] = 1`, []Finding{
-			{1, Error, guardedSplitMessage},
+			{1, Error, guardedSplitMessage, CheckFirstEqualsSplit},
 		}},
 		{"a plain target index beside a value", `x[1] = len("a)")`, []Finding{parens(1, `"a)"`, ")")}},
 		{"balanced quoted text", `message("Result (mm)")`, nil},
@@ -40,16 +40,16 @@ func TestQuotedBracketAnalyze(t *testing.T) {
 		{"quoted text outside any group", `label = "a)"`, nil},
 		{"literals whose brackets cancel", `message("(", ")")`, nil},
 		{"an unbalanced line keeps the group error", `message("a)"`, []Finding{
-			{1, Error, unbalancedParenthesesMessage},
+			{1, Error, unbalancedParenthesesMessage, CheckUnbalancedGroup},
 		}},
 		{"a first-= split line keeps quirk 42", `total = f("a)") = 3`, []Finding{
-			{1, Error, fmt.Sprintf(chainedSplitMessage, `f("a)") = 3`)},
+			{1, Error, fmt.Sprintf(chainedSplitMessage, `f("a)") = 3`), CheckFirstEqualsSplit},
 		}},
 		{"an elseif line keeps quirk 3", `elseif message("a)")`, []Finding{
-			{1, Error, elseifMessage},
+			{1, Error, elseifMessage, CheckElseifLine},
 		}},
 		{"a goto destination is never evaluated", `goto ("a)")`, []Finding{
-			{1, Warning, gotoTargetMessage},
+			{1, Warning, gotoTargetMessage, CheckMalformedGoto},
 		}},
 	}
 	for _, test := range tests {

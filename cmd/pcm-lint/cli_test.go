@@ -68,7 +68,7 @@ func TestLintReferenceScripts(t *testing.T) {
 	clean := filepath.Join("examples", "core-syntax.para")
 	incomplete := filepath.Join("examples", "if-missing-endif.para")
 	checkRun(t, root, []string{clean}, "", "", 0)
-	checkRun(t, root, []string{incomplete}, incomplete+":2: error: Missing endif for this if block.\n", "", 1)
+	checkRun(t, root, []string{incomplete}, incomplete+":2: error: Missing endif for this if block. [unclosed-block]\n", "", 1)
 }
 
 func writeScript(t *testing.T, dir, name, source string) string {
@@ -87,14 +87,14 @@ func TestLintBlockTerminators(t *testing.T) {
 	writeScript(t, dir, "upper", "if ready then\nENDIF\n")
 	writeScript(t, dir, "partial", "if ready then\nfor bin = 1 to 2\nnext bin")
 	checkRun(t, dir, []string{"nested.para", "open.txt", "upper", "partial"},
-		"open.txt:3: error: Missing endif for this if block.\n"+
-			"open.txt:4: error: Missing next for this for block.\n"+
-			"open.txt:5: error: Missing until for this repeat block.\n"+
-			"open.txt:6: error: Missing endSelect for this selectCase block.\n"+
-			"open.txt:7: error: This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch.\n"+
-			"upper:1: error: Missing endif for this if block.\n"+
-			"upper:2: warning: This ENDIF is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif.\n"+
-			"partial:1: error: Missing endif for this if block.\n", "", 1)
+		"open.txt:3: error: Missing endif for this if block. [unclosed-block]\n"+
+			"open.txt:4: error: Missing next for this for block. [unclosed-block]\n"+
+			"open.txt:5: error: Missing until for this repeat block. [unclosed-block]\n"+
+			"open.txt:6: error: Missing endSelect for this selectCase block. [unclosed-block]\n"+
+			"open.txt:7: error: This statement sits directly in a selectCase block, outside every case branch. Move it into a case or caseElse branch. [case-structure]\n"+
+			"upper:1: error: Missing endif for this if block. [unclosed-block]\n"+
+			"upper:2: warning: This ENDIF is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif. [miscased-if-word]\n"+
+			"partial:1: error: Missing endif for this if block. [unclosed-block]\n", "", 1)
 }
 
 func TestLintCompactBlockTerminators(t *testing.T) {
@@ -107,7 +107,7 @@ func TestLintMissingEndifWithCompactThen(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "compact-if", "if (1 < 2)then\n    message(1)\n")
 	checkRun(t, dir, []string{"compact-if"},
-		"compact-if:1: error: Missing endif for this if block.\n", "", 1)
+		"compact-if:1: error: Missing endif for this if block. [unclosed-block]\n", "", 1)
 }
 
 func TestLintAmbiguousBoundaries(t *testing.T) {
@@ -119,19 +119,19 @@ func TestLintAmbiguousBoundaries(t *testing.T) {
 	writeScript(t, dir, "literals", "\"if ready then\"\nif \"a\"\" then for b\" == label then // opening\nmessage(\"a//b\")\n\"endif\"\n")
 
 	checkRun(t, dir, []string{"crossed", "malformed", "malformed-closer", "branches", "literals"},
-		"crossed:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword.\n"+
-			"crossed:4: error: This next closes no open for loop. Remove it or add the loop it should close.\n"+
-			"crossed:6: error: Missing until for this repeat block.\n"+
-			"malformed:1: error: Missing endif for this if block.\n"+
-			"malformed:2: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression.\n"+
-			"malformed:5: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next.\n"+
-			"malformed-closer:2: error: This endif line has text after endif. Move it to its own line after the block, or remove it.\n"+
-			"branches:1: error: This else has no open if. Remove it or add the if it belongs to.\n"+
-			"branches:2: error: This case has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
-			"branches:3: error: This caseElse has no open selectCase. Remove it or add the selectCase it belongs to.\n"+
-			"branches:6: error: The if at line 4 already has an else. Remove the second else.\n"+
-			"literals:2: error: Missing endif for this if block.\n"+
-			"literals:3: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals.\n", "", 1)
+		"crossed:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]\n"+
+			"crossed:4: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]\n"+
+			"crossed:6: error: Missing until for this repeat block. [unclosed-block]\n"+
+			"malformed:1: error: Missing endif for this if block. [unclosed-block]\n"+
+			"malformed:2: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression. [non-boolean-condition]\n"+
+			"malformed:5: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next. [malformed-next]\n"+
+			"malformed-closer:2: error: This endif line has text after endif. Move it to its own line after the block, or remove it. [text-after-block-word]\n"+
+			"branches:1: error: This else has no open if. Remove it or add the if it belongs to. [stray-closer]\n"+
+			"branches:2: error: This case has no open selectCase. Remove it or add the selectCase it belongs to. [stray-closer]\n"+
+			"branches:3: error: This caseElse has no open selectCase. Remove it or add the selectCase it belongs to. [stray-closer]\n"+
+			"branches:6: error: The if at line 4 already has an else. Remove the second else. [stray-closer]\n"+
+			"literals:2: error: Missing endif for this if block. [unclosed-block]\n"+
+			"literals:3: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]\n", "", 1)
 }
 
 func TestLintPathsAndEncodings(t *testing.T) {
@@ -146,9 +146,9 @@ func TestLintPathsAndEncodings(t *testing.T) {
 	writeScript(t, dir, "a legacy.txt", "// caf\xe9 \x80\nif ready then\n")
 	legacyPath := "." + string(filepath.Separator) + "a legacy.txt"
 	checkRun(t, dir, []string{utf8Path, legacyPath},
-		utf8Path+":2: error: Missing endif for this if block.\n"+
-			utf8Path+":3: error: Missing until for this repeat block.\n"+
-			legacyPath+":2: error: Missing endif for this if block.\n", "", 1)
+		utf8Path+":2: error: Missing endif for this if block. [unclosed-block]\n"+
+			utf8Path+":3: error: Missing until for this repeat block. [unclosed-block]\n"+
+			legacyPath+":2: error: Missing endif for this if block. [unclosed-block]\n", "", 1)
 }
 
 func TestLintUsageAndInputFailures(t *testing.T) {
@@ -159,12 +159,12 @@ func TestLintUsageAndInputFailures(t *testing.T) {
 	writeScript(t, dir, "invalid.txt", "\x81")
 	writeScript(t, dir, "later.txt", "if ready then\n")
 	checkRun(t, dir, []string{"missing.txt", "invalid.txt", "later.txt"},
-		"later.txt:1: error: Missing endif for this if block.\n",
+		"later.txt:1: error: Missing endif for this if block. [unclosed-block]\n",
 		"missing.txt: error: Cannot read file: file not found.\n"+
 			"invalid.txt: error: Cannot decode file: byte 0x81 is unmapped in Windows-1252.\n", 2)
 	for _, arg := range []string{".", "later.*"} {
 		stdout, stderr, status := lint(t, dir, arg, "later.txt")
-		if stdout != "later.txt:1: error: Missing endif for this if block.\n" ||
+		if stdout != "later.txt:1: error: Missing endif for this if block. [unclosed-block]\n" ||
 			!strings.HasPrefix(stderr, arg+": error: Cannot read file:") || status != 2 {
 			t.Errorf("pcm-lint %q: stdout %q, stderr %q, exit %d", arg, stdout, stderr, status)
 		}

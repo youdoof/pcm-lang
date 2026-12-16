@@ -54,9 +54,9 @@ func scanTreeBlocks(tree *syntax.Tree) (blocks []block, malformed []Finding, dro
 		if kind == forBlock && line.wellQuoted {
 			switch suffix := nextIndex(line.maskedCode); {
 			case suffix == "":
-				malformed = append(malformed, Finding{line.number, Error, bareNextCloserMessage})
+				malformed = append(malformed, Finding{line.number, Error, bareNextCloserMessage, CheckMalformedNext})
 			case !forIndexName.MatchString(suffix):
-				malformed = append(malformed, Finding{line.number, Error, gluedNextCloserMessage})
+				malformed = append(malformed, Finding{line.number, Error, gluedNextCloserMessage, CheckMalformedNext})
 			}
 		}
 		if match != len(stack.entries)-1 || !valid {
@@ -107,19 +107,19 @@ func malformedHeaderFindings(tree *syntax.Tree) []Finding {
 				// first character. The dial (docs/grammar.md, quirk 4) reports
 				// the empty condition here; a cut that leaves a truncated
 				// condition draws no separate finding.
-				findings = append(findings, Finding{stmt.Line, Error, missingIfConditionMessage})
+				findings = append(findings, Finding{stmt.Line, Error, missingIfConditionMessage, CheckMalformedBlockHeader})
 				return
 			}
 			if textAfterThen(stmt.Text) {
-				findings = append(findings, Finding{stmt.Line, Error, textAfterThenMessage})
+				findings = append(findings, Finding{stmt.Line, Error, textAfterThenMessage, CheckMalformedBlockHeader})
 			}
 		case syntax.SelectCase:
 			if stmt.Condition == "" {
-				findings = append(findings, Finding{stmt.Line, Error, missingTestMessage})
+				findings = append(findings, Finding{stmt.Line, Error, missingTestMessage, CheckMalformedBlockHeader})
 			}
 		case syntax.Until:
 			if stmt.Condition == "" {
-				findings = append(findings, Finding{stmt.Line, Error, missingConditionMessage})
+				findings = append(findings, Finding{stmt.Line, Error, missingConditionMessage, CheckMalformedBlockHeader})
 			}
 		}
 	})

@@ -34,13 +34,13 @@ next i
 for tool = 2 to 8 x
 next tool
 
-// expect: 11: error: The end value of this for header, 5 x, is not one expression. Write the header as for index = start to end, with an optional step increment.
-// expect: 13: error: The step value of this for header, 1 step 2, is not one expression. Write the header as for index = start to end, with an optional step increment.
-// expect: 15: error: This for header has no start value. Write the header as for index = start to end, with an optional step increment.
-// expect: 17: error: This for header has no end value. Write the header as for index = start to end, with an optional step increment.
-// expect: 19: error: This for header has no step value. Write the header as for index = start to end, with an optional step increment.
-// expect: 21: error: This for header has no to, so it has no end value. Write the header as for index = start to end, with an optional step increment.
-// expect: 23: error: This for header does not start with an index name and =. Write the header as for index = start to end, with an optional step increment.
-// expect: 25: error: The start value of this for header, = 1, is not one expression. Write the header as for index = start to end, with an optional step increment.
-// expect: 32: error: The number 1, 5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.
-// expect: 34: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.
+// expect: 11: error: The end value of this for header, 5 x, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 13: error: The step value of this for header, 1 step 2, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 15: error: This for header has no start value. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 17: error: This for header has no end value. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 19: error: This for header has no step value. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 21: error: This for header has no to, so it has no end value. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 23: error: This for header does not start with an index name and =. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 25: error: The start value of this for header, = 1, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 32: error: The number 1, 5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]
+// expect: 34: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]

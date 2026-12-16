@@ -128,7 +128,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		findings, notes := lint.Analyze(source, lintOptions)
 		for _, finding := range findings {
-			fmt.Fprintf(stdout, "%s:%d: %s: %s\n", path, finding.Line, finding.Kind, finding.Message)
+			fmt.Fprintf(stdout, "%s:%d: %s: %s [%s]\n", path, finding.Line, finding.Kind, finding.Message, finding.Check)
 			if finding.Kind == lint.Error && status == 0 {
 				status = 1
 			}

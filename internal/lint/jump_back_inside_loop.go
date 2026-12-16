@@ -48,7 +48,7 @@ func jumpBackInsideLoopFinding(f *flow, g flowGoto, paths map[*syntax.Stmt][]def
 		if i < len(g.targets)-1 {
 			tail = jumpBackCaught
 		}
-		return Finding{g.stmt.Line, Warning, fmt.Sprintf(jumpBackInsideLoopMessage, label.Label, label.Line, kind, loop.Line, pass, tail)}, true
+		return Finding{g.stmt.Line, Warning, fmt.Sprintf(jumpBackInsideLoopMessage, label.Label, label.Line, kind, loop.Line, pass, tail), CheckGotoBackInLoopBody}, true
 	}
 	return Finding{}, false
 }

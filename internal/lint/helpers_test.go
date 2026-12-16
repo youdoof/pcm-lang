@@ -3,15 +3,23 @@ package lint
 import (
 	"fmt"
 	"reflect"
+	"slices"
 	"testing"
 
 	"pcm-lang/internal/syntax"
 )
 
 // checkFindings fails the test unless got matches want exactly, including
-// order, line numbers, kinds, and message text.
+// order, line numbers, kinds, message text, and check names. Every finding
+// must also carry a name from the check table (ADR 0003): a finding with no
+// name, or one the table does not list, fails even when want repeats it.
 func checkFindings(t *testing.T, got, want []Finding) {
 	t.Helper()
+	for _, f := range got {
+		if !slices.Contains(Checks, f.Check) {
+			t.Errorf("finding at line %d has check name %q, which the check table does not list: %s", f.Line, f.Check, f.Message)
+		}
+	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("findings\n got: %+v\nwant: %+v", got, want)
 	}
@@ -39,7 +47,7 @@ func checkNotes(t *testing.T, got, want []string) {
 // production, so the literal lives here.
 func advisoryAt(line int, name string) Finding {
 	return Finding{line, Advisory, fmt.Sprintf(
-		"This script may read %s before assigning it. Check that a value is available when this line runs.", name)}
+		"This script may read %s before assigning it. Check that a value is available when this line runs.", name), CheckExternalParameterRead}
 }
 
 func skipNoteAt(line int) string {

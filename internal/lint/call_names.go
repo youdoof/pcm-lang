@@ -28,20 +28,20 @@ const miscasedCallMessage = "%s is not a PCM function name, and PCM names are ca
 
 // callNameMessage returns the finding message for a call to the name, or
 // false when the catalog holds the name as written.
-func callNameMessage(name string, defined map[string]string) (string, bool) {
+func callNameMessage(name string, defined map[string]string) (string, Check, bool) {
 	if _, ok := lookupBuiltin(name); ok {
-		return "", false
+		return "", "", false
 	}
 	if literal, ok := defined[name]; ok {
-		return fmt.Sprintf(scriptFunctionMessage, name, literal), true
+		return fmt.Sprintf(scriptFunctionMessage, name, literal), CheckUnknownFunction, true
 	}
 	if message, ok := nearMissMessage(name); ok {
-		return message, true
+		return message, CheckUnknownFunction, true
 	}
 	if b, ok := lookupBuiltinCaseVariant(name); ok {
-		return fmt.Sprintf(miscasedCallMessage, name, b.name), true
+		return fmt.Sprintf(miscasedCallMessage, name, b.name), CheckMiscasedFunction, true
 	}
-	return fmt.Sprintf(unknownCallMessage, name), true
+	return fmt.Sprintf(unknownCallMessage, name), CheckUnknownFunction, true
 }
 
 const (
@@ -86,8 +86,8 @@ func callNameFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkExprLines(tree, func(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr) {
 		for _, name := range stmtCalledNames(stmt, line, units) {
-			if message, ok := callNameMessage(name, defined); ok {
-				findings = append(findings, Finding{stmt.Line, Error, message})
+			if message, check, ok := callNameMessage(name, defined); ok {
+				findings = append(findings, Finding{stmt.Line, Error, message, check})
 			}
 		}
 	})

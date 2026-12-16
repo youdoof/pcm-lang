@@ -6,7 +6,7 @@ import (
 )
 
 func TestStatementSplitFindings(t *testing.T) {
-	guarded := []Finding{{1, Error, guardedSplitMessage}}
+	guarded := []Finding{{1, Error, guardedSplitMessage, CheckFirstEqualsSplit}}
 	tests := []struct {
 		name   string
 		source string
@@ -15,47 +15,47 @@ func TestStatementSplitFindings(t *testing.T) {
 		{
 			name:   "a statement-level == assigns to the name before it",
 			source: "a == b\n",
-			want:   []Finding{{1, Error, fmt.Sprintf(comparisonSplitMessage, "a")}},
+			want:   []Finding{{1, Error, fmt.Sprintf(comparisonSplitMessage, "a"), CheckFirstEqualsSplit}},
 		},
 		{
 			name:   "an unspaced == splits the same way",
 			source: "a==b\n",
-			want:   []Finding{{1, Error, fmt.Sprintf(comparisonSplitMessage, "a")}},
+			want:   []Finding{{1, Error, fmt.Sprintf(comparisonSplitMessage, "a"), CheckFirstEqualsSplit}},
 		},
 		{
 			name:   "an indexed name before == is still a target",
 			source: "a[2] == b\n",
-			want:   []Finding{{1, Error, fmt.Sprintf(comparisonSplitMessage, "a[2]")}},
+			want:   []Finding{{1, Error, fmt.Sprintf(comparisonSplitMessage, "a[2]"), CheckFirstEqualsSplit}},
 		},
 		{
 			name:   "an operand expression before == is no name",
 			source: "a + 1 == b\n",
-			want:   []Finding{{1, Error, fmt.Sprintf(comparisonInvalidSplitMessage, "a + 1")}},
+			want:   []Finding{{1, Error, fmt.Sprintf(comparisonInvalidSplitMessage, "a + 1"), CheckFirstEqualsSplit}},
 		},
 		{
 			name:   ">= leaves the > in the target",
 			source: "x >= 1\n",
-			want:   []Finding{{1, Error, fmt.Sprintf(orderingSplitMessage, ">=", "x >", ">=")}},
+			want:   []Finding{{1, Error, fmt.Sprintf(orderingSplitMessage, ">=", "x >", ">="), CheckFirstEqualsSplit}},
 		},
 		{
 			name:   "<= leaves the < in the target",
 			source: "x <= 1\n",
-			want:   []Finding{{1, Error, fmt.Sprintf(orderingSplitMessage, "<=", "x <", "<=")}},
+			want:   []Finding{{1, Error, fmt.Sprintf(orderingSplitMessage, "<=", "x <", "<="), CheckFirstEqualsSplit}},
 		},
 		{
 			name:   "a comparison inside a target index splits inside the index",
 			source: "a[i >= 1] = 2\n",
-			want:   []Finding{{1, Error, fmt.Sprintf(orderingSplitMessage, ">=", "a[i >", ">=")}},
+			want:   []Finding{{1, Error, fmt.Sprintf(orderingSplitMessage, ">=", "a[i >", ">="), CheckFirstEqualsSplit}},
 		},
 		{
 			name:   "a chained = names the value as written",
 			source: "a = b = c\n",
-			want:   []Finding{{1, Error, fmt.Sprintf(chainedSplitMessage, "b = c")}},
+			want:   []Finding{{1, Error, fmt.Sprintf(chainedSplitMessage, "b = c"), CheckFirstEqualsSplit}},
 		},
 		{
 			name:   "a lone = inside a value group is chained too",
 			source: "a = max(b = c, 1)\n",
-			want:   []Finding{{1, Error, fmt.Sprintf(chainedSplitMessage, "max(b = c, 1)")}},
+			want:   []Finding{{1, Error, fmt.Sprintf(chainedSplitMessage, "max(b = c, 1)"), CheckFirstEqualsSplit}},
 		},
 		{name: "a call before the = makes one expression", source: "count(x) = 1\n", want: guarded},
 		{name: "a parenthesis in a target index makes one expression", source: "a[f(1)] = 2\n", want: guarded},
@@ -63,7 +63,7 @@ func TestStatementSplitFindings(t *testing.T) {
 		{
 			name:   "a split inside a block reports on its own line",
 			source: "if ready then\n    a == b\nendif\n",
-			want:   []Finding{{2, Error, fmt.Sprintf(comparisonSplitMessage, "a")}},
+			want:   []Finding{{2, Error, fmt.Sprintf(comparisonSplitMessage, "a"), CheckFirstEqualsSplit}},
 		},
 		// Negative cases: the split agrees with the spelling, or another
 		// finding owns the line.

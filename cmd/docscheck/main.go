@@ -1,6 +1,7 @@
 // Command docscheck asserts the document shape of the linter guide: every
 // rule section names a finding kind from the fixed set and declares exactly
-// one evidence statement. Whether a label is adequate stays a review
+// one evidence statement, and the guide's check-name lines match the linter's
+// check table one-to-one. Whether a label is adequate stays a review
 // judgement; the checker asserts shape only. With --exe it also runs every
 // guide example pair against that pcm-lint binary and fails on any pair whose
 // output differs from the build's stdout.
@@ -13,6 +14,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"pcm-lang/internal/lint"
 )
 
 const unverifiedClause = "(not verified on an installed 2021 build)"
@@ -71,6 +74,16 @@ func checkSection(filename string, line int, title, kind, body string) []string 
 	return nil
 }
 
+// checkTable returns the linter's check names: the table the guide's name
+// lines are gated against (ADR 0003).
+func checkTable() []string {
+	table := make([]string, len(lint.Checks))
+	for i, check := range lint.Checks {
+		table[i] = string(check)
+	}
+	return table
+}
+
 func main() {
 	exe := flag.String("exe", "", "pcm-lint binary to run the guide's example pairs against")
 	flag.Usage = func() {
@@ -89,6 +102,7 @@ func main() {
 	}
 	doc := string(data)
 	failures := checkDocs(guide, doc)
+	failures = append(failures, checkNames(guide, doc, checkTable())...)
 	if *exe != "" {
 		abs, err := filepath.Abs(*exe)
 		if err != nil {
