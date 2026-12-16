@@ -10,9 +10,10 @@
 Run `make verify` before calling any change done. The Makefile lists the chain. These are the parts that aren't obvious from reading it:
 
 - `check-docs` requires each rule section in `docs/lint.md` to name a finding kind (`error`/`warning`) and carry exactly one evidence label or the unverified clause.
+- `check-docs` also runs every example pair in `docs/lint.md` against a fresh build and fails unless stdout matches exactly. Flags follow the top-level section; an exception carries the marker documented at the top of the guide.
 - `cover` sets a statement-coverage floor for `internal/lint`, defined in the Makefile. Raise it as coverage grows. Never lower it to get a change through.
 - `corpus` runs the built binary over `tools/corpus/`. Each fragment pins its findings exactly, so any unexpected or missing finding fails.
-- `release-smoke` runs the 121-case acceptance suite in `tools/acceptance/` against a host-native build. Its manifest pins exact CLI output, so a CLI change fails it until the manifest is updated on purpose. CI also runs it on Ubuntu and Windows, against a binary built with the release flags.
+- `release-smoke` runs the acceptance suite in `tools/acceptance/` against a host-native build. Its manifest pins exact CLI output, so a CLI change fails it until the manifest is updated on purpose. CI also runs it on Ubuntu and Windows, against a binary built with the release flags.
 - `make corpus-real` reports drift against the Git-ignored real-world corpus in `.scratch/corpus/`. It never gates anything: harvested scripts are evidence, never fixtures.
 - No gate needs a new dependency.
 
@@ -33,6 +34,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - pre-merge CI on the private mirror (`make premerge`): green on ubuntu-latest and windows-latest (2026-12-13)
 - `make verify` in the release run, draft release with `--verify-tag`: green (release run 49162053398, v0.4.0, 2026-12-13)
 - release run without the CI-green gate job, its jobs limited to the public repository: green (release runs 49537922225, v0.5.0, and 49704988645, v0.6.0, 2026-12-15)
+- `make tag-ready` (CI dispatched on the mirror's `master` at the exact commit to tag): wired, unexercised. Its offline precondition checks (`check-scripts`, in `make verify`): green locally (2026-12-16)
 
 ## Known debts
 

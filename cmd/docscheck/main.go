@@ -1,12 +1,16 @@
 // Command docscheck asserts the document shape of the linter guide: every
 // rule section names a finding kind from the fixed set and declares exactly
 // one evidence statement. Whether a label is adequate stays a review
-// judgement; the checker asserts shape only.
+// judgement; the checker asserts shape only. With --exe it also runs every
+// guide example pair against that pcm-lint binary and fails on any pair whose
+// output differs from the build's stdout.
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 )
@@ -23,10 +27,10 @@ var (
 // checkDocs parses a Markdown document and returns one failure per rule
 // section that violates the shape contract. A "###" heading is a rule
 // section when its trailing parenthetical is a bare kind word; the section
-// body runs to the next heading.
+// body runs to the next heading. CRLF line endings read like LF.
 func checkDocs(filename, doc string) []string {
 	var failures []string
-	lines := strings.Split(doc, "\n")
+	lines := strings.Split(strings.ReplaceAll(doc, "\r\n", "\n"), "\n")
 	for i := 0; i < len(lines); i++ {
 		match := headingRe.FindStringSubmatch(lines[i])
 		if match == nil {
@@ -68,16 +72,38 @@ func checkSection(filename string, line int, title, kind, body string) []string 
 }
 
 func main() {
-	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "Usage: docscheck GUIDE.md")
+	exe := flag.String("exe", "", "pcm-lint binary to run the guide's example pairs against")
+	flag.Usage = func() {
+		fmt.Fprintln(os.Stderr, "Usage: docscheck [--exe PCM-LINT] GUIDE.md")
+	}
+	flag.Parse()
+	if flag.NArg() != 1 {
+		flag.Usage()
 		os.Exit(2)
 	}
-	doc, err := os.ReadFile(os.Args[1])
+	guide := flag.Arg(0)
+	data, err := os.ReadFile(guide)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
-	failures := checkDocs(os.Args[1], string(doc))
+	doc := string(data)
+	failures := checkDocs(guide, doc)
+	if *exe != "" {
+		abs, err := filepath.Abs(*exe)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+		pairs, problems := examplePairs(doc)
+		for _, problem := range problems {
+			failures = append(failures, fmt.Sprintf("%s:%d: %s", guide, problem.Line, problem.Msg))
+		}
+		failures = append(failures, checkExamples(guide, pairs, runExe(abs))...)
+		if len(failures) == 0 {
+			fmt.Printf("%s: %d example pairs match the build\n", guide, len(pairs))
+		}
+	}
 	for _, failure := range failures {
 		fmt.Fprintln(os.Stderr, failure)
 	}

@@ -1,10 +1,19 @@
-.PHONY: verify check-docs check-fmt vet build test cover corpus corpus-real release-smoke premerge
+.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
-verify: check-fmt check-docs vet build test cover corpus release-smoke
+verify: check-fmt check-docs check-scripts vet build test cover corpus release-smoke
 
+# with-pcm-lint: shell text that builds pcm-lint into a fresh temp directory,
+# runs $(1) with $$pcm_lint set to the binary's path, removes the directory,
+# and exits with $(1)'s status. Use as $(call with-pcm-lint,COMMAND).
+with-pcm-lint = tmp=$$(mktemp -d); pcm_lint="$$tmp/pcm-lint"; \
+	go build -o "$$pcm_lint" ./cmd/pcm-lint && $(1); \
+	status=$$?; rm -rf "$$tmp"; exit $$status
+
+# Shape-check the guide, then run each of its example pairs against a fresh
+# build and fail on any output that differs from the guide's, exactly.
 check-docs:
-	@go run ./cmd/docscheck docs/lint.md
+	@$(call with-pcm-lint,go run ./cmd/docscheck --exe "$$pcm_lint" docs/lint.md)
 
 check-fmt:
 	@files="$$(gofmt -l .)" || exit 1; \
@@ -13,6 +22,11 @@ check-fmt:
 		echo "$$files"; \
 		exit 1; \
 	fi
+
+# Offline checks for the release scripts: each tag-ready precondition
+# refusal, in throwaway repos with local bare remotes and a stubbed gh.
+check-scripts:
+	@bash tools/release/tag-ready-test.sh
 
 vet:
 	go vet ./...
@@ -41,10 +55,7 @@ cover:
 # and fail on any unexpected or missing finding. Each fragment pins its own
 # findings; see tools/corpus/README.md for the format.
 corpus:
-	@tmp=$$(mktemp -d); \
-	go build -o "$$tmp/pcm-lint" ./cmd/pcm-lint && \
-	go run ./cmd/corpuscheck --exe "$$tmp/pcm-lint" tools/corpus; \
-	status=$$?; rm -rf "$$tmp"; exit $$status
+	@$(call with-pcm-lint,go run ./cmd/corpuscheck --exe "$$pcm_lint" tools/corpus)
 
 # Local-only drift report over the machine-local real-world corpus
 # (.scratch/corpus/, Git-ignored). Compares every .para file with its manifest
@@ -56,23 +67,24 @@ corpus-real:
 		echo "corpus-real: no local corpus manifest; nothing to report (see .scratch/corpus/README.md)"; \
 		exit 0; \
 	fi; \
-	tmp=$$(mktemp -d); \
-	go build -o "$$tmp/pcm-lint" ./cmd/pcm-lint && \
-	go run ./cmd/corpusreal --exe "$$tmp/pcm-lint" --manifest .scratch/corpus/manifest.json; \
-	status=$$?; rm -rf "$$tmp"; exit $$status
+	$(call with-pcm-lint,go run ./cmd/corpusreal --exe "$$pcm_lint" --manifest .scratch/corpus/manifest.json)
 
 # Build a host-native binary and run the full 114-case CLI acceptance suite
 # against it (tools/acceptance/). Same cases the clean Windows and Ubuntu
 # guests ran for the standalone release. Chained into `make verify` so a
 # manifest mismatch fails locally, not first in CI.
 release-smoke:
-	@tmp=$$(mktemp -d); \
-	go build -o "$$tmp/pcm-lint" ./cmd/pcm-lint && \
-	go run ./cmd/acceptcheck --exe "$$tmp/pcm-lint"; \
-	status=$$?; rm -rf "$$tmp"; exit $$status
+	@$(call with-pcm-lint,go run ./cmd/acceptcheck --exe "$$pcm_lint")
 
 # Push the current feature branch to the private CI mirror (remote `mirror`)
 # and wait for its full CI run, Windows included. Run before merging to master.
 # Not part of `make verify`: it needs the network and the mirror remote.
 premerge:
 	@tools/premerge/premerge.sh
+
+# On a clean master that matches origin/master: fast-forward the mirror's
+# master, dispatch ci.yml there on master and wait for it, Windows included.
+# Prints the run id and the tag command; never tags. Needs the network and
+# the mirror remote, so it is not part of `make verify`.
+tag-ready:
+	@tools/release/tag-ready.sh

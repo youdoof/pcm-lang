@@ -70,3 +70,11 @@ jobs:
           suffix=""
           if [ "${{ matrix.os }}" = "windows-latest" ]; then suffix=".exe"; fi
           go run ./cmd/acceptcheck --exe "${{ runner.temp }}/accept/pcm-lint$suffix" --expect-version "$CI_VERSION"
+
+      # The verify job runs the guide's example pairs on Ubuntu only; run them
+      # against the Windows binary too. The checkout may hold docs/lint.md
+      # with CRLF line endings, which docscheck reads like LF.
+      - name: Guide examples
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: go run ./cmd/docscheck --exe "${{ runner.temp }}/accept/pcm-lint.exe" docs/lint.md

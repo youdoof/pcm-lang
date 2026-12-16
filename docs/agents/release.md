@@ -4,8 +4,9 @@ How to publish a `pcm-lint` release. The tag-driven pipeline (`.github/workflows
 
 ## Preconditions
 
-1. `make verify` green. It includes the acceptance suite (`release-smoke`).
+1. `make verify` green. It includes the acceptance suite (`release-smoke`) and runs every example pair in `docs/lint.md` against the build (`check-docs`), so the guide's examples need no hand run.
 2. Every merge since the last release went through a green `make premerge`, and `master` is pushed. Origin runs no CI on `master`; the release run is the tagged commit's own test.
+3. `make tag-ready` green on `master`. It refuses unless `master` is clean and equal to `origin/master`, fast-forwards the mirror's `master`, dispatches `ci.yml` there on `master` (the workflow's push trigger ignores `master`), and waits for the run on both OSes. It prints the run id and SHA for the release record and the `git tag -a` command for that SHA. It never tags or pushes a tag.
 
 ## Tag and push
 
@@ -26,4 +27,4 @@ How to publish a `pcm-lint` release. The tag-driven pipeline (`.github/workflows
 1. Write the release record (`release-verification.md` in the owning effort's Git-ignored `.scratch/` directory): artifact hashes (CI-built), platform acceptance results from the CI runners, the release URL, and a local tie-in run. Claim **CI-based verification only** unless the destination explicitly adds guest verification; never carry forward a prior release's clean-guest claims.
 2. Refresh local artifacts so exactly one canonical place holds the current released binaries: download the release assets, extract the binaries into the owning effort's `release/<target>/` dirs alongside `SHA256SUMS.txt`, and re-run the acceptance suite against the downloaded binary with `--expect-version vX.Y.Z`, which also confirms the tag was stamped.
 3. Add a one-line superseded pointer to the *previous* release's record rather than rewriting it.
-4. Update repo docs that name the current release location (README's build-and-test snippet) and the ratchet ledger if a gate's status changed.
+4. Update repo docs that name the current release location (README's build-and-test snippet). For each ledger entry marked *wired, unexercised*, decide whether this run exercised it, and if so raise it to green, citing the run id.
