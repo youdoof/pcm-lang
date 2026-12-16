@@ -1,5 +1,21 @@
 # PCM linter guide
 
+<!--
+Maintainers: `make check-docs` runs every example pair on this page against a
+fresh build and fails unless stdout matches the output block exactly. A pair
+is a column-0 ```text input block followed, with only whitespace between, by a
+```text block whose lines start with `job:`; the input runs as a file named
+`job`. Flags come from the top-level section: -x under "Extra warnings", -e
+under "The external-parameter advisory", --verbose under "Coverage notes".
+An example that needs other flags carries a marker line inside its heading
+section, before its blocks, such as:
+
+    <!- - docscheck-flags: -x - ->
+
+(written without the spaces inside the dashes). The marker sets the flags for
+the rest of that heading's section.
+-->
+
 `pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 without executing them. [Download and run it](../README.md#pcm-linter) with one or more script paths; add `--external-params`, `--extra-warnings`, or `--verbose` for the optional analyses. Run `pcm-lint --help` for a one-line summary of each flag, and `pcm-lint --version` to print the version: the release tag, or `dev` for a local build.
 
 This page answers "what does this check mean" five minutes after the help text told you what the flag does. It describes each check in plain language, with a small example and the evidence behind it, so you never need to reverse-engineer what the tool is doing.
@@ -1210,6 +1226,8 @@ Only the group's own kind counts: a quoted `]` inside parentheses, as in `messag
 Default because the written characters decide it, and quoted text that is balanced or stands outside any group stays silent.
 
 ### Surplus closer (warning)
+
+<!-- docscheck-flags: -x -->
 
 A closing parenthesis or bracket on the line closes nothing:
 

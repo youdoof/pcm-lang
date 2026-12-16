@@ -4,7 +4,7 @@ How to publish a `pcm-lint` release. The tag-driven pipeline (`.github/workflows
 
 ## Preconditions
 
-1. `make verify` green. It includes the acceptance suite (`release-smoke`).
+1. `make verify` green. It includes the acceptance suite (`release-smoke`) and runs every example pair in `docs/lint.md` against the build (`check-docs`), so the guide's examples need no hand run.
 2. Every merge since the last release went through a green `make premerge`, and `master` is pushed. Origin runs no CI on `master`; the release run is the tagged commit's own test.
 3. `make tag-ready` green on `master`. It refuses unless `master` is clean and equal to `origin/master`, fast-forwards the mirror's `master`, dispatches `ci.yml` there on `master` (the workflow's push trigger ignores `master`), and waits for the run on both OSes. It prints the run id and SHA for the release record and the `git tag -a` command for that SHA. It never tags or pushes a tag.
 

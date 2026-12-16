@@ -10,6 +10,7 @@
 Run `make verify` before calling any change done. The Makefile lists the chain. These are the parts that aren't obvious from reading it:
 
 - `check-docs` requires each rule section in `docs/lint.md` to name a finding kind (`error`/`warning`) and carry exactly one evidence label or the unverified clause.
+- `check-docs` also runs every example pair in `docs/lint.md` against a fresh build and fails unless stdout matches exactly. Flags follow the top-level section; an exception carries the marker documented at the top of the guide.
 - `cover` sets a statement-coverage floor for `internal/lint`, defined in the Makefile. Raise it as coverage grows. Never lower it to get a change through.
 - `corpus` runs the built binary over `tools/corpus/`. Each fragment pins its findings exactly, so any unexpected or missing finding fails.
 - `release-smoke` runs the acceptance suite in `tools/acceptance/` against a host-native build. Its manifest pins exact CLI output, so a CLI change fails it until the manifest is updated on purpose. CI also runs it on Ubuntu and Windows, against a binary built with the release flags.

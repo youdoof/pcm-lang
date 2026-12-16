@@ -3,8 +3,13 @@
 # Single entry point: every gate, in order, exits non-zero on first failure.
 verify: check-fmt check-docs check-scripts vet build test cover corpus release-smoke
 
+# Shape-check the guide, then run each of its example pairs against a fresh
+# build and fail on any output that differs from the guide's, exactly.
 check-docs:
-	@go run ./cmd/docscheck docs/lint.md
+	@tmp=$$(mktemp -d); \
+	go build -o "$$tmp/pcm-lint" ./cmd/pcm-lint && \
+	go run ./cmd/docscheck --exe "$$tmp/pcm-lint" docs/lint.md; \
+	status=$$?; rm -rf "$$tmp"; exit $$status
 
 check-fmt:
 	@files="$$(gofmt -l .)" || exit 1; \
