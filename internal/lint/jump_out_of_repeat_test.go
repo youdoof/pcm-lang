@@ -27,7 +27,9 @@ func TestJumpOutOfRepeatAnalyze(t *testing.T) {
 		{"a label later in the same body", "repeat\ngoto in\nx = 1\nin:\nuntil b", nil},
 		{"a label later in a block inside the body", "repeat\nif a then\ngoto in\nx = 1\nin:\nendif\nuntil b", nil},
 		{"a jump from a branch to a later label in the body", "repeat\nif a then\ngoto in\nendif\nx = 1\nin:\nuntil b\nin:", nil},
-		{"a label earlier in the same body waits for the next pass", "repeat\nin:\nif a then\ngoto in\nendif\nuntil b\nin:", nil},
+		{"a label earlier in the same body waits for the next pass (quirk 87 alone)", "repeat\nin:\nif a then\ngoto in\nendif\nuntil b\nin:", []Finding{
+			{4, Warning, "This goto lands on the label in at line 2 only on the next pass of the repeat at line 1: the rest of this pass is skipped, and the until condition is still tested before the label runs. To stay in this pass, put the label after the goto."},
+		}},
 		{"a jump out of a for body", "for i = 1 to 3\ngoto out\nnext i\nout:", nil},
 		{"a jump out that never runs", "repeat\ngoto in\ngoto out\nin:\nuntil b\nout:", nil},
 		{"a degraded goto keeps quirk 21 alone", "repeat\ngoto a b\nuntil c", []Finding{

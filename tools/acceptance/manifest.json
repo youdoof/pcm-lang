@@ -1399,6 +1399,17 @@
         "stdout": "reversed-for-range.txt:1: warning: This for range 5 to 1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step.\n",
         "stderr": ""
       }
+    },
+    {
+      "name": "a goto that jumps back to an earlier label in its loop body is a default warning",
+      "args": [
+        "jump-back-inside-loop-body.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "jump-back-inside-loop-body.txt:6: warning: This goto lands on the label retry at line 3 only on the next pass of the for at line 2: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass.\n",
+        "stderr": ""
+      }
     }
   ]
 }

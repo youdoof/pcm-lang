@@ -44,6 +44,8 @@ func labelReachabilityFindings(tree *syntax.Tree, f *flow) []Finding {
 			}
 			if finding, ok := jumpOutOfRepeatFinding(f, g, paths); ok {
 				findings = append(findings, finding)
+			} else if finding, ok := jumpBackInsideLoopFinding(f, g, paths); ok {
+				findings = append(findings, finding)
 			}
 		}
 	}

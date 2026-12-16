@@ -52,8 +52,12 @@ func TestLabelReachabilityAnalyze(t *testing.T) {
 		{"the first matching label is named", "goto in\nif a then\nin:\nendif\nif b then\nin:\nendif", []Finding{inBlock(1, "in", 3, "the if at line 2")}},
 		{"a forward jump within one branch", "if a then\ngoto in\nx = 1\nin:\nendif", nil},
 		{"a jump out to an enclosing list", "if a then\ngoto out\nendif\nout:", nil},
-		{"a jump back within a loop body", "for i = 1 to 3\nin:\ngoto in\nnext i", nil},
-		{"a jump back within a repeat body", "repeat\nin:\nif a then\ngoto in\nendif\nuntil b", nil},
+		{"a jump back within a loop body (quirk 87 alone)", "for i = 1 to 3\nin:\ngoto in\nnext i", []Finding{
+			{3, Warning, "This goto lands on the label in at line 2 only on the next pass of the for at line 1: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass."},
+		}},
+		{"a jump back within a repeat body (quirk 87 alone)", "repeat\nin:\nif a then\ngoto in\nendif\nuntil b", []Finding{
+			{4, Warning, "This goto lands on the label in at line 2 only on the next pass of the repeat at line 1: the rest of this pass is skipped, and the until condition is still tested before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass."},
+		}},
 		{"a backward jump to a top-level label", "top:\nif a then\ngoto top\nendif", nil},
 		{"a label in a block that never closes yields", "goto in\nif a then\nin:", []Finding{
 			{2, Error, "Missing endif for this if block."},
