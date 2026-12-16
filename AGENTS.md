@@ -32,7 +32,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - CI acceptance with release build flags and stamped version; least-privilege tokens, concurrency, timeouts and SHA-pinned actions: green on ubuntu-latest and windows-latest (run 49152861393, 2026-12-13)
 - pre-merge CI on the private mirror (`make premerge`): green on ubuntu-latest and windows-latest (2026-12-13)
 - `make verify` in the release run, draft release with `--verify-tag`: green (release run 49162053398, v0.4.0, 2026-12-13)
-- release run without the CI-green gate job, its jobs limited to the public repository: wired, unexercised (2026-12-13)
+- release run without the CI-green gate job, its jobs limited to the public repository: green (release runs 49537922225, v0.5.0, and 49704988645, v0.6.0, 2026-12-15)
 
 ## Known debts
 
