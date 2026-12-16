@@ -603,8 +603,10 @@ next bin
 
 ```text
 job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]
-job:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword. [stray-closer]
+job:4: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]
 ```
+
+Once the `endif` has closed the `for`, no `for` is open, so the `next` closes nothing and draws the [`next` with no open `for` error](#next-with-no-open-for-error), wherever it falls in the script. It never closes the `if` around it.
 
 A closer with nothing open at all names itself instead:
 
@@ -1937,7 +1939,7 @@ job: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.
   endif
   next b
   ```
-  → `job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]` plus `job:4: error: This next closes the if block opened at line 1. Close each block with its own closing keyword. [stray-closer]` plus `job: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.` plus `job: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.` plus `job: note: Coverage: dropped 2 blocks as uncertain.`
+  → `job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]` plus `job:4: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]` plus `job: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.` plus `job: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.` plus `job: note: Coverage: dropped 2 blocks as uncertain.`
 
 On a non-empty file where the parse recognized no block boundary, no jump label, no statement keyword, no assignment target, and nothing that parses as a statement, one further note says so:
 

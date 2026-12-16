@@ -28,13 +28,13 @@ func TestAnalyzeCoverageNotesReportSkippedLines(t *testing.T) {
 }
 
 func TestAnalyzeCoverageNotesReportDroppedBlocks(t *testing.T) {
-	// The crossed endif and next drop both openings; the coverage notes
-	// still report the drop, and the structural quirk findings name the
-	// crossing the drop used to hide.
+	// The crossed endif drops both openings; the coverage notes still
+	// report the drop, the structural quirk findings name the crossing the
+	// drop used to hide, and the next after it closes nothing.
 	findings, notes := Analyze("if a then\nfor b = 1 to 2\nendif\nnext b\n", Options{Verbose: true})
 	checkFindings(t, findings, []Finding{
 		{3, Error, "This endif closes the for block opened at line 2. Close each block with its own closing keyword.", CheckStrayCloser},
-		{4, Error, "This next closes the if block opened at line 1. Close each block with its own closing keyword.", CheckStrayCloser},
+		{4, Error, "This next closes no open for loop. Remove it or add the loop it should close.", CheckNextWithoutFor},
 	})
 	checkNotes(t, notes, []string{
 		"Coverage: read 4 lines; skipped 0 with unclosed quoting.",

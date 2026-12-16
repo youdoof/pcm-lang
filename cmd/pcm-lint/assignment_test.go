@@ -137,5 +137,5 @@ next Bin
 	checkRun(t, dir, []string{"crossed"},
 		"crossed:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
 			"crossed:4: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]\n"+
-			"crossed:5: error: This next closes the if block opened at line 1. Close each block with its own closing keyword. [stray-closer]\n", "", 1)
+			"crossed:5: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]\n", "", 1)
 }
