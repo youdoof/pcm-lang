@@ -1,0 +1,80 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A goto inside a loop body whose only landing label in that body sits
+// earlier never goes back within the pass: the rest of the body is skipped,
+// the loop advances, and the next pass starts at the label. With no label
+// outside the loop to catch it, the last pass's jump escapes and the script
+// may never end. The anti-examples keep a later in-body label, quirk 73's
+// repeat-inside-a-loop shape, and a jump back that never runs.
+
+n = 0
+for i = 1 to 3
+again:
+n = n + 1
+if n > 5 then
+goto again
+endif
+next i
+
+repeat
+retry:
+n = n + 1
+if n > 7 then
+goto retry
+endif
+until n > 9
+
+for j = 1 to 3
+caught:
+goto caught
+next j
+caught:
+
+top:
+repeat
+top:
+if n > 1 then
+goto top
+endif
+until n > 3
+
+repeat
+for k = 1 to 2
+inner:
+goto inner
+next k
+until n > 4
+
+for m = 1 to 2
+outer:
+for p = 1 to 2
+goto outer
+next p
+next m
+
+for q = 1 to 2
+goto later
+n = 0
+later:
+next q
+
+for r = 1 to 2
+lap:
+repeat
+goto lap
+until n > 2
+next r
+
+for s = 1 to 2
+loop:
+goto onward
+goto loop
+onward:
+next s
+
+// expect: 14: warning: This goto lands on the label again at line 11 only on the next pass of the for at line 10: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass.
+// expect: 22: warning: This goto lands on the label retry at line 19 only on the next pass of the repeat at line 18: the rest of this pass is skipped, and the until condition is still tested before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass.
+// expect: 28: warning: This goto lands on the label caught at line 27 only on the next pass of the for at line 26: the rest of this pass is skipped, and the index steps before the label runs. To stay in this pass, put the label after the goto.
+// expect: 36: warning: This goto lands on the label top at line 34 only on the next pass of the repeat at line 33: the rest of this pass is skipped, and the until condition is still tested before the label runs. To stay in this pass, put the label after the goto.
+// expect: 43: warning: This goto lands on the label inner at line 42 only on the next pass of the for at line 41: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass.
+// expect: 50: warning: This goto lands on the label outer at line 48 only on the next pass of the for at line 47: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass.
+// expect: 63: warning: This goto leaves the repeat at line 62: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition.

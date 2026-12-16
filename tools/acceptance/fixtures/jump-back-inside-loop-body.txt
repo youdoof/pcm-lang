@@ -1,0 +1,13 @@
+count = 0
+for pass = 1 to 3
+retry:
+    count = count + 1
+    if count < 2 then
+        goto retry
+    endif
+next pass
+for pass = 1 to 3
+    goto onward
+    count = 0
+onward:
+next pass

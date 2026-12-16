@@ -801,7 +801,46 @@ A pending jump skips the rest of the body, but the `until` condition is still te
 
 **Linter-only:** the manual says that a `repeat` loop tests its condition after the definition runs and ends when the condition is fulfilled ("PCM functions: Conditions/Loops," `repeat_until`, p. 1-127). That the test still runs while a jump skips the body is not verified on an installed 2021 build. A run that never ends is no safe check, so the check ships as a warning.
 
-A label later in the same body, or inside a block of the body after the `goto`, catches the jump and is silent. A label earlier in the same body is silent too, because the next pass reaches it. A jump out of a `for` body is silent, and so is a `goto` that no path reaches. A `goto` whose destination no label spells draws [`goto` with no label](#goto-with-no-label-error) alone.
+A label later in the same body, or inside a block of the body after the `goto`, catches the jump and is silent. A label earlier in the same body keeps the jump inside the loop, so this check is silent and [`goto` back inside a loop body](#goto-back-inside-a-loop-body-warning) speaks instead. A jump out of a `for` body is silent, and so is a `goto` that no path reaches. A `goto` whose destination no label spells draws [`goto` with no label](#goto-with-no-label-error) alone.
+
+Default because the written nesting of the jump and its labels decides it.
+
+### `goto` back inside a loop body (warning)
+
+A `goto` inside a `for` or `repeat` body names a label that sits earlier in a loop body around it, and no label later in the same pass catches it:
+
+```text
+n = 0
+for i = 1 to 3
+again:
+    n = n + 1
+    if n < 2 then
+        goto again
+    endif
+next i
+```
+
+```text
+job:6: warning: This goto lands on the label again at line 3 only on the next pass of the for at line 2: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass.
+```
+
+A pending jump only looks forward through the running lines, so it never goes back within the pass. The rest of the body is skipped, the loop advances (a `for` steps its index; a `repeat` tests its `until` condition), and the next pass starts at the label. That happens on every pass that runs the jump. On the last pass no pass is left, so the jump leaves the loop still pending. The message names the loop whose body holds the label, and adds the last-pass sentences only when no label outside that loop body can catch the jump. A label with the same text at the top level, before or after the loop, counts as a catch:
+
+```text
+for i = 1 to 3
+again:
+    goto again
+next i
+again:
+```
+
+```text
+job:3: warning: This goto lands on the label again at line 2 only on the next pass of the for at line 1: the rest of this pass is skipped, and the index steps before the label runs. To stay in this pass, put the label after the goto.
+```
+
+**Linter-only:** the manual describes `for` and `repeat` loops ("PCM functions: Conditions/Loops," `for_next` and `repeat_until`, pp. 1-125–1-127) but not jumps, and the [control-flow reference](reference/control-flow.md#jump-with-goto) says that a pending jump skips statements until a label with its text. That the jump resumes on the next pass rather than the current one, and that the last pass's jump leaves the loop, is not verified on an installed 2021 build; a loop that counts its passes around such a jump, and one whose last-pass jump a top-level label catches, would raise both to Observed. Whether the jump runs on the last pass is decided at run time, and a run that never ends is no safe check, so the check ships as a warning.
+
+A label later in the same body, or in a block of the body after the `goto`, catches the jump in the same pass and is silent. So is a jump back to a top-level label only, a `goto` that no path reaches, and a `goto` inside a `repeat` that leaves that `repeat` for an earlier label in a loop around it, which [`goto` out of a `repeat` body](#goto-out-of-a-repeat-body-warning) reports alone.
 
 Default because the written nesting of the jump and its labels decides it.
 
