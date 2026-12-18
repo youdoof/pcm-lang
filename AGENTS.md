@@ -1,6 +1,6 @@
 ## Agent skills
 
-- **Issue tracker:** Markdown files under `.scratch/`. The directory is Git-ignored and hidden from glob searches, so list it with `ls`. See `docs/agents/issue-tracker.md`.
+- **Issue tracker:** Local markdown in `.scratch/`, read and written with `pocket`. See `docs/agents/issue-tracker.md`.
 - **Triage labels:** `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 - **Domain docs:** single-context repo. Read `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
 - **Release:** before tagging or publishing, follow `docs/agents/release.md`.
