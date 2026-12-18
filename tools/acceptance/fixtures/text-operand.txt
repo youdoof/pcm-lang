@@ -3,3 +3,4 @@ label = "Count: " + (n - 1)
 total = "5" * 2
 total = 5 * 2
 total = +"5"
+message(+"a")

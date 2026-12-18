@@ -55,8 +55,9 @@ func TestTextOperandFindings(t *testing.T) {
 		{"two quoted texts joined is silent", `x = "a" + "b"`, nil},
 		{"a number without quotes is silent", `x = 5 * 2`, nil},
 		{"a comparison with quoted text is silent", "if x == \"a\" then\nendif", nil},
-		// A leading + directly before quoted text, as the whole slot, gives
-		// neither the number nor the text. Wider shapes stay silent.
+		// A leading + directly before quoted text, as the whole slot or the
+		// whole of a call argument, gives neither the number nor the text.
+		// Wider shapes stay silent.
 		{"a leading plus on quoted text", `x = +"5"`, []Finding{leadingPlusTextAt(1, `"5"`)}},
 		{"a leading plus on quoted text as a case match", "selectCase x\ncase +\"a\"\ny = 1\nendSelect", []Finding{leadingPlusTextAt(2, `"a"`)}},
 		{"a leading plus on text in the first for field", "for i = +\"1\" to 3\nnext i", []Finding{leadingPlusTextAt(1, `"1"`)}},
@@ -65,7 +66,16 @@ func TestTextOperandFindings(t *testing.T) {
 		{"a leading plus on a number is silent", `x = +5`, nil},
 		{"a leading plus on a group around text is silent", `x = +("5")`, nil},
 		{"a leading plus on text inside a join is silent", `x = +"5" + "a"`, nil},
-		{"a leading plus on text as a call argument is silent", `message(+"a")`, nil},
+		{"a leading plus on text as a call argument", `message(+"a")`, []Finding{leadingPlusTextAt(1, `"a"`)}},
+		{"a leading plus on text as a later call argument", `x = max(1, +"5")`, []Finding{leadingPlusTextAt(1, `"5"`)}},
+		{"a leading plus on text in a call inside a longer expression", `x = 1 + abs(+"5")`, []Finding{leadingPlusTextAt(1, `"5"`)}},
+		{"a leading plus on text in a nested call", `x = max(1, abs(+"5"))`, []Finding{leadingPlusTextAt(1, `"5"`)}},
+		{"a leading plus on text as a call argument in a condition", "if abs(+\"5\") > 0 then\nendif", []Finding{leadingPlusTextAt(1, `"5"`)}},
+		{"a text operand in an earlier argument keeps written order", `message("a" * 2, +"5")`, []Finding{textOperandAt(1, "*", `"a"`)}},
+		{"a leading plus argument before a later text operand keeps written order", `x = abs(+"5") - "a"`, []Finding{leadingPlusTextAt(1, `"5"`)}},
+		{"a leading plus on text inside a longer argument is silent", `message(+"5" + "a")`, nil},
+		{"a leading plus on a group as a call argument is silent", `message(+("5"))`, nil},
+		{"a leading plus on a number as a call argument is silent", `message(+5)`, nil},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

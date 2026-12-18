@@ -1396,7 +1396,7 @@
       ],
       "expect": {
         "exit": 1,
-        "stdout": "text-operand.txt:1: error: The - has text as an operand, (\"Count: \" + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]\ntext-operand.txt:3: error: The * has text as an operand, \"5\", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]\ntext-operand.txt:5: error: The + before the quoted text \"5\" gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number. [text-in-arithmetic]\n",
+        "stdout": "text-operand.txt:1: error: The - has text as an operand, (\"Count: \" + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]\ntext-operand.txt:3: error: The * has text as an operand, \"5\", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]\ntext-operand.txt:5: error: The + before the quoted text \"5\" gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number. [text-in-arithmetic]\ntext-operand.txt:6: error: The + before the quoted text \"a\" gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number. [text-in-arithmetic]\n",
         "stderr": ""
       }
     },
