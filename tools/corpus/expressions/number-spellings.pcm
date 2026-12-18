@@ -1,7 +1,7 @@
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 // A PCM number is digits with at most one decimal point (quirk 85). Inside a longer expression, a signed exponent
 // such as 1e-5 is split at its sign, and a number that starts with its decimal point, such as .5, is no number.
-// A spelling that fills its slot, a group, an argument or an index alone keeps today's reading, and so do spaced signs.
+// A spelling that fills its slot, a group, an argument or an index alone keeps today's reading; a spaced sign leaves 1e.
 
 r = 1e-5 + 1
 r = 2 * 1e-5
@@ -50,6 +50,7 @@ x = -.5
 // expect: 20: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]
 // expect: 22: error: The number 1e-3 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 3. Write the plain decimal 0.001. [number-spelling]
 // expect: 25: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]
+// expect: 33: error: The operand 1e starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]
 // expect: 36: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]
 // expect: 37: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]
 // expect: 38: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]

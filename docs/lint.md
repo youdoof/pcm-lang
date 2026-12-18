@@ -1013,6 +1013,30 @@ A digit-led line with no blank in it, such as `2,5=3`, is a jump label, not an a
 
 **Documented:** parameter names cannot start with a digit ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60).
 
+### Digit-leading operand (error)
+
+Check name: `digit-led-operand`
+
+An operand starts with a number that runs straight into a letter or an underscore, as in `2offset`, `2.5abc`, or `3_a`. A parameter name cannot start with a digit, and a number is digits with at most one decimal point, so the operand is neither. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, case parts included, and reports the first such operand on each line.
+
+```text
+total = 2offset + 1
+scale = 1e5
+if count > 3_a then
+endif
+```
+
+```text
+job:1: error: The operand 2offset starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]
+job:3: error: The operand 3_a starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]
+```
+
+An `e` or `d` between a number and exponent digits is a [number spelling](#number-spelling-inside-an-expression-error), not this shape: `1e5`, as on line 2, and a whole `1e-5` are silent, and a `1e-5` inside a longer expression draws the number-spelling error. Without the exponent digits the letter is like any other, so a bare `1e`, and the `1e` before the spaced sign in `1e - 5`, are digit-leading operands. A number with a comma, such as `2,5abc`, keeps the [decimal-comma](#decimal-comma-error) error, and a second period, as in `2.5.3`, is not this shape. The target outside its index is never evaluated, so a digit-led target such as `2offset = 4` draws the [digit-leading target](#digit-leading-assignment-target-error) error instead. A call's name, as in `2abc(1)`, keeps the [unknown function name](#unknown-function-name-error) error, and a `goto` destination is never read.
+
+**Documented:** parameter names cannot start with a digit ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60). The message makes no claim about the value such an operand reads as. A run showed it for a whole value: an assignment of `2offset` stored `2`, dropping the letters without a warning (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+
+Default because the written characters decide it: a number that runs into a letter or an underscore.
+
 ### Two-name assignment target (error)
 
 Check name: `two-name-target`
@@ -1659,7 +1683,7 @@ job:1: error: The number 1e-5 is written with an exponent, but a PCM number is d
 job:3: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]
 ```
 
-The exponent letter is `e` or `d`, in either case, and the sign is `-` or `+`. A spelling that stands alone as a whole value, as on line 2, or alone inside a group, a call argument, or an index, keeps the reading it had before this check: a whole exponent is silent, and a whole leading-dot number such as `x = .5` keeps the [malformed value expression](#malformed-value-expression-error) error. So does an exact case value such as `case 1e-5`, which is judged on its own. An exponent with no sign (`1e5`), a spaced sign (`1e - 5`), and a dot after a name (`a.5`) are not this shape. On a line with an exponent, the exponent's sign is not judged as a subtraction or addition, so the comparison grouping checks leave it to this finding.
+The exponent letter is `e` or `d`, in either case, and the sign is `-` or `+`. A spelling that stands alone as a whole value, as on line 2, or alone inside a group, a call argument, or an index, keeps the reading it had before this check: a whole exponent is silent, and a whole leading-dot number such as `x = .5` keeps the [malformed value expression](#malformed-value-expression-error) error. So does an exact case value such as `case 1e-5`, which is judged on its own. An exponent with no sign (`1e5`), a spaced sign (`1e - 5`), and a dot after a name (`a.5`) are not this shape; the `1e` before a spaced sign is a [digit-leading operand](#digit-leading-operand-error). On a line with an exponent, the exponent's sign is not judged as a subtraction or addition, so the comparison grouping checks leave it to this finding.
 
 **Linter-only:** a number token is a run of digits with at most one fractional point, and the sign is the `-` or `+` operator ([Numbers, strings, and Booleans](grammar.md#numbers-strings-and-booleans)), so no expression the linter accepts reads `1e-5` or `.5` as one number. The manual writes numbers with a point as the decimal separator and shows no exponent form. That CALYPSO splits a signed exponent at its sign inside a longer expression, and does not read `.5` there as a number, is unverified (not verified on an installed 2021 build).
 

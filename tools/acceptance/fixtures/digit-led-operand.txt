@@ -1,0 +1,4 @@
+total = 2offset + 1
+scale = 1e5
+if count > 3_a then
+endif

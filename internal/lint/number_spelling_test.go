@@ -49,10 +49,11 @@ func TestNumberSpellingFindings(t *testing.T) {
 		{"a whole index is silent", `r = y[1e-5]`, nil},
 		{"a whole condition is silent", "if 1e-5 then\nendif", nil},
 		{"a whole case value is silent", "selectCase x\ncase 1e-5\ny = 1\nendSelect", nil},
-		// No glued sign, no exponent.
+		// No glued sign before digits, no exponent: the 1e left behind is
+		// the digit-led operand check's.
 		{"an unsigned exponent is silent", `r = 1e5 + 1`, nil},
-		{"a spaced sign is silent", `r = 1e - 5`, nil},
-		{"a sign before a name is silent", `r = 1e-x + 1`, nil},
+		{"a spaced sign leaves a digit-led operand", `r = 1e - 5`, []Finding{digitLedOperandAt(1, "1e")}},
+		{"a sign before a name leaves a digit-led operand", `r = 1e-x + 1`, []Finding{digitLedOperandAt(1, "1e")}},
 		{"a name ending in e is silent", `r = rate-5 + 1`, nil},
 		// A leading-dot number inside a longer expression is no number.
 		{"a leading dot before a +", `r = .5 + 1`, []Finding{leadingDotAt(1, ".5", "0.5")}},
