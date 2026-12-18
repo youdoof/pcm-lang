@@ -167,7 +167,7 @@ job:4: error: The text after next is not a single index name, so the index name 
 
 The two shapes above sit at the tool's boundary, and both sides are recorded: at run time the bare closer is fatal — the dialog repeats and the run stops, as observed above — while the linter reports a `next` line that would close an open `for` with a bare keyword or a glued, non-index tail as an error before anything runs, so the shape is corrected at the desk instead of met as a repeating dialog.
 
-That a non-identifier tail breaks the index name and silently truncates the body the same way is unverified (not verified on an installed 2021 build): the same run never executed a glued-tail closer inside a loop. A `next` line with no open `for` has [its own check](#next-with-no-open-for-error).
+A glued tail is not fatal the way the bare closer is. A later run closed `for i = 1 to 2` with `nextstep=0`, around a body that added 1 to a total: the loop ran both passes, so the total read `2`, and a read of `i` after the loop warned once that the parameter was not defined and returned the fallback value `9999`. No dialog repeated, and the run continued (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). So a glued tail leaves the body running and the header's index never stored. What a tail with a space in it, such as `next i extra`, does at run time is unverified (not verified on an installed 2021 build). A `next` line with no open `for` has [its own check](#next-with-no-open-for-error).
 
 A `next` line that does name a single index keeps the [index-mismatch check](#fornext-index-mismatch-error) unchanged: `for i = 1 to 2` closed by `next j` draws that error, not this one. A malformed closer does not cascade, either: the block pairing degrades through the uncertain-block machinery, so the statements after it keep their other checks while the pairing degrades once (the [coverage notes](#coverage-notes---verbose) report it as a dropped block), and the `--external-params` advisory degrades the loop the same way it degrades any statement it cannot check.
 
@@ -449,7 +449,7 @@ Check name: `case-structure`
 
 A `selectCase` block whose case structure cannot run as written:
 
-- a `case` or `caseElse` branch written after the block's `caseElse` — it can never run, because `caseElse` runs when no case matched:
+- a `case` or `caseElse` branch written after the block's `caseElse` — it never runs as a branch, because `caseElse` runs when no case matched:
 
   ```text
   selectCase batchSize
@@ -459,7 +459,7 @@ A `selectCase` block whose case structure cannot run as written:
       result = 1
   endSelect
   ```
-  → `job:4: error: This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse. [case-structure]`
+  → `job:4: error: This branch follows caseElse, so it never runs as a branch; caseElse runs when no case matched. Move it before caseElse. [case-structure]`
 
 - a `caseElse` with text after it, or a `case` with no match list — the documented forms are `caseElse` alone and a `case` with at least one match:
 
@@ -492,6 +492,8 @@ A `selectCase` block whose case structure cannot run as written:
 A `case` or `caseElse` line with no open `selectCase` at all is a [stray closer](#stray-or-wrong-kind-closer-error), not a case-structure finding.
 
 **Documented:** the manual's `selectCase_endSelect` section defines the structure — the test expression, case branches written with matches, and the optional `caseElse` (`selectCase_endSelect`, pp. 1-128–1-129). That CALYPSO reports any of these shapes is unverified (not verified on an installed 2021 build); each message names the defect the documented structure rules out.
+
+A run showed what becomes of a branch after `caseElse`. In `selectCase 1`, a `caseElse` branch set one name, and a `case 2` line after it was followed by a line that set another. Both names were set: the `case 2` line ran as an ordinary line and warned that a parameter named `case 2` is not defined, and the line under it ran as part of the default (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). So the branch never runs as a branch: its `case` line does not gate the lines under it.
 
 Default because every shape is a defect against the documented structure, not a judgment call about intent.
 
@@ -1215,7 +1217,7 @@ probe offset
 job:1: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]
 ```
 
-**Linter-only:** the check reports the parse's own verdict on the value slot — the parser either reads the slot as one expression or degrades the line — so the defect is the [parser's contract](grammar.md#statement-forms) itself, checkable in this repository. The assignment half leans on the documented form: in a script, write `name = value` ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax", p. 1-60), so an assignment with nothing after the `=` assigns nothing as written. What CALYPSO does with a value it cannot parse at run time is not stated here.
+**Linter-only:** the check reports the parse's own verdict on the value slot — the parser either reads the slot as one expression or degrades the line — so the defect is the [parser's contract](grammar.md#statement-forms) itself, checkable in this repository. The assignment half leans on the documented form: in a script, write `name = value` ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax", p. 1-60), so an assignment with nothing after the `=` assigns nothing as written. A run bore that out for the empty slot: after `total =` on a name with no earlier value, a read of `total` warned that the parameter was not defined and returned the fallback value `9999`, so the line left the name undefined rather than holding empty text (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). What CALYPSO does with a value it cannot parse at run time is not stated here.
 
 The check yields the line to the check that already speaks for it: an unbalanced line keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, because a slot failure there is that group shape or arrives with it; an `elseif` line keeps the [elseif](#elseif-line-error) error; a line whose quotes do not close keeps the [unterminated-string](#unterminated-string-literal-error) check alone; an assignment the parser rejected at the target keeps the [target checks](#invalid-assignment-target-error), since the parse stopped before the value; a value that holds a second `=` keeps the [first-`=` split](#first--split-error) error; a slot holding operator characters written together, such as `2*-3`, keeps the [merged-operator](#merged-operator-characters-error) error; and a number written with a comma, such as `12,5`, keeps the [decimal-comma](#decimal-comma-error) error. Two shapes stay silent by decision: a value spelled as one keyword-shaped token — `total = then` — reads as an ordinary parameter name ([the Quirk table](grammar.md#the-quirk-table), quirk 36), and a bare command word such as `gadget` is one expression as written, so whether the word names a built-in function is catalog validation, which stays out of scope ([What this document does not state](grammar.md#what-this-document-does-not-state)).
 
