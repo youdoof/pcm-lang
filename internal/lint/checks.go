@@ -71,6 +71,7 @@ const (
 	CheckOperatorAfterComparison Check = "operator-after-comparison"
 	CheckCaseBoundOperator       Check = "case-bound-operator"
 	CheckNotAfterOperator        Check = "not-after-operator"
+	CheckNotBeforeOperator       Check = "not-before-operator"
 	CheckNotBeforeComparison     Check = "not-before-comparison"
 	CheckGluedLogicalWord        Check = "glued-logical-word"
 	CheckSecondIndex             Check = "second-index"
@@ -116,9 +117,9 @@ var Checks = []Check{
 	CheckSignAfterOperator, CheckDecimalComma, CheckUnbalancedGroup,
 	CheckQuotedBracketInGroup, CheckSurplusCloser, CheckArithmeticInComparison,
 	CheckOperatorAfterComparison, CheckCaseBoundOperator, CheckNotAfterOperator,
-	CheckNotBeforeComparison, CheckGluedLogicalWord, CheckSecondIndex,
-	CheckIndexAfterCall, CheckTextInArithmetic, CheckNumberSpelling,
-	CheckUnknownFunction, CheckMiscasedFunction,
+	CheckNotBeforeOperator, CheckNotBeforeComparison, CheckGluedLogicalWord,
+	CheckSecondIndex, CheckIndexAfterCall, CheckTextInArithmetic,
+	CheckNumberSpelling, CheckUnknownFunction, CheckMiscasedFunction,
 
 	CheckCaseTwinName, CheckMixedAndOr, CheckChainedPower, CheckKeywordPrefixName,
 	CheckKeywordAsName,

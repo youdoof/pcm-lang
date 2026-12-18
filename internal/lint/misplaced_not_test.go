@@ -9,9 +9,15 @@ func notAfterOperatorAt(line int, op, example string) Finding {
 	return Finding{line, Error, "The not after the operator " + op + " is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in " + example + ".", CheckNotAfterOperator}
 }
 
-// notBeforeOperatorAt spells quirk 80 out in full.
-func notBeforeOperatorAt(line int, op string) Finding {
+// notBeforeComparisonAt spells quirk 80 out in full: a not before == or <>.
+func notBeforeComparisonAt(line int, op string) Finding {
 	return Finding{line, Warning, "The not on this line negates only the operand after it, so the " + op + " then works on that result. Write the negation around the whole expression, as in not (x " + op + " 0).", CheckNotBeforeComparison}
+}
+
+// notBeforeOperatorAt spells quirk 90 out in full: a not before an ordering
+// comparison or an arithmetic operator.
+func notBeforeOperatorAt(line int, op string) Finding {
+	return Finding{line, Error, "The " + op + " on this line takes the not on its left, so it works on the negated operand, not on the whole expression. Write the negation around the whole expression, as in not (x " + op + " 0).", CheckNotBeforeOperator}
 }
 
 // TestNotAfterOperatorFindings runs the whole default analysis, so each case
@@ -52,22 +58,38 @@ func TestNotAfterOperatorFindings(t *testing.T) {
 	}
 }
 
-// TestNotBeforeOperatorFindings pins quirk 80: a not whose operand is the
-// left operand of a comparison or arithmetic operator. The linter's model
-// already binds it the reference's way, so it is a warning, not an error.
+// TestNotBeforeOperatorFindings pins quirks 80 and 90: a not whose operand is
+// the left operand of a comparison or arithmetic operator. Before an ordering
+// comparison or arithmetic the operator then works on a truth value, which is
+// an error (quirk 90). Before == or <> a truth value can be what the author
+// meant, so it stays a warning (quirk 80).
 func TestNotBeforeOperatorFindings(t *testing.T) {
 	tests := []struct {
 		name   string
 		source string
 		want   []Finding
 	}{
-		{"a not before an ordering comparison", "x = not a > 0", []Finding{notBeforeOperatorAt(1, ">")}},
+		{"a not before a greater-than", "x = not a > 0", []Finding{notBeforeOperatorAt(1, ">")}},
+		{"a not before a less-than", "x = not a < 0", []Finding{notBeforeOperatorAt(1, "<")}},
+		{"a not before a greater-or-equal", "x = not a >= 0", []Finding{notBeforeOperatorAt(1, ">=")}},
+		{"a not before a less-or-equal", "x = not a <= 0", []Finding{notBeforeOperatorAt(1, "<=")}},
 		{"a not before an ordering comparison in a condition", "if not x > 0 then\nendif", []Finding{notBeforeOperatorAt(1, ">")}},
-		{"a not before an equality", "x = not a == b", []Finding{notBeforeOperatorAt(1, "==")}},
-		{"a not before an additive", "x = not x + 1", []Finding{notBeforeOperatorAt(1, "+")}},
+		{"a not before a sum", "x = not x + 1", []Finding{notBeforeOperatorAt(1, "+")}},
+		{"a not before a difference", "x = not x - 1", []Finding{notBeforeOperatorAt(1, "-")}},
 		{"a not before a product", "x = not a * 2", []Finding{notBeforeOperatorAt(1, "*")}},
+		{"a not before a quotient", "x = not a / 2", []Finding{notBeforeOperatorAt(1, "/")}},
+		{"a not before a power", "x = not a ** 2", []Finding{notBeforeOperatorAt(1, "**")}},
 		{"a not before a parenthesized operand", "x = not (x) > 0", []Finding{notBeforeOperatorAt(1, ">")}},
-		{"a not before a comparison inside an until", "repeat\nuntil not done == 1", []Finding{notBeforeOperatorAt(2, "==")}},
+		{"a not before an ordering comparison inside an until", "repeat\nuntil not done > 1", []Finding{notBeforeOperatorAt(2, ">")}},
+		{"a not before an equality", "x = not a == b", []Finding{notBeforeComparisonAt(1, "==")}},
+		{"a not before an inequality", "x = not a <> b", []Finding{notBeforeComparisonAt(1, "<>")}},
+		{"a not before an equality inside an until", "repeat\nuntil not done == 1", []Finding{notBeforeComparisonAt(2, "==")}},
+		// Each check reports once per line, so a line with both shapes keeps both.
+		{"a not before an ordering and a not before an equality", "x = (not a > 0) == (not b == 1)", []Finding{
+			notBeforeOperatorAt(1, ">"),
+			notBeforeComparisonAt(1, "=="),
+		}},
+		{"two nots before ordering comparisons are one finding", "x = (not a > 0) and (not b < 1)", []Finding{notBeforeOperatorAt(1, ">")}},
 		// The parenthesized comparison, the logical operator, and the bare
 		// negation read as written and are silent.
 		{"a parenthesized comparison under a not is silent", "x = not (a > 0)", nil},
