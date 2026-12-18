@@ -1346,13 +1346,13 @@
       }
     },
     {
-      "name": "a not in front of a comparison or arithmetic is a default warning",
+      "name": "a not in front of an ordering comparison is a default error, and in front of == a default warning",
       "args": [
         "misplaced-not-warning.txt"
       ],
       "expect": {
-        "exit": 0,
-        "stdout": "misplaced-not-warning.txt:1: warning: The not on this line negates only the operand after it, so the > then works on that result. Write the negation around the whole expression, as in not (x > 0). [not-before-comparison]\nmisplaced-not-warning.txt:2: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0). [not-before-comparison]\n",
+        "exit": 1,
+        "stdout": "misplaced-not-warning.txt:1: error: The > on this line takes the not on its left, so it works on the negated operand, not on the whole expression. Write the negation around the whole expression, as in not (x > 0). [not-before-operator]\nmisplaced-not-warning.txt:2: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0). [not-before-comparison]\n",
         "stderr": ""
       }
     },

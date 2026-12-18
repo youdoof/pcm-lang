@@ -1544,29 +1544,53 @@ The parenthesized form, `a and (not b)`, is silent, and so is a `not` inside a c
 
 Default because the line is outside the grouping the linter reads, and the fix costs only one pair of parentheses.
 
-### `not` before a comparison or arithmetic (warning)
+### `not` before an ordering comparison or arithmetic (error)
 
-Check name: `not-before-comparison`
+Check name: `not-before-operator`
 
-A `not` writes its negation onto the one operand after it, so `not offset > 0` negates `offset` first and then compares the result. The check reads the same slots and reports a `not` whose operand is the left side of a comparison, `+`, `-`, `*`, `/`, or `**`:
+An ordering comparison or an arithmetic operator takes a `not` on its left with no parentheses around it. A `not` writes its negation onto the one operand after it, so `not offset > 0` negates `offset` first, and the `>` then compares that truth value with `0`. The check covers a `not` whose operand is the left side of `<`, `>`, `<=`, `>=`, `+`, `-`, `*`, `/`, or `**`:
 
 ```text
 x = not offset > 0
-if not count == 1 then
-endif
+total = not count + 1
 x = not (offset > 0)
+x = (not ready) and (count > 0)
 ```
 
 ```text
-job:1: warning: The not on this line negates only the operand after it, so the > then works on that result. Write the negation around the whole expression, as in not (x > 0). [not-before-comparison]
-job:2: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0). [not-before-comparison]
+job:1: error: The > on this line takes the not on its left, so it works on the negated operand, not on the whole expression. Write the negation around the whole expression, as in not (x > 0). [not-before-operator]
+job:2: error: The + on this line takes the not on its left, so it works on the negated operand, not on the whole expression. Write the negation around the whole expression, as in not (x + 0). [not-before-operator]
 ```
 
-The parenthesized negation `not (offset > 0)` is silent, and so is a parenthesized `not` on the left, `(not offset) > 0`. A `not` before `and` or `or`, as in `not a and b`, is silent, because the logical operators take the negated truth value as written. A line with this warning and [quirk 76's error](#comparison-with-a-truth-value-on-its-left-error) reports both.
+The check reads the same expression slots as the [`not` after an operator](#not-after-an-operator-error) check, case parts included, and reports the first such operator on each line. The parenthesized negation `not (offset > 0)` is silent, and so is a parenthesized `not` on the left, `(not offset) > 0`. A `not` before `and` or `or` is silent, because the logical operators take the negated truth value as written. A `not` before `==` or `<>` is the [warning below](#not-before-an-equality-warning) instead, and a line with both shapes reports both.
 
-**Linter-only:** the grouping model applies a unary `not` to the single operand after it, as the [precedence and grouping](grammar.md#precedence-and-grouping) section states. The manual writes the negation of a whole expression as `not (expression)` ("Logical operators," p. 1-63), so the parenthesized form is the documented one. A run showed that CALYPSO binds it the same way (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): `x = not 1 > 2` stored `9999` after an internal error dialog, where comparing first and then negating gives true. The arithmetic operators are unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** `x = not 1 > 2` stored `9999` after an internal error dialog, where comparing first and then negating gives true (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). So PCM negates the one operand after the `not`, as the linter's [precedence and grouping](grammar.md#precedence-and-grouping) model does, and the line never computes the negated comparison it spells. The same run showed that arithmetic on a truth value gives no number: `1 > 0 + 1` stored `9999` after an internal error dialog (see the [truth-grouping error](#comparison-with-a-truth-value-on-its-left-error)). What happens when the operand after the `not` and the other side of the ordering are both truth values is unverified (not verified on an installed 2021 build). The manual writes the negation of a whole expression as `not (expression)` ("Logical operators," p. 1-63).
 
-Default because the shape is a common way to misplace a negation and the fix is one pair of parentheses. It is a warning rather than an error, since the linter reads the line the way the reference does, and no line is misgrouped by the model.
+Default because the written line works on a negated operand, never the whole expression it spells, and the fix costs only parentheses.
+
+### `not` before an equality (warning)
+
+Check name: `not-before-comparison`
+
+A `not` writes its negation onto the one operand after it, so `not count == 1` negates `count` first and then tests the result for equality. The check reads the same slots and reports a `not` whose operand is the left side of `==` or `<>`:
+
+```text
+if not count == 1 then
+endif
+x = not offset <> limit
+x = not (count == 1)
+```
+
+```text
+job:1: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0). [not-before-comparison]
+job:3: warning: The not on this line negates only the operand after it, so the <> then works on that result. Write the negation around the whole expression, as in not (x <> 0). [not-before-comparison]
+```
+
+The parenthesized negation `not (count == 1)` is silent, and so is a parenthesized `not` on the left, `(not ready) == done`. A `not` before an ordering comparison or arithmetic is the [error above](#not-before-an-ordering-comparison-or-arithmetic-error). A line with this warning and [quirk 76's error](#comparison-with-a-truth-value-on-its-left-error) reports both.
+
+**Linter-only:** the grouping model applies a unary `not` to the single operand after it, as the [precedence and grouping](grammar.md#precedence-and-grouping) section states, and a run showed that CALYPSO binds it the same way (see the [error above](#not-before-an-ordering-comparison-or-arithmetic-error)). The manual writes the negation of a whole expression as `not (expression)` ("Logical operators," p. 1-63), so the parenthesized form is the documented one. What an equality does with the negated operand is unverified (not verified on an installed 2021 build).
+
+Default because the shape is a common way to misplace a negation and the fix is one pair of parentheses. It is a warning rather than an error because `(not ready) == done` is a valid test when `ready` and `done` hold truth values, so the line can be what the author meant.
 
 ### Logical word glued on its left (error)
 
