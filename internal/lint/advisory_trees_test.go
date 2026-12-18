@@ -177,12 +177,21 @@ func TestAdvisoryCasePartReads(t *testing.T) {
 }
 
 // TestAdvisoryValueWithoutATree pins the stop where the parser builds no
-// tree for a value the old reader took: a leading plus and a number
-// written with its point first. The target is not registered.
+// tree for a value the old reader took: a number written with its point
+// first. The target is not registered.
 func TestAdvisoryValueWithoutATree(t *testing.T) {
 	runAdvisoryCases(t, []advisoryCase{
-		{name: "a leading plus", source: "x = +1\ny = x\n", want: []Finding{advisoryAt(2, "x")}, notes: []int{1}},
 		{name: "a point-first number", source: "x = .5\ny = x\n", want: []Finding{advisoryAt(2, "x")}, notes: []int{1}},
-		{name: "a leading plus in a for start", source: "for i = +1 to n\nnext i\n", notes: []int{1}},
+	})
+}
+
+// TestAdvisoryLeadingPlusReadsTheTree pins a leading plus as a sign the
+// parser builds a tree for: the value registers its target, and a field
+// after a signed start is read.
+func TestAdvisoryLeadingPlusReadsTheTree(t *testing.T) {
+	runAdvisoryCases(t, []advisoryCase{
+		{name: "a leading plus value registers its target", source: "x = +1\ny = x\n"},
+		{name: "a leading plus on a name reads the name", source: "x = +n\n", want: []Finding{advisoryAt(1, "n")}},
+		{name: "a leading plus in a for start reads the end", source: "for i = +1 to n\nnext i\n", want: []Finding{advisoryAt(1, "n")}},
 	})
 }

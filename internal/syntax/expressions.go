@@ -150,13 +150,14 @@ func isFlatOp(tok token) bool {
 
 // expr parses the flat tier: + - < > <> == >= <= and or, left to right. A
 // sign at the start of the expression, a slot, a group, or an argument
-// is subtraction from zero in the flat tier, so it takes the whole
-// multiplication tier that follows it: -2**2 is -(2**2) and -a * b is
-// -(a * b). A minus after an operator is not this sign; unary reads it
-// as an operand, and the grouping checks report it.
+// is subtraction from (or addition to) zero in the flat tier, so it takes
+// the whole multiplication tier that follows it: -2**2 is -(2**2) and
+// -a * b is -(a * b); a leading plus reads the same way. A sign after an
+// operator is not this sign; unary reads it as an operand, and the
+// grouping checks report it.
 func (p *exprParser) expr() *Expr {
 	var left *Expr
-	if tok, ok := p.peek(); ok && tok.kind == tkOp && tok.text == "-" {
+	if tok, ok := p.peek(); ok && isSign(tok) {
 		p.pos++
 		operand := p.mulTier()
 		if operand == nil {
@@ -185,6 +186,12 @@ func (p *exprParser) expr() *Expr {
 		}
 		left.Exponent = tok.exponent
 	}
+}
+
+// isSign reports a minus or plus operator token, the two that read as a
+// sign at the start of an operand.
+func isSign(tok token) bool {
+	return tok.kind == tkOp && (tok.text == "-" || tok.text == "+")
 }
 
 // mulTier parses the * and / tier, left to right.
@@ -227,9 +234,9 @@ func (p *exprParser) powTier() *Expr {
 	}
 }
 
-// unary parses a prefix not, and a minus where an operand must stand
-// after an operator or another prefix: the minus after an operator is
-// the sign the grouping checks report (quirk 74), and parseExpr's leading
+// unary parses a prefix not, and a sign where an operand must stand
+// after an operator or another prefix: the sign after an operator is
+// the one the grouping checks report (quirk 74), and parseExpr's leading
 // sign never reaches here. Each prefix applies to the operand that
 // follows, stacking.
 func (p *exprParser) unary() *Expr {
@@ -237,8 +244,7 @@ func (p *exprParser) unary() *Expr {
 	if !ok {
 		return nil
 	}
-	if tok.kind == tkName && strings.EqualFold(tok.text, "not") ||
-		tok.kind == tkOp && tok.text == "-" {
+	if tok.kind == tkName && strings.EqualFold(tok.text, "not") || isSign(tok) {
 		p.pos++
 		operand := p.unary()
 		if operand == nil {

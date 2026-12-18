@@ -46,3 +46,44 @@ func TestSignAfterOperatorFindings(t *testing.T) {
 		})
 	}
 }
+
+// plusAfterAt spells the plus form of the sign-after-operator finding.
+func plusAfterAt(line int, op string) Finding {
+	return Finding{line, Error, "The plus after the operator " + op + " is not a sign here: it has no operand before it. Drop the plus, as in a " + op + " 1.", CheckSignAfterOperator}
+}
+
+// TestLeadingPlusFindings pins the leading plus as a sign, read like the
+// leading minus, and the plus after an operator as quirk 74's.
+func TestLeadingPlusFindings(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
+		{"a plus glued to the assignment = is silent", "x =+1", nil},
+		{"a spaced leading plus is silent", "x = +1", nil},
+		{"a plus spaced from its number is silent", "x = + 1", nil},
+		{"a leading plus on a name is silent", "x = +a", nil},
+		{"a leading plus before a power is silent", "x = +2**2", nil},
+		{"a group that starts with a plus is silent", "x = (+a) * 2", nil},
+		{"a plus inside a call argument is silent", "message(sin(+a))", nil},
+		{"a leading plus in a condition is silent", "if +a > 0 then\nendif", nil},
+		{"a leading plus in the for fields is silent", "for i = +1 to +3 step +1\nnext i", nil},
+		{"a leading plus in a case part is silent", "selectCase a\ncase +2\nx = 1\nendSelect", nil},
+		{"a leading plus on quoted text is silent until text-in-arithmetic takes it", `x = +"5"`, nil},
+		{"a spaced plus after a times", "x = a * +1", []Finding{plusAfterAt(1, "*")}},
+		{"a plus glued after a power", "x = 2**+3", []Finding{plusAfterAt(1, "**")}},
+		{"a spaced plus in a condition", "if a == +1 then\nendif", []Finding{plusAfterAt(1, "==")}},
+		{"a spaced plus after a minus", "x = 3 - +1", []Finding{plusAfterAt(1, "-")}},
+		{"one finding per statement names its sign", "x = a * +1 and b * -2", []Finding{plusAfterAt(1, "*")}},
+		{"a glued one-character plus is quirk 44's alone", "x = a*+1", []Finding{
+			{1, Error, "The operator characters *+ are written together, and PCM has no *+ operator. Put the signed operand in parentheses, as in a * (-1).", CheckMergedOperator},
+		}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, _ := Analyze(test.source, Options{})
+			checkFindings(t, got, test.want)
+		})
+	}
+}
