@@ -10,7 +10,7 @@ import (
 // conditionVerdictMessage words quirk 67's error for an if condition that
 // is not one expression. The documented header form writes one condition
 // between if and then, so the message states the defect and the fix; the
-// runtime outcome is not verified and stays in the guide.
+// runtime outcome, Observed for some shapes, stays in the guide.
 const (
 	conditionVerdictMessage = "The condition of this %s, %s, is not one expression. Write the condition as one expression, such as count > 0."
 	testVerdictMessage      = "The test of this selectCase line, %s, is not one expression. Write the test as one expression, such as a name or a call."

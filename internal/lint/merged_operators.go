@@ -21,7 +21,8 @@ import (
 //
 // The messages make no runtime claim: that PCM has no such operator is the
 // manual's operator table, and the cut at the = is the linter's split. What
-// CALYPSO computes or stores for the line stays guide prose, unverified.
+// CALYPSO computes or stores for the line stays guide prose, Observed for
+// some shapes.
 
 const (
 	mergedOperatorMessage = "The operator characters %s are written together, and PCM has no %s operator. %s"

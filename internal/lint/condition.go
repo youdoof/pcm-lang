@@ -7,10 +7,9 @@ import (
 	"pcm-lang/internal/syntax"
 )
 
-// conditionEqualsMessage states the defect and the fix. The runtime outcome
-// of the shape is not supported by the manual or an observed build, so the
-// message makes no runtime claim; the guide carries the unverified prose
-// instead (docs/lint.md, "Single = in a condition").
+// conditionEqualsMessage states the defect and the fix. The message makes
+// no runtime claim; the guide carries the outcome, Observed for an if and
+// unverified for an until (docs/lint.md, "Single = in a condition").
 const conditionEqualsMessage = "This condition uses a single = where PCM compares with ==. Replace = with ==."
 
 // conditionBareLiteralMessage states the bare non-Boolean condition defect
