@@ -328,13 +328,38 @@ func quoteAwareCut(raw string) string {
 	return strings.TrimSpace(raw)
 }
 
+// Lines splits source into physical lines at a CR, a CRLF, or an LF. CALYPSO
+// ends a line at a CR (SRC-CLS-03; a CR LF LF file ran as two statements on
+// build 7.2.20), so the linter never merges lines CALYPSO keeps apart. An LF
+// also ends a line and a CRLF is one line end, so line numbers are the ones
+// an editor shows. Like strings.Split, a final line end leaves an empty last
+// line.
+func Lines(source string) []string {
+	var lines []string
+	start := 0
+	for i := 0; i < len(source); i++ {
+		switch source[i] {
+		case '\r':
+			lines = append(lines, source[start:i])
+			if i+1 < len(source) && source[i+1] == '\n' {
+				i++
+			}
+			start = i + 1
+		case '\n':
+			lines = append(lines, source[start:i])
+			start = i + 1
+		}
+	}
+	return append(lines, source[start:])
+}
+
 // Parse is the parse entry point: PCM script source text in, the syntax
 // tree plus the parse diagnostics out. Blank and comment-only lines
 // produce no statement; everything else produces exactly one.
 func Parse(source string) (*Tree, []Diagnostic) {
 	tree := &Tree{}
 	p := &parser{tree: tree}
-	for number, raw := range strings.Split(source, "\n") {
+	for number, raw := range Lines(source) {
 		text := CutComment(raw)
 		if text == "" {
 			continue

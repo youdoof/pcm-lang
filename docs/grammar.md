@@ -29,7 +29,7 @@ A quirk whose runtime consequence has no Documented or Observed support still ge
 
 ## Lexical structure
 
-A script is a sequence of physical lines. The parser cuts the comment, trims the line, and classifies what remains; blank and comment-only lines produce no statement (Linter-only).
+A script is a sequence of physical lines. A line ends at a carriage return, a carriage return followed by a line feed, or a line feed, and a carriage return followed by a line feed is one line end, so line numbers are the ones an editor shows (Linter-only). The parser cuts the comment, trims the line, and classifies what remains; blank and comment-only lines produce no statement (Linter-only).
 
 **Documented:** a comment starts with `//` and runs to the end of the line ("PCM syntax," p. 1-60). The parser cuts at the first `//` on the line; the manual's rule states no exception for a `//` inside a quoted string. A `//` inside a quoted string therefore ends the literal on that line, and the line draws the unterminated-string error ([Quirk 41](#the-quirk-table)).
 

@@ -1,0 +1,1 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.// A file whose lines all end in a lone carriage return, the classic// Mac line end, is read line by line like a CRLF or LF file.count = 1if count > 0 thencount = 2endifnext// expect: 8: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]

@@ -26,6 +26,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"pcm-lang/internal/syntax"
 )
 
 const (
@@ -163,8 +165,7 @@ func collectFragments(paths []string) ([]string, error) {
 func parseFragment(path, data string) (*fragment, []string) {
 	frag := &fragment{path: path}
 	var problems []string
-	text := strings.ReplaceAll(data, "\r\n", "\n")
-	lines := strings.Split(text, "\n")
+	lines := syntax.Lines(data)
 	if len(lines) == 0 || lines[0] != fragmentHeader {
 		problems = append(problems, fmt.Sprintf("line 1: missing header %q", fragmentHeader))
 	}

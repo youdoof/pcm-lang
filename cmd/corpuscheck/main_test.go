@@ -71,6 +71,20 @@ func TestParseFragment(t *testing.T) {
 			wantErrs: []string{"annotations must start at column 1"},
 		},
 		{
+			name: "lines that end in a lone CR",
+			data: fragmentHeader + "\r" +
+				"// flags: -x\r" +
+				"next\r" +
+				"// expect: 3: error: m\r",
+			wantFlags:  []string{"--extra-warnings"},
+			wantExpect: []expectation{{Line: 3, Kind: "error", Message: "m"}},
+		},
+		{
+			name:     "a problem's line counts a lone CR as a line end",
+			data:     fragmentHeader + "\r\ntotal = 1\r  // expect: 3: error: m\n",
+			wantErrs: []string{"line 3: annotations must start at column 1"},
+		},
+		{
 			name:     "unknown flag",
 			data:     fragmentHeader + "\n// flags: -v\n// expect: none\n",
 			wantErrs: []string{"unknown flag"},
