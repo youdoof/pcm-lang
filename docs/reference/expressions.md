@@ -39,7 +39,9 @@ Use `==` for equality in formulas and conditions; `=` marks assignment. The manu
 
 Arguments are expressions. PCM evaluates them from left to right before looking up and calling the function. A comma inside a nested call belongs to that call. For example, in `mod(mod(17,5)+1,2*2)`, the two outer arguments evaluate to `3` and `4`, so the outer `mod` returns `3` (not verified on an installed 2021 build).
 
-Function names are matched by exact case. `sin(0)` resolves and returns zero; `SIN(0)` fails name lookup. A recognized name can still fail if its arguments are missing or of the wrong type. Supply the documented arguments even if an extra one appears to work: `sin(0,90)` evaluates both arguments and uses only the first, so it also returns zero (not verified on an installed 2021 build).
+Function names are matched by exact case. `sin(0)` resolves and returns zero; `SIN(0)` fails name lookup. A recognized name can still fail if its arguments are missing or of the wrong type. Supply the documented arguments even if an extra one appears to work: `sin(0,90)` evaluates both arguments and uses only the first, so it also returns zero. That it evaluates the second argument is unverified (not verified on an installed 2021 build).
+
+**Observed in CALYPSO:** `sin(0)` and `sin (0)` returned `0`, and `SIN(0)` warned `Function: SIN not defined` and left its target undefined. Some surplus and missing arguments go unreported: `sin(0,90)` and `mod(7)` returned `0` and `sign(2,3)` returned `2`, all without a dialog. For an unknown name, the arguments ran before the lookup: `nosuch(addToFile(...))` wrote its line and then warned `Function: nosuch not defined` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
 
 ### Call and expression mistakes
 

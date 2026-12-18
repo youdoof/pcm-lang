@@ -1,6 +1,6 @@
 # Control flow
 
-These constructs control which statements run in a ZEISS CALYPSO 2021 PCM script. Put each statement on its own line and use the documented keyword spellings shown below. The CALYPSO 2021 PCM manual describes PCM syntax as case-sensitive (“PCM syntax,” p. 1-60). Some control-flow keywords also accept other casing (not verified on an installed 2021 build). Use the documented spellings consistently.
+These constructs control which statements run in a ZEISS CALYPSO 2021 PCM script. Put each statement on its own line and use the documented keyword spellings shown below. The CALYPSO 2021 PCM manual describes PCM syntax as case-sensitive (“PCM syntax,” p. 1-60). Some control-flow keywords also accept other casing. **Observed in CALYPSO:** upper-case `FOR … NEXT`, `REPEAT … UNTIL` and `SELECTCASE … ENDSELECT` blocks each closed and ran as written, though the `SELECTCASE` and `ENDSELECT` lines each warned `Incorrect syntax` and named the documented spelling; an `IF … ENDIF` block did not close and stopped the run with the missing-`endif` dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). Use the documented spellings consistently.
 
 The invalid-form diagnostics below are for a script executed with the PCM editor's **Compute** action in a scratch measurement plan; the behavior and exact warning wording are unverified (not verified on an installed 2021 build), except where a claim is marked **Observed in CALYPSO** with its own check stated.
 
@@ -57,7 +57,7 @@ until attempts >= 3
 
 The body runs three times, leaving `attempts` at `3`.
 
-Without `until`, PCM warns and skips from the `repeat` on, with the same reach as a [missing `endif`](#branch-with-if). If the `until` expression returns a non-Boolean value, PCM warns after evaluating it and ends the loop, with the body already run for that iteration (not verified on an installed 2021 build).
+Without `until`, PCM warns and skips from the `repeat` on, with the same reach as a [missing `endif`](#branch-with-if). **Observed in CALYPSO:** at the top level, a `repeat` with no later `until` stopped the run when it was reached, with the dialog `The repeat loop cannot be calculated without the 'until' expression.`; the lines before it had run, and none after it did (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). If the `until` expression returns a non-Boolean value, PCM warns after evaluating it and ends the loop, with the body already run for that iteration (not verified on an installed 2021 build).
 
 ## Select a case with `selectCase`
 
