@@ -47,6 +47,7 @@ const (
 
 	// Assignments and names.
 	CheckDigitLedTarget     Check = "digit-led-target"
+	CheckDigitLedOperand    Check = "digit-led-operand"
 	CheckTwoNameTarget      Check = "two-name-target"
 	CheckMultiTokenTarget   Check = "multi-token-target"
 	CheckSignedTarget       Check = "signed-target"
@@ -106,7 +107,7 @@ var Checks = []Check{
 	CheckGotoOutOfRepeat, CheckGotoBackInLoopBody, CheckUnclosedFunction,
 	CheckFunctionEndInBlock,
 
-	CheckDigitLedTarget, CheckTwoNameTarget, CheckMultiTokenTarget,
+	CheckDigitLedTarget, CheckDigitLedOperand, CheckTwoNameTarget, CheckMultiTokenTarget,
 	CheckSignedTarget, CheckFirstEqualsSplit, CheckUnterminatedString,
 	CheckQuotedBoolean,
 

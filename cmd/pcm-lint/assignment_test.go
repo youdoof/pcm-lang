@@ -67,6 +67,8 @@ x = 2offset[1]
 		"indexed-targets:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
 			"indexed-targets:2: error: The assignment target 2Offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
 			"indexed-targets:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
+			// Line 5 reads the digit-led name in its value, not as a target.
+			"indexed-targets:5: error: The operand 2offset starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]\n"+
 			// Line 6 splits at its first =, inside == (quirk 42).
 			"indexed-targets:6: error: The linter splits this line at its first =, inside ==, so the assignment target is 2offset[1], which is not a parameter name. Use == only in a condition. [first-equals-split]\n", "", 1)
 }

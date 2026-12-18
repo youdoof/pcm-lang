@@ -616,6 +616,17 @@
       }
     },
     {
+      "name": "a digit-leading operand is a default error",
+      "args": [
+        "digit-led-operand.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "digit-led-operand.txt:1: error: The operand 2offset starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]\ndigit-led-operand.txt:3: error: The operand 3_a starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]\n",
+        "stderr": ""
+      }
+    },
+    {
       "name": "comparison with unparenthesized + or -",
       "args": [
         "comparison-grouping.txt"
