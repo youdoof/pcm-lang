@@ -2,7 +2,8 @@
 // A call whose name is not in the builtin catalog, and a call that spells a
 // catalog name in another case. A catalog name spelled exactly, a bare name
 // that matches a catalog name (a parameter read), and quoted text that
-// spells a call stay silent.
+// spells a call stay silent. getActualCurvePoint runs although the build's
+// function tables do not list it, so it is a catalog name too.
 
 total = nosuch(1)
 angle = SIN(0)
@@ -16,8 +17,11 @@ sin = 3
 total = sin + SIN
 message("nosuch(1)")
 total = sin (0)
+total = getActualCurvePoint("feature", 1)
+total = getactualcurvepoint("feature", 1)
 
-// expect: 7: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented. [unknown-function]
-// expect: 8: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin. [miscased-function]
-// expect: 9: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt. [miscased-function]
-// expect: 12: error: Len is not a PCM function name, and PCM names are case-sensitive. Write the function as len. [miscased-function]
+// expect: 8: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented. [unknown-function]
+// expect: 9: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin. [miscased-function]
+// expect: 10: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt. [miscased-function]
+// expect: 13: error: Len is not a PCM function name, and PCM names are case-sensitive. Write the function as len. [miscased-function]
+// expect: 21: error: getactualcurvepoint is not a PCM function name, and PCM names are case-sensitive. Write the function as getActualCurvePoint. [miscased-function]

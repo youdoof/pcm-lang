@@ -23,6 +23,8 @@ func TestCallNamesAnalyze(t *testing.T) {
 		{"a mixed-case name in a call statement", "Message(1)", Options{}, []Finding{miscased(1, "Message", "message")}},
 		{"a name spelled exactly is silent", "total = sin(0) + sqrt(4)", Options{}, nil},
 		{"a blank before the parenthesis is silent", "total = sin (0)", Options{}, nil},
+		{"a name that runs without a function-table row is silent", `total = getActualCurvePoint("feature", 1)`, Options{}, nil},
+		{"that name in another case", `total = getactualcurvepoint("feature", 1)`, Options{}, []Finding{miscased(1, "getactualcurvepoint", "getActualCurvePoint")}},
 		{"a bare name that matches a builtin is a parameter read", "sin = 3\ntotal = sin + SIN", Options{}, nil},
 		{"quoted text that spells a call is silent", `message("nosuch(1)")`, Options{}, nil},
 		{"calls are reported in written order", "total = nosuch(SIN(0))", Options{}, []Finding{
