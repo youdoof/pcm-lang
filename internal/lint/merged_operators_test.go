@@ -108,9 +108,7 @@ func TestMergedOperatorFindings(t *testing.T) {
 		{"a value glued to <", "total =<1", []Finding{gluedAt(1, "<")}},
 		{"a value glued to >", "total =>1", []Finding{gluedAt(1, ">")}},
 		{"a glued minus is a negative value", "total =-1", nil},
-		{"a glued plus keeps the value-slot error", "total =+1", []Finding{
-			{1, Error, valueNotExpressionMessage, CheckMalformedValue},
-		}},
+		{"a glued plus is a signed value", "total =+1", nil},
 		{"a pair after a glued plus", "total =+-1", []Finding{mergedAt(1, "+-")}},
 		{"a spaced operator start keeps the value-slot error", "total = *2", []Finding{
 			{1, Error, valueNotExpressionMessage, CheckMalformedValue},

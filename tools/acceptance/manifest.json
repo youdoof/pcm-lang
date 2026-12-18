@@ -1302,6 +1302,17 @@
       }
     },
     {
+      "name": "a leading plus is a sign, and a plus after an operator is not",
+      "args": [
+        "leading-plus.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "leading-plus.txt:2: error: The plus after the operator * is not a sign here: it has no operand before it. Drop the plus, as in a * 1. [sign-after-operator]\n",
+        "stderr": ""
+      }
+    },
+    {
       "name": "a comparison and an operator on its left are a default error",
       "args": [
         "truth-grouping.txt"

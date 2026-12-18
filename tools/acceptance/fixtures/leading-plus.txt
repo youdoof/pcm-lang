@@ -1,0 +1,4 @@
+x = +1
+total = offset * +1
+if +offset > 0 then
+endif

@@ -52,11 +52,11 @@ func reversedForRangeFindings(tree *syntax.Tree) []Finding {
 }
 
 // plainNumberValue reads a field tree that is one plain decimal number,
-// or one negated, as the value it spells.
+// or one with a leading sign, as the value it spells.
 func plainNumberValue(expr *syntax.Expr) (float64, bool) {
 	negate := false
-	if expr != nil && expr.Kind == syntax.UnaryExpr && expr.Text == "-" {
-		negate, expr = true, expr.X
+	if expr != nil && expr.Kind == syntax.UnaryExpr && (expr.Text == "-" || expr.Text == "+") {
+		negate, expr = expr.Text == "-", expr.X
 	}
 	if expr == nil || expr.Kind != syntax.NumberExpr {
 		return 0, false

@@ -53,8 +53,9 @@ func TestReversedForRangeFindings(t *testing.T) {
 		// A zero step is quirk 9's alone, a faulted header quirk 20's, and
 		// a shifted one quirk 5's.
 		{"step 0 keeps quirk 9 alone", "for i = 5 to 1 step 0\nnext i", []Finding{stepZero}},
-		{"a signed step faults the header", "for i = 5 to 1 step +1\nnext i", []Finding{
-			{1, Error, "The step value of this for header, +1, is not one expression. Write the header as for index = start to end, with an optional step increment.", CheckMalformedForHeader}}},
+		{"a plus-signed step counts up", "for i = 5 to 1 step +1\nnext i", []Finding{reversedForStepAt(1, "5", "1", "+1")}},
+		{"a plus-signed start", "for i = +5 to 1\nnext i", []Finding{reversedForRangeAt(1, "+5", "1")}},
+		{"a plus-signed end runs", "for i = 1 to +5\nnext i", nil},
 		{"a shifted header keeps quirk 5 alone", "for stepLimit = 5 to 1\nnext stepLimit", []Finding{
 			{1, Warning, "This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling.", CheckForHeaderSplit}}},
 	}

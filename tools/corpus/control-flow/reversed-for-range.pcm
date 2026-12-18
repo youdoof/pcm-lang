@@ -47,6 +47,6 @@ next i
 // expect: 16: warning: This for range -1 to -5 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step. [reversed-for-range]
 // expect: 18: warning: This for range 1 to -1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step. [reversed-for-range]
 // expect: 21: warning: This for range 3 to 0 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step. [reversed-for-range]
-// expect: 35: error: The step value of this for header, +1, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 35: warning: This for range 5 to 1 starts above its end, and its step +1 counts up. Swap the start and end values, or count down with a negative step. [reversed-for-range]
 // expect: 39: warning: step 0 adds nothing to the index. Use a nonzero step. [zero-step]
 // expect: 41: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]
