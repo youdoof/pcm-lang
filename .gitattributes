@@ -1,2 +1,4 @@
 # Byte-exact fixtures: no EOL conversion, no BOM handling.
 tools/acceptance/fixtures/** -text
+tools/corpus/classification/bare-carriage-return.pcm -text
+tools/corpus/classification/carriage-return-only.pcm -text
