@@ -13,6 +13,12 @@ A tool-independent description of **PCM** as it behaves in ZEISS CALYPSO 2021.
 **PCM script**:
 A sequence of **PCM** statements intended for execution, such as statements in a script file or a measurement-plan hook.
 
+**Line end**:
+Where one line of a **PCM script** stops and the next begins: a carriage return, alone or followed by a line feed. A line feed with no carriage return before it (a **bare line feed**) is not a line end, so the text on either side of it is one line.
+
+**Jump label**:
+A line of a **PCM script** that a `goto` can land on. It is written either as one token starting with a digit, or as one word followed by a final colon (the colon is not part of the label's text). A jump label runs nothing, even when its text looks like an assignment.
+
 **External parameter**:
 A parameter a **PCM script** reads without assigning it in that script. Its value may be supplied by the measurement plan (parameters entered for the plan), by a hook that ran earlier in the same plan, or by a parameter import. Whether the value is present at run time is invisible to static tools: the **PCM linter** can only report that a script *may* read such a parameter before assigning it, never that the read will fail.
 
