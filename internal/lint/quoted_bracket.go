@@ -18,7 +18,8 @@ import (
 // two literals in f("(", ")").
 //
 // The message makes no runtime claim: how CALYPSO reads such a line stays
-// guide prose, unverified.
+// guide prose (observed for parentheses on build 7.2.20; a quoted square
+// bracket inside square brackets is unverified).
 
 const quotedBracketMessage = "The quoted text %s holds a %c that leaves the %s around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = %s, and use the parameter inside the %s."
 
