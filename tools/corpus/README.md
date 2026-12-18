@@ -34,6 +34,10 @@ synthetic, derived from a behavior rather than copied from a plan.
 
 ## Fragment format
 
+A fragment ends its lines in CR LF, the only line end CALYPSO reads:
+`.gitattributes` checks every fragment out that way. A fragment that pins a
+line-end shape is listed there as byte-exact (`-text`) and keeps its bytes.
+
 The first line must be exactly:
 
 ```

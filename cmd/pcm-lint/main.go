@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"sort"
 	"strings"
 
 	"pcm-lang/internal/lint"
@@ -82,7 +83,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 			status = 2
 			continue
 		}
-		findings, notes := lint.Analyze(source, lintOptions)
+		findings := lint.BareLineFeedFindings(source)
+		analyzed, notes := lint.Analyze(source, lintOptions)
+		findings = append(findings, analyzed...)
+		// The input layer's findings come first, so on a shared line they
+		// print before the line view's.
+		sort.SliceStable(findings, func(i, j int) bool {
+			return findings[i].Line < findings[j].Line
+		})
 		for _, finding := range findings {
 			fmt.Fprintf(stdout, "%s:%d: %s: %s [%s]\n", path, finding.Line, finding.Kind, finding.Message, finding.Check)
 			if finding.Kind == lint.Error && status == 0 {

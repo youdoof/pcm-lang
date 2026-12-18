@@ -42,7 +42,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "lf-0bom-0nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
+        "stdout": "lf-0bom-0nl.para:2: error: Lines 1 to 3 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]\nlf-0bom-0nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -54,7 +54,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "lf-0bom-1nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
+        "stdout": "lf-0bom-1nl.para:2: error: Lines 1 to 3 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]\nlf-0bom-1nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -66,7 +66,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "lf-1bom-0nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
+        "stdout": "lf-1bom-0nl.para:2: error: Lines 1 to 3 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]\nlf-1bom-0nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -78,7 +78,7 @@
       "stage": "missing",
       "expect": {
         "exit": 1,
-        "stdout": "lf-1bom-1nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
+        "stdout": "lf-1bom-1nl.para:2: error: Lines 1 to 3 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]\nlf-1bom-1nl.para:2: error: Missing endif for this if block. [unclosed-block]\n",
         "stderr": ""
       }
     },
@@ -137,8 +137,8 @@
       ],
       "stage": "added",
       "expect": {
-        "exit": 0,
-        "stdout": "",
+        "exit": 1,
+        "stdout": "lf-0bom-0nl.para:2: error: Lines 1 to 4 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]\n",
         "stderr": ""
       }
     },
@@ -149,8 +149,8 @@
       ],
       "stage": "added",
       "expect": {
-        "exit": 0,
-        "stdout": "",
+        "exit": 1,
+        "stdout": "lf-0bom-1nl.para:2: error: Lines 1 to 4 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]\n",
         "stderr": ""
       }
     },
@@ -161,8 +161,8 @@
       ],
       "stage": "added",
       "expect": {
-        "exit": 0,
-        "stdout": "",
+        "exit": 1,
+        "stdout": "lf-1bom-0nl.para:2: error: Lines 1 to 4 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]\n",
         "stderr": ""
       }
     },
@@ -173,8 +173,8 @@
       ],
       "stage": "added",
       "expect": {
-        "exit": 0,
-        "stdout": "",
+        "exit": 1,
+        "stdout": "lf-1bom-1nl.para:2: error: Lines 1 to 4 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]\n",
         "stderr": ""
       }
     },

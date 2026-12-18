@@ -71,13 +71,19 @@ func TestLintReferenceScripts(t *testing.T) {
 	checkRun(t, root, []string{incomplete}, incomplete+":2: error: Missing endif for this if block. [unclosed-block]\n", "", 1)
 }
 
+// writeScript writes source with every line feed that has no carriage
+// return before it turned into CR LF, the line end CALYPSO reads. A test
+// that needs a bare line feed uses writeRawScript.
 func writeScript(t *testing.T, dir, name, source string) string {
 	t.Helper()
-	path := filepath.Join(dir, name)
-	if err := os.WriteFile(path, []byte(source), 0600); err != nil {
-		t.Fatal(err)
+	var crlf strings.Builder
+	for i := 0; i < len(source); i++ {
+		if source[i] == '\n' && (i == 0 || source[i-1] != '\r') {
+			crlf.WriteByte('\r')
+		}
+		crlf.WriteByte(source[i])
 	}
-	return path
+	return writeRawScript(t, dir, name, crlf.String())
 }
 
 func TestLintBlockTerminators(t *testing.T) {

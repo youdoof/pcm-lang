@@ -4,7 +4,7 @@
 // shows them (Linter-only). Lines 8 to 11 are an if block written
 // with lone carriage returns between its lines; lines 12 and 13 put a
 // stray next after one. A CRLF counts once, so the next on line 16
-// follows one blank line.
+// follows one blank line, whose bare line feed draws nothing.
 count = 1if count > 0 thencount = 2endif
 count = 3next
 count = 4

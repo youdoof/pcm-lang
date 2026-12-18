@@ -1,4 +1,10 @@
+# PCM sources end their lines in CR LF, the only line end CALYPSO reads.
+# The byte-exact fragments below override this.
+tools/corpus/**/*.pcm eol=crlf
+examples/*.para eol=crlf
+
 # Byte-exact fixtures: no EOL conversion, no BOM handling.
 tools/acceptance/fixtures/** -text
 tools/corpus/classification/bare-carriage-return.pcm -text
 tools/corpus/classification/carriage-return-only.pcm -text
+tools/corpus/classification/bare-line-feed.pcm -text

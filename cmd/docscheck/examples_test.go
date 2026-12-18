@@ -79,7 +79,7 @@ func TestExampleMismatchFails(t *testing.T) {
 		if test.want == 1 && !strings.HasPrefix(failures[0], "guide.md:7: ") {
 			t.Errorf("%s: failure %q does not name the example's line", test.name, failures[0])
 		}
-		if !reflect.DeepEqual(gotFlags, []string{"-x"}) || gotInput != "a = 1\n" {
+		if !reflect.DeepEqual(gotFlags, []string{"-x"}) || gotInput != "a = 1\r\n" {
 			t.Errorf("%s: ran with flags %q input %q", test.name, gotFlags, gotInput)
 		}
 	}
@@ -147,5 +147,28 @@ func TestOutputBlockMustBeAllFindingLines(t *testing.T) {
 	want := []blockProblem{{Line: 17, Msg: "output block mixes job: finding lines with other lines"}, {Line: 26, Msg: "output block mixes job: finding lines with other lines"}}
 	if !reflect.DeepEqual(problems, want) {
 		t.Errorf("problems = %+v, want %+v", problems, want)
+	}
+}
+
+// An example's input runs with CR LF line ends, the line end CALYPSO reads,
+// unless a line-end marker in its heading section keeps its bare line feeds.
+// The marker lasts until the next heading.
+func TestLineEndMarkerKeepsBareLineFeeds(t *testing.T) {
+	doc := "## Line ends\n\n### Bare line feed (error)\n\n<!-- docscheck-line-ends: lf -->\n\n" +
+		"```text\na = 1\nb = 2\n```\n\n```text\njob:2: error: merged.\n```\n\n" +
+		"### Next rule (error)\n\n```text\nc = 3\nd = 4\n```\n\n```text\njob:1: error: x.\n```\n"
+	pairs, problems := examplePairs(doc)
+	if len(pairs) != 2 || len(problems) != 0 {
+		t.Fatalf("examplePairs() = %+v, %+v, want two pairs", pairs, problems)
+	}
+	var inputs []string
+	run := func(flags []string, input string) (string, error) {
+		inputs = append(inputs, input)
+		return "", nil
+	}
+	checkExamples("guide.md", pairs, run)
+	want := []string{"a = 1\nb = 2\n", "c = 3\r\nd = 4\r\n"}
+	if !reflect.DeepEqual(inputs, want) {
+		t.Errorf("inputs = %q, want %q", inputs, want)
 	}
 }
