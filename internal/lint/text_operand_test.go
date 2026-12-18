@@ -6,7 +6,13 @@ import "testing"
 // the guide documents: the operator and its text operand as the tree
 // renders it.
 func textOperandAt(line int, op, operand string) Finding {
-	return Finding{line, Warning, "The " + op + " has text as an operand, " + operand + ", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.", CheckTextInArithmetic}
+	return Finding{line, Error, "The " + op + " has text as an operand, " + operand + ", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses.", CheckTextInArithmetic}
+}
+
+// leadingPlusTextAt spells out the leading-plus shape of quirk 84: the
+// value it gives is neither the number nor the text, and no cause is named.
+func leadingPlusTextAt(line int, text string) Finding {
+	return Finding{line, Error, "The + before the quoted text " + text + " gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number.", CheckTextInArithmetic}
 }
 
 // TestTextOperandFindings runs the whole default analysis, so each case
@@ -49,6 +55,17 @@ func TestTextOperandFindings(t *testing.T) {
 		{"two quoted texts joined is silent", `x = "a" + "b"`, nil},
 		{"a number without quotes is silent", `x = 5 * 2`, nil},
 		{"a comparison with quoted text is silent", "if x == \"a\" then\nendif", nil},
+		// A leading + directly before quoted text, as the whole slot, gives
+		// neither the number nor the text. Wider shapes stay silent.
+		{"a leading plus on quoted text", `x = +"5"`, []Finding{leadingPlusTextAt(1, `"5"`)}},
+		{"a leading plus on quoted text as a case match", "selectCase x\ncase +\"a\"\ny = 1\nendSelect", []Finding{leadingPlusTextAt(2, `"a"`)}},
+		{"a leading plus on text in the first for field", "for i = +\"1\" to 3\nnext i", []Finding{leadingPlusTextAt(1, `"1"`)}},
+		{"a leading plus before a later text operand keeps written order", "for i = +\"1\" to \"5\" - 1\nnext i", []Finding{leadingPlusTextAt(1, `"1"`)}},
+		{"a text operand before a later leading plus keeps written order", "for i = \"5\" - 1 to +\"1\"\nnext i", []Finding{textOperandAt(1, "-", `"5"`)}},
+		{"a leading plus on a number is silent", `x = +5`, nil},
+		{"a leading plus on a group around text is silent", `x = +("5")`, nil},
+		{"a leading plus on text inside a join is silent", `x = +"5" + "a"`, nil},
+		{"a leading plus on text as a call argument is silent", `message(+"a")`, nil},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
