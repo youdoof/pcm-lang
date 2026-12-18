@@ -1,0 +1,22 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// CALYPSO ends a line only at a carriage return, so a line feed with
+// no carriage return before it joins the next line to this one
+// (Observed, build 7.2.20). Every line here ends in CR LF except the
+// merged runs. Lines 9 to 11 run as one statement and draw one finding
+// at line 10; on line 12 a comment swallows line 13. Lines 15 to 19
+// are silent: a blank line, a trailing comment line, and a statement
+// after blank lines all read the same way in CALYPSO.
+a = 1
+b = 2
+c = 3
+d = 4 // note
+e = 5
+
+f = 6
+// trailing comment
+
+
+g = 7
+
+// expect: 10: error: Lines 9 to 11 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]
+// expect: 13: error: Lines 12 to 13 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]

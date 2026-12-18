@@ -18,7 +18,9 @@ not published).
 - `fixtures/` — the exact input bytes staged into a fresh run directory per
   case. `missing/` and `added/` hold the eight line-ending variants each and
   are staged flat when a case names them. `.gitattributes` keeps these bytes
-  untouched by Git.
+  untouched by Git. Every fixture ends its lines in CR LF, the only line end
+  CALYPSO reads, except the four `lf-*` variants in each of `missing/` and
+  `added/`, which keep LF line ends and so draw the bare-line-feed error.
 
 The runner is [`cmd/acceptcheck`](../../cmd/acceptcheck), one Go program for
 every OS. It replaced separate Python and PowerShell runners, so the suite has

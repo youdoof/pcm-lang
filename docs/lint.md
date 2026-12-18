@@ -12,7 +12,13 @@ carries a marker line inside its heading section, before its blocks, such as:
     <!- - docscheck-flags: -x - ->
 
 (written without the spaces inside the dashes). The marker sets the flags for
-the rest of that heading's section.
+the rest of that heading's section. Each input runs with CR LF line ends;
+an example that needs bare line feeds carries the marker
+
+    <!- - docscheck-line-ends: lf - ->
+
+in its heading section, which runs the rest of that section's inputs as
+written, with LF line ends.
 -->
 
 `pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 without executing them. [Download and run it](../README.md#pcm-linter) with one or more script paths; add `--external-params`, `--extra-warnings`, or `--verbose` for the optional analyses. Run `pcm-lint --help` for the flags, the exit statuses, and a link to this guide at the release you run, and `pcm-lint --version` to print the version: the release tag, or `dev` for a local build.
@@ -57,6 +63,33 @@ Two states carry no label:
 - **Linter-only** — a statement about `pcm-lint` that is checkable in this repository. Linter prose must not assert CALYPSO runtime behavior unless it also carries one of the CALYPSO states above.
 
 Guide prose may state an outcome at any of the states above, and an unverified outcome stays guide prose: it ends with the inline clause and is never put in a finding message. A message may state a runtime consequence only when that consequence is Documented or Observed in CALYPSO; where the guide can say an outcome only as unverified, the message states the defect and the fix, and the guide carries the outcome.
+
+## Line ends
+
+### Bare line feed (error)
+
+Check name: `bare-line-feed`
+
+CALYPSO ends a line only at a carriage return. A line feed with no carriage return before it, a **bare line feed**, does not end a line, so the line after it runs as part of the statement before it. A file saved with LF line ends, as many editors and Git checkouts on Linux and macOS do, runs as one long statement. The check reads the file as written and reports each run of lines that CALYPSO would merge, once, at the first line the merge swallows:
+
+<!-- docscheck-line-ends: lf -->
+
+```text
+offset = 1
+scale = 2
+// result follows
+result = offset * scale
+```
+
+```text
+job:2: error: Lines 1 to 4 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]
+```
+
+Every other check still reads the file the way an editor shows it, line by line, so this error hides none of their findings. A run only counts when a line after its first non-blank line holds statement text. A trailing line feed, blank lines, and a comment-only last line merge into nothing, so they stay silent. A comment does not protect the next line: in `x = 1 // note` followed by a bare line feed and `y = 2`, the comment runs to the next carriage return and swallows `y = 2`. A file whose lines all end in a carriage return and a line feed (CR LF), or in a carriage return alone, never draws this error. A script checked out or saved with LF line ends therefore exits with status `1` until you save it with CR LF line ends.
+
+**Observed in CALYPSO:** `v = 1`, a bare line feed, and `w = 2` ran as one statement: `v` received a non-number value, `w` was never assigned, and no dialog appeared. The same file with CR LF line ends ran as two statements, and so did one with a carriage return followed by two line feeds (checked on CALYPSO 2021, build 7.2.20, through `runPCMFile` on an idle scratch plan, 2026-12-17). Pasting the same text into the **Compute** window gave the same result (checked on the same build, 2026-12-18).
+
+Default because a merged line silently loses statements and assigns a value no line of the script wrote.
 
 ## Control flow
 

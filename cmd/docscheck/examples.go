@@ -12,15 +12,21 @@ import (
 // example whose check runs behind a flag its top-level section does not imply.
 const flagMarker = "<!-- docscheck-flags:"
 
+// lineFeedMarker keeps the bare line feeds of the examples in the heading
+// section it sits in. Every other example's input runs with CR LF line
+// ends, the only line end CALYPSO reads.
+const lineFeedMarker = "<!-- docscheck-line-ends: lf -->"
+
 // examplePair is one guide example: a text input block followed, with only
 // whitespace between, by a text block of findings. Line is the input fence's
-// line number.
+// line number. BareLineFeeds runs Input as written, with LF line ends.
 type examplePair struct {
-	Line    int
-	Section string
-	Flags   []string
-	Input   string
-	Output  string
+	Line          int
+	Section       string
+	Flags         []string
+	BareLineFeeds bool
+	Input         string
+	Output        string
 }
 
 // topLevelFlags maps a top-level "##" section name to the flags its examples
@@ -75,6 +81,7 @@ func examplePairs(doc string) ([]examplePair, []blockProblem) {
 	var pairs []examplePair
 	var problems []blockProblem
 	var topFlags, flags []string
+	bareLineFeeds := false
 	section := ""
 	var input *examplePair // the text block just before, if it can be an input
 	for i := 0; i < len(lines); i++ {
@@ -85,8 +92,11 @@ func examplePairs(doc string) ([]examplePair, []blockProblem) {
 				topFlags = sectionFlags(line)
 			}
 			flags = topFlags
+			bareLineFeeds = false
 			section = line
 			input = nil
+		case line == lineFeedMarker:
+			bareLineFeeds = true
 		case strings.HasPrefix(line, flagMarker):
 			flags = strings.Fields(strings.TrimSuffix(strings.TrimPrefix(line, flagMarker), "-->"))
 		case strings.HasPrefix(line, "```"):
@@ -106,7 +116,7 @@ func examplePairs(doc string) ([]examplePair, []blockProblem) {
 			}
 			input = nil
 			if isText && !all && !some {
-				input = &examplePair{Line: fenceLine, Section: section, Flags: flags, Input: text}
+				input = &examplePair{Line: fenceLine, Section: section, Flags: flags, BareLineFeeds: bareLineFeeds, Input: text}
 			}
 		case strings.TrimSpace(line) != "":
 			input = nil
@@ -117,11 +127,16 @@ func examplePairs(doc string) ([]examplePair, []blockProblem) {
 
 // checkExamples runs each pair's input with its flags and returns one failure
 // per pair whose stdout differs from the guide's output block. The match is
-// exact up to line endings.
+// exact up to line endings. Each input runs with CR LF line ends unless the
+// pair keeps its bare line feeds.
 func checkExamples(filename string, pairs []examplePair, run func(flags []string, input string) (string, error)) []string {
 	var failures []string
 	for _, pair := range pairs {
-		got, err := run(pair.Flags, pair.Input)
+		input := pair.Input
+		if !pair.BareLineFeeds {
+			input = strings.ReplaceAll(input, "\n", "\r\n")
+		}
+		got, err := run(pair.Flags, input)
 		if err != nil {
 			failures = append(failures, fmt.Sprintf("%s:%d: example in %q: %v", filename, pair.Line, pair.Section, err))
 			continue

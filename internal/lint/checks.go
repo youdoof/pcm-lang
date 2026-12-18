@@ -10,6 +10,9 @@ type Check string
 // to Checks, and a name line to its guide section; make check-docs fails
 // unless the two match one-to-one.
 const (
+	// Line ends.
+	CheckBareLineFeed Check = "bare-line-feed"
+
 	// Control flow.
 	CheckUnclosedBlock           Check = "unclosed-block"
 	CheckNextIndexMismatch       Check = "next-index-mismatch"
@@ -90,6 +93,8 @@ const (
 // Checks lists every check name in guide order: the one table the guide's name
 // lines are gated against.
 var Checks = []Check{
+	CheckBareLineFeed,
+
 	CheckUnclosedBlock, CheckNextIndexMismatch, CheckMalformedNext, CheckZeroStep,
 	CheckReversedForRange, CheckNextWithoutFor, CheckLoopIndexReassigned,
 	CheckForHeaderSplit, CheckMalformedForHeader, CheckMalformedCondition,
