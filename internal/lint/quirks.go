@@ -17,7 +17,7 @@ import (
 
 const (
 	elseifMessage               = "PCM has no elseif; nest an if inside else to test another condition in the alternative branch."
-	caseAfterCaseElseMessage    = "This branch follows caseElse, so it can never run; caseElse runs when no case matched. Move it before caseElse."
+	caseAfterCaseElseMessage    = "This branch follows caseElse, so it never runs as a branch; caseElse runs when no case matched. Move it before caseElse."
 	caseElseTrailingTextMessage = "This caseElse carries text after it; the documented form is caseElse alone. Remove the text."
 	caseNoMatchMessage          = "This case line has no match list. Write at least one value, range, or is-comparison to match."
 	reversedRangeMessage        = "This case range %s runs from the higher value to the lower one; ranges are written from lower to higher. Swap the two values."
