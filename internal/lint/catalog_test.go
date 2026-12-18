@@ -14,7 +14,7 @@ func TestCatalogFamilySizes(t *testing.T) {
 		familyString:       14,
 		familyCompatTrig:   8,
 		familyCMM:          36,
-		familyMeasurement:  57,
+		familyMeasurement:  58,
 		familyDMIS:         4,
 		familyInternal:     68,
 		familyProtocol:     12,
@@ -47,8 +47,8 @@ func TestCatalogCallableSplit(t *testing.T) {
 			statement++
 		}
 	}
-	if callable != 329 || statement != 5 {
-		t.Errorf("catalog holds %d callable and %d statement names, want 329 and 5", callable, statement)
+	if callable != 330 || statement != 5 {
+		t.Errorf("catalog holds %d callable and %d statement names, want 330 and 5", callable, statement)
 	}
 }
 
@@ -64,6 +64,7 @@ func TestCatalogLookup(t *testing.T) {
 		{" sin", false},
 		{"serviceTemperaturelement", true},
 		{"serviceTemperatureProtElement", false},
+		{"getActualCurvePoint", true},
 		{"defineCFAttribute", false},
 		{"calculatePointOnHelix", true},
 		{"calculatePointOnHelx", false},

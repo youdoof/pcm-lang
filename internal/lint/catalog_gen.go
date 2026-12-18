@@ -107,6 +107,7 @@ var builtinCatalog = []builtin{
 	{"endInspection", familyMeasurement},
 	{"executeFunctionNamed", familyMeasurement},
 	{"getActual", familyMeasurement},
+	{"getActualCurvePoint", familyMeasurement},
 	{"getActualCurvePointCoord", familyMeasurement},
 	{"getActualCurvePointDev", familyMeasurement},
 	{"getActualCurvePointDevX", familyMeasurement},
