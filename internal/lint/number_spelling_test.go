@@ -13,8 +13,8 @@ func leadingDotAt(line int, spelling, fix string) Finding {
 	return Finding{line, Error, "The number " + spelling + " starts with its decimal point, but a PCM number starts with a digit. Write " + fix + ".", CheckNumberSpelling}
 }
 
-// valueSlotAt is quirk 37's value-slot error, which a whole-slot leading
-// dot keeps.
+// valueSlotAt is quirk 37's value-slot error, which a dot that starts no
+// number keeps.
 func valueSlotAt(line int) Finding {
 	return Finding{line, Error, "The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.", CheckMalformedValue}
 }
@@ -39,16 +39,24 @@ func TestNumberSpellingFindings(t *testing.T) {
 		// grouping errors yield to it.
 		{"after a comparison it keeps the exponent finding alone", "if x > 1e-5 then\nendif", []Finding{signedExponentAt(1, "1e-5", "-", "1e", "5", "0.00001")}},
 		{"in an is tail it keeps the exponent finding alone", "selectCase x\ncase is < 1e-3\ny = 1\nendSelect", []Finding{signedExponentAt(2, "1e-3", "-", "1e", "3", "0.001")}},
-		// A spelling that fills its slot, a group, an argument, or an index
-		// keeps today's reading.
+		// A minus exponent that fills its slot, a group, an argument, an
+		// index, or a case value is read as one number.
 		{"a whole value is silent", `x = 1e-5`, nil},
-		{"a whole value with a plus sign is silent", `x = 1e+5`, nil},
 		{"a whole signed value is silent", `x = -1e-5`, nil},
 		{"a whole argument is silent", `r = max(1e-5, 2)`, nil},
 		{"a whole group is silent", `r = (1e-5) + 1`, nil},
 		{"a whole index is silent", `r = y[1e-5]`, nil},
 		{"a whole condition is silent", "if 1e-5 then\nendif", nil},
 		{"a whole case value is silent", "selectCase x\ncase 1e-5\ny = 1\nendSelect", nil},
+		// A plus exponent is never read as one number, even alone.
+		{"a whole value with a plus sign", `x = 1e+5`, []Finding{signedExponentAt(1, "1e+5", "+", "1e", "5", "100000")}},
+		{"a whole signed value with a plus sign", `x = -1e+5`, []Finding{signedExponentAt(1, "1e+5", "+", "1e", "5", "100000")}},
+		{"a whole d value with a plus sign", `x = 1d+5`, []Finding{signedExponentAt(1, "1d+5", "+", "1d", "5", "100000")}},
+		{"a whole fraction with a plus sign", `x = 1.5e+3`, []Finding{signedExponentAt(1, "1.5e+3", "+", "1.5e", "3", "1500")}},
+		{"a whole group with a plus sign", `r = (1e+5)`, []Finding{signedExponentAt(1, "1e+5", "+", "1e", "5", "100000")}},
+		{"a whole argument with a plus sign", `r = max(1e+5, 2)`, []Finding{signedExponentAt(1, "1e+5", "+", "1e", "5", "100000")}},
+		{"a whole index with a plus sign", `r = y[1e+5]`, []Finding{signedExponentAt(1, "1e+5", "+", "1e", "5", "100000")}},
+		{"a whole case value with a plus sign", "selectCase x\ncase 1e+5\ny = 1\nendSelect", []Finding{signedExponentAt(2, "1e+5", "+", "1e", "5", "100000")}},
 		// No glued sign before digits, no exponent: the 1e left behind is
 		// the digit-led operand check's.
 		{"an unsigned exponent is silent", `r = 1e5 + 1`, nil},
@@ -68,12 +76,18 @@ func TestNumberSpellingFindings(t *testing.T) {
 			leadingDotAt(1, ".5", "0.5")}},
 		{"a leading dot before an exponent, first in written order", `r = .5 + 1e-5`, []Finding{leadingDotAt(1, ".5", "0.5")}},
 		{"an exponent before a leading dot, first in written order", `r = 1e-5 + .5`, []Finding{signedExponentAt(1, "1e-5", "-", "1e", "5", "0.00001")}},
-		// A whole-slot leading dot keeps today's finding.
-		{"a whole value keeps quirk 37", `x = .5`, []Finding{valueSlotAt(1)}},
-		{"a whole signed value keeps quirk 37", `x = -.5`, []Finding{valueSlotAt(1)}},
-		{"a whole group keeps quirk 37", `r = (.5) + 1`, []Finding{valueSlotAt(1)}},
-		{"a whole argument keeps quirk 37", `r = max(.5, 1)`, []Finding{valueSlotAt(1)}},
-		{"a whole index keeps quirk 37", `r = y[.5]`, []Finding{valueSlotAt(1)}},
+		// A whole-slot leading dot is read as one number.
+		{"a whole leading-dot value is silent", `x = .5`, nil},
+		{"a whole signed leading-dot value is silent", `x = -.5`, nil},
+		{"a whole leading-dot group is silent", `r = (.5) + 1`, nil},
+		{"a whole signed leading-dot group is silent", `r = (-.5) + 1`, nil},
+		{"a whole leading-dot argument is silent", `r = max(.5, 1)`, nil},
+		{"a whole leading-dot index keeps only the fractional-index warning", `r = y[.5]`, []Finding{
+			{1, Warning, "The index is the fractional number .5; use an integer literal or a parameter with an integer value for the index.", CheckFractionalIndex}}},
+		{"a whole leading-dot target index is silent", `y[.5] = 1`, nil},
+		{"a whole leading-dot case value is silent", "selectCase x\ncase .5\ny = 1\nendSelect", nil},
+		{"a whole signed leading-dot case value is silent", "selectCase x\ncase -.5\ny = 1\nendSelect", nil},
+		{"a plus-signed whole leading dot is still split", `x = +.5`, []Finding{leadingDotAt(1, ".5", "0.5")}},
 		// An attribute dot follows its receiver, and a spaced dot is no number.
 		{"an attribute is silent", `r = a.b + 1`, nil},
 		{"a dot after a name keeps quirk 37", `r = a.5 + 1`, []Finding{valueSlotAt(1)}},

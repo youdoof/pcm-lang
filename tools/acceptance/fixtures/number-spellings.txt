@@ -1,4 +1,5 @@
 tolerance = 1e-5 + offset
 tolerance = 1e-5
 half = .5 + offset
-half = 0.5 + offset
+half = .5
+limit = 1e+5

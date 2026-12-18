@@ -1,7 +1,7 @@
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 // A PCM number is digits with at most one decimal point (quirk 85). Inside a longer expression, a signed exponent
 // such as 1e-5 is split at its sign, and a number that starts with its decimal point, such as .5, is no number.
-// A spelling that fills its slot, a group, an argument or an index alone keeps today's reading; a spaced sign leaves 1e.
+// A whole-slot spelling is read as one number: a leading dot and a - exponent are silent, a + exponent is never one number.
 
 r = 1e-5 + 1
 r = 2 * 1e-5
@@ -36,6 +36,24 @@ r = a.b + 1
 x = .5
 r = (.5) + 1
 x = -.5
+r = max(.5, 1)
+r = m[.5]
+x = -1e+5
+x = 1d+5
+x = 1.5e+3
+r = (1e+5)
+r = max(1e+5, 2)
+r = m[1e+5]
+selectCase x
+case 1e-5
+y = 1
+case .5
+y = 2
+case -.5
+y = 3
+case 1e+5
+y = 4
+endSelect
 
 // expect: 6: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001. [number-spelling]
 // expect: 7: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001. [number-spelling]
@@ -50,7 +68,13 @@ x = -.5
 // expect: 20: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]
 // expect: 22: error: The number 1e-3 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 3. Write the plain decimal 0.001. [number-spelling]
 // expect: 25: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]
+// expect: 27: error: The number 1e+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1e and 5. Write the plain decimal 100000. [number-spelling]
 // expect: 33: error: The operand 1e starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]
-// expect: 36: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]
-// expect: 37: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]
-// expect: 38: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]
+// expect: 40: warning: The index is the fractional number .5; use an integer literal or a parameter with an integer value for the index. [fractional-index]
+// expect: 41: error: The number 1e+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1e and 5. Write the plain decimal 100000. [number-spelling]
+// expect: 42: error: The number 1d+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1d and 5. Write the plain decimal 100000. [number-spelling]
+// expect: 43: error: The number 1.5e+3 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1.5e and 3. Write the plain decimal 1500. [number-spelling]
+// expect: 44: error: The number 1e+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1e and 5. Write the plain decimal 100000. [number-spelling]
+// expect: 45: error: The number 1e+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1e and 5. Write the plain decimal 100000. [number-spelling]
+// expect: 46: error: The number 1e+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1e and 5. Write the plain decimal 100000. [number-spelling]
+// expect: 54: error: The number 1e+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1e and 5. Write the plain decimal 100000. [number-spelling]

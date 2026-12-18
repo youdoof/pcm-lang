@@ -12,12 +12,12 @@ import (
 // digits with at most one decimal point. A signed exponent such as 1e-5
 // lexes as a digit-led name, the sign, and a number, and inside a longer
 // expression the reference cuts it at its sign the same way. A number
-// that starts with its decimal point, such as .5, is no number token; the
-// parser builds it inside a longer expression only so this check can name
-// it. A spelling that fills its slot, a group, a call argument, or an index
-// alone is read by the reference's whole-slot number shortcut instead, so
-// it keeps today's reading until the number reader is settled: a whole
-// exponent stays silent, and a whole leading dot keeps its parse failure.
+// that starts with its decimal point, such as .5, is no number token there
+// either. A spelling that fills its slot, a group, a call argument, or an
+// index alone, under a leading minus or not, is read by the reference's
+// whole-slot number shortcut instead: a leading dot and a minus exponent
+// are one number and stay silent, but the shortcut reads no plus exponent,
+// so 1e+5 is split wherever it stands.
 
 const leadingDotMessage = "The number %s starts with its decimal point, but a PCM number starts with a digit. Write 0%s."
 
@@ -36,19 +36,19 @@ func numberSpellingFindings(tree *syntax.Tree) []Finding {
 }
 
 // numberSpellingFirst returns the message for the first spelling, in
-// written order: a leading-dot number, which the parser builds only inside
-// a longer expression, or an exponent sign that does not belong to a
-// whole-slot spelling.
+// written order, that is not the whole of an evaluated text: a leading-dot
+// number or an exponent sign.
 func numberSpellingFirst(units []*syntax.Expr) (string, bool) {
 	for _, unit := range units {
-		whole := wholeExponents(unit)
+		whole := wholeSpellings(unit)
 		message := ""
 		walkExprInOrder(unit, func(e *syntax.Expr) {
 			switch {
 			case message != "":
+			case whole[e]:
 			case e.Kind == syntax.NumberExpr && strings.HasPrefix(e.Text, "."):
 				message = fmt.Sprintf(leadingDotMessage, e.Text, e.Text)
-			case e.Kind == syntax.BinaryExpr && e.Exponent != "" && !whole[e]:
+			case e.Kind == syntax.BinaryExpr && e.Exponent != "":
 				message = signedExponentText(e)
 			}
 		})
@@ -59,13 +59,17 @@ func numberSpellingFirst(units []*syntax.Expr) (string, bool) {
 	return "", false
 }
 
-// wholeExponents returns the exponent nodes that are the whole of an
-// evaluated text: the unit itself, a group's inner expression, a call
-// argument, or an index expression.
-func wholeExponents(unit *syntax.Expr) map[*syntax.Expr]bool {
+// wholeSpellings returns the leading-dot numbers and minus exponents that
+// are the whole of an evaluated text: the unit itself, a group's inner
+// expression, a call argument, or an index expression, under a leading
+// minus or not.
+func wholeSpellings(unit *syntax.Expr) map[*syntax.Expr]bool {
 	whole := map[*syntax.Expr]bool{}
 	mark := func(e *syntax.Expr) {
-		if isWholeExponent(e) {
+		if e != nil && e.Kind == syntax.UnaryExpr && e.Text == "-" && e.X.Kind == syntax.NumberExpr {
+			e = e.X
+		}
+		if e != nil && isWholeSpelling(e) {
 			whole[e] = true
 		}
 	}
@@ -85,11 +89,14 @@ func wholeExponents(unit *syntax.Expr) map[*syntax.Expr]bool {
 	return whole
 }
 
-// isWholeExponent reports an exponent node whose operands are only the
-// spelling's own parts: the digit-led name, under a leading sign or not,
-// and the number after the sign.
-func isWholeExponent(e *syntax.Expr) bool {
-	if e == nil || e.Kind != syntax.BinaryExpr || e.Exponent == "" || e.Y.Kind != syntax.NumberExpr {
+// isWholeSpelling reports a leading-dot number, or a minus exponent node
+// whose operands are only the spelling's own parts: the digit-led name,
+// under a leading sign or not, and the number after the sign.
+func isWholeSpelling(e *syntax.Expr) bool {
+	if e.Kind == syntax.NumberExpr {
+		return strings.HasPrefix(e.Text, ".")
+	}
+	if e.Kind != syntax.BinaryExpr || e.Exponent == "" || e.Text != "-" || e.Y.Kind != syntax.NumberExpr {
 		return false
 	}
 	left := e.X

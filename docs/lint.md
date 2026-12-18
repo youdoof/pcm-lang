@@ -1675,19 +1675,21 @@ A PCM number is digits with at most one decimal point. Two other spellings come 
 tolerance = 1e-5 + offset
 tolerance = 1e-5
 half = .5 + offset
-half = 0.5 + offset
+half = .5
+limit = 1e+5
 ```
 
 ```text
 job:1: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001. [number-spelling]
 job:3: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]
+job:5: error: The number 1e+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1e and 5. Write the plain decimal 100000. [number-spelling]
 ```
 
-The exponent letter is `e` or `d`, in either case, and the sign is `-` or `+`. A spelling that stands alone as a whole value, as on line 2, or alone inside a group, a call argument, or an index, keeps the reading it had before this check: a whole exponent is silent, and a whole leading-dot number such as `x = .5` keeps the [malformed value expression](#malformed-value-expression-error) error. So does an exact case value such as `case 1e-5`, which is judged on its own. An exponent with no sign (`1e5`), a spaced sign (`1e - 5`), and a dot after a name (`a.5`) are not this shape; the `1e` before a spaced sign is a [digit-leading operand](#digit-leading-operand-error). On a line with an exponent, the exponent's sign is not judged as a subtraction or addition, so the comparison grouping checks leave it to this finding.
+The exponent letter is `e` or `d`, in either case, and the sign is `-` or `+`. A spelling that stands alone is read as one number: as a whole value, as on lines 2 and 4, or alone inside a group, a call argument, an index, or an exact case value such as `case 1e-5`, with or without a leading minus. So a whole `-` exponent and a whole leading-dot number are silent. A `+` exponent is never read as one number, so it is reported wherever it stands, as on line 5. An exponent with no sign (`1e5`), a spaced sign (`1e - 5`), and a dot after a name (`a.5`) are not this shape; the `1e` before a spaced sign is a [digit-leading operand](#digit-leading-operand-error). On a line with an exponent, the exponent's sign is not judged as a subtraction or addition, so the comparison grouping checks leave it to this finding.
 
-**Linter-only:** a number token is a run of digits with at most one fractional point, and the sign is the `-` or `+` operator ([Numbers, strings, and Booleans](grammar.md#numbers-strings-and-booleans)), so no expression the linter accepts reads `1e-5` or `.5` as one number. The manual writes numbers with a point as the decimal separator and shows no exponent form. That CALYPSO splits a signed exponent at its sign inside a longer expression, and does not read `.5` there as a number, is unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** inside a longer expression, `1e-5 + 1` evaluated to `-3`, and `.5 + 1` evaluated to `10000` with a warning that a parameter with a blank name is not defined. Standing alone, `x = 1e-5` stored `0.00001` and `x = .5` stored `0.5`, while `x = 1e+5` stored `6`, all three without a dialog. An exponent with no sign is one number, since `1e5 + 1` evaluated to `100001`, and `case 1e-5` matched `0.00001` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The manual writes numbers with a point as the decimal separator and shows no exponent form ("PCM syntax", p. 1-60).
 
-Default because the spelling is outside the numbers the linter reads, and the fix is to write the plain decimal.
+Default because CALYPSO reads a value other than the one written, and the fix is to write the plain decimal.
 
 ### Unknown function name (error)
 

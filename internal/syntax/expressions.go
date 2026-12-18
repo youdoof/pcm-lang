@@ -379,29 +379,15 @@ func (p *exprParser) primary() *Expr {
 
 // leadingDotNumber reports a number written with its decimal point first,
 // such as .5, where an operand starts: a . with a plain number glued after
-// it. The model's number starts with a digit, so the parser reads this
-// one only so that quirk 85 can name it, and only inside a longer
-// expression. A spelling that is the whole of its slot, a group, a call
-// argument, or an index, a leading minus included, stays a parse failure,
-// as it was before the quirk had its own finding.
+// it. The model's number starts with a digit, but the reference reads a
+// spelling that is the whole of its slot as one number, and quirk 85 names
+// one inside a longer expression, so the parser reads it in every slot.
 func (p *exprParser) leadingDotNumber() (string, bool) {
 	if p.pos+1 >= len(p.tokens) {
 		return "", false
 	}
 	dot, number := p.tokens[p.pos], p.tokens[p.pos+1]
 	if dot.text != "." || number.kind != tkNumber || number.before != '.' {
-		return "", false
-	}
-	opens := func(at int) bool {
-		return at < 0 || p.tokens[at].kind == tkPunct && strings.Contains("([,", p.tokens[at].text)
-	}
-	before := p.pos - 1
-	if before >= 0 && p.tokens[before].kind == tkOp && p.tokens[before].text == "-" && opens(before-1) {
-		before--
-	}
-	after := p.pos + 2
-	closes := after == len(p.tokens) || p.tokens[after].kind == tkPunct && strings.Contains(")],", p.tokens[after].text)
-	if opens(before) && closes {
 		return "", false
 	}
 	return number.text, true
