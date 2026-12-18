@@ -10,7 +10,11 @@ import (
 // converted to a number: of the arithmetic operators, only + takes a text
 // operand, and it joins both sides as text. A -, *, /, or ** with a text
 // operand gives no value. A leading minus is subtraction from zero, so it
-// counts as a - with its operand on the right.
+// counts as a - with its operand on the right. A leading plus directly
+// before quoted text, as a whole slot, gives a value that is neither the
+// number nor the text; a leading plus anywhere else is not judged.
+
+const leadingPlusTextMessage = "The + before the quoted text %s gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number."
 
 const textOperandMessage = "The %s has text as an operand, %s, and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses."
 
@@ -19,17 +23,22 @@ const textOperandMessage = "The %s has text as an operand, %s, and text is never
 func textOperandFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkExprLines(tree, func(stmt *syntax.Stmt, _ sourceLine, units []*syntax.Expr) {
-		if op, operand, found := textOperandFirst(units); found {
-			findings = append(findings, Finding{stmt.Line, Warning, fmt.Sprintf(textOperandMessage, op, operand), CheckTextInArithmetic})
+		if message, found := textOperandFirst(units); found {
+			findings = append(findings, Finding{stmt.Line, Error, message, CheckTextInArithmetic})
 		}
 	})
 	return findings
 }
 
-// textOperandFirst returns the first -, *, /, or ** node, in written
-// order, with a text operand, and that operand as the tree renders it.
-func textOperandFirst(units []*syntax.Expr) (op, operand string, found bool) {
+// textOperandFirst returns the message for the first shape, in written
+// order: a slot that is a leading plus on quoted text, or a -, *, /, or **
+// node with a text operand, named with that operand as the tree renders it.
+func textOperandFirst(units []*syntax.Expr) (message string, found bool) {
 	for _, unit := range units {
+		if unit.Kind == syntax.UnaryExpr && unit.Text == "+" && unit.X != nil && unit.X.Kind == syntax.StringExpr {
+			return fmt.Sprintf(leadingPlusTextMessage, unit.X.String()), true
+		}
+		var op, operand string
 		walkExprInOrder(unit, func(e *syntax.Expr) {
 			if found || !numericOnly(e) {
 				return
@@ -42,10 +51,10 @@ func textOperandFirst(units []*syntax.Expr) (op, operand string, found bool) {
 			}
 		})
 		if found {
-			return op, operand, true
+			return fmt.Sprintf(textOperandMessage, op, operand), true
 		}
 	}
-	return "", "", false
+	return "", false
 }
 
 // numericOnly reports whether the node is an arithmetic operator that

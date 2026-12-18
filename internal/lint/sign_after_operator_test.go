@@ -70,7 +70,7 @@ func TestLeadingPlusFindings(t *testing.T) {
 		{"a leading plus in a condition is silent", "if +a > 0 then\nendif", nil},
 		{"a leading plus in the for fields is silent", "for i = +1 to +3 step +1\nnext i", nil},
 		{"a leading plus in a case part is silent", "selectCase a\ncase +2\nx = 1\nendSelect", nil},
-		{"a leading plus on quoted text is silent until text-in-arithmetic takes it", `x = +"5"`, nil},
+		{"a leading plus on quoted text is text-in-arithmetic's alone", `x = +"5"`, []Finding{leadingPlusTextAt(1, `"5"`)}},
 		{"a spaced plus after a times", "x = a * +1", []Finding{plusAfterAt(1, "*")}},
 		{"a plus glued after a power", "x = 2**+3", []Finding{plusAfterAt(1, "**")}},
 		{"a spaced plus in a condition", "if a == +1 then\nendif", []Finding{plusAfterAt(1, "==")}},
