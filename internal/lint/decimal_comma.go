@@ -17,8 +17,8 @@ import (
 // with a comma: 12,5, 1,000, or the spaced 1, 5. A name-led operand with a
 // comma, such as offset,5, is another shape and keeps its own findings.
 //
-// The message makes no runtime claim: what CALYPSO stores for the line
-// stays guide prose, unverified.
+// The message makes no runtime claim: what CALYPSO does with the line is
+// guide prose (docs/lint.md).
 
 const decimalCommaMessage = "The number %s is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator."
 

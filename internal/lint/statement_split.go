@@ -11,8 +11,8 @@ import (
 // first = character, not at an operator token, unless a quote or an opening
 // parenthesis comes first (Linter-only); each message names what that cut
 // makes of the line and the fix. None of them states a runtime outcome:
-// the split is the parser's contract, and what CALYPSO stores for these
-// lines is unverified, so the guide carries it (docs/lint.md).
+// the split is the parser's contract, and what CALYPSO does with these
+// lines differs by shape, so the guide carries it (docs/lint.md).
 const (
 	comparisonSplitMessage        = "This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to %s. Use == only in a condition; write a single = to assign."
 	comparisonInvalidSplitMessage = "The linter splits this line at its first =, inside ==, so the assignment target is %s, which is not a parameter name. Use == only in a condition."

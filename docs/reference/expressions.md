@@ -52,6 +52,8 @@ These outcomes apply to single expressions selected with PCM editor **Compute** 
 | `sin("zero")` | `sin` is found, but the argument is text rather than a number. | Internal evaluation error. | `9999` (error fallback). |
 | `sin(0` | The closing parenthesis is missing, so the call is not evaluated. | Missing-closing-parenthesis warning. | `nil` (no value). |
 
+**Observed in CALYPSO:** a run assigned failing calls to names and read the names back (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). A caught error replaces the value of the whole expression, not only the failing call: `1+sin()` gave `9999`, not `10000`, after an internal-error dialog. A call to an unknown name, `nosuch(1)`, left its target undefined, so the later read warned that the parameter is not defined and returned `9999`; it never held empty text. The table's selections themselves were not tested.
+
 ## Rounding, truncation, and remainders
 
 **Documented:** `round(value[,figures])` returns the value rounded to the given number of places — zero places when the second argument is omitted — `int(value)` returns the integral proportion of the value, and `mod(value1,value2)` returns `value1` modulo `value2`. The manual’s examples include `mod(22,8) = 6`, `int(34.5674) = 34`, and `round(35.335,2) = 35.34`. See the CALYPSO 2021 PCM manual, “Other functions” (pp. 1-63–1-64).
@@ -60,7 +62,7 @@ The manual states no sign convention for ties, for negative values, or for a neg
 
 **Documented:** `arctan2(value1,value2)` returns the arc tangent of the quotient `value1/value2` in degrees. See the CALYPSO 2021 PCM manual, “Trigonometric Functions” (p. 1-62).
 
-**Observed in CALYPSO:** the quotient decides the result and no quadrant fix follows: `arctan2(1,1)` returned `45`, and `arctan2(1,-1)` returned `-45`, not `135` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). Do not assume the two-argument arc tangent convention of a standard math library here.
+**Observed in CALYPSO:** the quotient decides the result and no quadrant fix follows: `arctan2(1,1)` returned `45`, and `arctan2(1,-1)` returned `-45`, not `135` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). Do not assume the two-argument arc tangent convention of a standard math library here. A one-argument call is an error, not a shortcut: `arctan2(1)` raised an internal error and returned the fallback `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
 
 ## String functions: `inStr`, `val`, and `qm`
 
