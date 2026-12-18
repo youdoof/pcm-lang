@@ -14,9 +14,9 @@ Parentheses make a group evaluate as one operand. The model below applies `not` 
 2. Multiplication and division (`*`, `/`).
 3. Addition, subtraction, comparisons, and `and` and `or` (`+`, `-`, `<`, `>`, `<>`, `==`, `>=`, `<=`, `and`, `or`).
 
-Within each group of operators above, the model works from left to right, including chains of powers and mixtures of `and` and `or`. That tiering, and the left-to-right rule, are unverified (not verified on an installed 2021 build); the multiplication-before-addition rule is the documented part above.
+Within each group of operators above, the model works from left to right, including chains of powers and mixtures of `and` and `or`. The multiplication-before-addition rule is the documented part above. **Observed in CALYPSO:** assignments that read the result back matched the tiering and the left-to-right rule (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). `2**3**2` stored `64`, and `true or false and false` stored `false`. `1 == 1 or 2 == 3` stored `false`, where comparing each side first gives `true`. `1 > 0 + 1` stored `9999` after an internal error dialog, as adding `1` to the truth value of `1 > 0` would, while `0 + 1 > 0` stored `true`. `-2**2` stored `-4`.
 
-The values in the table below follow that model and are unverified (not verified on an installed 2021 build).
+The values in the table below follow that model. The `2**3**2` and `true or false and false` rows are observed as above; the others are unverified (not verified on an installed 2021 build).
 
 | Expression | Value | How it groups |
 | --- | --- | --- |
@@ -29,9 +29,11 @@ The values in the table below follow that model and are unverified (not verified
 | `true or false and false` | `false` | Grouped as `(true or false) and false`. |
 | `true or (false and false)` | `true` | The parentheses make `and` apply first. |
 
-Write a negative exponent in parentheses, as in `2**(-3)`. When mixing arithmetic and comparisons, group the arithmetic on each side, as in `(2+1)<(3+1)`. In compound conditions, group each comparison and use `not (2<3)` to negate a whole comparison. `and` and `or` evaluate both operands; they do not skip the right operand when the left Boolean already determines the result (not verified on an installed 2021 build).
+Write a negative exponent in parentheses, as in `2**(-3)`. When mixing arithmetic and comparisons, group the arithmetic on each side, as in `(2+1)<(3+1)`. In compound conditions, group each comparison and use `not (2<3)` to negate a whole comparison. `and` and `or` evaluate both operands; they do not skip the right operand when the left Boolean already determines the result (not verified on an installed 2021 build). They also do not check that an operand is a truth value. **Observed in CALYPSO:** `5 or 3` stored `7`, and `true and 5` stored `5`, both without a dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). Keep their operands Boolean.
 
 Use `==` for equality in formulas and conditions; `=` marks assignment. The manual’s “Logical operators” examples (p. 1-63) sometimes show `=` inside a comparison, but the comparison table (p. 1-61) specifies `==`. The editor routes **Compute** selections containing `=` (including `==`) through script execution, so a bare equality test is not suitable for the expression-display check above (not verified on an installed 2021 build).
+
+**Observed in CALYPSO:** assignments read back with `text()` showed how comparisons treat kinds and case (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). Text does not equal a number with the same digits: `"5" == 5` stored `false`, with no dialog. Ordering two texts ignores case: `"a" < "B"` stored `true`. That an exact `case` value matches through the same equality, so a text test never matches a number written as a case value, is unverified (not verified on an installed 2021 build).
 
 ## Calling a function
 
@@ -97,3 +99,5 @@ The manual’s quick reference documents no display rules for how computed value
 - Other whole-number results stayed bare: `format(42)` displayed `42`, and integer results such as `mod(22,8)` displayed `6`.
 - One exact fraction displayed as a ratio: `angle(1,30,0)` displayed `(3 / 2)` rather than a decimal.
 - A long decimal displayed thirteen decimal places: `rad(180)` displayed `3.1415926535898d`.
+
+**Observed in CALYPSO:** a division of two whole numbers displayed as a decimal, not a ratio: `7/2` selected alone displayed `3.500000` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The ratio is exact inside an expression: `7/2*2` stored `7`.

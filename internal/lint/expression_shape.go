@@ -36,16 +36,16 @@ const surplusCloserMessage = "A closing parenthesis or bracket on this line clos
 
 // comparisonAdditiveMessage states the defect and the fix. Which grouping
 // the runtime applies to a comparison sharing a group with unparenthesized
-// addition or subtraction is not supported by the manual or an observed
-// build; the message reports the linter's grouping model (docs/grammar.md,
-// "Precedence and grouping") and the guide carries the unverified prose.
+// addition or subtraction is not stated by the manual; the message reports
+// the linter's grouping model (docs/grammar.md, "Precedence and grouping")
+// and the guide carries the runtime prose, Observed for some shapes.
 const comparisonAdditiveMessage = "The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands."
 
 // truthGroupingMessage states the defect (quirk 76): an operator that takes a
 // comparison's or a logical operator's truth value, with no parentheses
 // around it. Operators in one group read left to right, so the outer operator
 // tests or adds that truth value. The message names both operators and the
-// fix; the guide carries the unverified runtime prose.
+// fix; the guide carries the runtime prose.
 const truthGroupingMessage = "The %s on this line takes the unparenthesized %s on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own."
 
 // caseRangeBoundMessage, caseBoundSignMessage and caseIsTailMessage state
@@ -53,7 +53,7 @@ const truthGroupingMessage = "The %s on this line takes the unparenthesized %s o
 // flat-tier operator, a range's upper bound that starts with a minus, and an
 // is tail whose rebuilt comparison takes a truth value on its left. The case
 // compares the test with the start of the bound and applies the rest to that
-// result; the guide carries the unverified runtime prose.
+// result; the guide carries the runtime prose.
 const caseRangeBoundMessage = "The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1)."
 
 const caseBoundSignMessage = "The minus that starts this case range's upper bound follows the comparison the case builds, so it has no operand before it. Put the bound in parentheses, as in case -10 to (-5)."

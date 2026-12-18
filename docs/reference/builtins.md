@@ -11,7 +11,7 @@ This page catalogs every PCM name that ZEISS CALYPSO 2021 recognizes as a built-
 
 ## Evidence statuses
 
-Every row carries one of the two [evidence labels](README.md#evidence-labels), or states plainly that it carries neither. As that definition allows for a catalog page, the observed check is stated once here for all rows: the **Observed in CALYPSO** rows were exercised by the combined [test coupon](../../GLOSSARY.md) run on an installed CALYPSO 2021 build, **Compute** on an idle scratch plan, 2026-12-08, or, where a row's notes say so, by coupon bundle 1 on CALYPSO 2021 build 7.2.20, **Compute** on an idle scratch plan, 2026-12-17.
+Every row carries one of the two [evidence labels](README.md#evidence-labels), or states plainly that it carries neither. As that definition allows for a catalog page, the observed check is stated once here for all rows: the **Observed in CALYPSO** rows were exercised by the combined [test coupon](../../GLOSSARY.md) run on an installed CALYPSO 2021 build, **Compute** on an idle scratch plan, 2026-12-08, or, where a row's notes say so, by coupon bundle 1 or coupon bundle 2 on CALYPSO 2021 build 7.2.20, **Compute** on an idle scratch plan, 2026-12-17.
 
 - **Observed in CALYPSO.** The name ran in one of those sessions; the row records that fact, and the observed behavior claims live on the individual pages.
 - **Documented.** The manual documents the name — the citation column gives the page — and catalog rows are unprobed unless a row states otherwise. This status is itself a discrepancy flag: every such row is manual-documented surface that no coupon run has covered yet.
@@ -21,12 +21,12 @@ Every row carries one of the two [evidence labels](README.md#evidence-labels), o
 
 | Group | Names | Manual-cited | Observed in CALYPSO | Neither label |
 | --- | --- | --- | --- | --- |
-| Built-in function names in the 2021 build’s tables | 330 | 209 | 51 | 121 |
+| Built-in function names in the 2021 build’s tables | 330 | 209 | 53 | 121 |
 | Names that run without a function-table row | 1 | 0 | 1 | 0 |
-| Control-flow keywords | 5 | 5 | 4 | 0 |
+| Control-flow keywords | 5 | 5 | 5 | 0 |
 | DMIS-preprocessor-only names | 4 | 0 | 0 | 4 |
 | Documented logical operators without a function-table row | 2 | 2 | 0 | 0 |
-| **All rows** | **342** | **216** | **56** | **125** |
+| **All rows** | **342** | **216** | **59** | **125** |
 
 The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercised 45 of the 216 manual-documented rows, and coupon bundle 1 (build 7.2.20, 2026-12-17) exercised 10 more; the remaining 161 documented rows are unprobed. Coupon bundle 1 also ran `getActualCurvePoint`, which has neither a manual citation nor a function-table row.
 
@@ -107,7 +107,7 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 | `inquirePasswordText` | Dialog and output | “PCM functions: Input and output” (p. 1-69) | Documented | — |
 | `inquireText` | Dialog and output | “PCM functions: Input and output” (p. 1-69) | Documented | — |
 | `list` | List | “PCM functions: Input and output” (p. 1-70) | Documented | — |
-| `message` | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Documented | — |
+| `message` | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Observed in CALYPSO | Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). |
 | `print` | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Documented | — |
 | `redrawCAD` | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Documented | — |
 
@@ -189,7 +189,7 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 | `getRunID` | Measurement plan | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96) | Documented | — |
 | `getStartSetting` | Measurement plan | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96) | Documented | — |
 | `inspectionToleranceState` | Measurement plan | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-97) | Documented | — |
-| `isParameterDefined` | Measurement plan | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98) | Documented | — |
+| `isParameterDefined` | Measurement plan | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98) | Observed in CALYPSO | Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). |
 | `measure` | Measurement plan | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-99) | Documented | — |
 | `measuringForce` | Measurement plan | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-99) | Documented | — |
 | `numberOfPointDistanceExceed` | Measurement plan | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100) | Documented | — |
@@ -454,7 +454,7 @@ The build groups these names in an internal table. Most are undocumented; `bitAn
 | --- | --- | --- | --- | --- |
 | `for_next` | Control flow | “PCM functions: Conditions/Loops” (p. 1-125) | Observed in CALYPSO | — |
 | `if_else_endif` | Control flow | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
-| `if_endif` | Control flow | “PCM functions: Conditions/Loops” (p. 1-126) | Documented | — |
+| `if_endif` | Control flow | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). |
 | `repeat_until` | Control flow | “PCM functions: Conditions/Loops” (p. 1-127) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
 | `selectCase_endSelect` | Control flow | “PCM functions: Conditions/Loops” (pp. 1-128–1-129) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
 

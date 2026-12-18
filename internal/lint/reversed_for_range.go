@@ -8,9 +8,9 @@ import (
 )
 
 // Quirk 86's warnings, the for twin of quirk 12's reversed case range. The
-// default-step message states the outcome observed on a build; a written
-// positive step's outcome is unverified, so its message names only the
-// defect and the fix.
+// default-step message states the outcome observed on a build. A written
+// positive step was observed to run no pass too, but its message still
+// names only the defect and the fix (a message change is its own ticket).
 const (
 	reversedForRangeMessage = "This for range %s to %s starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step."
 	reversedForStepMessage  = "This for range %s to %s starts above its end, and its step %s counts up. Swap the start and end values, or count down with a negative step."
@@ -20,7 +20,7 @@ const (
 // plain numbers, the start above the end, and whose step is absent or a
 // plain positive number (quirk 86). The index starts past the end in the
 // direction it counts, so the loop runs no pass and gives no warning
-// (Observed for the default step; unverified for a written one). A
+// (Observed for both the default step and a written one). A
 // negative step makes the range legal, and a field the shape cannot read
 // as a number is not statically visible.
 //
