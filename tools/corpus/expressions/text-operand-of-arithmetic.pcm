@@ -2,8 +2,9 @@
 // Text is never converted to a number. Only + takes a text operand, and it joins the two sides
 // as text. A text operand of -, *, / or ** (quirk 84) gives no value. Text joined by + is still
 // text, so arithmetic after it fails too. A + that joins and a number written without quotes stay silent.
-// A leading + directly before quoted text, as a whole slot, gives neither the number nor the text.
-// Only that shape: a leading + on a number, on a group, or inside a longer expression stays silent.
+// A leading + directly before quoted text, as a whole slot or a whole call argument, gives neither
+// the number nor the text. Only that shape: a leading + on a number, on a group, or inside a longer
+// expression stays silent.
 
 x = "5" * 2
 x = "a" - 1
@@ -40,21 +41,27 @@ message(+"a")
 x = +5
 x = +("5")
 x = +"5" + "a"
+x = 1 + abs(+"5")
+message(+"5" + "a")
+message("a" * 2, +"5")
 
-// expect: 8: error: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 9: error: The - has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 10: error: The / has text as an operand, "2", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 11: error: The ** has text as an operand, "3", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 12: error: The - has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 13: error: The - has text as an operand, ("Count: " + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 14: error: The * has text as an operand, ("a" + 1), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 15: error: The * has text as an operand, ("5"), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 16: error: The * has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 17: error: The - has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 18: error: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 20: error: The - has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 22: error: The * has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 23: error: The - has text as an operand, "1", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 25: error: The - has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 27: error: The * has text as an operand, "b", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-// expect: 38: error: The + before the quoted text "5" gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number. [text-in-arithmetic]
+// expect: 9: error: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 10: error: The - has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 11: error: The / has text as an operand, "2", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 12: error: The ** has text as an operand, "3", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 13: error: The - has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 14: error: The - has text as an operand, ("Count: " + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 15: error: The * has text as an operand, ("a" + 1), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 16: error: The * has text as an operand, ("5"), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 17: error: The * has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 18: error: The - has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 19: error: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 21: error: The - has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 23: error: The * has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 24: error: The - has text as an operand, "1", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 26: error: The - has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 28: error: The * has text as an operand, "b", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+// expect: 39: error: The + before the quoted text "5" gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number. [text-in-arithmetic]
+// expect: 40: error: The + before the quoted text "a" gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number. [text-in-arithmetic]
+// expect: 44: error: The + before the quoted text "5" gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number. [text-in-arithmetic]
+// expect: 46: error: The * has text as an operand, "a", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]

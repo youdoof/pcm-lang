@@ -11,8 +11,9 @@ import (
 // operand, and it joins both sides as text. A -, *, /, or ** with a text
 // operand gives no value. A leading minus is subtraction from zero, so it
 // counts as a - with its operand on the right. A leading plus directly
-// before quoted text, as a whole slot, gives a value that is neither the
-// number nor the text; a leading plus anywhere else is not judged.
+// before quoted text, as a whole slot or the whole of a call argument,
+// gives a value that is neither the number nor the text; a leading plus
+// anywhere else is not judged.
 
 const leadingPlusTextMessage = "The + before the quoted text %s gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number."
 
@@ -31,30 +32,46 @@ func textOperandFindings(tree *syntax.Tree) []Finding {
 }
 
 // textOperandFirst returns the message for the first shape, in written
-// order: a slot that is a leading plus on quoted text, or a -, *, /, or **
-// node with a text operand, named with that operand as the tree renders it.
+// order: a leading plus on quoted text that is a whole slot or a whole call
+// argument, or a -, *, /, or ** node with a text operand, named with that
+// operand as the tree renders it.
 func textOperandFirst(units []*syntax.Expr) (message string, found bool) {
 	for _, unit := range units {
-		if unit.Kind == syntax.UnaryExpr && unit.Text == "+" && unit.X != nil && unit.X.Kind == syntax.StringExpr {
-			return fmt.Sprintf(leadingPlusTextMessage, unit.X.String()), true
-		}
-		var op, operand string
+		whole := map[*syntax.Expr]bool{unit: true}
 		walkExprInOrder(unit, func(e *syntax.Expr) {
-			if found || !numericOnly(e) {
+			for _, arg := range e.Args {
+				whole[arg] = true
+			}
+		})
+		walkExprInOrder(unit, func(e *syntax.Expr) {
+			if found {
+				return
+			}
+			if whole[e] && isLeadingPlusText(e) {
+				message, found = fmt.Sprintf(leadingPlusTextMessage, e.X.String()), true
+				return
+			}
+			if !numericOnly(e) {
 				return
 			}
 			for _, side := range []*syntax.Expr{e.X, e.Y} {
 				if side != nil && isText(side) {
-					op, operand, found = e.Text, side.String(), true
+					message, found = fmt.Sprintf(textOperandMessage, e.Text, side.String()), true
 					return
 				}
 			}
 		})
 		if found {
-			return fmt.Sprintf(textOperandMessage, op, operand), true
+			return message, true
 		}
 	}
 	return "", false
+}
+
+// isLeadingPlusText reports whether the node is a leading plus written
+// directly before a quoted literal.
+func isLeadingPlusText(e *syntax.Expr) bool {
+	return e.Kind == syntax.UnaryExpr && e.Text == "+" && e.X != nil && e.X.Kind == syntax.StringExpr
 }
 
 // numericOnly reports whether the node is an arithmetic operator that
