@@ -22,7 +22,7 @@ func TestDigitLedOperandFindings(t *testing.T) {
 		{"an unsigned exponent is silent", `r = 1e5 + 1`, nil},
 		{"a capital D exponent with a fraction is silent", `r = 1.5D3`, nil},
 		{"a whole signed exponent is silent", `x = 1e-5`, nil},
-		{"a whole plus-signed exponent is silent", `x = 1e+5`, nil},
+		{"a whole plus-signed exponent keeps quirk 85 alone", `x = 1e+5`, []Finding{signedExponentAt(1, "1e+5", "+", "1e", "5", "100000")}},
 		{"a split exponent keeps quirk 85 alone", `r = 1e-5 + 1`, []Finding{signedExponentAt(1, "1e-5", "-", "1e", "5", "0.00001")}},
 		// Without its exponent digits, an e is a letter like any other.
 		{"a bare e", `r = 1e`, []Finding{digitLedOperandAt(1, "1e")}},

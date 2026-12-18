@@ -1401,13 +1401,13 @@
       }
     },
     {
-      "name": "a number spelling inside an expression is a default error",
+      "name": "a number spelling inside an expression, or a plus exponent anywhere, is a default error",
       "args": [
         "number-spellings.txt"
       ],
       "expect": {
         "exit": 1,
-        "stdout": "number-spellings.txt:1: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001. [number-spelling]\nnumber-spellings.txt:3: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]\n",
+        "stdout": "number-spellings.txt:1: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001. [number-spelling]\nnumber-spellings.txt:3: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]\nnumber-spellings.txt:5: error: The number 1e+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1e and 5. Write the plain decimal 100000. [number-spelling]\n",
         "stderr": ""
       }
     },

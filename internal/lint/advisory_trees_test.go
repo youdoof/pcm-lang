@@ -176,12 +176,12 @@ func TestAdvisoryCasePartReads(t *testing.T) {
 	})
 }
 
-// TestAdvisoryValueWithoutATree pins the stop where the parser builds no
-// tree for a value the old reader took: a number written with its point
-// first. The target is not registered.
-func TestAdvisoryValueWithoutATree(t *testing.T) {
+// TestAdvisoryPointFirstNumberReadsTheTree pins a number written with its
+// point first as a value the parser builds a tree for: the target is
+// registered, and no stop is noted.
+func TestAdvisoryPointFirstNumberReadsTheTree(t *testing.T) {
 	runAdvisoryCases(t, []advisoryCase{
-		{name: "a point-first number", source: "x = .5\ny = x\n", want: []Finding{advisoryAt(2, "x")}, notes: []int{1}},
+		{name: "a point-first number registers its target", source: "x = .5\ny = x\n"},
 	})
 }
 
