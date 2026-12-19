@@ -65,6 +65,7 @@ const (
 	CheckSignAfterOperator       Check = "sign-after-operator"
 	CheckDecimalComma            Check = "decimal-comma"
 	CheckUnbalancedGroup         Check = "unbalanced-group"
+	CheckQuotedOpenParenthesis   Check = "quoted-open-parenthesis"
 	CheckQuotedBracketInGroup    Check = "quoted-bracket-in-group"
 	CheckSurplusCloser           Check = "surplus-closer"
 	CheckArithmeticInComparison  Check = "arithmetic-in-comparison"
@@ -115,11 +116,12 @@ var Checks = []Check{
 	CheckSingleEqualsInCondition, CheckNonBooleanCondition, CheckStringIndex,
 	CheckFractionalIndex, CheckMalformedValue, CheckMergedOperator,
 	CheckSignAfterOperator, CheckDecimalComma, CheckUnbalancedGroup,
-	CheckQuotedBracketInGroup, CheckSurplusCloser, CheckArithmeticInComparison,
-	CheckOperatorAfterComparison, CheckCaseBoundOperator, CheckNotAfterOperator,
-	CheckNotBeforeOperator, CheckNotBeforeComparison, CheckGluedLogicalWord,
-	CheckSecondIndex, CheckIndexAfterCall, CheckTextInArithmetic,
-	CheckNumberSpelling, CheckUnknownFunction, CheckMiscasedFunction,
+	CheckQuotedOpenParenthesis, CheckQuotedBracketInGroup, CheckSurplusCloser,
+	CheckArithmeticInComparison, CheckOperatorAfterComparison,
+	CheckCaseBoundOperator, CheckNotAfterOperator, CheckNotBeforeOperator,
+	CheckNotBeforeComparison, CheckGluedLogicalWord, CheckSecondIndex,
+	CheckIndexAfterCall, CheckTextInArithmetic, CheckNumberSpelling,
+	CheckUnknownFunction, CheckMiscasedFunction,
 
 	CheckCaseTwinName, CheckMixedAndOr, CheckChainedPower, CheckKeywordPrefixName,
 	CheckKeywordAsName,

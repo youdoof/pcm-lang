@@ -1,0 +1,3 @@
+message("a)")
+message("a(b")
+label = "a("
