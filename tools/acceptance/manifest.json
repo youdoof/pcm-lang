@@ -1443,6 +1443,17 @@
         "stdout": "jump-back-inside-loop-body.txt:6: warning: This goto lands on the label retry at line 3 only on the next pass of the for at line 2: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass. [goto-back-in-loop-body]\n",
         "stderr": ""
       }
+    },
+    {
+      "name": "a definition whose only defineFunctionEnd sits inside a block is a default error",
+      "args": [
+        "function-end-in-block.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "function-end-in-block.txt:1: error: The defineFunctionEnd at line 4 is inside the if at line 2, so it never closes the function definition opened here, and the lines after it are collected into the function instead of running. Write defineFunctionEnd(value) on the definition's own level instead. [function-end-in-block]\n",
+        "stderr": ""
+      }
     }
   ]
 }

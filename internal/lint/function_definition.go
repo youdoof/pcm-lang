@@ -8,7 +8,7 @@ import (
 
 const functionDefinitionUnclosedMessage = "Missing defineFunctionEnd for this function definition; close it with defineFunctionEnd(value) on a line after the function body."
 
-const functionEndInsideMessage = "The defineFunctionEnd at line %d is inside %s, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead."
+const functionEndInsideMessage = "The defineFunctionEnd at line %d is inside %s, so it never closes the function definition opened here, and the lines after it are collected into the function instead of running. Write defineFunctionEnd(value) on the definition's own level instead."
 
 // defStep is one statement list on the way down to a statement: the block
 // statement whose body holds it, and whether that body is an if's else
@@ -19,7 +19,7 @@ type defStep struct {
 }
 
 // describe names the statement list a step stands for, the way the
-// nested-end warning speaks of it.
+// nested-end error speaks of it.
 func (step defStep) describe() string {
 	if step.inElse {
 		return fmt.Sprintf("the else branch of the if at line %d", step.block.Line)
@@ -83,7 +83,7 @@ func (scan *functionDefinitionScan) report() {
 	switch {
 	case scan.opener == nil:
 	case scan.nested != nil:
-		scan.findings = append(scan.findings, Finding{scan.opener.Line, Warning,
+		scan.findings = append(scan.findings, Finding{scan.opener.Line, Error,
 			fmt.Sprintf(functionEndInsideMessage, scan.nested.Line, scan.holder.describe()), CheckFunctionEndInBlock})
 	default:
 		scan.findings = append(scan.findings, Finding{scan.opener.Line, Error, functionDefinitionUnclosedMessage, CheckUnclosedFunction})

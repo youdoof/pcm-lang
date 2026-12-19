@@ -10,7 +10,7 @@ func TestFunctionDefinitionAnalyze(t *testing.T) {
 		return Finding{line, Error, functionDefinitionUnclosedMessage, CheckUnclosedFunction}
 	}
 	endInside := func(line, endLine int, block string) Finding {
-		return Finding{line, Warning, fmt.Sprintf("The defineFunctionEnd at line %d is inside %s, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead.", endLine, block), CheckFunctionEndInBlock}
+		return Finding{line, Error, fmt.Sprintf("The defineFunctionEnd at line %d is inside %s, so it never closes the function definition opened here, and the lines after it are collected into the function instead of running. Write defineFunctionEnd(value) on the definition's own level instead.", endLine, block), CheckFunctionEndInBlock}
 	}
 	tests := []struct {
 		name   string

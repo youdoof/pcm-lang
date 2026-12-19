@@ -953,7 +953,7 @@ The linter reads an opener as a command line whose value calls `defineFunctionSt
 
 Default because the written lines decide the pairing.
 
-### Function end inside a block (warning)
+### Function end inside a block (error)
 
 Check name: `function-end-in-block`
 
@@ -968,10 +968,10 @@ endif
 ```
 
 ```text
-job:1: warning: The defineFunctionEnd at line 4 is inside the if at line 2, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead. [function-end-in-block]
+job:1: error: The defineFunctionEnd at line 4 is inside the if at line 2, so it never closes the function definition opened here, and the lines after it are collected into the function instead of running. Write defineFunctionEnd(value) on the definition's own level instead. [function-end-in-block]
 ```
 
-**Linter-only:** the linter pairs a definition only with an end on its own statement level or one that encloses it, and that is checkable in this repository. The manual's example writes the end after the body on the definition's own level (pp. 1-85–1-87) but states no rule for an end inside a block, so the defect claim cannot be stated against it and the check ships as a warning. A run showed that CALYPSO takes such a block into the function whole, so that its `defineFunctionEnd` never closes the definition (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). After `defineFunctionStart("F26b")` and an `if 1 == 1 then` block holding `defineFunctionEnd(0)`, the assignment and file write after the `endif` never ran, with no dialog, and the first line of the next script computed in the same plan was collected too. The same definition with its end after the `endif` closed, and the lines after it ran.
+**Observed in CALYPSO:** a `defineFunctionEnd` inside a block never closed the definition, and every later line was collected instead of run (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). After `defineFunctionStart("F26b")` and an `if 1 == 1 then` block holding `defineFunctionEnd(0)`, the assignment and file write after the `endif` never ran, with no dialog, and the first line of the next script computed in the same plan was collected too, so the definition stayed open after the run. The same definition with its end after the `endif` closed, and the lines after it ran. The manual's example writes the end after the body on the definition's own level (pp. 1-85–1-87) but states no rule for an end inside a block. That is why the message states what the run showed: no line after the opener runs, the same outcome as an [unclosed definition](#unclosed-function-definition-error).
 
 The message names the first such end and the outermost block holding it that the opener does not share: an opener in an `if` whose end sits in the `else` branch draws "the else branch of the if", and an end in another case branch names that `case`. An end on the definition's own level after a nested one pairs the definition, and nothing is reported. When the block holding the end never reaches its own closer, the [missing-terminator error](#missing-block-terminator-error) reports that block as well.
 

@@ -3,7 +3,7 @@
 // later defineFunctionEnd on its own level or an enclosing one. A paired
 // definition, one opened inside a block and ended after it, and a stray end
 // stay silent. A definition whose only later end sits inside a block is
-// reported, at its opener, with the block that holds the end.
+// an error, at its opener, naming the block that holds the end.
 
 defineFunctionStart("SUM")
 C = A + B
@@ -20,4 +20,4 @@ if A > 0 then
     defineFunctionEnd(E)
 endif
 
-// expect: 17: warning: The defineFunctionEnd at line 20 is inside the if at line 18, so it does not pair with the function definition opened here. Write defineFunctionEnd(value) on the definition's own level instead. [function-end-in-block]
+// expect: 17: error: The defineFunctionEnd at line 20 is inside the if at line 18, so it never closes the function definition opened here, and the lines after it are collected into the function instead of running. Write defineFunctionEnd(value) on the definition's own level instead. [function-end-in-block]
