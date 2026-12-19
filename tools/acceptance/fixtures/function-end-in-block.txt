@@ -1,0 +1,5 @@
+defineFunctionStart("HALF")
+if A > 0 then
+    E = A / 2
+    defineFunctionEnd(E)
+endif
