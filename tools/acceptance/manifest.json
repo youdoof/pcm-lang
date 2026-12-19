@@ -1401,6 +1401,17 @@
       }
     },
     {
+      "name": "a quoted opening parenthesis the group never closes is a default error; a quoted closing one stays a warning",
+      "args": [
+        "quoted-brackets.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "quoted-brackets.txt:1: warning: The quoted text \"a)\" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = \"a)\", and use the parameter inside the parentheses. [quoted-bracket-in-group]\nquoted-brackets.txt:2: error: The quoted text \"a(b\" holds a ( that the parentheses around it never close when quoted characters are counted, so the group gives no value. Put the text in a parameter on its own line, as in text = \"a(b\", and use the parameter inside the parentheses. [quoted-open-parenthesis]\n",
+        "stderr": ""
+      }
+    },
+    {
       "name": "a number spelling inside an expression, or a plus exponent anywhere, is a default error",
       "args": [
         "number-spellings.txt"

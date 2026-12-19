@@ -28,12 +28,12 @@ endif
 	writeScript(t, dir, "skipped", `x = ("a//b" + 1
 `)
 	// The quoted ( never opens a group, so no unbalanced-group error; the
-	// call balances only because the quoted ( is skipped, which is the
-	// quoted-bracket warning. The // inside the quoted string starts a
-	// comment, so the string never closes and the line is skipped behind
-	// the string finding.
+	// call balances only because the quoted ( is skipped, and counted with
+	// it the call never closes, which is the quoted-open-parenthesis error.
+	// The // inside the quoted string starts a comment, so the string never
+	// closes and the line is skipped behind the string finding.
 	checkRun(t, dir, []string{"quiet", "skipped"},
-		"quiet:3: warning: The quoted text \"(unbalanced in text\" holds a ( that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = \"(unbalanced in text\", and use the parameter inside the parentheses. [quoted-bracket-in-group]\n"+
+		"quiet:3: error: The quoted text \"(unbalanced in text\" holds a ( that the parentheses around it never close when quoted characters are counted, so the group gives no value. Put the text in a parameter on its own line, as in text = \"(unbalanced in text\", and use the parameter inside the parentheses. [quoted-open-parenthesis]\n"+
 			"skipped:1: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]\n", "", 1)
 }
 

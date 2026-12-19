@@ -7,7 +7,7 @@
 label = "a)"
 message("a)")
 total = (("a)"))
-message("a(b")
+message(")(")
 if len("x)") > 0 then
 endif
 message(label)
@@ -17,5 +17,5 @@ message("(", ")")
 
 // expect: 8: warning: The quoted text "a)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a)", and use the parameter inside the parentheses. [quoted-bracket-in-group]
 // expect: 9: warning: The quoted text "a)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a)", and use the parameter inside the parentheses. [quoted-bracket-in-group]
-// expect: 10: warning: The quoted text "a(b" holds a ( that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a(b", and use the parameter inside the parentheses. [quoted-bracket-in-group]
+// expect: 10: warning: The quoted text ")(" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = ")(", and use the parameter inside the parentheses. [quoted-bracket-in-group]
 // expect: 11: warning: The quoted text "x)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "x)", and use the parameter inside the parentheses. [quoted-bracket-in-group]
