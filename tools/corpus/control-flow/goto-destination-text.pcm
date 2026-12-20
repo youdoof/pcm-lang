@@ -1,21 +1,27 @@
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 // flags: -x
-// A goto destination is label text, never evaluated, so the expression
-// checks do not read a goto line: a malformed destination draws only the
-// one-destination warning, never a grouping, index or call-name finding.
-// The anti-examples keep a sound goto to a named label and to a number.
+// A goto destination is label text, never evaluated: any one blank-free
+// token after the keyword. The expression checks do not read a goto line,
+// so a destination no label spells draws only the no-label error, never a
+// grouping, index or call-name finding; more than one token draws only the
+// one-destination warning. The anti-examples keep a sound goto to a named
+// label and to a number.
 
 count = 1
 goto done)
 goto list(1
 goto list["x"]
 goto Message(1)
+goto done now
+goto list (1
 goto done
 goto 10
 done:
 10
 
-// expect: 9: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]
-// expect: 10: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]
-// expect: 11: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]
-// expect: 12: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]
+// expect: 11: error: This goto names done), but no label in the script has that text. Add the label at the top level, or correct the destination. [unknown-label]
+// expect: 12: error: This goto names list(1, but no label in the script has that text. Add the label at the top level, or correct the destination. [unknown-label]
+// expect: 13: error: This goto names list["x"], but no label in the script has that text. Add the label at the top level, or correct the destination. [unknown-label]
+// expect: 14: error: This goto names Message(1), but no label in the script has that text. Add the label at the top level, or correct the destination. [unknown-label]
+// expect: 15: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]
+// expect: 16: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]

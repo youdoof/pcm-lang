@@ -35,7 +35,7 @@ func statementSplitFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		line, ok := statementLine(stmt)
-		if !ok || isJumpLabel(line.text) {
+		if !ok || stmt.Kind == syntax.Label {
 			return
 		}
 		if stmt.Split == syntax.SplitPlain {

@@ -8,7 +8,7 @@ state = "Ready"
 goto packDone
 goto Finish
 goto 020
-goto list(1
+goto list (1
 state = "Waiting"
 packDone:
 finish:

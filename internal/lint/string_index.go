@@ -45,7 +45,7 @@ func stringIndexFindings(tree *syntax.Tree) []Finding {
 // stringIndexFired reports whether quirk 34 speaks for the statement.
 func stringIndexFired(stmt *syntax.Stmt) bool {
 	line, ok := statementLine(stmt)
-	if !ok || isJumpLabel(line.text) || isGotoLine(stmt) || hasDroppedTail(stmt) || forHeaderShifted(stmt) {
+	if !ok || stmt.Kind == syntax.Label || isGotoLine(stmt) || hasDroppedTail(stmt) || forHeaderShifted(stmt) {
 		// A dropped tail is quirk 49's alone, and a shifted for header
 		// quirk 5's.
 		return false
@@ -116,7 +116,7 @@ func fractionalIndexFindings(tree *syntax.Tree) []Finding {
 	seen := make(map[int]bool)
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		line, ok := statementLine(stmt)
-		if !ok || isJumpLabel(line.text) || isGotoLine(stmt) || forHeaderShifted(stmt) {
+		if !ok || stmt.Kind == syntax.Label || isGotoLine(stmt) || forHeaderShifted(stmt) {
 			return
 		}
 		index := ""

@@ -28,7 +28,8 @@ func TestDecimalCommaAnalyze(t *testing.T) {
 		{"a group inside a call argument", "total = max((1,5), 2)", []Finding{commaAt(1, "1,5")}},
 		{"an index", "total = x[1,5]", []Finding{commaAt(1, "1,5")}},
 		{"a target index", "x[1,5] = 3", []Finding{commaAt(1, "1,5")}},
-		{"a command line with no =", "12,5", []Finding{commaAt(1, "12,5")}},
+		{"a command line with no =", "12,5 + 1", []Finding{commaAt(1, "12,5")}},
+		{"a blank-free digit-led line is a numbered label", "12,5", nil},
 		{"a group after the comma stays in the operand", "total = 1,x[2] + 3", []Finding{commaAt(1, "1,x[2]")}},
 		{"the first comma number wins", "total = 1,5 + 2,5", []Finding{commaAt(1, "1,5")}},
 		{"a target outside its index is never evaluated", "2,5 = 3", []Finding{
@@ -42,7 +43,7 @@ func TestDecimalCommaAnalyze(t *testing.T) {
 		{"a for step field", "for i = 1 to 3 step 0,5\nnext i", []Finding{commaAt(1, "0,5")}},
 		{"a case match list splits at its commas", "selectCase x\ncase 1,5\ny = 1\ncase is > 2,7\ny = 2\nendSelect", nil},
 		{"a goto destination is never evaluated", "goto 1,5", []Finding{
-			{1, Warning, gotoTargetMessage, CheckMalformedGoto},
+			{1, Error, "This goto names 1,5, but no label in the script has that text. Add the label at the top level, or correct the destination.", CheckUnknownLabel},
 		}},
 		{"a single = in the condition keeps its own error", "if x = 2,5 then\nendif", []Finding{
 			commaAt(1, "2,5"), {1, Error, conditionEqualsMessage, CheckSingleEqualsInCondition},

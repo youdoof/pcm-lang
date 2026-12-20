@@ -752,7 +752,7 @@ job:1: warning: A goto needs exactly one destination: a label name or a number. 
 
 **Linter-only:** the manual does not describe `goto`; the [control-flow reference](reference/control-flow.md#jump-with-goto) describes the forms, and the defect claim cannot yet be stated against the manual, so the check ships as a warning.
 
-The destination is label text, never an expression, so this warning is the only finding a `goto` line draws: `goto list(1` and `goto list["x"]` are not read for grouping, index, or call-name findings.
+The destination is label text, never an expression: any one token with no blank in it, punctuation included. A `goto` with more than one such token draws this warning alone. A one-token destination such as `goto list(1` or `goto list["x"]` is never read for grouping, index, or call-name findings; when no label spells it, it draws [`goto` with no label](#goto-with-no-label-error) instead.
 
 Default-on because the shape is unambiguous; the warning kind follows the missing manual rule, not the certainty of the shape.
 
@@ -774,7 +774,7 @@ message(state)
 job:2: error: This goto names packdone, but the label at line 4 is packDone, and a jump matches label text exactly, case included. Write goto packDone, or rename the label. [unknown-label]
 ```
 
-When no label differs only in case, the message says that no label has the text: `This goto names done, but no label in the script has that text. Add the label at the top level, or correct the destination.`
+Labels take the reference's two forms (see the [grammar](grammar.md#goto-and-labels)), so `goto 5KM` finds the label `5KM` and `goto i=5` finds `i=5:`. When no label differs only in case, the message says that no label has the text: `This goto names done, but no label in the script has that text. Add the label at the top level, or correct the destination.`
 
 **Linter-only:** the [control-flow reference](reference/control-flow.md#jump-with-goto) defines a jump's target as a label with exactly the destination's text, so a destination that no label spells is outside that form. The finding rests on the text alone and makes no claim about the run. What CALYPSO does with such a jump is unverified (not verified on an installed 2021 build).
 

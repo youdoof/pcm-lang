@@ -75,7 +75,7 @@ func TestQuotedBracketAnalyze(t *testing.T) {
 			{1, Error, elseifMessage, CheckElseifLine},
 		}},
 		{"a goto destination is never evaluated", `goto ("a)")`, []Finding{
-			{1, Warning, gotoTargetMessage, CheckMalformedGoto},
+			{1, Error, "This goto names (\"a)\"), but no label in the script has that text. Add the label at the top level, or correct the destination.", CheckUnknownLabel},
 		}},
 	}
 	for _, test := range tests {

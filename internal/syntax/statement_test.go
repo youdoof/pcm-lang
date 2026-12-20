@@ -6,8 +6,8 @@ import (
 )
 
 // The grammar's goto section: a jump line is `goto` followed by exactly
-// one destination token; a label is a name followed by `:` (the colon is
-// dropped) or a bare number standing alone on the line.
+// one destination token, any run of characters with no blank, kept as
+// label text.
 func TestParseGotoTargets(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -18,8 +18,9 @@ func TestParseGotoTargets(t *testing.T) {
 		{name: "word destination", source: "goto packDone\n", label: "packDone"},
 		{name: "numbered destination", source: "goto 200\n", label: "200"},
 		{name: "two destinations degrade", source: "goto pack done\n", degrad: true},
-		{name: "punctuated tail degrades", source: "goto pack,done\n", degrad: true},
-		{name: "string destination degrades", source: `goto "packDone"` + "\n", degrad: true},
+		{name: "punctuated destination", source: "goto pack,done\n", label: "pack,done"},
+		{name: "quoted destination", source: `goto "packDone"` + "\n", label: `"packDone"`},
+		{name: "a quoted blank splits the destination", source: `goto "pack done"` + "\n", degrad: true},
 		{name: "no destination degrades", source: "goto \n", degrad: true},
 	}
 	for _, test := range tests {
@@ -51,9 +52,9 @@ func TestParseGotoDiagnostics(t *testing.T) {
 			want:   []Diagnostic{{1, "malformed goto target"}},
 		},
 		{
-			name:   "punctuated tail is not one token",
+			name:   "a punctuated destination is one token",
 			source: "goto pack,done\n",
-			want:   []Diagnostic{{1, "malformed goto target"}},
+			want:   nil,
 		},
 		{
 			name:   "no destination",
@@ -340,7 +341,7 @@ func TestParseAssignmentShaped(t *testing.T) {
 		{name: "clean assignment", source: "total = count + 1\n", want: true},
 		{name: "indexed assignment", source: "offsets[i] = 1\n", want: true},
 		{name: "an invalid target keeps the shape", source: "5 KM = K * 10\n", want: true},
-		{name: "a digit-led target keeps the shape", source: "2offset=12\n", want: true},
+		{name: "a digit-led target keeps the shape", source: "2offset = 12\n", want: true},
 		{name: "a two-name target keeps the shape", source: "total count = 3\n", want: true},
 		{name: "an empty value keeps the shape", source: "x =\n", want: true},
 		{name: "a broken index keeps the shape", source: "a[b[]] = 2\n", want: true},
@@ -729,8 +730,18 @@ func TestParseLabelForms(t *testing.T) {
 		{name: "bare number", source: "200\n", kind: Label, label: "200"},
 		{name: "name colon", source: "packDone:\n", kind: Label, label: "packDone"},
 		{name: "name space colon", source: "packDone :\n", kind: Label, label: "packDone"},
-		{name: "colon after a number is not a label form", source: "200:\n", kind: Expression, degrad: true, diagMsg: "malformed expression"},
-		{name: "digit-leading name is not a name", source: "2offset:\n", kind: Expression, degrad: true, diagMsg: "malformed expression"},
+		{name: "a digit-led token is a numbered label whatever follows", source: "5KM=K*10\n", kind: Label, label: "5KM=K*10"},
+		{name: "colon after a number is part of the numbered label", source: "200:\n", kind: Label, label: "200:"},
+		{name: "digit-leading name before a colon is a numbered label", source: "2offset:\n", kind: Label, label: "2offset:"},
+		{name: "one word before a final colon may hold =", source: "i=5:\n", kind: Label, label: "i=5"},
+		{name: "a blank before the colon is dropped", source: "i=5 :\n", kind: Label, label: "i=5"},
+		{name: "a block word before a colon is a label", source: "if:\n", kind: Label, label: "if"},
+		{name: "the repeat prefix keeps the command reading", source: "repeatReady:\n", kind: Expression, degrad: true, diagMsg: "malformed expression"},
+		{name: "the selectCase prefix keeps the command reading", source: "selectCaseReady:\n", kind: Expression, degrad: true, diagMsg: "malformed expression"},
+		{name: "a colon that is not last is no label", source: "done: x = 1\n", kind: Expression, degrad: true, diagMsg: "invalid assignment target"},
+		{name: "a ( before the colon is no label", source: "a(b):\n", kind: Expression, degrad: true, diagMsg: "malformed expression"},
+		{name: "two words before the colon are no label", source: "a b:\n", kind: Expression, degrad: true, diagMsg: "malformed expression"},
+		{name: "a blank after a digit-led word is no label", source: "5 KM = K * 10\n", kind: Expression, degrad: true, diagMsg: "invalid assignment target"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
