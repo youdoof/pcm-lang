@@ -782,6 +782,30 @@ Labels are searched at every depth: a destination whose label exists only inside
 
 Default because the written destination and labels decide it.
 
+### Label that looks like an assignment (error)
+
+Check name: `assignment-shaped-label`
+
+A jump label whose text holds an `=`. The line reads like an assignment, but it is a label, so it runs nothing and stores nothing. Both label forms count: one word before a final colon, as in `i=5:`, which is the label `i=5`, and one token with no blank in it that starts with a digit, as in `5KM=K*10`, which is one label kept whole:
+
+```text
+i=5:
+5KM=K*10
+goto j=2
+j=2:
+```
+
+```text
+job:1: error: This line is the jump label i=5, so it assigns nothing. To assign, drop the colon. [assignment-shaped-label]
+job:2: error: This line is the jump label 5KM=K*10, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]
+```
+
+A `goto` anywhere in the script that spells the label exactly, as `goto j=2` does on line 3, shows the label is meant, and the check yields. A `goto` that differs in case does not: it draws [`goto` with no label](#goto-with-no-label-error), and the label still draws this error. Labels with other punctuation, such as `a[1]:` or `x.y:`, stay silent (see the [grammar](grammar.md#goto-and-labels)). A digit-led line with a blank in it, such as `5 KM = K * 10`, is an assignment, and takes the [invalid assignment target](#invalid-assignment-target-error) error instead.
+
+**Observed in CALYPSO:** `u2i=5:` ran without a dialog and left no parameter `u2i` defined, and `5KM=addToFile(…)` wrote nothing, while `5 KM=addToFile(…)` ran its value and warned (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+
+Default because the line cannot store what it spells however the script runs, and the fix is one character or one name.
+
 ### `goto` to a label in a block (warning)
 
 Check name: `goto-into-block`
@@ -1009,7 +1033,7 @@ job:1: error: The assignment target 2offset is not a valid parameter name; param
 job:1: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
 ```
 
-A digit-led line with no blank in it, such as `2,5=3`, is a jump label, not an assignment, and stays silent. A digit-led target followed by more tokens, such as `2,5 KM = 1`, takes the [invalid assignment target](#invalid-assignment-target-error) error, and a line that the [first-`=` split](#first--split-error) speaks for, such as `2,5 == 3`, keeps that error alone.
+A digit-led line with no blank in it, such as `2,5=3`, is a jump label, not an assignment, so it draws no target error; when it holds an `=`, it draws the [assignment-shaped label](#label-that-looks-like-an-assignment-error) error instead. A digit-led target followed by more tokens, such as `2,5 KM = 1`, takes the [invalid assignment target](#invalid-assignment-target-error) error, and a line that the [first-`=` split](#first--split-error) speaks for, such as `2,5 == 3`, keeps that error alone.
 
 **Documented:** parameter names cannot start with a digit ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60).
 
@@ -1077,7 +1101,7 @@ The defect is the documented naming rule: parameter names cannot start with a di
 
 **Observed in CALYPSO:** an assignment to a target that is not one valid parameter name — digit-leading with a space, as in `5 rate=rate*10` — warned on every execution of the statement, showed the evaluated right-hand value beside the rejected name, and assigned nothing, so a later read of that name warned that the parameter was undefined and returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The same shape inside a running `for` loop has its own observed answer: the line `5 KM=K*10`, between the body's statements and `next`, assigned nothing. The body's own assignment ran on every iteration, while a read of `KM` after the loop hit the undefined-parameter warning and returned the fallback value `9999`: the line never defined the name, which is the assigns-nothing premise this check's message states (checked on the same build and setup). A later run showed that the right-hand side still runs: `5 KM=addToFile(…)` wrote its line to the file and warned `Invalid parameter name! 5 KM  ->  0`, while the same line written `5KM=addToFile(…)`, one token, wrote nothing (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The [control-flow page](reference/control-flow.md#jump-with-goto) records the same observation beside the label form it is easy to mistake for: the line has a blank after its digit, so it is not one token and not a label.
 
-The single-token digit-leading target and the two plain names keep their own messages above; this check takes the shapes that reach neither, and the jump-label exemptions — a single-token digit line and a `name:` label — stay silent. With `--external-params` the advisory also cannot treat the line as an assignment: it reports its per-statement note for the line, and a later read of the name stays a may-read advisory.
+The single-token digit-leading target and the two plain names keep their own messages above; this check takes the shapes that reach neither, and the jump-label exemptions — a single-token digit line and a `name:` label — draw no target finding; one that holds an `=` draws the [assignment-shaped label](#label-that-looks-like-an-assignment-error) error. With `--external-params` the advisory also cannot treat the line as an assignment: it reports its per-statement note for the line, and a later read of the name stays a may-read advisory.
 
 Default because the check recognizes the exact written form: a digit-leading target followed by more tokens before one `=`.
 

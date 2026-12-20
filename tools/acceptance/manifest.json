@@ -1454,6 +1454,17 @@
         "stdout": "function-end-in-block.txt:1: error: The defineFunctionEnd at line 4 is inside the if at line 2, so it never closes the function definition opened here, and the lines after it are collected into the function instead of running. Write defineFunctionEnd(value) on the definition's own level instead. [function-end-in-block]\n",
         "stderr": ""
       }
+    },
+    {
+      "name": "a jump label holding = is a default error unless a goto spells it",
+      "args": [
+        "assignment-shaped-label.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "assignment-shaped-label.txt:1: error: This line is the jump label i=5, so it assigns nothing. To assign, drop the colon. [assignment-shaped-label]\nassignment-shaped-label.txt:2: error: This line is the jump label 5KM=K*10, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]\n",
+        "stderr": ""
+      }
     }
   ]
 }

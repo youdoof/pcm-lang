@@ -1,0 +1,37 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A jump label whose text holds an = assigns nothing, though it reads like
+// an assignment: i=5: is the named label i=5, and 5KM=K*10 is one numbered
+// label. Either form fires, at any depth. A goto that spells the label
+// exactly speaks for it, so the label is meant; a goto that differs in case
+// does not. The anti-examples keep labels with other punctuation, labels a
+// goto spells, and the assignments the fixes write.
+
+count = 1
+i=5:
+i=5 :
+a[1]=3:
+5KM=K*10
+2,5=3
+if count > 0 then
+    total=0:
+endif
+goto j=2
+j=2:
+goto 7a=1
+7a=1
+goto I=6
+i=6:
+a[1]:
+x.y:
+5KM
+i=5
+KM=K*10
+
+// expect: 10: error: This line is the jump label i=5, so it assigns nothing. To assign, drop the colon. [assignment-shaped-label]
+// expect: 11: error: This line is the jump label i=5, so it assigns nothing. To assign, drop the colon. [assignment-shaped-label]
+// expect: 12: error: This line is the jump label a[1]=3, so it assigns nothing. To assign, drop the colon. [assignment-shaped-label]
+// expect: 13: error: This line is the jump label 5KM=K*10, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]
+// expect: 14: error: This line is the jump label 2,5=3, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]
+// expect: 16: error: This line is the jump label total=0, so it assigns nothing. To assign, drop the colon. [assignment-shaped-label]
+// expect: 22: error: This goto names I=6, but the label at line 23 is i=6, and a jump matches label text exactly, case included. Write goto i=6, or rename the label. [unknown-label]
+// expect: 23: error: This line is the jump label i=6, so it assigns nothing. To assign, drop the colon. [assignment-shaped-label]

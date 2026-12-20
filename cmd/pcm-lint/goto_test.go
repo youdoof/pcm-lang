@@ -56,5 +56,7 @@ done:
 2offset=12
 message(available, probeOffset)
 `)
-	checkRun(t, dir, []string{"--external-params", "labels"}, advisory("labels", 5, "probeOffset"), "", 0)
+	checkRun(t, dir, []string{"--external-params", "labels"},
+		"labels:4: error: This line is the jump label 2offset=12, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]\n"+
+			advisory("labels", 5, "probeOffset"), "", 1)
 }
