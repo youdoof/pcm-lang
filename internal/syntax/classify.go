@@ -22,35 +22,58 @@ func leadingWord(text string) (word string, rest string, ok bool) {
 
 func classifyGoto(stmt *Stmt, rest string) {
 	stmt.Kind = Goto
-	tokens, _ := lexLine(rest)
-	switch {
-	case len(tokens) == 0:
+	switch tokens := scriptTokens(rest); len(tokens) {
+	case 0:
 		stmt.addDiag("goto without a target")
-	case len(tokens) == 1 && (tokens[0].kind == tkName || tokens[0].kind == tkNumber):
+	case 1:
 		// Exactly one destination token: a label's text, never evaluated.
-		stmt.Label = tokens[0].text
+		stmt.Label = tokens[0]
 	default:
 		stmt.addDiag("malformed goto target")
 	}
 }
 
-// classifyLabelOrCommand recognizes the two label forms and otherwise
-// treats the line as a command: an assignment or an expression. A
-// numbered label is a bare number standing alone on the line; a name
-// label is one name followed by a colon, the colon dropped.
+// scriptTokens splits text the way the reference's script scanner does:
+// any character at or below a space separates tokens, and nothing else
+// does, so a quote, bracket or operator stays inside its token.
+func scriptTokens(text string) []string {
+	return strings.FieldsFunc(text, func(r rune) bool { return r <= ' ' })
+}
+
+// classifyLabelOrCommand recognizes the reference's two label forms and
+// otherwise treats the line as a command: an assignment or an expression.
+// A numbered label is one blank-free token starting with a digit, whatever
+// follows, kept whole. A named label is one word before the line's only
+// colon, its last character, with no ( before it; the colon and any blank
+// before it are dropped.
 func classifyLabelOrCommand(stmt *Stmt, tokens []token, text string) {
-	if len(tokens) == 1 && tokens[0].kind == tkNumber {
+	if label, ok := labelText(text); ok {
 		stmt.Kind = Label
-		stmt.Label = text
-		return
-	}
-	if len(tokens) == 2 && text[len(text)-1] == ':' &&
-		tokens[0].kind == tkName && tokens[1].text == ":" && validTargetName(tokens[0]) {
-		stmt.Kind = Label
-		stmt.Label = strings.TrimSpace(text[:len(text)-1])
+		stmt.Label = label
 		return
 	}
 	classifyCommand(stmt, tokens, text)
+}
+
+// labelText returns a line's label text when the line is a jump label.
+func labelText(text string) (string, bool) {
+	if isDigit(text[0]) && len(scriptTokens(text)) == 1 {
+		return text, true
+	}
+	word, final := strings.CutSuffix(text, ":")
+	if !final || strings.ContainsAny(word, ":(") {
+		return "", false
+	}
+	words := scriptTokens(word)
+	if len(words) != 1 {
+		return "", false
+	}
+	// The reference's scanner recognizes the repeat and selectCase openers
+	// by prefix before it looks for a label.
+	if lower := strings.ToLower(words[0]); strings.HasPrefix(lower, "repeat") || strings.HasPrefix(lower, "selectcase") {
+		return "", false
+	}
+	return words[0], true
 }
 
 // classifyCommand splits a command line into an assignment and an

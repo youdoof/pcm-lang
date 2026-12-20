@@ -25,35 +25,6 @@ func TestMaskStrings(t *testing.T) {
 	}
 }
 
-func TestIsJumpLabel(t *testing.T) {
-	tests := []struct {
-		text string
-		want bool
-	}{
-		{"200", true},
-		{"done:", true},
-		{"2offset=12", true},
-		{"if ready then", false},
-		{"for bin = 1 to 2", false},
-		{"repeat", false},
-		{"selectCase x", false},
-		{"x = 1", false},
-		{"done: x = 1", false},
-		{"a(b):", false},
-		{"if:", true},
-		{"for:", true},
-		// The repeat prefix matches without a word boundary, like the
-		// scanner's closer prefixes, so a label spelled after it is not a
-		// jump label here.
-		{"repeatReady:", false},
-	}
-	for _, test := range tests {
-		if got := isJumpLabel(test.text); got != test.want {
-			t.Fatalf("isJumpLabel(%q) = %v, want %v", test.text, got, test.want)
-		}
-	}
-}
-
 func TestCaseElseTailNeedsTheKeyword(t *testing.T) {
 	if got := caseElseTail("caseElse extra"); got != "extra" {
 		t.Fatalf("caseElseTail = %q", got)

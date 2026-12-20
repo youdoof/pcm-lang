@@ -9,27 +9,6 @@ type sourceLine struct {
 	wellQuoted bool
 }
 
-func isJumpLabel(text string) bool {
-	if text[0] >= '0' && text[0] <= '9' && isSinglePCMToken(text) {
-		return true
-	}
-	label, suffix, hasColon := strings.Cut(text, ":")
-	if !hasColon || suffix != "" || strings.Contains(label, "(") || !isSinglePCMToken(label) {
-		return false
-	}
-	// The script scanner recognizes these block openers before looking for labels.
-	lower := strings.ToLower(label)
-	return !strings.HasPrefix(lower, ifBlock.opening+" ") &&
-		!strings.HasPrefix(lower, forBlock.opening+" ") &&
-		!strings.HasPrefix(lower, repeatBlock.opening) &&
-		!strings.HasPrefix(lower, strings.ToLower(selectBlock.opening))
-}
-
-func isSinglePCMToken(text string) bool {
-	// The script scanner's token separator is any character at or below space.
-	return len(strings.FieldsFunc(text, func(r rune) bool { return r <= ' ' })) == 1
-}
-
 func maskStrings(text string) (string, bool) {
 	if !strings.Contains(text, `"`) {
 		return text, true

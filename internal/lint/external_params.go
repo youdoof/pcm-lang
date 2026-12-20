@@ -175,12 +175,6 @@ func (a *externalParameterAnalysis) step(stmt *syntax.Stmt, assigned map[string]
 		// Structure, not a statement with reads.
 		return assigned
 	}
-	// The runtime's own classifier takes a digit-led single token for a
-	// numbered label line, whatever the tree made of it; such a line
-	// executes nothing, so the walk skips it silently.
-	if isJumpLabel(stmt.Text) {
-		return assigned
-	}
 	return a.followCommand(stmt, assigned)
 }
 

@@ -150,7 +150,7 @@ func TestMergedOperatorFindings(t *testing.T) {
 		{"a sign glued to the for header's = is the start value", "for i =-1 to 3\nnext i", nil},
 		{"a merged pair takes the line from the grouping warning", "x = a --> b", []Finding{mergedAt(1, "--")}},
 		{"a goto destination is never evaluated", "goto a*-b", []Finding{
-			{1, Warning, gotoTargetMessage, CheckMalformedGoto},
+			{1, Error, "This goto names a*-b, but no label in the script has that text. Add the label at the top level, or correct the destination.", CheckUnknownLabel},
 		}},
 	}
 	for _, test := range tests {

@@ -1,0 +1,35 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// The parser's label forms follow the reference. A numbered label is one
+// token, no blank in it, starting with a digit, whatever follows: 5KM and
+// 5KM=K*10 are labels, so a goto reaches them and no check reads them as
+// an operand or an assignment. A named label is one word before the line's
+// only colon, its last character, with no ( before it, a blank before the
+// colon allowed: i=5: and i=5 : are the label i=5, and a[1]: and a+b: are
+// labels too. The anti-examples keep 5 KM = K * 10, whose blank makes it an
+// assignment with an invalid target (quirk 22), and the command-line reading
+// for a ( before the colon, a colon that is not last, two words, and two
+// colons.
+
+count = 1
+goto 5KM
+count = 2
+5KM=K*10
+goto 5KM
+5KM
+5 KM = K * 10
+goto i=5
+i=5:
+i=5 :
+a[1]:
+a+b:
+x.y:
+f(a):
+a:b
+a b:
+a::
+
+// expect: 19: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target. [multi-token-target]
+// expect: 26: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]
+// expect: 27: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]
+// expect: 28: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]
+// expect: 29: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]

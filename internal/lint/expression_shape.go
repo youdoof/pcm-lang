@@ -278,7 +278,7 @@ func caseTwinFindings(tree *syntax.Tree) []Finding {
 		}
 	}
 	walkExprLines(tree, func(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr) {
-		if isJumpLabel(line.text) {
+		if stmt.Kind == syntax.Label {
 			return
 		}
 		if units == nil {

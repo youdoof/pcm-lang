@@ -260,9 +260,6 @@ func TestAssignsIndexNeedsAPlainExactNameTarget(t *testing.T) {
 		{"comparison is not an assignment", "i == 3", "i", false},
 		{"empty right side is not an assignment", "i =", "i", false},
 		{"case-distinct target", "i = 3", "I", false},
-		// The label rejection lives inside assignsIndex, regardless of the
-		// index the caller passes; see its doc comment.
-		{"digit-leading jump label is not an assignment", "5=3", "5", false},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

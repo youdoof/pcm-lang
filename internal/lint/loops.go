@@ -87,7 +87,8 @@ func reassignmentFindings(loop *syntax.Stmt, index string, seen map[reassignment
 		}
 		seen[key] = true
 		line, ok := statementLine(stmt)
-		if !ok {
+		if !ok || stmt.Kind == syntax.Label {
+			// A jump label is not an assignment (row 66).
 			return
 		}
 		if assignsIndex(line, index) {
@@ -116,13 +117,9 @@ func stepIsZero(stmt *syntax.Stmt, header string) bool {
 
 // assignsIndex reports whether the line is a plain assignment whose target is
 // exactly the given index name. Indexed writes keep a separate name space and
-// stay excluded. The index name is expected to already pass forIndexName at
-// the caller; a digit-leading single token line is a jump label, not an
-// assignment, and is rejected here as well.
+// stay excluded. The caller passes an index that already passes
+// forIndexName and a well-quoted line that is not a jump label.
 func assignsIndex(line sourceLine, index string) bool {
-	if !line.wellQuoted || isJumpLabel(line.text) {
-		return false
-	}
 	target, assigned := assignmentTarget(line.maskedCode)
 	return assigned && target == index
 }

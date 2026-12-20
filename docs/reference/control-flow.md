@@ -91,6 +91,8 @@ Write `goto` followed by a destination label on the same line. Define the target
 
 A numbered label is one token that starts with a digit. A digit-leading line with a blank in it, such as `5 KM=K*10`, is not a label: it is an ordinary statement whose target `5 KM` is not a valid name, so its value is evaluated and nothing is stored, while `5KM=K*10`, with no blank, is a label and runs nothing. **Observed in CALYPSO:** `5 KM=addToFile(…)` wrote its line and warned `Invalid parameter name! 5 KM  ->  0`, and `5KM=addToFile(…)` wrote nothing (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
 
+A named label is one word followed by the line's only colon, its last character, with no `(` before it. The word may hold punctuation, so `i=5:` is the label `i=5`, not an assignment, and `goto i=5` reaches it. **Observed in CALYPSO:** `u2i=5:` ran without a dialog and left no parameter `u2i` defined (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+
 **Observed in CALYPSO:** the line `5 KM=K*10` inside a `for` body assigned nothing: the loop's own accumulator ended at `7` after its three iterations, and `KM` read back as undefined, with the warning and the `9999` fallback. Had the line assigned, `KM` would have read as a defined value (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The [invalid-assignment-target check](../lint.md#invalid-assignment-target-error) pins the same observation on the linter's side.
 
 ```text
