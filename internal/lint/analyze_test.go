@@ -25,7 +25,7 @@ func TestAnalyzeKeepsSameLineFindingsInCheckOrder(t *testing.T) {
 }
 
 func TestAnalyzeRunsExtraWarningsOnlyWhenRequested(t *testing.T) {
-	source := "a = 1\nA = 2\n2**3**2\n"
+	source := "a = 1\nA = 2\nx = 2**3**2\n"
 	findings, notes := Analyze(source, Options{})
 	checkFindings(t, findings, nil)
 	checkNotes(t, notes, nil)

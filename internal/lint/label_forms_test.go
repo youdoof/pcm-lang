@@ -22,6 +22,8 @@ func TestLabelForms(t *testing.T) {
 			"goto i=5\ncount = 1\ni=5 :\n", nil},
 		{"a bracket or operator in the word keeps the named label",
 			"a[1]:\na+b:\nx.y:\n", nil},
+		{"a named label is never scanned for grouping",
+			"a[1:\ndone):\n", nil},
 		{"a numbered label in a for body is no index reassignment (row 66)",
 			"for i = 1 to 3\n5i=2\nnext i\n", nil},
 		{"a ( before the colon keeps the command-line reading",
