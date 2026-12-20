@@ -25,7 +25,7 @@ func TestLabelForms(t *testing.T) {
 		{"a named label is never scanned for grouping",
 			"a[1:\ndone):\n", nil},
 		{"a numbered label in a for body is no index reassignment (row 66)",
-			"for i = 1 to 3\n5i=2\nnext i\n", nil},
+			"for i = 1 to 3\n5i=2\nnext i\n", []Finding{{2, Error, "This line is the jump label 5i=2, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter.", CheckAssignmentShapedLabel}}},
 		{"a ( before the colon keeps the command-line reading",
 			"f(a):\n", []Finding{{1, Error, commandLineMessage, CheckMalformedValue}}},
 		{"a colon that is not last keeps the command-line reading",

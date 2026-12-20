@@ -27,8 +27,8 @@ func TestDigitLedTargetAnalyze(t *testing.T) {
 			digitLed(1, "2,5"),
 			{1, Error, "The number 1,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator.", CheckDecimalComma},
 		}},
-		{"a comma line with no blank is a label", "2,5=3", nil},
-		{"a period line with no blank is a label", "2.5=3", nil},
+		{"a comma line with no blank is a label, not a target", "2,5=3", []Finding{{1, Error, "This line is the jump label 2,5=3, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter.", CheckAssignmentShapedLabel}}},
+		{"a period line with no blank is a label, not a target", "2.5=3", []Finding{{1, Error, "This line is the jump label 2.5=3, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter.", CheckAssignmentShapedLabel}}},
 		{"a digit after the first character is a name", "offset2 = 3", nil},
 		{"a comparison split keeps quirk 42", "2,5 == 3", []Finding{
 			{1, Error, "The linter splits this line at its first =, inside ==, so the assignment target is 2,5, which is not a parameter name. Use == only in a condition.", CheckFirstEqualsSplit},

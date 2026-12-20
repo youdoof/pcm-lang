@@ -70,7 +70,9 @@ x = 2offset[1]
 			// Line 5 reads the digit-led name in its value, not as a target.
 			"indexed-targets:5: error: The operand 2offset starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]\n"+
 			// Line 6 splits at its first =, inside == (quirk 42).
-			"indexed-targets:6: error: The linter splits this line at its first =, inside ==, so the assignment target is 2offset[1], which is not a parameter name. Use == only in a condition. [first-equals-split]\n", "", 1)
+			"indexed-targets:6: error: The linter splits this line at its first =, inside ==, so the assignment target is 2offset[1], which is not a parameter name. Use == only in a condition. [first-equals-split]\n"+
+			// Line 7 is one blank-free digit-led token: a jump label (quirk 93).
+			"indexed-targets:7: error: This line is the jump label 2offset[1]=5, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]\n", "", 1)
 }
 
 // TestLintInvalidAssignmentTargets pins the check for an assignment target
@@ -97,6 +99,7 @@ offset2 = 12
 	checkRun(t, dir, []string{"invalid-targets"},
 		"invalid-targets:2: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target. [multi-token-target]\n"+
 			"invalid-targets:5: error: The assignment target 2 offset is not a valid parameter name, so nothing is assigned. Use a single name as the target. [multi-token-target]\n"+
+			"invalid-targets:7: error: This line is the jump label 5=3, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]\n"+
 			"invalid-targets:8: error: This condition uses a single = where PCM compares with ==. Replace = with ==. [single-equals-in-condition]\n", "", 1)
 }
 
@@ -104,7 +107,8 @@ func TestLintDigitLeadingAssignments(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "assignment.para", "// setup\r\n\r\n2offset = 12\r\noffset2 = 12\r\n2offset=12")
 	checkRun(t, dir, []string{"assignment.para"},
-		"assignment.para:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n", "", 1)
+		"assignment.para:3: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]\n"+
+			"assignment.para:5: error: This line is the jump label 2offset=12, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]\n", "", 1)
 }
 
 func TestLintDigitLeadingAssignmentsDistinguishCodeAndStrings(t *testing.T) {

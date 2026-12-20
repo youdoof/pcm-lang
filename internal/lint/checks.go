@@ -37,6 +37,7 @@ const (
 	CheckMiscasedIfWord          Check = "miscased-if-word"
 	CheckMalformedGoto           Check = "malformed-goto"
 	CheckUnknownLabel            Check = "unknown-label"
+	CheckAssignmentShapedLabel   Check = "assignment-shaped-label"
 	CheckGotoIntoBlock           Check = "goto-into-block"
 	CheckGotoRepeatedLabel       Check = "goto-repeated-label"
 	CheckGotoBackWithoutExit     Check = "goto-back-without-exit"
@@ -105,7 +106,7 @@ var Checks = []Check{
 	CheckCaseStructure, CheckReversedCaseRange, CheckDuplicateCaseValue,
 	CheckCaseComparisonWithoutIs, CheckQuotedCommaInCase, CheckStrayCloser,
 	CheckElseifLine, CheckMiscasedIfWord, CheckMalformedGoto, CheckUnknownLabel,
-	CheckGotoIntoBlock, CheckGotoRepeatedLabel, CheckGotoBackWithoutExit,
+	CheckAssignmentShapedLabel, CheckGotoIntoBlock, CheckGotoRepeatedLabel, CheckGotoBackWithoutExit,
 	CheckGotoOutOfRepeat, CheckGotoBackInLoopBody, CheckUnclosedFunction,
 	CheckFunctionEndInBlock,
 

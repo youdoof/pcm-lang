@@ -68,6 +68,7 @@ func Analyze(source string, options Options) ([]Finding, []string) {
 	findings = append(findings, callNameFindings(parsed)...)
 	findings = append(findings, miscasedIfWordFindings(parsed)...)
 	findings = append(findings, labelReachabilityFindings(parsed, fl)...)
+	findings = append(findings, assignmentShapedLabelFindings(fl)...)
 	if options.ExtraWarnings {
 		findings = append(findings, caseTwinFindings(parsed)...)
 		findings = append(findings, extraExpressionFindings(parsed)...)
