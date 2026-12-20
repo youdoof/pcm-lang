@@ -108,11 +108,11 @@ func stmtExprUnits(stmt *syntax.Stmt) []*syntax.Expr {
 // and neither is a block-word line carrying a dropped tail: quirk 49 reports
 // the tail as dropped, and the tail is never judged as an expression. A for
 // header quirk 5 flags is not visited either: its fields are not the ones
-// written.
+// written. A jump label runs nothing, so its line is visited by no check.
 func walkExprLines(tree *syntax.Tree, visit func(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr)) {
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		line, ok := statementLine(stmt)
-		if !ok || isGotoLine(stmt) || hasDroppedTail(stmt) || forHeaderShifted(stmt) {
+		if !ok || isGotoLine(stmt) || stmt.Kind == syntax.Label || hasDroppedTail(stmt) || forHeaderShifted(stmt) {
 			// A shifted for header is quirk 5's alone.
 			return
 		}
@@ -278,9 +278,6 @@ func caseTwinFindings(tree *syntax.Tree) []Finding {
 		}
 	}
 	walkExprLines(tree, func(stmt *syntax.Stmt, line sourceLine, units []*syntax.Expr) {
-		if stmt.Kind == syntax.Label {
-			return
-		}
 		if units == nil {
 			scanCaseTwinNames(line, func(text string) { add(line.number, text) })
 			return
