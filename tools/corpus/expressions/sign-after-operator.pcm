@@ -20,6 +20,11 @@ total = -2**2
 total = offset * (-1)
 total = (-1)
 total = -offset * limit
+total = 3 - -1 * 2
+if offset == -limit * 2 then
+endif
+total = 2 * +3 ** 2
+total = offset * -1 - -2
 
 // expect: 9: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1). [sign-after-operator]
 // expect: 10: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1). [sign-after-operator]
@@ -29,3 +34,7 @@ total = -offset * limit
 // expect: 15: error: The minus after the operator * is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a * (-1). [sign-after-operator]
 // expect: 17: error: The minus after the operator * is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a * (-1). [sign-after-operator]
 // expect: 18: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1). [merged-operator]
+// expect: 23: error: The minus after the operator - is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a - (-1). [sign-after-operator]
+// expect: 24: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1). [sign-after-operator]
+// expect: 26: error: The plus after the operator * is not a sign here: it has no operand before it. Drop the plus, as in a * 1. [sign-after-operator]
+// expect: 27: error: The minus after the operator * is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a * (-1). [sign-after-operator]

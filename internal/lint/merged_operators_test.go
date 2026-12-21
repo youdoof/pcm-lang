@@ -50,9 +50,9 @@ func TestMergedPairFix(t *testing.T) {
 		{"=<", "To compare, write <=."},
 		{"=>", "To compare, write >=."},
 		{"=-", "To compare, write ==, and put a signed operand in parentheses, as in a == (-1)."},
-		{"=+", "To compare, write ==, and put a signed operand in parentheses, as in a == (-1)."},
+		{"=+", "To compare, write ==, and drop the plus, as in a == 1."},
 		{"*-", "Put the signed operand in parentheses, as in a * (-1)."},
-		{"/+", "Put the signed operand in parentheses, as in a * (-1)."},
+		{"/+", "Drop the plus, as in a * 1."},
 		{"*/", "Write one operator between two operands."},
 		{"=*", "Write one operator between two operands."},
 	}
@@ -129,6 +129,9 @@ func TestMergedOperatorFindings(t *testing.T) {
 		{"an if condition", "if a >< b then\nendif", []Finding{mergedAt(1, "><")}},
 		{"a reversed ordering replaces the single-= error", "if a =< b then\nendif", []Finding{mergedAt(1, "=<")}},
 		{"a glued sign replaces the single-= error", "if a=-1 then\nendif", []Finding{mergedAt(1, "=-")}},
+		{"a glued plus replaces the single-= error and is dropped", "if a=+1 then\nendif", []Finding{
+			{1, Error, "The operator characters =+ are written together, and PCM has no =+ operator. To compare, write ==, and drop the plus, as in a == 1.", CheckMergedOperator},
+		}},
 		{"a single = keeps its error", "if a = 1 then\nendif", []Finding{
 			{1, Error, conditionEqualsMessage, CheckSingleEqualsInCondition},
 		}},
