@@ -29,9 +29,15 @@ func TestSignAfterOperatorFindings(t *testing.T) {
 		{"a spaced sign in a call argument", "message(sin(a * -2))", []Finding{signAfterAt(1, "*")}},
 		{"a spaced sign in the target index", "y[a - -1] = 2", []Finding{signAfterAt(1, "-")}},
 		{"one finding per statement", "x = a * -1 and b * -2", []Finding{signAfterAt(1, "*")}},
+		{"one finding per statement names the first sign written", "x = a * -1 - -2", []Finding{signAfterAt(1, "*")}},
 		{"a glued one-character sign is quirk 44's alone", "x = a*-1", []Finding{
 			{1, Error, "The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1).", CheckMergedOperator},
 		}},
+		{"a sign whose operand continues into a times", "x = 3 - -1 * 2", []Finding{signAfterAt(1, "-")}},
+		{"a sign whose operand continues into a times in a comparison", "x = a == -b * 2", []Finding{signAfterAt(1, "==")}},
+		{"a sign whose operand continues into a divide", "x = a > -b / 2", []Finding{signAfterAt(1, ">")}},
+		{"a sign whose operand continues into a power", "x = 2 * -3 ** 2", []Finding{signAfterAt(1, "*")}},
+		{"a signed group before a times is silent", "x = 3 - (-1) * 2", nil},
 		{"a leading sign is silent", "x = -1", nil},
 		{"a leading sign before a power is silent", "x = -2**2", nil},
 		{"a signed group is silent", "x = a * (-1)", nil},
@@ -75,9 +81,10 @@ func TestLeadingPlusFindings(t *testing.T) {
 		{"a plus glued after a power", "x = 2**+3", []Finding{plusAfterAt(1, "**")}},
 		{"a spaced plus in a condition", "if a == +1 then\nendif", []Finding{plusAfterAt(1, "==")}},
 		{"a spaced plus after a minus", "x = 3 - +1", []Finding{plusAfterAt(1, "-")}},
+		{"a plus whose operand continues into a power", "x = 2 * +3 ** 2", []Finding{plusAfterAt(1, "*")}},
 		{"one finding per statement names its sign", "x = a * +1 and b * -2", []Finding{plusAfterAt(1, "*")}},
 		{"a glued one-character plus is quirk 44's alone", "x = a*+1", []Finding{
-			{1, Error, "The operator characters *+ are written together, and PCM has no *+ operator. Put the signed operand in parentheses, as in a * (-1).", CheckMergedOperator},
+			{1, Error, "The operator characters *+ are written together, and PCM has no *+ operator. Drop the plus, as in a * 1.", CheckMergedOperator},
 		}},
 	}
 	for _, test := range tests {

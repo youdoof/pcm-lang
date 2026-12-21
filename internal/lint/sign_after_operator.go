@@ -24,7 +24,7 @@ const (
 )
 
 // signAfterOperatorFindings reports quirk 74 once per statement: the first
-// binary operator whose right operand is a unary sign, in the statement's
+// binary operator whose right operand starts with a unary sign, in the statement's
 // evaluated expressions. The message follows the sign it found.
 func signAfterOperatorFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
@@ -41,13 +41,17 @@ func signAfterOperatorFindings(tree *syntax.Tree) []Finding {
 }
 
 // firstSignAfterOperator returns the operator of the first binary node, in
-// the units' written order, whose right operand is a unary sign, and that
-// sign.
+// the units' written order, whose right operand starts with a unary sign,
+// and that sign.
 func firstSignAfterOperator(units []*syntax.Expr) (op, sign string, found bool) {
 	for _, unit := range units {
-		walkExpr(unit, false, func(e *syntax.Expr, _ bool) {
-			if !found && e.Kind == syntax.BinaryExpr && isUnarySign(e.Y) {
-				op, sign, found = e.Text, e.Y.Text, true
+		// In order, a binary node comes after its left operand, so the
+		// first match is the first sign as written.
+		walkExprInOrder(unit, func(e *syntax.Expr) {
+			if !found && e.Kind == syntax.BinaryExpr {
+				if lead := leftmostOperand(e.Y); isUnarySign(lead) {
+					op, sign, found = e.Text, lead.Text, true
+				}
 			}
 		})
 		if found {
@@ -55,6 +59,16 @@ func firstSignAfterOperator(units []*syntax.Expr) (op, sign string, found bool) 
 		}
 	}
 	return "", "", false
+}
+
+// leftmostOperand returns the operand written first in e: a right operand
+// that continues into a higher-tier operator, as -1 * 2 does in 3 - -1 * 2,
+// is a binary node whose leftmost leaf is the sign.
+func leftmostOperand(e *syntax.Expr) *syntax.Expr {
+	for e != nil && e.Kind == syntax.BinaryExpr {
+		e = e.X
+	}
+	return e
 }
 
 // isUnarySign reports a unary minus or plus node.

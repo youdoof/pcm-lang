@@ -23,6 +23,9 @@ total = 2**3
 total =-1
 label = "a*-b"
 message(offset * (-1))
+total = offset*+1
+if offset=+1 then
+endif
 
 // expect: 9: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1). [merged-operator]
 // expect: 10: error: The operator characters +- are written together, and PCM has no +- operator. Put the signed operand in parentheses, as in a * (-1). [merged-operator]
@@ -33,3 +36,5 @@ message(offset * (-1))
 // expect: 17: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1). [merged-operator]
 // expect: 19: error: The minus after the operator - is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a - (-1). [sign-after-operator]
 // expect: 20: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1). [sign-after-operator]
+// expect: 26: error: The operator characters *+ are written together, and PCM has no *+ operator. Drop the plus, as in a * 1. [merged-operator]
+// expect: 27: error: The operator characters =+ are written together, and PCM has no =+ operator. To compare, write ==, and drop the plus, as in a == 1. [merged-operator]

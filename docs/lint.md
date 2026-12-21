@@ -1320,12 +1320,16 @@ Two operator characters written together, with no space between them, read as on
 x = 2*-3
 if count >< limit then
 endif
+x = 2*+3
 ```
 
 ```text
 job:1: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1). [merged-operator]
 job:2: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>. [merged-operator]
+job:4: error: The operator characters *+ are written together, and PCM has no *+ operator. Drop the plus, as in a * 1. [merged-operator]
 ```
+
+A pair that ends in a minus asks for the signed operand in parentheses. A pair that ends in a plus asks for the plus to be dropped, since a plus sign changes no value.
 
 On a command line, the `=` that separates the target from the value is not part of either expression, so a character written against it pairs with nothing. The check names the two shapes glued to that `=` instead: a compound assignment, which PCM does not have, and a value that starts with an operator.
 
@@ -1349,7 +1353,7 @@ Default because the written characters decide it: two adjacent operator characte
 
 Check name: `sign-after-operator`
 
-A minus or a plus that follows an operator has no operand before it. PCM reads a sign only at the start of a value, a condition, a `for` field, a case part, a group, or an argument, so a minus written after `>=`, after `**`, or after a spaced `-`, `*`, or `==` is a subtraction with nothing on its left, and a plus there is an addition with nothing on its left. The check reads the same expression slots as the [merged-operator](#merged-operator-characters-error) check, and reports the first such sign on each line:
+A minus or a plus that follows an operator has no operand before it. PCM reads a sign only at the start of a value, a condition, a `for` field, a case part, a group, or an argument, so a minus written after `>=`, after `**`, or after a spaced `-`, `*`, or `==` is a subtraction with nothing on its left, and a plus there is an addition with nothing on its left. The check reads the same expression slots as the [merged-operator](#merged-operator-characters-error) check, and reports the first such sign written on each line. The sign need not be the whole operand after the operator: in `total = 3 - -1 * 2` it starts the `*` run that the `-` takes, and it is reported the same way.
 
 ```text
 x = a >= -1
@@ -1357,6 +1361,7 @@ total = 2**-3
 if offset == -1 then
 endif
 total = offset * +1
+total = 3 - -1 * 2
 ```
 
 ```text
@@ -1364,6 +1369,7 @@ job:1: error: The minus after the operator >= is not a sign here: it has no oper
 job:2: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1). [sign-after-operator]
 job:3: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1). [sign-after-operator]
 job:5: error: The plus after the operator * is not a sign here: it has no operand before it. Drop the plus, as in a * 1. [sign-after-operator]
+job:6: error: The minus after the operator - is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a - (-1). [sign-after-operator]
 ```
 
 A sign at the start of a value, a group, or an argument is silent, so `x = -1`, `x = -2**2`, `x = a * (-1)`, and `message(sin(-1))` draw nothing. A leading plus is a sign the same way: it adds its operand to zero, so `x = +1`, `x =+1`, `x = +offset`, and `if +offset > 0 then` draw nothing. A sign glued after a one-character operator, such as `*-` in `2*-3` or `*+` in `2*+3`, lexes as one invalid pair and is the [merged-operator](#merged-operator-characters-error) error alone.

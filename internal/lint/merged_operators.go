@@ -39,9 +39,9 @@ func isOperatorChar(c byte) bool {
 }
 
 // mergedPairFix names the rewrite for one pair that spells no operator: a
-// reversed comparison gets its documented spelling, a sign after another
-// operator gets the parenthesized operand, and every other pair gets the
-// general fix.
+// reversed comparison gets its documented spelling, a minus after another
+// operator gets the parenthesized operand, a plus after one is dropped, and
+// every other pair gets the general fix.
 func mergedPairFix(pair string) string {
 	switch {
 	case pair == "><":
@@ -50,10 +50,14 @@ func mergedPairFix(pair string) string {
 		return "To compare, write <=."
 	case pair == "=>":
 		return "To compare, write >=."
-	case pair[0] == '=' && (pair[1] == '-' || pair[1] == '+'):
+	case pair == "=-":
 		return "To compare, write ==, and put a signed operand in parentheses, as in a == (-1)."
-	case pair[1] == '-' || pair[1] == '+':
+	case pair == "=+":
+		return "To compare, write ==, and drop the plus, as in a == 1."
+	case pair[1] == '-':
 		return "Put the signed operand in parentheses, as in a * (-1)."
+	case pair[1] == '+':
+		return "Drop the plus, as in a * 1."
 	}
 	return "Write one operator between two operands."
 }
