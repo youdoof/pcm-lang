@@ -28,4 +28,4 @@ next i
 // expect: 21: error: The plus after the operator * is not a sign here: it has no operand before it. Drop the plus, as in a * 1. [sign-after-operator]
 // expect: 22: error: The plus after the operator ** is not a sign here: it has no operand before it. Drop the plus, as in a ** 1. [sign-after-operator]
 // expect: 23: error: The plus after the operator == is not a sign here: it has no operand before it. Drop the plus, as in a == 1. [sign-after-operator]
-// expect: 25: warning: This for range 5 to 1 starts above its end, and its step +1 counts up. Swap the start and end values, or count down with a negative step. [reversed-for-range]
+// expect: 25: warning: This for range 5 to 1 starts above its end, and its step +1 counts up, so the loop body never runs. Swap the start and end values, or count down with a negative step. [reversed-for-range]

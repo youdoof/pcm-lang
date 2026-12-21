@@ -7,13 +7,12 @@ import (
 	"pcm-lang/internal/syntax"
 )
 
-// Quirk 86's warnings, the for twin of quirk 12's reversed case range. The
-// default-step message states the outcome observed on a build. A written
-// positive step was observed to run no pass too, but its message still
-// names only the defect and the fix (a message change is its own ticket).
+// Quirk 86's warnings, the for twin of quirk 12's reversed case range. Both
+// messages state the outcome observed on a build: the loop body never runs,
+// with the default step or a written positive one.
 const (
 	reversedForRangeMessage = "This for range %s to %s starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step."
-	reversedForStepMessage  = "This for range %s to %s starts above its end, and its step %s counts up. Swap the start and end values, or count down with a negative step."
+	reversedForStepMessage  = "This for range %s to %s starts above its end, and its step %s counts up, so the loop body never runs. Swap the start and end values, or count down with a negative step."
 )
 
 // reversedForRangeFindings warns about a for header whose start and end are

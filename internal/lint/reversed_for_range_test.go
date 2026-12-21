@@ -11,7 +11,7 @@ func reversedForRangeAt(line int, start, end string) Finding {
 // reversedForStepAt spells quirk 86's message for a written positive step,
 // which names the defect without the unverified outcome.
 func reversedForStepAt(line int, start, end, step string) Finding {
-	return Finding{line, Warning, "This for range " + start + " to " + end + " starts above its end, and its step " + step + " counts up. Swap the start and end values, or count down with a negative step.", CheckReversedForRange}
+	return Finding{line, Warning, "This for range " + start + " to " + end + " starts above its end, and its step " + step + " counts up, so the loop body never runs. Swap the start and end values, or count down with a negative step.", CheckReversedForRange}
 }
 
 // TestReversedForRangeFindings runs the whole default analysis, so each
