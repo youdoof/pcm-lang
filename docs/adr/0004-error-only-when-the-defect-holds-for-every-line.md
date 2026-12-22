@@ -40,7 +40,9 @@ or arithmetic is the new error `not-before-operator`.
   The guide section names the run and the link that carries it to the other
   shapes, and states plainly what stays unverified.
 - A split is a deliberate output change: a new name in the check table, a new
-  guide section, and a reviewed acceptance delta. After 1.0 it is a breaking
-  change, so each mixed check is split before 1.0 is declared.
+  guide section, and a reviewed acceptance delta. After 1.0 it is a minor
+  change when the old name survives on one part
+  ([ADR 0005](0005-a-minor-release-may-add-errors.md)). Removing or renaming a
+  name stays a breaking change (ADR 0003).
 - ADR 0001 still decides what an `error` asserts: a defect in the text, not a
   prediction. This record decides only when the evidence allows that kind.

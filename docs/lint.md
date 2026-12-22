@@ -42,6 +42,27 @@ The number is the physical line number — blank lines and comments count. The n
 
 Exit statuses: `0` when no file had an error, `1` when any file had an error, `2` for usage or input failures. A clean run is silent. Silence means no check fired; it does not mean the file was recognized as PCM. `pcm-lint` parses the script into a syntax tree and evaluates its checks over that tree, so a file it cannot fully parse still gets every check its parse supports, and the [coverage notes](#coverage-notes---verbose) report what a silent run saw.
 
+## Compatibility
+
+From v1.0.0 on, `pcm-lint` keeps a fixed surface that scripts and other tools can rely on, and each release number says what may have changed.
+
+These stay the same until the next major release:
+
+- **Flags** — `--external-params` (`-e`), `--extra-warnings` (`-x`), `--verbose` (`-v`), `--help` (`-h`), `--version`, and `--`, which ends the options.
+- **Exit statuses** — `0`, `1`, and `2` as [described above](#how-to-read-a-finding). When a run has both an error finding and an input failure, `2` wins.
+- **The finding line** — `path:line: kind: message [check-name]`.
+- **Check names** — a check name is not renamed or removed.
+
+These can change in any release: the wording of a message, the notes, the `--help` text, and the text on stderr. Which findings a given script draws can also change, within the limits below. A tool that reads the output should key on the check name, never on the message.
+
+| Release | What it may do |
+| --- | --- |
+| Major (`v2.0.0`) | Break the fixed surface. The release notes of an earlier minor release announce the break. Where the old and new forms can coexist, both work from that minor release until the major one. |
+| Minor (`v1.1.0`) | Add checks of any kind, change a check's severity, move a check between the default checks and `--extra-warnings`, or split a check in two when the old name survives on one part. |
+| Patch (`v1.0.1`) | Fix false positives, crashes, and wording, and nothing else. |
+
+A minor release can therefore make a script that exited `0` exit `1`, with no change to the script. To get identical results from run to run, for example in an automated check, pin one version. The linter prints no deprecation warnings when it runs; the release notes are where a coming break is announced.
+
 ## Vocabulary
 
 **External parameter** — a parameter the script reads but never assigns. Its value, if any, comes from outside the script text: entered for the measurement plan, supplied by a hook that ran earlier, or imported from a parameter file. The linter cannot see those sources, so a read of such a name may find no value at runtime — or may work because the plan supplied one. That uncertainty is exactly what the `--external-params` advisory reports and why it is advisory.

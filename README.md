@@ -39,6 +39,7 @@ Run `./pcm-lint --version` to see which release you have; it prints the
 release tag, such as `pcm-lint v0.4.0`, or `pcm-lint dev` for a local build.
 Run `./pcm-lint --help` for the flags, the exit statuses, and a link to the
 linter guide for that release; the guide, not `--help`, explains the checks.
+The guide's [Compatibility section](docs/lint.md#compatibility) says what can change between releases.
 
 Supply one or more file paths; the suffix can be anything or absent. Use `--`
 before a name beginning with `-`, for example `./pcm-lint -- -setup`. Files can
