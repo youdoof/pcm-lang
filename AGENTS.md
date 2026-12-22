@@ -26,7 +26,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 **Green** means observed on a real run: CI, a release run, or a local gate. A path that is wired but has never completed a real run is *wired, unexercised*. Raise it to green only after you observe it.
 
 - format, vet: green
-- tests: green. `cmd/pcm-lint` holds the CLI fixtures (the contract layer). `internal/lint` holds in-package table tests (175 functions / 1689 subtests, 2026-12-21).
+- tests: green. `cmd/pcm-lint` holds the CLI fixtures (the contract layer). `internal/lint` holds in-package table tests (176 functions / 1726 subtests, 2026-12-21).
 - CI: green on ubuntu-latest and windows-latest (run 48696942983, 2026-12-11)
 - acceptance, verbose coverage: green on ubuntu-latest and windows-latest via `cmd/acceptcheck` (run 49153464371, 2026-12-13)
 - corpus: green in CI on ubuntu-latest (run 49057691903, 2026-12-13)
@@ -40,7 +40,8 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 
 These are follow-up candidates. Don't fix them silently. Each one gets its own ticket.
 
-- Text slots: a case line with a match that does not parse, any condition slot the parser rejects (or an `if` header with text after `then`), and a `for` header the verdict faults still go through the masked scan for the string-index and expression-shape checks. A condition slot that parses, a sound `for` header's fields, and a case line's matches are read from their trees; a `goto` line is never read as an expression. The read advisory reads the same trees, and a slot with no tree is its per-stop note.
+- Text slots: a case line with a match that does not parse, any condition slot the parser rejects (or an `if` header with text after `then`), and a `for` header the verdict faults or that holds a name like `a$b` still go through the masked scan for the string-index and expression-shape checks. A condition slot that parses, a sound `for` header's fields, and a case line's matches are read from their trees; a `goto` line is never read as an expression. The read advisory reads the same trees, and a slot with no tree is its per-stop note.
+- A slot that holds a name with `$`, `:` or a comma (`a$b`) gets a verdict and no tree, so the tree checks and the read advisory skip it. Giving it a tree adds findings, so it waits for a minor release.
 - A parse failure in the target-index slot is recorded as a limitation and not reported.
 
 ## Conventions the gates cannot catch

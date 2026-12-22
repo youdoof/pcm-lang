@@ -111,6 +111,35 @@ type exprParser struct {
 	tokens  []token
 	pos     int
 	problem string
+
+	// wideNames lets an operand's name hold $, : and commas (see
+	// punctuatedName). Only readsWithWideNames sets it.
+	wideNames bool
+
+	// inArgs reports that the expression being read is a call argument, so
+	// a comma ends it. A group or an index inside the argument is one
+	// expression of its own, and its commas are not the call's.
+	inArgs bool
+}
+
+// nested reads one bracketed expression, with inArgs set for its extent.
+func (p *exprParser) nested(inArgs bool) *Expr {
+	outer := p.inArgs
+	p.inArgs = inArgs
+	e := p.expr()
+	p.inArgs = outer
+	return e
+}
+
+// readsWithWideNames reports whether tokens the expression parse rejected
+// are one expression once a letter-led name may hold $, : or a comma, as in
+// a$b, a:b and a,5: the reference reads the value stored under the whole
+// name (docs/grammar.md, quirk 97). It gives a verdict and no tree. The slot
+// keeps the masked scan and the advisory's per-stop note, so a line these
+// names once failed draws no finding the failure used to hide.
+func readsWithWideNames(tokens []token) bool {
+	p := &exprParser{tokens: tokens, wideNames: true}
+	return p.expr() != nil && p.pos == len(p.tokens)
 }
 
 // fail records the first problem seen, so the diagnostics name the
@@ -278,7 +307,7 @@ func (p *exprParser) postfix() *Expr {
 			e = &Expr{Kind: AttrExpr, Text: next.text, X: e}
 		case "[":
 			p.pos++
-			index := p.expr()
+			index := p.nested(false)
 			if index == nil {
 				return nil
 			}
@@ -310,7 +339,7 @@ func (p *exprParser) callArgs() (args []*Expr, ok bool) {
 		return nil, true
 	}
 	for {
-		arg := p.expr()
+		arg := p.nested(true)
 		if arg == nil {
 			return nil, false
 		}
@@ -351,6 +380,9 @@ func (p *exprParser) primary() *Expr {
 		return &Expr{Kind: StringExpr, Text: tok.text}
 	case tkName:
 		p.pos++
+		if p.wideNames && !p.punctuatedName(tok) {
+			return nil
+		}
 		if tok.text == "true" || tok.text == "false" {
 			return &Expr{Kind: BooleanExpr, Text: tok.text}
 		}
@@ -362,7 +394,7 @@ func (p *exprParser) primary() *Expr {
 		}
 		if tok.text == "(" {
 			p.pos++
-			inner := p.expr()
+			inner := p.nested(false)
 			if inner == nil {
 				return nil
 			}
@@ -375,6 +407,37 @@ func (p *exprParser) primary() *Expr {
 		}
 	}
 	return nil
+}
+
+// punctuatedName moves past the rest of a name that holds $, : or a comma,
+// where tok is the letter-led token the name starts with. Each mark stands
+// directly between two name characters, the only shape observed, and a comma
+// that separates call arguments is no part of a name. It reports false for
+// such a name written as a call's name, which no run has shown.
+func (p *exprParser) punctuatedName(tok token) bool {
+	if isDigit(tok.text[0]) {
+		return true
+	}
+	switch strings.ToLower(tok.text) {
+	case "and", "or", "not":
+		return true
+	}
+	marks := "$:,"
+	if p.inArgs {
+		marks = "$:"
+	}
+	start, end := p.pos, tok.pos+len(tok.text)
+	for p.pos+1 < len(p.tokens) {
+		mark, next := p.tokens[p.pos], p.tokens[p.pos+1]
+		if mark.pos != end || next.pos != end+1 || !strings.Contains(marks, mark.text) ||
+			next.kind != tkName && next.kind != tkNumber || strings.Contains(next.text, ".") {
+			break
+		}
+		p.pos += 2
+		end = next.pos + len(next.text)
+	}
+	after, ok := p.peek()
+	return p.pos == start || !ok || after.text != "("
 }
 
 // leadingDotNumber reports a number written with its decimal point first,

@@ -1,0 +1,33 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// An operand that starts with a letter may hold $, : or a comma between two
+// name characters: the read takes the value stored under the whole name. A
+// digit-led operand with a comma is still a number written with a comma, and
+// two operands with no operator between them are still no expression.
+
+a$b = 3
+a:b = 3
+a,5 = 3
+x = a$b
+x = a:b
+x = a,5
+x = a 5
+x = 12,5
+x = max(a,5) + max(a$b,5)
+message(a$b)
+if a$b > 1 then
+    x = 1
+endif
+repeat
+    x = x + 1
+until x > a:b
+selectCase a,5
+case 3
+    x = 1
+endSelect
+for i = a$b to a:b step a,5
+next i
+goto a$b
+a$b:
+
+// expect: 13: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]
+// expect: 14: error: The number 12,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]
