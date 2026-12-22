@@ -15,7 +15,8 @@ import (
 // unless it separates the arguments of a call. An operand that starts with
 // a digit is a number, so one that also holds a comma is a number written
 // with a comma: 12,5, 1,000, or the spaced 1, 5. A name-led operand with a
-// comma, such as offset,5, is another shape and keeps its own findings.
+// comma, such as offset,5, reads as one parameter name (quirk 97) and draws
+// nothing here.
 //
 // The message makes no runtime claim: what CALYPSO does with the line is
 // guide prose (docs/lint.md).

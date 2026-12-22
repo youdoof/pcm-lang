@@ -226,9 +226,10 @@ type Stmt struct {
 	// expression: the slot is empty (a malformed assignment), or the
 	// expression parse rejected its tokens, even with $, : or a comma allowed
 	// inside a name. A slot only such a name keeps from parsing has no tree
-	// and leaves the statement Degraded, but is no failure. It is the structured verdict of
-	// the slot's own parse, so the checks read the verdict instead of
-	// matching diagnostic text; the slot's message still rides in Diags.
+	// and leaves the statement Degraded, but is no failure. It is the
+	// structured verdict of the slot's own parse, so the checks read the
+	// verdict instead of matching diagnostic text; the slot's message still
+	// rides in Diags.
 	// The failure shapes the line-level group checks own — an unclosed or
 	// surplus group in the slot — are among them, and the lint side yields
 	// those lines to the group findings.
@@ -243,12 +244,13 @@ type Stmt struct {
 	Split     SplitKind
 	SplitText string
 
-	// ForFault is a for statement's header verdict: ForSound, or the first
-	// fault the split leaves (see ForFault).
+	// ForFault is a for statement's header verdict: ForSound, the first
+	// fault the split leaves, or ForWideName (see ForFault).
 	ForFault ForFault
 
-	// HeaderFailed reports that a for statement's own header failed the
-	// parser's split: its ForFault is not ForSound. It is the structured verdict of the header's own parse,
+	// HeaderFailed reports that a for statement's own header did not give a
+	// tree for every field: its ForFault is not ForSound. That is a fault in
+	// the header, or ForWideName, which is none and draws no finding. It is
 	// distinct from Degraded, which a broken closer also sets through the
 	// missing-closer diagnostic: a clean header above a missing or glued
 	// next is Degraded but not HeaderFailed. The checks read the verdict
@@ -275,6 +277,11 @@ type Stmt struct {
 // the start value after it. The verdict names the first fault, in the
 // order the documented form for index = start to end [step increment]
 // reads.
+//
+// ForWideName is the one verdict that is neither sound nor a fault: every
+// field is one expression, but one holds a name with $, : or a comma, so it
+// has no tree. The checks read such a header as they read a faulted one, by
+// the masked line scan; only the malformed-header error tells them apart.
 type ForFault int
 
 const (
@@ -284,7 +291,7 @@ const (
 	ForStartFailed                 // the start value is empty or not one expression
 	ForEndFailed                   // the end value is empty or not one expression
 	ForStepFailed                  // a step is written and its value is empty or not one expression
-	ForWideName                    // no fault, but a field holds a name with $, : or a comma and has no tree
+	ForWideName                    // no fault, but a field has no tree: it holds a name such as a$b
 )
 
 func (stmt *Stmt) addDiag(message string) {

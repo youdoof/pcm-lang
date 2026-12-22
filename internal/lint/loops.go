@@ -100,8 +100,8 @@ func reassignmentFindings(loop *syntax.Stmt, index string, seen map[reassignment
 }
 
 // stepIsZero reports whether a for header carries the literal step value 0:
-// a sound header's step tree is the number 0, and a header the verdict
-// faulted keeps the masked line scan.
+// a sound header's step tree is the number 0, and a header with a
+// field that has no tree keeps the masked line scan.
 func stepIsZero(stmt *syntax.Stmt, header string) bool {
 	if stmt.ForFault == syntax.ForSound {
 		return stmt.StepExpr != nil && stmt.StepExpr.Kind == syntax.NumberExpr && stmt.StepExpr.Text == "0"

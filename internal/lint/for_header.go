@@ -20,8 +20,9 @@ func forHeaderShifted(stmt *syntax.Stmt) bool {
 }
 
 // forHeaderUnits returns a sound for header's field trees in written order
-// (start, end, then the step when the header has one), or nil when the
-// verdict found a fault and the header keeps the masked line scan.
+// (start, end, then the step when the header has one), or nil when a
+// field has no tree, by a fault or by a name such as a$b (ForWideName), and
+// the header keeps the masked line scan.
 func forHeaderUnits(stmt *syntax.Stmt) []*syntax.Expr {
 	if stmt.ForFault != syntax.ForSound {
 		return nil
