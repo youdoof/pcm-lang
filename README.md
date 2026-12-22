@@ -63,7 +63,10 @@ correctness error and `0` otherwise. Clean runs are silent. Silence only means n
 
 ### What it catches
 
-The examples below are small enough to retype. Each output line is the exact
+The examples below are small enough to retype. Save a retyped script with CR LF
+line ends: a bare line feed does not end a line in CALYPSO, so a file saved with
+LF line ends also draws the
+[`bare-line-feed`](docs/lint.md#bare-line-feed-error) error. Each output line is the exact
 stdout of a run against the same-named fixture in
 [`tools/acceptance/fixtures/`](tools/acceptance/fixtures/), which pins it.
 
