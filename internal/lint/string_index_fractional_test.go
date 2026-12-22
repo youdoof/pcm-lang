@@ -74,3 +74,32 @@ func TestFractionalIndexNestedPositions(t *testing.T) {
 		})
 	}
 }
+
+// An assignment target's brackets are read from their trees, so a number the
+// line scan cannot spell, such as .5, is named there as it is in a read.
+func TestFractionalTargetIndex(t *testing.T) {
+	fractional := func(index string) Finding {
+		return Finding{1, Warning, "The index is the fractional number " + index + "; use an integer literal or a parameter with an integer value for the index.", CheckFractionalIndex}
+	}
+	malformed := Finding{1, Error, "The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression.", CheckMalformedValue}
+	secondIndex := Finding{1, Error, "The name y has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index.", CheckSecondIndex}
+	tests := []struct {
+		name   string
+		source string
+		want   []Finding
+	}{
+		{"an integer target index is silent", "y[5] = 1", nil},
+		{"a negated fractional target index is silent", "y[-.5] = 1", nil},
+		{"the target index is named before one in the value", "y[.5] = z[1.5]", []Finding{fractional(".5")}},
+		{"a target index beside a malformed value", "y[.5] = 2 +", []Finding{malformed, fractional(".5")}},
+		{"a target's second bracket pair", "y[1][.5] = 1", []Finding{fractional(".5"), secondIndex}},
+		{"an access nested in a target's second bracket pair", "y[1][a[.5]] = 1", []Finding{fractional(".5"), secondIndex}},
+		{"a target's first fractional pair is the one named", "y[.5][2.5] = 1", []Finding{fractional(".5"), secondIndex}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, _ := Analyze(test.source, Options{})
+			checkFindings(t, got, test.want)
+		})
+	}
+}
