@@ -84,7 +84,8 @@ func TestNumberSpellingFindings(t *testing.T) {
 		{"a whole leading-dot argument is silent", `r = max(.5, 1)`, nil},
 		{"a whole leading-dot index keeps only the fractional-index warning", `r = y[.5]`, []Finding{
 			{1, Warning, "The index is the fractional number .5; use an integer literal or a parameter with an integer value for the index.", CheckFractionalIndex}}},
-		{"a whole leading-dot target index is silent", `y[.5] = 1`, nil},
+		{"a whole leading-dot target index keeps only the fractional-index warning", `y[.5] = 1`, []Finding{
+			{1, Warning, "The index is the fractional number .5; use an integer literal or a parameter with an integer value for the index.", CheckFractionalIndex}}},
 		{"a whole leading-dot case value is silent", "selectCase x\ncase .5\ny = 1\nendSelect", nil},
 		{"a whole signed leading-dot case value is silent", "selectCase x\ncase -.5\ny = 1\nendSelect", nil},
 		{"a plus-signed whole leading dot is still split", `x = +.5`, []Finding{leadingDotAt(1, ".5", "0.5")}},

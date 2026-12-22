@@ -104,13 +104,13 @@ const fractionalIndexMessage = "The index is the fractional number %s; use an in
 var fractionalLiteral = regexp.MustCompile(`^[0-9]+\.[0-9]*$`)
 
 // fractionalIndexFindings reports an indexed access whose bracket content is
-// a fractional number literal (quirk 35, a default warning). A clean
-// assignment or command line, and a parsed condition slot, carries its
-// indexed accesses as structure, and the check walks the parsed expressions
-// for an index node that is one fractional number; every other statement
-// keeps the masked-line scan over
-// its bracket groups, the same split the string-literal-index check uses.
-// The per-line cap mirrors that check.
+// a fractional number literal (quirk 35, a default warning). An assignment,
+// a clean command line, and a parsed condition slot carry their indexed
+// accesses as structure, and the check walks the parsed expressions for an
+// index that is one fractional number, an assignment's target pairs first.
+// A slot that does not parse, and every other statement, keeps the
+// masked-line scan over its bracket groups. The per-line cap mirrors the
+// string-literal-index check's.
 func fractionalIndexFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	seen := make(map[int]bool)
@@ -147,11 +147,9 @@ func fractionalIndexFindings(tree *syntax.Tree) []Finding {
 				return
 			}
 		case stmt.Kind == syntax.Assignment:
-			if stmt.Value != nil && (stmt.TargetIndex == "" || stmt.TargetIndexExpr != nil) {
-				index = exprFractionalLiteralIndex(stmt.TargetIndexExpr)
-				if index == "" {
-					index = exprFractionalLiteralIndex(stmt.Value)
-				}
+			// The target is read from its trees whatever the value holds.
+			if index = targetFractionalLiteralIndex(stmt); index == "" {
+				index = exprFractionalLiteralIndex(stmt.Value)
 			}
 		case stmt.Kind == syntax.Expression:
 			if !stmt.Degraded && stmt.Value != nil {
@@ -174,6 +172,28 @@ func fractionalIndexFindings(tree *syntax.Tree) []Finding {
 	return findings
 }
 
+// targetFractionalLiteralIndex returns the text of the first fractional
+// number literal used as an index in an assignment's target, or "". A target
+// index tree is the bracket pair's content, not an index node, so the content
+// itself can be the number. A pair that does not parse has no tree.
+func targetFractionalLiteralIndex(stmt *syntax.Stmt) string {
+	for _, content := range append([]*syntax.Expr{stmt.TargetIndexExpr}, stmt.TargetMoreIndexExprs...) {
+		if isFractionalLiteral(content) {
+			return content.Text
+		}
+		if index := exprFractionalLiteralIndex(content); index != "" {
+			return index
+		}
+	}
+	return ""
+}
+
+// isFractionalLiteral reports whether the expression is one unsigned number
+// literal with a decimal point, as in 4.9 or .5.
+func isFractionalLiteral(expr *syntax.Expr) bool {
+	return expr != nil && expr.Kind == syntax.NumberExpr && strings.Contains(expr.Text, ".")
+}
+
 // exprFractionalLiteralIndex returns the text of the first fractional number
 // literal used as an index in the expression, or "". First is the walk's
 // written order: within one call the callee chain is walked before its
@@ -181,8 +201,7 @@ func fractionalIndexFindings(tree *syntax.Tree) []Finding {
 func exprFractionalLiteralIndex(expr *syntax.Expr) string {
 	found := ""
 	walkExpr(expr, false, func(e *syntax.Expr, _ bool) {
-		if found == "" && e.Kind == syntax.IndexExpr && e.Y != nil && e.Y.Kind == syntax.NumberExpr &&
-			strings.Contains(e.Y.Text, ".") {
+		if found == "" && e.Kind == syntax.IndexExpr && isFractionalLiteral(e.Y) {
 			found = e.Y.Text
 		}
 	})
