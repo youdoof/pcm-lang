@@ -26,7 +26,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 **Green** means observed on a real run: CI, a release run, or a local gate. A path that is wired but has never completed a real run is *wired, unexercised*. Raise it to green only after you observe it.
 
 - format, vet: green
-- tests: green. `cmd/pcm-lint` holds the CLI fixtures (the contract layer). `internal/lint` holds in-package table tests (120 functions / 762 cases, 2026-12-10).
+- tests: green. `cmd/pcm-lint` holds the CLI fixtures (the contract layer). `internal/lint` holds in-package table tests (175 functions / 1689 subtests, 2026-12-21).
 - CI: green on ubuntu-latest and windows-latest (run 48696942983, 2026-12-11)
 - acceptance, verbose coverage: green on ubuntu-latest and windows-latest via `cmd/acceptcheck` (run 49153464371, 2026-12-13)
 - corpus: green in CI on ubuntu-latest (run 49057691903, 2026-12-13)

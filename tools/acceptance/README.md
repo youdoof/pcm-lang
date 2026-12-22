@@ -1,7 +1,8 @@
 # pcm-lint CLI acceptance suite
 
 Cases that pin the public CLI contract of `pcm-lint`: stdout, stderr,
-exit status, and physical line numbers. The suite covers every default check,
+exit status, and physical line numbers. The suite covers most default checks
+(the fragments in [`tools/corpus/`](../corpus/README.md) pin the others),
 the extra-warning checks as default-silent / `-x`-firing pairs, the opt-in
 external-parameter advisory with its loop semantics and per-stop notes, the
 help text and version flag, every LF/CRLF × BOM × final-newline combination, batch ordering,
