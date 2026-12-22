@@ -7,6 +7,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"pcm-lang/internal/lint"
 )
 
 func intPtr(v int) *int       { return &v }
@@ -255,6 +257,29 @@ func TestManifestCasesAllParse(t *testing.T) {
 	for _, s := range names {
 		if _, ok := skipped[s]; !ok {
 			t.Errorf("stage folder %q is not excluded from the root copy", s)
+		}
+	}
+}
+
+// TestManifestCoversEveryCheck fails when a check has no acceptance case: its
+// printed line and exit status are part of the CLI contract (ADR 0003), so a
+// new check needs a case as well as a corpus fragment.
+func TestManifestCoversEveryCheck(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "tools", "acceptance", "manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := parseManifest(data)
+	if err != nil {
+		t.Fatalf("committed manifest: %v", err)
+	}
+	var printed strings.Builder
+	for _, c := range m.Cases {
+		printed.WriteString(c.Expect.Stdout)
+	}
+	for _, check := range lint.Checks {
+		if !strings.Contains(printed.String(), " ["+string(check)+"]\n") {
+			t.Errorf("no acceptance case prints a %s finding", check)
 		}
 	}
 }

@@ -1,0 +1,4 @@
+pieces == 3
+pieces >= 3
+total = pieces = 3
+count(pieces) = 3

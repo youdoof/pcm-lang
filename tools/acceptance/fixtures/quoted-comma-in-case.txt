@@ -1,0 +1,4 @@
+selectCase code
+case "a,b"
+    result = 1
+endSelect

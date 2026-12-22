@@ -1,0 +1,3 @@
+if pieces > then
+    pieces = 0
+endif

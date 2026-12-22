@@ -1,0 +1,3 @@
+angle = SIN(0)
+if Sqrt(total) > 1 then
+endif

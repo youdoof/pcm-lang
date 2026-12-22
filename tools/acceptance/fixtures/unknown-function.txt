@@ -1,0 +1,3 @@
+total = nosuch(1)
+area = sqared(2)
+both = and(ready, done)

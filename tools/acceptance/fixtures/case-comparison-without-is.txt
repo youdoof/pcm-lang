@@ -1,0 +1,6 @@
+selectCase weight
+case >= 5
+    result = 1
+case = 3
+    result = 2
+endSelect

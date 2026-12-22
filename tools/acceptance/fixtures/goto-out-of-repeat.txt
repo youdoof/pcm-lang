@@ -1,0 +1,6 @@
+n = 0
+repeat
+    n = n + 1
+    goto out
+until n > 3
+out:
