@@ -190,7 +190,8 @@ type Stmt struct {
 	// CondFailed reports that a condition slot holds text that is not one
 	// expression: the slot is not empty, it is the condition that was
 	// written (an if header's cut leaves nothing after its then), and the
-	// expression parse rejected it. It is the slot's structured verdict, as
+	// expression parse rejected it, even with $, : or a comma allowed inside
+	// a name (see readsWithWideNames). It is the slot's structured verdict, as
 	// ValueFailed is the value slot's; an empty slot carries its own
 	// missing-condition diagnostic instead.
 	CondFailed bool
@@ -223,7 +224,9 @@ type Stmt struct {
 	// ValueFailed reports that the statement's value slot — a command
 	// line's expression or an assignment's value — did not parse into one
 	// expression: the slot is empty (a malformed assignment), or the
-	// expression parse rejected its tokens. It is the structured verdict of
+	// expression parse rejected its tokens, even with $, : or a comma allowed
+	// inside a name. A slot only such a name keeps from parsing has no tree
+	// and leaves the statement Degraded, but is no failure. It is the structured verdict of
 	// the slot's own parse, so the checks read the verdict instead of
 	// matching diagnostic text; the slot's message still rides in Diags.
 	// The failure shapes the line-level group checks own — an unclosed or
@@ -281,6 +284,7 @@ const (
 	ForStartFailed                 // the start value is empty or not one expression
 	ForEndFailed                   // the end value is empty or not one expression
 	ForStepFailed                  // a step is written and its value is empty or not one expression
+	ForWideName                    // no fault, but a field holds a name with $, : or a comma and has no tree
 )
 
 func (stmt *Stmt) addDiag(message string) {

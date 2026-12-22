@@ -52,7 +52,7 @@ const (
 // (quirk 45) keeps that finding; and an unbalanced header keeps the group
 // findings, because the field failure is that group shape.
 func forHeaderFinding(stmt *syntax.Stmt) (Finding, bool) {
-	if stmt.ForFault == syntax.ForSound || forHeaderShifted(stmt) {
+	if stmt.ForFault == syntax.ForSound || stmt.ForFault == syntax.ForWideName || forHeaderShifted(stmt) {
 		return Finding{}, false
 	}
 	if _, merged := mergedOperatorFinding(stmt); merged {

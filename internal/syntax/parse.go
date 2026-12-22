@@ -169,7 +169,7 @@ func (p *parser) openIf(stmt *Stmt, rest string) {
 		stmt.addDiag("empty condition")
 	} else if after == "" {
 		stmt.CondExpr = parseSlot(stmt.Condition)
-		stmt.CondFailed = stmt.CondExpr == nil
+		stmt.CondFailed = stmt.CondExpr == nil && !slotReadsWithWideNames(stmt.Condition)
 	}
 }
 
@@ -218,12 +218,14 @@ func splitForHeader(stmt *Stmt, rest string) ForFault {
 	switch {
 	case !strings.Contains(startField, "=") || !validTargetName(token{kind: tkName, text: stmt.Index}):
 		return ForNoIndex
-	case stmt.StartExpr == nil:
+	case stmt.StartExpr == nil && !slotReadsWithWideNames(stmt.Start):
 		return ForStartFailed
-	case stmt.EndExpr == nil:
+	case stmt.EndExpr == nil && !slotReadsWithWideNames(stmt.End):
 		return ForEndFailed
-	case stmt.HasStep && stmt.StepExpr == nil:
+	case stmt.HasStep && stmt.StepExpr == nil && !slotReadsWithWideNames(stmt.Step):
 		return ForStepFailed
+	case stmt.StartExpr == nil || stmt.EndExpr == nil || stmt.HasStep && stmt.StepExpr == nil:
+		return ForWideName
 	}
 	return ForSound
 }
@@ -238,6 +240,12 @@ func parseSlot(text string) *Expr {
 	}
 	expr, _ := parseExpr(tokens)
 	return expr
+}
+
+// slotReadsWithWideNames is readsWithWideNames for one header slot's text.
+func slotReadsWithWideNames(text string) bool {
+	tokens, unterminated := lexLine(text)
+	return !unterminated && readsWithWideNames(tokens)
 }
 
 func (p *parser) openRepeat(stmt *Stmt, rest string) {
@@ -259,7 +267,7 @@ func (p *parser) openSelect(stmt *Stmt, rest string) {
 		stmt.addDiag("selectCase without a test expression")
 	}
 	stmt.CondExpr = parseSlot(stmt.Condition)
-	stmt.CondFailed = stmt.Condition != "" && stmt.CondExpr == nil
+	stmt.CondFailed = stmt.Condition != "" && stmt.CondExpr == nil && !slotReadsWithWideNames(stmt.Condition)
 	p.open(stmt, SelectCase)
 }
 
@@ -313,7 +321,7 @@ func (p *parser) untilLine(stmt *Stmt, rest string) {
 		stmt.addDiag("until without a condition")
 	}
 	stmt.CondExpr = parseSlot(stmt.Condition)
-	stmt.CondFailed = stmt.Condition != "" && stmt.CondExpr == nil
+	stmt.CondFailed = stmt.Condition != "" && stmt.CondExpr == nil && !slotReadsWithWideNames(stmt.Condition)
 	p.closeBlock(stmt, Repeat, "until", Until)
 }
 

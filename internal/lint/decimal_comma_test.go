@@ -55,9 +55,7 @@ func TestDecimalCommaAnalyze(t *testing.T) {
 		{"nested call arguments", "total = mod(mod(17,5)+1,2*2)", nil},
 		{"a comma in quoted text", `total = val("3,75")`, nil},
 		{"a decimal point", "total = 12.5", nil},
-		{"a name-led operand keeps the value-slot error", "total = offset,5", []Finding{
-			{1, Error, valueNotExpressionMessage, CheckMalformedValue},
-		}},
+		{"a name-led operand is a name", "total = offset,5", nil},
 		{"a first-= split line keeps quirk 42", "total = 1,5 = 3", []Finding{
 			{1, Error, "This line has a second =. The linter splits an assignment at its first =, so the value 1,5 = 3 is not one expression. Assign each parameter on its own line.", CheckFirstEqualsSplit},
 		}},

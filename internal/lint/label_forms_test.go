@@ -29,7 +29,7 @@ func TestLabelForms(t *testing.T) {
 		{"a ( before the colon keeps the command-line reading",
 			"f(a):\n", []Finding{{1, Error, commandLineMessage, CheckMalformedValue}}},
 		{"a colon that is not last keeps the command-line reading",
-			"a:b\n", []Finding{{1, Error, commandLineMessage, CheckMalformedValue}}},
+			"goto a:b\na:b\n", []Finding{{1, Error, "This goto names a:b, but no label in the script has that text. Add the label at the top level, or correct the destination.", CheckUnknownLabel}}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

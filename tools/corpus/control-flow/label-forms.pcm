@@ -34,6 +34,5 @@ a::
 // expect: 17: error: This line is the jump label 5KM=K*10, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]
 // expect: 20: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target. [multi-token-target]
 // expect: 29: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]
-// expect: 30: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]
 // expect: 31: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]
 // expect: 32: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]

@@ -123,7 +123,7 @@ func classifyCommand(stmt *Stmt, tokens []token, text string) {
 		stmt.Value, problem = parseExpr(value)
 		if stmt.Value == nil {
 			stmt.addDiag(problem)
-			stmt.ValueFailed = true
+			stmt.ValueFailed = !readsWithWideNames(value)
 		}
 		return
 	}
@@ -139,7 +139,7 @@ func classifyCommand(stmt *Stmt, tokens []token, text string) {
 	stmt.Value, problem = parseExpr(tokens)
 	if stmt.Value == nil {
 		stmt.addDiag(problem)
-		stmt.ValueFailed = true
+		stmt.ValueFailed = !readsWithWideNames(tokens)
 	}
 }
 
