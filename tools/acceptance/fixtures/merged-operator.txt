@@ -1,0 +1,4 @@
+x = 2*-3
+if count >< limit then
+endif
+x = 2*+3

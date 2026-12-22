@@ -1,0 +1,2 @@
+defineFunctionStart("SUM")
+C = A + B

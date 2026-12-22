@@ -1,0 +1,5 @@
+state = "Ready"
+goto packdone
+state = "Waiting"
+packDone:
+message(state)

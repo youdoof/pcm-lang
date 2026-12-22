@@ -1,0 +1,9 @@
+count = 0
+loop:
+count = count + 1
+if count > 2 then
+    goto finish
+endif
+loop:
+goto loop
+finish:

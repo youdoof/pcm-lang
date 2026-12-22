@@ -1465,6 +1465,171 @@
         "stdout": "assignment-shaped-label.txt:1: error: This line is the jump label i=5, so it assigns nothing. To assign, drop the colon. [assignment-shaped-label]\nassignment-shaped-label.txt:2: error: This line is the jump label 5KM=K*10, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]\n",
         "stderr": ""
       }
+    },
+    {
+      "name": "a condition that is not one expression is a default error",
+      "args": [
+        "malformed-condition.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "malformed-condition.txt:1: error: The condition of this if header, pieces >, is not one expression. Write the condition as one expression, such as count > 0. [malformed-condition]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a case match that starts with a comparison operator but has no is is a default error",
+      "args": [
+        "case-comparison-without-is.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "case-comparison-without-is.txt:2: error: This case match >= 5 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is >= 5. [case-comparison-without-is]\ncase-comparison-without-is.txt:4: error: This case match = 3 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 3. [case-comparison-without-is]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a comma inside quoted case text is a default warning",
+      "args": [
+        "quoted-comma-in-case.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "quoted-comma-in-case.txt:2: warning: The quoted text \"a,b\" in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = \"a,b\", and match the parameter. [quoted-comma-in-case]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a goto whose label differs only in case is a default error",
+      "args": [
+        "unknown-label.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unknown-label.txt:2: error: This goto names packdone, but the label at line 4 is packDone, and a jump matches label text exactly, case included. Write goto packDone, or rename the label. [unknown-label]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a goto to a label inside a block it is not in is a default warning",
+      "args": [
+        "goto-into-block.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "goto-into-block.txt:1: warning: The label retry at line 3 is inside the for at line 2, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block. [goto-into-block]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a jump back to a repeated label is a default warning",
+      "args": [
+        "goto-repeated-label.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "goto-repeated-label.txt:8: warning: This goto lands on the label loop at line 2, not the nearer one at line 7: a jump back finds the first label with that text. Give the two labels different names. [goto-repeated-label]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a jump back with no way out is a default warning",
+      "args": [
+        "goto-back-without-exit.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "goto-back-without-exit.txt:5: warning: This goto jumps back to the label ready at line 2 with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump. [goto-back-without-exit]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a goto that leaves a repeat is a default warning",
+      "args": [
+        "goto-out-of-repeat.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "goto-out-of-repeat.txt:4: warning: This goto leaves the repeat at line 2: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition. [goto-out-of-repeat]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a function definition with no defineFunctionEnd is a default error",
+      "args": [
+        "unclosed-function.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unclosed-function.txt:1: error: Missing defineFunctionEnd for this function definition; close it with defineFunctionEnd(value) on a line after the function body. [unclosed-function]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "an assignment target holding a sign is a default error",
+      "args": [
+        "signed-target.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "signed-target.txt:1: error: The assignment target offset-1 contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]\nsigned-target.txt:2: error: The assignment target -offset contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a line split at a first = that is not its assignment is a default error",
+      "args": [
+        "first-equals-split.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "first-equals-split.txt:1: error: This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to pieces. Use == only in a condition; write a single = to assign. [first-equals-split]\nfirst-equals-split.txt:2: error: The linter splits this line at its first =, inside >=, so the assignment target is pieces >, which is not a parameter name. Use >= only in a condition. [first-equals-split]\nfirst-equals-split.txt:3: error: This line has a second =. The linter splits an assignment at its first =, so the value pieces = 3 is not one expression. Assign each parameter on its own line. [first-equals-split]\nfirst-equals-split.txt:4: error: A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =. [first-equals-split]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "operator characters written together are a default error",
+      "args": [
+        "merged-operator.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "merged-operator.txt:1: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1). [merged-operator]\nmerged-operator.txt:2: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>. [merged-operator]\nmerged-operator.txt:4: error: The operator characters *+ are written together, and PCM has no *+ operator. Drop the plus, as in a * 1. [merged-operator]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a number written with a decimal comma is a default error",
+      "args": [
+        "decimal-comma.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "decimal-comma.txt:1: error: The number 12,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]\ndecimal-comma.txt:2: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a call to a name outside the function catalog is a default error",
+      "args": [
+        "unknown-function.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "unknown-function.txt:1: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented. [unknown-function]\nunknown-function.txt:2: error: sqared is a DMIS preprocessor name, not a PCM function name. Write the function as squared. [unknown-function]\nunknown-function.txt:3: error: and is a logical operator, not a PCM function name. Write it between two operands, as in a and b. [unknown-function]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a function name in the wrong case is a default error",
+      "args": [
+        "miscased-function.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "miscased-function.txt:1: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin. [miscased-function]\nmiscased-function.txt:2: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt. [miscased-function]\n",
+        "stderr": ""
+      }
     }
   ]
 }
