@@ -37,7 +37,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - release run without the CI-green gate job, its jobs limited to the public repository: green (release runs 49537922225, v0.5.0, and 49704988645, v0.6.0, 2026-12-15)
 - `make tag-ready` (CI dispatched on the mirror's `master` at the exact commit to tag): green on ubuntu-latest and windows-latest (run 49800391452, 2026-12-16). Its offline precondition checks (`check-scripts`, in `make verify`): green locally (2026-12-16)
 - `pcm-fmt` gates (acceptance, corpus pairs, linter agreement, coverage floor): green in CI, acceptance on ubuntu-latest and windows-latest (run 51275257785, 2026-12-23). The release workflow leaves `pcm-fmt` out on purpose.
-- `docs/fmt.md` examples (`check-docs`): green locally (2026-12-23); in CI, on ubuntu-latest and windows-latest: wired, unexercised
+- `docs/fmt.md` examples (`check-docs`): green in CI on ubuntu-latest and windows-latest (run 51336087408, 2026-12-23)
 
 ## Known debts
 
