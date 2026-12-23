@@ -200,12 +200,61 @@
       }
     },
     {
+      "name": "indent blocks by four spaces",
+      "args": [
+        "blocks.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "selectCase size\r\n    // the small one\r\n    case 1\r\n        total = 1\r\nendSelect\r\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "--indent sets the width",
+      "args": [
+        "--indent",
+        "2",
+        "blocks.txt"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "selectCase size\r\n  // the small one\r\n  case 1\r\n    total = 1\r\nendSelect\r\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "keep the indentation when a name starts with next inside a for, with a note",
+      "args": [
+        "-"
+      ],
+      "stdin": "for i = 1 to 2\r\n  nextRun = 1 \r\nnext i\r\n",
+      "expect": {
+        "exit": 0,
+        "stdout": "for i = 1 to 2\r\n  nextRun = 1\r\nnext i\r\n",
+        "stderr": "-:2: note: CALYPSO may count this line as a block line, because it starts with next. The whole file keeps its indentation.\n"
+      }
+    },
+    {
+      "name": "--indent without a whole number",
+      "args": [
+        "--indent",
+        "0",
+        "blocks.txt"
+      ],
+      "expect": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "--indent needs a whole number from 1 to 100.\nUsage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n"
+      }
+    },
+    {
       "name": "no input files",
       "args": [],
       "expect": {
         "exit": 2,
         "stdout": "",
-        "stderr": "No input files supplied.\nUsage: pcm-fmt [--write | --check] [--help] [--version] [--] FILE...\n"
+        "stderr": "No input files supplied.\nUsage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n"
       }
     },
     {
@@ -217,7 +266,7 @@
       "expect": {
         "exit": 2,
         "stdout": "",
-        "stderr": "Only one file can be printed. Use --write or --check for more than one.\nUsage: pcm-fmt [--write | --check] [--help] [--version] [--] FILE...\n"
+        "stderr": "Only one file can be printed. Use --write or --check for more than one.\nUsage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n"
       }
     },
     {
@@ -230,7 +279,7 @@
       "expect": {
         "exit": 2,
         "stdout": "",
-        "stderr": "--write and --check cannot be used together.\nUsage: pcm-fmt [--write | --check] [--help] [--version] [--] FILE...\n"
+        "stderr": "--write and --check cannot be used together.\nUsage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n"
       }
     },
     {
@@ -242,7 +291,7 @@
       "expect": {
         "exit": 2,
         "stdout": "",
-        "stderr": "--write needs a file to write to, and - is standard input.\nUsage: pcm-fmt [--write | --check] [--help] [--version] [--] FILE...\n"
+        "stderr": "--write needs a file to write to, and - is standard input.\nUsage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n"
       }
     },
     {
@@ -254,7 +303,7 @@
       "expect": {
         "exit": 2,
         "stdout": "",
-        "stderr": "Unknown option \"--fix\".\nUsage: pcm-fmt [--write | --check] [--help] [--version] [--] FILE...\n"
+        "stderr": "Unknown option \"--fix\".\nUsage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n"
       }
     },
     {
@@ -264,7 +313,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "Usage: pcm-fmt [--write | --check] [--help] [--version] [--] FILE...\n\npcm-fmt formats the whitespace of PCM scripts for ZEISS CALYPSO 2021. It changes whitespace only where that does not change what the script does. Without --write or --check it takes one file and prints the formatted script.\n\nA FILE of - reads standard input.\n\nOptions:\n  --write\n        Rewrite each file that changes, instead of printing it.\n  --check\n        List the files that would change, one path per line, and write nothing.\n  --help\n        Print this help and exit.\n  --version\n        Print the version and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nExit status: 0 on success, 1 if --check found a file that would change, 2 on a usage, input or formatting failure (2 wins).\n",
+        "stdout": "Usage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n\npcm-fmt formats the whitespace of PCM scripts for ZEISS CALYPSO 2021. It changes whitespace only where that does not change what the script does. Without --write or --check it takes one file and prints the formatted script.\n\nA FILE of - reads standard input.\n\nOptions:\n  --write\n        Rewrite each file that changes, instead of printing it.\n  --check\n        List the files that would change, one path per line, and write nothing.\n  --indent N\n        Indent each block by N spaces, 1 to 100, instead of 4.\n  --help\n        Print this help and exit.\n  --version\n        Print the version and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nExit status: 0 on success, 1 if --check found a file that would change, 2 on a usage, input or formatting failure (2 wins).\n",
         "stderr": ""
       }
     },

@@ -1,6 +1,9 @@
 package syntax
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // ExprKind names the kinds of expression nodes.
 type ExprKind string
@@ -44,6 +47,26 @@ type Expr struct {
 	// splits into a digit-led name, the sign, and a number; empty
 	// otherwise (quirk 85).
 	Exponent string
+}
+
+// The functions that open and close a function definition. Their names are
+// matched exact-case.
+const (
+	FunctionStart = "defineFunctionStart"
+	FunctionEnd   = "defineFunctionEnd"
+)
+
+// Calls reports whether the expression calls the named function anywhere,
+// the callee matched exact-case. A nil expression calls nothing.
+func (e *Expr) Calls(name string) bool {
+	if e == nil {
+		return false
+	}
+	if e.Kind == CallExpr && e.X.Kind == NameExpr && e.X.Text == name {
+		return true
+	}
+	return e.X.Calls(name) || e.Y.Calls(name) ||
+		slices.ContainsFunc(e.Args, func(arg *Expr) bool { return arg.Calls(name) })
 }
 
 // String renders the expression in a canonical fully grouped form: every

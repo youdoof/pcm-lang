@@ -1,0 +1,27 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+	// before everything
+size = 1
+if size == 1 then
+// in the if
+size = 2
+// last in the if
+else
+// in the else
+endif
+   // after the if
+selectCase size
+// about case 1
+// on two lines
+case 1
+// in case 1
+size = 3
+// still in case 1
+
+// about case 2
+case 2
+
+// about the default
+caseElse
+// last in the default
+endSelect
+  // the end

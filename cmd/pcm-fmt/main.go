@@ -6,13 +6,14 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 	"strings"
 
 	"pcm-lang/internal/format"
 	"pcm-lang/internal/source"
 )
 
-const usageLine = "Usage: pcm-fmt [--write | --check] [--help] [--version] [--] FILE..."
+const usageLine = "Usage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE..."
 
 const usage = usageLine + `
 
@@ -25,6 +26,8 @@ Options:
         Rewrite each file that changes, instead of printing it.
   --check
         List the files that would change, one path per line, and write nothing.
+  --indent N
+        Indent each block by N spaces, 1 to 100, instead of 4.
   --help
         Print this help and exit.
   --version
@@ -41,18 +44,24 @@ var version = "dev"
 var (
 	errHelp    = errors.New("help requested")
 	errVersion = errors.New("version requested")
+	errIndent  = errors.New("--indent needs a whole number from 1 to 100.")
 )
+
+// maxIndent bounds --indent, so a slip of the hand cannot ask for more spaces
+// than memory holds.
+const maxIndent = 100
 
 // stdinPath is the file argument that stands for standard input.
 const stdinPath = "-"
 
 type options struct {
 	write, check bool
+	indent       int
 	paths        []string
 }
 
 // formatter is format.Format, or a stand-in for it in a test.
-type formatter func(script string) (string, []format.Note, error)
+type formatter func(script string, indent int) (string, []format.Note, error)
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr, format.Format))
@@ -95,7 +104,7 @@ func formatFile(path string, opts options, stdin io.Reader, stdout, stderr io.Wr
 	if err != nil {
 		return false, err
 	}
-	formatted, notes, err := format(script)
+	formatted, notes, err := format(script, opts.indent)
 	if err != nil {
 		return false, err
 	}
@@ -126,9 +135,10 @@ func read(path string, stdin io.Reader) (string, source.Encoding, error) {
 }
 
 func parseArguments(args []string) (options, error) {
-	var opts options
+	opts := options{indent: format.DefaultIndent}
 	inOptions := true
-	for _, arg := range args {
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
 		switch {
 		case !inOptions || arg == stdinPath || !strings.HasPrefix(arg, "-"):
 			opts.paths = append(opts.paths, arg)
@@ -142,6 +152,15 @@ func parseArguments(args []string) (options, error) {
 			opts.write = true
 		case arg == "--check":
 			opts.check = true
+		case arg == "--indent":
+			if i++; i == len(args) {
+				return options{}, errIndent
+			}
+			width, err := strconv.Atoi(args[i])
+			if err != nil || width < 1 || width > maxIndent {
+				return options{}, errIndent
+			}
+			opts.indent = width
 		default:
 			return options{}, fmt.Errorf("Unknown option %q.", arg)
 		}

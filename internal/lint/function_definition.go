@@ -61,10 +61,10 @@ func (scan *functionDefinitionScan) visit(stmt *syntax.Stmt, path []defStep) {
 	if stmt.Kind != syntax.Assignment && stmt.Kind != syntax.Expression {
 		return
 	}
-	if scan.opener == nil && callsNamed(stmt.Value, "defineFunctionStart") {
+	if scan.opener == nil && stmt.Value.Calls(syntax.FunctionStart) {
 		scan.opener, scan.openPath = stmt, path
 	}
-	if scan.opener == nil || !callsNamed(stmt.Value, "defineFunctionEnd") {
+	if scan.opener == nil || !stmt.Value.Calls(syntax.FunctionEnd) {
 		return
 	}
 	if fork, enclosed := forkFrom(scan.openPath, path); !enclosed {
@@ -100,16 +100,4 @@ func forkFrom(openPath, path []defStep) (int, bool) {
 		}
 	}
 	return 0, true
-}
-
-// callsNamed reports whether the expression calls the named function
-// anywhere, the callee matched exact-case.
-func callsNamed(e *syntax.Expr, name string) bool {
-	found := false
-	walkExpr(e, false, func(node *syntax.Expr, _ bool) {
-		if node.Kind == syntax.CallExpr && node.X.Kind == syntax.NameExpr && node.X.Text == name {
-			found = true
-		}
-	})
-	return found
 }
