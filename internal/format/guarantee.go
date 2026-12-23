@@ -37,7 +37,8 @@ func firstBreach(before, after string) int {
 
 // onlyNeutralGapsDiffer reports whether after is the line with nothing
 // changed but its neutral gaps: spaces and tabs at its start, spaces and tabs
-// taken off its end, and only spaces in the gaps between its tokens.
+// taken off its end, and only spaces in the gaps between its tokens, or nothing
+// in one that closes.
 func onlyNeutralGapsDiffer(l line, gaps []gap, after string) bool {
 	before, at := l.text, 0
 	if l.indents {
@@ -51,7 +52,7 @@ func onlyNeutralGapsDiffer(l line, gaps []gap, after string) bool {
 		}
 		after = strings.TrimLeft(rest, gapBytes)
 		written := rest[:len(rest)-len(after)]
-		if written != before[g.start:g.end] && !isSpaces(written) {
+		if written != before[g.start:g.end] && (g.closes && written != "" || !g.closes && !isSpaces(written)) {
 			return false
 		}
 		at = g.end

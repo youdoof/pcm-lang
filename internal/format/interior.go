@@ -2,7 +2,6 @@ package format
 
 import (
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 	"unicode"
@@ -31,8 +30,11 @@ var (
 )
 
 // gap is the whitespace between two neighboring tokens of a line, as byte
-// offsets in the line.
-type gap struct{ start, end int }
+// offsets in the line. It is written as one space, or as nothing when it closes.
+type gap struct {
+	start, end int
+	closes     bool
+}
 
 // interior returns the neutral gaps between the line's tokens, in order. When
 // the line's whole interior is left alone it returns no gap, and the message
@@ -44,10 +46,10 @@ func interior(l line, paired bool) (gaps []gap, note string) {
 	if note := leftAlone(l.stmt, paired); note != "" || !isCommand(l.stmt) && !isHeader(l.stmt) {
 		return nil, note
 	}
-	gaps = append(operatorGaps(l), headerGaps(l)...)
+	gaps = slices.Concat(operatorGaps(l), headerGaps(l), bracketGaps(l.stmt.Tokens))
 	slices.SortFunc(gaps, func(a, b gap) int { return a.start - b.start })
 	first := l.stmt.Tokens[0]
-	if len(gaps) > 0 && gaps[0] == (gap{tokenEnd(first), tokenEnd(first)}) && syntax.StartsStatement(first.Text) {
+	if len(gaps) > 0 && gaps[0] == (gap{start: tokenEnd(first), end: tokenEnd(first)}) && syntax.StartsStatement(first.Text) {
 		return nil, fmt.Sprintf(gluedWordNote, first.Text)
 	}
 	return gaps, ""
@@ -128,18 +130,18 @@ func headerGaps(l line) []gap {
 		return nil
 	}
 	tokens := l.stmt.Tokens
-	gaps := []gap{{tokenEnd(tokens[0]), tokens[1].Pos}}
+	gaps := []gap{{start: tokenEnd(tokens[0]), end: tokens[1].Pos}}
 	for i, tok := range tokens[1:] {
 		if tok.Role != syntax.KeywordRole {
 			continue
 		}
 		left := tokens[i]
-		before := gap{tokenEnd(left), tok.Pos}
+		before := gap{start: tokenEnd(left), end: tok.Pos}
 		if before.start < before.end || l.stmt.Kind == syntax.If && !endsInName(left) {
 			gaps = append(gaps, before)
 		}
 		if l.stmt.Kind == syntax.For && tokenEnd(tok) < tokens[i+2].Pos {
-			gaps = append(gaps, gap{tokenEnd(tok), tokens[i+2].Pos})
+			gaps = append(gaps, gap{start: tokenEnd(tok), end: tokens[i+2].Pos})
 		}
 	}
 	return gaps
@@ -163,12 +165,8 @@ func blankCounts(value []syntax.Token) bool {
 // quote and a bracket are none.
 func endsInName(tok syntax.Token) bool {
 	end := tok.Text[len(tok.Text)-1]
-	return end != '"' && end != ')' && end != ']' && !number.MatchString(tok.Text)
+	return end != '"' && end != ')' && end != ']' && !numberSpelling.MatchString(tok.Text)
 }
-
-// number matches a number as one token, with a whole exponent such as 1e5 or
-// without one.
-var number = regexp.MustCompile(`^[0-9.]+([eEdD][0-9]+)?$`)
 
 // operatorGaps lists the gaps around the = of an assignment, and around each
 // operator, and and or included, between two operands.
@@ -185,7 +183,7 @@ func operatorGaps(l line) []gap {
 			continue
 		}
 		left, right := tokens[i-1], tokens[i+1]
-		before, after := gap{tokenEnd(left), tok.Pos}, gap{tokenEnd(tok), right.Pos}
+		before, after := gap{start: tokenEnd(left), end: tok.Pos}, gap{start: tokenEnd(tok), end: right.Pos}
 		switch {
 		case assigns && l.stmt.Kind == syntax.For && blankCounts(tokens[i+1:]):
 		case assigns:
@@ -219,10 +217,14 @@ func mayBeExponent(left, operator syntax.Token) bool {
 
 func startsWithDigit(text string) bool { return text[0] >= '0' && text[0] <= '9' }
 
-// spaceGaps writes one space in each of the gaps.
+// spaceGaps writes one space in each of the gaps, or nothing in one that closes.
 func spaceGaps(text string, gaps []gap) string {
 	for _, g := range slices.Backward(gaps) {
-		text = text[:g.start] + " " + text[g.end:]
+		space := " "
+		if g.closes {
+			space = ""
+		}
+		text = text[:g.start] + space + text[g.end:]
 	}
 	return text
 }

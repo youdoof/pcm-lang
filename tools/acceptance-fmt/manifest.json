@@ -260,6 +260,18 @@
       }
     },
     {
+      "name": "tidy commas, padding and calls, and keep the padding that may count",
+      "args": [
+        "-"
+      ],
+      "stdin": "total = max ( first ,second )\r\nrest = list[ 1 ] + ( not ready ) + ( 1e-5 )\r\n",
+      "expect": {
+        "exit": 0,
+        "stdout": "total = max(first, second)\r\nrest = list[1] + ( not ready) + ( 1e-5 )\r\n",
+        "stderr": ""
+      }
+    },
+    {
       "name": "a line left alone does not change the status of --check",
       "args": [
         "--check",
