@@ -9,7 +9,8 @@ import (
 
 // Role names what a token does in its line. The parser records it as it
 // consumes the token, so no caller has to work it out from the tree. A token
-// with no role is a name, a literal, or a dot.
+// with no role is a name, a literal, a dot, a jump label's text, or the colon
+// after it.
 type Role string
 
 const (
@@ -87,7 +88,14 @@ func (stmt *Stmt) hasTrees() bool {
 	case For:
 		return stmt.ForFault == ForSound
 	case Case:
-		return len(stmt.Parts) > 0 &&
+		// A match list with n commas has n+1 matches; an empty one has no part.
+		commas := 0
+		for _, tok := range stmt.tokens {
+			if tok.role == MatchCommaRole {
+				commas++
+			}
+		}
+		return len(stmt.Parts) == commas+1 &&
 			!slices.ContainsFunc(stmt.Parts, func(part CasePart) bool { return !part.Parsed() })
 	case Goto:
 		return stmt.Label != ""
@@ -95,17 +103,22 @@ func (stmt *Stmt) hasTrees() bool {
 	return true
 }
 
-// slot is a trimmed part of a statement's text and its byte offset there.
+// slot is a part of a statement's text and its byte offset there.
 type slot struct {
 	text string
 	pos  int
 }
 
-// part returns the trimmed slot written from from up to to.
+// cut returns the slot written from from up to to.
+func (s slot) cut(from, to int) slot {
+	return slot{s.text[from:to], s.pos + from}
+}
+
+// part is cut with the white space around the text trimmed off.
 func (s slot) part(from, to int) slot {
-	text := s.text[from:to]
-	blank := len(text) - len(strings.TrimLeftFunc(text, unicode.IsSpace))
-	return slot{strings.TrimSpace(text), s.pos + from + blank}
+	cut := s.cut(from, to)
+	blank := len(cut.text) - len(strings.TrimLeftFunc(cut.text, unicode.IsSpace))
+	return slot{strings.TrimSpace(cut.text), cut.pos + blank}
 }
 
 // lex tokenizes the slot, with the tokens' offsets counted as the slot's is.

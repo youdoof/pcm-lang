@@ -84,7 +84,7 @@ func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 		isWord = false
 	}
 	if isWord {
-		stmt.tokens = []token{slot{text: text}.token(0, len(word), KeywordRole)}
+		stmt.tokens = []token{slot{text: text}.token(0, len(written), KeywordRole)}
 		switch word {
 		case "if":
 			p.openIf(stmt, rest)

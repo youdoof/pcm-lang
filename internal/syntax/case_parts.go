@@ -60,7 +60,7 @@ func (stmt *Stmt) parseCasePart(match slot) CasePart {
 		!letterBefore(text, at) && !letterAt(text, at+2) {
 		stmt.addTokens(match.keyword(at, "to"))
 		return CasePart{Text: text, Kind: CaseRange,
-			Lo: stmt.parseSlot(match.part(0, at)), Hi: stmt.parseSlot(match.part(at+2, len(text)))}
+			Lo: stmt.parseSlot(match.cut(0, at)), Hi: stmt.parseSlot(match.cut(at+2, len(text)))}
 	}
 	words := wordOffsets(lower, "is")
 	if len(words) == 0 {
@@ -69,7 +69,7 @@ func (stmt *Stmt) parseCasePart(match slot) CasePart {
 	part := CasePart{Text: text, Kind: CaseIs}
 	if words[0] == 0 && len(words) == 1 {
 		stmt.addTokens(match.token(0, 2, KeywordRole))
-		part.Value = stmt.parseIsComparison(match.part(2, len(text)))
+		part.Value = stmt.parseIsComparison(match.cut(2, len(text)))
 	}
 	return part
 }

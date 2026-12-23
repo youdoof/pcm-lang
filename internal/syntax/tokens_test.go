@@ -135,6 +135,9 @@ func TestFullyParsed(t *testing.T) {
 		{line: "case 1, 2 to b +", openers: []string{"selectCase x"}},
 		{line: "case", openers: []string{"selectCase x"}},
 		{line: "case 1"},
+		{line: "case 1,, 2", openers: []string{"selectCase x"}},
+		{line: "case 1,", openers: []string{"selectCase x"}},
+		{line: "case ,1", openers: []string{"selectCase x"}},
 
 		// Degraded, but the line itself is fine.
 		{line: "for i = 1 to 5", want: true},
@@ -166,6 +169,7 @@ func TestFullyParsed(t *testing.T) {
 		{line: "goto"},
 		{line: "elseif x"},
 		{line: "10", want: true},
+		{line: "aȺ", want: true}, // one byte longer in lower case
 
 		// Only a space or a tab is a gap.
 		{line: "x =\u00a0"},
@@ -204,5 +208,19 @@ func TestNoTokensForAMiscutKeyword(t *testing.T) {
 		if stmt := parseLine(line, "selectCase x"); stmt.Tokens != nil || stmt.FullyParsed {
 			t.Errorf("%q gives tokens %s", line, showTokens(stmt.Tokens))
 		}
+	}
+}
+
+// The text around a case line's to, and after its is, is parsed as written: a
+// no-break space there is part of a name, not a blank.
+func TestCasePartKeepsANoBreakSpace(t *testing.T) {
+	for line, name := range map[string]string{"case 1 to \u00a0b": "\u00a0b", "case b\u00a0to 5": "b\u00a0"} {
+		part := parseLine(line, "selectCase x").Parts[0]
+		if got := part.Exprs(); got[0].Text != name && got[1].Text != name {
+			t.Errorf("%q reads %q and %q, want the name %q", line, got[0], got[1], name)
+		}
+	}
+	if part := parseLine("case is \u00a0> 3", "selectCase x").Parts[0]; part.Parsed() {
+		t.Error("an is with a no-break space before its operator has a tree")
 	}
 }
