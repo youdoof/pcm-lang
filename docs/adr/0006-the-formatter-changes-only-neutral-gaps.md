@@ -2,8 +2,14 @@
 
 `pcm-fmt` changes whitespace only at a **neutral gap**: a place on an explicit
 list where evidence says whitespace carries no meaning. Every other gap stays
-byte-identical. Each run checks, before it writes anything, that the output has
-the same tokens as the input and differs from it only at listed gaps.
+byte-identical. Each run checks, before it writes anything, that the output
+differs from the input only at listed gaps, that every statement keeps its kind,
+and that every part of a statement keeps its tokens.
+
+The tokens are compared part by part: a target, a value, a condition, or one
+field of a `for` header. Whole lines would not do. `x=-12` holds `=-` as one
+token until the assignment is split off, and `5( 3 )` keeps its tokens as
+`5(3)` but becomes a jump label.
 
 The usual formatter guarantee, that the output lexes to the same tokens, is not
 enough for PCM. **Observed in CALYPSO:** `case a + 1` did not match and warned
@@ -17,6 +23,7 @@ could still change what a script does.
 - **Token identity alone.** Rejected for the reason above.
 - **Repair harmful spacing too**, such as `)and(` to `) and (`. Rejected. It
   changes what the script does, and reporting such lines is the linter's job.
+  If they are ever repaired automatically, the linter does that too.
 
 ## Consequences
 
