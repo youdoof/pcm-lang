@@ -29,22 +29,26 @@ var (
 	blockPrefixes     = []string{"next", "until", "case", "endSelect"}
 )
 
-// gap is the whitespace between two neighboring tokens of a line, as byte
-// offsets in the line. It is written as one space, or as nothing when it closes.
+// gap is the whitespace between two neighboring tokens of a line, or between
+// the last one and a comment, as byte offsets in the line. It is written as one space, or as nothing when it closes.
 type gap struct {
 	start, end int
 	closes     bool
 }
 
-// interior returns the neutral gaps between the line's tokens, in order. When
-// the line's whole interior is left alone it returns no gap, and the message
-// that says so unless the line needs none. paired is the block check's verdict.
+// interior returns the neutral gaps between the line's tokens, and the one
+// before a glued comment, in order. When the line's whole interior is left
+// alone it returns no gap, and the message that says so unless the line needs
+// none. paired is the block check's verdict.
 func interior(l line, paired bool) (gaps []gap, note string) {
 	if !l.indents || l.stmt == nil || l.stmt.Kind == syntax.Case {
 		return nil, ""
 	}
-	if note := leftAlone(l.stmt, paired); note != "" || !isCommand(l.stmt) && !isHeader(l.stmt) {
+	if note := leftAlone(l.stmt, paired); note != "" {
 		return nil, note
+	}
+	if !isCommand(l.stmt) && !isHeader(l.stmt) {
+		return commentGap(l), ""
 	}
 	gaps = slices.Concat(operatorGaps(l), headerGaps(l), bracketGaps(l.stmt.Tokens))
 	slices.SortFunc(gaps, func(a, b gap) int { return a.start - b.start })
@@ -52,7 +56,19 @@ func interior(l line, paired bool) (gaps []gap, note string) {
 	if len(gaps) > 0 && gaps[0] == (gap{start: tokenEnd(first), end: tokenEnd(first)}) && syntax.StartsStatement(first.Text) {
 		return nil, fmt.Sprintf(gluedWordNote, first.Text)
 	}
-	return gaps, ""
+	return append(gaps, commentGap(l)...), ""
+}
+
+// commentGap returns the place for a space before a comment glued to the
+// line's last token, or nothing. The comment is cut off before the line is
+// read, so the space reaches no statement. A gap already there stays as
+// written, whatever its width.
+func commentGap(l line) []gap {
+	end := tokenEnd(l.stmt.Tokens[len(l.stmt.Tokens)-1])
+	if !strings.HasPrefix(l.text[end:], "//") {
+		return nil
+	}
+	return []gap{{start: end, end: end}}
 }
 
 // leftAlone returns the note on a statement whose whole interior is left
