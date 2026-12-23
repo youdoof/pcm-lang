@@ -11,13 +11,14 @@ import (
 
 // The notes on a line whose whole interior is left alone.
 const (
-	keptSpacing   = " The spacing inside it is left as written."
-	unreadNote    = "This line cannot be read in full, or a gap in it holds something other than spaces and tabs." + keptSpacing
-	openQuoteNote = "This line ends inside a quote." + keptSpacing + " So is the whitespace at its end."
-	digitNote     = "This line starts with a digit, so without its spaces it could become a jump label." + keptSpacing
-	tabNote       = "The tab after this %s may stop the line from being a %s." + keptSpacing
-	prefixNote    = "CALYPSO may read this line as a %[1]s line, because it starts with %[1]s." + keptSpacing
-	gluedWordNote = "With a space after it, the %s at the start of this line could become a statement word." + keptSpacing
+	keptSpacing    = " The spacing inside it is left as written."
+	unreadNote     = "This line cannot be read in full, or a gap in it holds something other than spaces and tabs." + keptSpacing
+	openQuoteNote  = "This line ends inside a quote." + keptSpacing + " So is the whitespace at its end."
+	digitNote      = "This line starts with a digit, so without its spaces it could become a jump label." + keptSpacing
+	tabNote        = "The tab after this %s may stop the line from being a %s." + keptSpacing
+	prefixNote     = "CALYPSO may read this line as a %[1]s line, because it starts with %[1]s." + keptSpacing
+	gluedSignsNote = "Two signs follow the = of this line, and with a space before them they could read as one operator." + keptSpacing
+	gluedWordNote  = "With a space after it, the %s at the start of this line could become a statement word." + keptSpacing
 )
 
 // CALYPSO may read a line as one of these statements by the letters it starts
@@ -44,7 +45,7 @@ func interior(l line, paired bool) (gaps []gap, note string) {
 	}
 	gaps = operatorGaps(l)
 	first := l.stmt.Tokens[0]
-	if len(gaps) > 0 && gaps[0] == (gap{end(first), end(first)}) && syntax.StartsStatement(first.Text) {
+	if len(gaps) > 0 && gaps[0] == (gap{tokenEnd(first), tokenEnd(first)}) && syntax.StartsStatement(first.Text) {
 		return nil, fmt.Sprintf(gluedWordNote, first.Text)
 	}
 	return gaps, ""
@@ -60,8 +61,10 @@ func leftAlone(stmt *syntax.Stmt, paired bool) string {
 		return fmt.Sprintf(tabNote, "if", "condition")
 	case stmt.Kind == syntax.For && strings.HasPrefix(stmt.Text[len("for"):], "\t"):
 		return fmt.Sprintf(tabNote, "for", "loop")
-	case !stmt.FullyParsed || slices.ContainsFunc(stmt.Tokens, holdsOddBlank) || holdsGluedSigns(stmt.Tokens):
+	case !stmt.FullyParsed || slices.ContainsFunc(stmt.Tokens, holdsOddBlank):
 		return unreadNote
+	case holdsGluedSigns(stmt.Tokens):
+		return gluedSignsNote
 	case !isCommand(stmt):
 		return ""
 	case startsWithDigit(stmt.Text):
@@ -90,7 +93,7 @@ func holdsOddBlank(tok syntax.Token) bool {
 // one unknown operator.
 func holdsGluedSigns(tokens []syntax.Token) bool {
 	for i, tok := range tokens[1:] {
-		if tok.Role == syntax.SignRole && tokens[i].Role == syntax.SignRole && end(tokens[i]) == tok.Pos {
+		if tok.Role == syntax.SignRole && tokens[i].Role == syntax.SignRole && tokenEnd(tokens[i]) == tok.Pos {
 			return true
 		}
 	}
@@ -117,7 +120,7 @@ func operatorGaps(l line) []gap {
 			continue
 		}
 		left, right := tokens[i-1], tokens[i+1]
-		before, after := gap{end(left), tok.Pos}, gap{end(tok), right.Pos}
+		before, after := gap{tokenEnd(left), tok.Pos}, gap{tokenEnd(tok), right.Pos}
 		switch {
 		case assigns:
 			gaps = append(gaps, before, after)
@@ -134,16 +137,18 @@ func operatorGaps(l line) []gap {
 	return gaps
 }
 
-func end(tok syntax.Token) int { return tok.Pos + len(tok.Text) }
+func tokenEnd(tok syntax.Token) int { return tok.Pos + len(tok.Text) }
 
 // isSpaces reports whether text is one or more spaces.
 func isSpaces(text string) bool { return text != "" && strings.Trim(text, " ") == "" }
 
-// mayBeExponent reports a + or - after a name that starts with a digit, as in
-// 1e -5, where it may be the sign of a number's exponent.
+// mayBeExponent reports a + or - after digits that end in an exponent letter,
+// as in 1e -5, where it may be the sign of that exponent. The number 1e5 has
+// its whole exponent.
 func mayBeExponent(left, operator syntax.Token) bool {
-	return (operator.Text == "-" || operator.Text == "+") && startsWithDigit(left.Text) &&
-		strings.Trim(left.Text, "0123456789.") != ""
+	digits := strings.TrimRight(left.Text, "eEdD")
+	return (operator.Text == "-" || operator.Text == "+") && digits != "" && len(digits) == len(left.Text)-1 &&
+		strings.Trim(digits, "0123456789.") == ""
 }
 
 func startsWithDigit(text string) bool { return text[0] >= '0' && text[0] <= '9' }
