@@ -44,7 +44,7 @@ Exit statuses: `0` when no file had an error, `1` when any file had an error, `2
 
 ## Compatibility
 
-From v1.0.0 on, `pcm-lint` keeps a fixed surface that scripts and other tools can rely on, and each release number says what may have changed.
+From v1.0.0 on, `pcm-lint` keeps a fixed surface that scripts and other tools can rely on, and each release number says what may have changed. It shares its version number with the formatter, [`pcm-fmt`](fmt.md#compatibility), so a release may change only one of the two tools.
 
 These stay the same until the next major release:
 

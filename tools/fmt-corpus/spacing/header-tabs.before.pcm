@@ -1,0 +1,6 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+if	x==1then
+y=1
+endif
+for	i=1 to 5
+next i

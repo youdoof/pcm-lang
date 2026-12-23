@@ -11,10 +11,11 @@ with-tools = tmp=$$(mktemp -d); pcm_lint="$$tmp/pcm-lint"; pcm_fmt="$$tmp/pcm-fm
 	go build -o "$$pcm_lint" ./cmd/pcm-lint && go build -o "$$pcm_fmt" ./cmd/pcm-fmt && $(1); \
 	status=$$?; rm -rf "$$tmp"; exit $$status
 
-# Shape-check the guide, then run each of its example pairs against a fresh
-# build and fail on any output that differs from the guide's, exactly.
+# Shape-check the linter guide, then run each example of both guides against a
+# fresh build and fail on any output that differs from the guide's, exactly.
 check-docs:
-	@$(call with-tools,go run ./cmd/docscheck --exe "$$pcm_lint" docs/lint.md)
+	@$(call with-tools,go run ./cmd/docscheck --exe "$$pcm_lint" docs/lint.md && \
+		go run ./cmd/docscheck --fmt "$$pcm_fmt" docs/fmt.md)
 
 check-fmt:
 	@files="$$(gofmt -l .)" || exit 1; \

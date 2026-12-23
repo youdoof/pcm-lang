@@ -1,0 +1,6 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+x = ( ( a+b )*c )
+x = max( a,(	b ),d )
+x = pi( )
+PX[ i+1 ] = 2
+x = ( 1e-5*2 )

@@ -1,0 +1,4 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+x = ( not a)
+x = ( -a)
+x = PX[ -i]

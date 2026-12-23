@@ -1,10 +1,16 @@
-// Command docscheck asserts the document shape of the linter guide: every
+// Command docscheck checks the two user guides against the code.
+//
+// For the linter guide it asserts the document shape: every
 // rule section names a finding kind from the fixed set and declares exactly
 // one evidence statement, and the guide's check-name lines match the linter's
 // check table one-to-one. Whether a label is adequate stays a review
 // judgement; the checker asserts shape only. With --exe it also runs every
 // guide example pair against that pcm-lint binary and fails on any pair whose
 // output differs from the build's stdout.
+//
+// For the formatter guide, chosen with --fmt, it runs every example against
+// that pcm-fmt binary and fails on any difference in the formatted script or
+// the notes, and on any script in the guide that is not part of an example.
 package main
 
 import (
@@ -85,38 +91,27 @@ func checkTable() []string {
 }
 
 func main() {
-	exe := flag.String("exe", "", "pcm-lint binary to run the guide's example pairs against")
+	lintExe := flag.String("exe", "", "pcm-lint binary to run the linter guide's example pairs against")
+	fmtExe := flag.String("fmt", "", "pcm-fmt binary to run the formatter guide's examples against")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: docscheck [--exe PCM-LINT] GUIDE.md")
+		fmt.Fprintln(os.Stderr, "Usage: docscheck [--exe PCM-LINT] LINTER-GUIDE.md\n       docscheck --fmt PCM-FMT FORMATTER-GUIDE.md")
 	}
 	flag.Parse()
-	if flag.NArg() != 1 {
+	if flag.NArg() != 1 || *lintExe != "" && *fmtExe != "" {
 		flag.Usage()
 		os.Exit(2)
 	}
 	guide := flag.Arg(0)
 	data, err := os.ReadFile(guide)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(2)
+		fatal(err)
 	}
-	doc := string(data)
-	failures := checkDocs(guide, doc)
-	failures = append(failures, checkNames(guide, doc, checkTable())...)
-	if *exe != "" {
-		abs, err := filepath.Abs(*exe)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(2)
-		}
-		pairs, problems := examplePairs(doc)
-		for _, problem := range problems {
-			failures = append(failures, fmt.Sprintf("%s:%d: %s", guide, problem.Line, problem.Msg))
-		}
-		failures = append(failures, checkExamples(guide, pairs, runExe(abs))...)
-		if len(failures) == 0 {
-			fmt.Printf("%s: %d example pairs match the build\n", guide, len(pairs))
-		}
+	var failures []string
+	var matched string
+	if *fmtExe != "" {
+		failures, matched = checkFormatGuide(guide, string(data), runFormat(absolute(*fmtExe)))
+	} else {
+		failures, matched = checkLintGuide(guide, string(data), *lintExe)
 	}
 	for _, failure := range failures {
 		fmt.Fprintln(os.Stderr, failure)
@@ -124,4 +119,39 @@ func main() {
 	if len(failures) > 0 {
 		os.Exit(1)
 	}
+	fmt.Print(matched)
+}
+
+// checkLintGuide returns the linter guide's failures, and the line to print
+// when there are none. Without a binary it runs no example.
+func checkLintGuide(guide, doc, exe string) (failures []string, matched string) {
+	failures = append(checkDocs(guide, doc), checkNames(guide, doc, checkTable())...)
+	if exe == "" {
+		return failures, ""
+	}
+	pairs, problems := examplePairs(doc)
+	failures = append(failures, problemLines(guide, problems)...)
+	failures = append(failures, checkExamples(guide, pairs, runLint(absolute(exe)))...)
+	return failures, fmt.Sprintf("%s: %d example pairs match the build\n", guide, len(pairs))
+}
+
+func problemLines(guide string, problems []blockProblem) []string {
+	var lines []string
+	for _, problem := range problems {
+		lines = append(lines, fmt.Sprintf("%s:%d: %s", guide, problem.Line, problem.Msg))
+	}
+	return lines
+}
+
+func absolute(path string) string {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		fatal(err)
+	}
+	return abs
+}
+
+func fatal(err error) {
+	fmt.Fprintln(os.Stderr, err)
+	os.Exit(2)
 }

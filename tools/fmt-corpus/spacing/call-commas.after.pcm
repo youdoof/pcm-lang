@@ -1,0 +1,4 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+x = max(a, b, c)
+x = max(a, -1, not b)
+message("a , b", c)

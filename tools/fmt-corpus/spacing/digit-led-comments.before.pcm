@@ -1,0 +1,6 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+5x=1//c
+12//c
+5(a+b)//c
+5( 3 )//c
+12   //the gap before this stays
