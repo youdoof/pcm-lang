@@ -1,7 +1,6 @@
 package lint
 
 import (
-	"regexp"
 	"strings"
 
 	"pcm-lang/internal/syntax"
@@ -90,10 +89,6 @@ func nextIndex(closing string) string {
 	return strings.TrimSpace(closing[len(forBlock.closing):])
 }
 
-// toAfterBracket matches a to written straight after a closing bracket. The
-// bracket ends the start value, so the to is the keyword.
-var toAfterBracket = regexp.MustCompile(`(?i)([)\]])(to(?:[\s(]|$))`)
-
 // forHeaderIndex extracts the index text from a structurally recognizable for
 // header. A usable index name is not required to recognize the boundary.
 func forHeaderIndex(header string) string {
@@ -102,7 +97,7 @@ func forHeaderIndex(header string) string {
 	if !found || len(indices) != 1 || strings.HasPrefix(rangeText, "=") {
 		return ""
 	}
-	values := strings.Fields(toAfterBracket.ReplaceAllString(rangeText, "$1 $2"))
+	values := strings.Fields(rangeText)
 	for i := 1; i < len(values); i++ {
 		word := strings.ToLower(values[i])
 		hasFollowingValue := i < len(values)-1

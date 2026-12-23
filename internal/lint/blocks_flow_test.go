@@ -230,16 +230,6 @@ func TestTerminatorMismatchOverTheTree(t *testing.T) {
 			want:   []Finding{{1, Error, "Missing next for this for block.", CheckUnclosedBlock}},
 		},
 		{
-			name:   "missing next after a to glued to a group",
-			source: "for i = (1)to 5\n",
-			want:   []Finding{{1, Error, "Missing next for this for block.", CheckUnclosedBlock}},
-		},
-		{
-			name:   "mismatched next index after a to between brackets",
-			source: "for i=a[1]TO(5)\nnext j\n",
-			want:   []Finding{{2, Error, "Expected index i after next to match this for block.", CheckNextIndexMismatch}},
-		},
-		{
 			name:   "missing endSelect",
 			source: "selectCase x\n",
 			want:   []Finding{{1, Error, "Missing endSelect for this selectCase block.", CheckUnclosedBlock}},
