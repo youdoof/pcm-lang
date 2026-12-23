@@ -157,8 +157,8 @@ func isHeader(stmt *syntax.Stmt) bool {
 // one, before then, and around to and step.
 //
 // A then written straight after a name stays there, because the name may be a
-// longer one that holds it, such as strengthen. A to or step is split from a
-// bracket only. Straight beside anything else it stays there.
+// longer one that holds it, such as strengthen. A to or step with no space on
+// a side stays that way.
 func headerGaps(l line) []gap {
 	if !isHeader(l.stmt) {
 		return nil
@@ -171,15 +171,11 @@ func headerGaps(l line) []gap {
 		}
 		left := tokens[i]
 		before := gap{start: tokenEnd(left), end: tok.Pos}
-		if before.start < before.end || closesBracket(left) || l.stmt.Kind == syntax.If && !endsInName(left) {
+		if before.start < before.end || l.stmt.Kind == syntax.If && !endsInName(left) {
 			gaps = append(gaps, before)
 		}
-		if l.stmt.Kind != syntax.For {
-			continue
-		}
-		right := tokens[i+2]
-		if after := (gap{start: tokenEnd(tok), end: right.Pos}); after.start < after.end || right.Text == "(" {
-			gaps = append(gaps, after)
+		if l.stmt.Kind == syntax.For && tokenEnd(tok) < tokens[i+2].Pos {
+			gaps = append(gaps, gap{start: tokenEnd(tok), end: tokens[i+2].Pos})
 		}
 	}
 	return gaps
@@ -204,10 +200,9 @@ func keepsGapsAroundAssignment(after []syntax.Token) bool {
 // endsInName reports a name, or a digit-led one such as 5foo. A number, a
 // quote and a bracket are none.
 func endsInName(tok syntax.Token) bool {
-	return !strings.HasSuffix(tok.Text, `"`) && !closesBracket(tok) && !numberSpelling.MatchString(tok.Text)
+	end := tok.Text[len(tok.Text)-1]
+	return end != '"' && end != ')' && end != ']' && !numberSpelling.MatchString(tok.Text)
 }
-
-func closesBracket(tok syntax.Token) bool { return tok.Text == ")" || tok.Text == "]" }
 
 // operatorGaps lists the gaps around the = of an assignment, and around each
 // operator, and and or included, between two operands.

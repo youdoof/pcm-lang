@@ -121,7 +121,7 @@ size = list[i + 1]
 
 ### Block headers
 
-One space goes after `if`, `for`, `until` and `selectCase`, after a `next` that closes a loop, and before `then`. Spaces beside `to` and `step` become one. A `then` written straight after a number, a quote or a closing bracket is split from it. One written after a letter stays there, because it may be the end of a longer name, such as `strengthen`. A `to` or `step` is split from a bracket, but not from a sign or a quote: `1 to-1` stays that way. One written straight after a number leaves the whole line alone; see [Lines left alone](#lines-left-alone-with-a-note).
+One space goes after `if`, `for`, `until` and `selectCase`, after a `next` that closes a loop, and before `then`. Spaces beside `to` and `step` become one. A `then` written straight after a number, a quote or a closing bracket is split from it. One written after a letter stays there, because it may be the end of a longer name, such as `strengthen`. A `to` or `step` with nothing between it and a bracket, as in `(1)to(5)`, stays that way too.
 
 ```text
 for   i=1  to  count   step 2
@@ -129,9 +129,6 @@ if   list[i]>=5then
 total=total+i
 endif
 next   i
-for i=(1)to(5)step(2)
-total=total+i
-next i
 ```
 
 ```text
@@ -140,12 +137,9 @@ for i = 1 to count step 2
         total = total + i
     endif
 next i
-for i = (1) to (5) step (2)
-    total = total + i
-next i
 ```
 
-**Observed in CALYPSO:** `for gg = 1 to 3` and `for tt=1 to 3` each ran three passes (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08); see [Count with `for`](reference/control-flow.md#count-with-for). That CALYPSO ignores the whitespace at the other places is unverified (not verified on an installed 2021 build). So is that a split `then`, `to` or `step` reads like a glued one (not verified on an installed 2021 build).
+**Observed in CALYPSO:** `for gg = 1 to 3` and `for tt=1 to 3` each ran three passes (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08); see [Count with `for`](reference/control-flow.md#count-with-for). That CALYPSO ignores the whitespace at the other places is unverified (not verified on an installed 2021 build). So is that a split `then` reads like a glued one (not verified on an installed 2021 build).
 
 ### Indentation
 
