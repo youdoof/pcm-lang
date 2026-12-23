@@ -16,7 +16,7 @@ const forFieldMessage = "The %s value of this for header, %s, is not one express
 // header's fields are not the ones written, so quirk 5 speaks for it alone
 // and every other check on the header yields.
 func forHeaderShifted(stmt *syntax.Stmt) bool {
-	return stmt.Kind == syntax.For && forHeaderSplitShifted(forHeaderText(stmt.Text))
+	return stmt.Kind == syntax.For && syntax.ForSplitShifted(forHeaderText(stmt.Text))
 }
 
 // forHeaderUnits returns a sound for header's field trees in written order

@@ -22,63 +22,9 @@ const forHeaderSplitMessage = "This for header's split at the first to and the f
 func forHeaderSplitFindings(tree *syntax.Tree) []Finding {
 	var findings []Finding
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
-		if stmt.Kind == syntax.For && forHeaderSplitShifted(forHeaderText(stmt.Text)) {
+		if stmt.Kind == syntax.For && syntax.ForSplitShifted(forHeaderText(stmt.Text)) {
 			findings = append(findings, Finding{stmt.Line, Warning, forHeaderSplitMessage, CheckForHeaderSplit})
 		}
 	})
 	return findings
-}
-
-// forHeaderSplitShifted reports whether the header's first to or first
-// step, searched over the whole header and case folded, is not the keyword
-// the header writes: the one a strict parse takes, or, for a header the
-// strict parse rejects, the first whole word outside quoted text.
-func forHeaderSplitShifted(header string) bool {
-	to, step, strict := syntax.ForKeywords(header)
-	if !strict {
-		masked, _ := maskStrings(header)
-		to, step = wordIndexFold(masked, "to"), wordIndexFold(masked, "step")
-	}
-	return indexFold(header, "to") != to || indexFold(header, "step") != step
-}
-
-// wordIndexFold returns the byte offset of the first ASCII case-folded
-// match of the lowercase word in text that stands as a whole word, with no
-// name character on either side, or -1.
-func wordIndexFold(text, word string) int {
-	for i := 0; i+len(word) <= len(text); i++ {
-		if !asciiLowerEqual(text[i:i+len(word)], word) {
-			continue
-		}
-		if (i == 0 || !isNameByte(text[i-1])) && (i+len(word) == len(text) || !isNameByte(text[i+len(word)])) {
-			return i
-		}
-	}
-	return -1
-}
-
-// indexFold returns the byte offset of the first ASCII case-folded match of
-// the lowercase word in text, or -1.
-func indexFold(text, word string) int {
-	for i := 0; i+len(word) <= len(text); i++ {
-		if asciiLowerEqual(text[i:i+len(word)], word) {
-			return i
-		}
-	}
-	return -1
-}
-
-// asciiLowerEqual reports whether text, folded to ASCII lower case, equals
-// the lowercase word of the same length.
-func asciiLowerEqual(text, word string) bool {
-	for i := 0; i < len(text); i++ {
-		c := text[i]
-		if 'A' <= c && c <= 'Z' {
-			c += 'a' - 'A'
-		}
-		if c != word[i] {
-			return false
-		}
-	}
-	return true
 }

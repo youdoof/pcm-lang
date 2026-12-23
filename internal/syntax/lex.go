@@ -27,6 +27,8 @@ type token struct {
 	exponent string
 	// pos is the token's byte offset in the lexed text.
 	pos int
+	// role is what the token does, set as the parser consumes it.
+	role Role
 }
 
 func isDigit(c byte) bool { return c >= '0' && c <= '9' }

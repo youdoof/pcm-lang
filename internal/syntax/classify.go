@@ -20,14 +20,15 @@ func leadingWord(text string) (word string, rest string, ok bool) {
 	return "", "", false
 }
 
-func classifyGoto(stmt *Stmt, rest string) {
+func classifyGoto(stmt *Stmt, rest slot) {
 	stmt.Kind = Goto
-	switch tokens := scriptTokens(rest); len(tokens) {
+	switch tokens := scriptTokens(rest.text); len(tokens) {
 	case 0:
 		stmt.addDiag("goto without a target")
 	case 1:
 		// Exactly one destination token: a label's text, never evaluated.
 		stmt.Label = tokens[0]
+		stmt.addWord(rest, stmt.Label)
 	default:
 		stmt.addDiag("malformed goto target")
 	}
@@ -50,6 +51,11 @@ func classifyLabelOrCommand(stmt *Stmt, tokens []token, text string) {
 	if label, ok := labelText(text); ok {
 		stmt.Kind = Label
 		stmt.Label = label
+		line := slot{text: text}
+		stmt.addWord(line, label)
+		if len(text) > len(label) {
+			stmt.addTokens(line.token(len(text)-1, len(text), ""))
+		}
 		return
 	}
 	classifyCommand(stmt, tokens, text)
@@ -85,6 +91,7 @@ func classifyCommand(stmt *Stmt, tokens []token, text string) {
 	stmt.Kind = Expression
 	var problem string
 	tokens = splitGluedSign(tokens)
+	stmt.tokens = tokens
 	if splitAtFirstEquals(stmt, tokens, text) {
 		return
 	}
@@ -230,7 +237,7 @@ func splitGluedSign(tokens []token) []token {
 		}
 		out := make([]token, 0, len(tokens)+1)
 		out = append(out, tokens[:i]...)
-		out = append(out, token{kind: tkOp, text: "="}, token{kind: tkOp, text: tok.text[1:]})
+		out = append(out, token{kind: tkOp, text: "=", pos: tok.pos}, token{kind: tkOp, text: tok.text[1:], pos: tok.pos + 1})
 		return append(out, tokens[i+1:]...)
 	}
 	return tokens
@@ -259,6 +266,7 @@ func leadingAssignment(tokens []token) (target token, index string, indexTokens 
 		if closeAt < 2 {
 			return token{}, "", nil, nil, nil, false
 		}
+		rest[0].role, rest[closeAt].role = IndexOpenRole, IndexCloseRole
 		if indexTokens == nil {
 			index = exprText(rest[1:closeAt])
 			indexTokens = rest[1:closeAt]
@@ -270,6 +278,7 @@ func leadingAssignment(tokens []token) (target token, index string, indexTokens 
 	if len(rest) == 0 || rest[0].kind != tkOp || rest[0].text != "=" {
 		return token{}, "", nil, nil, nil, false
 	}
+	rest[0].role = AssignmentRole
 	return tokens[0], index, indexTokens, more, rest[1:], true
 }
 

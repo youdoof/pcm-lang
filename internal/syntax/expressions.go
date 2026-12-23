@@ -180,6 +180,12 @@ func (p *exprParser) peek() (token, bool) {
 	return p.tokens[p.pos], true
 }
 
+// take moves past the next token and records its role.
+func (p *exprParser) take(role Role) {
+	p.tokens[p.pos].role = role
+	p.pos++
+}
+
 // isFlatOp reports whether the token joins two operands in the flat
 // tier: the inventory's remaining binary operators, or the folded
 // logical words and / or.
@@ -200,6 +206,17 @@ func isFlatOp(tok token) bool {
 	return false
 }
 
+// flatRole returns the role of a token isFlatOp accepts.
+func flatRole(tok token) Role {
+	switch {
+	case tok.kind == tkName:
+		return LogicalWordRole
+	case tok.exponent != "":
+		return ExponentSignRole
+	}
+	return OperatorRole
+}
+
 // expr parses the flat tier: + - < > <> == >= <= and or, left to right. A
 // sign at the start of the expression, a slot, a group, or an argument
 // is subtraction from (or addition to) zero in the flat tier, so it takes
@@ -210,7 +227,7 @@ func isFlatOp(tok token) bool {
 func (p *exprParser) expr() *Expr {
 	var left *Expr
 	if tok, ok := p.peek(); ok && isSign(tok) {
-		p.pos++
+		p.take(SignRole)
 		operand := p.mulTier()
 		if operand == nil {
 			return nil
@@ -227,7 +244,7 @@ func (p *exprParser) expr() *Expr {
 		if !ok || !isFlatOp(tok) {
 			return left
 		}
-		p.pos++
+		p.take(flatRole(tok))
 		right := p.mulTier()
 		if right == nil {
 			return nil
@@ -257,7 +274,7 @@ func (p *exprParser) mulTier() *Expr {
 		if !ok || tok.kind != tkOp || (tok.text != "*" && tok.text != "/") {
 			return left
 		}
-		p.pos++
+		p.take(OperatorRole)
 		right := p.powTier()
 		if right == nil {
 			return nil
@@ -277,7 +294,7 @@ func (p *exprParser) powTier() *Expr {
 		if !ok || tok.kind != tkOp || tok.text != "**" {
 			return left
 		}
-		p.pos++
+		p.take(OperatorRole)
 		right := p.unary()
 		if right == nil {
 			return nil
@@ -297,7 +314,11 @@ func (p *exprParser) unary() *Expr {
 		return nil
 	}
 	if tok.kind == tkName && strings.EqualFold(tok.text, "not") || isSign(tok) {
-		p.pos++
+		role := SignRole
+		if tok.kind == tkName {
+			role = NotRole
+		}
+		p.take(role)
 		operand := p.unary()
 		if operand == nil {
 			return nil
@@ -329,7 +350,7 @@ func (p *exprParser) postfix() *Expr {
 			p.pos++
 			e = &Expr{Kind: AttrExpr, Text: next.text, X: e}
 		case "[":
-			p.pos++
+			p.take(IndexOpenRole)
 			index := p.nested(false)
 			if index == nil {
 				return nil
@@ -338,10 +359,10 @@ func (p *exprParser) postfix() *Expr {
 				p.fail("unclosed group")
 				return nil
 			}
-			p.pos++
+			p.take(IndexCloseRole)
 			e = &Expr{Kind: IndexExpr, X: e, Y: index}
 		case "(":
-			p.pos++
+			p.take(CallOpenRole)
 			args, ok := p.callArgs()
 			if !ok {
 				return nil
@@ -358,7 +379,7 @@ func (p *exprParser) postfix() *Expr {
 // belong to the inner expression.
 func (p *exprParser) callArgs() (args []*Expr, ok bool) {
 	if next, ok := p.peek(); ok && next.text == ")" {
-		p.pos++
+		p.take(CallCloseRole)
 		return nil, true
 	}
 	for {
@@ -374,9 +395,9 @@ func (p *exprParser) callArgs() (args []*Expr, ok bool) {
 		}
 		switch next.text {
 		case ",":
-			p.pos++
+			p.take(CallCommaRole)
 		case ")":
-			p.pos++
+			p.take(CallCloseRole)
 			return args, true
 		default:
 			return nil, false
@@ -416,7 +437,7 @@ func (p *exprParser) primary() *Expr {
 			return &Expr{Kind: NumberExpr, Text: "." + number}
 		}
 		if tok.text == "(" {
-			p.pos++
+			p.take(GroupOpenRole)
 			inner := p.nested(false)
 			if inner == nil {
 				return nil
@@ -425,7 +446,7 @@ func (p *exprParser) primary() *Expr {
 				p.fail("unclosed group")
 				return nil
 			}
-			p.pos++
+			p.take(GroupCloseRole)
 			return &Expr{Kind: GroupExpr, X: inner}
 		}
 	}

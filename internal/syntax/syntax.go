@@ -207,6 +207,21 @@ type Stmt struct {
 	// empty otherwise, and for a closing word assigned with a lone =.
 	Miscased string
 
+	// Tokens holds every token of the line in written order, cut the way the
+	// statement was: x=-12 has an = and a sign, and 1then is a number and a
+	// then. It is nil when a part of the line has no tree, or when a gap
+	// between two tokens holds anything but spaces and tabs.
+	Tokens []Token
+
+	// FullyParsed reports that the parser read the whole line as it is
+	// written: Tokens is set, and a for header was split at the keywords it
+	// writes (see ForSplitShifted). It judges the line alone, unlike
+	// Degraded, which a block problem also sets and some slots without a tree
+	// do not.
+	FullyParsed bool
+
+	tokens []token // the tokens read so far, with offsets into Text
+
 	Body     []*Stmt
 	ElseBody []*Stmt
 
@@ -390,6 +405,7 @@ func Parse(source string) (*Tree, []Diagnostic) {
 			continue
 		}
 		p.line(stmt, tokens, text)
+		stmt.placeTokens(raw)
 	}
 	p.finish()
 	return tree, collectDiags(tree.Stmts)

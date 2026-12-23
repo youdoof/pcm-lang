@@ -53,28 +53,31 @@ func (c CasePart) Exprs() []*Expr {
 }
 
 // parseCasePart splits and parses one trimmed match part.
-func parseCasePart(text string) CasePart {
+func (stmt *Stmt) parseCasePart(match slot) CasePart {
+	text := match.text
 	lower := strings.ToLower(text)
 	if at := strings.Index(lower, "to"); at > 0 && at+2 < len(text) &&
 		!letterBefore(text, at) && !letterAt(text, at+2) {
+		stmt.addTokens(match.keyword(at, "to"))
 		return CasePart{Text: text, Kind: CaseRange,
-			Lo: parseSlot(text[:at]), Hi: parseSlot(text[at+2:])}
+			Lo: stmt.parseSlot(match.part(0, at)), Hi: stmt.parseSlot(match.part(at+2, len(text)))}
 	}
 	words := wordOffsets(lower, "is")
 	if len(words) == 0 {
-		return CasePart{Text: text, Kind: CaseValue, Value: parseSlot(text)}
+		return CasePart{Text: text, Kind: CaseValue, Value: stmt.parseSlot(match)}
 	}
 	part := CasePart{Text: text, Kind: CaseIs}
 	if words[0] == 0 && len(words) == 1 {
-		part.Value = parseIsComparison(text[2:])
+		stmt.addTokens(match.token(0, 2, KeywordRole))
+		part.Value = stmt.parseIsComparison(match.part(2, len(text)))
 	}
 	return part
 }
 
 // parseIsComparison parses the text after is as the comparison the
 // selection rebuilds, with the test as its left operand.
-func parseIsComparison(tail string) *Expr {
-	tokens, unterminated := lexLine(tail)
+func (stmt *Stmt) parseIsComparison(tail slot) *Expr {
+	tokens, unterminated := tail.lex()
 	if unterminated || len(tokens) == 0 || tokens[0].kind != tkOp {
 		return nil
 	}
@@ -83,7 +86,9 @@ func parseIsComparison(tail string) *Expr {
 	default:
 		return nil
 	}
-	expr, _ := parseExpr(append([]token{{kind: tkCaseTest}}, tokens...))
+	tokens = append([]token{{kind: tkCaseTest}}, tokens...)
+	expr, _ := parseExpr(tokens)
+	stmt.addTokens(tokens[1:]...)
 	return expr
 }
 
