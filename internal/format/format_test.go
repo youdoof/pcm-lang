@@ -203,6 +203,64 @@ func TestHeaderSpacing(t *testing.T) {
 	}
 }
 
+// A comment glued to a statement gets one space before it. A gap already there
+// stays as written, and so does the comment.
+func TestTheGapBeforeAComment(t *testing.T) {
+	for name, tc := range map[string]struct{ in, want string }{ // lines, joined with CR LF
+		"after a value":             {"x=1//c", "x = 1 //c"},
+		"after a lone name":         {"x//c", "x //c"},
+		"after a sign and a number": {"x=(-5 )//c", "x = (-5 ) //c"},
+		"after a quote":             {"x=\"a\"//\"b\"  +c", "x = \"a\" //\"b\"  +c"},
+		"after a doubled quote":     {"x=\"a\"\"\"//c", "x = \"a\"\"\" //c"},
+		"three slashes":             {"x=1///c", "x = 1 ///c"},
+		"a second comment mark":     {"x=1//a//b", "x = 1 //a//b"},
+		"an empty comment":          {"x=1//  ", "x = 1 //"},
+		"one space":                 {"x=1 //c", "x = 1 //c"},
+		"several spaces":            {"x=1   //c", "x = 1   //c"},
+		"a tab":                     {"x=1\t//c", "x = 1\t//c"},
+		"a comment-only line":       {"//c", "//c"},
+		"an if block":               {"if a//c|else//c|endif//c", "if a //c|else //c|endif //c"},
+		"after then":                {"if a==1then//c|endif", "if a == 1 then //c|endif"},
+		"then inside a name":        {"if a==strengthen//c|endif", "if a == strengthen //c|endif"},
+		"a loop":                    {"for i=-1 to 5//c|next i//c", "for i=-1 to 5 //c|next i //c"},
+		"a bare next":               {"for i=1 to 5|next//c", "for i = 1 to 5|next //c"},
+		"a repeat":                  {"repeat//c|until a//c", "repeat //c|until a //c"},
+		"a selection":               {"selectCase a//c|case 1//c|caseElse//c|endSelect//c", "selectCase a //c|    case 1//c|    caseElse //c|endSelect //c"},
+		"jump labels":               {"5//c|5(a+b)//c|b://c", "5 //c|5(a+b) //c|b: //c"},
+		"a goto":                    {"goto 5//c", "goto 5 //c"},
+		"a miscased word as a name": {"if a|ELSE//c|endif", "if a|    ELSE //c|endif"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			crlf := strings.NewReplacer("|", "\r\n")
+			got, _, err := Format(crlf.Replace(tc.in), DefaultIndent)
+			if want := crlf.Replace(tc.want); err != nil || got != want {
+				t.Errorf("Format = %q, %v; want %q", got, err, want)
+			}
+		})
+	}
+	// These lines keep every gap, and the lack of one.
+	for name, script := range map[string]string{
+		"a line that does not parse":      "x=a$b//c",
+		"text after a closing word":       "if a|endif b//c|x = 1",
+		"a goto name":                     "gotoLike=1//c",
+		"a line that starts with a digit": "5( 3 )//c",
+		"a tab after if":                  "if\ta//c|endif",
+		"a block word as a name":          "if=1//c",
+		"two signs glued to the =":        "x=--b//c",
+		"a no-break space":                "x=1\u00a0//c",
+		"a comment mark in quotes":        "x=\"http://foo\"",
+		"a later mark after a cut quote":  "x=\"a//b\"//c",
+		"beside a bare line feed":         "x=1//c\ny=1//c",
+	} {
+		t.Run(name, func(t *testing.T) {
+			script = strings.ReplaceAll(script, "|", "\r\n")
+			if got, notes, err := Format(script, DefaultIndent); err != nil || got != script || len(notes) == 0 {
+				t.Errorf("Format = %q, %v, %v; want %q and a note", got, notes, err, script)
+			}
+		})
+	}
+}
+
 // A line whose whole interior is left alone keeps every gap between its
 // tokens. It is still indented and trimmed, except after an unclosed quote.
 func TestLinesLeftAlone(t *testing.T) {
@@ -508,6 +566,13 @@ func TestTheGuaranteeRefusesABrokenLayout(t *testing.T) {
 		"a closed-up then":           {"if a == 1 then\r\nendif\r\n", "if a == 1then\r\nendif\r\n", 1},
 		"a split to":                 {"for i = (1)to 5\r\nnext i\r\n", "for i = (1) to 5\r\nnext i\r\n", 1},
 		"a spaced signed start":      {"for i=-1 to 5\r\nnext i\r\n", "for i = -1 to 5\r\nnext i\r\n", 1},
+		"a tab before a comment":     {"x = 1//c\r\n", "x = 1\t//c\r\n", 1},
+		"a wider comment gap":        {"x = 1 //c\r\n", "x = 1  //c\r\n", 1},
+		"a respaced comment tab":     {"x = 1\t//c\r\n", "x = 1 //c\r\n", 1},
+		"a closed-up comment":        {"x = 1 //c\r\n", "x = 1//c\r\n", 1},
+		"a space inside a comment":   {"x = 1//c\r\n", "x = 1 // c\r\n", 1},
+		"a comment gap after a case": {"selectCase x\r\ncase 1//c\r\nendSelect\r\n", "selectCase x\r\ncase 1 //c\r\nendSelect\r\n", 2},
+		"a comment gap in quotes":    {"x = \"a//b\"\r\n", "x = \"a //b\"\r\n", 1},
 		"an indent of another space": {"x = 1\r\n", "\u00a0x = 1\r\n", 1},
 		"an indented bare line feed": {"x = 1\ny = 2\r\n", "x = 1\n    y = 2\r\n", 2},
 		"a changed letter":           {"x = 1\r\n", "y = 1\r\n", 1},

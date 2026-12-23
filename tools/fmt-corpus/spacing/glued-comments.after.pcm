@@ -1,0 +1,29 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+x = 1 //c
+y = x + 1 ///c
+y = f(x) //c // d
+y = 1 //one space stays
+y = 1   //three spaces stay
+y = 1	// a tab stays
+s = "a" //say "b"  +  c
+//a comment-only line
+if x == 1 then //c
+    y = 2 //c
+else //c
+    y = 3 //c
+endif //c
+for i = 1 to 5 //c
+next i //c
+repeat //c
+until x > 0 //c
+selectCase x //c
+    case 1+1//c
+    caseElse //c
+endSelect //c
+5 //c
+done: //c
+goto 5 //c
+gotoLike=1//c
+5( 3 )//c
+y=a$b//c
+s="http://foo"
