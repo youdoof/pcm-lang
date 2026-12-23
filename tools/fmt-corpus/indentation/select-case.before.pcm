@@ -1,0 +1,14 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+size = 2
+selectCase size
+case 1
+total = 1
+if total == 1 then
+total = 2
+endif
+  case 2, 3
+	total = 3
+caseElse
+total = 4
+endSelect
+total = 5

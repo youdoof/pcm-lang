@@ -1,0 +1,10 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+defineFunctionStart("larger")
+if first > second then
+result = first
+else
+result = second
+endif
+// the value it returns
+  defineFunctionEnd(result)
+  total = 1

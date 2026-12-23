@@ -2,6 +2,7 @@ package format
 
 import (
 	"fmt"
+	"strings"
 
 	"pcm-lang/internal/syntax"
 )
@@ -33,23 +34,16 @@ func firstBreach(before, after string) int {
 }
 
 // onlyNeutralGapsDiffer reports whether after is the line with nothing
-// changed but whitespace taken out of its neutral gaps.
+// changed but spaces and tabs at its start, and with nothing but spaces and
+// tabs taken off its end, each only where that gap is neutral.
 func onlyNeutralGapsDiffer(l line, after string) bool {
-	if l.text == after {
-		return true
+	before := l.text
+	if l.indents {
+		before, after = strings.TrimLeft(before, gapBytes), strings.TrimLeft(after, gapBytes)
 	}
-	if !l.trims || len(after) > len(l.text) || l.text[:len(after)] != after {
-		return false
-	}
-	for _, c := range []byte(l.text[len(after):]) {
-		if !isGapByte(c) {
-			return false
-		}
-	}
-	return true
+	taken, ok := strings.CutPrefix(before, after)
+	return ok && (taken == "" || l.trims && strings.Trim(taken, gapBytes) == "")
 }
-
-func isGapByte(c byte) bool { return c == ' ' || c == '\t' }
 
 // firstDifferentLine returns the first line where two different texts differ.
 func firstDifferentLine(a, b string) int {

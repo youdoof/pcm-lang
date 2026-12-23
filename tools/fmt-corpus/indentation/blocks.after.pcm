@@ -1,0 +1,24 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+total = 0
+if total == 0 then
+    total = 1
+    if total == 1 then
+        total = 2
+    else
+        total=3
+    endif
+else
+
+    total = 4
+endif
+for i = 1 to 3
+    again:
+    repeat
+        total = total + i
+    until total > 5
+    if total == 9 then
+        goto again
+    endif
+next i
+goto 5
+5

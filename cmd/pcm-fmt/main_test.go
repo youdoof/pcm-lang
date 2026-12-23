@@ -79,6 +79,12 @@ func TestRun(t *testing.T) {
 		"write and check together":         {args: []string{"--write", "--check", "tidy"}, want: usageFailure("--write and --check cannot be used together.")},
 		"write to stdin":                   {args: []string{"--write", "-"}, want: usageFailure("--write needs a file to write to, and - is standard input.")},
 		"unknown option":                   {args: []string{"--fix"}, want: usageFailure(`Unknown option "--fix".`)},
+		"indents by four spaces":           {args: []string{"-"}, stdin: "if a then\r\nb = 1\r\nendif", want: result{0, "if a then\r\n    b = 1\r\nendif", ""}},
+		"another indent width":             {args: []string{"--indent", "2", "-"}, stdin: "if a then\r\nb = 1\r\nendif", want: result{0, "if a then\r\n  b = 1\r\nendif", ""}},
+		"indent with no width":             {args: []string{"tidy", "--indent"}, want: usageFailure("--indent needs a whole number, 1 or higher.")},
+		"an indent of zero":                {args: []string{"--indent", "0", "tidy"}, want: usageFailure("--indent needs a whole number, 1 or higher.")},
+		"an indent out of range":           {args: []string{"--indent", "99999999999999999999", "tidy"}, want: usageFailure("--indent needs a whole number, 1 or higher.")},
+		"an indent that is no number":      {args: []string{"--indent", "tab", "tidy"}, want: usageFailure("--indent needs a whole number, 1 or higher.")},
 		"help":                             {args: []string{"--help"}, want: result{0, usage + "\n", ""}},
 		"version":                          {args: []string{"--version"}, want: result{0, "pcm-fmt dev\n", ""}},
 	} {
@@ -104,7 +110,7 @@ func TestRun(t *testing.T) {
 
 func TestAFailedGuaranteeWritesNothing(t *testing.T) {
 	const message = "job: error: Formatting line 1 could change what the script does, so nothing was written. This is a fault in pcm-fmt, not in the script.\n"
-	broken := func(string) (string, []format.Note, error) { return "", nil, &format.GuaranteeError{Line: 1} }
+	broken := func(string, int) (string, []format.Note, error) { return "", nil, &format.GuaranteeError{Line: 1} }
 	for _, args := range [][]string{{"job"}, {"--write", "job"}, {"--check", "job"}} {
 		path := filepath.Join(t.TempDir(), "job")
 		t.Chdir(filepath.Dir(path))

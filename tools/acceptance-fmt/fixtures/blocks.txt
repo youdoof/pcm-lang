@@ -1,0 +1,5 @@
+selectCase size
+// the small one
+	case 1
+	total = 1
+  endSelect
