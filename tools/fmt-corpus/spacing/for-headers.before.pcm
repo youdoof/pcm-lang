@@ -11,5 +11,3 @@ for i=   -1   to 1
 next i
 for i=1e-5 to 1
 next i
-for i=(1)to(n+1)step(2)
-next i

@@ -57,11 +57,11 @@ A **neutral gap** is a place in a script where adding, removing or changing spac
 
 If a check fails, `pcm-fmt` writes nothing for that file, prints an error that names the line, and exits with status `2`. That is a fault in `pcm-fmt`, not in the script.
 
-These checks compare text. They cannot show that CALYPSO ignores the whitespace at a place on the list; that rests on the evidence given with each rule.
+These checks compare text. They cannot show that CALYPSO ignores the whitespace at a place on the list. For most of the rules no run has shown it yet. Each rule below says what evidence it has, and says so when it is unverified.
 
 ## Evidence labels
 
-Claims about CALYPSO follow the [reference's evidence labels](reference/README.md#evidence-labels). A claim that neither the manual nor a run supports ends with the clause `(not verified on an installed 2021 build)`. Where a run is already written up in the [linter guide](lint.md) or the reference, this page links to it. Statements about what `pcm-fmt` does carry no label: they can be checked in this repository.
+Claims about CALYPSO follow the [reference's evidence labels](reference/README.md#evidence-labels). A claim that neither the manual nor a run supports ends with the clause `(not verified on an installed 2021 build)`. Where the [linter guide](lint.md) or the reference tells more about a run, this page links to it. Statements about what `pcm-fmt` does carry no label: they can be checked in this repository.
 
 ## What it changes
 
@@ -103,7 +103,7 @@ offset = 1e-12
 
 ### Calls and brackets
 
-In a call, no space goes before a comma and one goes after it. The spaces just inside `( )` and `[ ]` go, and so do those between a function's name and its `(`.
+In a call, no space goes before a comma and one goes after it. The spaces just inside `( )` and `[ ]` go, and so do those between a function's name and its `(`. A few numbers keep the spaces beside them, such as `max( 1e-5 , 2)`; see [Single gaps](#single-gaps).
 
 ```text
 size = max (first ,second,third)
@@ -117,17 +117,20 @@ size = (first + second) * 2
 size = list[i + 1]
 ```
 
-A blank between a function's name and its `(` made no difference in a run of `sin (0)`; see [Unknown function name](lint.md#unknown-function-name-error). That CALYPSO ignores the whitespace at the other places is unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** `sin (0)` returned `0`, and so did `sin(0)` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17); see [Unknown function name](lint.md#unknown-function-name-error). That CALYPSO ignores the whitespace at the other places is unverified (not verified on an installed 2021 build).
 
 ### Block headers
 
-One space goes after `if`, `for`, `until` and `selectCase`, and before `then`. Spaces beside `to` and `step` become one. A `then` written straight after a number, a quote or a closing bracket is split from it. One written after a letter stays there, because it may be the end of a longer name, such as `strengthen`. A `to` or `step` with nothing between it and a bracket, as in `(1)to(5)`, stays that way too.
+One space goes after `if`, `for`, `until` and `selectCase`, after a `next` that closes a loop, and before `then`. Spaces beside `to` and `step` become one. A `then` written straight after a number, a quote or a closing bracket is split from it. One written after a letter stays there, because it may be the end of a longer name, such as `strengthen`. A `to` or `step` is split from a bracket, but not from a sign or a quote: `1 to-1` stays that way. One written straight after a number leaves the whole line alone; see [Lines left alone](#lines-left-alone-with-a-note).
 
 ```text
 for   i=1  to  count   step 2
 if   list[i]>=5then
 total=total+i
 endif
+next   i
+for i=(1)to(5)step(2)
+total=total+i
 next i
 ```
 
@@ -137,9 +140,12 @@ for i = 1 to count step 2
         total = total + i
     endif
 next i
+for i = (1) to (5) step (2)
+    total = total + i
+next i
 ```
 
-Loop headers with and without spaces around the `=` ran alike; see [Count with `for`](reference/control-flow.md#count-with-for). That CALYPSO ignores the whitespace at the other places is unverified (not verified on an installed 2021 build), and so is that a split `then` reads like a glued one (not verified on an installed 2021 build).
+**Observed in CALYPSO:** `for gg = 1 to 3` and `for tt=1 to 3` each ran three passes (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08); see [Count with `for`](reference/control-flow.md#count-with-for). That CALYPSO ignores the whitespace at the other places is unverified (not verified on an installed 2021 build). So is that a split `then`, `to` or `step` reads like a glued one (not verified on an installed 2021 build).
 
 ### Indentation
 
@@ -220,7 +226,7 @@ job:2: note: CALYPSO may count this line as a block line, because it starts with
 job:2: note: CALYPSO may read this line as a next line, because it starts with next. The spacing inside it is left as written.
 ```
 
-A `next` with text glued to it did close a loop in a run; see [Malformed `next` closer](lint.md#malformed-next-closer-error). That the other block words count the same way is unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** a `nextstep=0` closed a loop (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17); see [Malformed `next` closer](lint.md#malformed-next-closer-error). That the other block words count the same way is unverified (not verified on an installed 2021 build).
 
 ### An indentation of another width
 
@@ -244,19 +250,21 @@ endif
 
 Spaces and tabs at the end of a line go, on comment lines and blank lines too. That CALYPSO ignores them is unverified (not verified on an installed 2021 build).
 
-A comment written straight after the code gets one space before it. A gap that is already there keeps its width, so comments you lined up stay lined up. The text of a comment never changes, except for the spaces at its end.
+A comment written straight after the code gets one space before it. A gap that is already there keeps its width, so comments you lined up stay lined up. The text of a comment never changes, except for the spaces at its end. A line that starts with a digit, such as the jump label `12`, keeps a comment glued to it.
 
 ```text
 first=1//no gap
 second=2   // three spaces
+12//a jump label
 ```
 
 ```text
 first = 1 //no gap
 second = 2   // three spaces
+12//a jump label
 ```
 
-**Documented:** everything from `//` to the end of the line is ignored ("PCM syntax", p. 1-60). That a space before the `//` changes nothing is unverified (not verified on an installed 2021 build).
+**Documented:** everything from `//` to the end of the line is ignored ("PCM syntax", p. 1-60). That a space before the `//` changes nothing is unverified (not verified on an installed 2021 build), and so is that one could stop a line that starts with a digit from being a jump label (not verified on an installed 2021 build).
 
 `pcm-fmt` never adds or removes a line, so line numbers stay valid. It never breaks a long line or joins two. Line ends, a byte order mark, and the encoding, UTF-8 or Windows-1252, stay as they are.
 
@@ -268,13 +276,13 @@ These keep the whitespace they have, while the rest of the line is formatted. Th
 
 - **Text in quotes.**
 - **The gaps beside a sign or a `not` inside an expression**, the padding of a bracket before one included: `( not ready)`, `( -a)`. Only a comma, the assignment `=` or a block word on the other side still sets that gap, as in `x = -1` and `if not ready then`. That a blank there may count as an operand is unverified (not verified on an installed 2021 build).
-- **Both gaps of an operator directly before a sign**, such as `total==-1`, `2**-3` and `2 * -1`. In a run, `2*-1` and `2 * -1` stored different things, and neither stored `-2`; see [Merged operator characters](lint.md#merged-operator-characters-error) and [Sign after an operator](lint.md#sign-after-an-operator-error).
-- **An `and` or `or` with no space on one side, or with a tab beside it.** Glued to the text on its left, the word was not read as an operator in a run; see [Logical word glued on its left](lint.md#logical-word-glued-on-its-left-error). The other forms are unverified (not verified on an installed 2021 build).
-- **The signs in exponents**: `1e-5`, `1d-5`, and the gaps in `1e -5`. A signed exponent was one number in a run only when it stood alone; see [Number spelling inside an expression](lint.md#number-spelling-inside-an-expression-error).
-- **The padding in brackets that hold one signed number, one number with a signed exponent, or one number that starts with its decimal point**: `( -5 )`, `( 1e-5 )`, `( .5 )`. That the padding may stop such a number from being read as one is unverified (not verified on an installed 2021 build).
+- **Both gaps of an operator directly before a sign**, such as `total==-1`, `2**-3` and `2 * -1`, or before a number that starts with its decimal point, such as `total-.5`. **Observed in CALYPSO:** `x = 2*-1` stored a non-numeric object description and `x = 2 * -1` stored `19997`, so neither stored `-2` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17); see [Merged operator characters](lint.md#merged-operator-characters-error) and [Sign after an operator](lint.md#sign-after-an-operator-error).
+- **An `and` or `or` with no space on one side, or with a tab beside it.** **Observed in CALYPSO:** `x = (1>0)and(2>0)` warned about a missing bracket and stored `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17); see [Logical word glued on its left](lint.md#logical-word-glued-on-its-left-error). The other forms are unverified (not verified on an installed 2021 build).
+- **The signs in exponents**: `1e-5`, `1d-5`, and the gaps in `1e -5`. **Observed in CALYPSO:** `x = 1e-5` stored `0.00001`, but `1e-5 + 1` evaluated to `-3` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17); see [Number spelling inside an expression](lint.md#number-spelling-inside-an-expression-error).
+- **The padding around a signed number, a number with a signed exponent, or a number that starts with its decimal point**, when that number is all there is in the brackets or in one argument of a call: `( -5 )`, `( 1e-5 )`, `max( .5 , 2)`. The gap before a comma counts as padding. The one after a comma does not, and becomes one space. That the padding may stop such a number from being read as one is unverified (not verified on an installed 2021 build).
 - **Both gaps around the `=` of a `for` header** whose start value begins with a sign, a `not` or a decimal point, or is one number with a signed exponent: `for i=-1 to 1`. That a blank before such a value may change it is unverified (not verified on an installed 2021 build).
-- **The gap between a name and its `[`**, and the gaps around a dot. That whitespace there changes nothing is unverified (not verified on an installed 2021 build).
-- **The gap after `next` and `goto`.** That it does not matter is unverified (not verified on an installed 2021 build).
+- **The gap between a name and its `[`**, and the gaps around a dot inside a name or an access, such as `part . x`. The dot of a number such as `.5` is not one of these: the number gets the normal space after `=`, a comma or a block word. That whitespace there changes nothing is unverified (not verified on an installed 2021 build).
+- **The gap after `goto`**, and after a `next` with no loop to close. That it does not matter is unverified (not verified on an installed 2021 build).
 
 ```text
 label="a  +  b"
@@ -282,9 +290,12 @@ ready=( not first )
 total=2*(  -first )
 total=first**-2
 both=(first>1)and(second>1)
-total=max( 1e-5 )+list [1]
+total=max( 1e-5 ,2)+list [1]
+total=max(2,-5 )
+total=.5+part . x
 for i=-1 to 1
-next   i
+next i
+goto   12
 ```
 
 ```text
@@ -293,9 +304,12 @@ ready = ( not first)
 total = 2 * (  -first)
 total = first**-2
 both = (first > 1)and(second > 1)
-total = max( 1e-5 ) + list [1]
+total = max( 1e-5 , 2) + list [1]
+total = max(2, -5 )
+total = .5 + part . x
 for i=-1 to 1
-next   i
+next i
+goto   12
 ```
 
 ### `case` lines
@@ -325,13 +339,13 @@ On these lines nothing inside the line changes, and a note says why. Unless stat
 - **A line `pcm-fmt` cannot read in full**, or one with a character such as a no-break space where a gap should be. In a `for` header, this includes a `to` or `step` glued to a number or found inside a name, as in `for i = 1 to maxSteps`. `pcm-lint` reports such a header; see [`for`-header split](lint.md#for-header-split-warning).
 - **An assignment to a name that starts with `goto`, `repeat` or `selectCase`**, in any letter case, and any other command that starts that way.
 - **A line that starts with `next`, `until`, `case` or `endSelect` but is an ordinary command**, when the file keeps its indentation because its blocks do not pair.
-- **A command that starts with a digit and holds a blank.** Without its blanks it could become a jump label, which runs nothing. A run showed the difference for `5 KM=…` and `5KM=…`; see [Invalid assignment target](lint.md#invalid-assignment-target-error).
+- **A command that starts with a digit and holds a blank.** Without its blanks it could become a jump label, which runs nothing. **Observed in CALYPSO:** `5 KM=addToFile(…)` wrote its line to the file, and `5KM=addToFile(…)` wrote nothing (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17); see [Invalid assignment target](lint.md#invalid-assignment-target-error).
 - **An `if` or `for` with a tab straight after it.**
 - **A line with two signs straight after its `=`**, such as `total=--first`.
 - **A line that starts with a statement word glued to an operator**, such as `else=1`.
-- **A line with an unclosed quote.** It keeps the whitespace at its end too, because that may be part of the text. In a run, an unclosed text lost its last character; see [Unterminated string literal](lint.md#unterminated-string-literal-error).
+- **A line with an unclosed quote.** It keeps the whitespace at its end too, because that may be part of the text. **Observed in CALYPSO:** `name = "Trial plate` stored `Trial plat` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17); see [Unterminated string literal](lint.md#unterminated-string-literal-error).
 
-For the lines above with no run named, that other spacing could change how CALYPSO reads them is unverified (not verified on an installed 2021 build).
+For the lines above with no observation, that other spacing could change how CALYPSO reads them is unverified (not verified on an installed 2021 build).
 
 ```text
 gotoCount=1
@@ -366,7 +380,7 @@ job:6: note: This line ends inside a quote. The spacing inside it is left as wri
 
 <!-- docscheck-line-ends: lf -->
 
-A line feed with no carriage return before it does not end a line in CALYPSO; see [Bare line feed](lint.md#bare-line-feed-error). The text on both sides of one stays exactly as written, and the file gets one note. Save the file with CR LF line ends, then format it.
+**Observed in CALYPSO:** `v = 1`, a line feed with no carriage return before it, and `w = 2` ran as one statement (checked on CALYPSO 2021, build 7.2.20, through `runPCMFile` on an idle scratch plan, 2026-12-17); see [Bare line feed](lint.md#bare-line-feed-error). The text on both sides of one stays exactly as written, and the file gets one note. Save the file with CR LF line ends, then format it.
 
 ```text
 first=1

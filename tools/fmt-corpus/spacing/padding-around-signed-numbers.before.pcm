@@ -1,0 +1,8 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+x = ( 1e-5 )
+x = (-5 )
+x = ( .5 )
+x = max( 1e-5 )+PX[ 1D-5 ]
+x = max( 1e-5 ,2)
+x = max(2, -5 )
+x = max( a ,.5	,  +5 ,b )

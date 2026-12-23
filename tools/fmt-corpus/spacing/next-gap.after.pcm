@@ -1,0 +1,7 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+for i = 1 to 2
+next i
+FOR j = 1 to 2
+NEXT j // the gap before this stays
+goto   5
+next  k

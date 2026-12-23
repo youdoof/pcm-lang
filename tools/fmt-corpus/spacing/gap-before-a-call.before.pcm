@@ -1,0 +1,5 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+x = max (a)
+x = hypot  	(a)
+x = (a) and  (b)
+x = a and(b)
