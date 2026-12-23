@@ -96,6 +96,7 @@ func TestTheBlockCheck(t *testing.T) {
 		upper    = "This if is not in lower case, so no endif closes it."
 		noStart  = "This defineFunctionEnd has no defineFunctionStart before it in the same block."
 		noEnd    = "This defineFunctionStart has no defineFunctionEnd after it in the same block."
+		unread   = "This line holds %s, but the call cannot be read."
 		lineFeed = "This block line follows a line feed with no carriage return before it, so it does not start a line of its own."
 	)
 	unclosed := func(block, closer string) string { return "This " + block + " block has no " + closer + " line." }
@@ -143,6 +144,12 @@ func TestTheBlockCheck(t *testing.T) {
 		"for and a tab":                  {"for\ti = 1 to 2|next i", 1, off("for")},
 		"else and a tab":                 {"if a then|else\tx = 1|endif", 2, off("else")},
 		"no-break space before endif":    {"if a then|\u00a0endif", 2, off("endif")},
+		"next name after a form feed":    {"for i = 1 to 2|\fnextRun = 1|next i", 2, countsAs + "next."},
+		"if name after a wide space":     {"if a then|\u3000iffy = 1|endif", 2, countsAs + "if."},
+		"for name after an em space":     {"for i = 1 to 2|\u2003force = 1|next i", 2, countsAs + "for."},
+		"definition end cannot be read":  {"defineFunctionStart(\"f\")|defineFunctionEnd(\"f\"|x = 1", 2, strings.Replace(unread, "%s", "defineFunctionEnd", 1)},
+		"definition cannot be read":      {"defineFunctionStart(\"f\"|x = 1", 1, strings.Replace(unread, "%s", "defineFunctionStart", 1)},
+		"definition with an open quote":  {"defineFunctionStart(\"f)|x = 1", 1, strings.Replace(unread, "%s", "defineFunctionStart", 1)},
 		"definition with no end":         {"defineFunctionStart(\"f\")|x = 1", 1, noEnd},
 		"end with no definition":         {"x = 1|defineFunctionEnd(x)", 2, noStart},
 		"definition ends in a block":     {"defineFunctionStart(\"f\")|if a then|defineFunctionEnd(x)|endif", 3, noStart},
@@ -167,6 +174,7 @@ func TestTheBlockCheck(t *testing.T) {
 		"a closing word as a name":         "next = 1|endif = 1",
 		"bare next":                        "for i = 1 to 2|next",
 		"elseif stays a plain line":        "if a then|    elseif b then|endif",
+		"definition named in text":         "x = \"defineFunctionStart\"|y = 1",
 		"definition on one line":           "x = defineFunctionStart(\"f\") + defineFunctionEnd(1)|y = 1",
 		"definition in a block":            "if a then|    defineFunctionStart(\"f\")|        x = 1|    defineFunctionEnd(x)|endif",
 		"start inside a definition":        "defineFunctionStart(\"f\")|    defineFunctionStart(\"g\")|defineFunctionEnd(x)",

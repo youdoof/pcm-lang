@@ -224,7 +224,7 @@
       }
     },
     {
-      "name": "keep the indentation when a block does not pair, with a note",
+      "name": "keep the indentation when a name starts with next inside a for, with a note",
       "args": [
         "-"
       ],
@@ -245,7 +245,7 @@
       "expect": {
         "exit": 2,
         "stdout": "",
-        "stderr": "--indent needs a whole number, 1 or higher.\nUsage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n"
+        "stderr": "--indent needs a whole number from 1 to 100.\nUsage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n"
       }
     },
     {
@@ -313,7 +313,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "Usage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n\npcm-fmt formats the whitespace of PCM scripts for ZEISS CALYPSO 2021. It changes whitespace only where that does not change what the script does. Without --write or --check it takes one file and prints the formatted script.\n\nA FILE of - reads standard input.\n\nOptions:\n  --write\n        Rewrite each file that changes, instead of printing it.\n  --check\n        List the files that would change, one path per line, and write nothing.\n  --indent N\n        Indent each block by N spaces instead of 4.\n  --help\n        Print this help and exit.\n  --version\n        Print the version and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nExit status: 0 on success, 1 if --check found a file that would change, 2 on a usage, input or formatting failure (2 wins).\n",
+        "stdout": "Usage: pcm-fmt [--write | --check] [--indent N] [--help] [--version] [--] FILE...\n\npcm-fmt formats the whitespace of PCM scripts for ZEISS CALYPSO 2021. It changes whitespace only where that does not change what the script does. Without --write or --check it takes one file and prints the formatted script.\n\nA FILE of - reads standard input.\n\nOptions:\n  --write\n        Rewrite each file that changes, instead of printing it.\n  --check\n        List the files that would change, one path per line, and write nothing.\n  --indent N\n        Indent each block by N spaces, 1 to 100, instead of 4.\n  --help\n        Print this help and exit.\n  --version\n        Print the version and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nExit status: 0 on success, 1 if --check found a file that would change, 2 on a usage, input or formatting failure (2 wins).\n",
         "stderr": ""
       }
     },

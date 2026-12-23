@@ -166,7 +166,7 @@ func scriptFunctionNames(tree *syntax.Tree) map[string]string {
 	walkStmts(tree.Stmts, func(stmt *syntax.Stmt) {
 		for _, unit := range stmtExprUnits(stmt) {
 			walkExpr(unit, false, func(e *syntax.Expr, _ bool) {
-				if e.Kind != syntax.CallExpr || e.X.Kind != syntax.NameExpr || e.X.Text != "defineFunctionStart" ||
+				if e.Kind != syntax.CallExpr || e.X.Kind != syntax.NameExpr || e.X.Text != syntax.FunctionStart ||
 					len(e.Args) == 0 || e.Args[0].Kind != syntax.StringExpr {
 					return
 				}

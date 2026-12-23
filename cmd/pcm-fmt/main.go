@@ -27,7 +27,7 @@ Options:
   --check
         List the files that would change, one path per line, and write nothing.
   --indent N
-        Indent each block by N spaces instead of 4.
+        Indent each block by N spaces, 1 to 100, instead of 4.
   --help
         Print this help and exit.
   --version
@@ -44,8 +44,12 @@ var version = "dev"
 var (
 	errHelp    = errors.New("help requested")
 	errVersion = errors.New("version requested")
-	errIndent  = errors.New("--indent needs a whole number, 1 or higher.")
+	errIndent  = errors.New("--indent needs a whole number from 1 to 100.")
 )
+
+// maxIndent bounds --indent, so a slip of the hand cannot ask for more spaces
+// than memory holds.
+const maxIndent = 100
 
 // stdinPath is the file argument that stands for standard input.
 const stdinPath = "-"
@@ -153,7 +157,7 @@ func parseArguments(args []string) (options, error) {
 				return options{}, errIndent
 			}
 			width, err := strconv.Atoi(args[i])
-			if err != nil || width < 1 {
+			if err != nil || width < 1 || width > maxIndent {
 				return options{}, errIndent
 			}
 			opts.indent = width

@@ -13,11 +13,13 @@ const keepIndent = -1
 
 // blockCheck is the verdict on how a script's blocks nest.
 //
-// It fails when a block does not pair, or when CALYPSO would pair it in
-// another way than the parse tree does, because it counts every line that
-// starts with a block word: nextRun = 1 inside a for is a next line. The
-// indentation is then unknown. A name that starts with next, until, case or
-// endSelect may be such a line, so no gap in its line is neutral either.
+// It fails when a block does not pair, or when CALYPSO may pair it in another
+// way than the parse tree does. The check takes the cautious reading that any
+// line starting with a block word counts, so nextRun = 1 inside a for is a
+// next line; that is not verified for every word (see "Missing block
+// terminator" in docs/lint.md). After a failure the indentation is unknown,
+// and so is whether the gaps inside a line are neutral when its name starts
+// with next, until, case or endSelect.
 type blockCheck struct {
 	// fault names the line that fails the check. It is nil when the check
 	// passes.
@@ -157,6 +159,9 @@ func (r *blockReader) judge(stmt *syntax.Stmt, b body, afterCaseElse bool) {
 	case kind == "" && counted != "":
 		r.fail(stmt, "CALYPSO may count this line as a block line, because it starts with %s.", syntax.BlockName(counted))
 	case kind == "":
+		if call := unreadDefinition(stmt); call != "" {
+			r.fail(stmt, "This line holds %s, but the call cannot be read.", call)
+		}
 	case !fits(kind, b, afterCaseElse):
 		r.fail(stmt, "This %s line does not fit the blocks around it.", name)
 	case kind != counted || !whole:
@@ -195,14 +200,15 @@ func fits(kind syntax.Kind, b body, afterCaseElse bool) bool {
 	return kind == closer
 }
 
-// countedAs returns the kind of block line CALYPSO counts a line as, by the
-// letters it starts with. No space is needed after most of the words. A
-// block looks only for its own words, in the lines it holds. whole is false
-// for a line an open if or for counts as a nested opener that opens nothing,
-// because no space follows the word.
+// countedAs returns the kind of block line CALYPSO may count a line as, by the
+// letters it starts with. This is the check's cautious model, not a verified
+// one: only an opening if or for and an else need a space after the word, and
+// a block looks only for its own words, in the lines it holds. whole is false
+// for a line an open if or for would count as a nested opener that opens
+// nothing, because no space follows the word.
 func (r *blockReader) countedAs(i int) (kind syntax.Kind, whole bool) {
 	code, _, _ := strings.Cut(r.lines[i].text, "//")
-	code = strings.Trim(code, gapBytes)
+	code = strings.TrimFunc(code, isSeparator)
 	folded := strings.ToLower(code)
 	starts := func(word string) bool { return strings.HasPrefix(folded, word) }
 	inIf, inFor := r.open[syntax.If] > 0, r.open[syntax.For] > 0
@@ -238,6 +244,28 @@ func (r *blockReader) countedAs(i int) (kind syntax.Kind, whole bool) {
 	return "", false
 }
 
+// isSeparator reports a character that may stand before a block word without
+// hiding it: a control character, a space, or a wide Unicode space. A no-break
+// space is not one.
+func isSeparator(c rune) bool {
+	return c <= ' ' || c >= 0x2000 && c <= 0x200B || c == 0x3000
+}
+
+// unreadDefinition returns the name of the function-definition call that a
+// line holds but the parser could not read, or "". Such a line may still open
+// or close a definition.
+func unreadDefinition(stmt *syntax.Stmt) string {
+	if stmt.Value != nil || stmt.Kind != syntax.Expression && stmt.Kind != syntax.Assignment {
+		return ""
+	}
+	for _, name := range []string{syntax.FunctionStart, syntax.FunctionEnd} {
+		if strings.Contains(stmt.Text, name) {
+			return name
+		}
+	}
+	return ""
+}
+
 // followsBareLineFeed reports whether line i comes after a line feed that
 // ends no line, so that CALYPSO reads the two as one.
 func (r *blockReader) followsBareLineFeed(i int) bool {
@@ -255,10 +283,13 @@ func (r *blockReader) placeComments() {
 			r.levels[i] = level
 		}
 	}
-	for i := len(r.lines) - 2; i >= 0; i-- {
-		if isComment(r.lines[i].text) && r.branches[i+1] {
-			r.levels[i], r.branches[i] = r.levels[i+1], true
+	aboveBranch := false
+	for i := len(r.lines) - 1; i >= 0; i-- {
+		comment := isComment(r.lines[i].text)
+		if comment && aboveBranch {
+			r.levels[i] = r.levels[i+1]
 		}
+		aboveBranch = r.branches[i] || comment && aboveBranch
 	}
 }
 
