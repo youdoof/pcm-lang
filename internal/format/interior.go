@@ -2,6 +2,7 @@ package format
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode"
@@ -40,10 +41,11 @@ func interior(l line, paired bool) (gaps []gap, note string) {
 	if !l.indents || l.stmt == nil || l.stmt.Kind == syntax.Case {
 		return nil, ""
 	}
-	if note := leftAlone(l.stmt, paired); note != "" || !isCommand(l.stmt) {
+	if note := leftAlone(l.stmt, paired); note != "" || !isCommand(l.stmt) && !isHeader(l.stmt) {
 		return nil, note
 	}
-	gaps = operatorGaps(l)
+	gaps = append(operatorGaps(l), headerGaps(l)...)
+	slices.SortFunc(gaps, func(a, b gap) int { return a.start - b.start })
 	first := l.stmt.Tokens[0]
 	if len(gaps) > 0 && gaps[0] == (gap{tokenEnd(first), tokenEnd(first)}) && syntax.StartsStatement(first.Text) {
 		return nil, fmt.Sprintf(gluedWordNote, first.Text)
@@ -105,6 +107,69 @@ func isCommand(stmt *syntax.Stmt) bool {
 	return stmt.Kind == syntax.Assignment || stmt.Kind == syntax.Expression
 }
 
+// isHeader reports a line that holds a condition, a selection's test or the
+// fields of a loop.
+func isHeader(stmt *syntax.Stmt) bool {
+	switch stmt.Kind {
+	case syntax.If, syntax.For, syntax.Until, syntax.SelectCase:
+		return true
+	}
+	return false
+}
+
+// headerGaps lists the gaps beside the words of a header: after the first
+// one, before then, and around to and step.
+//
+// A then written straight after a name stays there, because the name may be a
+// longer one that holds it, such as strengthen. A to or step with no space on
+// a side stays that way.
+func headerGaps(l line) []gap {
+	if !isHeader(l.stmt) {
+		return nil
+	}
+	tokens := l.stmt.Tokens
+	gaps := []gap{{tokenEnd(tokens[0]), tokens[1].Pos}}
+	for i, tok := range tokens[1:] {
+		if tok.Role != syntax.KeywordRole {
+			continue
+		}
+		left := tokens[i]
+		before := gap{tokenEnd(left), tok.Pos}
+		if before.start < before.end || l.stmt.Kind == syntax.If && !endsInName(left) {
+			gaps = append(gaps, before)
+		}
+		if l.stmt.Kind == syntax.For && tokenEnd(tok) < tokens[i+2].Pos {
+			gaps = append(gaps, gap{tokenEnd(tok), tokens[i+2].Pos})
+		}
+	}
+	return gaps
+}
+
+// blankCounts reports whether a blank before a for header's start value may
+// be read as an operand of its own, or stop the value being a number, where
+// value is the tokens from the start value on. It may before a sign, a not, a
+// number such as .5, and a value that is one number with a signed exponent.
+func blankCounts(value []syntax.Token) bool {
+	switch first := value[0]; {
+	case first.Role == syntax.SignRole || first.Role == syntax.NotRole || first.Text == ".":
+		return true
+	case value[1].Role == syntax.ExponentSignRole || mayBeExponent(first, value[1]):
+		return value[3].Role == syntax.KeywordRole
+	}
+	return false
+}
+
+// endsInName reports a name, or a digit-led one such as 5foo. A number, a
+// quote and a bracket are none.
+func endsInName(tok syntax.Token) bool {
+	end := tok.Text[len(tok.Text)-1]
+	return end != '"' && end != ')' && end != ']' && !number.MatchString(tok.Text)
+}
+
+// number matches a number as one token, with a whole exponent such as 1e5 or
+// without one.
+var number = regexp.MustCompile(`^[0-9.]+([eEdD][0-9]+)?$`)
+
 // operatorGaps lists the gaps around the = of an assignment, and around each
 // operator, and and or included, between two operands.
 //
@@ -122,6 +187,7 @@ func operatorGaps(l line) []gap {
 		left, right := tokens[i-1], tokens[i+1]
 		before, after := gap{tokenEnd(left), tok.Pos}, gap{tokenEnd(tok), right.Pos}
 		switch {
+		case assigns && l.stmt.Kind == syntax.For && blankCounts(tokens[i+1:]):
 		case assigns:
 			gaps = append(gaps, before, after)
 		case right.Role == syntax.SignRole || right.Text == "." || mayBeExponent(left, tok):

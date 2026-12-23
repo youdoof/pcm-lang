@@ -18,7 +18,7 @@ func TestTrailingWhitespace(t *testing.T) {
 		"with carriage returns alone":       {"x = 1 \ry = 2 \r", "x = 1\ry = 2\r"},
 		"mixed line ends":                   {"x = 1 \ry = 2 \r\n", "x = 1\ry = 2\r\n"},
 		"inside closed quotes":              {"x = \"a  \" \r\n", "x = \"a  \"\r\n"},
-		"every other gap stays":             {"if x==1   then //c\r\nendif\r\n", "if x==1   then //c\r\nendif\r\n"},
+		"every other gap stays":             {"if not  x then   //c\r\nendif\r\n", "if not  x then   //c\r\nendif\r\n"},
 		"empty file":                        {"", ""},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -88,6 +88,62 @@ func TestSpacing(t *testing.T) {
 	}
 }
 
+// Each case is one block header. Its block is closed around it.
+func TestHeaderSpacing(t *testing.T) {
+	for name, tc := range map[string]struct{ in, want string }{
+		"then after a number":                 {"if x==1then", "if x == 1 then"},
+		"then after a decimal":                {"if x>1.5then", "if x > 1.5 then"},
+		"then after an exponent":              {"if x>1e-5then", "if x > 1e-5 then"},
+		"then after a whole exponent":         {"if x>1e5then", "if x > 1e5 then"},
+		"then after a quote":                  {"if x==\"a\"then", "if x == \"a\" then"},
+		"then after a bracket":                {"if (x)then", "if (x) then"},
+		"then after an index":                 {"if x[1]then", "if x[1] then"},
+		"then inside a name":                  {"if x==strengthen", "if x == strengthen"},
+		"then inside a name with a digit":     {"if x==a1then", "if x == a1then"},
+		"then after a digit-led name":         {"if x==1athen", "if x == 1athen"},
+		"several spaces and tabs before then": {"if x \t then", "if x then"},
+		"no then":                             {"if   x==1", "if x == 1"},
+		"several spaces after if":             {"if  \t x then", "if x then"},
+		"a sign after if":                     {"if   -x>1 then", "if -x > 1 then"},
+		"a not after if":                      {"if   not  x then", "if not  x then"},
+		"words in an if":                      {"if a>1  and   b<2 then", "if a > 1 and b < 2 then"},
+		"a comment after an if":               {"if x==1then   // y=1", "if x == 1 then   // y=1"},
+		"until":                               {"until \t x>=1", "until x >= 1"},
+		"selectCase":                          {"selectCase   x+1", "selectCase x + 1"},
+		"a for":                               {"for i=1 to 5", "for i = 1 to 5"},
+		"operators in a for":                  {"for   i=a+1   to\tb*2   step   c-1", "for i = a + 1 to b * 2 step c - 1"},
+		"words in capitals":                   {"FOR i=1  TO  5  STEP  2", "FOR i = 1 TO 5 STEP 2"},
+		"a signed end and step":               {"for i=5   to   -1   step   -1", "for i = 5 to -1 step -1"},
+		"a signed start":                      {"for i=-1   to 1", "for i=-1 to 1"},
+		"a signed start after a space":        {"for i  =  +1+a to 1", "for i  =  +1 + a to 1"},
+		"a not as a start":                    {"for i=not a to 1", "for i=not a to 1"},
+		"a start that begins with a dot":      {"for i=.5 to 1", "for i=.5 to 1"},
+		"a signed exponent as a start":        {"for i=1e-5 to 1", "for i=1e-5 to 1"},
+		"a spaced exponent as a start":        {"for i=1e -5 to 1", "for i=1e -5 to 1"},
+		"a sum that starts with an exponent":  {"for i=1e-5+a to 1", "for i = 1e-5 + a to 1"},
+		"a whole exponent as a start":         {"for i=1e5 to 1", "for i = 1e5 to 1"},
+		"to and step glued to brackets":       {"for i=(1)to(5)step(2)", "for i = (1)to(5)step(2)"},
+		"to and step glued on one side":       {"for i=(1)to   5   step(2)", "for i = (1)to 5 step(2)"},
+		"to glued to a sign":                  {"for i=1 to-1", "for i = 1 to-1"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			before, after := "", "\r\nendif"
+			switch strings.ToLower(tc.in[:3]) {
+			case "for":
+				after = "\r\nnext i"
+			case "unt":
+				before, after = "repeat\r\n", ""
+			case "sel":
+				after = "\r\nendSelect"
+			}
+			got, notes, err := Format(before+tc.in+after, DefaultIndent)
+			if want := before + tc.want + after; err != nil || got != want || notes != nil {
+				t.Errorf("Format = %q, %v, %v; want %q", got, notes, err, want)
+			}
+		})
+	}
+}
+
 // A line whose whole interior is left alone keeps every gap between its
 // tokens. It is still indented and trimmed, except after an unclosed quote.
 func TestLinesLeftAlone(t *testing.T) {
@@ -119,6 +175,8 @@ func TestLinesLeftAlone(t *testing.T) {
 		"two signs glued to the =":          {"x=--b", "x=--b", []Note{{1, "Two signs follow the = of this line, and with a space before them they could read as one operator." + kept}}},
 		"a for with nothing after it":       {"for", "for", []Note{{1, "CALYPSO may not read this line as the for it looks like, because of what comes before or after the word." + blocks}, {1, noParse}}},
 		"a for split inside a name":         {"for i=1to 5|next i", "for i=1to 5|next i", []Note{{1, noParse}}},
+		"a for with a glued to and step":    {"for i=1to5step2|next i", "for i=1to5step2|next i", []Note{{1, noParse}}},
+		"a step inside a name":              {"for i=1 to maxSteps|next i", "for i=1 to maxSteps|next i", []Note{{1, noParse}}},
 		"text after caseElse":               {"selectCase a|caseElse b|endSelect", "selectCase a|    caseElse b|endSelect", []Note{{2, noParse}}},
 		"a no-break space in a gap":         {"x=\u00a0a+b", "x=\u00a0a+b", []Note{{1, noParse}}},
 		"a no-break space in a header":      {"if a\u00a0== b then|endif", "if a\u00a0== b then|endif", []Note{{1, noParse}}},
@@ -154,8 +212,7 @@ func TestLinesLeftAlone(t *testing.T) {
 		})
 	}
 	for name, script := range map[string]string{
-		"block headers":           "if a+b then|    repeat|    until a+b|endif|for i=1 to a+b|next i",
-		"a case line":             "selectCase a+b|    case a+b +|    case|    case\ta+b|endSelect",
+		"a case line":             "selectCase a|    case a+b +|    case|    case\ta+b|endSelect",
 		"jump labels":             "5|5(a+b)|10-a|gotoLike:|goto 5",
 		"beside a bare line feed": "x=a+\ny=1",
 	} {
@@ -325,7 +382,7 @@ func TestTheBlockCheck(t *testing.T) {
 		"for and next names in an if":      "if a then|    force = 1|    nextRun = 1|    elseX = 1|endif",
 		"if name in a for":                 "for i = 1 to 2|    iffy = 1|next i",
 		"folded words":                     "FOR i = 1 to 2|    REPEAT|    UNTIL a|NEXT i",
-		"tabs after words that need none":  "repeat\tx|until\ta|selectCase\ta|    case\t1|endSelect",
+		"tabs after words that need none":  "repeat\tx|until a|selectCase a|    case\t1|endSelect",
 		"a closing word as a name":         "next = 1|endif = 1",
 		"bare next":                        "for i = 1 to 2|next",
 		"elseif stays a plain line":        "if a then|    elseif b then|endif",
@@ -338,7 +395,8 @@ func TestTheBlockCheck(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			script = strings.ReplaceAll(script, "|", "\r\n")
-			unindented := strings.ReplaceAll(script, "\r\n    ", "\r\n")
+			unindented := strings.NewReplacer("until ", "until\t", "selectCase ", "selectCase\t").Replace(script)
+			unindented = strings.ReplaceAll(unindented, "\r\n    ", "\r\n")
 			unindented = strings.ReplaceAll(unindented, "\r\n    ", "\r\n")
 			got, notes, err := Format(unindented, DefaultIndent)
 			if notes = blockNotes(notes); err != nil || got != script || notes != nil {
@@ -383,7 +441,10 @@ func TestTheGuaranteeRefusesABrokenLayout(t *testing.T) {
 		"a gap closed up":            {"x = 1\r\n", "x=1\r\n", 1},
 		"a name changed at a gap":    {"x=1\r\n", "y = 1\r\n", 1},
 		"a split logical word":       {"x = (a)and(b)\r\n", "x = (a) and (b)\r\n", 1},
-		"a respaced if line":         {"if a==1 then\r\nendif\r\n", "if a == 1 then\r\nendif\r\n", 1},
+		"a split name in an if line": {"if a == strengthen\r\nendif\r\n", "if a == streng then\r\nendif\r\n", 1},
+		"a closed-up then":           {"if a == 1 then\r\nendif\r\n", "if a == 1then\r\nendif\r\n", 1},
+		"a split to":                 {"for i = (1)to 5\r\nnext i\r\n", "for i = (1) to 5\r\nnext i\r\n", 1},
+		"a spaced signed start":      {"for i=-1 to 5\r\nnext i\r\n", "for i = -1 to 5\r\nnext i\r\n", 1},
 		"an indent of another space": {"x = 1\r\n", "\u00a0x = 1\r\n", 1},
 		"an indented bare line feed": {"x = 1\ny = 2\r\n", "x = 1\n    y = 2\r\n", 2},
 		"a changed letter":           {"x = 1\r\n", "y = 1\r\n", 1},

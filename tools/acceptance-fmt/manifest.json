@@ -248,6 +248,18 @@
       }
     },
     {
+      "name": "one space beside the words of a block header, and a note on a glued to",
+      "args": [
+        "-"
+      ],
+      "stdin": "for i=1  to 5\r\n    if i==1then\r\n    endif\r\nnext i\r\nfor i=1to 5\r\nnext i\r\n",
+      "expect": {
+        "exit": 0,
+        "stdout": "for i = 1 to 5\r\n    if i == 1 then\r\n    endif\r\nnext i\r\nfor i=1to 5\r\nnext i\r\n",
+        "stderr": "-:5: note: This line cannot be read in full, or a gap in it holds something other than spaces and tabs. The spacing inside it is left as written.\n"
+      }
+    },
+    {
       "name": "a line left alone does not change the status of --check",
       "args": [
         "--check",
