@@ -1,0 +1,13 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+if (max(a, b) > PX[1]) then
+endif
+if ( not ready) then
+endif
+for i = min(1, n) to PX[n] step ( -1 )
+next i
+repeat
+    x = x + 1
+until (x >= max(1, n))
+selectCase round(x * 2)
+    case 1
+endSelect
