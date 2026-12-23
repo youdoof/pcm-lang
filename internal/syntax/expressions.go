@@ -453,6 +453,15 @@ func (p *exprParser) primary() *Expr {
 	return nil
 }
 
+// IsLogicalWord reports the text and, or or not, in any case.
+func IsLogicalWord(text string) bool {
+	switch strings.ToLower(text) {
+	case "and", "or", "not":
+		return true
+	}
+	return false
+}
+
 // punctuatedName moves past the rest of a name that holds $, : or a comma,
 // where tok is the letter-led token the name starts with. Each mark stands
 // directly between two name characters, the only shape observed, and a comma
@@ -462,8 +471,7 @@ func (p *exprParser) punctuatedName(tok token) bool {
 	if isDigit(tok.text[0]) {
 		return true
 	}
-	switch strings.ToLower(tok.text) {
-	case "and", "or", "not":
+	if IsLogicalWord(tok.text) {
 		return true
 	}
 	marks := "$:,"

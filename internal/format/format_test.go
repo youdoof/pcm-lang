@@ -82,7 +82,14 @@ func TestSpacing(t *testing.T) {
 		"no space before a comma, one after": {"f(a ,b \t, c,  d,\te)", "f(a, b, c, d, e)"},
 		"a comma before a sign":              {"f(a,-b ,  -c)", "f(a, -b, -c)"},
 		"a comma before a not":               {"f(a,not b)", "f(a, not b)"},
-		"a comma beside a signed exponent":   {"f( 1e-5 ,1e-5 )", "f(1e-5, 1e-5)"},
+		"a comma beside a signed exponent":   {"f( 1e-5 ,1e-5 )", "f( 1e-5 , 1e-5 )"},
+		"a comma glued to a signed exponent": {"f(1e-5,  1e-5)", "f(1e-5, 1e-5)"},
+		"a padded first argument":            {"max( 1e-5 ,2 )", "max( 1e-5 , 2)"},
+		"a padded last argument":             {"max( 2 ,-5 )", "max(2, -5 )"},
+		"a padded argument in the middle":    {"max( a ,  .5\t,b )", "max(a, .5\t, b)"},
+		"a spaced exponent as an argument":   {"f( 1e -5 ,a )", "f( 1e -5 , a)"},
+		"an argument that starts signed":     {"f( -5+a ,b )", "f( -5 + a, b)"},
+		"a padded argument in a nested call": {"f( g( -5 ) ,a )", "f(g( -5 ), a)"},
 		"a comma before a leading dot":       {"f(a,.5)", "f(a, .5)"},
 		"a comma in a nested call":           {"f(g(a,b),c)", "f(g(a, b), c)"},
 		"a comma in quotes":                  {"f(\"a ,b\" ,c)", "f(\"a ,b\", c)"},
@@ -203,32 +210,57 @@ func TestHeaderSpacing(t *testing.T) {
 	}
 }
 
+// One space goes after a next that closes a loop. The gap after a goto, and
+// after a next with no loop to close, stays as written.
+func TestTheGapAfterNext(t *testing.T) {
+	for name, tc := range map[string]struct{ in, want string }{ // lines, joined with CR LF
+		"spaces":                {"for i = 1 to 2|next   i", "for i = 1 to 2|next i"},
+		"tabs":                  {"for i = 1 to 2|next\t \ti", "for i = 1 to 2|next i"},
+		"one tab":               {"for i = 1 to 2|next\ti", "for i = 1 to 2|next i"},
+		"in capitals":           {"for i = 1 to 2|NEXT  i   // c", "for i = 1 to 2|NEXT i   // c"},
+		"a glued comment":       {"for i = 1 to 2|next  i//c", "for i = 1 to 2|next i //c"},
+		"no index name":         {"for i = 1 to 2|next  //c", "for i = 1 to 2|next  //c"},
+		"no open loop":          {"next   i", "next   i"},
+		"a goto":                {"goto   5", "goto   5"},
+		"a goto with a comment": {"goto \t5//c", "goto \t5 //c"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			crlf := strings.NewReplacer("|", "\r\n")
+			got, _, err := Format(crlf.Replace(tc.in), DefaultIndent)
+			if want := crlf.Replace(tc.want); err != nil || got != want {
+				t.Errorf("Format = %q, %v; want %q", got, err, want)
+			}
+		})
+	}
+}
+
 // A comment glued to a statement gets one space before it. A gap already there
 // stays as written, and so does the comment.
 func TestTheGapBeforeAComment(t *testing.T) {
 	for name, tc := range map[string]struct{ in, want string }{ // lines, joined with CR LF
-		"after a value":             {"x=1//c", "x = 1 //c"},
-		"after a lone name":         {"x//c", "x //c"},
-		"after a sign and a number": {"x=(-5 )//c", "x = (-5 ) //c"},
-		"after a quote":             {"x=\"a\"//\"b\"  +c", "x = \"a\" //\"b\"  +c"},
-		"after a doubled quote":     {"x=\"a\"\"\"//c", "x = \"a\"\"\" //c"},
-		"three slashes":             {"x=1///c", "x = 1 ///c"},
-		"a second comment mark":     {"x=1//a//b", "x = 1 //a//b"},
-		"an empty comment":          {"x=1//  ", "x = 1 //"},
-		"one space":                 {"x=1 //c", "x = 1 //c"},
-		"several spaces":            {"x=1   //c", "x = 1   //c"},
-		"a tab":                     {"x=1\t//c", "x = 1\t//c"},
-		"a comment-only line":       {"//c", "//c"},
-		"an if block":               {"if a//c|else//c|endif//c", "if a //c|else //c|endif //c"},
-		"after then":                {"if a==1then//c|endif", "if a == 1 then //c|endif"},
-		"then inside a name":        {"if a==strengthen//c|endif", "if a == strengthen //c|endif"},
-		"a loop":                    {"for i=-1 to 5//c|next i//c", "for i=-1 to 5 //c|next i //c"},
-		"a bare next":               {"for i=1 to 5|next//c", "for i = 1 to 5|next //c"},
-		"a repeat":                  {"repeat//c|until a//c", "repeat //c|until a //c"},
-		"a selection":               {"selectCase a//c|case 1//c|caseElse//c|endSelect//c", "selectCase a //c|    case 1//c|    caseElse //c|endSelect //c"},
-		"jump labels":               {"5//c|5(a+b)//c|b://c", "5 //c|5(a+b) //c|b: //c"},
-		"a goto":                    {"goto 5//c", "goto 5 //c"},
-		"a miscased word as a name": {"if a|ELSE//c|endif", "if a|    ELSE //c|endif"},
+		"after a value":                 {"x=1//c", "x = 1 //c"},
+		"after a lone name":             {"x//c", "x //c"},
+		"after a sign and a number":     {"x=(-5 )//c", "x = (-5 ) //c"},
+		"after a quote":                 {"x=\"a\"//\"b\"  +c", "x = \"a\" //\"b\"  +c"},
+		"after a doubled quote":         {"x=\"a\"\"\"//c", "x = \"a\"\"\" //c"},
+		"three slashes":                 {"x=1///c", "x = 1 ///c"},
+		"a second comment mark":         {"x=1//a//b", "x = 1 //a//b"},
+		"an empty comment":              {"x=1//  ", "x = 1 //"},
+		"one space":                     {"x=1 //c", "x = 1 //c"},
+		"several spaces":                {"x=1   //c", "x = 1   //c"},
+		"a tab":                         {"x=1\t//c", "x = 1\t//c"},
+		"a comment-only line":           {"//c", "//c"},
+		"an if block":                   {"if a//c|else//c|endif//c", "if a //c|else //c|endif //c"},
+		"after then":                    {"if a==1then//c|endif", "if a == 1 then //c|endif"},
+		"then inside a name":            {"if a==strengthen//c|endif", "if a == strengthen //c|endif"},
+		"a loop":                        {"for i=-1 to 5//c|next i//c", "for i=-1 to 5 //c|next i //c"},
+		"a bare next":                   {"for i=1 to 5|next//c", "for i = 1 to 5|next //c"},
+		"a repeat":                      {"repeat//c|until a//c", "repeat //c|until a //c"},
+		"a selection":                   {"selectCase a//c|case 1//c|caseElse//c|endSelect//c", "selectCase a //c|    case 1//c|    caseElse //c|endSelect //c"},
+		"jump labels":                   {"b://c|b2:   //c", "b: //c|b2:   //c"},
+		"lines that start with a digit": {"5//c|5(a+b)//c|5x=1//c|  12//c|5:  //c", "5//c|5(a+b)//c|5x=1//c|12//c|5:  //c"},
+		"a goto":                        {"goto 5//c", "goto 5 //c"},
+		"a miscased word as a name":     {"if a|ELSE//c|endif", "if a|    ELSE //c|endif"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			crlf := strings.NewReplacer("|", "\r\n")
@@ -272,7 +304,11 @@ func TestLinesLeftAlone(t *testing.T) {
 		blocks    = " The whole file keeps its indentation."
 	)
 	prefix := func(word string) string {
-		return "CALYPSO may read this line as a " + word + " line, because it starts with " + word + "." + kept
+		article := "a "
+		if word == "until" || word == "endSelect" {
+			article = "an "
+		}
+		return "CALYPSO may read this line as " + article + word + " line, because it starts with " + word + "." + kept
 	}
 	tab := func(word, reads string) string {
 		return "The tab after this " + word + " may stop the line from being a " + reads + "." + kept
@@ -550,40 +586,42 @@ func TestTheGuaranteeRefusesABrokenLayout(t *testing.T) {
 		in, out string
 		line    int
 	}{
-		"closed-up digit line":       {"y = 1\r\n5( 3 )\r\n", "y = 1\r\n5(3)\r\n", 2},
-		"respaced case line":         {"selectCase x\r\ncase a+1\r\nendSelect\r\n", "selectCase x\r\ncase a + 1\r\nendSelect\r\n", 2},
-		"a closed-up exponent":       {"x = ( 1e-5 )\r\n", "x = (1e-5)\r\n", 1},
-		"a closed-up not":            {"x = ( not a)\r\n", "x = (not a)\r\n", 1},
-		"a closed-up attribute call": {"x = a.b (c)\r\n", "x = a.b(c)\r\n", 1},
-		"a padded bracket":           {"x = f(1)\r\n", "x = f( 1)\r\n", 1},
-		"a comma with no space":      {"f(a, b)\r\n", "f(a,b)\r\n", 1},
-		"a spaced sign":              {"x = a*  -b\r\n", "x = a * -b\r\n", 1},
-		"a tab beside an operator":   {"x=1\r\n", "x\t=\t1\r\n", 1},
-		"a gap closed up":            {"x = 1\r\n", "x=1\r\n", 1},
-		"a name changed at a gap":    {"x=1\r\n", "y = 1\r\n", 1},
-		"a split logical word":       {"x = (a)and(b)\r\n", "x = (a) and (b)\r\n", 1},
-		"a split name in an if line": {"if a == strengthen\r\nendif\r\n", "if a == streng then\r\nendif\r\n", 1},
-		"a closed-up then":           {"if a == 1 then\r\nendif\r\n", "if a == 1then\r\nendif\r\n", 1},
-		"a split to":                 {"for i = (1)to 5\r\nnext i\r\n", "for i = (1) to 5\r\nnext i\r\n", 1},
-		"a spaced signed start":      {"for i=-1 to 5\r\nnext i\r\n", "for i = -1 to 5\r\nnext i\r\n", 1},
-		"a tab before a comment":     {"x = 1//c\r\n", "x = 1\t//c\r\n", 1},
-		"a wider comment gap":        {"x = 1 //c\r\n", "x = 1  //c\r\n", 1},
-		"a respaced comment tab":     {"x = 1\t//c\r\n", "x = 1 //c\r\n", 1},
-		"a closed-up comment":        {"x = 1 //c\r\n", "x = 1//c\r\n", 1},
-		"a space inside a comment":   {"x = 1//c\r\n", "x = 1 // c\r\n", 1},
-		"a comment gap after a case": {"selectCase x\r\ncase 1//c\r\nendSelect\r\n", "selectCase x\r\ncase 1 //c\r\nendSelect\r\n", 2},
-		"a comment gap in quotes":    {"x = \"a//b\"\r\n", "x = \"a //b\"\r\n", 1},
-		"an indent of another space": {"x = 1\r\n", "\u00a0x = 1\r\n", 1},
-		"an indented bare line feed": {"x = 1\ny = 2\r\n", "x = 1\n    y = 2\r\n", 2},
-		"a changed letter":           {"x = 1\r\n", "y = 1\r\n", 1},
-		"a letter lost at the end":   {"x = ab\r\n", "x = a\r\n", 1},
-		"trimmed unclosed quote":     {"x = \"a  \r\n", "x = \"a\r\n", 1},
-		"trimmed beside a line feed": {"x = 1 \ny = 2\r\n", "x = 1\ny = 2\r\n", 1},
-		"a trimmed no-break space":   {"x = 1\u00a0\r\n", "x = 1\r\n", 1},
-		"a lost line":                {"x = 1\r\n\r\ny = 2\r\n", "x = 1\r\ny = 2\r\n", 2},
-		"an added line":              {"x = 1\r\n", "x = 1\r\n\r\n", 2},
-		"another line end":           {"x = 1\r\n", "x = 1\n", 1},
-		"trailing whitespace added":  {"x = 1\r\n", "x = 1 \r\n", 1},
+		"closed-up digit line":        {"y = 1\r\n5( 3 )\r\n", "y = 1\r\n5(3)\r\n", 2},
+		"respaced case line":          {"selectCase x\r\ncase a+1\r\nendSelect\r\n", "selectCase x\r\ncase a + 1\r\nendSelect\r\n", 2},
+		"a closed-up exponent":        {"x = ( 1e-5 )\r\n", "x = (1e-5)\r\n", 1},
+		"a closed-up not":             {"x = ( not a)\r\n", "x = (not a)\r\n", 1},
+		"a closed-up attribute call":  {"x = a.b (c)\r\n", "x = a.b(c)\r\n", 1},
+		"a padded bracket":            {"x = f(1)\r\n", "x = f( 1)\r\n", 1},
+		"a closed-up signed argument": {"f(1e-5 , 2)\r\n", "f(1e-5, 2)\r\n", 1},
+		"a comma with no space":       {"f(a, b)\r\n", "f(a,b)\r\n", 1},
+		"a spaced sign":               {"x = a*  -b\r\n", "x = a * -b\r\n", 1},
+		"a tab beside an operator":    {"x=1\r\n", "x\t=\t1\r\n", 1},
+		"a gap closed up":             {"x = 1\r\n", "x=1\r\n", 1},
+		"a name changed at a gap":     {"x=1\r\n", "y = 1\r\n", 1},
+		"a split logical word":        {"x = (a)and(b)\r\n", "x = (a) and (b)\r\n", 1},
+		"a split name in an if line":  {"if a == strengthen\r\nendif\r\n", "if a == streng then\r\nendif\r\n", 1},
+		"a closed-up then":            {"if a == 1 then\r\nendif\r\n", "if a == 1then\r\nendif\r\n", 1},
+		"a split to":                  {"for i = (1)to 5\r\nnext i\r\n", "for i = (1) to 5\r\nnext i\r\n", 1},
+		"a spaced signed start":       {"for i=-1 to 5\r\nnext i\r\n", "for i = -1 to 5\r\nnext i\r\n", 1},
+		"a tab before a comment":      {"x = 1//c\r\n", "x = 1\t//c\r\n", 1},
+		"a wider comment gap":         {"x = 1 //c\r\n", "x = 1  //c\r\n", 1},
+		"a respaced comment tab":      {"x = 1\t//c\r\n", "x = 1 //c\r\n", 1},
+		"a closed-up comment":         {"x = 1 //c\r\n", "x = 1//c\r\n", 1},
+		"a space inside a comment":    {"x = 1//c\r\n", "x = 1 // c\r\n", 1},
+		"a comment gap after a case":  {"selectCase x\r\ncase 1//c\r\nendSelect\r\n", "selectCase x\r\ncase 1 //c\r\nendSelect\r\n", 2},
+		"a comment gap after a digit": {"5x=1//c\r\n", "5x=1 //c\r\n", 1},
+		"a comment gap in quotes":     {"x = \"a//b\"\r\n", "x = \"a //b\"\r\n", 1},
+		"an indent of another space":  {"x = 1\r\n", "\u00a0x = 1\r\n", 1},
+		"an indented bare line feed":  {"x = 1\ny = 2\r\n", "x = 1\n    y = 2\r\n", 2},
+		"a changed letter":            {"x = 1\r\n", "y = 1\r\n", 1},
+		"a letter lost at the end":    {"x = ab\r\n", "x = a\r\n", 1},
+		"trimmed unclosed quote":      {"x = \"a  \r\n", "x = \"a\r\n", 1},
+		"trimmed beside a line feed":  {"x = 1 \ny = 2\r\n", "x = 1\ny = 2\r\n", 1},
+		"a trimmed no-break space":    {"x = 1\u00a0\r\n", "x = 1\r\n", 1},
+		"a lost line":                 {"x = 1\r\n\r\ny = 2\r\n", "x = 1\r\ny = 2\r\n", 2},
+		"an added line":               {"x = 1\r\n", "x = 1\r\n\r\n", 2},
+		"another line end":            {"x = 1\r\n", "x = 1\n", 1},
+		"trailing whitespace added":   {"x = 1\r\n", "x = 1 \r\n", 1},
 	} {
 		t.Run(name, func(t *testing.T) {
 			got, _, err := formatWith(tc.in, func(string) string { return tc.out })

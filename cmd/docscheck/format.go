@@ -8,15 +8,12 @@ import (
 // formatExample is one example of the formatter guide: a text block with a
 // script, a text block with that script formatted, and, when pcm-fmt prints
 // notes on it, a text block with the notes, with only whitespace between them.
-// Line is the first fence's line number.
+// Its source is the first block's.
 type formatExample struct {
-	Line          int
-	Section       string
-	Flags         []string
-	BareLineFeeds bool
-	Before        string
-	After         string
-	Notes         string
+	blockSource
+	Before string
+	After  string
+	Notes  string
 }
 
 const strayBlock = "a code block that is neither ```text nor ```sh, or is indented"
@@ -74,14 +71,7 @@ func readExample(blocks []codeBlock) (formatExample, *blockProblem) {
 	if notes, _ := findingLines(blocks[1].Text); notes {
 		return formatExample{}, &blockProblem{blocks[1].Line, "notes where the formatted script belongs"}
 	}
-	example := formatExample{
-		Line:          first.Line,
-		Section:       first.Section,
-		Flags:         first.Flags,
-		BareLineFeeds: first.BareLineFeeds,
-		Before:        first.Text,
-		After:         blocks[1].Text,
-	}
+	example := formatExample{blockSource: first.blockSource, Before: first.Text, After: blocks[1].Text}
 	if len(blocks) == 3 {
 		if notes, _ := findingLines(blocks[2].Text); !notes {
 			return formatExample{}, &blockProblem{blocks[2].Line, "the third block of an example holds something other than job: notes"}

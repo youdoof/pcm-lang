@@ -16,10 +16,10 @@ const formatGuide = "# Guide\n" +
 
 func TestFormatExamplesReadBeforeAfterAndNotes(t *testing.T) {
 	want := []formatExample{
-		{Line: 5, Section: "## Style", Before: "x=1\n", After: "x = 1\n"},
-		{Line: 15, Section: "## Style", Before: "gotoLike=1\n", After: "gotoLike=1\n", Notes: "job:1: note: Left alone.\n"},
-		{Line: 31, Section: "### Width", Flags: []string{"--indent", "2"}, Before: "if a then\nb=1\nendif\n", After: "if a then\n  b = 1\nendif\n"},
-		{Line: 47, Section: "### Line ends", BareLineFeeds: true, Before: "a=1\nb=2\n", After: "a=1\nb=2\n", Notes: "job:1: note: Bare.\n"},
+		{blockSource: blockSource{Line: 5, Section: "## Style"}, Before: "x=1\n", After: "x = 1\n"},
+		{blockSource: blockSource{Line: 15, Section: "## Style"}, Before: "gotoLike=1\n", After: "gotoLike=1\n", Notes: "job:1: note: Left alone.\n"},
+		{blockSource: blockSource{Line: 31, Section: "### Width", Flags: []string{"--indent", "2"}}, Before: "if a then\nb=1\nendif\n", After: "if a then\n  b = 1\nendif\n"},
+		{blockSource: blockSource{Line: 47, Section: "### Line ends", BareLineFeeds: true}, Before: "a=1\nb=2\n", After: "a=1\nb=2\n", Notes: "job:1: note: Bare.\n"},
 	}
 	for name, doc := range map[string]string{"LF": formatGuide, "CRLF": strings.ReplaceAll(formatGuide, "\n", "\r\n")} {
 		got, problems := formatExamples(doc)
@@ -56,7 +56,7 @@ func TestFormatGuideBlocksThatCannotRunAreProblems(t *testing.T) {
 // An example matches only when the build prints exactly its formatted script,
 // CR LF line ends included, and exactly its notes.
 func TestFormatExampleMismatchFails(t *testing.T) {
-	plain := formatExample{Line: 7, Section: "### Width", Flags: []string{"--indent", "2"}, Before: "x=1\n", After: "x = 1\n"}
+	plain := formatExample{blockSource: blockSource{Line: 7, Section: "### Width", Flags: []string{"--indent", "2"}}, Before: "x=1\n", After: "x = 1\n"}
 	noted, bare := plain, plain
 	noted.Notes = "job:1: note: a.\n"
 	bare.BareLineFeeds = true
@@ -101,7 +101,7 @@ func TestFormatExampleMismatchFails(t *testing.T) {
 
 func TestFormatExampleWhoseRunFailsFails(t *testing.T) {
 	run := func([]string, string) (string, string, error) { return "", "", errors.New("exit status 2") }
-	failures := checkFormatExamples("guide.md", []formatExample{{Line: 7}}, run)
+	failures := checkFormatExamples("guide.md", []formatExample{{blockSource: blockSource{Line: 7}}}, run)
 	if len(failures) != 1 || !strings.Contains(failures[0], "exit status 2") {
 		t.Errorf("failures = %q, want the run's error", failures)
 	}

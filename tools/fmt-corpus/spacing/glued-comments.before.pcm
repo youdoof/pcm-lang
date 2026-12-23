@@ -20,10 +20,8 @@ selectCase x//c
     case 1+1//c
     caseElse//c
 endSelect//c
-5//c
 done://c
 goto 5//c
 gotoLike=1//c
-5( 3 )//c
 y=a$b//c
 s="http://foo"

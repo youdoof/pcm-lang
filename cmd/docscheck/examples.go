@@ -17,16 +17,24 @@ const flagMarker = "<!-- docscheck-flags:"
 // ends, the only line end CALYPSO reads.
 const lineFeedMarker = "<!-- docscheck-line-ends: lf -->"
 
-// examplePair is one guide example: a text input block followed, with only
-// whitespace between, by a text block of findings. Line is the input fence's
-// line number. BareLineFeeds runs Input as written, with LF line ends.
-type examplePair struct {
+// blockSource says where a fenced block stands in a guide and how a script in
+// it runs. Line is the opening fence's line number. Flags and BareLineFeeds are
+// what the block's section and markers set; BareLineFeeds runs the script as
+// written, with LF line ends.
+type blockSource struct {
 	Line          int
 	Section       string
 	Flags         []string
 	BareLineFeeds bool
-	Input         string
-	Output        string
+}
+
+// examplePair is one guide example: a text input block followed, with only
+// whitespace between, by a text block of findings. Its source is the input
+// block's.
+type examplePair struct {
+	blockSource
+	Input  string
+	Output string
 }
 
 // topLevelFlags maps a top-level "##" section name to the flags its examples
@@ -72,17 +80,13 @@ func findingLines(body string) (all, some bool) {
 	return findings > 0 && findings == lines, findings > 0 && findings < lines
 }
 
-// codeBlock is one fenced block at column 0 of a guide. Line is the opening
-// fence's line number, and Text is the block's body with LF line ends. Flags
-// and BareLineFeeds are what the block's section and markers set.
+// codeBlock is one fenced block at column 0 of a guide. Text is the block's
+// body with LF line ends.
 type codeBlock struct {
-	Line          int
-	Section       string
-	Flags         []string
-	BareLineFeeds bool
-	Tag           string // the word after the opening fence
-	Adjacent      bool   // only blank lines stand between it and the block before
-	Text          string
+	blockSource
+	Tag      string // the word after the opening fence
+	Adjacent bool   // only blank lines stand between it and the block before
+	Text     string
 }
 
 // codeBlocks returns every block of the guide, in document order. CRLF line
@@ -109,7 +113,11 @@ func codeBlocks(doc string) []codeBlock {
 		case strings.HasPrefix(line, flagMarker):
 			flags = strings.Fields(strings.TrimSuffix(strings.TrimPrefix(line, flagMarker), "-->"))
 		case strings.HasPrefix(line, "```"):
-			block := codeBlock{Line: i + 1, Section: section, Flags: flags, BareLineFeeds: bareLineFeeds, Tag: strings.TrimPrefix(line, "```"), Adjacent: adjacent}
+			block := codeBlock{
+				blockSource: blockSource{Line: i + 1, Section: section, Flags: flags, BareLineFeeds: bareLineFeeds},
+				Tag:         strings.TrimPrefix(line, "```"),
+				Adjacent:    adjacent,
+			}
 			for i++; i < len(lines) && lines[i] != "```"; i++ {
 				block.Text += lines[i] + "\n"
 			}
@@ -145,7 +153,7 @@ func examplePairs(doc string) ([]examplePair, []blockProblem) {
 		}
 		input = nil
 		if isText && !all && !some {
-			input = &examplePair{Line: block.Line, Section: block.Section, Flags: block.Flags, BareLineFeeds: block.BareLineFeeds, Input: block.Text}
+			input = &examplePair{blockSource: block.blockSource, Input: block.Text}
 		}
 	}
 	return pairs, problems
@@ -182,9 +190,9 @@ func withLineEnds(text string, bareLineFeeds bool) string {
 }
 
 // exitUsage is the exit status of both tools for a usage or input failure
-// (README: "Usage and input failures go to stderr and give exit status 2").
-// Status 1 from pcm-lint only means an error finding, which examples that
-// show errors expect.
+// (README for pcm-lint: "Usage and input failures go to stderr and give exit
+// status 2"; the exit status table in docs/fmt.md for pcm-fmt). Status 1 from
+// pcm-lint only means an error finding, which examples that show errors expect.
 const exitUsage = 2
 
 // runLint returns a runner that gives the stdout of the pcm-lint binary exe on
