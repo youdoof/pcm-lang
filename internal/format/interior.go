@@ -30,8 +30,11 @@ var (
 )
 
 // gap is the whitespace between two neighboring tokens of a line, as byte
-// offsets in the line.
-type gap struct{ start, end int }
+// offsets in the line. It is written as one space, or as nothing when it closes.
+type gap struct {
+	start, end int
+	closes     bool
+}
 
 // interior returns the neutral gaps between the line's tokens, in order. When
 // the line's whole interior is left alone it returns no gap, and the message
@@ -43,9 +46,10 @@ func interior(l line, paired bool) (gaps []gap, note string) {
 	if note := leftAlone(l.stmt, paired); note != "" || !isCommand(l.stmt) {
 		return nil, note
 	}
-	gaps = operatorGaps(l)
+	gaps = append(operatorGaps(l), bracketGaps(l.stmt.Tokens)...)
+	slices.SortFunc(gaps, func(a, b gap) int { return a.start - b.start })
 	first := l.stmt.Tokens[0]
-	if len(gaps) > 0 && gaps[0] == (gap{tokenEnd(first), tokenEnd(first)}) && syntax.StartsStatement(first.Text) {
+	if len(gaps) > 0 && gaps[0] == (gap{start: tokenEnd(first), end: tokenEnd(first)}) && syntax.StartsStatement(first.Text) {
 		return nil, fmt.Sprintf(gluedWordNote, first.Text)
 	}
 	return gaps, ""
@@ -120,7 +124,7 @@ func operatorGaps(l line) []gap {
 			continue
 		}
 		left, right := tokens[i-1], tokens[i+1]
-		before, after := gap{tokenEnd(left), tok.Pos}, gap{tokenEnd(tok), right.Pos}
+		before, after := gap{start: tokenEnd(left), end: tok.Pos}, gap{start: tokenEnd(tok), end: right.Pos}
 		switch {
 		case assigns:
 			gaps = append(gaps, before, after)
@@ -153,10 +157,14 @@ func mayBeExponent(left, operator syntax.Token) bool {
 
 func startsWithDigit(text string) bool { return text[0] >= '0' && text[0] <= '9' }
 
-// spaceGaps writes one space in each of the gaps.
+// spaceGaps writes one space in each of the gaps, or nothing in one that closes.
 func spaceGaps(text string, gaps []gap) string {
 	for _, g := range slices.Backward(gaps) {
-		text = text[:g.start] + " " + text[g.end:]
+		space := " "
+		if g.closes {
+			space = ""
+		}
+		text = text[:g.start] + space + text[g.end:]
 	}
 	return text
 }

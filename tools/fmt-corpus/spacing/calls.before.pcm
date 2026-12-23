@@ -1,0 +1,10 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+x = max (a ,b,	c)
+x = max( a,(b),d )
+x = max(a,-1,  not b)
+x = hypot  ( a )
+x = pi( )
+message ("a , b" , c )
+x = (a) and  (b)
+x = a and(b)
+5( 3 )
