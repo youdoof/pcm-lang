@@ -1,0 +1,12 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+foobar - 12
+baz-12
+baz -12
+bax+12
+x=-12
+baz * -12
+y = 1e-12
+1e-12
+selectCase x
+    case baz-12
+endSelect

@@ -1,0 +1,8 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+x=a+b   *c**2/d
+x	=	a	-	b
+if x > 1 then
+    y=x<=a // the gap before this stays
+endif
+PX[i+1]=PY [j  -1]
+z = max(a*2, (b-c))

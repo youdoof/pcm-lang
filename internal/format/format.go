@@ -51,7 +51,8 @@ func layout(script string, indent int) string {
 	blocks := checkBlocks(script, lines)
 	var out strings.Builder
 	for i, l := range lines {
-		text := l.text
+		gaps, _ := interior(l, blocks.fault == nil)
+		text := spaceGaps(l.text, gaps)
 		if l.trims {
 			text = strings.TrimRight(text, gapBytes)
 		}
@@ -74,8 +75,14 @@ func notes(script string) []Note {
 			break
 		}
 	}
-	if fault := checkBlocks(script, lines).fault; fault != nil {
+	fault := checkBlocks(script, lines).fault
+	if fault != nil {
 		notes = append(notes, *fault)
+	}
+	for i, l := range lines {
+		if _, note := interior(l, fault == nil); note != "" {
+			notes = append(notes, Note{i + 1, note})
+		}
 	}
 	slices.SortStableFunc(notes, func(a, b Note) int { return a.Line - b.Line })
 	return notes
@@ -84,7 +91,8 @@ func notes(script string) []Note {
 // line is one physical line, numbered as syntax.Lines numbers them.
 type line struct {
 	text string
-	end  string // "\r\n", "\r", "\n" (a bare line feed), or "" at the end of the file
+	end  string       // "\r\n", "\r", "\n" (a bare line feed), or "" at the end of the file
+	stmt *syntax.Stmt // nil on a blank or comment-only line
 	// indents reports that the whitespace at the start of the line is a
 	// neutral gap. It is not beside a bare line feed, which ends no line.
 	indents bool
@@ -95,7 +103,7 @@ type line struct {
 }
 
 func splitLines(script string) []line {
-	unclosed := unclosedQuotes(script)
+	stmts := statements(script)
 	texts := syntax.Lines(script)
 	lines := make([]line, len(texts))
 	at := 0
@@ -106,7 +114,9 @@ func splitLines(script string) []line {
 		at += len(end)
 		bareFeed := end == "\n"
 		indents := !bareFeed && !afterBareFeed
-		lines[i] = line{text: text, end: end, indents: indents, trims: indents && !unclosed[i+1]}
+		stmt := stmts[i+1]
+		unclosed := stmt != nil && stmt.Unterminated
+		lines[i] = line{text: text, end: end, stmt: stmt, indents: indents, trims: indents && !unclosed}
 		afterBareFeed = bareFeed
 	}
 	return lines
@@ -121,20 +131,18 @@ func lineEnd(rest string) string {
 	return rest[:min(1, len(rest))]
 }
 
-// unclosedQuotes returns the numbers of the lines that end inside a quote.
-func unclosedQuotes(script string) map[int]bool {
-	lines := map[int]bool{}
+// statements returns the script's statements by line number.
+func statements(script string) map[int]*syntax.Stmt {
+	byLine := map[int]*syntax.Stmt{}
 	var walk func(stmts []*syntax.Stmt)
 	walk = func(stmts []*syntax.Stmt) {
 		for _, stmt := range stmts {
-			if stmt.Unterminated {
-				lines[stmt.Line] = true
-			}
+			byLine[stmt.Line] = stmt
 			walk(stmt.Body)
 			walk(stmt.ElseBody)
 		}
 	}
 	tree, _ := syntax.Parse(script)
 	walk(tree.Stmts)
-	return lines
+	return byLine
 }

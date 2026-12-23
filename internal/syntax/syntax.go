@@ -86,6 +86,18 @@ func ClosingWordBlock(word string) (Kind, bool) {
 	return kind, true
 }
 
+// StartsStatement reports whether a line that starts with the word and a
+// blank can be a statement of its own kind, or the unsupported elseif, and not
+// a command line. The words of closingWords count only in their own block.
+func StartsStatement(word string) bool {
+	switch strings.ToLower(word) {
+	case "if", "for", "repeat", "goto", "selectcase", "elseif":
+		return true
+	}
+	_, closing := ClosingWordBlock(word)
+	return closing
+}
+
 // The casing view every reader of a block word shares (SRC-CLS-26,
 // SRC-CLS-27). The if family — if (counted for nesting and pairing), then,
 // else and endif — is read only in exact lower case; for, next, repeat,

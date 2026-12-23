@@ -1,0 +1,5 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+nextRun=1
+for i = 1 to 2
+total=i+1
+next i
