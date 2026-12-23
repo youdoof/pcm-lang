@@ -60,3 +60,52 @@ func oneExpression(tokens []token) bool {
 	expr, _ := parseExpr(tokens)
 	return expr != nil
 }
+
+// ForSplit returns the byte offsets, in a for header, of the first to and the
+// first step anywhere in it, ASCII case folded, with no word boundaries and
+// quoted text included; -1 for one the header does not hold.
+func ForSplit(header string) (to, step int) {
+	return indexFold(header, "to"), indexFold(header, "step")
+}
+
+// ForSplitShifted reports whether ForSplit lands anywhere but on the keywords
+// the header writes: the ones ForKeywords takes, or, for a header it rejects,
+// the first whole word outside quoted text. A shifted split takes a to or a
+// step inside a name or quoted text, so the fields are not the ones written.
+func ForSplitShifted(header string) bool {
+	to, step, strict := ForKeywords(header)
+	if !strict {
+		to, step = wholeWord(header, "to"), wholeWord(header, "step")
+	}
+	splitTo, splitStep := ForSplit(header)
+	return splitTo != to || splitStep != step
+}
+
+// wholeWord returns the byte offset of the first match of the word in text,
+// in any case, outside quoted text and with no name character on either side,
+// or -1.
+func wholeWord(text, word string) int {
+	quoted := false
+	for i := 0; i+len(word) <= len(text); i++ {
+		if text[i] == '"' {
+			quoted = !quoted
+		}
+		end := i + len(word)
+		if !quoted && strings.EqualFold(text[i:end], word) &&
+			(i == 0 || !isNameChar(text[i-1])) && (end == len(text) || !isNameChar(text[end])) {
+			return i
+		}
+	}
+	return -1
+}
+
+// indexFold returns the byte offset of the first match of the word in text,
+// in any case, or -1.
+func indexFold(text, word string) int {
+	for i := 0; i+len(word) <= len(text); i++ {
+		if strings.EqualFold(text[i:i+len(word)], word) {
+			return i
+		}
+	}
+	return -1
+}

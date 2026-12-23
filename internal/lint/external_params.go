@@ -479,7 +479,7 @@ func forSplitGap(header string) string {
 	if equals < 0 {
 		return ""
 	}
-	to, step := indexFold(header, "to"), indexFold(header, "step")
+	to, step := syntax.ForSplit(header)
 	if step >= 0 && (to < 0 || step < to) {
 		return splitGapStepFirst
 	}

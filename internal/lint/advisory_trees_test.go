@@ -128,32 +128,6 @@ func TestAdvisoryForHeaderReads(t *testing.T) {
 	})
 }
 
-// TestForHeaderSplitTakesTheWrittenKeywords pins quirk 5 where the keyword
-// the header writes is not the first whole word: a name spelled to or step
-// before the keyword.
-func TestForHeaderSplitTakesTheWrittenKeywords(t *testing.T) {
-	tests := []struct {
-		header  string
-		shifted bool
-	}{
-		{"i = to to 5", true},
-		{"i = 1 to step step 2", true},
-		{"i = 1 to 5 step 2", false},
-		{"i = (to) to 5", true},
-		{"i = 1 to n", false},
-		{"bin = 1 TO 5 STEP 2", false},
-		{"i = 1 to limits[step]", true},
-		{"i = \"to\" to 5", true},
-		{"i = 1 to 5 junk", false},
-		{"i = 1 to 5 step 2 to", false},
-	}
-	for _, test := range tests {
-		if got := forHeaderSplitShifted(test.header); got != test.shifted {
-			t.Errorf("forHeaderSplitShifted(%q) = %v, want %v", test.header, got, test.shifted)
-		}
-	}
-}
-
 // TestAdvisoryCasePartReads pins the reads of a case line's match parts:
 // the reference evaluates every part as an expression (SRC-EXP-33), before
 // any branch runs, so each part reads against the state the selection

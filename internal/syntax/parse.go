@@ -63,7 +63,9 @@ func (p *parser) open(stmt *Stmt, kind Kind) {
 // the line); everything else is a command line: an assignment or an
 // expression.
 func (p *parser) line(stmt *Stmt, tokens []token, text string) {
-	word, rest, isWord := leadingWord(text)
+	word, afterWord, isWord := leadingWord(text)
+	// text is trimmed, so what follows the word is its tail.
+	rest := slot{afterWord, len(text) - len(afterWord)}
 	written := text
 	if i := strings.IndexAny(text, " \t"); i >= 0 {
 		written = text[:i]
@@ -72,16 +74,17 @@ func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 		// A miscased else or endif is no branch or closing word: the line
 		// is a command line (SRC-CLS-26).
 		isWord = false
-		if !leadsWithLoneEquals(rest) {
+		if !leadsWithLoneEquals(rest.text) {
 			stmt.Miscased = written
 		}
 	}
-	if block, closing := ClosingWordBlock(word); isWord && closing && leadsWithLoneEquals(rest) && !p.isOpen(block) {
+	if block, closing := ClosingWordBlock(word); isWord && closing && leadsWithLoneEquals(rest.text) && !p.isOpen(block) {
 		// A closing word assigned outside its own block is a name: the
 		// keyword reading belongs to the block's extent, not the word.
 		isWord = false
 	}
 	if isWord {
+		stmt.tokens = []token{slot{text: text}.token(0, len(written), KeywordRole)}
 		switch word {
 		case "if":
 			p.openIf(stmt, rest)
@@ -118,7 +121,7 @@ func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 			p.elseLine(stmt, rest)
 			return
 		case "endif":
-			trailingText(stmt, rest, "endif")
+			trailingText(stmt, rest.text, "endif")
 			p.closeBlock(stmt, If, "endif", EndIf)
 			return
 		case "next":
@@ -128,7 +131,7 @@ func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 			p.untilLine(stmt, rest)
 			return
 		case "endselect":
-			trailingText(stmt, rest, "endSelect")
+			trailingText(stmt, rest.text, "endSelect")
 			p.closeBlock(stmt, SelectCase, "endSelect", EndSelect)
 			return
 		case "case":
@@ -139,6 +142,7 @@ func (p *parser) line(stmt *Stmt, tokens []token, text string) {
 			return
 		}
 	}
+	stmt.tokens = nil // the first word is no keyword here
 	classifyLabelOrCommand(stmt, tokens, text)
 	if top := p.top(); top != nil && top.kind == SelectCase {
 		stmt.addDiag("statement outside a case branch")
@@ -158,22 +162,24 @@ func (p *parser) finish() {
 	}
 }
 
-func (p *parser) openIf(stmt *Stmt, rest string) {
+func (p *parser) openIf(stmt *Stmt, rest slot) {
 	stmt.Kind = If
 	cond, after := rest, ""
-	if idx := strings.Index(rest, "then"); idx >= 0 {
-		cond, after = rest[:idx], strings.TrimSpace(rest[idx+len("then"):])
+	if idx := strings.Index(rest.text, "then"); idx >= 0 {
+		end := idx + len("then")
+		cond, after = rest.part(0, idx), strings.TrimSpace(rest.text[end:])
+		stmt.addTokens(rest.token(idx, end, KeywordRole))
 	}
-	stmt.Condition = strings.TrimSpace(cond)
+	stmt.Condition = cond.text
 	if stmt.Condition == "" {
 		stmt.addDiag("empty condition")
 	} else if after == "" {
-		stmt.CondExpr = parseSlot(stmt.Condition)
+		stmt.CondExpr = stmt.parseSlot(cond)
 		stmt.CondFailed = stmt.CondExpr == nil && !slotReadsWithWideNames(stmt.Condition)
 	}
 }
 
-func (p *parser) openFor(stmt *Stmt, rest string) {
+func (p *parser) openFor(stmt *Stmt, rest slot) {
 	stmt.Kind = For
 	stmt.ForFault = splitForHeader(stmt, rest)
 	if stmt.ForFault != ForSound {
@@ -187,36 +193,40 @@ func (p *parser) openFor(stmt *Stmt, rest string) {
 // fields the way the reference does (see ForFault), fills the statement's
 // field text and trees, and returns the header's verdict. A step written
 // before the first to leaves no end value.
-func splitForHeader(stmt *Stmt, rest string) ForFault {
-	lower := strings.ToLower(rest)
+func splitForHeader(stmt *Stmt, rest slot) ForFault {
+	lower := strings.ToLower(rest.text)
 	toIdx := strings.Index(lower, "to")
 	if toIdx < 0 {
 		return ForNoTo
 	}
-	startField := rest[:toIdx]
-	if eqIdx := strings.Index(startField, "="); eqIdx >= 0 {
-		stmt.Index = strings.TrimSpace(startField[:eqIdx])
-		stmt.Start = strings.TrimSpace(startField[eqIdx+1:])
-	} else {
-		stmt.Start = strings.TrimSpace(startField)
+	start, end, step := rest.part(0, toIdx), slot{}, slot{}
+	eqIdx := strings.Index(rest.text[:toIdx], "=")
+	if eqIdx >= 0 {
+		index := rest.part(0, eqIdx)
+		start = rest.part(eqIdx+1, toIdx)
+		stmt.Index = index.text
+		stmt.addTokens(index.token(0, len(index.text), ""), rest.token(eqIdx, eqIdx+1, AssignmentRole))
 	}
 	stepIdx := strings.Index(lower, "step")
 	switch {
 	case stepIdx > toIdx:
-		stmt.End = strings.TrimSpace(rest[toIdx+2 : stepIdx])
+		end = rest.part(toIdx+2, stepIdx)
 	case stepIdx < 0:
-		stmt.End = strings.TrimSpace(rest[toIdx+2:])
+		end = rest.part(toIdx+2, len(rest.text))
+	}
+	if stepIdx < 0 || stepIdx > toIdx {
+		stmt.addTokens(rest.keyword(toIdx, "to"))
 	}
 	if stepIdx >= 0 {
-		stmt.Step = strings.TrimSpace(rest[stepIdx+4:])
+		step = rest.part(stepIdx+4, len(rest.text))
 		stmt.HasStep = true
+		stmt.StepExpr = stmt.parseSlot(step)
+		stmt.addTokens(rest.keyword(stepIdx, "step"))
 	}
-	stmt.StartExpr, stmt.EndExpr = parseSlot(stmt.Start), parseSlot(stmt.End)
-	if stmt.HasStep {
-		stmt.StepExpr = parseSlot(stmt.Step)
-	}
+	stmt.Start, stmt.End, stmt.Step = start.text, end.text, step.text
+	stmt.StartExpr, stmt.EndExpr = stmt.parseSlot(start), stmt.parseSlot(end)
 	switch {
-	case !strings.Contains(startField, "=") || !validTargetName(token{kind: tkName, text: stmt.Index}):
+	case eqIdx < 0 || !validTargetName(token{kind: tkName, text: stmt.Index}):
 		return ForNoIndex
 	case stmt.StartExpr == nil && !slotReadsWithWideNames(stmt.Start):
 		return ForStartFailed
@@ -230,15 +240,16 @@ func splitForHeader(stmt *Stmt, rest string) ForFault {
 	return ForSound
 }
 
-// parseSlot parses one header slot's text into an expression tree, or nil
-// when the text is empty, ends inside a string, or is not one well-formed
-// expression.
-func parseSlot(text string) *Expr {
-	tokens, unterminated := lexLine(text)
+// parseSlot parses one slot of the statement into an expression tree and
+// adds the slot's tokens to the statement's. The tree is nil when the text is
+// empty, ends inside a string, or is not one well-formed expression.
+func (stmt *Stmt) parseSlot(s slot) *Expr {
+	tokens, unterminated := s.lex()
 	if unterminated || len(tokens) == 0 {
 		return nil
 	}
 	expr, _ := parseExpr(tokens)
+	stmt.addTokens(tokens...)
 	return expr
 }
 
@@ -248,32 +259,32 @@ func slotReadsWithWideNames(text string) bool {
 	return !unterminated && readsWithWideNames(tokens)
 }
 
-func (p *parser) openRepeat(stmt *Stmt, rest string) {
+func (p *parser) openRepeat(stmt *Stmt, rest slot) {
 	stmt.Kind = Repeat
 	// There is no one-line form: the closer is found only at the start of
 	// a later line, so an until written on the opener's own line closes
 	// nothing. The whole tail, until included, is dropped text, and the
 	// body is the following lines (docs/grammar.md, the repeat contract).
-	if rest != "" {
+	if rest.text != "" {
 		stmt.addDiag("malformed repeat header")
 	}
 	p.open(stmt, Repeat)
 }
 
-func (p *parser) openSelect(stmt *Stmt, rest string) {
+func (p *parser) openSelect(stmt *Stmt, rest slot) {
 	stmt.Kind = SelectCase
-	stmt.Condition = strings.TrimSpace(rest)
+	stmt.Condition = rest.text
 	if stmt.Condition == "" {
 		stmt.addDiag("selectCase without a test expression")
 	}
-	stmt.CondExpr = parseSlot(stmt.Condition)
+	stmt.CondExpr = stmt.parseSlot(rest)
 	stmt.CondFailed = stmt.Condition != "" && stmt.CondExpr == nil && !slotReadsWithWideNames(stmt.Condition)
 	p.open(stmt, SelectCase)
 }
 
-func (p *parser) elseLine(stmt *Stmt, rest string) {
+func (p *parser) elseLine(stmt *Stmt, rest slot) {
 	stmt.Kind = Else
-	trailingText(stmt, rest, "else")
+	trailingText(stmt, rest.text, "else")
 	top := p.top()
 	if top == nil || top.kind != If {
 		stmt.addDiag("else with no open if")
@@ -290,9 +301,13 @@ func (p *parser) elseLine(stmt *Stmt, rest string) {
 	top.sawElse = true
 }
 
-func (p *parser) nextLine(stmt *Stmt, rest string) {
+func (p *parser) nextLine(stmt *Stmt, rest slot) {
 	stmt.Kind = Next
-	tail := strings.TrimSpace(rest)
+	tail := rest.text
+	named := validTargetName(token{kind: tkName, text: tail})
+	if named {
+		stmt.addWord(rest, tail)
+	}
 	if !p.isOpen(For) {
 		// Quirk 10: with no for open, next is no statement word, so the
 		// line closes nothing and leaves the blocks around it open.
@@ -304,8 +319,7 @@ func (p *parser) nextLine(stmt *Stmt, rest string) {
 	}
 	if tail != "" {
 		stmt.Index = tail
-		tokens, _ := lexLine(tail)
-		if len(tokens) != 1 || tokens[0].kind != tkName || !validTargetName(tokens[0]) {
+		if !named {
 			stmt.addDiag("malformed next closer")
 		}
 	} else if top := p.top(); top != nil && top.kind == For {
@@ -314,18 +328,18 @@ func (p *parser) nextLine(stmt *Stmt, rest string) {
 	p.closeBlock(stmt, For, "next", Next)
 }
 
-func (p *parser) untilLine(stmt *Stmt, rest string) {
+func (p *parser) untilLine(stmt *Stmt, rest slot) {
 	stmt.Kind = Until
-	stmt.Condition = strings.TrimSpace(rest)
+	stmt.Condition = rest.text
 	if stmt.Condition == "" {
 		stmt.addDiag("until without a condition")
 	}
-	stmt.CondExpr = parseSlot(stmt.Condition)
+	stmt.CondExpr = stmt.parseSlot(rest)
 	stmt.CondFailed = stmt.Condition != "" && stmt.CondExpr == nil && !slotReadsWithWideNames(stmt.Condition)
 	p.closeBlock(stmt, Repeat, "until", Until)
 }
 
-func (p *parser) caseLine(stmt *Stmt, rest string, kind Kind) {
+func (p *parser) caseLine(stmt *Stmt, rest slot, kind Kind) {
 	stmt.Kind = kind
 	top := p.top()
 	if top != nil && top.kind == Case {
@@ -342,15 +356,15 @@ func (p *parser) caseLine(stmt *Stmt, rest string, kind Kind) {
 		stmt.addDiag(BlockName(kind) + " after caseElse")
 	}
 	if kind == Case {
-		stmt.Matches = splitMatches(rest)
-		for _, match := range stmt.Matches {
-			stmt.Parts = append(stmt.Parts, parseCasePart(match))
+		for _, match := range stmt.splitMatches(rest) {
+			stmt.Matches = append(stmt.Matches, match.text)
+			stmt.Parts = append(stmt.Parts, stmt.parseCasePart(match))
 		}
 		if len(stmt.Matches) == 0 {
 			stmt.addDiag("case without a match list")
 		}
 	} else {
-		if rest != "" {
+		if rest.text != "" {
 			stmt.addDiag("malformed caseElse")
 		}
 		top.sawCaseElse = true
@@ -404,9 +418,11 @@ func (p *parser) closeBlock(stmt *Stmt, want Kind, kw string, closer Kind) {
 	p.stack = p.stack[:len(p.stack)-1]
 }
 
-// splitMatches splits a case match list at commas outside quoted strings.
-func splitMatches(text string) []string {
-	var parts []string
+// splitMatches splits a case match list at commas outside quoted strings and
+// adds the commas to the statement's tokens.
+func (stmt *Stmt) splitMatches(list slot) []slot {
+	text := list.text
+	var parts []slot
 	inString := false
 	start := 0
 	for i := 0; i < len(text); i++ {
@@ -418,13 +434,14 @@ func splitMatches(text string) []string {
 			}
 			inString = !inString
 		} else if c == ',' && !inString {
-			if part := strings.TrimSpace(text[start:i]); part != "" {
+			if part := list.part(start, i); part.text != "" {
 				parts = append(parts, part)
 			}
+			stmt.addTokens(list.token(i, i+1, MatchCommaRole))
 			start = i + 1
 		}
 	}
-	if part := strings.TrimSpace(text[start:]); part != "" {
+	if part := list.part(start, len(text)); part.text != "" {
 		parts = append(parts, part)
 	}
 	return parts
