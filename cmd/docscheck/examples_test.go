@@ -53,7 +53,7 @@ func TestOnlyAdjacentInputOutputBlocksPair(t *testing.T) {
 }
 
 func TestExampleMismatchFails(t *testing.T) {
-	pairs := []examplePair{{Line: 7, Section: "### Rule (error)", Flags: []string{"-x"}, Input: "a = 1\n", Output: "job:1: error: x.\n"}}
+	pairs := []examplePair{{blockSource: blockSource{Line: 7, Section: "### Rule (error)", Flags: []string{"-x"}}, Input: "a = 1\n", Output: "job:1: error: x.\n"}}
 	tests := []struct {
 		name string
 		got  string
