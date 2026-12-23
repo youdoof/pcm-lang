@@ -1,0 +1,12 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+total = 1
+
+if total == 1 then
+    total=2 // keep the gap before this
+endif
+selectCase total
+case 1+1
+caseElse
+endSelect
+5
+goto 5

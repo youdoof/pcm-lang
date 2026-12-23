@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"pcm-lang/internal/lint"
+	"pcm-lang/internal/source"
 )
 
 const usageLine = "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--version] [--] FILE..."
@@ -77,14 +78,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 	status := 0
 	for _, path := range paths {
-		source, err := readSource(path)
+		script, _, err := source.ReadFile(path)
 		if err != nil {
 			fmt.Fprintf(stderr, "%s: error: %s\n", path, err)
 			status = 2
 			continue
 		}
-		findings := lint.BareLineFeedFindings(source)
-		analyzed, notes := lint.Analyze(source, lintOptions)
+		findings := lint.BareLineFeedFindings(script)
+		analyzed, notes := lint.Analyze(script, lintOptions)
 		findings = append(findings, analyzed...)
 		// The input layer's findings come first, so on a shared line they
 		// print before the line view's.

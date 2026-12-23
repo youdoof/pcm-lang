@@ -1,0 +1,4 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+label = "bore  
+path = "http://host"  
+total = 1

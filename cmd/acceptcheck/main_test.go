@@ -174,7 +174,7 @@ func TestRunCase(t *testing.T) {
 
 	var gotArgs []string
 	var sawFixture bool
-	fake := func(dir string, args []string) (outcome, error) {
+	fake := func(dir string, args []string, _ string) (outcome, error) {
 		gotArgs = args
 		_, err := os.Stat(filepath.Join(dir, "a.txt"))
 		sawFixture = err == nil
@@ -199,6 +199,37 @@ func TestRunCase(t *testing.T) {
 	}
 }
 
+// A case may feed standard input, and says which files the run leaves
+// changed. Any other change to the run directory is a mismatch.
+func TestRunCaseChecksStdinAndFiles(t *testing.T) {
+	fixtures := t.TempDir()
+	writeTree(t, fixtures, map[string]string{"a.txt": "old", "folder/b.txt": "same"})
+	write := func(files map[string]string) runner {
+		return func(dir string, _ []string, stdin string) (outcome, error) {
+			writeTree(t, dir, files)
+			return outcome{Stdout: stdin}, nil
+		}
+	}
+	for name, tc := range map[string]struct {
+		writes, expect map[string]string
+		problems       []string
+	}{
+		"nothing written":          {nil, nil, nil},
+		"the expected change":      {map[string]string{"a.txt": "new"}, map[string]string{"a.txt": "new"}, nil},
+		"a change nobody expected": {map[string]string{"folder/b.txt": "new"}, nil, []string{`folder/b.txt: expected "same"`, `folder/b.txt: actual   "new"`}},
+		"a missing change":         {nil, map[string]string{"a.txt": "new"}, []string{`a.txt: expected "new"`, `a.txt: actual   "old"`}},
+		"a file left behind":       {map[string]string{"c.txt": "x"}, nil, []string{"c.txt: the run left this file behind"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := acceptCase{Stdin: "in", Expect: outcome{Stdout: "in"}, ExpectFiles: tc.expect}
+			_, problems, err := runCase(fixtures, c, "dev", write(tc.writes))
+			if err != nil || !reflect.DeepEqual(problems, tc.problems) {
+				t.Errorf("problems = %q, %v; want %q", problems, err, tc.problems)
+			}
+		})
+	}
+}
+
 func TestRunReportsFailuresAndCounts(t *testing.T) {
 	root := t.TempDir()
 	writeTree(t, root, map[string]string{
@@ -208,7 +239,7 @@ func TestRunReportsFailuresAndCounts(t *testing.T) {
 			{"name": "bad", "args": ["no"], "expect": {"exit": 0, "stdout": "", "stderr": ""}}
 		]}`,
 	})
-	fake := func(dir string, args []string) (outcome, error) {
+	fake := func(dir string, args []string, _ string) (outcome, error) {
 		if args[0] == "ok" {
 			return outcome{}, nil
 		}
@@ -222,7 +253,7 @@ func TestRunReportsFailuresAndCounts(t *testing.T) {
 	if !strings.Contains(stdout.String(), "PASS good") || !strings.Contains(stderr.String(), "FAIL bad") {
 		t.Errorf("stdout %q / stderr %q", stdout.String(), stderr.String())
 	}
-	if !strings.Contains(stderr.String(), "FINAL PCM LINT ACCEPTANCE: FAIL") {
+	if !strings.Contains(stderr.String(), "FINAL ACCEPTANCE: FAIL") {
 		t.Errorf("missing final FAIL line in %q", stderr.String())
 	}
 }
@@ -235,7 +266,13 @@ func TestRunRequiresExe(t *testing.T) {
 }
 
 func TestManifestCasesAllParse(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("..", "..", "tools", "acceptance", "manifest.json"))
+	for _, suite := range []string{"acceptance", "acceptance-fmt"} {
+		t.Run(suite, func(t *testing.T) { checkManifestParses(t, suite) })
+	}
+}
+
+func checkManifestParses(t *testing.T, suite string) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "tools", suite, "manifest.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

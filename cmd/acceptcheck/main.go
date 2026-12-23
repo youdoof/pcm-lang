@@ -1,9 +1,9 @@
-// Command acceptcheck runs the pcm-lint CLI acceptance suite against one
-// executable.
+// Command acceptcheck runs a CLI acceptance suite against one executable:
+// pcm-lint's by default, or pcm-fmt's with its manifest.
 //
 // Usage:
 //
-//	acceptcheck --exe /path/to/pcm-lint [--expect-version dev]
+//	acceptcheck --exe /path/to/tool [--expect-version dev]
 //	            [--manifest tools/acceptance/manifest.json]
 //
 // Each manifest case runs in a fresh run directory staged from the fixtures
@@ -12,7 +12,8 @@
 // {run_dir}, {p}, {version} and {guide_ref} are substituted in the arguments and in every
 // expected string, and the host's per-OS override (expect_windows or
 // expect_linux) replaces the fields it names. Exit status, stdout and stderr
-// must match exactly. Exits 0 only when every case passes.
+// must match exactly, and the run must leave the staged files as they were,
+// except those the case names in expect_files. Exits 0 only when every case passes.
 package main
 
 import (
@@ -25,10 +26,12 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 )
 
@@ -45,9 +48,13 @@ type acceptCase struct {
 	Name          string    `json:"name"`
 	Args          []string  `json:"args"`
 	Stage         string    `json:"stage"`
+	Stdin         string    `json:"stdin"`
 	Expect        outcome   `json:"expect"`
 	ExpectWindows *override `json:"expect_windows"`
 	ExpectLinux   *override `json:"expect_linux"`
+	// ExpectFiles maps a path in the run directory, with forward slashes, to
+	// what the run leaves in it.
+	ExpectFiles map[string]string `json:"expect_files"`
 }
 
 // outcome is one process result: what a case expects or what a run produced.
@@ -64,9 +71,9 @@ type override struct {
 	Stderr *string `json:"stderr"`
 }
 
-// runner executes pcm-lint with args in dir. err is non-nil only when the
+// runner executes the tool with args and stdin in dir. err is non-nil only when the
 // process could not be started or did not exit normally.
-type runner func(dir string, args []string) (outcome, error)
+type runner func(dir string, args []string, stdin string) (outcome, error)
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -75,7 +82,7 @@ func main() {
 func run(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("acceptcheck", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	exe := flags.String("exe", "", "pcm-lint executable to run")
+	exe := flags.String("exe", "", "executable to run")
 	version := flags.String("expect-version", "dev", "version the executable reports: its release tag, or dev unstamped")
 	manifestPath := flags.String("manifest", filepath.Join("tools", "acceptance", "manifest.json"), "acceptance manifest")
 	if err := flags.Parse(args); err != nil {
@@ -100,7 +107,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return runSuite(*manifestPath, *version, execRunner(abs), stdout, stderr)
 }
 
-func runSuite(manifestPath, version string, runLint runner, stdout, stderr io.Writer) int {
+func runSuite(manifestPath, version string, runTool runner, stdout, stderr io.Writer) int {
 	data, err := os.ReadFile(manifestPath)
 	if err != nil {
 		fmt.Fprintf(stderr, "acceptcheck: %v\n", err)
@@ -115,7 +122,7 @@ func runSuite(manifestPath, version string, runLint runner, stdout, stderr io.Wr
 
 	passed, failed := 0, 0
 	for _, c := range m.Cases {
-		got, problems, err := runCase(fixtures, c, version, runLint)
+		got, problems, err := runCase(fixtures, c, version, runTool)
 		if err != nil {
 			problems = append(problems, err.Error())
 		}
@@ -134,10 +141,10 @@ func runSuite(manifestPath, version string, runLint runner, stdout, stderr io.Wr
 	fmt.Fprintf(stdout, "Passed %d CLI cases.\n", passed)
 	if failed > 0 {
 		fmt.Fprintf(stderr, "FAILED %d CLI cases.\n", failed)
-		fmt.Fprintln(stderr, "FINAL PCM LINT ACCEPTANCE: FAIL")
+		fmt.Fprintln(stderr, "FINAL ACCEPTANCE: FAIL")
 		return 1
 	}
-	fmt.Fprintln(stdout, "FINAL PCM LINT ACCEPTANCE: PASS")
+	fmt.Fprintln(stdout, "FINAL ACCEPTANCE: PASS")
 	return 0
 }
 
@@ -217,7 +224,7 @@ func compare(want, got outcome) []string {
 // runCase stages a fresh run directory, runs the case in it, and returns what
 // the run produced and the mismatches. err reports a staging or execution
 // failure.
-func runCase(fixtures string, c acceptCase, version string, runLint runner) (outcome, []string, error) {
+func runCase(fixtures string, c acceptCase, version string, runTool runner) (outcome, []string, error) {
 	tmp, err := os.MkdirTemp("", "pcm-accept-")
 	if err != nil {
 		return outcome{}, nil, err
@@ -241,11 +248,61 @@ func runCase(fixtures string, c acceptCase, version string, runLint runner) (out
 	for i, a := range c.Args {
 		args[i] = substitute(a, subs)
 	}
-	got, err := runLint(runDir, args)
+	want, err := readTree(runDir)
 	if err != nil {
 		return outcome{}, nil, err
 	}
-	return got, compare(expectedFor(c, runtime.GOOS, subs), got), nil
+	for path, data := range c.ExpectFiles {
+		want[path] = data
+	}
+	got, err := runTool(runDir, args, c.Stdin)
+	if err != nil {
+		return outcome{}, nil, err
+	}
+	left, err := readTree(runDir)
+	if err != nil {
+		return outcome{}, nil, err
+	}
+	problems := compare(expectedFor(c, runtime.GOOS, subs), got)
+	return got, append(problems, compareFiles(want, left)...), nil
+}
+
+// readTree returns the content of every file under dir by its path with
+// forward slashes.
+func readTree(dir string) (map[string]string, error) {
+	files := map[string]string{}
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, err := filepath.Rel(dir, path)
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		files[filepath.ToSlash(rel)] = string(data)
+		return err
+	})
+	return files, err
+}
+
+func compareFiles(want, got map[string]string) []string {
+	var problems []string
+	for _, path := range slices.Sorted(maps.Keys(want)) {
+		if data, ok := got[path]; !ok {
+			problems = append(problems, path+": the run removed this file")
+		} else if data != want[path] {
+			problems = append(problems,
+				fmt.Sprintf("%s: expected %q", path, want[path]),
+				fmt.Sprintf("%s: actual   %q", path, data))
+		}
+	}
+	for _, path := range slices.Sorted(maps.Keys(got)) {
+		if _, ok := want[path]; !ok {
+			problems = append(problems, path+": the run left this file behind")
+		}
+	}
+	return problems
 }
 
 // stage copies the fixture root, minus the stage-only folders, into runDir,
@@ -294,9 +351,10 @@ func copyFile(src, dst string) error {
 }
 
 func execRunner(exe string) runner {
-	return func(dir string, args []string) (outcome, error) {
+	return func(dir string, args []string, stdin string) (outcome, error) {
 		cmd := exec.Command(exe, args...)
 		cmd.Dir = dir
+		cmd.Stdin = strings.NewReader(stdin)
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout = &stdout
 		cmd.Stderr = &stderr
