@@ -60,9 +60,11 @@ jobs:
         run: |
           suffix=""
           if [ "${{ matrix.os }}" = "windows-latest" ]; then suffix=".exe"; fi
-          CGO_ENABLED=0 GOARCH=amd64 GOAMD64=v1 \
-            go build -buildvcs=false -trimpath \
-            -ldflags "-X main.version=$CI_VERSION" -o "${{ runner.temp }}/accept/pcm-lint$suffix" ./cmd/pcm-lint
+          for tool in pcm-lint pcm-fmt; do
+            CGO_ENABLED=0 GOARCH=amd64 GOAMD64=v1 \
+              go build -buildvcs=false -trimpath \
+              -ldflags "-X main.version=$CI_VERSION" -o "${{ runner.temp }}/accept/$tool$suffix" "./cmd/$tool"
+          done
 
       - name: Acceptance
         shell: bash
@@ -70,6 +72,8 @@ jobs:
           suffix=""
           if [ "${{ matrix.os }}" = "windows-latest" ]; then suffix=".exe"; fi
           go run ./cmd/acceptcheck --exe "${{ runner.temp }}/accept/pcm-lint$suffix" --expect-version "$CI_VERSION"
+          go run ./cmd/acceptcheck --exe "${{ runner.temp }}/accept/pcm-fmt$suffix" --expect-version "$CI_VERSION" \
+            --manifest tools/acceptance-fmt/manifest.json
 
       # The verify job runs the guide's example pairs on Ubuntu only; run them
       # against the Windows binary too. The checkout may hold docs/lint.md

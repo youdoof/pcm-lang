@@ -11,9 +11,9 @@ Run `make verify` before calling any change done. The Makefile lists the chain. 
 
 - `check-docs` requires each rule section in `docs/lint.md` to name a finding kind (`error`/`warning`) and carry exactly one evidence label or the unverified clause.
 - `check-docs` also runs every example pair in `docs/lint.md` against a fresh build and fails unless stdout matches exactly. Flags follow the top-level section; an exception carries the marker documented at the top of the guide.
-- `cover` sets a statement-coverage floor for `internal/lint`, defined in the Makefile. Raise it as coverage grows. Never lower it to get a change through.
-- `corpus` runs the built binary over `tools/corpus/`. Each fragment pins its findings exactly, so any unexpected or missing finding fails.
-- `release-smoke` runs the acceptance suite in `tools/acceptance/` against a host-native build. Its manifest pins exact CLI output, so a CLI change fails it until the manifest is updated on purpose. Every check needs a case there: a test in `cmd/acceptcheck` fails when no case prints its name. CI also runs it on Ubuntu and Windows, against a binary built with the release flags.
+- `cover` sets a statement-coverage floor each for `internal/lint` and `internal/format`, defined in the Makefile. Raise them as coverage grows. Never lower one to get a change through.
+- `corpus` runs the built binary over `tools/corpus/`. Each fragment pins its findings exactly, so any unexpected or missing finding fails. It then runs `pcm-fmt` over the before-and-after pairs in `tools/fmt-corpus/` and over the same fragments: formatting twice must change nothing, and `pcm-lint` must report the same lines, kinds and check names before and after.
+- `release-smoke` runs the acceptance suite in `tools/acceptance/` against a host-native build. Its manifest pins exact CLI output, so a CLI change fails it until the manifest is updated on purpose. Every check needs a case there: a test in `cmd/acceptcheck` fails when no case prints its name. `pcm-fmt` has its own suite in `tools/acceptance-fmt/`, run by the same command. CI also runs both on Ubuntu and Windows, against binaries built with the release flags.
 - `make corpus-real` reports drift against the Git-ignored real-world corpus in `.scratch/corpus/`. It never gates anything: harvested scripts are evidence, never fixtures.
 - No gate needs a new dependency.
 
@@ -35,6 +35,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - `make verify` in the release run, draft release with `--verify-tag`: green (release run 49162053398, v0.4.0, 2026-12-13)
 - release run without the CI-green gate job, its jobs limited to the public repository: green (release runs 49537922225, v0.5.0, and 49704988645, v0.6.0, 2026-12-15)
 - `make tag-ready` (CI dispatched on the mirror's `master` at the exact commit to tag): green on ubuntu-latest and windows-latest (run 49800391452, 2026-12-16). Its offline precondition checks (`check-scripts`, in `make verify`): green locally (2026-12-16)
+- `pcm-fmt` gates (acceptance, corpus pairs, linter agreement, coverage floor): green locally (2026-12-22). In CI: wired, unexercised. The release workflow leaves `pcm-fmt` out on purpose.
 
 ## Known debts
 
@@ -46,6 +47,6 @@ These are follow-up candidates. Don't fix them silently. Each one gets its own t
 
 ## Conventions the gates cannot catch
 
-- Code changes go test-first, red before green, one slice at a time (the `tdd` skill). Write the expected findings first: a `tools/corpus/` fragment's `// expect:` lines, then `Analyze` table cases in `internal/lint`. Write each one before the code that produces it. Add a helper's unit test only for a branch `Analyze` cannot reach. The coverage floor catches missing tests, not tests written after the code.
+- Code changes go test-first, red before green, one slice at a time (the `tdd` skill). Write the expected findings first: a `tools/corpus/` fragment's `// expect:` lines, then `Analyze` table cases in `internal/lint`. For the formatter, a `tools/fmt-corpus/` pair, then `Format` table cases in `internal/format`. Write each one before the code that produces it. Add a helper's unit test only for a branch `Analyze` cannot reach. The coverage floor catches missing tests, not tests written after the code.
 - Evidence labels follow `docs/reference/README.md`, which owns the label names. Whether a label fits its claim is a judgment call.
 - The public-surface check only knows its pattern list. Never paste material from `sources/` or `.scratch/` verbatim onto a public surface: this repo's GitHub remote, its issues and PRs, or any document shared off this machine.

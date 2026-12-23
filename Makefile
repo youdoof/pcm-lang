@@ -3,17 +3,18 @@
 # Single entry point: every gate, in order, exits non-zero on first failure.
 verify: check-fmt check-docs check-scripts vet build test cover corpus release-smoke
 
-# with-pcm-lint: shell text that builds pcm-lint into a fresh temp directory,
-# runs $(1) with $$pcm_lint set to the binary's path, removes the directory,
-# and exits with $(1)'s status. Use as $(call with-pcm-lint,COMMAND).
-with-pcm-lint = tmp=$$(mktemp -d); pcm_lint="$$tmp/pcm-lint"; \
-	go build -o "$$pcm_lint" ./cmd/pcm-lint && $(1); \
+# with-tools: shell text that builds pcm-lint and pcm-fmt into a fresh temp
+# directory, runs $(1) with $$pcm_lint and $$pcm_fmt set to their paths,
+# removes the directory, and exits with $(1)'s status. Use as
+# $(call with-tools,COMMAND), the parts of a longer COMMAND joined with &&.
+with-tools = tmp=$$(mktemp -d); pcm_lint="$$tmp/pcm-lint"; pcm_fmt="$$tmp/pcm-fmt"; \
+	go build -o "$$pcm_lint" ./cmd/pcm-lint && go build -o "$$pcm_fmt" ./cmd/pcm-fmt && $(1); \
 	status=$$?; rm -rf "$$tmp"; exit $$status
 
 # Shape-check the guide, then run each of its example pairs against a fresh
 # build and fail on any output that differs from the guide's, exactly.
 check-docs:
-	@$(call with-pcm-lint,go run ./cmd/docscheck --exe "$$pcm_lint" docs/lint.md)
+	@$(call with-tools,go run ./cmd/docscheck --exe "$$pcm_lint" docs/lint.md)
 
 check-fmt:
 	@files="$$(gofmt -l .)" || exit 1; \
@@ -37,10 +38,11 @@ build:
 test:
 	go test -count=1 ./...
 
-# Statement-coverage floor for the in-package internal/lint table tests.
-# The CLI fixture suite in cmd/pcm-lint stays the contract layer; this gate
-# catches drift in the unit suite (floor 99.7%, suite currently at 99.7% —
-# raise the floor as coverage grows, never lower it to make a change pass).
+# Statement-coverage floors for the in-package table tests of internal/lint
+# and internal/format. The CLI fixture suites in cmd/ stay the contract layer;
+# this gate catches drift in the unit suites (floors 99.7% and 100%, where the
+# suites are now: raise a floor as coverage grows, never lower it to make a
+# change pass).
 cover:
 	@go test -count=1 -coverprofile=cover.out ./internal/lint || { rm -f cover.out; exit 1; }
 	@total=$$(go tool cover -func=cover.out | awk '/^total:/ {sub(/%/,"",$$3); print $$3}'); \
@@ -50,31 +52,43 @@ cover:
 		echo "FAIL: internal/lint coverage below the 99.7% floor."; \
 		exit 1; \
 	fi
+	@out=$$(go test -count=1 -cover ./internal/format) || { echo "$$out"; exit 1; }; \
+	echo "$$out"; \
+	case "$$out" in \
+	*"coverage: 100.0% of statements"*) ;; \
+	*) echo "FAIL: internal/format coverage below the 100% floor."; exit 1;; \
+	esac
 
 # Run the built binary over the committed lint-only fragments (tools/corpus/)
 # and fail on any unexpected or missing finding. Each fragment pins its own
-# findings; see tools/corpus/README.md for the format.
+# findings; see tools/corpus/README.md for the format. Then run pcm-fmt over its
+# before-and-after pairs and the same fragments; see tools/fmt-corpus/README.md.
 corpus:
-	@$(call with-pcm-lint,go run ./cmd/corpuscheck --exe "$$pcm_lint" tools/corpus)
+	@$(call with-tools,go run ./cmd/corpuscheck --exe "$$pcm_lint" tools/corpus && \
+		go run ./cmd/fmtcheck --fmt "$$pcm_fmt" --lint "$$pcm_lint" --pairs tools/fmt-corpus tools/corpus)
 
 # Local-only drift report over the machine-local real-world corpus
 # (.scratch/corpus/, Git-ignored). Compares every .para file with its manifest
 # entry and reports unexpected findings, missing expectations, changed exit
-# status, and unmanifested scripts. Deliberately NOT part of `make verify`:
+# status, and unmanifested scripts. Checks pcm-fmt on the same scripts first;
+# a failure there does not hide the drift report. Deliberately NOT part of `make verify`:
 # real scripts are evidence, never fixtures, so this never gates CI.
 corpus-real:
 	@if [ ! -f .scratch/corpus/manifest.json ]; then \
 		echo "corpus-real: no local corpus manifest; nothing to report (see .scratch/corpus/README.md)"; \
 		exit 0; \
 	fi; \
-	$(call with-pcm-lint,go run ./cmd/corpusreal --exe "$$pcm_lint" --manifest .scratch/corpus/manifest.json)
+	$(call with-tools,{ go run ./cmd/fmtcheck --fmt "$$pcm_fmt" --lint "$$pcm_lint" .scratch/corpus || true; } && \
+		go run ./cmd/corpusreal --exe "$$pcm_lint" --manifest .scratch/corpus/manifest.json)
 
-# Build a host-native binary and run the full CLI acceptance suite
-# against it (tools/acceptance/). Same cases the clean Windows and Ubuntu
+# Build host-native binaries and run each tool's full CLI acceptance suite
+# against its own (tools/acceptance/, tools/acceptance-fmt/). The pcm-lint
+# suite holds the same cases the clean Windows and Ubuntu
 # guests ran for the standalone release. Chained into `make verify` so a
 # manifest mismatch fails locally, not first in CI.
 release-smoke:
-	@$(call with-pcm-lint,go run ./cmd/acceptcheck --exe "$$pcm_lint")
+	@$(call with-tools,go run ./cmd/acceptcheck --exe "$$pcm_lint" && \
+		go run ./cmd/acceptcheck --exe "$$pcm_fmt" --manifest tools/acceptance-fmt/manifest.json)
 
 # Push the current feature branch to the private CI mirror (remote `mirror`)
 # and wait for its full CI run, Windows included. Run before merging to master.
