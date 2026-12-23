@@ -10,6 +10,13 @@ Parameter Coded Measurement, the scripting language used in ZEISS CALYPSO measur
 **PCM Language Reference**:
 A tool-independent description of **PCM** as it behaves in ZEISS CALYPSO 2021.
 
+**PCM vocabulary**:
+The fixed words and symbols of **PCM**: statement words, operators, built-in values, and built-in function names. Names a script author chooses, such as parameter names, are not part of it.
+
+**Internal function**:
+A built-in function that CALYPSO 2021 recognizes and lists among its internal or private functions, and that the CALYPSO 2021 PCM manual does not document.
+_Avoid_: secret function
+
 **PCM script**:
 A sequence of **PCM** statements intended for execution, such as statements in a script file or a measurement-plan hook.
 
