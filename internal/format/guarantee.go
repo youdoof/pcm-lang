@@ -23,8 +23,10 @@ func (e *GuaranteeError) Error() string {
 // two texts, not what the layout step meant to do.
 func firstBreach(before, after string) int {
 	olds, news := splitLines(before), splitLines(after)
+	paired := checkBlocks(before, olds).fault == nil
 	for i, l := range olds {
-		if i >= len(news) || l.end != news[i].end || !onlyNeutralGapsDiffer(l, news[i].text) {
+		gaps, _ := interior(l, paired)
+		if i >= len(news) || l.end != news[i].end || !onlyNeutralGapsDiffer(l, gaps, news[i].text) {
 			return i + 1
 		}
 	}
@@ -34,14 +36,27 @@ func firstBreach(before, after string) int {
 }
 
 // onlyNeutralGapsDiffer reports whether after is the line with nothing
-// changed but spaces and tabs at its start, and with nothing but spaces and
-// tabs taken off its end, each only where that gap is neutral.
-func onlyNeutralGapsDiffer(l line, after string) bool {
-	before := l.text
+// changed but its neutral gaps: spaces and tabs at its start, spaces and tabs
+// taken off its end, and only spaces in the gaps between its tokens.
+func onlyNeutralGapsDiffer(l line, gaps []gap, after string) bool {
+	before, at := l.text, 0
 	if l.indents {
-		before, after = strings.TrimLeft(before, gapBytes), strings.TrimLeft(after, gapBytes)
+		at = len(before) - len(strings.TrimLeft(before, gapBytes))
+		after = strings.TrimLeft(after, gapBytes)
 	}
-	taken, ok := strings.CutPrefix(before, after)
+	for _, g := range gaps {
+		rest, ok := strings.CutPrefix(after, before[at:g.start])
+		if !ok {
+			return false
+		}
+		after = strings.TrimLeft(rest, gapBytes)
+		written := rest[:len(rest)-len(after)]
+		if written != before[g.start:g.end] && !isSpaces(written) {
+			return false
+		}
+		at = g.end
+	}
+	taken, ok := strings.CutPrefix(before[at:], after)
 	return ok && (taken == "" || l.trims && strings.Trim(taken, gapBytes) == "")
 }
 

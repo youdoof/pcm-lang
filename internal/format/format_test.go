@@ -2,6 +2,7 @@ package format
 
 import (
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -17,9 +18,6 @@ func TestTrailingWhitespace(t *testing.T) {
 		"with carriage returns alone":       {"x = 1 \ry = 2 \r", "x = 1\ry = 2\r"},
 		"mixed line ends":                   {"x = 1 \ry = 2 \r\n", "x = 1\ry = 2\r\n"},
 		"inside closed quotes":              {"x = \"a  \" \r\n", "x = \"a  \"\r\n"},
-		"after an unclosed quote":           {"x = \"a  \r\ny = 1 \r\n", "x = \"a  \r\ny = 1\r\n"},
-		"after a comment cut inside quotes": {"x = \"http://foo\"  \r\n", "x = \"http://foo\"  \r\n"},
-		"stops at a no-break space":         {"x = 1 \u00a0 \r\n", "x = 1 \u00a0\r\n"},
 		"every other gap stays":             {"if x==1   then //c\r\nendif\r\n", "if x==1   then //c\r\nendif\r\n"},
 		"empty file":                        {"", ""},
 	} {
@@ -30,6 +28,152 @@ func TestTrailingWhitespace(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Each case is one line, alone in its script.
+func TestSpacing(t *testing.T) {
+	for name, tc := range map[string]struct{ in, want string }{
+		"an operator with one space":       {"foobar - 12", "foobar - 12"},
+		"a glued minus":                    {"baz-12", "baz - 12"},
+		"a minus glued on its right":       {"baz -12", "baz - 12"},
+		"a glued plus":                     {"bax+12", "bax + 12"},
+		"a sign after the assignment":      {"x=-12", "x = -12"},
+		"a sign after an operator":         {"baz * -12", "baz * -12"},
+		"an exponent on its own":           {"1e-12", "1e-12"},
+		"an exponent as a value":           {"x=1e-12", "x = 1e-12"},
+		"another exponent letter":          {"x=1D+5", "x = 1D+5"},
+		"an operator after an exponent":    {"x=1e-5-2", "x = 1e-5 - 2"},
+		"every operator":                   {"x=a+b*c/d**e<f", "x = a + b * c / d ** e < f"},
+		"every comparison of two letters":  {"f(a==b,c<>d,e<=f,g>=h)", "f(a == b,c <> d,e <= f,g >= h)"},
+		"tabs and several spaces":          {"x \t=a\t \t+   b", "x = a + b"},
+		"the index of a target":            {"a[i+1]=2", "a[i + 1] = 2"},
+		"a second index of a target":       {"a[1][i+1]=2", "a[1][i + 1] = 2"},
+		"inside brackets, padding kept":    {"f( a+b , (c-d ) )", "f( a + b , (c - d ) )"},
+		"a no-break space in quotes":       {"x=\"a\u00a0b\"+c", "x = \"a\u00a0b\" + c"},
+		"an operator in quotes":            {"x=\"a-b\"+c", "x = \"a-b\" + c"},
+		"spaces around a word":             {"x=a   and  b  OR   c", "x = a and b OR c"},
+		"a glued word":                     {"x=(a)and(b)", "x = (a)and(b)"},
+		"a word glued on its left":         {"x=(a)and   b", "x = (a)and   b"},
+		"a word glued on its right":        {"x=a   and(b)", "x = a   and(b)"},
+		"a tab before a word":              {"x=a \t and  b", "x = a \t and  b"},
+		"a tab after a word":               {"x=a  or\tb", "x = a  or\tb"},
+		"a word before a not":              {"x=a  and   not b", "x = a and   not b"},
+		"a word before a sign":             {"x=a  and   -b", "x = a  and   -b"},
+		"the gap before a comment":         {"  x=1   // a-b", "x = 1   // a-b"},
+		"an operator before a glued sign":  {"x=a==-1", "x = a==-1"},
+		"a power before a sign":            {"x=2  **-3", "x = 2  **-3"},
+		"an operator before a spaced sign": {"x=a*  - b", "x = a*  - b"},
+		"a sign and a blank":               {"x=-  b", "x = -  b"},
+		"a sign in a bracket":              {"x=(-5 )+f( -b)", "x = (-5 ) + f( -b)"},
+		"an exponent in a bracket":         {"x=( 1e-5 )", "x = ( 1e-5 )"},
+		"a not at the start":               {"x=not  b", "x = not  b"},
+		"a not after an operator":          {"x=a==not b", "x = a ==not b"},
+		"a digit-led name and a sign":      {"x=1e -5", "x = 1e -5"},
+		"a digit-led name and a plus":      {"x=2.5d+ b", "x = 2.5d+ b"},
+		"a minus after a whole exponent":   {"x=1e5-2", "x = 1e5 - 2"},
+		"a digit-led name and a minus":     {"x=5foo-3", "x = 5foo - 3"},
+		"a name of one exponent letter":    {"x=d-5", "x = d - 5"},
+		"a digit-led name and a product":   {"x=1e*5", "x = 1e * 5"},
+		"a blank before an index":          {"x=PX [1]", "x = PX [1]"},
+		"blanks around a dot":              {"x=a . b-c", "x = a . b - c"},
+		"a number that starts with a dot":  {"x=.5+1", "x = .5 + 1"},
+		"an operator before such a number": {"x=a-.5", "x = a-.5"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, notes, err := Format(tc.in, DefaultIndent)
+			if err != nil || got != tc.want || notes != nil {
+				t.Errorf("Format = %q, %v, %v; want %q", got, notes, err, tc.want)
+			}
+		})
+	}
+}
+
+// A line whose whole interior is left alone keeps every gap between its
+// tokens. It is still indented and trimmed, except after an unclosed quote.
+func TestLinesLeftAlone(t *testing.T) {
+	const (
+		kept      = " The spacing inside it is left as written."
+		noParse   = "This line cannot be read in full, or a gap in it holds something other than spaces and tabs." + kept
+		openQuote = "This line ends inside a quote." + kept + " So is the whitespace at its end."
+		digit     = "This line starts with a digit, so without its spaces it could become a jump label." + kept
+		blocks    = " The whole file keeps its indentation."
+	)
+	prefix := func(word string) string {
+		return "CALYPSO may read this line as a " + word + " line, because it starts with " + word + "." + kept
+	}
+	tab := func(word, reads string) string {
+		return "The tab after this " + word + " may stop the line from being a " + reads + "." + kept
+	}
+	glued := func(word string) string {
+		return "With a space after it, the " + word + " at the start of this line could become a statement word." + kept
+	}
+	for name, tc := range map[string]struct {
+		in, want string // lines, joined with CR LF
+		notes    []Note
+	}{
+		"an expression that does not parse": {"if a then|x=b+c +  |endif", "if a then|    x=b+c +|endif", []Note{{2, noParse}}},
+		"no form at all":                    {"a=b=c", "a=b=c", []Note{{1, noParse}}},
+		"a name with a dollar sign":         {"x=a$b+1", "x=a$b+1", []Note{{1, noParse}}},
+		"text after a closing word":         {"if a then|endif b+c", "if a then|endif b+c", []Note{{2, noParse}}},
+		"a header that does not parse":      {"if a+ then|endif", "if a+ then|endif", []Note{{1, noParse}}},
+		"two signs glued to the =":          {"x=--b", "x=--b", []Note{{1, "Two signs follow the = of this line, and with a space before them they could read as one operator." + kept}}},
+		"a for with nothing after it":       {"for", "for", []Note{{1, "CALYPSO may not read this line as the for it looks like, because of what comes before or after the word." + blocks}, {1, noParse}}},
+		"a for split inside a name":         {"for i=1to 5|next i", "for i=1to 5|next i", []Note{{1, noParse}}},
+		"text after caseElse":               {"selectCase a|caseElse b|endSelect", "selectCase a|    caseElse b|endSelect", []Note{{2, noParse}}},
+		"a no-break space in a gap":         {"x=\u00a0a+b", "x=\u00a0a+b", []Note{{1, noParse}}},
+		"a no-break space in a header":      {"if a\u00a0== b then|endif", "if a\u00a0== b then|endif", []Note{{1, noParse}}},
+		"a no-break space at the end":       {"x=1 \u00a0 ", "x=1 \u00a0", []Note{{1, noParse}}},
+		"an unclosed quote":                 {"if a then|x=b+\"c  |endif", "if a then|    x=b+\"c  |endif", []Note{{2, openQuote}}},
+		"a comment cut inside quotes":       {"x=\"http://foo\"  |y=1 ", "x=\"http://foo\"  |y = 1", []Note{{1, openQuote}}},
+		"a line that starts with a digit":   {"5( 3 )", "5( 3 )", []Note{{1, digit}}},
+		"a sum that starts with a digit":    {"5 +a", "5 +a", []Note{{1, digit}}},
+		"a goto name":                       {"gotoLike=1", "gotoLike=1", []Note{{1, prefix("goto")}}},
+		"a goto name in capitals":           {"GOTOX=1", "GOTOX=1", []Note{{1, prefix("goto")}}},
+		"goto itself as a name":             {"goto=1", "goto=1", []Note{{1, prefix("goto")}}},
+		"a goto call":                       {"gotoLike(a+b)", "gotoLike(a+b)", []Note{{1, prefix("goto")}}},
+		"a repeat name":                     {"repeatCount=1", "repeatCount=1", []Note{{1, "CALYPSO may count this line as a block line, because it starts with repeat." + blocks}, {1, prefix("repeat")}}},
+		"a selectCase name":                 {"SelectCases=1", "SelectCases=1", []Note{{1, "CALYPSO may count this line as a block line, because it starts with selectCase." + blocks}, {1, prefix("selectCase")}}},
+		"a next name in a for":              {"for i = 1 to 2|nextRun=1|x=1|next i", "for i = 1 to 2|nextRun=1|x = 1|next i", []Note{{2, "CALYPSO may count this line as a block line, because it starts with next." + blocks}, {2, prefix("next")}}},
+		"block names when a block is open": {"untilNow=1|caseX=1|EndSelected=1|nextRun=1|endifs=1|if a then", "untilNow=1|caseX=1|EndSelected=1|nextRun=1|endifs = 1|if a then", []Note{
+			{1, prefix("until")}, {2, prefix("case")}, {3, prefix("endSelect")}, {4, prefix("next")}, {6, "This if block has no endif line." + blocks}}},
+		"a tab after if":     {"if\ta+b then|endif", "if\ta+b then|endif", []Note{{1, "CALYPSO may not read this line as the if it looks like, because of what comes before or after the word." + blocks}, {1, tab("if", "condition")}}},
+		"a tab after for":    {"for\ti=1 to 2|next i", "for\ti=1 to 2|next i", []Note{{1, "CALYPSO may not read this line as the for it looks like, because of what comes before or after the word." + blocks}, {1, tab("for", "loop")}}},
+		"if as a name":       {"if=1", "if=1", []Note{{1, glued("if")}}},
+		"if before a minus":  {"IF-1", "IF-1", []Note{{1, glued("IF")}}},
+		"for as a name":      {"for=1", "for=1", []Note{{1, glued("for")}}},
+		"elseif as a name":   {"elseif=1", "elseif=1", []Note{{1, glued("elseif")}}},
+		"else as a name":     {"if a then|else=1|endif", "if a then|    else=1|endif", []Note{{2, glued("else")}}},
+		"next before a plus": {"next+1", "next+1", []Note{{1, glued("next")}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			crlf := strings.NewReplacer("|", "\r\n")
+			got, notes, err := Format(crlf.Replace(tc.in), DefaultIndent)
+			if want := crlf.Replace(tc.want); err != nil || got != want || !reflect.DeepEqual(notes, tc.notes) {
+				t.Errorf("Format = %q, %v, %v; want %q, %v", got, notes, err, want, tc.notes)
+			}
+		})
+	}
+	for name, script := range map[string]string{
+		"block headers":           "if a+b then|    repeat|    until a+b|endif|for i=1 to a+b|next i",
+		"a case line":             "selectCase a+b|    case a+b +|    case|    case\ta+b|endSelect",
+		"jump labels":             "5|5(a+b)|10-a|gotoLike:|goto 5",
+		"beside a bare line feed": "x=a+\ny=1",
+	} {
+		t.Run(name+" without a note", func(t *testing.T) {
+			script = strings.ReplaceAll(script, "|", "\r\n")
+			got, notes, err := Format(script, DefaultIndent)
+			notes = slices.DeleteFunc(notes, func(n Note) bool { return n.Message == bareLineFeedNote })
+			if err != nil || got != script || len(notes) != 0 {
+				t.Errorf("Format = %q, %v, %v; want %q", got, notes, err, script)
+			}
+		})
+	}
+	t.Run("block names in a file that passes the block check", func(t *testing.T) {
+		const in = "nextRun=1\r\nuntilNow=1\r\ncaseX=1\r\nendSelected=1\r\niffy=1\r\nforce=1"
+		if got, notes, err := Format(in, DefaultIndent); err != nil || got != strings.ReplaceAll(in, "=", " = ") || notes != nil {
+			t.Errorf("Format = %q, %v, %v", got, notes, err)
+		}
+	})
 }
 
 func TestTextNextToABareLineFeedIsLeftAlone(t *testing.T) {
@@ -67,7 +211,6 @@ func TestIndentation(t *testing.T) {
 		"a comment in its body":          {"  // a|if a then|// b|else|// c|endif|// d", 4, "// a|if a then|    // b|else|    // c|endif|// d"},
 		"comments directly above a case": {"selectCase a|case 1|// a||// b|// c|case 2|endSelect", 4, "selectCase a|    case 1|        // a||    // b|    // c|    case 2|endSelect"},
 		"a blank line stays empty":       {"if a then|\t|endif", 4, "if a then||endif"},
-		"an unclosed quote":              {"if a then|x = \"b  |endif", 4, "if a then|    x = \"b  |endif"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			crlf := strings.NewReplacer("|", "\r\n")
@@ -83,6 +226,18 @@ func TestIndentation(t *testing.T) {
 			t.Errorf("Format = %q, %v; want %q", got, err, want)
 		}
 	})
+}
+
+// blockNotes returns the notes of the block check. The other notes on the same
+// scripts are under test in TestLinesLeftAlone.
+func blockNotes(notes []Note) []Note {
+	var kept []Note
+	for _, note := range notes {
+		if strings.HasSuffix(note.Message, "The whole file keeps its indentation.") {
+			kept = append(kept, note)
+		}
+	}
+	return kept
 }
 
 // A script passes the block check when its blocks pair, and pair the same way
@@ -160,7 +315,7 @@ func TestTheBlockCheck(t *testing.T) {
 			script := strings.ReplaceAll(tc.in, "|", "\r\n")
 			got, notes, err := Format(script, DefaultIndent)
 			want := []Note{{tc.line, tc.message + " The whole file keeps its indentation."}}
-			if err != nil || got != script || !reflect.DeepEqual(notes, want) {
+			if notes = blockNotes(notes); err != nil || got != script || !reflect.DeepEqual(notes, want) {
 				t.Errorf("Format = %q, %v, %v; want %q, %v", got, notes, err, script, want)
 			}
 		})
@@ -186,7 +341,7 @@ func TestTheBlockCheck(t *testing.T) {
 			unindented := strings.ReplaceAll(script, "\r\n    ", "\r\n")
 			unindented = strings.ReplaceAll(unindented, "\r\n    ", "\r\n")
 			got, notes, err := Format(unindented, DefaultIndent)
-			if err != nil || got != script || notes != nil {
+			if notes = blockNotes(notes); err != nil || got != script || notes != nil {
 				t.Errorf("Format = %q, %v, %v; want %q", got, notes, err, script)
 			}
 		})
@@ -222,7 +377,13 @@ func TestTheGuaranteeRefusesABrokenLayout(t *testing.T) {
 	}{
 		"closed-up digit line":       {"y = 1\r\n5( 3 )\r\n", "y = 1\r\n5(3)\r\n", 2},
 		"respaced case line":         {"selectCase x\r\ncase a+1\r\nendSelect\r\n", "selectCase x\r\ncase a + 1\r\nendSelect\r\n", 2},
-		"a gap no rule lists":        {"x=1\r\n", "x = 1\r\n", 1},
+		"a closed-up bracket":        {"x = f( 1 )\r\n", "x = f(1)\r\n", 1},
+		"a spaced sign":              {"x = a*  -b\r\n", "x = a * -b\r\n", 1},
+		"a tab beside an operator":   {"x=1\r\n", "x\t=\t1\r\n", 1},
+		"a gap closed up":            {"x = 1\r\n", "x=1\r\n", 1},
+		"a name changed at a gap":    {"x=1\r\n", "y = 1\r\n", 1},
+		"a split logical word":       {"x = (a)and(b)\r\n", "x = (a) and (b)\r\n", 1},
+		"a respaced if line":         {"if a==1 then\r\nendif\r\n", "if a == 1 then\r\nendif\r\n", 1},
 		"an indent of another space": {"x = 1\r\n", "\u00a0x = 1\r\n", 1},
 		"an indented bare line feed": {"x = 1\ny = 2\r\n", "x = 1\n    y = 2\r\n", 2},
 		"a changed letter":           {"x = 1\r\n", "y = 1\r\n", 1},

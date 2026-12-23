@@ -1,0 +1,6 @@
+// lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
+r = (a > 0) and (b > 0)
+r = (a > 0)and(b > 0)
+r = (a > 0)   and(b > 0)
+r = a	or b
+r = a  OR	b

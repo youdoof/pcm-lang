@@ -77,7 +77,7 @@
       "expect": {
         "exit": 0,
         "stdout": "label = \"bore  \r\ntotal = 1\r\n",
-        "stderr": ""
+        "stderr": "unclosed-quote.txt:1: note: This line ends inside a quote. The spacing inside it is left as written. So is the whitespace at its end.\n"
       }
     },
     {
@@ -232,7 +232,32 @@
       "expect": {
         "exit": 0,
         "stdout": "for i = 1 to 2\r\n  nextRun = 1\r\nnext i\r\n",
-        "stderr": "-:2: note: CALYPSO may count this line as a block line, because it starts with next. The whole file keeps its indentation.\n"
+        "stderr": "-:2: note: CALYPSO may count this line as a block line, because it starts with next. The whole file keeps its indentation.\n-:2: note: CALYPSO may read this line as a next line, because it starts with next. The spacing inside it is left as written.\n"
+      }
+    },
+    {
+      "name": "one space around the assignment and the operators",
+      "args": [
+        "-"
+      ],
+      "stdin": "total=first*2  -1\r\nrest=total*-1\r\n",
+      "expect": {
+        "exit": 0,
+        "stdout": "total = first * 2 - 1\r\nrest=total*-1\r\n",
+        "stderr": "-:2: note: This line cannot be read in full, or a gap in it holds something other than spaces and tabs. The spacing inside it is left as written.\n"
+      }
+    },
+    {
+      "name": "a line left alone does not change the status of --check",
+      "args": [
+        "--check",
+        "-"
+      ],
+      "stdin": "gotoLike=1\r\n",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "-:1: note: CALYPSO may read this line as a goto line, because it starts with goto. The spacing inside it is left as written.\n"
       }
     },
     {

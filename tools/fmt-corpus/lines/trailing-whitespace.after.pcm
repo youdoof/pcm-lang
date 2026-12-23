@@ -2,7 +2,7 @@
 total = 1
 
 if total == 1 then
-    total=2 // keep the gap before this
+    total = 2 // keep the gap before this
 endif
 selectCase total
     case 1+1
