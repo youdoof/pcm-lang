@@ -48,6 +48,10 @@ class Uri {
     return fileURLToPath(this.address);
   }
 
+  get path(): string {
+    return decodeURIComponent(new URL(this.address).pathname);
+  }
+
   toString(): string {
     return this.address;
   }
@@ -107,6 +111,15 @@ class SignatureHelp {
 // The numbers of the real enum; only the kinds the extension uses.
 const CompletionItemKind = { Function: 2, Variable: 5, Property: 9, Value: 11, Keyword: 13 };
 
+enum StatusBarAlignment {
+  Left = 1,
+  Right,
+}
+
+class ThemeColor {
+  constructor(readonly id: string) {}
+}
+
 const valueTypes: Record<string, unknown> = {
   Position,
   Range,
@@ -120,6 +133,8 @@ const valueTypes: Record<string, unknown> = {
   ParameterInformation,
   SignatureInformation,
   SignatureHelp,
+  StatusBarAlignment,
+  ThemeColor,
 };
 
 let given: Record<string, unknown> = {};

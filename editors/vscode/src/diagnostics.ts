@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { reportFailures } from "./failures";
 import { guideAnchors } from "./guide-anchors";
 import { type Finding, lint, type Outcome } from "./linter";
 import { includedProgram } from "./program";
@@ -10,8 +12,9 @@ const typingPause = 300;
 /** Shows what pcm-lint finds in the open PCM files. */
 export function showFindings(context: vscode.ExtensionContext): void {
   const collection = vscode.languages.createDiagnosticCollection("pcm-lint");
+  const failures = reportFailures(context);
   const guide = guideAddress(context.extension.packageJSON.version);
-  /** The newest check of each document. Aborting it cancels its wait or stops its run. */
+  /** The check of each document that waits or runs. Aborting it cancels its wait or stops its run. */
   const checks = new Map<vscode.TextDocument, AbortController>();
 
   const cancel = (document: vscode.TextDocument) => {
@@ -21,6 +24,7 @@ export function showFindings(context: vscode.ExtensionContext): void {
   const clear = (document: vscode.TextDocument) => {
     cancel(document);
     collection.delete(document.uri);
+    failures.remove(document);
   };
   const check = (document: vscode.TextDocument, wait = 0) => {
     cancel(document);
@@ -30,6 +34,7 @@ export function showFindings(context: vscode.ExtensionContext): void {
     const timer = setTimeout(async () => {
       const outcome = await lintDocument(document, context.extensionPath, signal);
       if (!signal.aborted) {
+        checks.delete(document);
         show(document, outcome);
       }
     }, wait);
@@ -40,12 +45,20 @@ export function showFindings(context: vscode.ExtensionContext): void {
   const show = (document: vscode.TextDocument, outcome: Outcome) => {
     if ("failure" in outcome) {
       collection.delete(document.uri);
+      failures.add(document, outcome.failure);
       return;
     }
     collection.set(
       document.uri,
       outcome.findings.map((finding) => diagnostic(document, finding, guide)),
     );
+    // What stopped pcm-lint may be gone for the other files too.
+    if (failures.remove(document)) {
+      failures
+        .documents()
+        .filter((other) => !checks.has(other))
+        .forEach((other) => check(other));
+    }
   };
 
   const checkUnlessOff = (document: vscode.TextDocument) => {
@@ -103,6 +116,8 @@ function runSetting(document: vscode.TextDocument): string | undefined {
   return settings(document).get<string>("run");
 }
 
+const systemNames: Partial<Record<NodeJS.Platform, string>> = { darwin: "macOS", linux: "Linux", win32: "Windows" };
+
 async function lintDocument(
   document: vscode.TextDocument,
   extensionPath: string,
@@ -111,11 +126,18 @@ async function lintDocument(
   const configured = settings(document).get<string>("path");
   // A bare name would make the system search PATH.
   if (configured && !path.isAbsolute(configured)) {
-    return { failure: `pcm.lint.path is not a full path: ${configured}` };
+    return { failure: { reason: `The setting pcm.lint.path needs a full path, not "${configured}".` } };
   }
   const program = configured || includedProgram(extensionPath, process.platform, process.arch);
   if (!program) {
-    return { failure: `The extension includes no pcm-lint for ${process.platform} ${process.arch}.` };
+    const system = systemNames[process.platform] ?? process.platform;
+    return {
+      failure: {
+        reason:
+          `The extension includes no pcm-lint for ${system} (${process.arch}). ` +
+          "To check scripts, set pcm.lint.path to the full path of one.",
+      },
+    };
   }
   const flags: string[] = [];
   if (settings(document).get<boolean>("externalParams")) {
@@ -125,8 +147,9 @@ async function lintDocument(
     flags.push("--extra-warnings");
   }
   // VS Code makes mixed line ends the same when it opens a file, so until the
-  // first edit only the file itself shows a bare line feed.
-  const onDisk = document.uri.scheme === "file" && !document.isDirty;
+  // first edit only the file itself shows a bare line feed. A deleted file
+  // stays open, and then only the editor has the text.
+  const onDisk = document.uri.scheme === "file" && !document.isDirty && existsSync(document.uri.fsPath);
   return lint(program, flags, onDisk ? { file: document.uri.fsPath } : { text: document.getText() }, signal);
 }
 

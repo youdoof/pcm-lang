@@ -33,7 +33,8 @@ function eventSource<T>() {
 }
 
 /** An editor with open documents, settings and a Problems panel. */
-export function fakeEditor(settings: Record<string, unknown> = {}) {
+export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
+  const settings = { ...initialSettings };
   const documents: vscode.TextDocument[] = [];
   const contents = new Map<vscode.TextDocument, vscode.TextDocument>();
   const problems = new Map<string, readonly vscode.Diagnostic[]>();
@@ -42,6 +43,14 @@ export function fakeEditor(settings: Record<string, unknown> = {}) {
   const saved = eventSource<vscode.TextDocument>();
   const closed = eventSource<vscode.TextDocument>();
   const configured = eventSource<vscode.ConfigurationChangeEvent>();
+
+  const warnings: { message: string; buttons: string[] }[] = [];
+  let press: string | undefined;
+  const log = { lines: [] as string[], shown: false };
+  let status: { item: Partial<vscode.StatusBarItem>; visible: boolean } | undefined;
+  const commands = new Map<string, () => unknown>();
+  const executed: unknown[][] = [];
+  let completions: vscode.CompletionItemProvider | undefined;
 
   // A setting the manifest does not declare has no value, as in VS Code.
   const setting = (name: string) => settings[name] ?? manifest.contributes.configuration.properties[name]?.default;
@@ -62,11 +71,45 @@ export function fakeEditor(settings: Record<string, unknown> = {}) {
       } as vscode.FileSystem,
     },
     languages: {
+      registerCompletionItemProvider: (_, provider) => {
+        completions = provider;
+        return { dispose() {} };
+      },
+      registerSignatureHelpProvider: () => ({ dispose() {} }),
       createDiagnosticCollection: (() => ({
         set: (uri: vscode.Uri, list: readonly vscode.Diagnostic[]) => problems.set(uri.toString(), list),
         delete: (uri: vscode.Uri) => problems.delete(uri.toString()),
         dispose: () => problems.clear(),
       })) as unknown as typeof vscode.languages.createDiagnosticCollection,
+    },
+    window: {
+      showWarningMessage: (async (message: string, ...buttons: string[]) => {
+        warnings.push({ message, buttons });
+        return press;
+      }) as unknown as typeof vscode.window.showWarningMessage,
+      createOutputChannel: ((name: string) => ({
+        error: (text: string) => log.lines.push(`${name}: ${text}`),
+        show: () => (log.shown = true),
+        dispose: () => {},
+      })) as unknown as typeof vscode.window.createOutputChannel,
+      createStatusBarItem: (() => {
+        const created = { item: {} as Partial<vscode.StatusBarItem>, visible: false };
+        status = created;
+        return Object.assign(created.item, {
+          show: () => (created.visible = true),
+          hide: () => (created.visible = false),
+          dispose: () => (created.visible = false),
+        });
+      }) as unknown as typeof vscode.window.createStatusBarItem,
+    },
+    commands: {
+      registerCommand: ((name: string, run: () => unknown) => {
+        commands.set(name, run);
+        return { dispose: () => commands.delete(name) };
+      }) as unknown as typeof vscode.commands.registerCommand,
+      executeCommand: (async (...call: unknown[]) => {
+        executed.push(call);
+      }) as typeof vscode.commands.executeCommand,
     },
   });
 
@@ -114,6 +157,29 @@ export function fakeEditor(settings: Record<string, unknown> = {}) {
     problems: (document: vscode.TextDocument): string[] => (problems.get(document.uri.toString()) ?? []).map(describe),
 
     diagnostics: (document: vscode.TextDocument) => problems.get(document.uri.toString()) ?? [],
+
+    /** Every warning message so far, with its buttons. */
+    warnings,
+
+    /** Makes the user press this button on each warning message from now on. */
+    willPress(button: string): void {
+      press = button;
+    },
+
+    /** The output log: its lines, each after the log's name, and whether it was brought to the front. */
+    log,
+
+    /** The commands the extension ran, each with its arguments. */
+    executed,
+
+    /** The tooltip of the warning in the status area, or undefined while there is none. */
+    status: (): unknown => (status?.visible ? status.item.tooltip : undefined),
+
+    /** What completion offers at the start of a document. */
+    completions: (document: vscode.TextDocument) =>
+      completions!.provideCompletionItems(document, document.positionAt(0), undefined!, undefined!),
+
+    clickStatus: () => commands.get(status!.item.command as string)!(),
 
     /** Waits until the document has these findings, each as "line severity check-name". */
     async shows(document: vscode.TextDocument, expected: string[]): Promise<void> {
