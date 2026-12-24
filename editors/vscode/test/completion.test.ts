@@ -147,6 +147,14 @@ for (const [name, text, label, want] of accepts) {
   });
 }
 
+test("accepting a function asks for the call hint when the cursor lands in its brackets", () => {
+  assert.equal(item("a = si|", "sin").command?.command, "editor.action.triggerParameterHints");
+  assert.equal(item("a = baseS|", "baseSystem").command, undefined);
+  assert.equal(item("a = si|(30)", "sin").command, undefined);
+  assert.equal(item("getAct|", "getActualCurvePoint").command, undefined);
+  assert.equal(item("i|", "if").command, undefined);
+});
+
 // VS Code sorts an extension's snippet by "z-" and its prefix, in lower case
 // (read in the source of 1.151.0). Equally good matches keep that order.
 test("a word sorts above the snippet of the same name", () => {

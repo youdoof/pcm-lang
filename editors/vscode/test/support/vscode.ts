@@ -42,6 +42,24 @@ class CompletionItem {
   ) {}
 }
 
+class ParameterInformation {
+  constructor(readonly label: string | [number, number]) {}
+}
+
+class SignatureInformation {
+  parameters: ParameterInformation[] = [];
+  constructor(
+    readonly label: string,
+    readonly documentation?: string | MarkdownString,
+  ) {}
+}
+
+class SignatureHelp {
+  signatures: SignatureInformation[] = [];
+  activeSignature = 0;
+  activeParameter = 0;
+}
+
 // The numbers of the real enum; only the kinds the extension uses.
 const CompletionItemKind = { Function: 2, Variable: 5, Property: 9, Value: 11, Keyword: 13 };
 
@@ -52,6 +70,9 @@ const valueTypes: Record<string, unknown> = {
   SnippetString,
   CompletionItem,
   CompletionItemKind,
+  ParameterInformation,
+  SignatureInformation,
+  SignatureHelp,
 };
 
 let given: Record<string, unknown> = {};

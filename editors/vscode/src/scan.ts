@@ -35,7 +35,7 @@ export function scanLine(line: string): Token[] {
 }
 
 /** The words that never name a parameter. */
-const reserved = new Set([...vocabulary.words, ...vocabulary.values].map((word) => word.name));
+export const reserved = new Set([...vocabulary.words, ...vocabulary.values].map((word) => word.name));
 
 /**
  * Returns the parameter names of a script, each once. Statement words, called

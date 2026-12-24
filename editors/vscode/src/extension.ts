@@ -1,4 +1,5 @@
 import type { ExtensionContext } from "vscode";
+import { showCallHints } from "./callhints";
 import { completeNames } from "./completion";
 import { warnAboutLostLetters } from "./encoding";
 
@@ -6,7 +7,7 @@ import { warnAboutLostLetters } from "./encoding";
 type Feature = (context: ExtensionContext) => void;
 
 /** Each feature is a module of its own in this folder, listed here. */
-const features: Feature[] = [completeNames, warnAboutLostLetters];
+const features: Feature[] = [completeNames, showCallHints, warnAboutLostLetters];
 
 export function activate(context: ExtensionContext): void {
   for (const start of features) {

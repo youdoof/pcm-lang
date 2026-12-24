@@ -7,7 +7,10 @@ import { extensionContext, useVscode } from "./support/vscode";
 
 test("the program the manifest names starts", () => {
   useVscode({
-    languages: { registerCompletionItemProvider: () => ({ dispose: () => {} }) },
+    languages: {
+      registerCompletionItemProvider: () => ({ dispose: () => {} }),
+      registerSignatureHelpProvider: () => ({ dispose: () => {} }),
+    },
     workspace: { textDocuments: [], onDidOpenTextDocument: () => ({ dispose: () => {} }) },
   });
   const extension = require(path.join(extensionDir, manifest.main));
