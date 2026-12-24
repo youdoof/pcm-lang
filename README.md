@@ -42,7 +42,8 @@ linter guide for that release; the guide, not `--help`, explains the checks.
 The guide's [Compatibility section](docs/lint.md#compatibility) says what can change between releases.
 
 Supply one or more file paths; the suffix can be anything or absent. Use `--`
-before a name beginning with `-`, for example `./pcm-lint -- -setup`. Files can
+before a name beginning with `-`, for example `./pcm-lint -- -setup`. A FILE of
+`-` reads standard input. For a file named `-`, write `./-`. Files can
 mix UTF-8 (including a BOM) and Windows-1252 in the same run.
 
 By default the linter reports correctness errors, such as a missing block
