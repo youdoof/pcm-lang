@@ -14,3 +14,6 @@ tools/corpus/classification/carriage-return-only.pcm -text
 tools/corpus/classification/bare-line-feed.pcm -text
 tools/acceptance-fmt/fixtures/** -text
 tools/fmt-corpus/**/*.pcm -text
+
+# CI runs these scripts on Windows too, where bash needs LF line ends.
+*.sh text eol=lf
