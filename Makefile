@@ -25,9 +25,11 @@ check-fmt:
 		exit 1; \
 	fi
 
-# Offline checks for the release scripts: each tag-ready precondition
-# refusal, in throwaway repos with local bare remotes and a stubbed gh.
+# Offline checks for the release scripts: the platforms each CI or release run
+# covers, the runner check and the release build flags; then each tag-ready refusal and a
+# green run, in throwaway repos with local bare remotes and a stubbed gh.
 check-scripts:
+	@bash tools/release/platforms-test.sh
 	@bash tools/release/tag-ready-test.sh
 
 vet:
@@ -98,8 +100,9 @@ premerge:
 	@tools/premerge/premerge.sh
 
 # On a clean master that matches origin/master: fast-forward the mirror's
-# master, dispatch ci.yml there on master and wait for it, Windows included.
-# Prints the run id and the tag command; never tags. Needs the network and
-# the mirror remote, so it is not part of `make verify`.
+# master, dispatch ci.yml there on master and wait for it to pass on all six
+# platforms: Windows, Linux and macOS, each amd64 and arm64. Prints the run id
+# and the tag command; never tags. Needs the network and the mirror remote, and
+# costs macOS minutes there, so it is not part of `make verify`.
 tag-ready:
 	@tools/release/tag-ready.sh

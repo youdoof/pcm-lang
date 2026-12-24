@@ -6,12 +6,13 @@ exit status, and physical line numbers. The suite covers every default check
 the extra-warning checks as default-silent / `-x`-firing pairs, the opt-in
 external-parameter advisory with its loop semantics and per-stop notes, the
 help text and version flag, every LF/CRLF × BOM × final-newline combination, batch ordering,
-argument handling, and input-failure continuation. Case names follow the
+argument handling, standard input (`-`), and input-failure continuation. Case names follow the
 guest-verification logs kept from the original release testing (maintainer-local,
 not published).
 
 - `manifest.json` — the cases: args, expected outputs, and per-OS overrides
-  where the OS error text or path separator differs. `{run_dir}` and `{p}`
+  where the OS error text or path separator differs (macOS takes
+  `expect_linux`). `{run_dir}` and `{p}`
   are placeholders for the run directory and native path separator;
   `{version}` is the version the executable should report (`dev` unless the
   runner is told otherwise), and `{guide_ref}` is the Git ref of the guide URL
@@ -50,10 +51,16 @@ Releases are verified in CI only. A run on a machine without Go would need a
 pre-built `acceptcheck` binary next to this folder (`go build ./cmd/acceptcheck`
 for that OS), started from the repository root or with `--manifest`.
 
-CI runs this suite on `ubuntu-latest` and `windows-latest` for every feature
-branch `make premerge` pushes to the private CI mirror
-(`.github/workflows/ci.yml`), and against the exact release
-binaries before they are published (`.github/workflows/release.yml`).
+CI (`.github/workflows/ci.yml`, on the private CI mirror) runs this suite and
+the `pcm-fmt` one on a real runner of each platform:
+
+- `make premerge` covers Linux and Windows amd64, for every feature branch.
+- `make tag-ready` covers six platforms, for the commit about to be tagged:
+  Windows, Linux and macOS, each amd64 and arm64.
+
+`tools/release/platforms.sh` lists the platforms and their runners. The release
+workflow (`.github/workflows/release.yml`) runs this suite again, against the
+exact release binaries, before they are published.
 
 Provenance: reconstructed from the original guest-verification logs; the
 original one-off manifest was not preserved. The committed suite reproduces

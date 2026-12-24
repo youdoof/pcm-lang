@@ -21,7 +21,7 @@ in its heading section, which runs the rest of that section's inputs as
 written, with LF line ends.
 -->
 
-`pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 without executing them. [Download and run it](../README.md#pcm-linter) with one or more script paths; add `--external-params`, `--extra-warnings`, or `--verbose` for the optional analyses. Run `pcm-lint --help` for the flags, the exit statuses, and a link to this guide at the release you run, and `pcm-lint --version` to print the version: the release tag, or `dev` for a local build.
+`pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 without executing them. [Download and run it](../README.md#pcm-linter) with one or more script paths, or `-` for standard input; add `--external-params`, `--extra-warnings`, or `--verbose` for the optional analyses. Run `pcm-lint --help` for the flags, the exit statuses, and a link to this guide at the release you run, and `pcm-lint --version` to print the version: the release tag, or `dev` for a local build.
 
 This page answers "what does this check mean" five minutes after the help text told you what the flag does. It describes each check in plain language, with a small example and the evidence behind it, so you never need to reverse-engineer what the tool is doing.
 
@@ -49,6 +49,7 @@ From v1.0.0 on, `pcm-lint` keeps a fixed surface that scripts and other tools ca
 These stay the same until the next major release:
 
 - **Flags** — `--external-params` (`-e`), `--extra-warnings` (`-x`), `--verbose` (`-v`), `--help` (`-h`), `--version`, and `--`, which ends the options.
+- **Standard input** — A FILE of `-` reads standard input. For a file named `-`, write `./-`. For standard input, findings, notes and input failures print `-` as the path, as in `-:2: error: …`. After `--`, a `-` names a file too; `pcm-fmt` differs there and still reads standard input.
 - **Exit statuses** — `0`, `1`, and `2` as [described above](#how-to-read-a-finding). When a run has both an error finding and an input failure, `2` wins.
 - **The finding line** — `path:line: kind: message [check-name]`.
 - **Check names** — a check name is not renamed or removed.

@@ -32,17 +32,44 @@ jobs:
       - name: Verify
         run: make verify
 
-  # Run the CLI acceptance suite on both target OSes against a binary built
-  # with the release job's exact flags and a stamped placeholder tag, so a
-  # green CI run predicts a green release run.
+  # Choose the platforms of this run: Linux and Windows amd64 for a branch push
+  # (`make premerge`), all six when it is dispatched (`make tag-ready`). The
+  # four others wait for the dispatch because macOS minutes cost ten times the
+  # Linux price on the private mirror.
+  platforms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      platforms: ${{ steps.list.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: List the platforms
+        id: list
+        run: |
+          platforms="$(tools/release/platforms.sh "$GITHUB_EVENT_NAME")"
+          echo "$platforms"
+          echo "platforms=$platforms" >> "$GITHUB_OUTPUT"
+
+  # Run both CLI acceptance suites on a real runner of each platform, against
+  # binaries built with the release flags and stamped with a placeholder
+  # tag.
   acceptance:
+    needs: platforms
+    name: acceptance (${{ matrix.platform.goos }}, ${{ matrix.platform.goarch }})
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+        platform: ${{ fromJSON(needs.platforms.outputs.platforms) }}
+    runs-on: ${{ matrix.platform.runner }}
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     env:
       CI_VERSION: v0.0.0-ci
+      GOOS_NAME: ${{ matrix.platform.goos }}
+      GOARCH_NAME: ${{ matrix.platform.goarch }}
+      EXE: ${{ matrix.platform.exe }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -50,37 +77,31 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Check the runner's system and processor
+        run: tools/release/check-runner.sh "$GOOS_NAME" "$GOARCH_NAME"
+
       # The release job runs the unit tests on Windows too; CI must run them
       # there first, or a Windows-only failure surfaces only at release time.
       - name: Test
         run: go test -count=1 ./...
 
       - name: Build
-        shell: bash
         run: |
-          suffix=""
-          if [ "${{ matrix.os }}" = "windows-latest" ]; then suffix=".exe"; fi
           for tool in pcm-lint pcm-fmt; do
-            CGO_ENABLED=0 GOARCH=amd64 GOAMD64=v1 \
-              go build -buildvcs=false -trimpath \
-              -ldflags "-X main.version=$CI_VERSION" -o "${{ runner.temp }}/accept/$tool$suffix" "./cmd/$tool"
+            tools/release/build.sh "$GOOS_NAME" "$GOARCH_NAME" "$CI_VERSION" "$RUNNER_TEMP/accept/$tool$EXE" "$tool"
           done
 
       - name: Acceptance
-        shell: bash
         run: |
-          suffix=""
-          if [ "${{ matrix.os }}" = "windows-latest" ]; then suffix=".exe"; fi
-          go run ./cmd/acceptcheck --exe "${{ runner.temp }}/accept/pcm-lint$suffix" --expect-version "$CI_VERSION"
-          go run ./cmd/acceptcheck --exe "${{ runner.temp }}/accept/pcm-fmt$suffix" --expect-version "$CI_VERSION" \
+          go run ./cmd/acceptcheck --exe "$RUNNER_TEMP/accept/pcm-lint$EXE" --expect-version "$CI_VERSION"
+          go run ./cmd/acceptcheck --exe "$RUNNER_TEMP/accept/pcm-fmt$EXE" --expect-version "$CI_VERSION" \
             --manifest tools/acceptance-fmt/manifest.json
 
       # The verify job runs the examples of both guides on Ubuntu only; run
       # them against the Windows binaries too. The checkout may hold the guides
       # with CRLF line endings, which docscheck reads like LF.
       - name: Guide examples
-        if: matrix.os == 'windows-latest'
-        shell: bash
+        if: matrix.platform.goos == 'windows'
         run: |
-          go run ./cmd/docscheck --exe "${{ runner.temp }}/accept/pcm-lint.exe" docs/lint.md
-          go run ./cmd/docscheck --fmt "${{ runner.temp }}/accept/pcm-fmt.exe" docs/fmt.md
+          go run ./cmd/docscheck --exe "$RUNNER_TEMP/accept/pcm-lint$EXE" docs/lint.md
+          go run ./cmd/docscheck --fmt "$RUNNER_TEMP/accept/pcm-fmt$EXE" docs/fmt.md

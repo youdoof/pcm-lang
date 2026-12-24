@@ -903,7 +903,7 @@
       ],
       "expect": {
         "exit": 0,
-        "stdout": "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--version] [--] FILE...\n\npcm-lint checks PCM scripts for ZEISS CALYPSO 2021 without running them, and prints each finding as \"path:line: kind: message [check-name]\".\n\nOptions:\n  --external-params, -e\n        Also run the external-parameter advisory: reads of parameters the script never assigns.\n  --extra-warnings, -x\n        Also run the extra warning checks, which may fire on correct scripts.\n  --verbose, -v\n        Print coverage notes after each file's findings. Notes never change a finding or the exit status.\n  --help, -h\n        Print this help and exit.\n  --version\n        Print the version and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nExit status: 0 if no error was found, 1 if any error finding was printed, 2 on a usage or input failure (2 wins).\n\nThe linter guide explains every check, by its check name:\nhttps://github.com/youdoof/pcm-lang/blob/{guide_ref}/docs/lint.md\n",
+        "stdout": "Usage: pcm-lint [--external-params] [--extra-warnings] [--verbose] [--help] [--version] [--] FILE...\n\npcm-lint checks PCM scripts for ZEISS CALYPSO 2021 without running them, and prints each finding as \"path:line: kind: message [check-name]\".\n\nA FILE of - reads standard input. For a file named -, write ./-.\n\nOptions:\n  --external-params, -e\n        Also run the external-parameter advisory: reads of parameters the script never assigns.\n  --extra-warnings, -x\n        Also run the extra warning checks, which may fire on correct scripts.\n  --verbose, -v\n        Print coverage notes after each file's findings. Notes never change a finding or the exit status.\n  --help, -h\n        Print this help and exit.\n  --version\n        Print the version and exit.\n  --\n        End the options, so a file name after it may start with a dash.\n\nExit status: 0 if no error was found, 1 if any error finding was printed, 2 on a usage or input failure (2 wins).\n\nThe linter guide explains every check, by its check name:\nhttps://github.com/youdoof/pcm-lang/blob/{guide_ref}/docs/lint.md\n",
         "stderr": ""
       }
     },
@@ -1628,6 +1628,95 @@
       "expect": {
         "exit": 1,
         "stdout": "miscased-function.txt:1: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin. [miscased-function]\nmiscased-function.txt:2: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt. [miscased-function]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "standard input: a script with one error",
+      "args": [
+        "-"
+      ],
+      "stdin": "a = 1\r\nif ready then\r\n",
+      "expect": {
+        "exit": 1,
+        "stdout": "-:2: error: Missing endif for this if block. [unclosed-block]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a file named - through ./-",
+      "args": [
+        "./-"
+      ],
+      "stdin": "if ready then\r\n",
+      "expect": {
+        "exit": 1,
+        "stdout": "./-:3: error: Missing endif for this if block. [unclosed-block]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "a file named - after --",
+      "args": [
+        "--",
+        "-"
+      ],
+      "stdin": "if ready then\r\n",
+      "expect": {
+        "exit": 1,
+        "stdout": "-:3: error: Missing endif for this if block. [unclosed-block]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "standard input: a clean script",
+      "args": [
+        "-"
+      ],
+      "stdin": "if ready then\r\nendif\r\n",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "standard input: a bare line feed",
+      "args": [
+        "-"
+      ],
+      "stdin": "a = 1\nb = 2",
+      "expect": {
+        "exit": 1,
+        "stdout": "-:2: error: Lines 1 to 2 run as one statement: a line feed with no carriage return before it does not end a line. Save the file with CR LF line ends. [bare-line-feed]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "standard input among files, with an option after it",
+      "args": [
+        "read.txt",
+        "-",
+        "--external-params",
+        "readme-quoted-boolean.txt"
+      ],
+      "stdin": "total = sampleCount\r\n",
+      "expect": {
+        "exit": 0,
+        "stdout": "read.txt:3: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n-:1: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nreadme-quoted-boolean.txt:1: warning: The parameter holds the text \"true\", not a Boolean. Use true or false without quotes. [quoted-boolean]\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "standard input: verbose notes",
+      "args": [
+        "--verbose",
+        "-"
+      ],
+      "stdin": "if ready then\r\nendif\r\n",
+      "expect": {
+        "exit": 0,
+        "stdout": "-: note: Coverage: read 2 lines; skipped 0 with unclosed quoting.\n-: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.\n",
         "stderr": ""
       }
     }

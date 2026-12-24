@@ -1,7 +1,8 @@
 #!/bin/bash
-# Offline checks for tag-ready.sh: each precondition refusal, run in a
-# throwaway repo whose `origin` and `mirror` are local bare repos, so no case
-# reaches the network or GitHub. Usage: make check-scripts.
+# Offline checks for tag-ready.sh: each precondition refusal, then a passing
+# and a failing CI run from a stubbed gh. Each case runs in a throwaway repo
+# whose `origin` and `mirror` are local bare repos, so none reaches the network
+# or GitHub. Usage: make check-scripts.
 set -euo pipefail
 # Under a Git hook, GIT_DIR, GIT_INDEX_FILE and friends point at the real
 # repo; clear them so the fixture's git calls stay in the fixture.
@@ -96,6 +97,41 @@ if [ "$(git -C "$work/mirror.git" rev-parse master)" = "$(git rev-parse HEAD)" ]
     echo "ok   mirror behind is fast-forwarded"
 else
     echo "FAIL mirror behind is fast-forwarded: mirror master not at HEAD" >&2
+    fails=$((fails + 1))
+fi
+
+# From here `gh` answers: run 41 is an older run of the commit, and run 42
+# appears once ci.yml is dispatched. `gh run watch --exit-status` exits
+# non-zero when any job of the run failed, which WATCH_STATUS stands for.
+cat >"$stub/gh" <<'STUB'
+#!/bin/sh
+case "$1 $2" in
+"run list")
+    [ ! -f "$STUB_STATE" ] || echo 42
+    echo 41
+    ;;
+"workflow run") echo "$*" >"$STUB_STATE" ;;
+"run watch")
+    [ "$3" = 42 ] || { echo "gh stub: watched run $3" >&2; exit 9; }
+    case "$*" in *--exit-status*) exit "$WATCH_STATUS" ;; esac
+    ;;
+*) echo "gh stub: unexpected: $*" >&2; exit 9 ;;
+esac
+STUB
+export STUB_STATE="$work/dispatched" WATCH_STATUS=1
+
+fixture
+expect_refusal "a platform fails" "CI failed. Details: gh run view 42"
+
+fixture
+WATCH_STATUS=0
+name="every platform passes"
+want="tag-ready: CI green on all six platforms, on master @ $(git rev-parse --short=7 HEAD)."
+if out="$(bash "$script" 2>&1)" && [[ "$out" == *"$want"* && "$out" == *"CI run 42"* ]] &&
+    [[ "$(cat "$STUB_STATE")" == "workflow run ci.yml "*" --ref master" ]]; then
+    echo "ok   $name"
+else
+    echo "FAIL $name: $out" >&2
     fails=$((fails + 1))
 fi
 
