@@ -47,6 +47,8 @@ test("PCM files, and only they, get these editor defaults", () => {
     "editor.tabSize": 4,
     "editor.insertSpaces": true,
     "editor.detectIndentation": false,
+    // Enter accepts a suggestion only when that changes the text.
+    "editor.acceptSuggestionOnEnter": "smart",
   });
   assert.deepEqual(Object.keys(manifest.contributes.configurationDefaults), ["[pcm]"]);
 });
