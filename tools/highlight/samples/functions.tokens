@@ -1,0 +1,45 @@
+1	1	// highlighting sample: not a runnable PCM script.	comment
+2	1	a	parameter
+2	3	=	operator
+2	5	sin	built-in-function
+2	9	30	number
+# A name is a function only when ( follows directly.
+3	1	b	parameter
+3	3	=	operator
+3	5	sin	parameter
+3	10	30	number
+4	1	c	parameter
+4	3	=	operator
+4	5	max	built-in-function
+4	9	abs	built-in-function
+4	13	a	parameter
+4	17	2	number
+5	1	sin	parameter
+5	5	=	operator
+5	7	1	number
+# The calls that define a function are ordinary built-in functions.
+6	1	defineFunctionStart	built-in-function
+6	21	"Twice"	string
+7	3	a	parameter
+7	5	=	operator
+7	7	2	number
+7	9	*	operator
+7	11	a	parameter
+8	1	defineFunctionEnd	built-in-function
+8	19	"a"	string
+9	1	d	parameter
+9	3	=	operator
+9	5	executeFunctionNamed	built-in-function
+9	26	"Twice"	string
+# A name the manual does not document is still a built-in function,
+# unless its category is Internal or Private.
+10	1	rotateCADModel	built-in-function
+10	16	90	number
+11	1	e	parameter
+11	3	=	operator
+11	5	getActualCurvePoint	built-in-function
+11	25	"Bore"	string
+11	33	1	number
+# An unknown name is a parameter, even when it is called.
+12	1	mysin	parameter
+12	7	3	number

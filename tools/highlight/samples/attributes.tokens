@@ -1,0 +1,41 @@
+1	1	// highlighting sample: not a runnable PCM script.	comment
+2	1	a	parameter
+2	3	=	operator
+2	5	getActual	built-in-function
+2	15	"Bore"	string
+2	23	diameter	attribute
+3	1	b	parameter
+3	3	=	operator
+3	5	point_1	parameter
+3	13	x	attribute
+3	15	+	operator
+3	17	1	number
+# After a dot, a name that is no listed attribute is plain: a keyword,
+# a function name, or any other.
+4	1	c	parameter
+4	3	=	operator
+4	5	point_1	parameter
+5	1	d	parameter
+5	3	=	operator
+5	5	point_1	parameter
+5	17	2	number
+6	1	e	parameter
+6	3	=	operator
+6	5	point_1	parameter
+# Without the dot, an attribute's name is a parameter.
+7	1	diameter	parameter
+7	10	=	operator
+7	12	5	number
+8	1	f	parameter
+8	3	=	operator
+8	5	corners	parameter
+8	13	2	number
+8	16	y	attribute
+9	1	g	parameter
+9	3	=	operator
+9	5	probe	parameter
+9	11	probeVector	attribute
+9	23	z	attribute
+10	1	h	parameter
+10	3	=	operator
+10	5	point_1	parameter

@@ -1,9 +1,16 @@
 // Command catalogen generates the linter's builtin catalog
 // (internal/lint/catalog_gen.go) from the public built-in functions page,
 // docs/reference/builtins.md. Each family section of the page becomes one
-// family of the catalog. The names in the sections that list names outside
-// the function tables, and the rows named in outsideTables, go to a separate
-// list the linter's near-miss table is checked against.
+// family of the catalog. The word operators and DMIS preprocessor names in the
+// other sections, and the rows named in outsideTables, go to a separate list
+// the linter's near-miss table is checked against. A malformed row stops
+// it, a call form in another notation included, and so does a function with a
+// manual citation but no Call or no Description.
+//
+// It also checks the other vocabulary pages. It refuses to generate when
+// docs/reference/keywords.md is malformed or shares a name with the functions
+// page, and when docs/reference/attributes.md is malformed or names a function
+// the functions page does not list.
 //
 // Run it through go generate in internal/lint.
 package main
@@ -14,8 +21,8 @@ import (
 	"fmt"
 	"go/format"
 	"os"
-	"regexp"
-	"strings"
+
+	"pcm-lang/internal/vocabulary"
 )
 
 // sectionFamilies maps a family section heading of the page to the name of
@@ -34,15 +41,9 @@ var sectionFamilies = map[string]string{
 	"CAD functions":                "familyCAD",
 	"Test-plan edit functions":     "familyTestPlanEdit",
 	"Service functions":            "familyService",
-	"Private functions":            "familyPrivate",
-	"Internal functions":           "familyInternal",
-	"Control-flow keywords":        "familyControlFlow",
-}
-
-// skippedSections list names that sit outside the function tables.
-var skippedSections = map[string]bool{
-	"DMIS preprocessor tables":                      true,
-	"Logical operators without function-table rows": true,
+	vocabulary.PrivateSection:      "familyPrivate",
+	vocabulary.InternalSection:     "familyInternal",
+	vocabulary.ControlFlowSection:  "familyControlFlow",
 }
 
 // outsideTables names rows filed in a family section that are not in the
@@ -51,59 +52,39 @@ var outsideTables = map[string]bool{
 	"defineCFAttribute": true,
 }
 
-// pageSections are the page's prose sections, which hold no name rows.
-var pageSections = map[string]bool{
-	"Provenance":        true,
-	"Evidence statuses": true,
-	"Counts":            true,
-}
-
-var (
-	headingRe = regexp.MustCompile("^## (.+)$")
-	rowRe     = regexp.MustCompile("^\\| `([^`]+)` \\|")
-)
-
 type entry struct {
 	name   string
 	family string
 }
 
-// parsePage returns the catalog rows of the page and the names it lists
-// outside the function tables, each in page order.
-func parsePage(page string) ([]entry, []string, error) {
-	page = string(normalizeEOL([]byte(page)))
+// catalogRows returns the catalog rows of the functions page and the names it
+// lists outside the function tables, each in page order.
+func catalogRows(functions []vocabulary.Function) ([]entry, []string, error) {
 	var entries []entry
 	var outside []string
 	seen := map[string]bool{}
 	skipped := map[string]bool{}
-	section := ""
-	for i, line := range strings.Split(page, "\n") {
-		if m := headingRe.FindStringSubmatch(line); m != nil {
-			section = m[1]
-			if _, ok := sectionFamilies[section]; !ok && !skippedSections[section] && !pageSections[section] {
-				return nil, nil, fmt.Errorf("line %d: section %q maps to no family", i+1, section)
-			}
+	for _, f := range functions {
+		if err := checkFilled(f); err != nil {
+			return nil, nil, err
+		}
+		// A section with no family may list only names that are no functions.
+		// The not in a family section is a row of the build's own table.
+		family, ok := sectionFamilies[f.Section]
+		noFunction := f.Kind == vocabulary.WordOperator || f.Kind == vocabulary.PreprocessorName
+		if outsideTables[f.Name] || !ok && noFunction {
+			skipped[f.Name] = true
+			outside = append(outside, f.Name)
 			continue
 		}
-		m := rowRe.FindStringSubmatch(line)
-		if m == nil {
-			continue
-		}
-		name := m[1]
-		if skippedSections[section] || outsideTables[name] {
-			skipped[name] = true
-			outside = append(outside, name)
-			continue
-		}
-		family, ok := sectionFamilies[section]
 		if !ok {
-			return nil, nil, fmt.Errorf("line %d: name %q sits in section %q, which maps to no family", i+1, name, section)
+			return nil, nil, fmt.Errorf("line %d: name %q sits in section %q, which maps to no family", f.Line, f.Name, f.Section)
 		}
-		if seen[name] {
-			return nil, nil, fmt.Errorf("line %d: name %q is listed twice", i+1, name)
+		if seen[f.Name] {
+			return nil, nil, fmt.Errorf("line %d: name %q is listed twice", f.Line, f.Name)
 		}
-		seen[name] = true
-		entries = append(entries, entry{name, family})
+		seen[f.Name] = true
+		entries = append(entries, entry{f.Name, family})
 	}
 	for name := range outsideTables {
 		if !skipped[name] {
@@ -134,23 +115,78 @@ func render(entries []entry, outside []string) ([]byte, error) {
 	return format.Source(b.Bytes())
 }
 
-func generate(pagePath string) ([]byte, error) {
-	page, err := os.ReadFile(pagePath)
+// checkFilled returns an error when a function the manual documents has no
+// Call or no Description. The word operators and the block names are exempt:
+// the keywords page describes them, or the words they are made of.
+func checkFilled(f vocabulary.Function) error {
+	if f.Citation == "" || f.Kind == vocabulary.BlockName || f.Kind == vocabulary.WordOperator {
+		return nil
+	}
+	if f.Calls == nil {
+		return fmt.Errorf("line %d: %q has a manual citation, so it needs a Call", f.Line, f.Name)
+	}
+	if f.Description == "" {
+		return fmt.Errorf("line %d: %q has a manual citation, so it needs a Description", f.Line, f.Name)
+	}
+	return nil
+}
+
+// checkOverlap returns an error when the keywords page lists a name the
+// functions page lists too. Only the word operators may be on both. Block
+// names such as for_next never collide: the keywords page lists the words they
+// are made of.
+func checkOverlap(keywords vocabulary.Keywords, functions []vocabulary.Function) error {
+	onKeywords := map[string]bool{}
+	for _, word := range keywords.Words {
+		onKeywords[word.Text] = true
+	}
+	for _, operator := range keywords.Operators {
+		onKeywords[operator.Text] = true
+	}
+	for _, value := range keywords.Values {
+		onKeywords[value.Text] = true
+	}
+	for _, f := range functions {
+		if onKeywords[f.Name] && f.Kind != vocabulary.WordOperator {
+			return fmt.Errorf("name %q is on both pages: list it on the keywords page or the functions page", f.Name)
+		}
+	}
+	return nil
+}
+
+func generate(pagePath, keywordsPath, attributesPath string) ([]byte, error) {
+	functions, err := vocabulary.ReadFunctions(pagePath)
 	if err != nil {
 		return nil, err
 	}
-	entries, outside, err := parsePage(string(page))
+	entries, outside, err := catalogRows(functions)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", pagePath, err)
+	}
+	keywords, err := vocabulary.ReadKeywords(keywordsPath)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkOverlap(keywords, functions); err != nil {
+		return nil, err
+	}
+	attributes, err := vocabulary.ReadAttributes(attributesPath)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkAttributes(attributes, entries); err != nil {
+		return nil, fmt.Errorf("%s: %w", attributesPath, err)
 	}
 	return render(entries, outside)
 }
 
 func main() {
 	page := flag.String("page", "docs/reference/builtins.md", "the built-in functions page")
+	keywords := flag.String("keywords", "docs/reference/keywords.md", "the statement words, operators and built-in values page")
+	attributes := flag.String("attributes", "docs/reference/attributes.md", "the attributes page")
 	out := flag.String("out", "internal/lint/catalog_gen.go", "the generated Go file")
 	flag.Parse()
-	src, err := generate(*page)
+	src, err := generate(*page, *keywords, *attributes)
 	if err == nil {
 		err = os.WriteFile(*out, src, 0o644)
 	}

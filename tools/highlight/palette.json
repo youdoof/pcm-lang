@@ -1,0 +1,20 @@
+{
+  "about": "Colours for PCM code, based on those of the CALYPSO PCM editor. This is not an official ZEISS product.",
+  "background": { "light": "#FFFFFF", "dark": "#1E1E1E" },
+  "classes": {
+    "plain": { "light": "#000000", "dark": "#D4D4D4" },
+    "number": { "light": "#000000", "dark": "#D4D4D4" },
+    "comment": { "light": "#5D5DFF", "dark": "#8080FF" },
+    "string": { "light": "#CE00CE", "dark": "#FF70FF" },
+    "loop-keyword": { "light": "#9F20DF", "dark": "#C77DF2" },
+    "condition-keyword": { "light": "#B65B00", "dark": "#FF9933" },
+    "word-operator": { "light": "#B65B00", "dark": "#FF9933" },
+    "built-in-value": { "light": "#B65B00", "dark": "#FF9933" },
+    "operator": { "light": "#757575", "dark": "#A0A0A0" },
+    "built-in-function": { "light": "#0000FF", "dark": "#4DB8FF" },
+    "internal-function": { "light": "#D00000", "dark": "#FF6464", "underline": true },
+    "parameter": { "light": "#008000", "dark": "#5CC45C" },
+    "jump-label": { "light": "#008000", "dark": "#5CC45C" },
+    "attribute": { "light": "#806600", "dark": "#E2CF5A" }
+  }
+}

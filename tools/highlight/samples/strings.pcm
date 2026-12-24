@@ -1,0 +1,7 @@
+// highlighting sample: not a runnable PCM script.
+plate = "Plate ""A"""
+empty = ""
+mixed = "if sin(1) = 5" + "x"
+size = "Ø 12 mm" + plate
+open = "no end + 5
+after = 1

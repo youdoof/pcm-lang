@@ -1,0 +1,16 @@
+1	1	// highlighting sample: not a runnable PCM script.	comment
+# The colon after a label is plain.
+2	1	goto	condition-keyword
+2	6	packDone	jump-label	optional
+3	1	packDone	jump-label	optional
+# A label of digits keeps the number class.
+4	1	goto	condition-keyword
+4	6	200	number
+5	1	200	number
+# More than a word and a colon: no label.
+6	1	i	parameter
+6	2	=	operator
+6	3	5	number
+7	1	packDone	parameter
+7	10	=	operator
+7	12	1	number
