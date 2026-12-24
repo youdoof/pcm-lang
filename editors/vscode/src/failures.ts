@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { fileName } from "./filename";
 import type { Failure } from "./linter";
 
 const showLog = "pcm.lint.showLog";
@@ -51,7 +52,7 @@ export function reportFailures(context: vscode.ExtensionContext) {
 
   return {
     add(document: vscode.TextDocument, { reason, details }: Failure): void {
-      const message = `${document.uri.path.split("/").at(-1)} was not checked. ${reason}`;
+      const message = `${fileName(document.uri)} was not checked. ${reason}`;
       log.error(details ? `${message}\n${details}` : message);
       failed.delete(document);
       failed.set(document, message);

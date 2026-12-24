@@ -72,7 +72,7 @@ func write(t *testing.T, path, content string) {
 }
 
 // source writes the extension's folder, files that must not ship included.
-func source(t *testing.T, readme bool) string {
+func source(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	write(t, filepath.Join(dir, "package.json"), sourceManifest)
@@ -81,9 +81,6 @@ func source(t *testing.T, readme bool) string {
 	}
 	write(t, filepath.Join(dir, "test", "grammar.test.ts"), "")
 	write(t, filepath.Join(dir, "images", "icon.svg"), "")
-	if readme {
-		write(t, filepath.Join(dir, "README.md"), "# PCM")
-	}
 	return dir
 }
 
@@ -139,6 +136,7 @@ func TestPackage(t *testing.T) {
 			"[Content_Types].xml",
 			"extension.vsixmanifest",
 			"extension/LICENSE.txt",
+			"extension/readme.md",
 			"extension/images/icon.png",
 			"extension/language-configuration.json",
 			"extension/syntaxes/pcm.tmLanguage.json",
@@ -159,34 +157,32 @@ func TestPackage(t *testing.T) {
 	}
 	cases := []struct {
 		name   string
-		readme bool
 		change func(map[string]entry)
 		want   string // the one fault reported; "" for a sound package
 	}{
-		{"complete", false, func(map[string]entry) {}, ""},
-		{"with a README", true, with("extension/readme.md", "# PCM", 0o644), ""},
-		{"README left out", true, func(map[string]entry) {}, "missing: extension/readme.md"},
-		{"program missing", false, without(other.path()), "missing: " + other.path()},
-		{"licence missing", false, without("extension/LICENSE.txt"), "missing: extension/LICENSE.txt"},
-		{"snippets missing", false, without("extension/snippets/pcm.json"), "missing: extension/snippets/pcm.json"},
-		{"module missing", false, without("extension/out/src/vocabulary.js"), "missing: extension/out/src/vocabulary.js"},
-		{"a test included", false, with("extension/out/test/grammar.test.js", "", 0o644), "unexpected: extension/out/test/grammar.test.js"},
-		{"icon source included", false, with("extension/images/icon.svg", "", 0o644), "unexpected: extension/images/icon.svg"},
-		{"not executable", false, func(files map[string]entry) { files[linux] = entry{files[linux].content, 0o644} },
+		{"complete", func(map[string]entry) {}, ""},
+		{"README missing", without("extension/readme.md"), "missing: extension/readme.md"},
+		{"program missing", without(other.path()), "missing: " + other.path()},
+		{"licence missing", without("extension/LICENSE.txt"), "missing: extension/LICENSE.txt"},
+		{"snippets missing", without("extension/snippets/pcm.json"), "missing: extension/snippets/pcm.json"},
+		{"module missing", without("extension/out/src/vocabulary.js"), "missing: extension/out/src/vocabulary.js"},
+		{"a test included", with("extension/out/test/grammar.test.js", "", 0o644), "unexpected: extension/out/test/grammar.test.js"},
+		{"icon source included", with("extension/images/icon.svg", "", 0o644), "unexpected: extension/images/icon.svg"},
+		{"not executable", func(files map[string]entry) { files[linux] = entry{files[linux].content, 0o644} },
 			linux + ": not executable"},
-		{"program of another system", false, with(other.path(), hostProgram, 0o755),
+		{"program of another system", with(other.path(), hostProgram, 0o755),
 			fmt.Sprintf("%s: built for %s/%s", other.path(), host.goos, host.goarch)},
-		{"not a program", false, with(other.path(), "text", 0o755), other.path() + ": not a Go program"},
-		{"another stamp", false, with(host.path(), stale, 0o755),
+		{"not a program", with(other.path(), "text", 0o755), other.path() + ": not a Go program"},
+		{"another stamp", with(host.path(), stale, 0o755),
 			host.path() + `: --version prints "pcm-lint v1.2.2", want "pcm-lint v1.2.3"`},
-		{"placeholder version", false, with("extension/package.json", sourceManifest, 0o644),
+		{"placeholder version", with("extension/package.json", sourceManifest, 0o644),
 			`extension/package.json: version "0.0.0", want "1.2.3"`},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			files := complete()
 			c.change(files)
-			status, stdout, stderr := checkFiles(t, source(t, c.readme), files)
+			status, stdout, stderr := checkFiles(t, source(t), files)
 			if c.want == "" {
 				if status != 0 || stderr != "" || !strings.Contains(stdout, fmt.Sprintf("%d files", len(files))) {
 					t.Errorf("exit %d, stdout %q, stderr %q", status, stdout, stderr)

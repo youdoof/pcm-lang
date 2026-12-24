@@ -7,22 +7,33 @@ import { extensionDir } from "./support/paths";
 
 const readme = readFileSync(path.join(extensionDir, "README.md"), "utf8");
 
-/** The names in the first column of the tables under a second-level heading. */
-function namesUnder(heading: string): string[] {
-  const section = readme.split(/^## /m).find((text) => text.startsWith(`${heading}\n`));
+/**
+ * The first two columns of the table under a second-level heading: each
+ * setting's name and its value as written. A Windows checkout may give the
+ * file CR LF line ends.
+ */
+function valuesUnder(heading: string): Record<string, string> {
+  const section = readme.split(/^## /m).find((text) => text.split(/\r?\n/)[0] === heading);
   assert.ok(section, `README.md has no section "${heading}"`);
-  return [...section.matchAll(/^\| `([^`]+)`/gm)].map((match) => match[1]!).sort();
+  const rows = [...section.matchAll(/^\| `([^`]+)` \| (.*?) \|/gm)];
+  return Object.fromEntries(rows.map((row) => [row[1]!, row[2]!]));
 }
 
-test("the README lists exactly the extension's settings", () => {
-  assert.deepEqual(namesUnder("Settings"), Object.keys(manifest.contributes.configuration.properties).sort());
+test("the README lists exactly the extension's settings, with their defaults", () => {
+  const settings = Object.entries<{ default: unknown }>(manifest.contributes.configuration.properties);
+  assert.deepEqual(
+    valuesUnder("Settings"),
+    Object.fromEntries(settings.map(([name, setting]) => [name, setting.default === "" ? "empty" : `\`${setting.default}\``])),
+  );
 });
 
-test("the README lists exactly the editor defaults that the extension changes", () => {
-  assert.deepEqual(
-    namesUnder("Changed editor defaults"),
-    Object.keys(manifest.contributes.configurationDefaults["[pcm]"]).sort(),
-  );
+test("the README lists exactly the editor defaults that the extension changes, with their values", () => {
+  // They are written as the user would write them in settings.json.
+  const listed = Object.entries(valuesUnder("Changed editor defaults")).map(([name, value]) => [
+    name,
+    JSON.parse(value.replace(/^`(.*)`$/, "$1")),
+  ]);
+  assert.deepEqual(Object.fromEntries(listed), manifest.contributes.configurationDefaults["[pcm]"]);
 });
 
 test("the README says that the project is independent, and which CALYPSO it was checked against", () => {

@@ -3,7 +3,7 @@ import { parameterNames, scanLine } from "./scan";
 import { type Attribute, type BuiltInFunction, vocabulary, type Word } from "./vocabulary";
 
 /**
- * Offers the documented vocabulary and the parameter names of the open file.
+ * Offers the vocabulary and the parameter names of the open file.
  * No item sets a sortText: its label sorts it above VS Code's entry for a
  * snippet of the same name, which sorts as "z-" and the prefix.
  */

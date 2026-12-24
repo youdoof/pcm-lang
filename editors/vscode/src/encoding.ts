@@ -1,4 +1,5 @@
 import { type ExtensionContext, type TextDocument, window, workspace } from "vscode";
+import { fileName } from "./filename";
 
 /** Takes the place of each byte that VS Code could not read in a file's encoding. */
 const unreadable = "\uFFFD";
@@ -16,9 +17,8 @@ export function warnAboutLostLetters(context: ExtensionContext): void {
     // and the old side of a Git comparison cannot be saved.
     const isPcmFile = document.languageId === "pcm" && document.uri.scheme === "file";
     if (isPcmFile && document.getText().includes(unreadable)) {
-      const name = document.uri.path.split("/").at(-1);
       void window.showWarningMessage(
-        `${name} has letters that could not be read, shown as ${unreadable}. ` +
+        `${fileName(document.uri)} has letters that could not be read, shown as ${unreadable}. ` +
           "Reopen it with Windows-1252 before saving, or these letters are lost: " +
           'run "Change File Encoding", then "Reopen with Encoding".',
       );

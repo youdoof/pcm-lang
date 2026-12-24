@@ -4,7 +4,7 @@ import * as path from "node:path";
 import { test } from "node:test";
 import { Uri } from "vscode";
 import { showFindings } from "../src/diagnostics";
-import { delay, eventually, fakeEditor } from "./support/editor";
+import { delay, eventually, fakeEditor, node, untitled } from "./support/editor";
 import { extensionFolderWithPcmLint, temporaryFolder } from "./support/pcm-lint";
 
 const extensionFolder = extensionFolderWithPcmLint();
@@ -29,7 +29,6 @@ test("an opened file shows its findings", async () => {
 
 const unclosed = "for i = 1 to 3\r\n";
 const closed = "for i = 1 to 3\r\nnext i\r\n";
-const untitled = (name: string) => Uri.parse(`untitled:${name}`);
 
 /** Long enough for a run that should not happen to show up. */
 const aWhile = () => delay(700);
@@ -124,9 +123,6 @@ test("findings go when the file closes, and a run that is still going adds none"
   assert.deepEqual(editor.problems(document), []);
 });
 
-// Node stands in for a pcm-lint of the test's own making: given "-" it runs
-// the document's text as a program.
-const node = { "pcm.lint.path": process.execPath };
 const says = (line: number) => `console.log("-:${line}: error: Made up. [zero-step]");\n`;
 
 test("a slow run never overwrites the findings of a newer one", async () => {

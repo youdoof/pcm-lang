@@ -6,7 +6,7 @@
 //
 // The package must hold exactly the files the extension needs at run time:
 // those its manifest names, one compiled file per source file, the licence, the
-// README if there is one, and a pcm-lint for each platform. Each program must be
+// README, and a pcm-lint for each platform. Each program must be
 // built for its platform and, outside Windows, be executable. The manifest must
 // hold the tag's version, and so must the program for this system, which is
 // run. A new kind of contribution in the manifest needs a line in expected.
@@ -155,9 +155,7 @@ func expected(platforms []platform, extension string) ([]string, error) {
 		"extension.vsixmanifest",
 		"extension/package.json",
 		"extension/LICENSE.txt",
-	}
-	if _, err := os.Stat(filepath.Join(extension, "README.md")); err == nil {
-		names = append(names, "extension/readme.md")
+		"extension/readme.md",
 	}
 
 	content, err := os.ReadFile(filepath.Join(extension, "package.json"))

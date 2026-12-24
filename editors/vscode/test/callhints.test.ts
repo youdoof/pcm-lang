@@ -2,26 +2,11 @@ import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import type * as vscode from "vscode";
 import { showCallHints } from "../src/callhints";
-import { extensionContext, textDocument, useVscode } from "./support/vscode";
+import { registeredProvider } from "./support/provider";
+import { textDocument } from "./support/vscode";
 
 /** Starts the feature and returns what it registers with VS Code. */
-function register(): { selector: unknown; provider: vscode.SignatureHelpProvider; triggers: unknown[] } {
-  const registered: ReturnType<typeof register>[] = [];
-  const registration = { dispose() {} };
-  useVscode({
-    languages: {
-      registerSignatureHelpProvider: (selector: unknown, provider: vscode.SignatureHelpProvider, ...triggers: unknown[]) => {
-        registered.push({ selector, provider, triggers });
-        return registration;
-      },
-    },
-  });
-  const context = extensionContext();
-  showCallHints(context);
-  assert.deepEqual(context.subscriptions, [registration]);
-  assert.equal(registered.length, 1);
-  return registered[0]!;
-}
+const register = () => registeredProvider<vscode.SignatureHelpProvider>("registerSignatureHelpProvider", showCallHints);
 
 /** Returns the hint at the | in the text. `shown` is the hint that is already there. */
 function help(text: string, shown?: vscode.SignatureHelp): vscode.SignatureHelp | undefined {
