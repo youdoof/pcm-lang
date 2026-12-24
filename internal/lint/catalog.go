@@ -2,7 +2,7 @@ package lint
 
 import "strings"
 
-//go:generate go run ../../cmd/catalogen -page ../../docs/reference/builtins.md -keywords ../../docs/reference/keywords.md -out catalog_gen.go
+//go:generate go run ../../cmd/catalogen -page ../../docs/reference/builtins.md -keywords ../../docs/reference/keywords.md -attributes ../../docs/reference/attributes.md -out catalog_gen.go
 
 // builtinFamily is the function table a catalog name belongs to. Each family
 // is one section of docs/reference/builtins.md, the page the catalog is
