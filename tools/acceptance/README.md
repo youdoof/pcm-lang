@@ -6,7 +6,7 @@ exit status, and physical line numbers. The suite covers every default check
 the extra-warning checks as default-silent / `-x`-firing pairs, the opt-in
 external-parameter advisory with its loop semantics and per-stop notes, the
 help text and version flag, every LF/CRLF × BOM × final-newline combination, batch ordering,
-argument handling, and input-failure continuation. Case names follow the
+argument handling, standard input (`-`), and input-failure continuation. Case names follow the
 guest-verification logs kept from the original release testing (maintainer-local,
 not published).
 

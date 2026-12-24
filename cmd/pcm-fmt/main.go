@@ -127,11 +127,7 @@ func read(path string, stdin io.Reader) (string, source.Encoding, error) {
 	if path != stdinPath {
 		return source.ReadFile(path)
 	}
-	data, err := io.ReadAll(stdin)
-	if err != nil {
-		return "", source.Encoding{}, fmt.Errorf("Cannot read standard input: %v.", err)
-	}
-	return source.Decode(data)
+	return source.ReadStdin(stdin)
 }
 
 func parseArguments(args []string) (options, error) {
