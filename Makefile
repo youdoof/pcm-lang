@@ -1,4 +1,4 @@
-.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode premerge tag-ready
+.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode vsix premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
 # It needs Go only; the check of the VS Code extension is check-vscode.
@@ -110,6 +110,15 @@ generate:
 # editors/vscode/ or something it reads.
 check-vscode:
 	cd editors/vscode && npm ci --ignore-scripts --no-audit --no-fund && npm test
+
+# Package the VS Code extension with the pcm-lint of every release platform as
+# dist/pcm-lang-X.Y.Z.vsix, then check what the package holds. Give a release
+# tag: make vsix TAG=vX.Y.Z. Without one, the version is the placeholder 0.0.0.
+# Needs Node and the network. Run it on Linux: Windows cannot mark the Linux
+# programs executable.
+TAG ?= v0.0.0
+vsix:
+	@tools/release/vsix.sh "$(TAG)"
 
 # Push the current feature branch to the private CI mirror (remote `mirror`)
 # and wait for its CI run on Linux and Windows amd64. Run before merging to master.
