@@ -1,0 +1,7 @@
+// highlighting sample: not a runnable PCM script.
+width = 5 // if sin(0) then "x"
+	// after a tab
+label = "A//B"
+ratio = 10 / 4
+//// four slashes
+a = 1 //

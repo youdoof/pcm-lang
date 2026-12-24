@@ -1,0 +1,30 @@
+1	1	// highlighting sample: not a runnable PCM script.	comment
+2	1	count	parameter
+2	7	=	operator
+2	9	42	number
+3	1	gain	parameter
+3	6	=	operator
+3	8	2.5	number
+# A leading - is an operator, not part of the number.
+4	1	offset	parameter
+4	8	=	operator
+4	10	-	operator
+4	11	0.125	number
+# There are no exponents: 1e is plain.
+5	1	small	parameter
+5	7	=	operator
+5	11	-	operator
+5	12	5	number
+# A name that starts with a digit is plain.
+6	4	=	operator
+6	5	K	parameter
+6	6	*	operator
+6	7	10	number
+7	1	far	parameter
+7	5	=	operator
+7	11	+	operator
+7	13	3	number
+# A digit inside a name is no number.
+8	1	part2	parameter
+8	7	=	operator
+8	9	2	number

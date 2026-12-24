@@ -1,0 +1,27 @@
+1	1	// highlighting sample: not a runnable PCM script.	comment
+# A doubled quote is part of the string.
+2	1	plate	parameter
+2	7	=	operator
+2	9	"Plate ""A"""	string
+3	1	empty	parameter
+3	7	=	operator
+3	9	""	string
+# Nothing inside a string gets another class.
+4	1	mixed	parameter
+4	7	=	operator
+4	9	"if sin(1) = 5"	string
+4	25	+	operator
+4	27	"x"	string
+# Ø is one column, although UTF-8 stores it in two bytes.
+5	1	size	parameter
+5	6	=	operator
+5	8	"Ø 12 mm"	string
+5	18	+	operator
+5	20	plate	parameter
+# An unclosed string ends at the line end.
+6	1	open	parameter
+6	6	=	operator
+6	8	"no end + 5	string
+7	1	after	parameter
+7	7	=	operator
+7	9	1	number

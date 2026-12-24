@@ -1,0 +1,15 @@
+// highlighting sample: not a runnable PCM script.
+if a == 1 then
+  b = true
+else
+  b = false
+endif
+selectCase a
+case 1 to 3
+  b = 1
+case is > 5, 7
+  b = 2
+caseElse
+  goto packDone
+endSelect
+packDone:

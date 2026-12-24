@@ -1,0 +1,12 @@
+// highlighting sample: not a runnable PCM script.
+FOR i = 1 TO 3
+NEXT i
+IF a THEN
+ENDIF
+selectcase a
+CaseElse
+ENDSELECT
+b = TRUE OR false
+c = SIN(30)
+d = 2*PI
+e = getActual("Bore").Diameter

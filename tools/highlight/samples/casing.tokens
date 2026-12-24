@@ -1,0 +1,37 @@
+1	1	// highlighting sample: not a runnable PCM script.	comment
+# Only the documented spelling counts. Any other casing is an ordinary name.
+2	1	FOR	parameter
+2	5	i	parameter
+2	7	=	operator
+2	9	1	number
+2	11	TO	parameter
+2	14	3	number
+3	1	NEXT	parameter
+3	6	i	parameter
+4	1	IF	parameter
+4	4	a	parameter
+4	6	THEN	parameter
+5	1	ENDIF	parameter
+6	1	selectcase	parameter
+6	12	a	parameter
+7	1	CaseElse	parameter
+8	1	ENDSELECT	parameter
+9	1	b	parameter
+9	3	=	operator
+9	5	TRUE	parameter
+9	10	OR	parameter
+9	13	false	built-in-value
+10	1	c	parameter
+10	3	=	operator
+10	5	SIN	parameter
+10	9	30	number
+11	1	d	parameter
+11	3	=	operator
+11	5	2	number
+11	6	*	operator
+11	7	PI	parameter
+# The attribute is .diameter, so .Diameter is plain.
+12	1	e	parameter
+12	3	=	operator
+12	5	getActual	built-in-function
+12	15	"Bore"	string

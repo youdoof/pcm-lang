@@ -1,0 +1,14 @@
+// highlighting sample: not a runnable PCM script.
+executeCode("x")
+setProbeOffset(1)
+a = bitAnd(6, 3)
+b = bitOr(6, 3)
+c = bitXor(6, 3)
+d = inquire("Size")
+rtPositionOffset(0)
+serviceHeader()
+setProbe(1)
+sqared(2)
+error("x")
+P1(2)
+halt = 1
