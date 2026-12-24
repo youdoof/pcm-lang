@@ -11,14 +11,55 @@ import (
 // cell holds a dash.
 type Function struct {
 	Line        int
-	Section     string   // the ## heading above the row
-	Name        string   // a function, or a block name such as for_next
+	Section     string // the ## heading above the row
+	Name        string // a function, or another name Kind tells apart
+	Kind        FunctionKind
 	Calls       []string // the call forms, in the page's notation
 	Description string
 	Category    string
 	Citation    string
 	Status      Status
 	Notes       string
+}
+
+// FunctionKind says what a row of the functions page names. Most rows name a
+// function; the page also records the other names the build knows.
+type FunctionKind string
+
+const (
+	BuiltInFunction  FunctionKind = "built-in function"
+	InternalFunction FunctionKind = "internal function" // GLOSSARY.md defines it
+	BlockName        FunctionKind = "block name"        // such as for_next
+	WordOperator     FunctionKind = "word operator"
+	PreprocessorName FunctionKind = "DMIS preprocessor name"
+)
+
+// The sections of the functions page that decide the kind of their rows.
+const (
+	PrivateSection      = "Private functions"
+	InternalSection     = "Internal functions"
+	ControlFlowSection  = "Control-flow keywords"
+	PreprocessorSection = "DMIS preprocessor tables"
+)
+
+// wordOperators are operators wherever the page lists them: not has a row
+// among the functions of the build's math table.
+var wordOperators = []string{"and", "or", "not"}
+
+// functionKind is the one place that decides what a row names. The category
+// has no say: it is prose for the reader.
+func functionKind(section, name string, status Status) FunctionKind {
+	switch {
+	case slices.Contains(wordOperators, name):
+		return WordOperator
+	case section == ControlFlowSection:
+		return BlockName
+	case section == PreprocessorSection:
+		return PreprocessorName
+	case (section == PrivateSection || section == InternalSection) && status == NeitherLabel:
+		return InternalFunction
+	}
+	return BuiltInFunction
 }
 
 // functionColumns are the columns every table of names has, in any order.
@@ -32,6 +73,11 @@ var (
 
 // countsSection is the one section whose table holds no names.
 const countsSection = "Counts"
+
+// ReadFunctions reads and checks the functions page at path.
+func ReadFunctions(path string) ([]Function, error) {
+	return readPage(path, ParseFunctions)
+}
 
 // ParseFunctions returns the rows of the functions page in page order, or an
 // error that names the line of the first malformed one.
@@ -54,6 +100,7 @@ func ParseFunctions(page string) ([]Function, error) {
 				return nil, err
 			}
 			function.Section = table.Section
+			function.Kind = functionKind(table.Section, function.Name, function.Status)
 			functions = append(functions, function)
 		}
 	}

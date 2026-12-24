@@ -1,9 +1,9 @@
 // Command catalogen generates the linter's builtin catalog
 // (internal/lint/catalog_gen.go) from the public built-in functions page,
 // docs/reference/builtins.md. Each family section of the page becomes one
-// family of the catalog. The names in the sections that list names outside
-// the function tables, and the rows named in outsideTables, go to a separate
-// list the linter's near-miss table is checked against. A malformed row stops
+// family of the catalog. The word operators and DMIS preprocessor names in the
+// other sections, and the rows named in outsideTables, go to a separate list
+// the linter's near-miss table is checked against. A malformed row stops
 // it, a call form in another notation included, and so does a function with a
 // manual citation but no Call or no Description.
 //
@@ -21,7 +21,6 @@ import (
 	"fmt"
 	"go/format"
 	"os"
-	"slices"
 
 	"pcm-lang/internal/vocabulary"
 )
@@ -42,15 +41,9 @@ var sectionFamilies = map[string]string{
 	"CAD functions":                "familyCAD",
 	"Test-plan edit functions":     "familyTestPlanEdit",
 	"Service functions":            "familyService",
-	"Private functions":            "familyPrivate",
-	"Internal functions":           "familyInternal",
-	blockSection:                   "familyControlFlow",
-}
-
-// skippedSections list names that sit outside the function tables.
-var skippedSections = map[string]bool{
-	"DMIS preprocessor tables":                      true,
-	"Logical operators without function-table rows": true,
+	vocabulary.PrivateSection:      "familyPrivate",
+	vocabulary.InternalSection:     "familyInternal",
+	vocabulary.ControlFlowSection:  "familyControlFlow",
 }
 
 // outsideTables names rows filed in a family section that are not in the
@@ -64,13 +57,9 @@ type entry struct {
 	family string
 }
 
-// parsePage returns the catalog rows of the page and the names it lists
-// outside the function tables, each in page order.
-func parsePage(page string) ([]entry, []string, error) {
-	functions, err := vocabulary.ParseFunctions(page)
-	if err != nil {
-		return nil, nil, err
-	}
+// catalogRows returns the catalog rows of the functions page and the names it
+// lists outside the function tables, each in page order.
+func catalogRows(functions []vocabulary.Function) ([]entry, []string, error) {
 	var entries []entry
 	var outside []string
 	seen := map[string]bool{}
@@ -79,12 +68,15 @@ func parsePage(page string) ([]entry, []string, error) {
 		if err := checkFilled(f); err != nil {
 			return nil, nil, err
 		}
-		if skippedSections[f.Section] || outsideTables[f.Name] {
+		// A section with no family may list only names that are no functions.
+		// The not in a family section is a row of the build's own table.
+		family, ok := sectionFamilies[f.Section]
+		noFunction := f.Kind == vocabulary.WordOperator || f.Kind == vocabulary.PreprocessorName
+		if outsideTables[f.Name] || !ok && noFunction {
 			skipped[f.Name] = true
 			outside = append(outside, f.Name)
 			continue
 		}
-		family, ok := sectionFamilies[f.Section]
 		if !ok {
 			return nil, nil, fmt.Errorf("line %d: name %q sits in section %q, which maps to no family", f.Line, f.Name, f.Section)
 		}
@@ -123,14 +115,11 @@ func render(entries []entry, outside []string) ([]byte, error) {
 	return format.Source(b.Bytes())
 }
 
-// blockSection lists block names such as for_next, not functions.
-const blockSection = "Control-flow keywords"
-
 // checkFilled returns an error when a function the manual documents has no
 // Call or no Description. The word operators and the block names are exempt:
 // the keywords page describes them, or the words they are made of.
 func checkFilled(f vocabulary.Function) error {
-	if f.Citation == "" || f.Section == blockSection || sharedNames[f.Name] {
+	if f.Citation == "" || f.Kind == vocabulary.BlockName || f.Kind == vocabulary.WordOperator {
 		return nil
 	}
 	if f.Calls == nil {
@@ -142,13 +131,11 @@ func checkFilled(f vocabulary.Function) error {
 	return nil
 }
 
-// sharedNames are the only names both pages may list.
-var sharedNames = map[string]bool{"and": true, "or": true, "not": true}
-
 // checkOverlap returns an error when the keywords page lists a name the
-// functions page lists too. Block names such as for_next never collide: the
-// keywords page lists the words they are made of.
-func checkOverlap(keywords vocabulary.Keywords, entries []entry, outside []string) error {
+// functions page lists too. Only the word operators may be on both. Block
+// names such as for_next never collide: the keywords page lists the words they
+// are made of.
+func checkOverlap(keywords vocabulary.Keywords, functions []vocabulary.Function) error {
 	onKeywords := map[string]bool{}
 	for _, word := range keywords.Words {
 		onKeywords[word.Text] = true
@@ -159,24 +146,20 @@ func checkOverlap(keywords vocabulary.Keywords, entries []entry, outside []strin
 	for _, value := range keywords.Values {
 		onKeywords[value.Text] = true
 	}
-	names := slices.Clone(outside)
-	for _, e := range entries {
-		names = append(names, e.name)
-	}
-	for _, name := range names {
-		if onKeywords[name] && !sharedNames[name] {
-			return fmt.Errorf("name %q is on both pages: list it on the keywords page or the functions page", name)
+	for _, f := range functions {
+		if onKeywords[f.Name] && f.Kind != vocabulary.WordOperator {
+			return fmt.Errorf("name %q is on both pages: list it on the keywords page or the functions page", f.Name)
 		}
 	}
 	return nil
 }
 
 func generate(pagePath, keywordsPath, attributesPath string) ([]byte, error) {
-	page, err := os.ReadFile(pagePath)
+	functions, err := vocabulary.ReadFunctions(pagePath)
 	if err != nil {
 		return nil, err
 	}
-	entries, outside, err := parsePage(string(page))
+	entries, outside, err := catalogRows(functions)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", pagePath, err)
 	}
@@ -184,7 +167,7 @@ func generate(pagePath, keywordsPath, attributesPath string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := checkOverlap(keywords, entries, outside); err != nil {
+	if err := checkOverlap(keywords, functions); err != nil {
 		return nil, err
 	}
 	attributes, err := vocabulary.ReadAttributes(attributesPath)

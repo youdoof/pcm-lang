@@ -125,6 +125,21 @@ func TestHighlightModelDiffersFromTheLinterOnPurpose(t *testing.T) {
 			"numbers", "far = 5KM + 3", "5KM", "",
 			func(line string) bool { return lexed(line, tkName, "5KM") },
 		},
+		{
+			"a label of digits is a number",
+			"labels", "200", "200", highlight.Number,
+			func(line string) bool { return parseLine(line).Kind == Label },
+		},
+		{
+			"a line that ends in a colon but holds more than a word is no label",
+			"labels", "i=5:", "i", highlight.Parameter,
+			func(line string) bool { return parseLine(line).Kind == Label },
+		},
+		{
+			"a line that starts with a digit is no label",
+			"numbers", "5KM=K*10", "K", highlight.Parameter,
+			func(line string) bool { return parseLine(line).Kind == Label },
+		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			sample := samples[tt.sample]
@@ -170,18 +185,14 @@ func readClassedWords(t *testing.T) classedWords {
 	}
 	for _, operator := range keywords.Operators {
 		words.fixed[operator.Text] = highlight.Operator
-		if operator.Group == "Logical" {
+		if operator.Group == vocabulary.Logical {
 			words.fixed[operator.Text] = highlight.WordOperator
 		}
 	}
 	for _, value := range keywords.Values {
 		words.fixed[value.Text] = highlight.BuiltInValue
 	}
-	page, err := os.ReadFile("../../docs/reference/builtins.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	functions, err := vocabulary.ParseFunctions(string(page))
+	functions, err := vocabulary.ReadFunctions("../../docs/reference/builtins.md")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -20,10 +20,10 @@ const (
 
 func TestParseFunctions(t *testing.T) {
 	want := []Function{
-		{Line: 13, Section: "Strings", Name: "len", Calls: []string{"len(text)"}, Description: "Counts characters.",
+		{Line: 13, Section: "Strings", Name: "len", Kind: BuiltInFunction, Calls: []string{"len(text)"}, Description: "Counts characters.",
 			Category: "String", Citation: "“Strings” (p. 1-65)", Status: Documented},
-		{Line: 14, Section: "Strings", Name: "convert", Category: "General math", Status: NeitherLabel},
-		{Line: 20, Section: "Plan", Name: "curvePoint", Description: "Runs.", Category: "Plan", Status: Observed, Notes: "A note."},
+		{Line: 14, Section: "Strings", Name: "convert", Kind: BuiltInFunction, Category: "General math", Status: NeitherLabel},
+		{Line: 20, Section: "Plan", Name: "curvePoint", Kind: BuiltInFunction, Description: "Runs.", Category: "Plan", Status: Observed, Notes: "A note."},
 	}
 	// A page may order its columns as it likes, and a Windows checkout with
 	// line-ending conversion gives it CRLF.
@@ -109,6 +109,41 @@ func TestParseFunctionsRejects(t *testing.T) {
 		_, err := ParseFunctions(strings.Replace(functionsFixture, tt.old, tt.new, 1))
 		if err == nil || !strings.Contains(err.Error(), tt.want) {
 			t.Errorf("%s: err = %v, want it to contain %q", tt.name, err, tt.want)
+		}
+	}
+}
+
+// The section and the name decide what a row is, never its category: a new
+// category must not change how a highlighter colours the name.
+func TestParseFunctionsKind(t *testing.T) {
+	uncited := func(name, status string) string {
+		return "| `" + name + "` | — | — | A category | — | " + status + " | — |\n"
+	}
+	cited := "| `bitAnd` | — | — | A category | “Bits” (p. 1-63) | Documented | — |\n"
+	section := func(name string, rows ...string) string {
+		return "## " + name + "\n\n" + functionsHeader + strings.Join(rows, "") + "\n"
+	}
+	functions, err := ParseFunctions(section("Mathematical functions", uncited("abs", "Neither label"), uncited("not", "Observed in CALYPSO")) +
+		section("Private functions", uncited("setOffset", "Neither label")) +
+		section("Internal functions", uncited("runCode", "Neither label"), uncited("ranCode", "Observed in CALYPSO"), cited) +
+		section("Control-flow keywords", uncited("for_next", "Observed in CALYPSO")) +
+		section("DMIS preprocessor tables", uncited("P1", "Neither label")) +
+		section("Logical operators without function-table rows", uncited("and", "Observed in CALYPSO"), uncited("or", "Observed in CALYPSO")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]FunctionKind{
+		"abs": BuiltInFunction, "setOffset": InternalFunction, "runCode": InternalFunction,
+		"ranCode": BuiltInFunction, "bitAnd": BuiltInFunction, // evidence: no internal function
+		"for_next": BlockName, "P1": PreprocessorName,
+		"and": WordOperator, "or": WordOperator, "not": WordOperator,
+	}
+	if len(functions) != len(want) {
+		t.Errorf("%d rows, want %d", len(functions), len(want))
+	}
+	for _, function := range functions {
+		if function.Kind != want[function.Name] {
+			t.Errorf("%s is a %q, want %q", function.Name, function.Kind, want[function.Name])
 		}
 	}
 }

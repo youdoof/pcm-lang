@@ -2,7 +2,6 @@ package vocabulary
 
 import (
 	"fmt"
-	"os"
 	"regexp"
 	"slices"
 )
@@ -33,24 +32,42 @@ const (
 	StandsAlone  Role = "stands alone"
 )
 
+// Group is what an operator is for.
+type Group string
+
+const (
+	Assignment Group = "Assignment"
+	Arithmetic Group = "Arithmetic"
+	Comparison Group = "Comparison"
+	Logical    Group = "Logical"
+)
+
 // Operator is one operator, a symbol or a word.
 type Operator struct {
 	Text  string
-	Group string // Assignment, Arithmetic, Comparison or Logical
+	Group Group
 	Entry
 }
+
+// ValueKind is the type of a built-in value.
+type ValueKind string
+
+const (
+	Boolean ValueKind = "Boolean"
+	Number  ValueKind = "Number"
+)
 
 // Value is one built-in value.
 type Value struct {
 	Text string
-	Kind string // Boolean or Number
+	Kind ValueKind
 	Entry
 }
 
 var (
 	roles  = []Role{Opens, Branches, Closes, InsideHeader, StandsAlone}
-	groups = []string{"Assignment", "Arithmetic", "Comparison", "Logical"}
-	kinds  = []string{"Boolean", "Number"}
+	groups = []Group{Assignment, Arithmetic, Comparison, Logical}
+	kinds  = []ValueKind{Boolean, Number}
 
 	wordRe     = regexp.MustCompile(`^[A-Za-z]+$`)
 	operatorRe = regexp.MustCompile(`^([A-Za-z]+|[-+*/<>=]{1,2})$`)
@@ -72,15 +89,7 @@ var keywordColumns = map[string][]string{
 
 // ReadKeywords reads and checks the keywords page at path.
 func ReadKeywords(path string) (Keywords, error) {
-	page, err := os.ReadFile(path)
-	if err != nil {
-		return Keywords{}, err
-	}
-	keywords, err := ParseKeywords(string(page))
-	if err != nil {
-		return Keywords{}, fmt.Errorf("%s: %w", path, err)
-	}
-	return keywords, nil
+	return readPage(path, ParseKeywords)
 }
 
 // ParseKeywords returns the rows of the keywords page, or an error that names
@@ -233,7 +242,7 @@ func parseOperator(row Row) (Operator, error) {
 	if !operatorRe.MatchString(text) {
 		return Operator{}, row.errorf("%q is not an operator", text)
 	}
-	group := row.Cell("Group")
+	group := Group(row.Cell("Group"))
 	if !slices.Contains(groups, group) {
 		return Operator{}, row.errorf("unknown group %q", group)
 	}
@@ -249,7 +258,7 @@ func parseValue(row Row) (Value, error) {
 	if !wordRe.MatchString(text) {
 		return Value{}, row.errorf("%q is not a word", text)
 	}
-	kind := row.Cell("Kind")
+	kind := ValueKind(row.Cell("Kind"))
 	if !slices.Contains(kinds, kind) {
 		return Value{}, row.errorf("unknown kind %q", kind)
 	}

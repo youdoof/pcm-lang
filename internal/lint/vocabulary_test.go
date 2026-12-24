@@ -33,10 +33,10 @@ func TestKeywordsPageMatchesLinterWords(t *testing.T) {
 		}
 	}
 	for _, operator := range page.Operators {
-		if operator.Group == "Logical" {
+		if operator.Group == vocabulary.Logical {
 			expression = append(expression, operator.Text)
 		}
-		if got := isComparisonOperator(operator.Text); got != (operator.Group == "Comparison") {
+		if got := isComparisonOperator(operator.Text); got != (operator.Group == vocabulary.Comparison) {
 			t.Errorf("the page groups %q under %q; isComparisonOperator reports %v", operator.Text, operator.Group, got)
 		}
 	}
