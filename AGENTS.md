@@ -41,6 +41,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - `make tag-ready` (CI dispatched on the mirror's `master` at the exact commit to tag): green on ubuntu-latest and windows-latest (run 49800391452, 2026-12-16). Its offline checks (`check-scripts`, in `make verify`): green locally (2026-12-24)
 - acceptance of both tools on linux/arm64, windows/arm64, darwin/amd64 and darwin/arm64, in the CI run `make tag-ready` dispatches: *wired, unexercised*
 - CI builds with `-s -w` through `tools/release/build.sh`, and the check that a runner is the platform its job names: *wired, unexercised* in CI; their offline tests green locally (2026-12-24)
+- six-platform release run (each program built and accepted on its own system, six archives from `cmd/releasepack`, the archive check): *wired, unexercised*. The packaging and archive check commands ran locally on six real builds (2026-12-24).
 - `pcm-fmt` gates (acceptance, corpus pairs, linter agreement, coverage floor): green in CI, acceptance on ubuntu-latest and windows-latest (run 51275257785, 2026-12-23). The release workflow leaves `pcm-fmt` out on purpose.
 - `docs/fmt.md` examples (`check-docs`): green in CI on ubuntu-latest and windows-latest (run 51336087408, 2026-12-23)
 - vocabulary pages against the parser's and linter's word lists, `tools/highlight/` samples and palette, `catalogen` page checks: green locally (`make verify`, 2026-12-24)
