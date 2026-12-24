@@ -25,19 +25,24 @@ func TestCommittedCatalogMatchesPage(t *testing.T) {
 	}
 }
 
-const header = "| Name | Category | Manual citation | Evidence status | Notes |\n| --- | --- | --- | --- | --- |\n"
+const header = "| Name | Call | Description | Category | Manual citation | Evidence status | Notes |\n| --- | --- | --- | --- | --- | --- | --- |\n"
+
+// row returns a table row for a name the page says nothing else about.
+func row(name string) string {
+	return "| `" + name + "` | — | — | A category | — | Neither label | — |\n"
+}
 
 func TestParsePage(t *testing.T) {
-	page := "# Built-in functions\n\n## Counts\n\n| Group | Names |\n\n" +
+	page := "# Built-in functions\n\n## Counts\n\n| Group | Names |\n| --- | --- |\n\n" +
 		"## Mathematical functions\n\n" + header +
-		"| `abs` | General math | — | Observed in CALYPSO | — |\n" +
-		"| `sin` | Trigonometric | — | Documented | — |\n\n" +
+		row("abs") +
+		row("sin") + "\n" +
 		"## Measurement-specific and measurement plan-specific functions\n\n" + header +
-		"| `defineCFAttribute` | Measurement plan | — | Neither label | — |\n\n" +
+		row("defineCFAttribute") + "\n" +
 		"## Control-flow keywords\n\n" + header +
-		"| `for_next` | Control flow | — | Documented | — |\n\n" +
+		row("for_next") + "\n" +
 		"## Logical operators without function-table rows\n\n" + header +
-		"| `and` | Logical operator | — | Documented | — |\n"
+		row("and")
 	entries, outside, err := parsePage(page)
 	if err != nil {
 		t.Fatal(err)
@@ -59,15 +64,15 @@ func TestParsePage(t *testing.T) {
 // A Windows checkout with line-ending conversion hands the page to the
 // generator with CRLF endings; the page must parse the same as its LF form.
 func TestParsePageAcceptsCRLF(t *testing.T) {
-	page := "# Built-in functions\n\n## Counts\n\n| Group | Names |\n\n" +
+	page := "# Built-in functions\n\n## Counts\n\n| Group | Names |\n| --- | --- |\n\n" +
 		"## Mathematical functions\n\n" + header +
-		"| `abs` | General math | — | Observed in CALYPSO | — |\n\n" +
+		row("abs") + "\n" +
 		"## Measurement-specific and measurement plan-specific functions\n\n" + header +
-		"| `defineCFAttribute` | Measurement plan | — | Neither label | — |\n\n" +
+		row("defineCFAttribute") + "\n" +
 		"## Control-flow keywords\n\n" + header +
-		"| `for_next` | Control flow | — | Documented | — |\n\n" +
+		row("for_next") + "\n" +
 		"## Logical operators without function-table rows\n\n" + header +
-		"| `and` | Logical operator | — | Documented | — |\n"
+		row("and")
 	lf, _, err := parsePage(page)
 	if err != nil {
 		t.Fatal(err)
@@ -84,22 +89,24 @@ func TestParsePageAcceptsCRLF(t *testing.T) {
 func TestParsePageRejects(t *testing.T) {
 	math := "## Mathematical functions\n\n" + header
 	cf := "## Measurement-specific and measurement plan-specific functions\n\n" + header +
-		"| `defineCFAttribute` | Measurement plan | — | Neither label | — |\n"
+		row("defineCFAttribute")
 	tests := []struct {
 		name string
 		page string
 		want string
 	}{
-		{"an unknown section", cf + "## Quantum functions\n\n" + header + "| `qbit` | Q | — | — | — |\n",
-			`section "Quantum functions" maps to no family`},
-		{"a row before any section", "| `abs` | General math | — | — | — |\n" + cf,
+		{"an unknown section", cf + "\n## Quantum functions\n\n" + header + row("qbit"),
+			`name "qbit" sits in section "Quantum functions", which maps to no family`},
+		{"a row before any section", header + row("abs") + "\n" + cf,
 			`name "abs" sits in section "", which maps to no family`},
-		{"a row in a prose section", "## Counts\n\n| `abs` | x |\n" + cf,
+		{"a row in a prose section", "## Counts\n\n" + header + row("abs") + "\n" + cf,
 			`name "abs" sits in section "Counts", which maps to no family`},
-		{"a name listed twice", cf + math + "| `abs` | x | — | — | — |\n| `abs` | x | — | — | — |\n",
+		{"a name listed twice", cf + "\n" + math + row("abs") + row("abs"),
 			`name "abs" is listed twice`},
-		{"an outside-the-tables row the page lost", math + "| `abs` | x | — | — | — |\n",
+		{"an outside-the-tables row the page lost", math + row("abs"),
 			`name "defineCFAttribute" is marked outside the tables but the page does not list it`},
+		{"a malformed call", cf + "\n" + math + strings.Replace(row("abs"), "| — |", "| `abs(a;b)` |", 1),
+			`line 11: Call: "a;b" is not a parameter`},
 	}
 	for _, tt := range tests {
 		_, _, err := parsePage(tt.page)
