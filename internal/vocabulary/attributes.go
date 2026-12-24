@@ -37,8 +37,8 @@ func ReadAttributes(path string) ([]Attribute, error) {
 var (
 	attributeColumns = []string{"Attribute", "Functions", "Description", "Manual citation", "Evidence status", "Notes"}
 
-	nameRe      = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*$`)
-	functionsRe = regexp.MustCompile("^`[A-Za-z0-9]+`(, `[A-Za-z0-9]+`)*$")
+	attributeNameRe = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*$`)
+	functionsRe     = regexp.MustCompile("^`[A-Za-z0-9_]+`(, `[A-Za-z0-9_]+`)*$")
 )
 
 // ParseAttributes returns the rows of every table of the attributes page, in
@@ -82,7 +82,7 @@ func parseAttribute(row Row) (Attribute, error) {
 	if err != nil {
 		return Attribute{}, err
 	}
-	if !nameRe.MatchString(name) {
+	if !attributeNameRe.MatchString(name) {
 		return Attribute{}, row.errorf("%q is not an attribute name", name)
 	}
 	cell := row.Cell("Functions")
@@ -102,11 +102,8 @@ func parseAttribute(row Row) (Attribute, error) {
 		return Attribute{}, row.errorf("an attribute needs a manual citation: the page lists only names the manual gives")
 	}
 	notes := row.Cell("Notes")
-	switch {
-	case notes == None:
-		notes = ""
-	case !strings.HasSuffix(notes, "."):
+	if notes != None && !strings.HasSuffix(notes, ".") {
 		return Attribute{}, row.errorf("Notes: want a sentence or a dash, got %q", notes)
 	}
-	return Attribute{name, functions, description, citation, status, notes}, nil
+	return Attribute{name, functions, description, citation, status, textOf(notes)}, nil
 }
