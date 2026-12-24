@@ -13,14 +13,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
+# Every job runs only in the public repository, so a tag pushed to the CI
+# mirror publishes nothing. A job that fails or is skipped skips every job that
+# needs it, so publish runs only when all six platforms and verify pass.
 jobs:
-  # Build each target with the flags recorded in the release verification
-  # (README "Build and test"), stamp the tag as the --version value, run the
-  # CLI acceptance suite on a real OS of that target (expecting the stamped
-  # tag), and hand the exact built binary to the publish job. Every job runs
-  # only in the public repository, so a tag pushed to the CI mirror publishes
-  # nothing; publish needs both targets, so it is skipped there too.
-  linux:
+  verify:
     if: github.repository == 'youdoof/pcm-lang'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -34,25 +31,41 @@ jobs:
       - name: Verify
         run: make verify
 
-      - name: Build
-        run: |
-          mkdir -p dist/linux
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 \
-            go build -buildvcs=false -trimpath \
-            -ldflags "-X main.version=$GITHUB_REF_NAME" -o dist/linux/pcm-lint ./cmd/pcm-lint
-
-      - name: Acceptance
-        run: go run ./cmd/acceptcheck --exe dist/linux/pcm-lint --expect-version "$GITHUB_REF_NAME"
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: linux
-          path: dist/linux
-
-  windows:
+  platforms:
     if: github.repository == 'youdoof/pcm-lang'
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      platforms: ${{ steps.list.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: List the platforms
+        id: list
+        run: |
+          platforms="$(tools/release/platforms.sh all)"
+          echo "$platforms"
+          echo "platforms=$platforms" >> "$GITHUB_OUTPUT"
+
+  # Build each platform's program once, on a real runner of that platform, with
+  # the release flags and the tag as its --version value. Hand that same file
+  # to publish only after it passes the CLI acceptance suite.
+  build:
+    needs: platforms
+    if: github.repository == 'youdoof/pcm-lang'
+    name: build (${{ matrix.platform.goos }}, ${{ matrix.platform.goarch }})
+    strategy:
+      matrix:
+        platform: ${{ fromJSON(needs.platforms.outputs.platforms) }}
+    runs-on: ${{ matrix.platform.runner }}
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      GOOS_NAME: ${{ matrix.platform.goos }}
+      GOARCH_NAME: ${{ matrix.platform.goarch }}
+      EXE: ${{ matrix.platform.exe }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -60,28 +73,27 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Check the runner's system and processor
+        run: tools/release/check-runner.sh "$GOOS_NAME" "$GOARCH_NAME"
+
       - name: Test
         run: go test -count=1 ./...
 
       - name: Build
-        shell: bash
-        run: |
-          mkdir -p dist/windows
-          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v1 \
-            go build -buildvcs=false -trimpath \
-            -ldflags "-X main.version=$GITHUB_REF_NAME" -o dist/windows/pcm-lint.exe ./cmd/pcm-lint
+        run: tools/release/build.sh "$GOOS_NAME" "$GOARCH_NAME" "$GITHUB_REF_NAME" "dist/pcm-lint$EXE" pcm-lint
 
       - name: Acceptance
-        shell: bash
-        run: go run ./cmd/acceptcheck --exe dist/windows/pcm-lint.exe --expect-version "$GITHUB_REF_NAME"
+        run: go run ./cmd/acceptcheck --exe "dist/pcm-lint$EXE" --expect-version "$GITHUB_REF_NAME"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: windows
-          path: dist/windows
+          name: pcm-lint-${{ matrix.platform.goos }}-${{ matrix.platform.goarch }}
+          path: dist
+          if-no-files-found: error
 
   publish:
-    needs: [linux, windows]
+    needs: [verify, platforms, build]
+    if: github.repository == 'youdoof/pcm-lang'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -90,30 +102,39 @@ jobs:
       # gh needs the repository (and its tags) in --generate-notes.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          name: linux
-          path: dist/linux
+          go-version-file: go.mod
 
+      # Each artifact lands in dist/<artifact name>/.
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: windows
-          path: dist/windows
+          pattern: pcm-lint-*
+          path: dist
 
       - name: Package
-        run: |
-          chmod +x dist/linux/pcm-lint
-          tar -C dist/linux -czf pcm-lint-linux-amd64.tar.gz pcm-lint
-          (cd dist/windows && zip "$GITHUB_WORKSPACE/pcm-lint-windows-amd64.zip" pcm-lint.exe)
-          sha256sum pcm-lint-linux-amd64.tar.gz pcm-lint-windows-amd64.zip > SHA256SUMS.txt
+        env:
+          PLATFORMS: ${{ needs.platforms.outputs.platforms }}
+        run: go run ./cmd/releasepack --platforms "$PLATFORMS" --builds dist --out release
 
-      # The artifact round-trip drops file modes; check the archive itself so a
-      # lost executable bit fails here, not in a user's shell.
-      - name: Check the packaged Linux binary runs
+      # Open all six archives with the tools a user has: each program must be
+      # the exact file that passed acceptance, and executable from a .tar.gz.
+      - name: Check the archives
         run: |
-          tar -C "$RUNNER_TEMP" -xzf pcm-lint-linux-amd64.tar.gz
-          test -x "$RUNNER_TEMP/pcm-lint"
-          "$RUNNER_TEMP/pcm-lint" --version
+          (cd release && sha256sum --check --strict SHA256SUMS.txt)
+          test "$(wc -l < release/SHA256SUMS.txt)" -eq 6
+          for target in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64; do
+            opened="$RUNNER_TEMP/$target"
+            mkdir "$opened"
+            tar -C "$opened" -xzf "release/pcm-lint-$target.tar.gz"
+            test -x "$opened/pcm-lint"
+            cmp "$opened/pcm-lint" "dist/pcm-lint-$target/pcm-lint"
+          done
+          for target in windows-amd64 windows-arm64; do
+            unzip -q "release/pcm-lint-$target.zip" -d "$RUNNER_TEMP/$target"
+            cmp "$RUNNER_TEMP/$target/pcm-lint.exe" "dist/pcm-lint-$target/pcm-lint.exe"
+          done
+          "$RUNNER_TEMP/linux-amd64/pcm-lint" --version
 
       # Created as a draft: the runbook adds a summary to the notes, then
       # publishes it. --verify-tag refuses to create a tag that is not pushed.
@@ -121,6 +142,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            pcm-lint-linux-amd64.tar.gz pcm-lint-windows-amd64.zip SHA256SUMS.txt \
+          gh release create "$GITHUB_REF_NAME" release/* \
             --title "$GITHUB_REF_NAME" --generate-notes --draft --verify-tag

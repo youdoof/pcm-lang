@@ -9,21 +9,52 @@ You can read the reference and copy the examples without CALYPSO installed. The 
 
 ## PCM linter
 
-`pcm-lint` checks scripts for ZEISS CALYPSO 2021 without executing them. Use
-`pcm-lint.exe` on Windows 11 x64 or `pcm-lint` on Ubuntu 24.04 LTS x64. Put the
-executable in a folder you can write to and run it from that folder. It needs
-no installer, administrator rights, `PATH` change, separate runtime, or CALYPSO.
+`pcm-lint` checks scripts for ZEISS CALYPSO 2021 without executing them. It runs
+on Windows, Linux and macOS, each on Intel or AMD 64-bit processors (`amd64`)
+and on ARM ones (`arm64`). Put the executable in a folder you can write to and
+run it from that folder. It needs no installer, administrator rights, `PATH`
+change, separate runtime, or CALYPSO.
 
 ### Download
 
 Get the latest version from the
-[releases page](https://github.com/youdoof/pcm-lang/releases/latest):
-`pcm-lint-windows-amd64.zip` for Windows or `pcm-lint-linux-amd64.tar.gz` for
-Linux. Each archive contains the executable; `SHA256SUMS.txt` on the release
-lets you verify the download. On Linux, mark the extracted file executable
-with `chmod +x pcm-lint`. The binaries are built by GitHub Actions from the
-tagged source and are unsigned, so Windows SmartScreen may warn on first run;
-choose "More info" → "Run anyway".
+[releases page](https://github.com/youdoof/pcm-lang/releases/latest) and take the
+archive for your system:
+
+| System | Processor | Archive |
+| --- | --- | --- |
+| Windows | Intel or AMD | `pcm-lint-windows-amd64.zip` |
+| Windows | ARM | `pcm-lint-windows-arm64.zip` |
+| Linux | Intel or AMD | `pcm-lint-linux-amd64.tar.gz` |
+| Linux | ARM | `pcm-lint-linux-arm64.tar.gz` |
+| macOS | Intel | `pcm-lint-darwin-amd64.tar.gz` |
+| macOS | Apple silicon (M1 or later) | `pcm-lint-darwin-arm64.tar.gz` |
+
+Releases up to v1.0.1 have only `pcm-lint-windows-amd64.zip` and
+`pcm-lint-linux-amd64.tar.gz`. The other four archives come with the
+next release; until then, [build the program yourself](#build-and-test).
+
+Each archive holds only the executable; `SHA256SUMS.txt` on the release lets you
+verify the download. On Windows, right-click the `.zip` and choose "Extract All".
+On Linux and macOS, unpack the `.tar.gz` in a terminal, which keeps the program
+executable:
+
+```sh
+tar -xzf pcm-lint-linux-amd64.tar.gz
+```
+
+The programs are built by GitHub Actions from the tagged source and are not
+signed by a registered publisher, so your system may warn on the first run or
+block it. If you trust the download:
+
+- **Windows:** when SmartScreen warns, choose "More info" → "Run anyway".
+- **macOS:** run `./pcm-lint --version` once and dismiss the warning. Within about
+  an hour, open System Settings → Privacy & Security, scroll down to Security,
+  click "Open Anyway" and enter your login password. Run the command again and
+  confirm with "Open" if macOS asks. See
+  [Apple's instructions](https://support.apple.com/en-us/102445).
+
+Then check a script:
 
 ```powershell
 .\pcm-lint.exe --external-params "C:\PCM jobs\setup.para" "C:\PCM jobs\probe.txt"
@@ -121,20 +152,24 @@ readme-not-pcm.txt: note: No PCM block keywords or assignments recognized in thi
 
 ### Build and test
 
-From the repository root in a POSIX shell with Go 1.24.0 or later (the version `go.mod` names):
+From the repository root in a POSIX shell with Go 1.24.0 or later (the version `go.mod` names),
+run the tests, then build for each platform with the release flags:
 
 ```sh
 go test -count=1 ./...
-release=dist
-mkdir -p "$release/ubuntu-24.04-x64" "$release/windows-11-x64"
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 go build \
-  -buildvcs=false -trimpath -o "$release/ubuntu-24.04-x64/pcm-lint" ./cmd/pcm-lint
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v1 go build \
-  -buildvcs=false -trimpath -o "$release/windows-11-x64/pcm-lint.exe" ./cmd/pcm-lint
+version=dev
+for platform in windows/amd64 windows/arm64 linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
+  goos="${platform%/*}" goarch="${platform#*/}" exe=""
+  if [ "$goos" = windows ]; then exe=.exe; fi
+  CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" GOAMD64=v1 go build \
+    -buildvcs=false -trimpath -ldflags "-s -w -X main.version=$version" \
+    -o "dist/pcm-lint-$goos-$goarch/pcm-lint$exe" ./cmd/pcm-lint
+done
 ```
 
-A release build adds `-ldflags "-X main.version=<tag>"` so `--version` reports
-the tag; without it the binary reports `dev`.
+`--version` reports the value of `version`. A release build sets it to the tag;
+`dev` is what a plain `go build` reports. `-s -w` leave out the symbol table and
+debug data.
 
 The Go tests launch a host-native build and check stdout, stderr, and exit status.
 To smoke-test the release binaries, copy each executable and the two reference
