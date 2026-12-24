@@ -12,7 +12,7 @@ import (
 // The committed catalog must be exactly what the page generates: a page edit
 // that is not regenerated, or a hand edit to the generated file, fails here.
 func TestCommittedCatalogMatchesPage(t *testing.T) {
-	want, err := generate("../../docs/reference/builtins.md", "../../docs/reference/keywords.md")
+	want, err := generate("../../docs/reference/builtins.md", "../../docs/reference/keywords.md", "../../docs/reference/attributes.md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -144,11 +144,14 @@ func TestCheckOverlap(t *testing.T) {
 }
 
 func TestGenerateMissingPage(t *testing.T) {
-	const builtins, keywords = "../../docs/reference/builtins.md", "../../docs/reference/keywords.md"
-	if _, err := generate("no-such-page.md", keywords); err == nil {
+	const builtins, keywords, attributes = "../../docs/reference/builtins.md", "../../docs/reference/keywords.md", "../../docs/reference/attributes.md"
+	if _, err := generate("no-such-page.md", keywords, attributes); err == nil {
 		t.Error("generate with no functions page returned no error")
 	}
-	if _, err := generate(builtins, "no-such-page.md"); err == nil {
+	if _, err := generate(builtins, "no-such-page.md", attributes); err == nil {
 		t.Error("generate with no keywords page returned no error")
+	}
+	if _, err := generate(builtins, keywords, "no-such-page.md"); err == nil {
+		t.Error("generate with no attributes page returned no error")
 	}
 }
