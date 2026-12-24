@@ -21,6 +21,10 @@ _Avoid_: secret function
 A named part of a value, written after a dot, such as `.diameter` in `getActual("Bore").diameter`. The CALYPSO 2021 PCM manual lists the names; a script author does not choose them.
 _Avoid_: instance variable, property
 
+**Token class**:
+What a highlighter takes a piece of **PCM** text to be, such as a comment, a parameter or an **internal function**. Every highlighter uses the same classes, and each class has one colour in the shared palette.
+_Avoid_: scope, style, token type
+
 **PCM script**:
 A sequence of **PCM** statements intended for execution, such as statements in a script file or a measurement-plan hook.
 
@@ -55,6 +59,9 @@ A recognition method that inspects the literal form of an expression — tokens,
 
 **Lint-only fragment**:
 A short **PCM**-looking snippet kept in a test fixture to pin **PCM linter** output, headed by a comment stating that it is not a runnable script. The header keeps an operator from mistaking the fragment for executable **PCM** material, as distinct from a **PCM script** checked at run time.
+
+**Highlighting sample**:
+A short **PCM**-looking text paired with the list of its tokens and the **token class** of each, which every highlighter must reproduce. It is headed by a comment stating that it is not a runnable script. Distinct from a **Lint-only fragment**, which pins **PCM linter** output.
 
 **Neutral gap**:
 A place in a **PCM script** where adding, removing or changing spaces and tabs does not change what the script does, such as the start of a line. Not every gap between two tokens is one: the spaces inside a `case` value are not.
