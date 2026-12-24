@@ -97,15 +97,17 @@ release-smoke:
 	@$(call with-tools,go run ./cmd/acceptcheck --exe "$$pcm_lint" && \
 		go run ./cmd/acceptcheck --exe "$$pcm_fmt" --manifest tools/acceptance-fmt/manifest.json)
 
-# Write every generated file again from the vocabulary pages in docs/reference/.
+# Write every generated file again, from the vocabulary pages in docs/reference/
+# and the headings of docs/lint.md.
 # `make test` fails when a committed one is stale.
 generate:
 	go run ./cmd/catalogen
 
 # Check the VS Code extension: install exactly what its lockfile lists,
 # type-check it, and run its tests in plain Node, the shared highlighting
-# samples included. Needs Node and the network, so it is not part of
-# `make verify`. Run it after a change to editors/vscode/ or something it reads.
+# samples included. Some tests build pcm-lint and run it. Needs Node and the
+# network, so it is not part of `make verify`. Run it after a change to
+# editors/vscode/ or something it reads.
 check-vscode:
 	cd editors/vscode && npm ci --ignore-scripts --no-audit --no-fund && npm test
 

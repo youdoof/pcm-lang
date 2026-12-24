@@ -1,12 +1,13 @@
 import type { ExtensionContext } from "vscode";
 import { completeNames } from "./completion";
+import { showFindings } from "./diagnostics";
 import { warnAboutLostLetters } from "./encoding";
 
 /** Starts one feature. It adds what it registers to the context's subscriptions. */
 type Feature = (context: ExtensionContext) => void;
 
 /** Each feature is a module of its own in this folder, listed here. */
-const features: Feature[] = [completeNames, warnAboutLostLetters];
+const features: Feature[] = [completeNames, showFindings, warnAboutLostLetters];
 
 export function activate(context: ExtensionContext): void {
   for (const start of features) {
