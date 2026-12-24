@@ -30,7 +30,8 @@ Each [example](../../examples/README.md) pairs a plain-text `.para` snippet with
 4. [Control flow](control-flow.md)
 5. [Statement words, operators, and built-in values](keywords.md)
 6. [Built-in functions: the name catalog](builtins.md)
-7. Scripts, formulas, and measurement-plan context
+7. [Attributes: the names written after a dot](attributes.md)
+8. Scripts, formulas, and measurement-plan context
    - [Scripts, formulas, and measurement-plan context](measurement-plan-context.md)
    - [PCM files in a measurement plan](pcm-files.md)
-8. [PCM linter guide: every check, with examples and evidence](../lint.md)
+9. [PCM linter guide: every check, with examples and evidence](../lint.md)
