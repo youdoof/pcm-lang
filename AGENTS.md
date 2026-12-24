@@ -50,8 +50,8 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - `pcm-fmt` gates (acceptance, corpus pairs, linter agreement, coverage floor): green in CI, acceptance on ubuntu-latest and windows-latest (run 51275257785, 2026-12-23). The release workflow leaves `pcm-fmt` out on purpose.
 - `docs/fmt.md` examples (`check-docs`): green in CI on ubuntu-latest and windows-latest (run 51336087408, 2026-12-23)
 - vocabulary pages against the parser's and linter's word lists, `tools/highlight/` samples and palette, `catalogen` page checks: green locally (`make verify`, 2026-12-24)
-- `make check-vscode` (types, stand-in tests, grammar against the shared samples, findings of a real `pcm-lint`): green locally on Linux (2026-12-24). Its CI job, on ubuntu-latest and windows-latest: *wired, unexercised*
-- `make vsix` (four programs, stamps, package check): green locally on Linux; the package was installed in a throwaway VS Code profile on linux/amd64 and its `pcm-lint` ran (2026-12-24). Its CI step, on ubuntu-latest: *wired, unexercised*
+- `make check-vscode` (types, stand-in tests, grammar against the shared samples, findings of a real `pcm-lint`): green in CI on ubuntu-latest and windows-latest (run 51681850166, 2026-12-24)
+- `make vsix` (four programs, stamps, package check): green locally on Linux; the package was installed in a throwaway VS Code profile on linux/amd64 and its `pcm-lint` ran (2026-12-24). Its CI step: green on ubuntu-latest (run 51681850166, 2026-12-24)
 
 ## Known debts
 
