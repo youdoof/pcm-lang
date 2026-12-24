@@ -6,6 +6,7 @@ package source
 import (
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"strings"
@@ -38,6 +39,16 @@ func ReadFile(path string) (string, Encoding, error) {
 			err = pathError.Err
 		}
 		return "", Encoding{}, fmt.Errorf("Cannot read file: %v.", err)
+	}
+	return Decode(data)
+}
+
+// ReadStdin reads and decodes a script from standard input. Its errors are
+// sentences for the user.
+func ReadStdin(stdin io.Reader) (string, Encoding, error) {
+	data, err := io.ReadAll(stdin)
+	if err != nil {
+		return "", Encoding{}, fmt.Errorf("Cannot read standard input: %v.", err)
 	}
 	return Decode(data)
 }

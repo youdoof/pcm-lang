@@ -12,6 +12,8 @@ const usageHeaderText = `Usage: pcm-lint [--external-params] [--extra-warnings] 
 
 pcm-lint checks PCM scripts for ZEISS CALYPSO 2021 without running them, and prints each finding as "path:line: kind: message [check-name]".
 
+A FILE of - reads standard input. For a file named -, write ./-.
+
 Options:
   --external-params, -e
         Also run the external-parameter advisory: reads of parameters the script never assigns.

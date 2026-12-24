@@ -38,8 +38,15 @@ func runTests(m *testing.M, dir string) int {
 
 func lint(t *testing.T, dir string, args ...string) (string, string, int) {
 	t.Helper()
+	return lintStdin(t, dir, "", args...)
+}
+
+// lintStdin runs pcm-lint with stdin, byte for byte, on standard input.
+func lintStdin(t *testing.T, dir, stdin string, args ...string) (string, string, int) {
+	t.Helper()
 	cmd := exec.Command(executable, args...)
 	cmd.Dir = dir
+	cmd.Stdin = strings.NewReader(stdin)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err := cmd.Run()

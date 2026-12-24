@@ -18,6 +18,8 @@ const usage = usageLine + `
 
 pcm-lint checks PCM scripts for ZEISS CALYPSO 2021 without running them, and prints each finding as "path:line: kind: message [check-name]".
 
+A FILE of - reads standard input. For a file named -, write ./-.
+
 Options:
   --external-params, -e
         Also run the external-parameter advisory: reads of parameters the script never assigns.
@@ -51,17 +53,28 @@ func guideURL() string {
 // an unstamped build reports dev.
 var version = "dev"
 
+// stdinArgument is the file argument that stands for standard input, unless
+// it follows "--": there it names a file.
+const stdinArgument = "-"
+
+// input is one script to check. Its path is the argument as given, which is
+// also how the output names it.
+type input struct {
+	path  string
+	stdin bool
+}
+
 var (
 	errHelp    = errors.New("help requested")
 	errVersion = errors.New("version requested")
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
-func run(args []string, stdout, stderr io.Writer) int {
-	paths, lintOptions, err := fileArguments(args)
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	inputs, lintOptions, err := fileArguments(args)
 	if err != nil {
 		if errors.Is(err, errHelp) {
 			fmt.Fprintln(stdout, usage+guideURL())
@@ -77,8 +90,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	status := 0
-	for _, path := range paths {
-		script, _, err := source.ReadFile(path)
+	for _, in := range inputs {
+		path := in.path
+		script, _, err := in.read(stdin)
 		if err != nil {
 			fmt.Fprintf(stderr, "%s: error: %s\n", path, err)
 			status = 2
@@ -105,8 +119,15 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return status
 }
 
-func fileArguments(args []string) ([]string, lint.Options, error) {
-	var paths []string
+func (in input) read(stdin io.Reader) (string, source.Encoding, error) {
+	if in.stdin {
+		return source.ReadStdin(stdin)
+	}
+	return source.ReadFile(in.path)
+}
+
+func fileArguments(args []string) ([]input, lint.Options, error) {
+	var inputs []input
 	var lintOptions lint.Options
 	options := true
 	for _, arg := range args {
@@ -132,13 +153,17 @@ func fileArguments(args []string) ([]string, lint.Options, error) {
 			lintOptions.Verbose = true
 			continue
 		}
+		if options && arg == stdinArgument {
+			inputs = append(inputs, input{path: arg, stdin: true})
+			continue
+		}
 		if options && strings.HasPrefix(arg, "-") {
 			return nil, lint.Options{}, fmt.Errorf("Unknown option %q.", arg)
 		}
-		paths = append(paths, arg)
+		inputs = append(inputs, input{path: arg})
 	}
-	if len(paths) == 0 {
+	if len(inputs) == 0 {
 		return nil, lint.Options{}, fmt.Errorf("No input files supplied.")
 	}
-	return paths, lintOptions, nil
+	return inputs, lintOptions, nil
 }
