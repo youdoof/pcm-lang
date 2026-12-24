@@ -1,6 +1,7 @@
 #!/bin/bash
 # Offline checks for the scripts that ci.yml and release.yml build and test each
-# platform with: platforms.sh, check-runner.sh and build.sh. Usage: make check-scripts.
+# platform with: platforms.sh, check-runner.sh and build.sh. Then the
+# tags that vsix.sh refuses. Usage: make check-scripts.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 tmp="$(mktemp -d)"
@@ -82,5 +83,12 @@ bash "$here/build.sh" windows arm64 v0.0.0-test "$tmp/out/pcm-lint.exe" pcm-lint
     echo "build.sh exited $?" >&2
 check "a build for another platform" "windows/arm64 cgo=0 trimpath=true" \
     "$(setting "$tmp/out/pcm-lint.exe" GOOS)/$(setting "$tmp/out/pcm-lint.exe" GOARCH) cgo=$(setting "$tmp/out/pcm-lint.exe" CGO_ENABLED) trimpath=$(setting "$tmp/out/pcm-lint.exe" -trimpath)"
+
+# --- vsix.sh: only a release tag gives the extension a version.
+for tag in 1.2.3 v1.2 v1.2.3-rc1 ""; do
+    check "vsix.sh refuses the tag '$tag'" \
+        "vsix: '$tag' is not a release tag; use vX.Y.Z.
+exit 1" "$(bash "$here/vsix.sh" "$tag" 2>&1 || echo "exit $?")"
+done
 
 [ "$fails" -eq 0 ] || { echo "platforms-test: $fails case(s) failed." >&2; exit 1; }

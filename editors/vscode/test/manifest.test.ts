@@ -1,6 +1,9 @@
 import * as assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as path from "node:path";
 import { test } from "node:test";
 import { manifest, readJson } from "./support/manifest";
+import { extensionDir } from "./support/paths";
 
 test("the extension is youdoof.pcm-lang, with a placeholder version", () => {
   assert.equal(`${manifest.publisher}.${manifest.name}`, "youdoof.pcm-lang");
@@ -55,4 +58,18 @@ test("PCM files, and only they, get these editor defaults", () => {
     "editor.acceptSuggestionOnEnter": "smart",
   });
   assert.deepEqual(Object.keys(manifest.contributes.configurationDefaults), ["[pcm]"]);
+});
+
+test("the title and short description say what it is, and that it is not a ZEISS product", () => {
+  assert.equal(manifest.displayName, "PCM for CALYPSO (unofficial)");
+  assert.equal(
+    manifest.description,
+    "Highlighting, completion and error checking for PCM scripts in ZEISS CALYPSO. Not a ZEISS product.",
+  );
+});
+
+test("the icon is a 256x256 PNG", () => {
+  const png = readFileSync(path.join(extensionDir, manifest.icon));
+  assert.equal(png.toString("latin1", 1, 4), "PNG");
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [256, 256]);
 });
