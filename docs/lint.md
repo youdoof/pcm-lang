@@ -56,6 +56,8 @@ These stay the same until the next major release:
 
 These can change in any release: the wording of a message, the notes, the `--help` text, and the text on stderr. Which findings a given script draws can also change, within the limits below. A tool that reads the output should key on the check name, never on the message.
 
+The editor files in [`editors/`](../editors/) are outside this promise. Their settings, snippets and other behavior can change in any release; the release notes name a change that would break a setup.
+
 | Release | What it may do |
 | --- | --- |
 | Major (`v2.0.0`) | Break the fixed surface. The release notes of an earlier minor release announce the break. Where the old and new forms can coexist, both work from that minor release until the major one. |
