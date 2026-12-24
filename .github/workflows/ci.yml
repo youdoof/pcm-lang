@@ -59,6 +59,11 @@ jobs:
       - name: Check the extension
         run: make check-vscode
 
+      # Only here: Windows cannot mark the Linux programs executable.
+      - name: Package the extension
+        if: matrix.os == 'ubuntu-latest'
+        run: make vsix
+
   # Choose the platforms of this run: Linux and Windows amd64 for a branch push
   # (`make premerge`), all four when it is dispatched (`make tag-ready`).
   # The two ARM platforms wait for the dispatch, which keeps branch runs short.

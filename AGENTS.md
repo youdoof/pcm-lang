@@ -24,6 +24,8 @@ Run `make verify` before calling any change done. The Makefile lists the chain. 
 
 `make check-vscode` checks the VS Code extension in `editors/vscode/`. It installs from the lockfile there, type-checks, and runs the extension's tests in plain Node with a stand-in for the VS Code API, the samples in `tools/highlight/` included. The tests of the findings build `pcm-lint` and run it. It needs Node 22.15 or later, so it is not part of `make verify`; CI runs it on Ubuntu and Windows. **When you change a surface, or something it reads, run that surface's check too.** The extension reads the vocabulary pages and the headings of `docs/lint.md`, through the generator, `tools/highlight/samples/`, and the output of `pcm-lint`.
 
+`make vsix TAG=vX.Y.Z` packages the extension as `dist/pcm-lang-X.Y.Z.vsix`, with one `pcm-lint` per release platform; without a tag it stamps the placeholder `v0.0.0`. `cmd/vsixcheck` then fails it when a file the extension needs is missing, a file is unexpected, or a program is wrong for its platform or tag. A new kind of `contributes` file needs a line there and in `tools/release/vsix.sh`. CI runs it on Ubuntu. Run it on Linux: Windows cannot mark the Linux programs executable. The release workflow does not include it yet.
+
 Before merging a branch to `master`, run `make premerge`. It pushes the branch to the private CI mirror (remote `mirror`) and waits for its CI run, which covers Linux and Windows amd64 only. All four platforms, ARM included, run in `make tag-ready`. CI runs only on the mirror: pushes to origin run none, and a release run tests its tagged commit itself. Push `master` to origin after every merge.
 
 Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath .githooks`. Both hooks first call an optional machine-local public-surface guard. The pre-push guard allows only `master` and `v*` tags to origin and blocks tag deletion.
@@ -49,6 +51,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - `docs/fmt.md` examples (`check-docs`): green in CI on ubuntu-latest and windows-latest (run 51336087408, 2026-12-23)
 - vocabulary pages against the parser's and linter's word lists, `tools/highlight/` samples and palette, `catalogen` page checks: green locally (`make verify`, 2026-12-24)
 - `make check-vscode` (types, stand-in tests, grammar against the shared samples, findings of a real `pcm-lint`): green locally on Linux (2026-12-24). Its CI job, on ubuntu-latest and windows-latest: *wired, unexercised*
+- `make vsix` (four programs, stamps, package check): green locally on Linux; the package was installed in a throwaway VS Code profile on linux/amd64 and its `pcm-lint` ran (2026-12-24). Its CI step, on ubuntu-latest: *wired, unexercised*
 
 ## Known debts
 
