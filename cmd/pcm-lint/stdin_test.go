@@ -7,16 +7,6 @@ import (
 	"testing"
 )
 
-// checkStdinRun is checkRun with stdin, byte for byte, on standard input.
-func checkStdinRun(t *testing.T, dir, stdin string, args []string, wantOut, wantErr string, wantStatus int) {
-	t.Helper()
-	stdout, stderr, status := lintStdin(t, dir, stdin, args...)
-	if stdout != wantOut || stderr != wantErr || status != wantStatus {
-		t.Errorf("pcm-lint %q < %q\nstdout: %q (want %q)\nstderr: %q (want %q)\nstatus: %d (want %d)",
-			args, stdin, stdout, wantOut, stderr, wantErr, status, wantStatus)
-	}
-}
-
 func TestLintStandardInputDecoding(t *testing.T) {
 	dir := t.TempDir()
 	const missingEndif = "-:2: error: Missing endif for this if block. [unclosed-block]\n"

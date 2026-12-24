@@ -63,10 +63,16 @@ func lintStdin(t *testing.T, dir, stdin string, args ...string) (string, string,
 
 func checkRun(t *testing.T, dir string, args []string, wantOut, wantErr string, wantStatus int) {
 	t.Helper()
-	stdout, stderr, status := lint(t, dir, args...)
+	checkStdinRun(t, dir, "", args, wantOut, wantErr, wantStatus)
+}
+
+// checkStdinRun is checkRun with stdin, byte for byte, on standard input.
+func checkStdinRun(t *testing.T, dir, stdin string, args []string, wantOut, wantErr string, wantStatus int) {
+	t.Helper()
+	stdout, stderr, status := lintStdin(t, dir, stdin, args...)
 	if stdout != wantOut || stderr != wantErr || status != wantStatus {
-		t.Errorf("pcm-lint %q\nstdout: %q (want %q)\nstderr: %q (want %q)\nstatus: %d (want %d)",
-			args, stdout, wantOut, stderr, wantErr, status, wantStatus)
+		t.Errorf("pcm-lint %q < %q\nstdout: %q (want %q)\nstderr: %q (want %q)\nstatus: %d (want %d)",
+			args, stdin, stdout, wantOut, stderr, wantErr, status, wantStatus)
 	}
 }
 

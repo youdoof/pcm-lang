@@ -1706,6 +1706,19 @@
         "stdout": "read.txt:3: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs. [external-parameter-read]\n-:1: advisory: This script may read sampleCount before assigning it. Check that a value is available when this line runs. [external-parameter-read]\nreadme-quoted-boolean.txt:1: warning: The parameter holds the text \"true\", not a Boolean. Use true or false without quotes. [quoted-boolean]\n",
         "stderr": ""
       }
+    },
+    {
+      "name": "standard input: verbose notes",
+      "args": [
+        "--verbose",
+        "-"
+      ],
+      "stdin": "if ready then\r\nendif\r\n",
+      "expect": {
+        "exit": 0,
+        "stdout": "-: note: Coverage: read 2 lines; skipped 0 with unclosed quoting.\n-: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.\n",
+        "stderr": ""
+      }
     }
   ]
 }
