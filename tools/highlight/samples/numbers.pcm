@@ -1,0 +1,8 @@
+// highlighting sample: not a runnable PCM script.
+count = 42
+gain = 2.5
+offset = -0.125
+small = 1e-5
+5KM=K*10
+far = 5KM + 3
+part2 = 2

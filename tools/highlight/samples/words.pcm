@@ -1,0 +1,11 @@
+// highlighting sample: not a runnable PCM script.
+both = low and high
+any = low or high
+none = not (low)
+b = not(low)
+android = order + nothing
+isOn = true
+isOff = false
+turn = 2 * pi
+pin = pivot + true_width
+total = nextValue + lengthen

@@ -1,0 +1,12 @@
+// highlighting sample: not a runnable PCM script.
+a = sin(30)
+b = sin (30)
+c = max(abs(a), 2)
+sin = 1
+defineFunctionStart("Twice")
+  a = 2 * a
+defineFunctionEnd("a")
+d = executeFunctionNamed("Twice")
+rotateCADModel(90)
+e = getActualCurvePoint("Bore", 1)
+mysin(3)

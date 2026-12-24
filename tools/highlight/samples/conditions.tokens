@@ -1,0 +1,37 @@
+1	1	// highlighting sample: not a runnable PCM script.	comment
+2	1	if	condition-keyword
+2	4	a	parameter
+2	6	==	operator
+2	9	1	number
+2	11	then	condition-keyword
+3	3	b	parameter
+3	5	=	operator
+3	7	true	built-in-value
+4	1	else	condition-keyword
+5	3	b	parameter
+5	5	=	operator
+5	7	false	built-in-value
+6	1	endif	condition-keyword
+7	1	selectCase	condition-keyword
+7	12	a	parameter
+# to is a loop keyword in a case range too.
+8	1	case	condition-keyword
+8	6	1	number
+8	8	to	loop-keyword
+8	11	3	number
+9	3	b	parameter
+9	5	=	operator
+9	7	1	number
+10	1	case	condition-keyword
+10	6	is	condition-keyword
+10	9	>	operator
+10	11	5	number
+10	14	7	number
+11	3	b	parameter
+11	5	=	operator
+11	7	2	number
+12	1	caseElse	condition-keyword
+13	3	goto	condition-keyword
+13	8	packDone	jump-label	optional
+14	1	endSelect	condition-keyword
+15	1	packDone	jump-label	optional

@@ -1,0 +1,43 @@
+1	1	// highlighting sample: not a runnable PCM script.	comment
+# One name from the Internal category, one from Private.
+2	1	executeCode	internal-function
+2	13	"x"	string
+3	1	setProbeOffset	internal-function
+3	16	1	number
+# The five names the manual documents are ordinary built-in functions.
+4	1	a	parameter
+4	3	=	operator
+4	5	bitAnd	built-in-function
+4	12	6	number
+4	15	3	number
+5	1	b	parameter
+5	3	=	operator
+5	5	bitOr	built-in-function
+5	11	6	number
+5	14	3	number
+6	1	c	parameter
+6	3	=	operator
+6	5	bitXor	built-in-function
+6	12	6	number
+6	15	3	number
+7	1	d	parameter
+7	3	=	operator
+7	5	inquire	built-in-function
+7	13	"Size"	string
+8	1	rtPositionOffset	built-in-function
+8	18	0	number
+# An undocumented name of another category is one too.
+9	1	serviceHeader	built-in-function
+# The DMIS preprocessor's own names are parameters.
+10	1	setProbe	parameter
+10	10	1	number
+11	1	sqared	parameter
+11	8	2	number
+12	1	error	parameter
+12	7	"x"	string
+13	1	P1	parameter
+13	4	2	number
+# No ( follows.
+14	1	halt	parameter
+14	6	=	operator
+14	8	1	number

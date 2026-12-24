@@ -1,0 +1,7 @@
+// highlighting sample: not a runnable PCM script.
+goto packDone
+packDone:
+goto 200
+200
+i=5:
+packDone = 1

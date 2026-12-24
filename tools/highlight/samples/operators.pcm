@@ -1,0 +1,11 @@
+// highlighting sample: not a runnable PCM script.
+sum=a+b-c*d/e
+power = a ** 2
+x=-12
+y = 3*-2
+same = a == b
+other = a <> b
+low = a<b
+high = a>b
+upTo = a<=-1
+atLeast = a>=b

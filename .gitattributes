@@ -2,6 +2,10 @@
 # The byte-exact fragments below override this.
 tools/corpus/**/*.pcm eol=crlf
 examples/*.para eol=crlf
+tools/highlight/samples/*.pcm eol=crlf
+
+# Their expected token lists are LF everywhere, so every reader sees one format.
+tools/highlight/samples/*.tokens eol=lf
 
 # Byte-exact fixtures: no EOL conversion, no BOM handling.
 tools/acceptance/fixtures/** -text

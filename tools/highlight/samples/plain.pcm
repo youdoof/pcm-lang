@@ -1,0 +1,6 @@
+// highlighting sample: not a runnable PCM script.
+list[1] = min(a, b[2], (c))
+message("a", "b")
+esle
+
+last = 1
