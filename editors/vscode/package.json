@@ -42,7 +42,50 @@
         "scopeName": "source.pcm",
         "path": "./syntaxes/pcm.tmLanguage.json"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "PCM",
+      "properties": {
+        "pcm.lint.run": {
+          "type": "string",
+          "enum": [
+            "onType",
+            "onSave",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Check a script when it opens and shortly after each edit.",
+            "Check a script when it opens and when it is saved.",
+            "Do not check scripts."
+          ],
+          "default": "onType",
+          "scope": "resource",
+          "order": 1,
+          "description": "When pcm-lint checks open PCM scripts."
+        },
+        "pcm.lint.externalParams": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "order": 2,
+          "markdownDescription": "Also report parameters that a script reads but never assigns (`--external-params`)."
+        },
+        "pcm.lint.extraWarnings": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "order": 3,
+          "markdownDescription": "Also run the extra warning checks, which may fire on correct scripts (`--extra-warnings`)."
+        },
+        "pcm.lint.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "order": 4,
+          "markdownDescription": "Full path of the `pcm-lint` program to run. Leave it empty to run the one included in the extension."
+        }
+      }
+    }
   },
   "scripts": {
     "clean": "node -e \"fs.rmSync('out', { recursive: true, force: true })\"",

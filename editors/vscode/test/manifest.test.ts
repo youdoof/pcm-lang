@@ -36,3 +36,7 @@ test("the user's theme decides the colours", () => {
 test("the extension works in Restricted Mode", () => {
   assert.equal(manifest.capabilities.untrustedWorkspaces.supported, true);
 });
+
+test("a project folder cannot choose the linter's program", () => {
+  assert.equal(manifest.contributes.configuration.properties["pcm.lint.path"].scope, "machine");
+});

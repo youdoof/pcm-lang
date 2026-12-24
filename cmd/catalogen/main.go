@@ -1,6 +1,7 @@
 // Command catalogen generates every file this repository derives from the
-// vocabulary pages in docs/reference/: builtins.md, keywords.md and
-// attributes.md. The variable outputs lists the files, one renderer each.
+// vocabulary pages in docs/reference/ (builtins.md, keywords.md and
+// attributes.md) and from the headings of the linter guide, docs/lint.md. The
+// variable outputs lists the files, one renderer each.
 //
 // It refuses to generate anything from a bad page: a malformed row, a call form
 // in another notation, a function with a manual citation but no Call or no
@@ -34,15 +35,17 @@ type output struct {
 var outputs = []output{
 	{"internal/lint/catalog_gen.go", renderCatalog},
 	{"editors/vscode/syntaxes/pcm.tmLanguage.json", renderGrammar},
+	{"editors/vscode/src/guide-anchors.ts", renderGuideAnchors},
 }
 
-// pages is what the vocabulary pages say, read and checked.
+// pages is what the vocabulary pages and the linter guide say, read and checked.
 type pages struct {
 	functions  []vocabulary.Function
 	keywords   vocabulary.Keywords
 	attributes []vocabulary.Attribute
-	entries    []entry  // the rows of the linter's catalog
-	outside    []string // the names listed outside the function tables
+	entries    []entry   // the rows of the linter's catalog
+	outside    []string  // the names listed outside the function tables
+	sections   []section // where the linter guide explains each check
 }
 
 // checkFilled returns an error when a function the manual documents has no
@@ -115,6 +118,9 @@ func generate(root string) (map[string][]byte, error) {
 	reference := filepath.Join(root, "docs", "reference")
 	p, err := readPages(filepath.Join(reference, "builtins.md"), filepath.Join(reference, "keywords.md"), filepath.Join(reference, "attributes.md"))
 	if err != nil {
+		return nil, err
+	}
+	if p.sections, err = readGuide(filepath.Join(root, "docs", "lint.md")); err != nil {
 		return nil, err
 	}
 	files := map[string][]byte{}
