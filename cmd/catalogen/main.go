@@ -5,9 +5,10 @@
 // the function tables, and the rows named in outsideTables, go to a separate
 // list the linter's near-miss table is checked against.
 //
-// It also checks the other vocabulary page, docs/reference/keywords.md, and
-// refuses to generate when that page is malformed or shares a name with the
-// functions page.
+// It also checks the other vocabulary pages. It refuses to generate when
+// docs/reference/keywords.md is malformed or shares a name with the functions
+// page, and when docs/reference/attributes.md is malformed or names a function
+// the functions page does not list.
 //
 // Run it through go generate in internal/lint.
 package main
@@ -170,7 +171,7 @@ func checkOverlap(keywords vocabulary.Keywords, entries []entry, outside []strin
 	return nil
 }
 
-func generate(pagePath, keywordsPath string) ([]byte, error) {
+func generate(pagePath, keywordsPath, attributesPath string) ([]byte, error) {
 	page, err := os.ReadFile(pagePath)
 	if err != nil {
 		return nil, err
@@ -186,15 +187,23 @@ func generate(pagePath, keywordsPath string) ([]byte, error) {
 	if err := checkOverlap(keywords, entries, outside); err != nil {
 		return nil, err
 	}
+	attributes, err := vocabulary.ReadAttributes(attributesPath)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkAttributes(attributes, entries); err != nil {
+		return nil, fmt.Errorf("%s: %w", attributesPath, err)
+	}
 	return render(entries, outside)
 }
 
 func main() {
 	page := flag.String("page", "docs/reference/builtins.md", "the built-in functions page")
 	keywords := flag.String("keywords", "docs/reference/keywords.md", "the statement words, operators and built-in values page")
+	attributes := flag.String("attributes", "docs/reference/attributes.md", "the attributes page")
 	out := flag.String("out", "internal/lint/catalog_gen.go", "the generated Go file")
 	flag.Parse()
-	src, err := generate(*page, *keywords)
+	src, err := generate(*page, *keywords, *attributes)
 	if err == nil {
 		err = os.WriteFile(*out, src, 0o644)
 	}
