@@ -6,7 +6,7 @@ import { extensionDir } from "./support/paths";
 import { extensionContext, useVscode } from "./support/vscode";
 
 test("the program the manifest names starts", () => {
-  useVscode({});
+  useVscode({ workspace: { textDocuments: [], onDidOpenTextDocument: () => ({ dispose: () => {} }) } });
   const extension = require(path.join(extensionDir, manifest.main));
   assert.doesNotThrow(() => extension.activate(extensionContext()));
 });
