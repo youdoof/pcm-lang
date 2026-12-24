@@ -3,6 +3,7 @@
 // useVscode, and reading a part no test gave throws. The types of the real API
 // check the code under test, not this file: take what a fake does from the
 // comments in @types/vscode.
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type * as vscode from "vscode";
 
 type Api = typeof vscode;
@@ -25,6 +26,49 @@ class Range {
     this.start = startLine instanceof Position ? startLine : new Position(startLine, startCharacter as number);
     this.end = startCharacter instanceof Position ? startCharacter : new Position(endLine!, endCharacter!);
   }
+}
+
+/** Holds the address as text, which is enough for files and web links. */
+class Uri {
+  readonly scheme: string;
+
+  private constructor(private readonly address: string) {
+    this.scheme = address.slice(0, address.indexOf(":"));
+  }
+
+  static parse(address: string): Uri {
+    return new Uri(address);
+  }
+
+  static file(path: string): Uri {
+    return new Uri(pathToFileURL(path).href);
+  }
+
+  get fsPath(): string {
+    return fileURLToPath(this.address);
+  }
+
+  toString(): string {
+    return this.address;
+  }
+}
+
+enum DiagnosticSeverity {
+  Error,
+  Warning,
+  Information,
+  Hint,
+}
+
+class Diagnostic {
+  source?: string;
+  code?: vscode.Diagnostic["code"];
+
+  constructor(
+    readonly range: Range,
+    readonly message: string,
+    readonly severity: DiagnosticSeverity = DiagnosticSeverity.Error,
+  ) {}
 }
 
 class MarkdownString {
@@ -66,6 +110,9 @@ const CompletionItemKind = { Function: 2, Variable: 5, Property: 9, Value: 11, K
 const valueTypes: Record<string, unknown> = {
   Position,
   Range,
+  Uri,
+  DiagnosticSeverity,
+  Diagnostic,
   MarkdownString,
   SnippetString,
   CompletionItem,
@@ -119,9 +166,9 @@ export const api: object = new Proxy(
   },
 );
 
-/** A context for activate and for features; only its subscriptions are there. */
-export function extensionContext(): vscode.ExtensionContext {
-  return strict({ subscriptions: [] }, "ExtensionContext") as vscode.ExtensionContext;
+/** A context for activate and for features: its subscriptions and what `extra` adds. */
+export function extensionContext(extra: Partial<vscode.ExtensionContext> = {}): vscode.ExtensionContext {
+  return strict({ subscriptions: [], ...extra }, "ExtensionContext") as vscode.ExtensionContext;
 }
 
 /** An open document with the given text. `extra` replaces or adds members, such as `uri`. */
