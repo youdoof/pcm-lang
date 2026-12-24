@@ -1,6 +1,6 @@
 #!/bin/bash
-# Offline checks for the scripts that CI builds and tests each platform with:
-# platforms.sh, check-runner.sh and build.sh. Usage: make check-scripts.
+# Offline checks for the scripts that ci.yml and release.yml build and test each
+# platform with: platforms.sh, check-runner.sh and build.sh. Usage: make check-scripts.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 tmp="$(mktemp -d)"

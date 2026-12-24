@@ -1,11 +1,12 @@
 #!/bin/bash
 # Print the platforms a workflow run builds and tests, as one line of JSON for
-# a job matrix. ci.yml takes its platforms and runner labels from here.
+# a job matrix. ci.yml and release.yml take their platforms and runner labels
+# from here.
 #
 # Usage: platforms.sh push|workflow_dispatch|all
 #   push               the two platforms `make premerge` covers
 #   workflow_dispatch  all six (`make tag-ready`)
-#   all                all six, for a workflow whose event is not one of these
+#   all                all six, whatever the event (release.yml)
 #
 # `exe` is the file name suffix of a program. The labels are GitHub's standard
 # runners, which private and public repositories can both use:

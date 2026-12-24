@@ -152,8 +152,9 @@ readme-not-pcm.txt: note: No PCM block keywords or assignments recognized in thi
 
 ### Build and test
 
-From the repository root in a POSIX shell with Go 1.24.0 or later (the version `go.mod` names),
-run the tests, then build for each platform with the release flags:
+From the repository root in a POSIX shell, with Bash and Go 1.24.0 or later (the version `go.mod`
+names) installed, run the tests, then build for each platform with the release flags, which
+[`tools/release/build.sh`](tools/release/build.sh) holds:
 
 ```sh
 go test -count=1 ./...
@@ -161,15 +162,14 @@ version=dev
 for platform in windows/amd64 windows/arm64 linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
   goos="${platform%/*}" goarch="${platform#*/}" exe=""
   if [ "$goos" = windows ]; then exe=.exe; fi
-  CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" GOAMD64=v1 go build \
-    -buildvcs=false -trimpath -ldflags "-s -w -X main.version=$version" \
-    -o "dist/pcm-lint-$goos-$goarch/pcm-lint$exe" ./cmd/pcm-lint
+  tools/release/build.sh "$goos" "$goarch" "$version" \
+    "dist/pcm-lint-$goos-$goarch/pcm-lint$exe" pcm-lint
 done
 ```
 
 `--version` reports the value of `version`. A release build sets it to the tag;
-`dev` is what a plain `go build` reports. `-s -w` leave out the symbol table and
-debug data.
+`dev` is what a plain `go build` reports. The release flags leave out the symbol
+table and debug data.
 
 The Go tests launch a host-native build and check stdout, stderr, and exit status.
 To smoke-test the release binaries, copy each executable and the two reference

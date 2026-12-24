@@ -25,8 +25,8 @@ check-fmt:
 		exit 1; \
 	fi
 
-# Offline checks for the release scripts: the platforms each CI run covers, the
-# runner check and the release build flags; then each tag-ready refusal and a
+# Offline checks for the release scripts: the platforms each CI or release run
+# covers, the runner check and the release build flags; then each tag-ready refusal and a
 # green run, in throwaway repos with local bare remotes and a stubbed gh.
 check-scripts:
 	@bash tools/release/platforms-test.sh
