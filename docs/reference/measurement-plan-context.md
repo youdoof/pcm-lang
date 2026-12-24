@@ -39,7 +39,7 @@ The manual says the next CNC run uses the plan's original start settings (“PCM
 
 ## Nominal and actual values
 
-**Documented:** `getNominal` reads a named feature's nominal geometry; `getActual` with a name reads actual data for a feature, alignment, or bore pattern. Quote the name as it appears in the plan and select an attribute supported by that object. See the CALYPSO 2021 PCM manual, “PCM functions: Measurement-specific and measurement plan-specific functions” (`getActual`, pp. 1-87–1-91; `getNominal`, p. 1-95).
+**Documented:** `getNominal` reads a named feature's nominal geometry; `getActual` with a name reads actual data for a feature, alignment, or bore pattern. Quote the name as it appears in the plan and select an [attribute](attributes.md) supported by that object. See the CALYPSO 2021 PCM manual, “PCM functions: Measurement-specific and measurement plan-specific functions” (`getActual`, pp. 1-87–1-91; `getNominal`, p. 1-95).
 
 For example, suppose the active plan contains a circle feature named `CheckBore` configured for measurement, with a defined nominal diameter and no pattern or loop. The following are expressions; in a script, use them on the right-hand side of an assignment. The timing and failure behavior below applies to ordinary plan-level PCM outside a nominal-only evaluation and is unverified (not verified on an installed 2021 build).
 
