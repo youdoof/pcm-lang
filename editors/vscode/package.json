@@ -21,6 +21,11 @@
     }
   },
   "contributes": {
+    "configurationDefaults": {
+      "[pcm]": {
+        "editor.acceptSuggestionOnEnter": "smart"
+      }
+    },
     "languages": [
       {
         "id": "pcm",

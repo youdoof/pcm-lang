@@ -36,3 +36,9 @@ test("the user's theme decides the colours", () => {
 test("the extension works in Restricted Mode", () => {
   assert.equal(manifest.capabilities.untrustedWorkspaces.supported, true);
 });
+
+test("in PCM files only, Enter accepts a suggestion that changes something", () => {
+  const defaults = manifest.contributes.configurationDefaults;
+  assert.equal(defaults["[pcm]"]["editor.acceptSuggestionOnEnter"], "smart");
+  assert.equal(defaults["editor.acceptSuggestionOnEnter"], undefined);
+});

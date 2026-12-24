@@ -1,0 +1,71 @@
+import * as vscode from "vscode";
+import { parameterNames, scanLine } from "./scan";
+import { type Attribute, type BuiltInFunction, vocabulary, type Word } from "./vocabulary";
+
+/**
+ * Offers the documented vocabulary and the parameter names of the open file.
+ * No item sets a sortText: its label sorts it above VS Code's entry for a
+ * snippet of the same name, which sorts as "z-" and the prefix.
+ */
+export function completion(context: vscode.ExtensionContext): void {
+  context.subscriptions.push(vscode.languages.registerCompletionItemProvider("pcm", { provideCompletionItems }, "."));
+}
+
+function provideCompletionItems(document: vscode.TextDocument, position: vscode.Position): vscode.CompletionItem[] {
+  const line = document.lineAt(position.line).text;
+  const tokens = scanLine(line);
+  const touched = tokens.findIndex((token) => token.start < position.character && position.character <= token.end);
+  const token = tokens[touched];
+  if (token?.kind === "comment" || token?.kind === "string" || token?.kind === "number") {
+    return [];
+  }
+
+  // The dot right before the cursor, or right before the name it touches.
+  const dot = token?.kind === "name" ? touched - 1 : touched;
+  if (tokens[dot]?.text === "." && (dot === touched || tokens[dot]?.end === token?.start)) {
+    const owner = tokens[dot - 1];
+    const hasAttributes = owner?.kind === "name" || owner?.text === ")" || owner?.text === "]";
+    return hasAttributes ? vocabulary.attributes.map(attributeItem) : [];
+  }
+
+  const wordEnd = token?.kind === "name" ? token.end : position.character;
+  const hasBrackets = line[wordEnd] === "(";
+  const lines = document.getText().split(/\r\n|\n/);
+  return [
+    ...vocabulary.words.map((word) => wordItem(word, vscode.CompletionItemKind.Keyword)),
+    ...vocabulary.values.map((value) => wordItem(value, vscode.CompletionItemKind.Value)),
+    ...vocabulary.functions.map((builtIn) => functionItem(builtIn, hasBrackets)),
+    ...parameterNames(lines, position).map((name) => new vscode.CompletionItem(name, vscode.CompletionItemKind.Variable)),
+  ];
+}
+
+function wordItem(word: Word, kind: vscode.CompletionItemKind): vscode.CompletionItem {
+  const item = new vscode.CompletionItem(word.name, kind);
+  item.documentation = new vscode.MarkdownString(word.descriptions.join("\n\n"));
+  return item;
+}
+
+function functionItem({ name, calls, description }: BuiltInFunction, hasBrackets: boolean): vscode.CompletionItem {
+  const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Function);
+  if (calls.length > 0) {
+    item.detail = calls.join(" or ");
+  }
+  item.documentation = new vscode.MarkdownString(description);
+  if (!hasBrackets) {
+    // Without a documented call form nothing says that it takes no arguments.
+    const takesNone = calls.length > 0 && calls.every((call) => call.startsWith(`${name}()`));
+    item.insertText = takesNone ? `${name}()` : new vscode.SnippetString(`${name}($0)`);
+  }
+  return item;
+}
+
+function attributeItem({ name, uses }: Attribute): vscode.CompletionItem {
+  const functions = [...new Set(uses.flatMap((use) => use.functions))];
+  const item = new vscode.CompletionItem(
+    { label: name, description: functions.join(", ") },
+    vscode.CompletionItemKind.Property,
+  );
+  const meanings = uses.map((use) => `${use.functions.map((name) => `\`${name}\``).join(", ")}: ${use.description}`);
+  item.documentation = new vscode.MarkdownString(meanings.join("\n\n"));
+  return item;
+}
