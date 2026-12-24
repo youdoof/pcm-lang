@@ -45,6 +45,12 @@ type shapeToken struct {
 // isPCMKeyword reports whether the name opens or closes an expression instead
 // of ending an operand. Keyword recognition is case-insensitive, like the
 // shipped block scan.
+func isPCMKeyword(name string) bool {
+	return pcmKeywords[strings.ToLower(name)]
+}
+
+// pcmKeywords is isPCMKeyword's list, in lower case. A test compares it with
+// docs/reference/keywords.md.
 //
 // PCM keyword spellings live in three lists that answer different questions
 // and deliberately differ:
@@ -57,12 +63,6 @@ type shapeToken struct {
 //   - the blockKind opener and closer words matched line-initially by
 //     blockBoundary in boundaries.go: the subset of statementKeywords that
 //     opens or closes a recognized block.
-func isPCMKeyword(name string) bool {
-	return pcmKeywords[strings.ToLower(name)]
-}
-
-// pcmKeywords is isPCMKeyword's list, in lower case. A test compares it with
-// docs/reference/keywords.md.
 var pcmKeywords = map[string]bool{
 	"if": true, "then": true, "else": true, "elseif": true, "endif": true,
 	"for": true, "to": true, "step": true, "next": true,

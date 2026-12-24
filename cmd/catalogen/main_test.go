@@ -25,6 +25,15 @@ func TestCommittedCatalogMatchesPage(t *testing.T) {
 	}
 }
 
+// parsePage returns what catalogRows makes of a page.
+func parsePage(page string) ([]entry, []string, error) {
+	functions, err := vocabulary.ParseFunctions(page)
+	if err != nil {
+		return nil, nil, err
+	}
+	return catalogRows(functions)
+}
+
 const header = "| Name | Call | Description | Category | Manual citation | Evidence status | Notes |\n| --- | --- | --- | --- | --- | --- | --- |\n"
 
 // row returns a table row for a name the page says nothing else about.
@@ -146,18 +155,20 @@ func TestCheckOverlap(t *testing.T) {
 		Values:    []vocabulary.Value{{Text: "pi"}},
 	}
 	tests := []struct {
-		name    string
-		entries []entry
-		outside []string
-		want    string
+		name      string
+		functions []vocabulary.Function
+		want      string
 	}{
-		{"the agreed names", []entry{{"not", "familyMath"}, {"for_next", "familyControlFlow"}}, []string{"and", "or", "error"}, ""},
-		{"a statement word", []entry{{"for", "familyControlFlow"}}, nil, `name "for" is on both pages`},
-		{"a built-in value", []entry{{"pi", "familyMath"}}, nil, `name "pi" is on both pages`},
-		{"a name outside the tables", nil, []string{"to"}, `name "to" is on both pages`},
+		{"the agreed names", []vocabulary.Function{
+			{Name: "and", Kind: vocabulary.WordOperator}, {Name: "or", Kind: vocabulary.WordOperator}, {Name: "not", Kind: vocabulary.WordOperator},
+			{Name: "for_next", Kind: vocabulary.BlockName}, {Name: "error", Kind: vocabulary.PreprocessorName},
+		}, ""},
+		{"a statement word", []vocabulary.Function{{Name: "for", Kind: vocabulary.BlockName}}, `name "for" is on both pages`},
+		{"a built-in value", []vocabulary.Function{{Name: "pi", Kind: vocabulary.BuiltInFunction}}, `name "pi" is on both pages`},
+		{"a name outside the tables", []vocabulary.Function{{Name: "to", Kind: vocabulary.PreprocessorName}}, `name "to" is on both pages`},
 	}
 	for _, tt := range tests {
-		err := checkOverlap(keywords, tt.entries, tt.outside)
+		err := checkOverlap(keywords, tt.functions)
 		if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(err.Error(), tt.want)) {
 			t.Errorf("%s: err = %v, want %q", tt.name, err, tt.want)
 		}

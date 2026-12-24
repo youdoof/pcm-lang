@@ -5,12 +5,28 @@ package vocabulary
 
 import (
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
 )
 
 // None is what a page writes in a cell that has nothing to say.
 const None = "—"
+
+// readPage reads the page at path with its parser and names the path in an
+// error.
+func readPage[T any](path string, parse func(page string) (T, error)) (T, error) {
+	var none T
+	page, err := os.ReadFile(path)
+	if err != nil {
+		return none, err
+	}
+	parsed, err := parse(string(page))
+	if err != nil {
+		return none, fmt.Errorf("%s: %w", path, err)
+	}
+	return parsed, nil
+}
 
 // Table is one Markdown table of a page.
 type Table struct {

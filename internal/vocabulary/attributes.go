@@ -3,7 +3,6 @@ package vocabulary
 import (
 	"errors"
 	"fmt"
-	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -23,15 +22,7 @@ type Attribute struct {
 
 // ReadAttributes reads and checks the attributes page at path.
 func ReadAttributes(path string) ([]Attribute, error) {
-	page, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-	attributes, err := ParseAttributes(string(page))
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return attributes, nil
+	return readPage(path, ParseAttributes)
 }
 
 var (

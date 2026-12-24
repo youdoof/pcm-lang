@@ -7,7 +7,7 @@ these files.
 ```
 tools/highlight/
 ├── classes.go             the token classes, the one list of them in Go
-├── functions.go           which built-in functions are internal
+├── functions.go           the class of each row of the built-in functions page
 ├── samples.go             the Go reader of the samples, strict about their form
 ├── palette.json           a light and a dark colour for each class
 └── samples/

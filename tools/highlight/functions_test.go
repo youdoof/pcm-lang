@@ -1,18 +1,13 @@
 package highlight
 
 import (
-	"os"
 	"testing"
 
 	"pcm-lang/internal/vocabulary"
 )
 
 func TestFunctionClass(t *testing.T) {
-	page, err := os.ReadFile("../../docs/reference/builtins.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	functions, err := vocabulary.ParseFunctions(string(page))
+	functions, err := vocabulary.ReadFunctions("../../docs/reference/builtins.md")
 	if err != nil {
 		t.Fatal(err)
 	}

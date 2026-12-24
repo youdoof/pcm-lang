@@ -69,15 +69,15 @@ func TestReadSamplesRefusesAMalformedSample(t *testing.T) {
 			}
 		})
 	}
-	for name, folder := range map[string]fstest.MapFS{
+	for want, folder := range map[string]fstest.MapFS{
 		"a.tokens: file does not exist":                  {"a.pcm": {Data: []byte(header + "\r\n")}},
 		"b.pcm: file does not exist":                     {"b.tokens": {}},
 		"c.pcm: the first line is not the sample header": {"c.pcm": {Data: []byte("a = 1\r\n")}, "c.tokens": {}},
 		"d.txt: neither a sample nor a token list":       {"d.txt": {}},
 		"the folder holds no sample":                     {},
 	} {
-		if _, err := ReadSamples(folder); err == nil || !strings.Contains(err.Error(), name) {
-			t.Errorf("error = %v, want %q", err, name)
+		if _, err := ReadSamples(folder); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("error = %v, want %q", err, want)
 		}
 	}
 }

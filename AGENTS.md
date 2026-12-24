@@ -12,6 +12,8 @@ Run `make verify` before calling any change done. The Makefile lists the chain. 
 - `check-docs` requires each rule section in `docs/lint.md` to name a finding kind (`error`/`warning`) and carry exactly one evidence label or the unverified clause.
 - `check-docs` also runs every example pair in `docs/lint.md` against a fresh build and fails unless stdout matches exactly. Flags follow the top-level section; an exception carries the marker documented at the top of the guide.
 - `check-docs` runs every example in `docs/fmt.md` against a fresh `pcm-fmt` too: the formatted script on stdout, CR LF included, and the notes on stderr must match exactly. A script in that guide that is not part of an example fails. CI runs the examples of both guides on Windows as well.
+- `test` ties the vocabulary pages in `docs/reference/` to the code. The word lists of the parser (`internal/syntax`) and the linter (`internal/lint`) must match `keywords.md`. Every sample in `tools/highlight/` must match the lexer and the vocabulary pages; the test names each place where highlighting differs from the linter on purpose.
+- `test` also fails when `internal/lint/catalog_gen.go` is stale. Its generator, `cmd/catalogen`, refuses a malformed `builtins.md`, `keywords.md` or `attributes.md` and names the line, so a page edit can fail without a code change.
 - `cover` sets a statement-coverage floor each for `internal/lint` and `internal/format`, defined in the Makefile. Raise them as coverage grows. Never lower one to get a change through.
 - `corpus` runs the built binary over `tools/corpus/`. Each fragment pins its findings exactly, so any unexpected or missing finding fails. It then runs `pcm-fmt` over the before-and-after pairs in `tools/fmt-corpus/` and over the same fragments: formatting twice must change nothing, and `pcm-lint` must report the same lines, kinds and check names before and after.
 - `release-smoke` runs the acceptance suite in `tools/acceptance/` against a host-native build. Its manifest pins exact CLI output, so a CLI change fails it until the manifest is updated on purpose. Every check needs a case there: a test in `cmd/acceptcheck` fails when no case prints its name. `pcm-fmt` has its own suite in `tools/acceptance-fmt/`, run by the same command. CI also runs both on Ubuntu and Windows, against binaries built with the release flags.
@@ -38,6 +40,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - `make tag-ready` (CI dispatched on the mirror's `master` at the exact commit to tag): green on ubuntu-latest and windows-latest (run 49800391452, 2026-12-16). Its offline precondition checks (`check-scripts`, in `make verify`): green locally (2026-12-16)
 - `pcm-fmt` gates (acceptance, corpus pairs, linter agreement, coverage floor): green in CI, acceptance on ubuntu-latest and windows-latest (run 51275257785, 2026-12-23). The release workflow leaves `pcm-fmt` out on purpose.
 - `docs/fmt.md` examples (`check-docs`): green in CI on ubuntu-latest and windows-latest (run 51336087408, 2026-12-23)
+- vocabulary pages against the parser's and linter's word lists, `tools/highlight/` samples and palette, `catalogen` page checks: green locally (`make verify`, 2026-12-24)
 
 ## Known debts
 

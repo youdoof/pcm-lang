@@ -38,10 +38,10 @@ func TestParseKeywords(t *testing.T) {
 		if want := []Word{{"if", "if", Opens, loops}, {"endif", "if", Closes, ends}, {"goto", "", StandsAlone, jumps}}; !slices.Equal(got.Words, want) {
 			t.Errorf("Words = %+v, want %+v", got.Words, want)
 		}
-		if want := []Operator{{"<=", "Comparison", Entry{"At most.", "“Operators” (p. 1-61)", Documented, "[Order](expressions.md#order)"}}}; !slices.Equal(got.Operators, want) {
+		if want := []Operator{{"<=", Comparison, Entry{"At most.", "“Operators” (p. 1-61)", Documented, "[Order](expressions.md#order)"}}}; !slices.Equal(got.Operators, want) {
 			t.Errorf("Operators = %+v, want %+v", got.Operators, want)
 		}
-		if want := []Value{{"pi", "Number", Entry{"The number π.", "", Observed, "[Lookup](parameters.md#lookup)"}}}; !slices.Equal(got.Values, want) {
+		if want := []Value{{"pi", Number, Entry{"The number π.", "", Observed, "[Lookup](parameters.md#lookup)"}}}; !slices.Equal(got.Values, want) {
 			t.Errorf("Values = %+v, want %+v", got.Values, want)
 		}
 	}

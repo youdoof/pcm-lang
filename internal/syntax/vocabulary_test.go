@@ -110,13 +110,13 @@ func TestKeywordsPageMatchesParserOperators(t *testing.T) {
 	var page []string
 	for _, operator := range readKeywords(t).Operators {
 		if IsLogicalWord(operator.Text) {
-			if operator.Group != "Logical" {
+			if operator.Group != vocabulary.Logical {
 				t.Errorf("the page groups %q under %q, want Logical", operator.Text, operator.Group)
 			}
 			continue
 		}
 		page = append(page, operator.Text)
-		if (operator.Text == "=") != (operator.Group == "Assignment") {
+		if (operator.Text == "=") != (operator.Group == vocabulary.Assignment) {
 			t.Errorf("the page groups %q under %q", operator.Text, operator.Group)
 		}
 	}
