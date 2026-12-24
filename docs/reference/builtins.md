@@ -45,47 +45,47 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `abs` | — | — | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
-| `angle` | — | — | Angle conversion | “Mathematical functions in PCM” (p. 1-62) | Observed in CALYPSO | — |
-| `arccos` | — | — | Trigonometric | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `arcsin` | — | — | Trigonometric | “Trigonometric Functions” (p. 1-62) | Observed in CALYPSO | — |
-| `arctan` | — | — | Trigonometric | “Trigonometric Functions” (p. 1-62) | Observed in CALYPSO | — |
-| `arctan2` | — | — | Trigonometric | “Trigonometric Functions” (p. 1-62) | Observed in CALYPSO | — |
-| `calculatePointOnHelix` | — | — | Geometry generator | “Generating functions” (p. 1-65) | Documented | Documented under the spelling “calculatePointOnHelx” (p. 1-65); the 2021 build’s table spells it with “-li-”. |
+| `abs` | `abs(value)` | Absolute value of a number. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
+| `angle` | `angle(degrees, minutes, seconds)` | Angle in degrees, minutes, and seconds as decimal degrees. | Angle conversion | “Mathematical functions in PCM” (p. 1-62) | Observed in CALYPSO | The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. The [observed](expressions.md#how-computed-values-display) call `angle(1,30,0)` used that form. |
+| `arccos` | `arccos(value)` | Arc cosine of a number, in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `arcsin` | `arcsin(value)` | Arc sine of a number, in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Observed in CALYPSO | — |
+| `arctan` | `arctan(value)` | Arc tangent of a number, in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Observed in CALYPSO | — |
+| `arctan2` | `arctan2(dividend, divisor)` | Arc tangent of the quotient of two numbers, in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Observed in CALYPSO | — |
+| `calculatePointOnHelix` | `calculatePointOnHelix(radius, index, lead, trapezoidAngle, coneAngle)` | Point on a cylindrical or conical helix or a tapered thread. | Geometry generator | “Generating functions” (p. 1-65) | Documented | Documented under the spelling “calculatePointOnHelx” (p. 1-65); the 2021 build’s table spells it with “-li-”. The manual describes the result as “points”, does not say what `index` counts, and names no unit for the angles. |
 | `convert` | — | — | General math | — | Neither label | — |
-| `cos` | — | — | Trigonometric | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `deg` | — | — | Angle conversion | “Mathematical functions in PCM” (p. 1-62) | Observed in CALYPSO | — |
-| `exp` | — | — | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
-| `int` | — | — | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
-| `ln` | — | — | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
-| `log` | — | — | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
-| `max` | — | — | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
-| `min` | — | — | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
-| `mod` | — | — | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
+| `cos` | `cos(degrees)` | Cosine of an angle in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `deg` | `deg(radians)` | Angle in radians as decimal degrees. | Angle conversion | “Mathematical functions in PCM” (p. 1-62) | Observed in CALYPSO | — |
+| `exp` | `exp(value)` | The number e raised to a given power. | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
+| `int` | `int(value)` | Whole-number part of a number. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
+| `ln` | `ln(value)` | Natural logarithm of a number. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
+| `log` | `log(value)` | Base-10 logarithm of a number. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
+| `max` | `max(value, ...)` | Largest of the given values. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
+| `min` | `min(value, ...)` | Smallest of the given values. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
+| `mod` | `mod(dividend, divisor)` | Remainder after dividing one number by another. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
 | `not` | — | — | Logical operator | “Logical operators” (p. 1-63) | Observed in CALYPSO | Documented as a logical operator (p. 1-63); the build’s math table lists it among its functions. |
-| `point` | — | — | Geometry generator | “Generating functions” (p. 1-65) | Documented | — |
-| `rad` | — | — | Angle conversion | “Mathematical functions in PCM” (p. 1-62) | Observed in CALYPSO | — |
-| `round` | — | — | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
-| `sign` | — | — | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
-| `signWithZero` | — | — | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | The manual’s table row is hyphen-wrapped as “signWith-Zero” (p. 1-64); the build name is unbroken. |
-| `sin` | — | — | Trigonometric | “Trigonometric Functions” (p. 1-62) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
-| `sqrt` | — | — | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
-| `squared` | — | — | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
-| `tan` | — | — | Trigonometric | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `vector` | — | — | Geometry generator | “Generating functions” (p. 1-65) | Documented | — |
+| `point` | `point(x, y, z, [normalX], [normalY], [normalZ])` | Point at given coordinates, with an optional normal vector. | Geometry generator | “Generating functions” (p. 1-65) | Documented | The manual brackets the three normal components together, as one optional group. Two calls in a parameter table (p. 1-5), such as `point(-20.30,40,0,0,1)`, have only five arguments; the period is probably a misprinted comma. |
+| `rad` | `rad(degrees)` | Angle in degrees as radians. | Angle conversion | “Mathematical functions in PCM” (p. 1-62) | Observed in CALYPSO | — |
+| `round` | `round(value, [places])` | Number rounded to a set number of decimal places. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | Without `places`, the result has no decimal places. |
+| `sign` | `sign([number], value)` | Number multiplied by the sign of a value, where zero counts as positive. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | Without `number`, 1 is used. |
+| `signWithZero` | `signWithZero([number], value)` | Number multiplied by the sign of a value, or zero when the value is zero. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | The manual’s table row is hyphen-wrapped as “signWith-Zero” (p. 1-64); the build name is unbroken. Without `number`, 1 is used. |
+| `sin` | `sin(degrees)` | Sine of an angle in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
+| `sqrt` | `sqrt(value)` | Square root of a number. | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
+| `squared` | `squared(value)` | Square of a number. | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
+| `tan` | `tan(degrees)` | Tangent of an angle in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `vector` | `vector(x, y, z)` | Vector with given components. | Geometry generator | “Generating functions” (p. 1-65) | Documented | — |
 
 ## Compatibility trigonometric functions
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cosRad` | — | — | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `ord` | — | — | Boolean conversion | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
-| `radArccos` | — | — | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `radArcsin` | — | — | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `radArctan` | — | — | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `radArctan2` | — | — | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `sinRad` | — | — | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `tanRad` | — | — | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `cosRad` | `cosRad(radians)` | Cosine of an angle in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `ord` | `ord(boolean)` | Boolean value as a number: 1 for true, 0 for false. | Boolean conversion | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
+| `radArccos` | `radArccos(value)` | Arc cosine of a number, in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `radArcsin` | `radArcsin(value)` | Arc sine of a number, in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `radArctan` | `radArctan(value)` | Arc tangent of a number, in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `radArctan2` | `radArctan2(dividend, divisor)` | Arc tangent of the quotient of two numbers, in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `sinRad` | `sinRad(radians)` | Sine of an angle in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `tanRad` | `tanRad(radians)` | Tangent of an angle in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
 
 ## Character string functions
 
