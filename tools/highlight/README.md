@@ -7,6 +7,8 @@ these files.
 ```
 tools/highlight/
 ├── classes.go             the token classes, the one list of them in Go
+├── functions.go           which built-in functions are internal
+├── samples.go             the Go reader of the samples, strict about their form
 ├── palette.json           a light and a dark colour for each class
 └── samples/
     ├── <name>.pcm         a sample
@@ -76,6 +78,11 @@ shortfall, and any other difference fails.
 Write the expected tokens by hand from the rule, before any highlighter runs.
 When a test disagrees with a list, decide by the rule, not by the output of the
 highlighter.
+
+`make verify` compares every list with the linter's lexer and the vocabulary
+pages in [`docs/reference/`](../../docs/reference/). That test,
+[`highlight_test.go`](../../internal/syntax/highlight_test.go), also names the
+places where highlighting differs from the linter on purpose.
 
 ## Palette
 
