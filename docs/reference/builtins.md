@@ -1,6 +1,6 @@
 # Built-in functions
 
-This page catalogs every PCM name that ZEISS CALYPSO 2021 recognizes as a built-in function or control-flow keyword. Names are grouped into family sections; the Category column carries the finer grouping the manual or the build uses within that family. Each row gives the name, its category, its manual citation, its evidence status, and discrepancy notes. The catalog records names, citations, and statuses only — behavior claims live on the individual reference pages.
+This page catalogs every PCM name that ZEISS CALYPSO 2021 recognizes as a built-in function or control-flow keyword. Names are grouped into family sections; the Category column carries the finer grouping the manual or the build uses within that family. Each row gives the name, its category, its manual citation, its evidence status, and discrepancy notes. The catalog records names, citations, and statuses only — behavior claims live on the individual reference pages. The statement words, operators, and built-in values have [their own page](keywords.md).
 
 ## Provenance
 

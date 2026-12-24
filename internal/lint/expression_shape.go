@@ -257,11 +257,7 @@ func caseTwinFindings(tree *syntax.Tree) []Finding {
 	spellings := make(map[string][]string) // folded name -> distinct spellings in order
 	add := func(line int, text string) {
 		folded := strings.ToLower(text)
-		switch folded {
-		case "true", "false", "pi":
-			return
-		}
-		if isPCMKeyword(text) {
+		if builtInValues[folded] || isPCMKeyword(text) {
 			return
 		}
 		seen := spellings[folded]

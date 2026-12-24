@@ -58,14 +58,22 @@ type shapeToken struct {
 //     blockBoundary in boundaries.go: the subset of statementKeywords that
 //     opens or closes a recognized block.
 func isPCMKeyword(name string) bool {
-	switch strings.ToLower(name) {
-	case "if", "then", "else", "elseif", "endif", "for", "to", "step", "next",
-		"repeat", "until", "selectcase", "case", "caseelse", "endselect", "goto",
-		"and", "or", "not":
-		return true
-	}
-	return false
+	return pcmKeywords[strings.ToLower(name)]
 }
+
+// pcmKeywords is isPCMKeyword's list, in lower case. A test compares it with
+// docs/reference/keywords.md.
+var pcmKeywords = map[string]bool{
+	"if": true, "then": true, "else": true, "elseif": true, "endif": true,
+	"for": true, "to": true, "step": true, "next": true,
+	"repeat": true, "until": true,
+	"selectcase": true, "case": true, "caseelse": true, "endselect": true,
+	"goto": true, "and": true, "or": true, "not": true,
+}
+
+// builtInValues holds the names that read as a value when no parameter has
+// them, in lower case. A test compares it with docs/reference/keywords.md.
+var builtInValues = map[string]bool{"true": true, "false": true, "pi": true}
 
 // endsOperand reports whether the tokens so far end with a complete operand,
 // making a following + or - a binary operator rather than a sign.

@@ -86,12 +86,17 @@ func ClosingWordBlock(word string) (Kind, bool) {
 	return kind, true
 }
 
+// statementWords holds the words that begin a statement wherever they stand,
+// and the unsupported elseif, in lower case.
+var statementWords = map[string]bool{
+	"if": true, "for": true, "repeat": true, "goto": true, "selectcase": true, "elseif": true,
+}
+
 // StartsStatement reports whether a line that starts with the word and a
 // blank can be a statement of its own kind, or the unsupported elseif, and not
 // a command line. The words of closingWords count only in their own block.
 func StartsStatement(word string) bool {
-	switch strings.ToLower(word) {
-	case "if", "for", "repeat", "goto", "selectcase", "elseif":
+	if statementWords[strings.ToLower(word)] {
 		return true
 	}
 	_, closing := ClosingWordBlock(word)
