@@ -32,14 +32,50 @@ jobs:
       - name: Verify
         run: make verify
 
+  # The VS Code extension: its types, its tests and the shared highlighting
+  # samples. Always runs, because the extension reads the vocabulary pages and
+  # the samples too, and its tests run a pcm-lint built from this commit. Linux
+  # and Windows amd64 only, also in a dispatched run.
+  vscode:
+    needs: platforms
+    name: check-vscode (${{ matrix.platform.goos }}, ${{ matrix.platform.goarch }})
+    strategy:
+      matrix:
+        platform: ${{ fromJSON(needs.platforms.outputs.vscode) }}
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check the extension
+        run: make check-vscode
+
+      # Only here: Windows cannot mark the Linux programs executable.
+      - name: Package the extension
+        if: matrix.platform.goos == 'linux'
+        run: make vsix
+
   # Choose the platforms of this run: Linux and Windows amd64 for a branch push
   # (`make premerge`), all four when it is dispatched (`make tag-ready`).
   # The two ARM platforms wait for the dispatch, which keeps branch runs short.
+  # The vscode job gets the platforms of a branch push in every run.
   platforms:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       platforms: ${{ steps.list.outputs.platforms }}
+      vscode: ${{ steps.list.outputs.vscode }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -48,7 +84,9 @@ jobs:
         run: |
           platforms="$(tools/release/platforms.sh "$GITHUB_EVENT_NAME")"
           echo "$platforms"
+          vscode="$(tools/release/platforms.sh push)"
           echo "platforms=$platforms" >> "$GITHUB_OUTPUT"
+          echo "vscode=$vscode" >> "$GITHUB_OUTPUT"
 
   # Run both CLI acceptance suites on a real runner of each platform, against
   # binaries built with the release flags and stamped with a placeholder

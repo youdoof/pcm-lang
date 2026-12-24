@@ -9,7 +9,7 @@ This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart 
 - **Evidence status** uses the [evidence labels](README.md#evidence-labels). The check is stated once here for all rows: **Observed in CALYPSO** means the word or symbol worked in its listed role in a run on an installed CALYPSO 2021 build, **Compute** on an idle scratch plan, 2026-12-08, or on build 7.2.20, 2026-12-17. **Documented** means the manual gives it and no such run is recorded here.
 - **Manual citation** names the section and printed page of the CALYPSO 2021 PCM manual. A dash means the manual does not describe the word.
 - **See** links to the page that explains the behavior.
-- **The generator reads this page.** `cmd/catalogen` checks every row, and a Go test fails when the tables and the word lists of the parser and linter disagree.
+- **The generator reads this page.** `cmd/catalogen` checks every row and builds the VS Code extension's highlighting grammar and completion data from the tables. A Go test fails when those files are out of date, and another when the tables and the word lists of the parser and linter disagree. Run `make generate` after editing the page.
 
 ## Statement words
 

@@ -1,0 +1,125 @@
+{
+  "name": "pcm-lang",
+  "publisher": "youdoof",
+  "version": "0.0.0",
+  "private": true,
+  "displayName": "PCM for CALYPSO (unofficial)",
+  "description": "Highlighting, completion and error checking for PCM scripts in ZEISS CALYPSO. Not a ZEISS product.",
+  "icon": "images/icon.png",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/youdoof/pcm-lang.git",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "node": ">=22.15",
+    "vscode": "^1.100.0"
+  },
+  "main": "./out/src/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "pcm",
+        "aliases": [
+          "PCM"
+        ],
+        "extensions": [
+          ".para"
+        ],
+        "filenamePatterns": [
+          "*_pcm.txt"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pcm",
+        "scopeName": "source.pcm",
+        "path": "./syntaxes/pcm.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "PCM",
+      "properties": {
+        "pcm.lint.run": {
+          "type": "string",
+          "enum": [
+            "onType",
+            "onSave",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Check a script when it opens and shortly after each edit.",
+            "Check a script when it opens and when it is saved.",
+            "Do not check scripts."
+          ],
+          "default": "onType",
+          "scope": "resource",
+          "order": 1,
+          "description": "When pcm-lint checks open PCM scripts."
+        },
+        "pcm.lint.externalParams": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "order": 2,
+          "markdownDescription": "Also report parameters that a script reads but never assigns (`--external-params`)."
+        },
+        "pcm.lint.extraWarnings": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "order": 3,
+          "markdownDescription": "Also run the extra warning checks, which may fire on correct scripts (`--extra-warnings`)."
+        },
+        "pcm.lint.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "order": 4,
+          "markdownDescription": "Full path of the `pcm-lint` program to run. Leave it empty to run the one included in the extension."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[pcm]": {
+        "files.autoGuessEncoding": true,
+        "files.candidateGuessEncodings": [
+          "utf8",
+          "windows1252"
+        ],
+        "files.eol": "\r\n",
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false,
+        "editor.acceptSuggestionOnEnter": "smart"
+      }
+    },
+    "snippets": [
+      {
+        "language": "pcm",
+        "path": "./snippets/pcm.json"
+      }
+    ]
+  },
+  "scripts": {
+    "clean": "node -e \"fs.rmSync('out', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p .",
+    "test": "npm run build && node --require ./out/test/support/register.js --test \"out/test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/vscode": "1.100.0",
+    "@vscode/vsce": "4.1.1",
+    "typescript": "7.1.2",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1"
+  }
+}

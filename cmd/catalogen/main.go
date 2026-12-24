@@ -1,118 +1,53 @@
-// Command catalogen generates the linter's builtin catalog
-// (internal/lint/catalog_gen.go) from the public built-in functions page,
-// docs/reference/builtins.md. Each family section of the page becomes one
-// family of the catalog. The word operators and DMIS preprocessor names in the
-// other sections, and the rows named in outsideTables, go to a separate list
-// the linter's near-miss table is checked against. A malformed row stops
-// it, a call form in another notation included, and so does a function with a
-// manual citation but no Call or no Description.
+// Command catalogen generates every file this repository derives from the
+// vocabulary pages in docs/reference/ (builtins.md, keywords.md and
+// attributes.md) and from the headings of the linter guide, docs/lint.md. The
+// variable outputs lists the files, one renderer each.
 //
-// It also checks the other vocabulary pages. It refuses to generate when
-// docs/reference/keywords.md is malformed or shares a name with the functions
-// page, and when docs/reference/attributes.md is malformed or names a function
-// the functions page does not list.
+// It refuses to generate anything from a bad page: a malformed row, a call form
+// in another notation, a function with a manual citation but no Call or no
+// Description, a name on both the functions page and the keywords page, or an
+// attribute of a function the functions page does not list.
 //
-// Run it through go generate in internal/lint.
+// Usage, from the repository root:
+//
+//	go run ./cmd/catalogen
+//
+// `make generate` does the same.
 package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"flag"
 	"fmt"
-	"go/format"
 	"os"
+	"path/filepath"
 
 	"pcm-lang/internal/vocabulary"
 )
 
-// sectionFamilies maps a family section heading of the page to the name of
-// its family constant in internal/lint.
-var sectionFamilies = map[string]string{
-	"Mathematical functions":                "familyMath",
-	"Compatibility trigonometric functions": "familyCompatTrig",
-	"Character string functions":            "familyString",
-	"Input and output":                      "familyInputOutput",
-	"File commands":                         "familyFile",
-	"Measurement-specific and measurement plan-specific functions": "familyMeasurement",
-	"CMM-specific functions and travel commands":                   "familyCMM",
-	"DMIS functions":               "familyDMIS",
-	"System commands":              "familySystem",
-	"Protocol and custom printout": "familyProtocol",
-	"CAD functions":                "familyCAD",
-	"Test-plan edit functions":     "familyTestPlanEdit",
-	"Service functions":            "familyService",
-	vocabulary.PrivateSection:      "familyPrivate",
-	vocabulary.InternalSection:     "familyInternal",
-	vocabulary.ControlFlowSection:  "familyControlFlow",
+// output is one generated file.
+type output struct {
+	path   string // from the repository root
+	render func(pages) ([]byte, error)
 }
 
-// outsideTables names rows filed in a family section that are not in the
-// function tables themselves. The page notes each one.
-var outsideTables = map[string]bool{
-	"defineCFAttribute": true,
+// outputs is every generated file. A test fails when a committed one is stale.
+var outputs = []output{
+	{"internal/lint/catalog_gen.go", renderCatalog},
+	{"editors/vscode/syntaxes/pcm.tmLanguage.json", renderGrammar},
+	{"editors/vscode/src/guide-anchors.ts", renderGuideAnchors},
+	{"editors/vscode/src/vocabulary.json", renderCompletion},
 }
 
-type entry struct {
-	name   string
-	family string
-}
-
-// catalogRows returns the catalog rows of the functions page and the names it
-// lists outside the function tables, each in page order.
-func catalogRows(functions []vocabulary.Function) ([]entry, []string, error) {
-	var entries []entry
-	var outside []string
-	seen := map[string]bool{}
-	skipped := map[string]bool{}
-	for _, f := range functions {
-		if err := checkFilled(f); err != nil {
-			return nil, nil, err
-		}
-		// A section with no family may list only names that are no functions.
-		// The not in a family section is a row of the build's own table.
-		family, ok := sectionFamilies[f.Section]
-		noFunction := f.Kind == vocabulary.WordOperator || f.Kind == vocabulary.PreprocessorName
-		if outsideTables[f.Name] || !ok && noFunction {
-			skipped[f.Name] = true
-			outside = append(outside, f.Name)
-			continue
-		}
-		if !ok {
-			return nil, nil, fmt.Errorf("line %d: name %q sits in section %q, which maps to no family", f.Line, f.Name, f.Section)
-		}
-		if seen[f.Name] {
-			return nil, nil, fmt.Errorf("line %d: name %q is listed twice", f.Line, f.Name)
-		}
-		seen[f.Name] = true
-		entries = append(entries, entry{f.Name, family})
-	}
-	for name := range outsideTables {
-		if !skipped[name] {
-			return nil, nil, fmt.Errorf("name %q is marked outside the tables but the page does not list it", name)
-		}
-	}
-	return entries, outside, nil
-}
-
-// render returns the gofmt'd Go source of the generated catalog.
-func render(entries []entry, outside []string) ([]byte, error) {
-	var b bytes.Buffer
-	b.WriteString("// Code generated by cmd/catalogen from docs/reference/builtins.md; DO NOT EDIT.\n\n")
-	b.WriteString("package lint\n\n")
-	b.WriteString("// builtinCatalog holds every name of the function tables, in page order.\n")
-	b.WriteString("var builtinCatalog = []builtin{\n")
-	for _, e := range entries {
-		fmt.Fprintf(&b, "\t{%q, %s},\n", e.name, e.family)
-	}
-	b.WriteString("}\n\n")
-	b.WriteString("// builtinOutsideTables holds the names the page lists outside the function\n")
-	b.WriteString("// tables, in page order.\n")
-	b.WriteString("var builtinOutsideTables = []string{\n")
-	for _, name := range outside {
-		fmt.Fprintf(&b, "\t%q,\n", name)
-	}
-	b.WriteString("}\n")
-	return format.Source(b.Bytes())
+// pages is what the vocabulary pages and the linter guide say, read and checked.
+type pages struct {
+	functions  []vocabulary.Function
+	keywords   vocabulary.Keywords
+	attributes []vocabulary.Attribute
+	entries    []entry   // the rows of the linter's catalog
+	outside    []string  // the names listed outside the function tables
+	sections   []section // where the linter guide explains each check
 }
 
 // checkFilled returns an error when a function the manual documents has no
@@ -154,41 +89,74 @@ func checkOverlap(keywords vocabulary.Keywords, functions []vocabulary.Function)
 	return nil
 }
 
-func generate(pagePath, keywordsPath, attributesPath string) ([]byte, error) {
-	functions, err := vocabulary.ReadFunctions(pagePath)
+// readPages reads the three pages and checks them, alone and together.
+func readPages(functionsPath, keywordsPath, attributesPath string) (pages, error) {
+	var p pages
+	var err error
+	if p.functions, err = vocabulary.ReadFunctions(functionsPath); err != nil {
+		return pages{}, err
+	}
+	if p.entries, p.outside, err = catalogRows(p.functions); err != nil {
+		return pages{}, fmt.Errorf("%s: %w", functionsPath, err)
+	}
+	if p.keywords, err = vocabulary.ReadKeywords(keywordsPath); err != nil {
+		return pages{}, err
+	}
+	if err := checkOverlap(p.keywords, p.functions); err != nil {
+		return pages{}, err
+	}
+	if p.attributes, err = vocabulary.ReadAttributes(attributesPath); err != nil {
+		return pages{}, err
+	}
+	if err := checkAttributes(p.attributes, p.entries); err != nil {
+		return pages{}, fmt.Errorf("%s: %w", attributesPath, err)
+	}
+	return p, nil
+}
+
+// generate returns the content of every output, by its path, from the pages
+// of the repository at root.
+func generate(root string) (map[string][]byte, error) {
+	reference := filepath.Join(root, "docs", "reference")
+	p, err := readPages(filepath.Join(reference, "builtins.md"), filepath.Join(reference, "keywords.md"), filepath.Join(reference, "attributes.md"))
 	if err != nil {
 		return nil, err
 	}
-	entries, outside, err := catalogRows(functions)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", pagePath, err)
-	}
-	keywords, err := vocabulary.ReadKeywords(keywordsPath)
-	if err != nil {
+	if p.sections, err = readGuide(filepath.Join(root, "docs", "lint.md")); err != nil {
 		return nil, err
 	}
-	if err := checkOverlap(keywords, functions); err != nil {
-		return nil, err
+	files := map[string][]byte{}
+	for _, out := range outputs {
+		content, err := out.render(p)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", out.path, err)
+		}
+		files[out.path] = content
 	}
-	attributes, err := vocabulary.ReadAttributes(attributesPath)
-	if err != nil {
-		return nil, err
-	}
-	if err := checkAttributes(attributes, entries); err != nil {
-		return nil, fmt.Errorf("%s: %w", attributesPath, err)
-	}
-	return render(entries, outside)
+	return files, nil
+}
+
+// generatedNote opens every generated JSON file, which cannot hold a comment.
+const generatedNote = "Generated by cmd/catalogen from docs/reference/. Do not edit: run make generate."
+
+// encodeJSON returns the content of a generated JSON file.
+func encodeJSON(value any) ([]byte, error) {
+	var b bytes.Buffer
+	encoder := json.NewEncoder(&b)
+	encoder.SetEscapeHTML(false)
+	encoder.SetIndent("", "  ")
+	err := encoder.Encode(value)
+	return b.Bytes(), err
 }
 
 func main() {
-	page := flag.String("page", "docs/reference/builtins.md", "the built-in functions page")
-	keywords := flag.String("keywords", "docs/reference/keywords.md", "the statement words, operators and built-in values page")
-	attributes := flag.String("attributes", "docs/reference/attributes.md", "the attributes page")
-	out := flag.String("out", "internal/lint/catalog_gen.go", "the generated Go file")
+	root := flag.String("root", ".", "the repository's root folder")
 	flag.Parse()
-	src, err := generate(*page, *keywords, *attributes)
-	if err == nil {
-		err = os.WriteFile(*out, src, 0o644)
+	files, err := generate(*root)
+	for path, content := range files {
+		if err == nil {
+			err = os.WriteFile(filepath.Join(*root, filepath.FromSlash(path)), content, 0o644)
+		}
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "catalogen:", err)

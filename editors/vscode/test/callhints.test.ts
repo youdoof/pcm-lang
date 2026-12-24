@@ -1,0 +1,164 @@
+import * as assert from "node:assert/strict";
+import { test } from "node:test";
+import type * as vscode from "vscode";
+import { showCallHints } from "../src/callhints";
+import { registeredProvider } from "./support/provider";
+import { textDocument } from "./support/vscode";
+
+/** Starts the feature and returns what it registers with VS Code. */
+const register = () => registeredProvider<vscode.SignatureHelpProvider>("registerSignatureHelpProvider", showCallHints);
+
+/** Returns the hint at the | in the text. `shown` is the hint that is already there. */
+function help(text: string, shown?: vscode.SignatureHelp): vscode.SignatureHelp | undefined {
+  const document = textDocument(text.replace("|", ""));
+  const context = { triggerKind: 1, triggerCharacter: undefined, isRetrigger: !!shown, activeSignatureHelp: shown };
+  const { provider } = register();
+  const position = document.positionAt(text.indexOf("|"));
+  return provider.provideSignatureHelp(document, position, undefined!, context) as vscode.SignatureHelp | undefined;
+}
+
+/** Returns the form a hint shows first, with the current argument between stars. */
+function shownForm(hint: vscode.SignatureHelp | undefined): string | undefined {
+  if (!hint) {
+    return undefined;
+  }
+  const { label, parameters, activeParameter } = hint.signatures[hint.activeSignature]!;
+  const current = parameters[activeParameter!];
+  if (!current) {
+    return label;
+  }
+  const [start, end] = current.label as [number, number];
+  return `${label.slice(0, start)}*${label.slice(start, end)}*${label.slice(end)}`;
+}
+
+function hint(text: string): string | undefined {
+  return shownForm(help(text));
+}
+
+test("hints are for PCM files, and ( and , ask for them", () => {
+  const { selector, triggers } = register();
+  assert.equal(selector, "pcm");
+  assert.deepEqual(triggers, ["(", ","]);
+});
+
+test("a hint shows the call form, the current argument and the description", () => {
+  assert.equal(hint("a = mod(|"), "mod(*dividend*, divisor)");
+  assert.equal(hint("a = mod(7, |)"), "mod(dividend, *divisor*)");
+  const { documentation } = help("a = sin(|)")!.signatures[0]!;
+  assert.match((documentation as vscode.MarkdownString).value, /^Sine\b.*\.$/);
+});
+
+const places: [name: string, text: string, want: string | undefined][] = [
+  ["the inner of two calls", "a = mod(max(1, 2|), 3)", "max(*value*, ...)"],
+  ["the outer call after the inner one", "a = mod(max(1, 2), 3|)", "mod(dividend, *divisor*)"],
+  ["the outer call before the inner one", "a = mod(|max(1, 2), 3)", "mod(*dividend*, divisor)"],
+  ["a second call in the line", "a = sin(1) + mod(2, |", "mod(dividend, *divisor*)"],
+  ["an open call before a complete one", "a = mod(1, | + max(2, 3, 4)", "mod(dividend, *divisor*)"],
+  ["a comma and brackets in a string", 'a = strElement(1, "),(", |)', "strElement(index, separator, *text*)"],
+  ["the inside of a string", 'a = strElement(1, "a, |b", c)', "strElement(index, *separator*, text)"],
+  ["a string left open", 'a = strElement(1, "a, |', "strElement(index, *separator*, text)"],
+  ["index brackets with a comma", "a = mod(b[1, 2], |)", "mod(dividend, *divisor*)"],
+  ["the inside of index brackets", "a = mod(1, b[2, |3])", "mod(dividend, *divisor*)"],
+  ["a call inside index brackets", "a = mod(b[max(1, |)], 3)", "max(*value*, ...)"],
+  ["an index bracket left open", "a = mod(b[1, 2) + mod(3, |)", "mod(dividend, *divisor*)"],
+  ["brackets that only group", "a = mod((1 + 2|), 3)", "mod(*dividend*, divisor)"],
+  ["a word before brackets that group", "a = mod(1, not (b|))", "mod(dividend, *divisor*)"],
+  ["a space before the bracket", "a = mod (1, |)", "mod(dividend, *divisor*)"],
+  ["a comment after an open call", "a = mod(1, | // max(2, 3), 4", "mod(dividend, *divisor*)"],
+  ["the inside of a comment", "a = mod(1, 2 // sin(|", undefined],
+  ["a call in a comment", "// mod(1, |)", undefined],
+  ["the name", "a = mo|d(1, 2)", undefined],
+  ["right before the bracket", "a = mod|(1, 2)", undefined],
+  ["right after the brackets", "a = mod(1, 2)|", undefined],
+  ["brackets without a function", "a = (1 + |2)", undefined],
+  ["another line", "a = mod(1,\n|", undefined],
+];
+
+for (const [name, text, want] of places) {
+  test(`the hint at ${name}`, () => {
+    assert.equal(hint(text), want);
+  });
+}
+
+const optional: [text: string, want: string][] = [
+  ["round(1, |)", "round(value, *[places]*)"],
+  // Leaving out an argument leaves out its comma, so the number of arguments says which ones are there.
+  ["sign(a|)", "sign([number], *value*)"],
+  ["sign(a|, b)", "sign(*[number]*, value)"],
+  ["sign(a, b|)", "sign([number], *value*)"],
+  ['getActualCurvePointDev("c", 1|)', "getActualCurvePointDev(curveName, [loopIndex], *pointNumber*)"],
+  ['getActualCurvePointDev("c", 1|, 2)', "getActualCurvePointDev(curveName, *[loopIndex]*, pointNumber)"],
+  ['writeActualsToFile("c", "f"|)', "writeActualsToFile([characteristic], [surfacePoints], [alignment], *fileName*)"],
+  ['writeActualsToFile("c", true|, "f")', "writeActualsToFile([characteristic], *[surfacePoints]*, [alignment], fileName)"],
+  // The empty place of an argument that is left out counts.
+  ['getActual("c",,4|).diameter', "getActual(featureName, [loopIndex], *[stepNumber]*).attribute"],
+  // More arguments than the form has.
+  ["sin(1, |)", "sin(degrees)"],
+  ["cr(|)", "cr()"],
+];
+
+const repeated: [text: string, want: string][] = [
+  ["max(1|, 2, 3)", "max(*value*, ...)"],
+  ["max(1, 2, 3|)", "max(*value*, ...)"],
+  ['inquireList("t"|, "a", "b")', "inquireList(*title*, item, ...)"],
+  ['inquireList("t", "a", "b"|)', "inquireList(title, *item*, ...)"],
+  ["clearParameter(|)", "clearParameter(*[parameterName]*, ...)"],
+  ["clearParameter(a, b|)", "clearParameter(*[parameterName]*, ...)"],
+  ['writeUserAttributes("f"|)', "writeUserAttributes(*[fileName]*, [attribute], ...)"],
+  ['writeUserAttributes("f", "a", "b"|)', "writeUserAttributes([fileName], *[attribute]*, ...)"],
+  // The page's notes: the name and the comment repeat together.
+  ['inquireParameterList("a", "b"|, "c", "d")', "inquireParameterList(parameterName, *comment*, ...)"],
+  ['inquireParameterList("a", "b", "c"|, "d")', "inquireParameterList(*parameterName*, comment, ...)"],
+  ['inquireParameterList("a", "b", "c", "d"|)', "inquireParameterList(parameterName, *comment*, ...)"],
+];
+
+for (const [text, want] of [...optional, ...repeated]) {
+  test(`the current argument in ${text}`, () => {
+    assert.equal(hint(text), want);
+  });
+}
+
+const severalForms: [text: string, want: string][] = [
+  ["getActual(|)", "getActual(*featureName*, [loopIndex], [stepNumber]).attribute"],
+  ['getMaxActual("c"|)', "getMaxActual(*bestFitName*).deviation"],
+  ['getMaxActual("c"|, 2)', "getMaxActual(*characteristicName*, [loopIndex]).actual"],
+  ['getMaxActual("c", 2, |)', "getMaxActual(characteristicName, [loopIndex]).actual"],
+  ['setCF("a", "b"|)', "setCF(*characteristicName*, ...)"],
+];
+
+for (const [text, want] of severalForms) {
+  test(`of several call forms, the first that fits ${text}`, () => {
+    assert.equal(hint(text), want);
+  });
+}
+
+test("a hint has every call form, each with its own current argument", () => {
+  const { signatures } = help('getMaxActual("c", 2|)')!;
+  assert.deepEqual(
+    signatures.map((form) => form.label),
+    [
+      "getMaxActual(bestFitName).deviation",
+      "getMaxActual(characteristicName, [loopIndex]).actual",
+      "getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint",
+    ],
+  );
+});
+
+test("the call form the user picked stays while it fits", () => {
+  const shown = help('setCF("a"|)')!;
+  shown.activeSignature = 1;
+  assert.equal(shownForm(help("setCF(list|)", shown)), "setCF(*list*)");
+  assert.equal(shownForm(help("setCF(list, |)", shown)), "setCF(*characteristicName*, ...)");
+  assert.equal(shownForm(help("setCF(addCF(|))", shown)), "addCF(*characteristicName*, ...)");
+});
+
+for (const name of ["getActualCurvePoint", "rotateCADModel", "defineFunction", "myFunction"]) {
+  test(`${name}, without a documented call form, shows no hint`, () => {
+    assert.equal(help(`a = ${name}(|)`), undefined);
+    assert.equal(help(`a = sin(${name}(|))`), undefined);
+  });
+}
+
+test("an attribute with the name of a function shows no hint", () => {
+  assert.equal(help("a = b.angle(|)"), undefined);
+});

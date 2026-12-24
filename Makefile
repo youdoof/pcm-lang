@@ -1,6 +1,7 @@
-.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke premerge tag-ready
+.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode vsix premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
+# It needs Go only; the check of the VS Code extension is check-vscode.
 verify: check-fmt check-docs check-scripts vet build test cover corpus release-smoke
 
 # with-tools: shell text that builds pcm-lint and pcm-fmt into a fresh temp
@@ -17,8 +18,9 @@ check-docs:
 	@$(call with-tools,go run ./cmd/docscheck --exe "$$pcm_lint" docs/lint.md && \
 		go run ./cmd/docscheck --fmt "$$pcm_fmt" docs/fmt.md)
 
+# node_modules is not ours: npm packages may ship Go files.
 check-fmt:
-	@files="$$(gofmt -l .)" || exit 1; \
+	@files="$$(find . -name node_modules -prune -o -name '*.go' -exec gofmt -l {} +)" || exit 1; \
 	if [ -n "$$files" ]; then \
 		echo "gofmt needed on:"; \
 		echo "$$files"; \
@@ -27,10 +29,12 @@ check-fmt:
 
 # Offline checks for the release scripts: the platforms each CI or release run
 # covers, the runner check and the release build flags; then each tag-ready refusal and a
-# green run, in throwaway repos with local bare remotes and a stubbed gh.
+# green run, in throwaway repos with local bare remotes and a stubbed gh. Then a
+# check that an installed node_modules cannot fail `make verify`.
 check-scripts:
 	@bash tools/release/platforms-test.sh
 	@bash tools/release/tag-ready-test.sh
+	@bash tools/node-modules-test.sh
 
 vet:
 	go vet ./...
@@ -92,6 +96,29 @@ corpus-real:
 release-smoke:
 	@$(call with-tools,go run ./cmd/acceptcheck --exe "$$pcm_lint" && \
 		go run ./cmd/acceptcheck --exe "$$pcm_fmt" --manifest tools/acceptance-fmt/manifest.json)
+
+# Write every generated file again, from the vocabulary pages in docs/reference/
+# and the headings of docs/lint.md.
+# `make test` fails when a committed one is stale.
+generate:
+	go run ./cmd/catalogen
+
+# Check the VS Code extension: install exactly what its lockfile lists,
+# type-check it, and run its tests in plain Node, the shared highlighting
+# samples included. Some tests build pcm-lint and run it. Needs Node and the
+# network, so it is not part of `make verify`. Run it after a change to
+# editors/vscode/ or something it reads.
+check-vscode:
+	cd editors/vscode && npm ci --ignore-scripts --no-audit --no-fund && npm test
+
+# Package the VS Code extension with the pcm-lint of every release platform as
+# dist/pcm-lang-X.Y.Z.vsix, then check what the package holds. Give a release
+# tag: make vsix TAG=vX.Y.Z. Without one, the version is the placeholder 0.0.0.
+# Needs Node and the network. Run it on Linux: Windows cannot mark the Linux
+# programs executable.
+TAG ?= v0.0.0
+vsix:
+	@tools/release/vsix.sh "$(TAG)"
 
 # Push the current feature branch to the private CI mirror (remote `mirror`)
 # and wait for its CI run on Linux and Windows amd64. Run before merging to master.

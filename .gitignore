@@ -3,3 +3,5 @@
 /dist/
 __pycache__/
 /cover.out
+node_modules/
+/editors/vscode/out/
