@@ -12,6 +12,7 @@ test("the program the manifest names starts", () => {
   useVscode({
     languages: {
       registerCompletionItemProvider: register,
+      registerSignatureHelpProvider: register,
       createDiagnosticCollection: (() => ({ dispose })) as unknown as typeof languages.createDiagnosticCollection,
     },
     workspace: {

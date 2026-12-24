@@ -55,6 +55,10 @@ function functionItem({ name, calls, description }: BuiltInFunction, hasBrackets
     // Without a documented call form nothing says that it takes no arguments.
     const takesNone = calls.length > 0 && calls.every((call) => call.startsWith(`${name}()`));
     item.insertText = takesNone ? `${name}()` : new vscode.SnippetString(`${name}($0)`);
+    if (calls.length > 0 && !takesNone) {
+      // An inserted bracket asks for nothing by itself, unlike a typed one.
+      item.command = { command: "editor.action.triggerParameterHints", title: "Show the call hint" };
+    }
   }
   return item;
 }
