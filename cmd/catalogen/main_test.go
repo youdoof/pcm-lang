@@ -32,6 +32,11 @@ func row(name string) string {
 	return "| `" + name + "` | — | — | A category | — | Neither label | — |\n"
 }
 
+// citedRow returns a table row for a name the manual documents.
+func citedRow(name, call, description string) string {
+	return "| `" + name + "` | " + call + " | " + description + " | A category | “A section” (p. 1-64) | Documented | — |\n"
+}
+
 func TestParsePage(t *testing.T) {
 	page := "# Built-in functions\n\n## Counts\n\n| Group | Names |\n| --- | --- |\n\n" +
 		"## Mathematical functions\n\n" + header +
@@ -58,6 +63,18 @@ func TestParsePage(t *testing.T) {
 	}
 	if strings.Join(outside, ",") != "defineCFAttribute,and" {
 		t.Errorf("outside = %v, want [defineCFAttribute and]", outside)
+	}
+}
+
+// The keywords page describes the word operators and the statement words that
+// the block names are made of, so their rows here stay empty.
+func TestParsePageExemptsKeywordNames(t *testing.T) {
+	page := "## Mathematical functions\n\n" + header + citedRow("not", "—", "—") + "\n" +
+		"## Measurement-specific and measurement plan-specific functions\n\n" + header + row("defineCFAttribute") + "\n" +
+		"## Control-flow keywords\n\n" + header + citedRow("for_next", "—", "—") + "\n" +
+		"## Logical operators without function-table rows\n\n" + header + citedRow("and", "—", "—") + citedRow("or", "—", "—")
+	if _, _, err := parsePage(page); err != nil {
+		t.Error(err)
 	}
 }
 
@@ -107,6 +124,10 @@ func TestParsePageRejects(t *testing.T) {
 			`name "defineCFAttribute" is marked outside the tables but the page does not list it`},
 		{"a malformed call", cf + "\n" + math + strings.Replace(row("abs"), "| — |", "| `abs(a;b)` |", 1),
 			`line 11: Call: "a;b" is not a parameter`},
+		{"a cited function without a call", cf + "\n" + math + citedRow("abs", "—", "Absolute value of a number."),
+			`line 11: "abs" has a manual citation, so it needs a Call`},
+		{"a cited function without a description", cf + "\n" + math + citedRow("abs", "`abs(value)`", "—"),
+			`line 11: "abs" has a manual citation, so it needs a Description`},
 	}
 	for _, tt := range tests {
 		_, _, err := parsePage(tt.page)

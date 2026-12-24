@@ -4,7 +4,8 @@
 // family of the catalog. The names in the sections that list names outside
 // the function tables, and the rows named in outsideTables, go to a separate
 // list the linter's near-miss table is checked against. A malformed row stops
-// it, a call form in another notation included.
+// it, a call form in another notation included, and so does a function with a
+// manual citation but no Call or no Description.
 //
 // It also checks the other vocabulary pages. It refuses to generate when
 // docs/reference/keywords.md is malformed or shares a name with the functions
@@ -43,7 +44,7 @@ var sectionFamilies = map[string]string{
 	"Service functions":            "familyService",
 	"Private functions":            "familyPrivate",
 	"Internal functions":           "familyInternal",
-	"Control-flow keywords":        "familyControlFlow",
+	blockSection:                   "familyControlFlow",
 }
 
 // skippedSections list names that sit outside the function tables.
@@ -75,6 +76,9 @@ func parsePage(page string) ([]entry, []string, error) {
 	seen := map[string]bool{}
 	skipped := map[string]bool{}
 	for _, f := range functions {
+		if err := checkFilled(f); err != nil {
+			return nil, nil, err
+		}
 		if skippedSections[f.Section] || outsideTables[f.Name] {
 			skipped[f.Name] = true
 			outside = append(outside, f.Name)
@@ -117,6 +121,25 @@ func render(entries []entry, outside []string) ([]byte, error) {
 	}
 	b.WriteString("}\n")
 	return format.Source(b.Bytes())
+}
+
+// blockSection lists block names such as for_next, not functions.
+const blockSection = "Control-flow keywords"
+
+// checkFilled returns an error when a function the manual documents has no
+// Call or no Description. The word operators and the block names are exempt:
+// the keywords page describes them, or the words they are made of.
+func checkFilled(f vocabulary.Function) error {
+	if f.Citation == "" || f.Section == blockSection || sharedNames[f.Name] {
+		return nil
+	}
+	if f.Calls == nil {
+		return fmt.Errorf("line %d: %q has a manual citation, so it needs a Call", f.Line, f.Name)
+	}
+	if f.Description == "" {
+		return fmt.Errorf("line %d: %q has a manual citation, so it needs a Description", f.Line, f.Name)
+	}
+	return nil
 }
 
 // sharedNames are the only names both pages may list.
