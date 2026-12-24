@@ -9,19 +9,20 @@ import (
 	"pcm-lang/internal/vocabulary"
 )
 
-// The committed catalog must be exactly what the page generates: a page edit
-// that is not regenerated, or a hand edit to the generated file, fails here.
-func TestCommittedCatalogMatchesPage(t *testing.T) {
-	want, err := generate("../../docs/reference/builtins.md", "../../docs/reference/keywords.md", "../../docs/reference/attributes.md")
+// Every committed output must be exactly what the pages generate: a page edit
+// that is not regenerated, or a hand edit to a generated file, fails here.
+func TestCommittedOutputsMatchThePages(t *testing.T) {
+	files, err := generate("../..")
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := os.ReadFile("../../internal/lint/catalog_gen.go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(normalizeEOL(got), want) {
-		t.Error("internal/lint/catalog_gen.go is stale: run go generate ./internal/lint")
+	for path, want := range files {
+		got, err := os.ReadFile("../../" + path)
+		if err != nil {
+			t.Error(err)
+		} else if !bytes.Equal(normalizeEOL(got), want) {
+			t.Errorf("%s is stale: run make generate", path)
+		}
 	}
 }
 
@@ -175,15 +176,15 @@ func TestCheckOverlap(t *testing.T) {
 	}
 }
 
-func TestGenerateMissingPage(t *testing.T) {
+func TestReadPagesMissingPage(t *testing.T) {
 	const builtins, keywords, attributes = "../../docs/reference/builtins.md", "../../docs/reference/keywords.md", "../../docs/reference/attributes.md"
-	if _, err := generate("no-such-page.md", keywords, attributes); err == nil {
-		t.Error("generate with no functions page returned no error")
+	if _, err := readPages("no-such-page.md", keywords, attributes); err == nil {
+		t.Error("readPages with no functions page returned no error")
 	}
-	if _, err := generate(builtins, "no-such-page.md", attributes); err == nil {
-		t.Error("generate with no keywords page returned no error")
+	if _, err := readPages(builtins, "no-such-page.md", attributes); err == nil {
+		t.Error("readPages with no keywords page returned no error")
 	}
-	if _, err := generate(builtins, keywords, "no-such-page.md"); err == nil {
-		t.Error("generate with no attributes page returned no error")
+	if _, err := readPages(builtins, keywords, "no-such-page.md"); err == nil {
+		t.Error("readPages with no attributes page returned no error")
 	}
 }

@@ -24,8 +24,8 @@ func TestCheckAttributes(t *testing.T) {
 	}
 }
 
-// generate must read the attributes page, so a bad page stops the generator.
-func TestGenerateChecksAttributes(t *testing.T) {
+// readPages must read the attributes page, so a bad page stops the generator.
+func TestReadPagesChecksAttributes(t *testing.T) {
 	page, err := os.ReadFile("../../docs/reference/attributes.md")
 	if err != nil {
 		t.Fatal(err)
@@ -43,7 +43,7 @@ func TestGenerateChecksAttributes(t *testing.T) {
 		if err := os.WriteFile(path, []byte(strings.Replace(string(page), tt.old, tt.new, 1)), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		_, err := generate("../../docs/reference/builtins.md", "../../docs/reference/keywords.md", path)
+		_, err := readPages("../../docs/reference/builtins.md", "../../docs/reference/keywords.md", path)
 		if err == nil || !strings.Contains(err.Error(), tt.want) {
 			t.Errorf("%s: err = %v, want it to contain %q", tt.name, err, tt.want)
 		}

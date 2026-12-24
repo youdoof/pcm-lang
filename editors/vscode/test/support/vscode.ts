@@ -1,0 +1,105 @@
+// A stand-in for the VS Code API, so the tests run in plain Node. It holds the
+// value types and a document. Everything else comes from the test, through
+// useVscode, and reading a part no test gave throws. The types of the real API
+// check the code under test, not this file: take what a fake does from the
+// comments in @types/vscode.
+import type * as vscode from "vscode";
+
+type Api = typeof vscode;
+
+/** The parts of the API a test gives: a namespace may be partial. */
+export type Parts = { [Name in keyof Api]?: Partial<Api[Name]> };
+
+class Position {
+  constructor(
+    readonly line: number,
+    readonly character: number,
+  ) {}
+}
+
+class Range {
+  readonly start: Position;
+  readonly end: Position;
+
+  constructor(startLine: number | Position, startCharacter: number | Position, endLine?: number, endCharacter?: number) {
+    this.start = startLine instanceof Position ? startLine : new Position(startLine, startCharacter as number);
+    this.end = startCharacter instanceof Position ? startCharacter : new Position(endLine!, endCharacter!);
+  }
+}
+
+const valueTypes: Record<string, unknown> = { Position, Range };
+
+let given: Record<string, unknown> = {};
+
+/** Sets the parts of the API the code under test sees, replacing the last ones. */
+export function useVscode(parts: Parts): void {
+  given = {};
+  for (const [name, part] of Object.entries(parts)) {
+    given[name] = typeof part === "object" && part !== null ? strict(part, `vscode.${name}`) : part;
+  }
+}
+
+/** Wraps an object so that reading a member it lacks throws an error that names it. */
+function strict(target: object, name: string): object {
+  return new Proxy(target, {
+    get(object, key, receiver) {
+      if (typeof key === "string" && !(key in object)) {
+        throw new Error(`the stand-in has no ${name}.${key}: give it to useVscode`);
+      }
+      return Reflect.get(object, key, receiver);
+    },
+  });
+}
+
+/** The module itself. It looks each part up when it is read, so useVscode also works after an import. */
+export const api: object = new Proxy(
+  {},
+  {
+    get(_, key) {
+      if (key === "__esModule") {
+        return true; // so that a compiled `import * as` uses this object, not a copy
+      }
+      if (typeof key === "symbol") {
+        return undefined;
+      }
+      if (key in given) {
+        return given[key];
+      }
+      if (key in valueTypes) {
+        return valueTypes[key];
+      }
+      throw new Error(`the stand-in has no vscode.${key}: give it to useVscode`);
+    },
+  },
+);
+
+/** A context for activate and for features; only its subscriptions are there. */
+export function extensionContext(): vscode.ExtensionContext {
+  return strict({ subscriptions: [] }, "ExtensionContext") as vscode.ExtensionContext;
+}
+
+/** An open document with the given text. `extra` replaces or adds members, such as `uri`. */
+export function textDocument(text: string, extra: Partial<vscode.TextDocument> = {}): vscode.TextDocument {
+  const lines = text.split(/\r\n|\n/);
+  const starts: number[] = [0];
+  for (const end of text.matchAll(/\n/g)) {
+    starts.push(end.index + 1);
+  }
+  const offsetAt = (position: vscode.Position) => starts[position.line]! + position.character;
+  const document = {
+    languageId: "pcm",
+    lineCount: lines.length,
+    lineAt: (line: number | vscode.Position) => {
+      const number = typeof line === "number" ? line : line.line;
+      return strict({ lineNumber: number, text: lines[number]! }, "TextLine") as vscode.TextLine;
+    },
+    getText: (range?: vscode.Range) => (range ? text.slice(offsetAt(range.start), offsetAt(range.end)) : text),
+    offsetAt,
+    positionAt: (offset: number) => {
+      const line = starts.findLastIndex((start) => start <= offset);
+      return new Position(line, offset - starts[line]!) as vscode.Position;
+    },
+    ...extra,
+  };
+  return strict(document, "TextDocument") as vscode.TextDocument;
+}
