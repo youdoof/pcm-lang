@@ -1,33 +1,17 @@
 import * as assert from "node:assert/strict";
 import * as path from "node:path";
 import { test } from "node:test";
-import type { Extension, languages } from "vscode";
+import { Uri } from "vscode";
+import { eventually, fakeEditor } from "./support/editor";
 import { manifest } from "./support/manifest";
 import { extensionDir } from "./support/paths";
-import { extensionContext, useVscode } from "./support/vscode";
 
-test("the program the manifest names starts", () => {
-  const dispose = () => {};
-  const register = () => ({ dispose });
-  useVscode({
-    languages: {
-      registerCompletionItemProvider: register,
-      registerSignatureHelpProvider: register,
-      createDiagnosticCollection: (() => ({ dispose })) as unknown as typeof languages.createDiagnosticCollection,
-    },
-    workspace: {
-      textDocuments: [],
-      onDidOpenTextDocument: register,
-      onDidChangeTextDocument: register,
-      onDidSaveTextDocument: register,
-      onDidCloseTextDocument: register,
-      onDidChangeConfiguration: register,
-    },
-  });
-  const context = extensionContext({
-    extensionPath: extensionDir,
-    extension: { packageJSON: manifest } as Extension<unknown>,
-  });
+test("the program the manifest names starts, and completion works when pcm-lint cannot run", async () => {
+  const editor = fakeEditor({ "pcm.lint.path": path.join(extensionDir, "missing") });
+  const document = editor.open(Uri.parse("untitled:script"), "");
   const extension = require(path.join(extensionDir, manifest.main));
-  assert.doesNotThrow(() => extension.activate(context));
+  extension.activate(editor.context(extensionDir));
+  await eventually(() => assert.equal(editor.warnings.length, 1));
+  const items = (await editor.completions(document)) as { label: unknown }[];
+  assert.ok(items.some(({ label }) => label === "endif"));
 });
