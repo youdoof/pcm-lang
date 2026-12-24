@@ -55,7 +55,13 @@
         "editor.insertSpaces": true,
         "editor.detectIndentation": false
       }
-    }
+    },
+    "snippets": [
+      {
+        "language": "pcm",
+        "path": "./snippets/pcm.json"
+      }
+    ]
   },
   "scripts": {
     "clean": "node -e \"fs.rmSync('out', { recursive: true, force: true })\"",
