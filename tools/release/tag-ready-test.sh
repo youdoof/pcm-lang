@@ -126,7 +126,7 @@ expect_refusal "a platform fails" "CI failed. Details: gh run view 42"
 fixture
 WATCH_STATUS=0
 name="every platform passes"
-want="tag-ready: CI green on all six platforms, on master @ $(git rev-parse --short=7 HEAD)."
+want="tag-ready: CI green on all four platforms, on master @ $(git rev-parse --short=7 HEAD)."
 if out="$(bash "$script" 2>&1)" && [[ "$out" == *"$want"* && "$out" == *"CI run 42"* ]] &&
     [[ "$(cat "$STUB_STATE")" == "workflow run ci.yml "*" --ref master" ]]; then
     echo "ok   $name"

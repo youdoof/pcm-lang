@@ -33,9 +33,8 @@ jobs:
         run: make verify
 
   # Choose the platforms of this run: Linux and Windows amd64 for a branch push
-  # (`make premerge`), all six when it is dispatched (`make tag-ready`). The
-  # four others wait for the dispatch because macOS minutes cost ten times the
-  # Linux price on the private mirror.
+  # (`make premerge`), all four when it is dispatched (`make tag-ready`).
+  # The two ARM platforms wait for the dispatch, which keeps branch runs short.
   platforms:
     runs-on: ubuntu-latest
     timeout-minutes: 5

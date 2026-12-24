@@ -94,15 +94,15 @@ release-smoke:
 		go run ./cmd/acceptcheck --exe "$$pcm_fmt" --manifest tools/acceptance-fmt/manifest.json)
 
 # Push the current feature branch to the private CI mirror (remote `mirror`)
-# and wait for its full CI run, Windows included. Run before merging to master.
+# and wait for its CI run on Linux and Windows amd64. Run before merging to master.
 # Not part of `make verify`: it needs the network and the mirror remote.
 premerge:
 	@tools/premerge/premerge.sh
 
 # On a clean master that matches origin/master: fast-forward the mirror's
-# master, dispatch ci.yml there on master and wait for it to pass on all six
-# platforms: Windows, Linux and macOS, each amd64 and arm64. Prints the run id
-# and the tag command; never tags. Needs the network and the mirror remote, and
-# costs macOS minutes there, so it is not part of `make verify`.
+# master, dispatch ci.yml there on master and wait for it to pass on all four
+# platforms: Windows and Linux, each amd64 and arm64. Prints the run id and the
+# tag command; never tags. Needs the network and the mirror remote, so it is not
+# part of `make verify`.
 tag-ready:
 	@tools/release/tag-ready.sh

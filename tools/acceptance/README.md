@@ -55,8 +55,8 @@ CI (`.github/workflows/ci.yml`, on the private CI mirror) runs this suite and
 the `pcm-fmt` one on a real runner of each platform:
 
 - `make premerge` covers Linux and Windows amd64, for every feature branch.
-- `make tag-ready` covers six platforms, for the commit about to be tagged:
-  Windows, Linux and macOS, each amd64 and arm64.
+- `make tag-ready` covers four platforms, for the commit about to be tagged:
+  Windows and Linux, each amd64 and arm64.
 
 `tools/release/platforms.sh` lists the platforms and their runners. The release
 workflow (`.github/workflows/release.yml`) runs this suite again, against the

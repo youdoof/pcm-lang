@@ -15,7 +15,7 @@ concurrency:
 
 # Every job runs only in the public repository, so a tag pushed to the CI
 # mirror publishes nothing. A job that fails or is skipped skips every job that
-# needs it, so publish runs only when all six platforms and verify pass.
+# needs it, so publish runs only when all four platforms and verify pass.
 jobs:
   verify:
     if: github.repository == 'youdoof/pcm-lang'
@@ -117,13 +117,13 @@ jobs:
           PLATFORMS: ${{ needs.platforms.outputs.platforms }}
         run: go run ./cmd/releasepack --platforms "$PLATFORMS" --builds dist --out release
 
-      # Open all six archives with the tools a user has: each program must be
+      # Open all four archives with the tools a user has: each program must be
       # the exact file that passed acceptance, and executable from a .tar.gz.
       - name: Check the archives
         run: |
           (cd release && sha256sum --check --strict SHA256SUMS.txt)
-          test "$(wc -l < release/SHA256SUMS.txt)" -eq 6
-          for target in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64; do
+          test "$(wc -l < release/SHA256SUMS.txt)" -eq 4
+          for target in linux-amd64 linux-arm64; do
             opened="$RUNNER_TEMP/$target"
             mkdir "$opened"
             tar -C "$opened" -xzf "release/pcm-lint-$target.tar.gz"

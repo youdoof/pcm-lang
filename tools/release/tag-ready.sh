@@ -1,9 +1,9 @@
 #!/bin/bash
 # Run CI on the exact master commit about to be tagged: push it to the private
 # `mirror` remote if needed, dispatch ci.yml there (its push trigger ignores
-# master), and watch the run. A dispatched run covers all six platforms, macOS
-# included, and passes only when each of them does. Those minutes cost money on
-# the private mirror. Never tags and never pushes a tag.
+# master), and watch the run. A dispatched run covers all four platforms and
+# passes only when each of them does. Its minutes are billed on the private
+# mirror. Never tags and never pushes a tag.
 # Usage: make tag-ready (on a clean master that matches origin/master).
 set -euo pipefail
 name=tag-ready
@@ -56,11 +56,11 @@ find_new_run() {
 run="$(poll_run find_new_run)"
 [ -n "$run" ] || refuse "no dispatched CI run for $sha on $repo after 60s."
 
-echo "tag-ready: watching $repo run $run on six platforms for master @ ${sha:0:7}"
+echo "tag-ready: watching $repo run $run on four platforms for master @ ${sha:0:7}"
 watch_run "$repo" "$run"
 
 cat <<MSG
-tag-ready: CI green on all six platforms, on master @ ${sha:0:7}. For the release record:
+tag-ready: CI green on all four platforms, on master @ ${sha:0:7}. For the release record:
   CI run $run (workflow_dispatch on $repo), commit $sha
 Tag it once the go-ahead is given (this script never tags or pushes a tag):
   git tag -a vX.Y.Z -m "tag pcm-lint vX.Y.Z" $sha

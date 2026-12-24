@@ -5,8 +5,8 @@
 #
 # Usage: platforms.sh push|workflow_dispatch|all
 #   push               the two platforms `make premerge` covers
-#   workflow_dispatch  all six (`make tag-ready`)
-#   all                all six, whatever the event (release.yml)
+#   workflow_dispatch  all four (`make tag-ready`)
+#   all                all four, whatever the event (release.yml)
 #
 # `exe` is the file name suffix of a program. The labels are GitHub's standard
 # runners, which private and public repositories can both use:
@@ -16,9 +16,7 @@ set -euo pipefail
 premerge='{"goos":"linux","goarch":"amd64","runner":"ubuntu-latest","exe":""}
 {"goos":"windows","goarch":"amd64","runner":"windows-latest","exe":".exe"}'
 rest='{"goos":"linux","goarch":"arm64","runner":"ubuntu-24.04-arm","exe":""}
-{"goos":"windows","goarch":"arm64","runner":"windows-11-arm","exe":".exe"}
-{"goos":"darwin","goarch":"amd64","runner":"macos-26-intel","exe":""}
-{"goos":"darwin","goarch":"arm64","runner":"macos-26","exe":""}'
+{"goos":"windows","goarch":"arm64","runner":"windows-11-arm","exe":".exe"}'
 
 case "${1:-}" in
 push) list="$premerge" ;;
