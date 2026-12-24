@@ -2,26 +2,11 @@ import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import type * as vscode from "vscode";
 import { completeNames } from "../src/completion";
-import { extensionContext, textDocument, useVscode } from "./support/vscode";
+import { registeredProvider } from "./support/provider";
+import { textDocument } from "./support/vscode";
 
 /** Starts the feature and returns what it registers with VS Code. */
-function register(): { selector: unknown; provider: vscode.CompletionItemProvider; triggers: string[] } {
-  const registered: ReturnType<typeof register>[] = [];
-  const registration = { dispose() {} };
-  useVscode({
-    languages: {
-      registerCompletionItemProvider: (selector, provider, ...triggers) => {
-        registered.push({ selector, provider, triggers });
-        return registration;
-      },
-    },
-  });
-  const context = extensionContext();
-  completeNames(context);
-  assert.deepEqual(context.subscriptions, [registration]);
-  assert.equal(registered.length, 1);
-  return registered[0]!;
-}
+const register = () => registeredProvider<vscode.CompletionItemProvider>("registerCompletionItemProvider", completeNames);
 
 /** Returns what is offered at the | in the text. */
 function offered(text: string): vscode.CompletionItem[] {
@@ -56,7 +41,7 @@ test("completion is for PCM files, and a dot asks for it", () => {
   assert.deepEqual(triggers, ["."]);
 });
 
-test("the documented vocabulary is offered", () => {
+test("the vocabulary is offered", () => {
   const got = labels("|");
   const words = "if then else endif for to step next repeat until selectCase case is caseElse endSelect goto";
   for (const name of [...words.split(" "), "and", "or", "not", "true", "false", "pi", "sin", "getActual", "getActualCurvePoint"]) {

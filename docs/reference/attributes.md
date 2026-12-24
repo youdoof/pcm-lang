@@ -10,7 +10,7 @@ An attribute is a named part of a value, written after a dot: `getActual("CheckB
 - **Evidence status** uses the [evidence labels](README.md#evidence-labels). Every row is **Documented**: the manual gives the name, and no run on an installed build is recorded here.
 - **Manual citation** names the section and printed page of the CALYPSO 2021 PCM manual.
 - **Notes** records what the manual leaves unclear. A dash means there is nothing to add.
-- **The generator reads this page.** `cmd/catalogen` checks every row and refuses a function that the built-in functions page does not list.
+- **The generator reads this page.** `cmd/catalogen` checks every row and refuses a function that the built-in functions page does not list. It builds the VS Code extension's highlighting grammar and completion data from the tables, and a Go test fails when those files are out of date. Run `make generate` after editing the page.
 
 A name CALYPSO accepts but the manual does not give as an attribute is not here. Names the manual passes as quoted text are not attributes either, such as `"Radius"` in `getActualCurvePointCoord` (p. 1-91) and `"inTolerance"` in `inspectionToleranceState` (p. 1-97).
 

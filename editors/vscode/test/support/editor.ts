@@ -1,6 +1,6 @@
 import * as assert from "node:assert/strict";
 import * as timers from "node:timers/promises";
-import type * as vscode from "vscode";
+import * as vscode from "vscode";
 import { manifest } from "./manifest";
 import { extensionContext, textDocument, useVscode } from "./vscode";
 
@@ -21,6 +21,12 @@ export async function eventually(check: () => void): Promise<void> {
     await delay(5);
   }
 }
+
+/** Settings that make Node stand in for pcm-lint: given "-" it runs the document's text as a program. */
+export const node = { "pcm.lint.path": process.execPath };
+
+/** The address of a new file that has never been saved. */
+export const untitled = (name: string) => vscode.Uri.parse(`untitled:${name}`);
 
 /** An event a test fires itself. */
 function eventSource<T>() {

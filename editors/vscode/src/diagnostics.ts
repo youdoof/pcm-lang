@@ -62,7 +62,7 @@ export function showFindings(context: vscode.ExtensionContext): void {
   };
 
   const checkUnlessOff = (document: vscode.TextDocument) => {
-    if (isPcmFile(document) && runSetting(document) !== "off") {
+    if (isEditablePcm(document) && runSetting(document) !== "off") {
       check(document);
     }
   };
@@ -76,12 +76,12 @@ export function showFindings(context: vscode.ExtensionContext): void {
     { dispose: () => checks.forEach((controller) => controller.abort()) },
     vscode.workspace.onDidOpenTextDocument(checkUnlessOff),
     vscode.workspace.onDidChangeTextDocument(({ document }) => {
-      if (isPcmFile(document) && runSetting(document) === "onType") {
+      if (isEditablePcm(document) && runSetting(document) === "onType") {
         check(document, typingPause);
       }
     }),
     vscode.workspace.onDidSaveTextDocument((document) => {
-      if (isPcmFile(document) && runSetting(document) === "onSave") {
+      if (isEditablePcm(document) && runSetting(document) === "onSave") {
         check(document);
       }
     }),
@@ -97,10 +97,10 @@ export function showFindings(context: vscode.ExtensionContext): void {
 }
 
 /**
- * Whether the document is a PCM file someone may edit. Read-only sources, such
+ * Whether the document is PCM that someone may edit, saved or not. Read-only sources, such
  * as the older version in a Git comparison, are not.
  */
-function isPcmFile(document: vscode.TextDocument): boolean {
+function isEditablePcm(document: vscode.TextDocument): boolean {
   const { scheme } = document.uri;
   return (
     document.languageId === "pcm" &&

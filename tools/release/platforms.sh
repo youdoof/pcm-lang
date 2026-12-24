@@ -4,7 +4,8 @@
 # from here.
 #
 # Usage: platforms.sh push|workflow_dispatch|all
-#   push               the two platforms `make premerge` covers
+#   push               the two platforms `make premerge` covers; the check of
+#                      the VS Code extension covers only these on every run
 #   workflow_dispatch  all four (`make tag-ready`)
 #   all                all four, whatever the event (release.yml)
 #

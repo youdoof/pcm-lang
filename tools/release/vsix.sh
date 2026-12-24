@@ -22,13 +22,10 @@ trap 'rm -rf "$stage"' EXIT
 
 # Copy what vsce should see. cmd/vsixcheck below finds anything forgotten.
 mkdir -p "$stage/images" "$stage/out"
-cp "$root/LICENSE" "$extension/package.json" "$extension/language-configuration.json" "$stage"
+cp "$root/LICENSE" "$extension/README.md" "$extension/package.json" "$extension/language-configuration.json" "$stage"
 cp "$extension/images/icon.png" "$stage/images"
 cp -r "$extension/snippets" "$extension/syntaxes" "$stage"
 cp -r "$extension/out/src" "$stage/out"
-if [ -f "$extension/README.md" ]; then
-    cp "$extension/README.md" "$stage"
-fi
 
 targets="$(node -e 'for (const p of JSON.parse(process.argv[1])) console.log(p.goos, p.goarch, p.exe)' "$platforms")"
 while read -r goos goarch exe; do

@@ -34,6 +34,12 @@ check "another event is refused" \
     "platforms: no platforms for 'schedule'; use push, workflow_dispatch or all.
 exit 1" "$(platforms schedule)"
 
+# The workflows take their runners from platforms.sh. Only the jobs that need no
+# particular platform name one, and it is ubuntu-latest.
+check "no workflow lists runners itself" "" \
+    "$(cd "$here/../../.github/workflows" && grep -nE '(windows|macos|ubuntu)-([0-9]|latest)' *.yml |
+        grep -vE 'runs-on: ubuntu-latest$' || true)"
+
 # --- check-runner.sh: the runner is the platform its job names. RUNNER_OS and
 # RUNNER_ARCH are GitHub's variables; the stub stands in for the Go toolchain.
 mkdir "$tmp/bin"

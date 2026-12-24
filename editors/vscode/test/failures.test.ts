@@ -4,15 +4,11 @@ import * as path from "node:path";
 import { test } from "node:test";
 import { Uri } from "vscode";
 import { showFindings } from "../src/diagnostics";
-import { eventually, fakeEditor } from "./support/editor";
+import { eventually, fakeEditor, node, untitled } from "./support/editor";
 import { temporaryFolder } from "./support/pcm-lint";
 
 const folder = temporaryFolder();
-const untitled = (name: string) => Uri.parse(`untitled:${name}`);
 
-// Node stands in for a pcm-lint of the test's own making: given "-" it runs
-// the document's text as a program.
-const node = { "pcm.lint.path": process.execPath };
 const finds = 'console.log("-:1: error: Made up. [zero-step]"); process.exitCode = 1;';
 const crashes = 'console.error("What went wrong"); process.exitCode = 3;';
 
