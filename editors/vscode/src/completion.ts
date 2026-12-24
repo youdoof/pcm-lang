@@ -7,7 +7,7 @@ import { type Attribute, type BuiltInFunction, vocabulary, type Word } from "./v
  * No item sets a sortText: its label sorts it above VS Code's entry for a
  * snippet of the same name, which sorts as "z-" and the prefix.
  */
-export function completion(context: vscode.ExtensionContext): void {
+export function completeNames(context: vscode.ExtensionContext): void {
   context.subscriptions.push(vscode.languages.registerCompletionItemProvider("pcm", { provideCompletionItems }, "."));
 }
 

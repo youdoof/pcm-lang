@@ -1,7 +1,7 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import type * as vscode from "vscode";
-import { completion } from "../src/completion";
+import { completeNames } from "../src/completion";
 import { extensionContext, textDocument, useVscode } from "./support/vscode";
 
 /** Starts the feature and returns what it registers with VS Code. */
@@ -17,7 +17,7 @@ function register(): { selector: unknown; provider: vscode.CompletionItemProvide
     },
   });
   const context = extensionContext();
-  completion(context);
+  completeNames(context);
   assert.deepEqual(context.subscriptions, [registration]);
   assert.equal(registered.length, 1);
   return registered[0]!;
