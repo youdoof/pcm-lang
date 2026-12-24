@@ -1,6 +1,6 @@
 #!/bin/bash
 # Print the platforms a workflow run builds and tests, as one line of JSON for
-# a job matrix. This is the only list of platforms and runner labels.
+# a job matrix. ci.yml takes its platforms and runner labels from here.
 #
 # Usage: platforms.sh push|workflow_dispatch|all
 #   push               the two platforms `make premerge` covers
