@@ -110,52 +110,52 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `confirm` | — | — | Dialog and output | “PCM functions: Input and output” (p. 1-66) | Documented | — |
-| `display` | — | — | Dialog and output | “PCM functions: Input and output” (p. 1-67) | Documented | — |
-| `inquireList` | — | — | Dialog and output | “PCM functions: Input and output” (p. 1-67) | Documented | — |
-| `inquireNumber` | — | — | Dialog and output | “PCM functions: Input and output” (p. 1-68) | Documented | — |
-| `inquireParameterList` | — | — | Dialog and output | “PCM functions: Input and output” (p. 1-69) | Documented | — |
-| `inquirePasswordText` | — | — | Dialog and output | “PCM functions: Input and output” (p. 1-69) | Documented | — |
-| `inquireText` | — | — | Dialog and output | “PCM functions: Input and output” (p. 1-69) | Documented | — |
-| `list` | — | — | List | “PCM functions: Input and output” (p. 1-70) | Documented | — |
-| `message` | — | — | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Observed in CALYPSO | Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). |
-| `print` | — | — | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Documented | — |
-| `redrawCAD` | — | — | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Documented | — |
+| `confirm` | `confirm(question)` | Shows a yes-or-no question and returns true for Yes and false for No. | Dialog and output | “PCM functions: Input and output” (p. 1-66) | Documented | — |
+| `display` | `display(text)` | Shows text in a window without stopping the CNC run. | Dialog and output | “PCM functions: Input and output” (p. 1-67) | Documented | Three texts are commands instead (p. 1-67): `#displayCLOSE` closes all of these windows, `#displayOFF` ignores further `display` calls, and `#displayON` allows them again. |
+| `inquireList` | `inquireList(title, item, ...)` | Shows a menu and returns the text of the chosen item. | Dialog and output | “PCM functions: Input and output” (p. 1-67) | Documented | The manual’s example (p. 1-68) ends the list with a comma, which its syntax line does not have. |
+| `inquireNumber` | `inquireNumber(text, ...)` | Asks for a number in a dialog and returns it. | Dialog and output | “PCM functions: Input and output” (p. 1-68) | Documented | `cr()` between two texts breaks the line. The manual’s syntax lines (p. 1-68) list only texts and `cr()`, but its examples also pass a number variable. |
+| `inquireParameterList` | `inquireParameterList(parameterName, comment, ...)` | Lets the user enter several parameters in one list. | Dialog and output | “PCM functions: Input and output” (p. 1-69) | Documented | Repeat the two together: a parameter name, then its comment, both as text. The dialog opens when the user selects the line in the settings and chooses **Calculate**. |
+| `inquirePasswordText` | `inquirePasswordText(title)` | Asks for text in a dialog that masks the input, and returns the text. | Dialog and output | “PCM functions: Input and output” (p. 1-69) | Documented | — |
+| `inquireText` | `inquireText(text, ...)` | Asks for text in a dialog and returns it. | Dialog and output | “PCM functions: Input and output” (p. 1-69) | Documented | `cr()` between two texts breaks the line. |
+| `list` | `list(value, ...)` | List of the given values. | List | “PCM functions: Input and output” (p. 1-70) | Documented | The syntax line (p. 1-70) names features as the values; other examples also list numbers (p. 1-11) and variables (p. 1-60). |
+| `message` | `message(value, ...)` | Shows one or more values in a message on the screen. | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Observed in CALYPSO | Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). `cr()` as a value breaks the line. |
+| `print` | `print(value, ...)` | Prints one or more values in the printout. | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Documented | The manual’s syntax line and second example separate the values with semicolons (p. 1-70), but its other examples use commas (pp. 1-40, 1-47), as does its general rule for parameters (p. 1-60). The call works only while the print command is activated in the PCM test settings. |
+| `redrawCAD` | `redrawCAD()` | Recalculates all features and updates the CAD window. | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Documented | — |
 
 ## File commands
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `addToFile` | — | — | File | “PCM functions: File commands” (p. 1-71) | Observed in CALYPSO | — |
+| `addToFile` | `addToFile(fileName, value, ...)` | Adds a line to a file, and creates the file if it does not exist. | File | “PCM functions: File commands” (p. 1-71) | Observed in CALYPSO | — |
 | `addToFileUtf8` | — | — | File | — | Neither label | — |
-| `copyFile` | — | — | File | “PCM functions: File commands” (p. 1-71) | Observed in CALYPSO | — |
-| `deleteFile` | — | — | File | “PCM functions: File commands” (p. 1-71) | Observed in CALYPSO | — |
-| `directoryPath` | — | — | File | “PCM functions: File commands” (p. 1-71) | Documented | — |
-| `exportCharacteristicsHierarchy` | — | — | File | “PCM functions: File commands” (p. 1-72) | Documented | — |
+| `copyFile` | `copyFile(fileName, copyName)` | Copies a file, and overwrites a file that already has the new name. | File | “PCM functions: File commands” (p. 1-71) | Observed in CALYPSO | — |
+| `deleteFile` | `deleteFile(fileName)` | Deletes a file. | File | “PCM functions: File commands” (p. 1-71) | Observed in CALYPSO | — |
+| `directoryPath` | `directoryPath(directoryName)` | Path of a CALYPSO directory, given its symbolic name. | File | “PCM functions: File commands” (p. 1-71) | Documented | The manual lists the names, such as `actuals`, `results` and `workarea` (p. 1-72), without quotes and gives no example call. |
+| `exportCharacteristicsHierarchy` | `exportCharacteristicsHierarchy()` | Writes all characteristics of the measurement plan to a text file, indented by group. | File | “PCM functions: File commands” (p. 1-72) | Documented | The file is always `cfHierarchy.txt` in the measurement plan directory. |
 | `exportFrequencyParameters` | — | — | File | — | Neither label | — |
-| `exportPoints` | — | — | File | “PCM functions: File commands” (p. 1-72) | Documented | — |
-| `fileExists` | — | — | File | “PCM functions: File commands” (p. 1-73) | Documented | — |
-| `generateTableColumn` | — | — | File | “PCM functions: File commands” (p. 1-73) | Documented | — |
-| `getActualInspectionDir` | — | — | File | “PCM functions: File commands” (p. 1-73) | Documented | — |
-| `getRESULTS` | — | — | File | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96) | Observed in CALYPSO | — |
-| `getWD` | — | — | File | “PCM functions: File commands” (p. 1-73) | Observed in CALYPSO | — |
-| `readCTFile` | — | — | File | “PCM functions: File commands” (p. 1-73) | Documented | — |
-| `readListFile` | — | — | File | “PCM functions: File commands” (p. 1-74) | Documented | — |
-| `readPCMFile` | — | — | File | “PCM functions: File commands” (p. 1-74) | Documented | — |
-| `readUserAttributes` | — | — | File | “PCM functions: File commands” (p. 1-75) | Documented | — |
-| `renameFile` | — | — | File | “PCM functions: File commands” (p. 1-75) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
-| `runPCMFile` | — | — | File | “PCM functions: File commands” (p. 1-75) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
-| `saveViewToFile` | — | — | File | “PCM functions: File commands” (p. 1-76) | Documented | — |
-| `selectFileDialog` | — | — | File | “PCM functions: File commands” (p. 1-76) | Documented | — |
-| `waitForFile` | — | — | File | “PCM functions: File commands” (p. 1-77) | Documented | — |
-| `writeActualsToFile` | — | — | File | “PCM functions: File commands” (p. 1-78) | Documented | — |
-| `writeActualsToVDA` | — | — | File | “PCM functions: File commands” (p. 1-79) | Documented | — |
-| `writeBliskFinishFile` | — | — | File | “PCM functions: File commands” (p. 1-80) | Documented | — |
-| `writeBliskStartFile` | — | — | File | “PCM functions: File commands” (p. 1-80) | Documented | — |
-| `writeCurveDistanceAsPlaneToFile` | — | — | File | “PCM functions: File commands” (p. 1-80) | Documented | — |
-| `writeDiffCoordSysToFile` | — | — | File | “PCM functions: File commands” (p. 1-81) | Documented | — |
-| `writePointsCloudToFile` | — | — | File | “PCM functions: File commands” (p. 1-82) | Documented | — |
-| `writeUserAttributes` | — | — | File | “PCM functions: File commands” (p. 1-82) | Documented | — |
+| `exportPoints` | `exportPoints(feature, fileName)` | Exports the points of a feature to a file. | File | “PCM functions: File commands” (p. 1-72) | Documented | The feature’s own export settings decide the format and content. |
+| `fileExists` | `fileExists(fileName)` | Whether a file exists. | File | “PCM functions: File commands” (p. 1-73) | Documented | — |
+| `generateTableColumn` | `generateTableColumn(column, functionName)` | Adds a column to the characteristics table file and fills it with the results of a PCM function. | File | “PCM functions: File commands” (p. 1-73) | Documented | The syntax line (p. 1-73) shows no quotes; the examples pass both values as text (p. 1-55). |
+| `getActualInspectionDir` | `getActualInspectionDir()` | Directory of the current measurement plan. | File | “PCM functions: File commands” (p. 1-73) | Documented | — |
+| `getRESULTS` | `getRESULTS()` | Directory that holds the results of the measurement plan. | File | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96) | Observed in CALYPSO | — |
+| `getWD` | `getWD()` | Current directory. | File | “PCM functions: File commands” (p. 1-73) | Observed in CALYPSO | — |
+| `readCTFile` | `readCTFile(fileName)` | Imports a CT data set. | File | “PCM functions: File commands” (p. 1-73) | Documented | Needs the Metrotomography option. |
+| `readListFile` | `readListFile(fileName)` | List made from the lines of a text file. | File | “PCM functions: File commands” (p. 1-74) | Documented | The example on p. 1-74 writes the file name without quotes; the one on p. 1-55 passes it as text. |
+| `readPCMFile` | `readPCMFile(fileName, ...)` | Reads in a PCM file, whose parameters replace current ones of the same name. | File | “PCM functions: File commands” (p. 1-74) | Documented | Several values are joined into one file name. The manual’s examples (p. 1-74) have blanks inside the quoted names, and the second one has no backslash after `c:`. |
+| `readUserAttributes` | `readUserAttributes(fileName)` | Reads characteristic attributes from a tab-separated text file. | File | “PCM functions: File commands” (p. 1-75) | Documented | — |
+| `renameFile` | `renameFile(oldName, newName)` | Renames a file. | File | “PCM functions: File commands” (p. 1-75) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
+| `runPCMFile` | `runPCMFile(fileName)` | Runs the PCM commands in a text file and returns 0 on success or 9999 on an error. | File | “PCM functions: File commands” (p. 1-75) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). The manual first says that a missing file stops the CNC run, then that the result is 9999 when the file does not exist (p. 1-76). Needs the PCM Technology option. |
+| `saveViewToFile` | `saveViewToFile(viewName, fileName)` | Saves a stored CAD view as a JPEG file. | File | “PCM functions: File commands” (p. 1-76) | Documented | The manual’s text says the file takes the view’s name, but its syntax line has a separate file name (p. 1-76). |
+| `selectFileDialog` | `selectFileDialog([directory], [filter], [title], [returnMode])` | Opens a file selection dialog and returns the chosen file. | File | “PCM functions: File commands” (p. 1-76) | Documented | Each parameter can only follow the one before it. `directory` is a path or a symbolic name (p. 1-77); left blank, it is the measurement plan directory. `returnMode` 0 or blank returns the full path, 1 the file name, 2 the directory and 3 a file object, which can be read with `.head`, `.tail` and `.asString`. The manual’s syntax line closes the parenthesis too early, after `directory name`. |
+| `waitForFile` | `waitForFile(fileName, [message], [showName], [timeout], [reportText], [checkDirectory])` | Stops the run until a file is available, a waiting time is over or the directory proves missing. | File | “PCM functions: File commands” (p. 1-77) | Documented | The manual brackets the last five parameters together, as one optional group (p. 1-78). `showName` and `checkDirectory` are 0 for no and 1 for yes; `timeout` is in seconds. Returns 0 when the file is available, 1 when the time is over and 2 when the directory does not exist. |
+| `writeActualsToFile` | `writeActualsToFile([characteristic], [surfacePoints], [alignment], fileName)` | Saves filtered actual values to a file and returns whether that worked. | File | “PCM functions: File commands” (p. 1-78) | Documented | `alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. A Curve Form characteristic takes only `characteristic` and `fileName`, and always gives surface points (p. 1-79). |
+| `writeActualsToVDA` | `writeActualsToVDA([characteristic], [surfacePoints], [alignment], fileName)` | Saves filtered actual values to a file in VDA format and returns whether that worked. | File | “PCM functions: File commands” (p. 1-79) | Documented | `alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. One of the manual’s short forms (p. 1-79) puts the comma after `characteristic` outside the brackets, unlike its syntax line. |
+| `writeBliskFinishFile` | `writeBliskFinishFile(bliskName)` | Writes the finish file for BLADE PRO. | File | “PCM functions: File commands” (p. 1-80) | Documented | The file is `bliskfinish.xml`. Use the same `bliskName` as in `writeBliskStartFile`, and call it in the postsettings. |
+| `writeBliskStartFile` | `writeBliskStartFile(bliskName)` | Writes the start file for BLADE PRO. | File | “PCM functions: File commands” (p. 1-80) | Documented | The file is `bliskstartup.xml`. Use the same `bliskName` as in `writeBliskFinishFile`, and call it in the presettings. |
+| `writeCurveDistanceAsPlaneToFile` | `writeCurveDistanceAsPlaneToFile(characteristic, axis, fileName)` | Writes the distances between two curves to a file as the points of a virtual plane. | File | “PCM functions: File commands” (p. 1-80) | Documented | `axis` is 1, 2 or 3 for X, Y or Z. |
+| `writeDiffCoordSysToFile` | `writeDiffCoordSysToFile([name1], [index1], [actual1], name2, [index2], [actual2], fileName)` | Writes the difference matrix of two coordinate systems to a file. | File | “PCM functions: File commands” (p. 1-81) | Documented | `index1` and `actual1` can only follow `name1`; without `name1`, the base alignment is used. An index is the loop index, by default the current one. `actual1` and `actual2` are `true` (the default) for the actual system and `false` for the nominal one. The manual’s table prints `actual1` as `Actual` (p. 1-82). |
+| `writePointsCloudToFile` | `writePointsCloudToFile([pointCloud], fileName)` | Writes the points of a point cloud to a session file. | File | “PCM functions: File commands” (p. 1-82) | Documented | Without `pointCloud`, the current feature is used, which only makes sense in the postsettings of a point cloud. |
+| `writeUserAttributes` | `writeUserAttributes([fileName], [attribute], ...)` | Writes characteristic attributes with their values to a tab-separated text file. | File | “PCM functions: File commands” (p. 1-82) | Documented | With no parameters, it writes all attributes to `userattributes.txt` in the measurement plan directory. The manual describes `attribute` only after a `fileName`, although its syntax line brackets the two separately (p. 1-82). |
 
 ## Measurement-specific and measurement plan-specific functions
 
@@ -277,41 +277,41 @@ None of these names is documented anywhere in the manual.
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `actCalypsoWindowName` | — | — | System | “PCM functions: System Commands” (p. 1-119) | Documented | — |
-| `closeSocket` | — | — | System | “PCM functions: System Commands” (p. 1-119) | Documented | — |
-| `date` | — | — | System | “PCM functions: System Commands” (p. 1-120) | Documented | — |
-| `dateAndTime` | — | — | System | “PCM functions: System Commands” (p. 1-120) | Observed in CALYPSO | — |
-| `dateInNumbers` | — | — | System | “PCM functions: System Commands” (p. 1-120) | Documented | — |
-| `expandCalypso` | — | — | System | “PCM functions: System Commands” (p. 1-120) | Documented | — |
-| `facsIsActive` | — | — | System | “PCM functions: System Commands” (p. 1-120) | Documented | — |
-| `language` | — | — | System | “PCM functions: System Commands” (p. 1-120) | Documented | — |
-| `millisecondClockValue` | — | — | System | “PCM functions: System Commands” (p. 1-120) | Documented | — |
+| `actCalypsoWindowName` | `actCalypsoWindowName()` | Name of the CALYPSO window in Windows. | System | “PCM functions: System Commands” (p. 1-119) | Documented | The manual’s syntax line has no parentheses (p. 1-119); they are written here as for every other call. |
+| `closeSocket` | `closeSocket()` | Closes the channel through which another application reads CALYPSO data. | System | “PCM functions: System Commands” (p. 1-119) | Documented | Used with `openSocket` and `systemCallForResultAccess`. |
+| `date` | `date()` | Current date, written in the format of the country’s language. | System | “PCM functions: System Commands” (p. 1-120) | Documented | — |
+| `dateAndTime` | `dateAndTime()` | Current system date and time as text. | System | “PCM functions: System Commands” (p. 1-120) | Observed in CALYPSO | — |
+| `dateInNumbers` | `dateInNumbers()` | Current date in figures. | System | “PCM functions: System Commands” (p. 1-120) | Documented | The manual calls the result numerical values, but its example shows one text, `12/07/03` (p. 1-120). |
+| `expandCalypso` | `expandCalypso()` | Maximizes the CALYPSO window again or brings it to the front. | System | “PCM functions: System Commands” (p. 1-120) | Documented | The manual’s syntax line has no parentheses (p. 1-120); they are written here as for every other call. |
+| `facsIsActive` | `facsIsActive()` | Whether FACS is active. | System | “PCM functions: System Commands” (p. 1-120) | Documented | — |
+| `language` | `language()` | Abbreviation of the language set for the CALYPSO user interface. | System | “PCM functions: System Commands” (p. 1-120) | Documented | The manual’s syntax line has a stray degree sign before the name; its example does not (p. 1-120). |
+| `millisecondClockValue` | `millisecondClockValue()` | Current value of the CALYPSO millisecond counter. | System | “PCM functions: System Commands” (p. 1-120) | Documented | — |
 | `minimumLengthOfNumber` | — | — | System | — | Neither label | — |
-| `openSocket` | — | — | System | “PCM functions: System Commands” (p. 1-121) | Documented | — |
-| `systemCall` | — | — | System | “PCM functions: System Commands” (p. 1-121) | Documented | — |
-| `systemCallForResultAccess` | — | — | System | “PCM functions: System Commands” (p. 1-121) | Documented | — |
-| `systemCallIcon` | — | — | System | “PCM functions: System Commands” (p. 1-122) | Documented | — |
-| `systemCallWithWait` | — | — | System | “PCM functions: System Commands” (p. 1-122) | Documented | — |
-| `time` | — | — | System | “PCM functions: System Commands” (p. 1-123) | Documented | — |
-| `timeInSeconds` | — | — | System | “PCM functions: System Commands” (p. 1-123) | Documented | — |
-| `wait` | — | — | System | “PCM functions: System Commands” (p. 1-123) | Documented | — |
+| `openSocket` | `openSocket()` | Opens the channel through which another application reads CALYPSO data. | System | “PCM functions: System Commands” (p. 1-121) | Documented | Used with `systemCallForResultAccess` and `closeSocket`. |
+| `systemCall` | `systemCall(fileName)` | Runs an executable file while CALYPSO carries on. | System | “PCM functions: System Commands” (p. 1-121) | Documented | — |
+| `systemCallForResultAccess` | `systemCallForResultAccess(command)` | Runs a command and waits for it, while the started application can read CALYPSO data. | System | “PCM functions: System Commands” (p. 1-121) | Documented | Use it between `openSocket` and `closeSocket`. |
+| `systemCallIcon` | `systemCallIcon(fileName)` | Runs an executable file, minimized to an icon, and waits until it has finished. | System | “PCM functions: System Commands” (p. 1-122) | Documented | — |
+| `systemCallWithWait` | `systemCallWithWait(fileName)` | Runs an executable file in a program window and waits until it has finished. | System | “PCM functions: System Commands” (p. 1-122) | Documented | — |
+| `time` | `time()` | Current time. | System | “PCM functions: System Commands” (p. 1-123) | Documented | — |
+| `timeInSeconds` | `timeInSeconds()` | Current time in seconds. | System | “PCM functions: System Commands” (p. 1-123) | Documented | The manual’s example shows the result as text, `"35246"`, and does not say when the count starts (p. 1-123). |
+| `wait` | `wait(seconds)` | Stops the measurement plan run for a number of seconds. | System | “PCM functions: System Commands” (p. 1-123) | Documented | — |
 
 ## Protocol and custom printout
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `defineProtocol` | — | — | Protocol | “PCM functions: Output in printout” (p. 1-129) | Documented | — |
-| `getRecHdForFil` | — | — | Protocol | “PCM functions: Custom printout” (p. 1-123) | Documented | — |
-| `getRecordHead` | — | — | Protocol | “PCM functions: Custom printout” (p. 1-123) | Documented | — |
-| `getRecordHeadM` | — | — | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | — |
+| `defineProtocol` | `defineProtocol(parameter, value, ...)` | Sets one output property of the printout. | Protocol | “PCM functions: Output in printout” (p. 1-129) | Documented | Only the parameter `#medium` takes several values (p. 1-129). |
+| `getRecHdForFil` | `getRecHdForFil(variable)` | Value of a printout header variable, with characters unsuitable for file names replaced. | Protocol | “PCM functions: Custom printout” (p. 1-123) | Documented | — |
+| `getRecordHead` | `getRecordHead(variable)` | Value of a printout header variable. | Protocol | “PCM functions: Custom printout” (p. 1-123) | Documented | — |
+| `getRecordHeadM` | `getRecordHeadM(variable)` | Value of a printout header variable for the corresponding measurement. | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | The manual does not say which measurement that is (p. 1-124). |
 | `getRecordHeadUnchanged` | — | — | Protocol | — | Neither label | — |
-| `presentationOff` | — | — | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | — |
-| `presentationOn` | — | — | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | — |
-| `setElementsForProtocol` | — | — | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | — |
-| `setProtocolOutput` | — | — | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | — |
-| `setProtocolSetting` | — | — | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | — |
-| `setRecordHead` | — | — | Protocol | “PCM functions: Conditions/Loops” (p. 1-125) | Documented | — |
-| `setViewsForProtocol` | — | — | Protocol | “PCM functions: Conditions/Loops” (p. 1-125) | Documented | — |
+| `presentationOff` | `presentationOff()` | Switches off the custom printout. | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | — |
+| `presentationOn` | `presentationOn()` | Switches on the custom printout. | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | — |
+| `setElementsForProtocol` | `setElementsForProtocol()` | Sets which characteristics are printed. | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | The manual’s syntax line has neither parentheses nor parameters (p. 1-124), and the text does not say how to name the characteristics. It refers to a command `displayGraphicsWhileSelection` that it explains nowhere. |
+| `setProtocolOutput` | `setProtocolOutput(printoutType, output)` | Sets whether a type of printout is listed or printed, overriding the CNC start settings. | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | `output` is `list` or `print`, as text. |
+| `setProtocolSetting` | `setProtocolSetting(setting, value)` | Sets the output format or an attached page of the custom printout. | Protocol | “PCM functions: Custom printout” (p. 1-124) | Documented | `setting` is `outputFormat` or `userDefinedPages`, as text (p. 1-125). |
+| `setRecordHead` | `setRecordHead(variable, value)` | Sets the value of a printout header variable. | Protocol | “PCM functions: Custom printout” (p. 1-125) | Documented | — |
+| `setViewsForProtocol` | `setViewsForProtocol(viewName, ...)` | Sets which CAD views appear in the printout. | Protocol | “PCM functions: Custom printout” (p. 1-125) | Documented | — |
 
 ## CAD functions
 
