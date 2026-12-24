@@ -42,6 +42,12 @@
         "scopeName": "source.pcm",
         "path": "./syntaxes/pcm.tmLanguage.json"
       }
+    ],
+    "snippets": [
+      {
+        "language": "pcm",
+        "path": "./snippets/pcm.json"
+      }
     ]
   },
   "scripts": {

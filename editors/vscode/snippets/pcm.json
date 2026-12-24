@@ -1,0 +1,70 @@
+{
+  "if block": {
+    "prefix": "if",
+    "description": "Run lines only when a condition is true.",
+    "body": [
+      "if ${1:condition} then",
+      "\t$0",
+      "endif"
+    ]
+  },
+  "if block with else": {
+    "prefix": "ifelse",
+    "description": "Run some lines when a condition is true, and others when it is false.",
+    "body": [
+      "if ${1:condition} then",
+      "\t$2",
+      "else",
+      "\t$0",
+      "endif"
+    ]
+  },
+  "for loop": {
+    "prefix": "for",
+    "description": "Repeat lines, counting up by 1.",
+    "body": [
+      "for ${1:i} = ${2:1} to ${3:count}",
+      "\t$0",
+      "next $1"
+    ]
+  },
+  "for loop with step": {
+    "prefix": "forstep",
+    "description": "Repeat lines, counting by a chosen increment.",
+    "body": [
+      "for ${1:i} = ${2:1} to ${3:count} step ${4:1}",
+      "\t$0",
+      "next $1"
+    ]
+  },
+  "repeat loop": {
+    "prefix": "repeat",
+    "description": "Repeat lines at least once, until a condition is true.",
+    "body": [
+      "repeat",
+      "\t$0",
+      "until ${1:condition}"
+    ]
+  },
+  "selectCase block": {
+    "prefix": "selectCase",
+    "description": "Choose the lines to run by comparing one value with each case.",
+    "body": [
+      "selectCase ${1:value}",
+      "\tcase ${2:1}",
+      "\t\t$3",
+      "\tcaseElse",
+      "\t\t$0",
+      "endSelect"
+    ]
+  },
+  "function definition": {
+    "prefix": "function",
+    "description": "Define a function of your own and the value it returns.",
+    "body": [
+      "defineFunctionStart(\"${1:NAME}\")",
+      "\t$0",
+      "defineFunctionEnd(${2:result})"
+    ]
+  }
+}
