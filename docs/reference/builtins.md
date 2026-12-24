@@ -226,41 +226,41 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | `calculateRotosAngles` | — | — | CMM and travel | — | Neither label | — |
-| `cmmCanUseNavigator` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-109) | Documented | — |
-| `cncBreak` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-109) | Documented | — |
-| `displayPositionCMM` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-109) | Documented | — |
-| `getActualSide` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-110) | Documented | — |
-| `getCNCMode` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-110) | Documented | — |
-| `getNextStylusSystemName` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-110) | Documented | — |
-| `getPositionCMM` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-110) | Documented | — |
-| `getProbe` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-110) | Documented | — |
-| `getProbeRadiusFromActual` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-111) | Documented | — |
-| `getRTData` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-112) | Documented | — |
-| `getRTOffset` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-113) | Documented | — |
-| `getRTPosition` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-113) | Documented | — |
-| `getRTPositionCMM` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-113) | Documented | — |
-| `getRackAssignment` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-112) | Documented | — |
+| `cmmCanUseNavigator` | `cmmCanUseNavigator()` | Whether the VAST navigator option can be used. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-109) | Documented | True for a suitable CMM when the option is available or CALYPSO runs in simulation mode. |
+| `cncBreak` | `cncBreak()` | Stops the CNC run. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-109) | Documented | The manual says elsewhere (p. 1-25) that no printouts are generated. |
+| `displayPositionCMM` | `displayPositionCMM()` | Opens the Position window and returns the machine coordinates it last showed. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-109) | Documented | The user can set coordinates to zero in the window; the values shown after that are relative to the zero position. |
+| `getActualSide` | `getActualSide()` | Current clearance plane. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-110) | Documented | — |
+| `getCNCMode` | `getCNCMode()` | Travel mode of the CMM, manual or CNC. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-110) | Documented | The value is `"manual"` or `"cnc"`. |
+| `getNextStylusSystemName` | `getNextStylusSystemName()` | Name of the stylus system needed for the next stylus system change. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-110) | Documented | — |
+| `getPositionCMM` | `getPositionCMM()` | Current position of the probe in machine coordinates. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-110) | Documented | — |
+| `getProbe` | `getProbe([stylus], [plate]).attribute` | One property of a stylus. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-110) | Documented | The manual’s syntax line shows both names as required, but its text lets you omit the current stylus name, and its examples (p. 1-111) call `getProbe()` and `getProbe("probe_+Y")`. No example gives a plate without a stylus. |
+| `getProbeRadiusFromActual` | `getProbeRadiusFromActual(feature, [pointIndex], [featureIndex])` | Radius in mm of the stylus that measured a point of a feature. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-111) | Documented | `featureIndex` can only follow `pointIndex`. `pointIndex` is 1 by default; `featureIndex` selects a feature of a pattern. |
+| `getRTData` | `getRTData(property)` | One property of the rotary table. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-112) | Documented | `property` is a text such as `"rtId"`. The manual’s text says that the function returns data to the rotary table, but its table lists values read from it. |
+| `getRTOffset` | `getRTOffset()` | Difference between the rotary table positions in the measurement plan and in machine coordinates. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-113) | Documented | — |
+| `getRTPosition` | `getRTPosition()` | Last position of the rotary table, as a relative value. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-113) | Documented | The manual relates the value to features in the measurement plan and says that it can be set, but gives no way to set it here. |
+| `getRTPositionCMM` | `getRTPositionCMM()` | Position of the rotary table in absolute machine coordinates. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-113) | Documented | The value cannot be set. |
+| `getRackAssignment` | `getRackAssignment()` | Active rack assignment. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-112) | Documented | — |
 | `getRotosAngles` | — | — | CMM and travel | — | Neither label | — |
-| `getRunMode` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-113) | Documented | — |
-| `getTemperatureCorrection` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-113) | Documented | — |
-| `isManProbeChange` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-114) | Documented | — |
-| `lowerableRT` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-112) | Documented | — |
-| `measVolumeIlluminationOff` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-115) | Documented | — |
-| `measVolumeIlluminationOn` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-115) | Documented | — |
-| `measureMTMValue` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-115) | Documented | — |
-| `positionCMM` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-115) | Documented | — |
-| `positionRS` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-116) | Documented | — |
-| `readActualWPTemperature` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-116) | Documented | — |
-| `readWPTemperature` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-117) | Documented | — |
-| `rtAxisDefinition` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-117) | Documented | — |
-| `searchDistance` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-117) | Documented | — |
-| `setCNCMode` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-117) | Documented | — |
-| `setInspectionDrivingSpeed` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-118) | Documented | — |
-| `setMTMValue` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-118) | Documented | — |
-| `setNavigationPath` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-118) | Documented | — |
+| `getRunMode` | `getRunMode(state)` | Whether the CMM is in a given run state. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-113) | Documented | `state` is a text such as `"simulation"`. |
+| `getTemperatureCorrection` | `getTemperatureCorrection().attribute` | One property of the temperature correction. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-113) | Documented | Four of the table temperatures exist only on certain machines with a thermal bending correction option (p. 1-114). |
+| `isManProbeChange` | `isManProbeChange()` | Whether the stylus system is changed manually. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-114) | Documented | — |
+| `lowerableRT` | `lowerableRT(action)` | Raises or lowers the lowerable rotary table, or returns its status. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-114) | Documented | `action` is `"UP"`, `"DOWN"` or `"STATUS"`. Without a lowerable rotary table, the call returns 9999 (p. 1-115). The manual’s syntax line prints a stray degree sign before the name. |
+| `measVolumeIlluminationOff` | `measVolumeIlluminationOff()` | Switches off the measuring area lighting of an O-INSPECT machine. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-115) | Documented | The manual recommends using it in the parameters of a feature. |
+| `measVolumeIlluminationOn` | `measVolumeIlluminationOn()` | Switches on the measuring area lighting of an O-INSPECT machine. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-115) | Documented | The manual recommends using it in the parameters of a feature. |
+| `measureMTMValue` | `measureMTMValue()` | Measures the mass moment of inertia of the loaded rotary table. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-115) | Documented | Needs a suitable rotary table that is installed and logged in. |
+| `positionCMM` | `positionCMM(x, y, z, [axis1], [axis2], [axis3])` | Moves the probe straight to a position in machine coordinates, ignoring the clearance planes. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-115) | Documented | The manual warns of a collision risk. It brackets `axis1`, `axis2` and `axis3` together, as one optional group: the order in which the axes move, such as `"Y","Z","X"` (p. 1-116). The default order is Z, Y, X. |
+| `positionRS` | `positionRS(x, y, z, [coordinateSystem], [stylus])` | Moves the probe with a given stylus to a position in an alignment. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-116) | Documented | The manual brackets `coordinateSystem` and `stylus` together, as one optional group. The base alignment is the default. |
+| `readActualWPTemperature` | `readActualWPTemperature([sensors])` | Average current temperature of the chosen workpiece sensors, in degrees Celsius. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-116) | Documented | `sensors` is a text of sensor numbers, such as `"1+2"` or `"1,3-5"`. Without it, the sensors selected in the dialog are read. |
+| `readWPTemperature` | `readWPTemperature()` | Reads and applies the workpiece temperature now instead of just before the first feature. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-117) | Documented | Needs active temperature compensation. The manual allows it only once in a measurement plan. |
+| `rtAxisDefinition` | `rtAxisDefinition(mode)` | Overrides whether the rotary table axis is loaded or qualified. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-117) | Documented | `mode` is `"load"` or `"measure"`. |
+| `searchDistance` | `searchDistance(distance)` | Sets how far before the nominal point the probe starts to search. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-117) | Documented | `distance` is in units of 0.1 mm: `searchDistance(10.000)` sets 1 mm. It applies until it is overwritten or reset. |
+| `setCNCMode` | `setCNCMode(mode)` | Sets the travel mode of the CMM. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-117) | Documented | `mode` is `"manual"` or `"cnc"`. |
+| `setInspectionDrivingSpeed` | `setInspectionDrivingSpeed(speed)` | Sets the speed for travel between features. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-118) | Documented | `speed` is in mm/s and cannot exceed the speed set at CNC start. |
+| `setMTMValue` | `setMTMValue(inertia)` | Sets the mass moment of inertia of the loaded rotary table. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-118) | Documented | `inertia` is in kg·m². |
+| `setNavigationPath` | `setNavigationPath(direction, path)` | Sets the path to or from the transfer point of the stylus system changer. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-118) | Documented | `direction` is `"fromProbeChange"` or `"toProbeChange"`; `path` is the name of a defined path. If no path has that name, CALYPSO determines the path itself. |
 | `setRotosAngles` | — | — | CMM and travel | — | Neither label | — |
-| `setWPTemperature` | — | — | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-118) | Documented | — |
-| `stepRS` | — | — | CMM and travel | “PCM functions: System Commands” (p. 1-119) | Documented | — |
+| `setWPTemperature` | `setWPTemperature(temperature)` | Replaces the workpiece temperature in use with a given value. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-118) | Documented | `temperature` is in °C. The command works only in the measurement plan defaults, with temperature compensation enabled there. |
+| `stepRS` | `stepRS(x, y, z, [coordinateSystem])` | Moves the probe by a distance along each axis of an alignment, from its current position. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-119) | Documented | The base alignment is the default. |
 
 ## DMIS functions
 
@@ -319,10 +319,10 @@ Only `clearCAD` and `loadCADFile` are documented in the manual; the remaining na
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `clearCAD` | — | — | CAD | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84) | Documented | — |
+| `clearCAD` | `clearCAD()` | Clears the CAD window. | CAD | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84) | Documented | — |
 | `deleteTechnologyPoints` | — | — | CAD | — | Neither label | — |
 | `extractCADPoints` | — | — | CAD | — | Neither label | — |
-| `loadCADFile` | — | — | CAD | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98) | Documented | — |
+| `loadCADFile` | `loadCADFile(path)` | Loads a CAD file of type SAB or SAT. | CAD | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98) | Documented | `path` is the complete file path. |
 | `moveCADModel` | — | — | CAD | — | Neither label | — |
 | `reflectCADModel` | — | — | CAD | — | Neither label | — |
 | `reorderBanner` | — | — | CAD | — | Neither label | — |
@@ -331,10 +331,10 @@ Only `clearCAD` and `loadCADFile` are documented in the manual; the remaining na
 | `setArrowLength` | — | — | CAD | — | Neither label | — |
 | `setCoordSysVisible` | — | — | CAD | — | Neither label | — |
 | `setFit` | — | — | CAD | — | Neither label | — |
-| `setShaded` | — | — | CAD | “PCM functions: CMM-specific functions and travel commands” (p. 1-109) | Documented | — |
+| `setShaded` | `setShaded()` | Shows the CAD model shaded. | CAD | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-109) | Documented | — |
 | `setTarget` | — | — | CAD | — | Neither label | — |
 | `setViewDirection` | — | — | CAD | — | Neither label | — |
-| `setWireframe` | — | — | CAD | “PCM functions: CMM-specific functions and travel commands” (p. 1-109) | Documented | — |
+| `setWireframe` | `setWireframe()` | Shows the CAD model as a wireframe. | CAD | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-109) | Documented | — |
 | `showBanner` | — | — | CAD | — | Neither label | — |
 | `stitchingCAD` | — | — | CAD | — | Neither label | — |
 
@@ -394,9 +394,9 @@ The build groups these names in an internal table. Most are undocumented; `bitAn
 | `activateRTsquareCaaCorr` | — | — | Internal | — | Neither label | — |
 | `activateTracing` | — | — | Internal | — | Neither label | — |
 | `alignBSWithRt` | — | — | Internal | — | Neither label | — |
-| `bitAnd` | — | — | Bit operations | “Bit operations” (p. 1-63) | Observed in CALYPSO | Documented under “Bit operations” (p. 1-63) although the build lists it among its internal functions. |
-| `bitOr` | — | — | Bit operations | “Bit operations” (p. 1-63) | Observed in CALYPSO | Documented under “Bit operations” (p. 1-63) although the build lists it among its internal functions; the manual’s example spells it “bitOR”. |
-| `bitXor` | — | — | Bit operations | “Bit operations” (p. 1-63) | Observed in CALYPSO | Documented under “Bit operations” (p. 1-63) although the build lists it among its internal functions. |
+| `bitAnd` | `bitAnd(number1, number2)` | Bitwise AND of two integers. | Bit operations | “Bit operations” (p. 1-63) | Observed in CALYPSO | Documented under “Bit operations” (p. 1-63) although the build lists it among its internal functions. |
+| `bitOr` | `bitOr(number1, number2)` | Bitwise OR of two integers. | Bit operations | “Bit operations” (p. 1-63) | Observed in CALYPSO | Documented under “Bit operations” (p. 1-63) although the build lists it among its internal functions; the manual’s example spells it “bitOR”. |
+| `bitXor` | `bitXor(number1, number2)` | Bitwise exclusive OR of two integers. | Bit operations | “Bit operations” (p. 1-63) | Observed in CALYPSO | Documented under “Bit operations” (p. 1-63) although the build lists it among its internal functions. |
 | `calculateCharacteristicList` | — | — | Internal | — | Neither label | — |
 | `changeStylusNo` | — | — | Internal | — | Neither label | — |
 | `changeStylusSystem` | — | — | Internal | — | Neither label | — |
@@ -422,7 +422,7 @@ The build groups these names in an internal table. Most are undocumented; `bitAn
 | `getSensProperty` | — | — | Internal | — | Neither label | — |
 | `halt` | — | — | Internal | — | Neither label | — |
 | `importResultFile` | — | — | Internal | — | Neither label | — |
-| `inquire` | — | — | Internal | “PCM functions: Input and output” (p. 1-67) | Documented | — |
+| `inquire` | `inquire(prompt)` | Asks the user for a number in a dialog. | Internal | “PCM functions: Input and output” (p. 1-67) | Documented | Kept only for compatibility; the manual describes it as the same as `inquireNumber`. |
 | `isRTsquareCaaCorrLoaded` | — | — | Internal | — | Neither label | — |
 | `phillipsCL` | — | — | Internal | — | Neither label | — |
 | `phillipsCR` | — | — | Internal | — | Neither label | — |
@@ -436,7 +436,7 @@ The build groups these names in an internal table. Most are undocumented; `bitAn
 | `rotateReference` | — | — | Internal | — | Neither label | — |
 | `rotateWithDriveFree` | — | — | Internal | — | Neither label | — |
 | `rtIsActive` | — | — | Internal | — | Neither label | — |
-| `rtPositionOffset` | — | — | Internal | “PCM functions: CMM-specific functions and travel commands” (p. 1-117) | Documented | — |
+| `rtPositionOffset` | `rtPositionOffset(angle)` | Moves the rotary table to a given position. | Internal | “PCM functions: CMM-specific functions and travel commands” (p. 1-117) | Documented | `angle` is in radians. The manual calls it an offset angle, and says elsewhere (p. 1-57) that the measurement plan keeps it after the function is deleted, and that the rotary table must be homed before the CNC run. |
 | `sdoInfo` | — | — | Internal | — | Neither label | — |
 | `setBaseSystem` | — | — | Internal | — | Neither label | — |
 | `setGroupRecordHead` | — | — | Internal | — | Neither label | — |
