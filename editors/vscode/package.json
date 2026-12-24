@@ -85,7 +85,27 @@
           "markdownDescription": "Full path of the `pcm-lint` program to run. Leave it empty to run the one included in the extension."
         }
       }
-    }
+    },
+    "configurationDefaults": {
+      "[pcm]": {
+        "files.autoGuessEncoding": true,
+        "files.candidateGuessEncodings": [
+          "utf8",
+          "windows1252"
+        ],
+        "files.eol": "\r\n",
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false,
+        "editor.acceptSuggestionOnEnter": "smart"
+      }
+    },
+    "snippets": [
+      {
+        "language": "pcm",
+        "path": "./snippets/pcm.json"
+      }
+    ]
   },
   "scripts": {
     "clean": "node -e \"fs.rmSync('out', { recursive: true, force: true })\"",

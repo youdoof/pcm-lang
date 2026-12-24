@@ -71,12 +71,34 @@ class Diagnostic {
   ) {}
 }
 
+class MarkdownString {
+  constructor(readonly value = "") {}
+}
+
+class SnippetString {
+  constructor(readonly value = "") {}
+}
+
+class CompletionItem {
+  constructor(
+    readonly label: string | vscode.CompletionItemLabel,
+    readonly kind?: vscode.CompletionItemKind,
+  ) {}
+}
+
+// The numbers of the real enum; only the kinds the extension uses.
+const CompletionItemKind = { Function: 2, Variable: 5, Property: 9, Value: 11, Keyword: 13 };
+
 const valueTypes: Record<string, unknown> = {
   Position,
   Range,
   Uri,
   DiagnosticSeverity,
   Diagnostic,
+  MarkdownString,
+  SnippetString,
+  CompletionItem,
+  CompletionItemKind,
 };
 
 let given: Record<string, unknown> = {};

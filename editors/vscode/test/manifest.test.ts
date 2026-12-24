@@ -40,3 +40,19 @@ test("the extension works in Restricted Mode", () => {
 test("a project folder cannot choose the linter's program", () => {
   assert.equal(manifest.contributes.configuration.properties["pcm.lint.path"].scope, "machine");
 });
+
+// The user's own settings for PCM files still win over these.
+test("PCM files, and only they, get these editor defaults", () => {
+  assert.deepEqual(manifest.contributes.configurationDefaults["[pcm]"], {
+    "files.autoGuessEncoding": true,
+    // With windows1252 alone, VS Code takes UTF-8 files for Windows-1252 too.
+    "files.candidateGuessEncodings": ["utf8", "windows1252"],
+    "files.eol": "\r\n",
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
+    // Enter accepts a suggestion only when that changes the text.
+    "editor.acceptSuggestionOnEnter": "smart",
+  });
+  assert.deepEqual(Object.keys(manifest.contributes.configurationDefaults), ["[pcm]"]);
+});
