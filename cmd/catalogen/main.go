@@ -3,7 +3,8 @@
 // docs/reference/builtins.md. Each family section of the page becomes one
 // family of the catalog. The names in the sections that list names outside
 // the function tables, and the rows named in outsideTables, go to a separate
-// list the linter's near-miss table is checked against.
+// list the linter's near-miss table is checked against. A malformed row stops
+// it, a call form in another notation included.
 //
 // It also checks the other vocabulary page, docs/reference/keywords.md, and
 // refuses to generate when that page is malformed or shares a name with the
@@ -18,9 +19,7 @@ import (
 	"fmt"
 	"go/format"
 	"os"
-	"regexp"
 	"slices"
-	"strings"
 
 	"pcm-lang/internal/vocabulary"
 )
@@ -58,18 +57,6 @@ var outsideTables = map[string]bool{
 	"defineCFAttribute": true,
 }
 
-// pageSections are the page's prose sections, which hold no name rows.
-var pageSections = map[string]bool{
-	"Provenance":        true,
-	"Evidence statuses": true,
-	"Counts":            true,
-}
-
-var (
-	headingRe = regexp.MustCompile("^## (.+)$")
-	rowRe     = regexp.MustCompile("^\\| `([^`]+)` \\|")
-)
-
 type entry struct {
 	name   string
 	family string
@@ -78,39 +65,29 @@ type entry struct {
 // parsePage returns the catalog rows of the page and the names it lists
 // outside the function tables, each in page order.
 func parsePage(page string) ([]entry, []string, error) {
-	page = string(normalizeEOL([]byte(page)))
+	functions, err := vocabulary.ParseFunctions(page)
+	if err != nil {
+		return nil, nil, err
+	}
 	var entries []entry
 	var outside []string
 	seen := map[string]bool{}
 	skipped := map[string]bool{}
-	section := ""
-	for i, line := range strings.Split(page, "\n") {
-		if m := headingRe.FindStringSubmatch(line); m != nil {
-			section = m[1]
-			if _, ok := sectionFamilies[section]; !ok && !skippedSections[section] && !pageSections[section] {
-				return nil, nil, fmt.Errorf("line %d: section %q maps to no family", i+1, section)
-			}
+	for _, f := range functions {
+		if skippedSections[f.Section] || outsideTables[f.Name] {
+			skipped[f.Name] = true
+			outside = append(outside, f.Name)
 			continue
 		}
-		m := rowRe.FindStringSubmatch(line)
-		if m == nil {
-			continue
-		}
-		name := m[1]
-		if skippedSections[section] || outsideTables[name] {
-			skipped[name] = true
-			outside = append(outside, name)
-			continue
-		}
-		family, ok := sectionFamilies[section]
+		family, ok := sectionFamilies[f.Section]
 		if !ok {
-			return nil, nil, fmt.Errorf("line %d: name %q sits in section %q, which maps to no family", i+1, name, section)
+			return nil, nil, fmt.Errorf("line %d: name %q sits in section %q, which maps to no family", f.Line, f.Name, f.Section)
 		}
-		if seen[name] {
-			return nil, nil, fmt.Errorf("line %d: name %q is listed twice", i+1, name)
+		if seen[f.Name] {
+			return nil, nil, fmt.Errorf("line %d: name %q is listed twice", f.Line, f.Name)
 		}
-		seen[name] = true
-		entries = append(entries, entry{name, family})
+		seen[f.Name] = true
+		entries = append(entries, entry{f.Name, family})
 	}
 	for name := range outsideTables {
 		if !skipped[name] {
