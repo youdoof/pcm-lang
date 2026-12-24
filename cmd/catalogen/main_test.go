@@ -5,12 +5,14 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"pcm-lang/internal/vocabulary"
 )
 
 // The committed catalog must be exactly what the page generates: a page edit
 // that is not regenerated, or a hand edit to the generated file, fails here.
 func TestCommittedCatalogMatchesPage(t *testing.T) {
-	want, err := generate("../../docs/reference/builtins.md")
+	want, err := generate("../../docs/reference/builtins.md", "../../docs/reference/keywords.md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,8 +109,39 @@ func TestParsePageRejects(t *testing.T) {
 	}
 }
 
+// A name has one home. The word operators are the exception: the keywords page
+// owns them, and the functions page records what the build's tables hold.
+func TestCheckOverlap(t *testing.T) {
+	keywords := vocabulary.Keywords{
+		Words:     []vocabulary.Word{{Text: "for", Block: "for"}, {Text: "to", Block: "for"}},
+		Operators: []vocabulary.Operator{{Text: "**"}, {Text: "and"}, {Text: "or"}, {Text: "not"}},
+		Values:    []vocabulary.Value{{Text: "pi"}},
+	}
+	tests := []struct {
+		name    string
+		entries []entry
+		outside []string
+		want    string
+	}{
+		{"the agreed names", []entry{{"not", "familyMath"}, {"for_next", "familyControlFlow"}}, []string{"and", "or", "error"}, ""},
+		{"a statement word", []entry{{"for", "familyControlFlow"}}, nil, `name "for" is on both pages`},
+		{"a built-in value", []entry{{"pi", "familyMath"}}, nil, `name "pi" is on both pages`},
+		{"a name outside the tables", nil, []string{"to"}, `name "to" is on both pages`},
+	}
+	for _, tt := range tests {
+		err := checkOverlap(keywords, tt.entries, tt.outside)
+		if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(err.Error(), tt.want)) {
+			t.Errorf("%s: err = %v, want %q", tt.name, err, tt.want)
+		}
+	}
+}
+
 func TestGenerateMissingPage(t *testing.T) {
-	if _, err := generate("no-such-page.md"); err == nil {
-		t.Error("generate on a missing page returned no error")
+	const builtins, keywords = "../../docs/reference/builtins.md", "../../docs/reference/keywords.md"
+	if _, err := generate("no-such-page.md", keywords); err == nil {
+		t.Error("generate with no functions page returned no error")
+	}
+	if _, err := generate(builtins, "no-such-page.md"); err == nil {
+		t.Error("generate with no keywords page returned no error")
 	}
 }

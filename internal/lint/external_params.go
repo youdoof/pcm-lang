@@ -542,8 +542,7 @@ func joinAssignments(left, right map[string]bool) map[string]bool {
 
 func appendReadFindings(findings []Finding, line int, reads []string, assigned map[string]bool) []Finding {
 	for _, name := range reads {
-		switch strings.ToLower(name) {
-		case "true", "false", "pi":
+		if builtInValues[strings.ToLower(name)] {
 			continue
 		}
 		if !assigned[elementKey(name)] {

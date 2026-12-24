@@ -5,6 +5,10 @@
 // the function tables, and the rows named in outsideTables, go to a separate
 // list the linter's near-miss table is checked against.
 //
+// It also checks the other vocabulary page, docs/reference/keywords.md, and
+// refuses to generate when that page is malformed or shares a name with the
+// functions page.
+//
 // Run it through go generate in internal/lint.
 package main
 
@@ -15,7 +19,10 @@ import (
 	"go/format"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
+
+	"pcm-lang/internal/vocabulary"
 )
 
 // sectionFamilies maps a family section heading of the page to the name of
@@ -134,7 +141,36 @@ func render(entries []entry, outside []string) ([]byte, error) {
 	return format.Source(b.Bytes())
 }
 
-func generate(pagePath string) ([]byte, error) {
+// sharedNames are the only names both pages may list.
+var sharedNames = map[string]bool{"and": true, "or": true, "not": true}
+
+// checkOverlap returns an error when the keywords page lists a name the
+// functions page lists too. Block names such as for_next never collide: the
+// keywords page lists the words they are made of.
+func checkOverlap(keywords vocabulary.Keywords, entries []entry, outside []string) error {
+	onKeywords := map[string]bool{}
+	for _, word := range keywords.Words {
+		onKeywords[word.Text] = true
+	}
+	for _, operator := range keywords.Operators {
+		onKeywords[operator.Text] = true
+	}
+	for _, value := range keywords.Values {
+		onKeywords[value.Text] = true
+	}
+	names := slices.Clone(outside)
+	for _, e := range entries {
+		names = append(names, e.name)
+	}
+	for _, name := range names {
+		if onKeywords[name] && !sharedNames[name] {
+			return fmt.Errorf("name %q is on both pages: list it on the keywords page or the functions page", name)
+		}
+	}
+	return nil
+}
+
+func generate(pagePath, keywordsPath string) ([]byte, error) {
 	page, err := os.ReadFile(pagePath)
 	if err != nil {
 		return nil, err
@@ -143,14 +179,22 @@ func generate(pagePath string) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", pagePath, err)
 	}
+	keywords, err := vocabulary.ReadKeywords(keywordsPath)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkOverlap(keywords, entries, outside); err != nil {
+		return nil, err
+	}
 	return render(entries, outside)
 }
 
 func main() {
 	page := flag.String("page", "docs/reference/builtins.md", "the built-in functions page")
+	keywords := flag.String("keywords", "docs/reference/keywords.md", "the statement words, operators and built-in values page")
 	out := flag.String("out", "internal/lint/catalog_gen.go", "the generated Go file")
 	flag.Parse()
-	src, err := generate(*page)
+	src, err := generate(*page, *keywords)
 	if err == nil {
 		err = os.WriteFile(*out, src, 0o644)
 	}

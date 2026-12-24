@@ -26,7 +26,9 @@ A name must be referenced with the same capitalization used to define it. The ma
 
 **Documented:** Points, vectors, and lists are values too. Construct them with calls such as `point(1,2,3,0,0,1)`, `vector(1,2,3)`, and `list("A","B")`. See the CALYPSO 2021 PCM manual, “Generating functions” (pp. 1-64–1-65) and “PCM functions: Input and output” (`list`, p. 1-70).
 
-**Observed in CALYPSO:** doubling a quote includes it in a string — `"Plate ""A"""` represents `Plate "A"`. A literal with doubled quotes around an inner word reached the script's value with the inner quotes intact (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). That `pi` is a built-in numeric value rather than a numeric literal remains unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** doubling a quote includes it in a string — `"Plate ""A"""` represents `Plate "A"`. A literal with doubled quotes around an inner word reached the script's value with the inner quotes intact (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+
+**Observed in CALYPSO:** `pi` is a built-in value too: a read of `pi` gave the number π (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). An ordinary parameter of the same name takes its place; see [Looking up a parameter](parameters.md#looking-up-a-parameter). [Built-in values](keywords.md#built-in-values) lists all three.
 
 ### Common literal mistakes
 
