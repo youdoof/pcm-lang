@@ -172,26 +172,7 @@ type classedWords struct {
 
 func readClassedWords(t *testing.T) classedWords {
 	t.Helper()
-	words := classedWords{map[string]highlight.Class{}, map[string]highlight.Class{}, map[string]bool{}}
-	keywords := readKeywords(t)
-	loop := map[string]bool{"for": true, "repeat": true}
-	for _, word := range keywords.Words {
-		// to has a row in two blocks; the loop's row decides.
-		if loop[word.Block] {
-			words.fixed[word.Text] = highlight.LoopKeyword
-		} else if words.fixed[word.Text] == "" {
-			words.fixed[word.Text] = highlight.ConditionKeyword
-		}
-	}
-	for _, operator := range keywords.Operators {
-		words.fixed[operator.Text] = highlight.Operator
-		if operator.Group == vocabulary.Logical {
-			words.fixed[operator.Text] = highlight.WordOperator
-		}
-	}
-	for _, value := range keywords.Values {
-		words.fixed[value.Text] = highlight.BuiltInValue
-	}
+	words := classedWords{highlight.WordClasses(readKeywords(t)), map[string]highlight.Class{}, map[string]bool{}}
 	functions, err := vocabulary.ReadFunctions("../../docs/reference/builtins.md")
 	if err != nil {
 		t.Fatal(err)

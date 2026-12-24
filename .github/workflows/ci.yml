@@ -32,6 +32,29 @@ jobs:
       - name: Verify
         run: make verify
 
+  # The VS Code extension: its types, its tests and the shared highlighting
+  # samples. Always runs, because the extension reads the vocabulary pages and
+  # the samples too.
+  vscode:
+    name: check-vscode (${{ matrix.os }})
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      - name: Check the extension
+        run: make check-vscode
+
   # Choose the platforms of this run: Linux and Windows amd64 for a branch push
   # (`make premerge`), all four when it is dispatched (`make tag-ready`).
   # The two ARM platforms wait for the dispatch, which keeps branch runs short.

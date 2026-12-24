@@ -1,0 +1,59 @@
+{
+  "name": "pcm-lang",
+  "publisher": "youdoof",
+  "version": "0.0.0",
+  "private": true,
+  "displayName": "PCM for CALYPSO (unofficial)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/youdoof/pcm-lang.git",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "node": ">=22.15",
+    "vscode": "^1.100.0"
+  },
+  "main": "./out/src/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "pcm",
+        "aliases": [
+          "PCM"
+        ],
+        "extensions": [
+          ".para"
+        ],
+        "filenamePatterns": [
+          "*_pcm.txt"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pcm",
+        "scopeName": "source.pcm",
+        "path": "./syntaxes/pcm.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "clean": "node -e \"fs.rmSync('out', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p .",
+    "test": "npm run build && node --require ./out/test/support/register.js --test \"out/test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/vscode": "1.100.0",
+    "typescript": "7.1.2",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1"
+  }
+}
