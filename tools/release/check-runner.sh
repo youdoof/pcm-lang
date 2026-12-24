@@ -14,7 +14,6 @@ refuse() {
 case "$RUNNER_OS" in
 Linux) os=linux ;;
 Windows) os=windows ;;
-macOS) os=darwin ;;
 *) os=unknown ;;
 esac
 case "$RUNNER_ARCH" in

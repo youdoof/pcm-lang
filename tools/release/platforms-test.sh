@@ -22,15 +22,13 @@ linux_amd64='{"goos":"linux","goarch":"amd64","runner":"ubuntu-latest","exe":""}
 windows_amd64='{"goos":"windows","goarch":"amd64","runner":"windows-latest","exe":".exe"}'
 linux_arm64='{"goos":"linux","goarch":"arm64","runner":"ubuntu-24.04-arm","exe":""}'
 windows_arm64='{"goos":"windows","goarch":"arm64","runner":"windows-11-arm","exe":".exe"}'
-darwin_amd64='{"goos":"darwin","goarch":"amd64","runner":"macos-26-intel","exe":""}'
-darwin_arm64='{"goos":"darwin","goarch":"arm64","runner":"macos-26","exe":""}'
 two="[$linux_amd64,$windows_amd64]"
-six="[$linux_amd64,$windows_amd64,$linux_arm64,$windows_arm64,$darwin_amd64,$darwin_arm64]"
+four="[$linux_amd64,$windows_amd64,$linux_arm64,$windows_arm64]"
 
 platforms() { bash "$here/platforms.sh" "$@" 2>&1 || echo "exit $?"; }
 check "a branch push covers Linux and Windows amd64" "$two" "$(platforms push)"
-check "a dispatched run covers six platforms" "$six" "$(platforms workflow_dispatch)"
-check "all covers six platforms" "$six" "$(platforms all)"
+check "a dispatched run covers four platforms" "$four" "$(platforms workflow_dispatch)"
+check "all covers four platforms" "$four" "$(platforms all)"
 check "another event is refused" \
     "platforms: no platforms for 'schedule'; use push, workflow_dispatch or all.
 exit 1" "$(platforms schedule)"
@@ -56,11 +54,9 @@ check "a Linux x64 runner" "check-runner: native linux/amd64" \
     "$(runner Linux X64 linux amd64 -- linux amd64)"
 check "a Windows arm64 runner" "check-runner: native windows/arm64" \
     "$(runner Windows ARM64 windows arm64 -- windows arm64)"
-check "a macOS arm64 runner" "check-runner: native darwin/arm64" \
-    "$(runner macOS ARM64 darwin arm64 -- darwin arm64)"
 check "the wrong processor is refused" \
-    "check-runner: this job needs darwin/amd64, but the runner is macOS ARM64.
-exit 1" "$(runner macOS ARM64 darwin arm64 -- darwin amd64)"
+    "check-runner: this job needs linux/amd64, but the runner is Linux ARM64.
+exit 1" "$(runner Linux ARM64 linux arm64 -- linux amd64)"
 check "the wrong system is refused" \
     "check-runner: this job needs windows/arm64, but the runner is Linux ARM64.
 exit 1" "$(runner Linux ARM64 linux arm64 -- windows arm64)"
