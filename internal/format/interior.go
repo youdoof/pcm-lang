@@ -157,8 +157,9 @@ func isHeader(stmt *syntax.Stmt) bool {
 // one, before then, and around to and step.
 //
 // A then written straight after a name stays there, because the name may be a
-// longer one that holds it, such as strengthen. A to or step with no space on
-// a side stays that way.
+// longer one that holds it, such as strengthen. A to or step is split from
+// whatever is glued to it: a header with one beside a letter is not fully
+// parsed, so its whole interior is left alone.
 func headerGaps(l line) []gap {
 	if !isHeader(l.stmt) {
 		return nil
@@ -171,10 +172,10 @@ func headerGaps(l line) []gap {
 		}
 		left := tokens[i]
 		before := gap{start: tokenEnd(left), end: tok.Pos}
-		if before.start < before.end || l.stmt.Kind == syntax.If && !endsInName(left) {
+		if l.stmt.Kind == syntax.For || before.start < before.end || !endsInName(left) {
 			gaps = append(gaps, before)
 		}
-		if l.stmt.Kind == syntax.For && tokenEnd(tok) < tokens[i+2].Pos {
+		if l.stmt.Kind == syntax.For {
 			gaps = append(gaps, gap{start: tokenEnd(tok), end: tokens[i+2].Pos})
 		}
 	}

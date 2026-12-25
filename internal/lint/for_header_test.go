@@ -36,6 +36,12 @@ func TestForHeaderVerdict(t *testing.T) {
 		{"an index that is not a name", "for 3 = 1 to 5\nnext i\n",
 			[]Finding{{1, Error, "This for header does not start with an index name and =." + form, CheckMalformedForHeader}}},
 		{"a sound header", "for i = (1) to 5 step -1\nnext i\n", nil},
+		{"text after a glued range", "for i=1to5 x\nnext i\n",
+			[]Finding{{1, Error, "The end value of this for header, 5 x, is not one expression." + form, CheckMalformedForHeader}}},
+		{"a glued to with a blank end value", "for i=1to\nnext i\n",
+			[]Finding{{1, Error, "This for header has no end value." + form, CheckMalformedForHeader}}},
+		{"a glued step with a blank step value", "for i=1 to 5step\nnext i\n",
+			[]Finding{{1, Error, "This for header has no step value." + form, CheckMalformedForHeader}}},
 		// A split that lands inside a name or quoted text is quirk 5's,
 		// whether or not the header reads strictly as written: its fields
 		// are not the ones written.

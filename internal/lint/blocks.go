@@ -44,7 +44,7 @@ func blockFindings(blocks []block) []Finding {
 			continue
 		}
 		if block.kind == forBlock {
-			expected := forHeaderIndex(block.opening.maskedCode)
+			expected := forHeaderIndex(block.opening)
 			actual := nextIndex(block.closing.maskedCode)
 			if expected != actual && forIndexName.MatchString(expected) && forIndexName.MatchString(actual) {
 				message := fmt.Sprintf("Expected index %s after next to match this for block.", expected)

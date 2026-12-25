@@ -154,7 +154,8 @@ func TestFullyParsed(t *testing.T) {
 		{line: "for i = 1 to a$b"},
 		{line: "for i = 1"},
 		{line: "for i step 1 to 5"},
-		{line: "for i=1to 5"},
+		{line: "for i=1to 5", want: true},
+		{line: "for i=1ton"},
 
 		// Text the statement drops.
 		{line: "endif x"},
