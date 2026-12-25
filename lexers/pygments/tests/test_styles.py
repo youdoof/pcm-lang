@@ -1,16 +1,10 @@
 """Checks the styles of the installed package against the shared palette."""
 
-import json
 import unittest
 
 from pygments.styles import get_style_by_name
-from samples import FOLDER
+from palette import PALETTE, STYLES
 from test_lexer import CLASS_OF_TYPE
-
-PALETTE = json.loads((FOLDER.parent / "palette.json").read_text(encoding="utf-8"))
-
-# Each style, and the set of palette.json it follows.
-STYLES = {"pcm-light": "light", "pcm-dark": "dark"}
 
 
 class Lookup(unittest.TestCase):

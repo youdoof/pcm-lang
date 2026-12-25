@@ -1,6 +1,5 @@
 """Checks that Pygments finds the installed lexer and styles, and what it does with them."""
 
-import json
 import os
 import shutil
 import subprocess
@@ -10,15 +9,12 @@ import unittest
 from importlib.metadata import version
 from pathlib import Path
 
+from palette import PALETTE, STYLES
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import find_lexer_class_for_filename, guess_lexer
 from pygments.styles import get_all_styles, get_style_by_name
-from samples import FOLDER, read_samples
-
-# The styles of this package, which have a rule for internal functions, and the
-# set of palette.json that each one follows.
-OUR_STYLES = {"pcm-light": "light", "pcm-dark": "dark"}
+from samples import read_samples
 
 # The version the installed package must have: the placeholder that is committed,
 # or the one that tools/release/pygments-wheel.sh stamps into a wheel.
@@ -69,15 +65,14 @@ class Lookup(unittest.TestCase):
 
 class CommandLine(unittest.TestCase):
     def test_each_style_colours_a_script(self):
-        palette = json.loads((FOLDER.parent / "palette.json").read_text(encoding="utf-8"))["classes"]
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "setup.para")
             path.write_bytes(b"// setup\r\nexecuteCode(1)\r\n")
-            for style, colours in OUR_STYLES.items():
+            for style, colours in STYLES.items():
                 with self.subTest(style):
                     options = f"style={style},noclasses=True"
                     got = pygmentize("-l", "pcm", "-f", "html", "-O", options, str(path)).upper()
-                    comment, internal = (palette[name][colours] for name in ("comment", "internal-function"))
+                    comment, internal = (PALETTE["classes"][name][colours] for name in ("comment", "internal-function"))
                     self.assertIn(f'<SPAN STYLE="COLOR: {comment}">// SETUP</SPAN>', got)
                     self.assertIn(
                         f'<SPAN STYLE="COLOR: {internal}; TEXT-DECORATION: UNDERLINE">EXECUTECODE</SPAN>', got
@@ -86,7 +81,8 @@ class CommandLine(unittest.TestCase):
 
 class OtherStyles(unittest.TestCase):
     def test_a_style_without_a_rule_shows_an_internal_function_as_a_function(self):
-        for name in set(get_all_styles()) - set(OUR_STYLES):
+        # Only the styles of this package have a rule for internal functions.
+        for name in set(get_all_styles()) - set(STYLES):
             formatter = HtmlFormatter(style=get_style_by_name(name), noclasses=True, nowrap=True)
             internal, ordinary = (
                 highlight(f"{function}(1)", find_lexer_class_for_filename("a.para")(), formatter)
