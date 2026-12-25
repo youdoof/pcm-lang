@@ -1,0 +1,216 @@
+package main
+
+import (
+	"bytes"
+	"encoding/xml"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+
+	"pcm-lang/internal/vocabulary"
+)
+
+const notepadppCompletionFolder = "editors/notepadpp/autoCompletion/"
+
+// completionFile is a Notepad++ completion file, as Notepad++ reads it.
+type completionFile struct {
+	AutoComplete struct {
+		Language    string `xml:"language,attr"`
+		Environment struct {
+			IgnoreCase     string `xml:"ignoreCase,attr"`
+			StartFunc      string `xml:"startFunc,attr"`
+			StopFunc       string `xml:"stopFunc,attr"`
+			ParamSeparator string `xml:"paramSeparator,attr"`
+		}
+		KeyWords []completionKeyWord `xml:"KeyWord"`
+	}
+}
+
+type completionKeyWord struct {
+	Name      string `xml:"name,attr"`
+	Func      string `xml:"func,attr"`
+	Overloads []struct {
+		// Notepad++ skips an overload without this attribute.
+		RetVal *string `xml:"retVal,attr"`
+		Descr  string  `xml:"descr,attr"`
+		Params []struct {
+			Name string `xml:"name,attr"`
+		} `xml:"Param"`
+	} `xml:"Overload"`
+}
+
+func readCompletionFile(t *testing.T, content []byte) completionFile {
+	t.Helper()
+	var file completionFile
+	if err := xml.Unmarshal(content, &file); err != nil {
+		t.Fatal(err)
+	}
+	return file
+}
+
+// The file names are the names of the two languages: Notepad++ finds a
+// completion file by the name of the language.
+func TestCommittedNotepadppCompletionMatchesThePages(t *testing.T) {
+	files, err := generate("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var contents [][]byte
+	for _, language := range []string{"pcm-lang-light", "pcm-lang-dark"} {
+		path := notepadppCompletionFolder + language + ".xml"
+		want, ok := files[path]
+		if !ok {
+			t.Fatalf("%s is not generated", path)
+		}
+		got, err := os.ReadFile("../../" + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(normalizeEOL(got), want) {
+			t.Errorf("%s is stale: run make generate", path)
+		}
+		if named := readCompletionFile(t, got).AutoComplete.Language; named != language {
+			t.Errorf("%s names the language %q", path, named)
+		}
+		contents = append(contents, bytes.ReplaceAll(want, []byte(language), nil))
+	}
+	if !bytes.Equal(contents[0], contents[1]) {
+		t.Error("the two files differ in more than the language name")
+	}
+}
+
+// renderedNotepadppCompletion returns the completion file made of the pages.
+func renderedNotepadppCompletion(t *testing.T, p pages) completionFile {
+	t.Helper()
+	content, err := renderNotepadppCompletion("pcm-lang-light")(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return readCompletionFile(t, content)
+}
+
+// Names match in exact case, for which Notepad++ needs them in byte order:
+// capitals, then the underscore, then small letters.
+func TestNotepadppCompletionOffersEachNameOnceInByteOrder(t *testing.T) {
+	functions, err := vocabulary.ParseFunctions("## Measurement plan\n\n" + header +
+		citedRow("len", "`len(text)`", "Number of characters.") +
+		row("unlabelled") +
+		"| `observed` | — | Returns 9999. | A category | — | Observed in CALYPSO | — |\n" +
+		"\n## Internal functions\n\n" + header + row("internal") +
+		"\n## Control-flow keywords\n\n" + header + citedRow("for_next", "—", "—"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := renderedNotepadppCompletion(t, pages{
+		functions: functions,
+		keywords: vocabulary.Keywords{
+			Words: []vocabulary.Word{{Text: "to", Block: "for"}, {Text: "to", Block: "selectCase"}, {Text: "endSelect"}},
+			Operators: []vocabulary.Operator{
+				{Text: "+", Group: vocabulary.Arithmetic},
+				{Text: "and", Group: vocabulary.Logical},
+			},
+			Values: []vocabulary.Value{{Text: "pi"}},
+		},
+		attributes: []vocabulary.Attribute{
+			{Name: "x"}, {Name: "len"}, {Name: "deviation"}, {Name: "Deviation"}, {Name: "a_b"}, {Name: "aB"}, {Name: "ab"}, {Name: "deviation"},
+		},
+	})
+	var names []string
+	for _, word := range file.AutoComplete.KeyWords {
+		names = append(names, word.Name)
+	}
+	want := []string{"Deviation", "aB", "a_b", "ab", "and", "deviation", "endSelect", "len", "observed", "pi", "to"}
+	if !slices.Equal(names, want) {
+		t.Errorf("got  %q\nwant %q", names, want)
+	}
+	if file.AutoComplete.Environment.IgnoreCase != "no" {
+		t.Error("names do not match in exact case")
+	}
+}
+
+// Notepad++ shows a call tip as "name (parameters)", then the description on
+// the next line. It has no place for text after the bracket, so a form that
+// ends in an attribute stands in full at the start of the description.
+func TestNotepadppCallTips(t *testing.T) {
+	functions, err := vocabulary.ParseFunctions("## Measurement plan\n\n" + header +
+		citedRow("getMaxActual", "`getMaxActual(bestFitName).deviation`<br>`getMaxActual(name, [loopIndex], ...)`", "Largest “deviation” < 1 & more.") +
+		citedRow("date", "`date()`", "Current date.") +
+		"| `observed` | — | Returns 9999. | A category | — | Observed in CALYPSO | — |\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A name that is an attribute too must keep its call tip.
+	p := pages{functions: functions, attributes: []vocabulary.Attribute{{Name: "date"}}}
+	var got []string
+	for _, word := range renderedNotepadppCompletion(t, p).AutoComplete.KeyWords {
+		got = append(got, word.Name+" func="+word.Func)
+		for _, overload := range word.Overloads {
+			if overload.RetVal == nil {
+				t.Errorf("%s: an overload has no retVal", word.Name)
+			}
+			var parameters []string
+			for _, parameter := range overload.Params {
+				parameters = append(parameters, parameter.Name)
+			}
+			got = append(got, "("+strings.Join(parameters, "|")+") "+overload.Descr)
+		}
+	}
+	want := []string{
+		"date func=yes",
+		"() Current date.",
+		"getMaxActual func=yes",
+		"(bestFitName) getMaxActual(bestFitName).deviation\nLargest “deviation” < 1 & more.",
+		"(name|[loopIndex]|...) Largest “deviation” < 1 & more.",
+		"observed func=",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got  %q\nwant %q", got, want)
+	}
+}
+
+// The Notepad++ manual asks for hexadecimal entities, and rules out decimal ones.
+func TestNotepadppCallTipsEscapeSpecialCharacters(t *testing.T) {
+	content, err := renderNotepadppCompletion("pcm-lang-light")(pages{functions: []vocabulary.Function{{
+		Name: "f", Kind: vocabulary.BuiltInFunction, Calls: []string{"f().x"}, Description: `The feature’s "a" < b & c.`,
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `descr="f().x&#xA;The feature&#x2019;s &#x22;a&#x22; &#x3C; b &#x26; c."`
+	if !strings.Contains(string(content), want) {
+		t.Errorf("got %s\nwant it to contain %s", content, want)
+	}
+}
+
+// By the Notepad++ manual, all text of a function, plus 2 bytes for each
+// parameter, plus 24 for two or more call forms, must fit in 2,043 bytes.
+func TestNotepadppRefusesACallTipOverTheLimit(t *testing.T) {
+	tests := []struct {
+		name        string
+		calls       []string
+		description int // bytes that still fit
+	}{
+		{"no parameters", []string{"long()"}, 2043 - len("long")},
+		{"parameters", []string{"long(ab, [c])"}, 2043 - len("long") - len("ab") - 2 - len("[c]") - 2},
+		{"text after the bracket", []string{"long().x"}, 2043 - len("long") - len("long().x\n")},
+		{"two call forms", []string{"long()", "long(a)"}, (2043 - 24 - 2*len("long") - len("a") - 2) / 2},
+	}
+	for _, tt := range tests {
+		render := func(description string) error {
+			_, err := renderNotepadppCompletion("pcm-lang-light")(pages{functions: []vocabulary.Function{
+				{Name: "long", Kind: vocabulary.BuiltInFunction, Calls: tt.calls, Description: description},
+			}})
+			return err
+		}
+		if err := render(strings.Repeat("d", tt.description)); err != nil {
+			t.Errorf("%s: a call tip at the limit is refused: %v", tt.name, err)
+		}
+		// One character more, and the same number of characters in more bytes.
+		for _, description := range []string{strings.Repeat("d", tt.description+1), strings.Repeat("d", tt.description-1) + "’"} {
+			if err := render(description); err == nil || !strings.Contains(err.Error(), `"long"`) {
+				t.Errorf("%s: err = %v, want one that names the function", tt.name, err)
+			}
+		}
+	}
+}

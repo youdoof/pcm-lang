@@ -42,6 +42,8 @@ var outputs = []output{
 	{"editors/vscode/src/vocabulary.json", renderCompletion},
 	{"editors/notepadpp/pcm-lang-light.xml", renderLightLanguage},
 	{"editors/notepadpp/pcm-lang-dark.xml", renderDarkLanguage},
+	{"editors/notepadpp/autoCompletion/pcm-lang-light.xml", renderNotepadppCompletion("pcm-lang-light")},
+	{"editors/notepadpp/autoCompletion/pcm-lang-dark.xml", renderNotepadppCompletion("pcm-lang-dark")},
 }
 
 // pages is what the vocabulary pages, the linter guide and the palette say, read
