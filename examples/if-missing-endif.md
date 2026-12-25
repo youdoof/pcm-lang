@@ -1,5 +1,7 @@
 # Omit the closing `endif`
 
+<!-- docscheck-expect if-missing-endif.para: 2: error [unclosed-block] -->
+
 - **Input:** [`if-missing-endif.para`](if-missing-endif.para)
 - **Purpose:** Show what the companion records for a missing `endif` — whether the incomplete block is skipped even when its condition would be true, and how a warning and a numeric result relate; these outcomes are unverified (not verified on an installed 2021 build).
 - **Version:** ZEISS CALYPSO 2021.
