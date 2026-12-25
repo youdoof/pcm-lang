@@ -13,6 +13,9 @@ from pygments.lexers import find_lexer_class_for_filename, guess_lexer
 from pygments.styles import get_all_styles, get_style_by_name
 from samples import read_samples
 
+# The styles of this package, which have a rule for internal functions.
+OUR_STYLES = {"pcm-light", "pcm-dark"}
+
 FILE_NAMES = ["setup.para", "setup_pcm.txt"]
 PROSE = ["If the plan is ready, start it.", "Dear colleague,\nthe plan is ready.\n"]
 
@@ -58,7 +61,7 @@ class Lookup(unittest.TestCase):
 
 class OtherStyles(unittest.TestCase):
     def test_a_style_without_a_rule_shows_an_internal_function_as_a_function(self):
-        for name in get_all_styles():
+        for name in set(get_all_styles()) - OUR_STYLES:
             formatter = HtmlFormatter(style=get_style_by_name(name), noclasses=True, nowrap=True)
             internal, ordinary = (
                 highlight(f"{function}(1)", find_lexer_class_for_filename("a.para")(), formatter)

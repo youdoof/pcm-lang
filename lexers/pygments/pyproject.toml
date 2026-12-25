@@ -7,7 +7,7 @@ build-backend = "flit_core.buildapi"
 [project]
 name = "pygments-pcm"
 version = "0.0.0"
-description = "Pygments lexer for PCM scripts in ZEISS CALYPSO. Not a ZEISS product."
+description = "Pygments lexer and styles for PCM scripts in ZEISS CALYPSO. Not a ZEISS product."
 license = "MIT"
 requires-python = ">=3.9"
 dependencies = ["Pygments >=2.21.1"]
@@ -17,6 +17,10 @@ Source = "https://github.com/youdoof/pcm-lang"
 
 [project.entry-points."pygments.lexers"]
 pcm = "pygments_pcm:PcmLexer"
+
+[project.entry-points."pygments.styles"]
+pcm-light = "pygments_pcm.styles:PcmLightStyle"
+pcm-dark = "pygments_pcm.styles:PcmDarkStyle"
 
 [tool.flit.module]
 name = "pygments_pcm"
