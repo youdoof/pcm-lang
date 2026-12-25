@@ -66,6 +66,35 @@ jobs:
         if: matrix.platform.goos == 'linux'
         run: make vsix
 
+  # The Pygments lexer against the shared highlighting samples, on the oldest
+  # Python it supports and the newest stable one. Always runs, because the lexer
+  # reads the vocabulary pages and the samples too. It names Ubuntu 24.04 because
+  # setup-python has no Python 3.9 for Ubuntu 26.04, which the latest label now
+  # means. No other job may: tools/release/platforms-test.sh fails it.
+  pygments:
+    name: check-pygments (Python ${{ matrix.python }})
+    strategy:
+      matrix:
+        python: ["3.9", "3.15"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check the lexer
+        run: make check-pygments
+
+      - name: Build the wheel and check it
+        run: make pygments-wheel
+
   # Choose the platforms of this run: Linux and Windows amd64 for a branch push
   # (`make premerge`), all four when it is dispatched (`make tag-ready`).
   # The two ARM platforms wait for the dispatch, which keeps branch runs short.

@@ -35,10 +35,33 @@ check "another event is refused" \
 exit 1" "$(platforms schedule)"
 
 # The workflows take their runners from platforms.sh. Only the jobs that need no
-# particular platform name one, and it is ubuntu-latest.
-check "no workflow lists runners itself" "" \
-    "$(cd "$here/../../.github/workflows" && grep -nE '(windows|macos|ubuntu)-([0-9]|latest)' *.yml |
-        grep -vE 'runs-on: ubuntu-latest$' || true)"
+# particular platform name one, and it is ubuntu-latest. The one exception is the
+# job pygments of ci.yml: it has to name ubuntu-24.04, as a comment there explains.
+# runner_faults DIR: every other line in the workflows of DIR with a runner label.
+runner_faults() {
+    (cd "$1" && awk '
+        /^[^ #]/ { job = "" }
+        /^  [^ #]/ { job = $1 }
+        /(windows|macos|ubuntu)-([0-9]|latest)/ {
+            want = FILENAME == "ci.yml" && job == "pygments:" ? "ubuntu-24.04" : "ubuntu-latest"
+            if ($0 != "    runs-on: " want) print FILENAME ":" job $0
+        }' *.yml)
+}
+workflows="$here/../../.github/workflows"
+check "no workflow lists runners itself" "" "$(runner_faults "$workflows")"
+# with_runner FILE JOB LABEL: the faults once JOB of the workflow FILE names LABEL.
+with_runner() {
+    rm -rf "$tmp/workflows"
+    cp -r "$workflows" "$tmp/workflows"
+    sed -i "/^  $2:\$/,/^    runs-on:/s/^    runs-on:.*/    runs-on: $3/" "$tmp/workflows/$1"
+    runner_faults "$tmp/workflows"
+}
+check "another job of ci.yml may not pin a runner" "ci.yml:verify:    runs-on: ubuntu-24.04" \
+    "$(with_runner ci.yml verify ubuntu-24.04)"
+check "a job of release.yml may not pin a runner" "release.yml:verify:    runs-on: ubuntu-24.04" \
+    "$(with_runner release.yml verify ubuntu-24.04)"
+check "the pygments job may name no other runner" "ci.yml:pygments:    runs-on: ubuntu-22.04" \
+    "$(with_runner ci.yml pygments ubuntu-22.04)"
 
 # --- check-runner.sh: the runner is the platform its job names. RUNNER_OS and
 # RUNNER_ARCH are GitHub's variables; the stub stands in for the Go toolchain.

@@ -1,7 +1,8 @@
-.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode vsix notepadpp-zip premerge tag-ready
+.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode check-pygments vsix notepadpp-zip pygments-wheel premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
-# It needs Go only; the check of the VS Code extension is check-vscode.
+# It needs Go only; the VS Code extension and the Pygments lexer have checks of
+# their own, check-vscode and check-pygments.
 verify: check-fmt check-docs check-scripts vet build test cover corpus release-smoke
 
 # with-tools: shell text that builds pcm-lint and pcm-fmt into a fresh temp
@@ -18,9 +19,9 @@ check-docs:
 	@$(call with-tools,go run ./cmd/docscheck --exe "$$pcm_lint" docs/lint.md && \
 		go run ./cmd/docscheck --fmt "$$pcm_fmt" docs/fmt.md)
 
-# node_modules is not ours: npm packages may ship Go files.
+# node_modules and .venv are not ours: packages may ship Go files.
 check-fmt:
-	@files="$$(find . -name node_modules -prune -o -name '*.go' -exec gofmt -l {} +)" || exit 1; \
+	@files="$$(find . \( -name node_modules -o -name .venv \) -prune -o -name '*.go' -exec gofmt -l {} +)" || exit 1; \
 	if [ -n "$$files" ]; then \
 		echo "gofmt needed on:"; \
 		echo "$$files"; \
@@ -30,11 +31,11 @@ check-fmt:
 # Offline checks for the release scripts: the platforms each CI or release run
 # covers, the runner check and the release build flags; then each tag-ready refusal and a
 # green run, in throwaway repos with local bare remotes and a stubbed gh. Then a
-# check that an installed node_modules cannot fail `make verify`.
+# check that an installed node_modules or .venv cannot fail `make verify`.
 check-scripts:
 	@bash tools/release/platforms-test.sh
 	@bash tools/release/tag-ready-test.sh
-	@bash tools/node-modules-test.sh
+	@bash tools/installed-packages-test.sh
 
 vet:
 	go vet ./...
@@ -111,6 +112,25 @@ generate:
 check-vscode:
 	cd editors/vscode && npm ci --ignore-scripts --no-audit --no-fund && npm test
 
+# Check the Pygments lexer: install the package and the pinned versions of what it
+# needs into a virtual environment, and run its tests, the shared highlighting
+# samples included. Needs the network and Python 3.9 or later with venv, so it is
+# not part of `make verify`. Run it after a change to lexers/pygments/ or
+# something it reads. Choose another Python with
+# make check-pygments PYTHON=python3.9; each version keeps its own environment in
+# lexers/pygments/.venv/, which Git ignores.
+PYTHON ?= python3
+check-pygments:
+	@venv="lexers/pygments/.venv/$$($(PYTHON) -c 'import sys; print("%d.%d" % sys.version_info[:2])')" && \
+	python="$$venv/bin/python" && \
+	export PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1 && \
+	$(PYTHON) -m venv "$$venv" && "$$python" --version && \
+	"$$python" -m pip install --quiet --require-hashes --only-binary :all: \
+		-r lexers/pygments/requirements-check.txt && \
+	"$$python" -m pip install --quiet --force-reinstall --no-build-isolation --no-deps ./lexers/pygments && \
+	"$$python" -m pip check && \
+	"$$python" -m unittest discover -s lexers/pygments/tests
+
 # Package the VS Code extension with the pcm-lint of every release platform as
 # dist/pcm-lang-X.Y.Z.vsix, then check what the package holds. Give a release
 # tag: make vsix TAG=vX.Y.Z. Without one, the version is the placeholder 0.0.0.
@@ -126,6 +146,15 @@ vsix:
 # the placeholder 0.0.0. Needs Go only.
 notepadpp-zip:
 	@go run ./cmd/notepadpack --tag "$(TAG)" --out dist
+
+# Build the wheel of the Pygments lexer as
+# dist/pygments_pcm-X.Y.Z-py3-none-any.whl, check what it holds, then install it
+# into a new virtual environment and run the package's tests there. Give a
+# release tag: make pygments-wheel TAG=vX.Y.Z. Without one, the version is the
+# placeholder 0.0.0. Needs Go, the network and the Python of check-pygments;
+# PYTHON=python3.9 picks another one.
+pygments-wheel:
+	@tools/release/pygments-wheel.sh "$(TAG)" "$(PYTHON)"
 
 # Push the current feature branch to the private CI mirror (remote `mirror`)
 # and wait for its CI run on Linux and Windows amd64. Run before merging to master.
