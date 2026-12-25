@@ -1,4 +1,5 @@
-// Command docscheck checks the two user guides against the code.
+// Command docscheck checks the two user guides, and the published examples,
+// against the code.
 //
 // For the linter guide it asserts the document shape: every
 // rule section names a finding kind from the fixed set and declares exactly
@@ -11,6 +12,10 @@
 // For the formatter guide, chosen with --fmt, it runs every example against
 // that pcm-fmt binary and fails on any difference in the formatted script or
 // the notes, and on any script in the guide that is not part of an example.
+//
+// With both --exe and --fmt it checks the published examples in the given
+// directories: pcm-fmt must leave each script as it is, and pcm-lint must find
+// only what the script's markers name. See published.go for the markers.
 package main
 
 import (
@@ -91,15 +96,20 @@ func checkTable() []string {
 }
 
 func main() {
-	lintExe := flag.String("exe", "", "pcm-lint binary to run the linter guide's example pairs against")
-	fmtExe := flag.String("fmt", "", "pcm-fmt binary to run the formatter guide's examples against")
+	lintExe := flag.String("exe", "", "pcm-lint binary to run the linter guide's example pairs, or the published examples, against")
+	fmtExe := flag.String("fmt", "", "pcm-fmt binary to run the formatter guide's examples, or the published examples, against")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: docscheck [--exe PCM-LINT] LINTER-GUIDE.md\n       docscheck --fmt PCM-FMT FORMATTER-GUIDE.md")
+		fmt.Fprintln(os.Stderr, "Usage: docscheck [--exe PCM-LINT] LINTER-GUIDE.md\n       docscheck --fmt PCM-FMT FORMATTER-GUIDE.md\n       docscheck --exe PCM-LINT --fmt PCM-FMT DIRECTORY...")
 	}
 	flag.Parse()
-	if flag.NArg() != 1 || *lintExe != "" && *fmtExe != "" {
+	published := *lintExe != "" && *fmtExe != ""
+	if flag.NArg() == 0 || flag.NArg() > 1 && !published {
 		flag.Usage()
 		os.Exit(2)
+	}
+	if published {
+		report(checkPublished(flag.Args(), publishedTools{lint: runLint(absolute(*lintExe)), format: runFormat(absolute(*fmtExe))}))
+		return
 	}
 	guide := flag.Arg(0)
 	data, err := os.ReadFile(guide)
@@ -113,6 +123,12 @@ func main() {
 	} else {
 		failures, matched = checkLintGuide(guide, string(data), *lintExe)
 	}
+	report(failures, matched)
+}
+
+// report prints the failures and exits with 1, or prints matched if there are
+// none.
+func report(failures []string, matched string) {
 	for _, failure := range failures {
 		fmt.Fprintln(os.Stderr, failure)
 	}
