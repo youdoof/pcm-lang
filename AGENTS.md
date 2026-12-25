@@ -56,7 +56,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - four-platform release run (each program built and accepted on its own system, four archives from `cmd/releasepack`, the archive check): *wired, unexercised*. The packaging and archive check commands ran locally on real builds (2026-12-24).
 - `pcm-fmt` gates (acceptance, corpus pairs, linter agreement, coverage floor): green in CI, acceptance on ubuntu-latest and windows-latest (run 51275257785, 2026-12-23). The release workflow leaves `pcm-fmt` out on purpose.
 - `docs/fmt.md` examples (`check-docs`): green in CI on ubuntu-latest and windows-latest (run 51336087408, 2026-12-23)
-- published examples in `examples/` and `docs/reference/` (`check-docs`): green locally on Linux (2026-12-25). Its Windows step in CI: *wired, unexercised*
+- published examples in `examples/` and `docs/reference/` (`check-docs`): green in CI on ubuntu-latest and windows-latest (run 51839960197, 2026-12-25)
 - vocabulary pages against the parser's and linter's word lists, `tools/highlight/` samples and palette, `catalogen` page checks: green locally (`make verify`, 2026-12-24)
 - `make check-vscode` (types, stand-in tests, grammar against the shared samples, findings of a real `pcm-lint`): green in CI on ubuntu-latest and windows-latest (run 51681850166, 2026-12-24)
 - `make check-pygments` (shared samples, lookup by alias and file name, no lost text, both styles against the palette): green locally on Linux with Python 3.9.25 and 3.15.2 (2026-12-24). Its CI job: green on ubuntu-24.04 with both versions (run 51730561974, 2026-12-24)
