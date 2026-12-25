@@ -1,6 +1,5 @@
 """Checks that Pygments finds the installed lexer and styles, and what it does with them."""
 
-import json
 import os
 import shutil
 import subprocess
@@ -10,15 +9,12 @@ import unittest
 from importlib.metadata import version
 from pathlib import Path
 
+from palette import PALETTE, STYLES
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import find_lexer_class_for_filename, guess_lexer
 from pygments.styles import get_all_styles, get_style_by_name
-from samples import FOLDER, read_samples
-
-# The styles of this package, which have a rule for internal functions, and the
-# set of palette.json that each one follows.
-OUR_STYLES = {"pcm-light": "light", "pcm-dark": "dark"}
+from samples import read_samples
 
 # The version the installed package must have: the placeholder that is committed,
 # or the one that tools/release/pygments-wheel.sh stamps into a wheel.
@@ -26,6 +22,41 @@ VERSION = os.environ.get("PYGMENTS_PCM_VERSION", "0.0.0")
 
 FILE_NAMES = ["setup.para", "setup_pcm.txt"]
 PROSE = ["If the plan is ready, start it.", "Dear colleague,\nthe plan is ready.\n"]
+
+# Each is a statement that prose does not hold, on a line of its own.
+KEYWORD_LINES = [
+    "if a == 1 then",
+    "  if (a <> 1) and b then // comment",
+    "else",
+    "endif",
+    "\tendif // comment",
+    "for i = 1 to 3",
+    "for row=1 to total step 2",
+    "until steps >= 4",
+    "caseElse",
+    "endSelect",
+    "goto packDone",
+]
+
+# Lines that start like a statement, or hold its words, and are none.
+PROSE_LINES = [
+    "if the plan is ready then",
+    "if so then",
+    "if the width is > 5 then",
+    "if you see a value > 5, then stop the run",
+    "else you have to start again",
+    "endif closes the block.",
+    "for the first part, go to the table",
+    "for i in 1 to 3",
+    "next week",
+    "repeat",
+    "until the probe has cooled down",
+    "case closed",
+    "goto packDone is a jump",
+    "IF a == 1 THEN",
+    "ENDIF",
+    "endselect",
+]
 
 
 def pygmentize(*arguments):
@@ -57,6 +88,28 @@ class Lookup(unittest.TestCase):
                 with self.subTest(sample=sample.name, file_name=file_name):
                     self.assertEqual(find_lexer_class_for_filename(file_name, sample.text).name, "PCM")
 
+    def test_a_script_of_mostly_keyword_lines_is_found(self):
+        script = "if ready then\r\n  repeat\r\n    if a then\r\n    endif\r\n  until done\r\nendif\r\n"
+        self.assertEqual(find_lexer_class_for_filename("setup_pcm.txt", script).name, "PCM")
+
+    def test_one_keyword_line_in_four_is_enough(self):
+        for line in KEYWORD_LINES:
+            with self.subTest(line):
+                text = f"{line}\n\nDear colleague,\nthe plan is ready.\nGoodbye\n"
+                self.assertEqual(find_lexer_class_for_filename("setup_pcm.txt", text).name, "PCM")
+                self.assertEqual(find_lexer_class_for_filename("setup_pcm.txt", text + "Ann\n").name, "Text only")
+
+    def test_prose_with_the_words_of_a_statement_stays_plain(self):
+        for line in PROSE_LINES:
+            with self.subTest(line):
+                self.assertEqual(find_lexer_class_for_filename("setup_pcm.txt", line + "\n").name, "Text only")
+
+    def test_file_names_are_matched_as_written(self):
+        for file_name, want in (("SETUP.PARA", None), ("setup_PCM.txt", "Text only"), ("setup_pcm.TXT", None)):
+            with self.subTest(file_name):
+                found = find_lexer_class_for_filename(file_name, "width = 5\n")
+                self.assertEqual(found and found.name, want)
+
     def test_other_text_files_and_prose_are_not_taken_for_pcm(self):
         self.assertEqual(find_lexer_class_for_filename("notes.txt", "width = 5\n").name, "Text only")
         for text in PROSE:
@@ -69,15 +122,14 @@ class Lookup(unittest.TestCase):
 
 class CommandLine(unittest.TestCase):
     def test_each_style_colours_a_script(self):
-        palette = json.loads((FOLDER.parent / "palette.json").read_text(encoding="utf-8"))["classes"]
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "setup.para")
             path.write_bytes(b"// setup\r\nexecuteCode(1)\r\n")
-            for style, colours in OUR_STYLES.items():
+            for style, colours in STYLES.items():
                 with self.subTest(style):
                     options = f"style={style},noclasses=True"
                     got = pygmentize("-l", "pcm", "-f", "html", "-O", options, str(path)).upper()
-                    comment, internal = (palette[name][colours] for name in ("comment", "internal-function"))
+                    comment, internal = (PALETTE["classes"][name][colours] for name in ("comment", "internal-function"))
                     self.assertIn(f'<SPAN STYLE="COLOR: {comment}">// SETUP</SPAN>', got)
                     self.assertIn(
                         f'<SPAN STYLE="COLOR: {internal}; TEXT-DECORATION: UNDERLINE">EXECUTECODE</SPAN>', got
@@ -86,7 +138,8 @@ class CommandLine(unittest.TestCase):
 
 class OtherStyles(unittest.TestCase):
     def test_a_style_without_a_rule_shows_an_internal_function_as_a_function(self):
-        for name in set(get_all_styles()) - set(OUR_STYLES):
+        # Only the styles of this package have a rule for internal functions.
+        for name in set(get_all_styles()) - set(STYLES):
             formatter = HtmlFormatter(style=get_style_by_name(name), noclasses=True, nowrap=True)
             internal, ordinary = (
                 highlight(f"{function}(1)", find_lexer_class_for_filename("a.para")(), formatter)

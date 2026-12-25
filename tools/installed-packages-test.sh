@@ -35,4 +35,4 @@ printf 'package own\nvar  x int\n' >own/own.go
 check "check-fmt still reports our own files" "gofmt needed on:
 ./own/own.go" "$(fmt | grep -v '^make')"
 
-[ "$fails" -eq 0 ] || { echo "node-modules-test: $fails case(s) failed." >&2; exit 1; }
+[ "$fails" -eq 0 ] || { echo "installed-packages-test: $fails case(s) failed." >&2; exit 1; }

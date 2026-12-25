@@ -31,9 +31,19 @@ _RESERVED = "|".join(
 )
 _LABEL = f"(?!(?:{_RESERVED}){_NAME_END})({_NAME})"
 
-# A line that could be PCM: a comment, an assignment, a call or a label. A line
-# that only starts with a keyword does not count: prose starts with "If" too.
-_STATEMENT = re.compile(rf"[ \t]*(?://|{_NAME}(?:[ \t]*=|[(\[]|\.{_NAME_START}|:[ \t]*$))")
+# A line that could be PCM: a comment, an assignment, a call or a label, or a
+# keyword line of a form that prose does not have. Prose starts with "if" too,
+# and a line of it can be "repeat", so these do not count by themselves. Every
+# block still has a line that counts, or a body.
+_LINE_END = r"[ \t]*(?://|$)"
+_COMPARISON = r"[ \t]+[^\s=<>]+[ \t]*[=<>]"
+_STATEMENT = re.compile(
+    rf"[ \t]*(?://|{_NAME}(?:[ \t]*=|[(\[]|\.{_NAME_START}|:[ \t]*$)"
+    rf"|(?:else|endif|caseElse|endSelect|goto[ \t]+{_NAME}){_LINE_END}"
+    rf"|if{_COMPARISON}.*[ \t)]then{_LINE_END}"
+    rf"|until{_COMPARISON}"
+    rf"|for[ \t]+{_NAME}[ \t]*=.*[ \t)]to[ \t(])"
+)
 
 
 class PcmLexer(RegexLexer):
