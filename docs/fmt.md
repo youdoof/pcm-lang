@@ -121,7 +121,7 @@ size = list[i + 1]
 
 ### Block headers
 
-One space goes after `if`, `for`, `until` and `selectCase`, after a `next` that closes a loop, and before `then`. Spaces beside `to` and `step` become one. A `then` written straight after a number, a quote or a closing bracket is split from it. One written after a letter stays there, because it may be the end of a longer name, such as `strengthen`. A `to` or `step` with nothing between it and a bracket, as in `(1)to(5)`, stays that way too.
+One space goes after `if`, `for`, `until` and `selectCase`, after a `next` that closes a loop, and before `then`. One space goes on each side of `to` and `step`. A `then` written straight after a number, a quote or a closing bracket is split from it. One written after a letter stays there, because it may be the end of a longer name, such as `strengthen`. A `to` or `step` is split from a number, a quote, a bracket or a sign. One next to a letter may be part of a name, so the whole line is [left alone](#lines-left-alone-with-a-note).
 
 ```text
 for   i=1  to  count   step 2
@@ -129,6 +129,12 @@ if   list[i]>=5then
 total=total+i
 endif
 next   i
+for i=1to5step2
+total=total+i
+next i
+for i=(5)to-1 step(-2)
+total=total+i
+next i
 ```
 
 ```text
@@ -137,9 +143,15 @@ for i = 1 to count step 2
         total = total + i
     endif
 next i
+for i = 1 to 5 step 2
+    total = total + i
+next i
+for i = (5) to -1 step (-2)
+    total = total + i
+next i
 ```
 
-**Observed in CALYPSO:** `for gg = 1 to 3` and `for tt=1 to 3` each ran three passes (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08); see [Count with `for`](reference/control-flow.md#count-with-for). That CALYPSO ignores the whitespace at the other places is unverified (not verified on an installed 2021 build). So is that a split `then` reads like a glued one (not verified on an installed 2021 build).
+**Observed in CALYPSO:** `for gg = 1 to 3` and `for tt=1 to 3` each ran three passes (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08); see [Count with `for`](reference/control-flow.md#count-with-for). `for i=1to5step2`, `for i = (1)to(5)step(2)` and `for i = 1 to-1 step-1` each ran three passes, as the spaced headers did, and `if baz==20then` ran its body like `if baz == 20 then` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-23). That a `to` or `step` glued to a quote reads like a split one, and that CALYPSO ignores the whitespace at the other places, is unverified (not verified on an installed 2021 build).
 
 ### Indentation
 
@@ -330,7 +342,7 @@ endSelect
 
 On these lines nothing inside the line changes, and a note says why. Unless stated otherwise, they are still indented and still lose the whitespace at their end.
 
-- **A line `pcm-fmt` cannot read in full**, or one with a character such as a no-break space where a gap should be. In a `for` header, this includes a `to` or `step` glued to a number or found inside a name, as in `for i = 1 to maxSteps`. `pcm-lint` reports such a header; see [`for`-header split](lint.md#for-header-split-warning).
+- **A line `pcm-fmt` cannot read in full**, or one with a character such as a no-break space where a gap should be. In a `for` header, this includes a `to` or `step` glued to a letter or found inside a name, as in `for i=1ton` and `for i = 1 to maxSteps`. `pcm-lint` reports such a header; see [`for`-header split](lint.md#for-header-split-warning).
 - **An assignment to a name that starts with `goto`, `repeat` or `selectCase`**, in any letter case, and any other command that starts that way.
 - **A line that starts with `next`, `until`, `case` or `endSelect` but is an ordinary command**, when the file keeps its indentation because its blocks do not pair.
 - **A command that starts with a digit and holds a blank.** Without its blanks it could become a jump label, which runs nothing. **Observed in CALYPSO:** `5 KM=addToFile(…)` wrote its line to the file, and `5KM=addToFile(…)` wrote nothing (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17); see [Invalid assignment target](lint.md#invalid-assignment-target-error).

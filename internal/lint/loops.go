@@ -69,7 +69,7 @@ func loopIndex(stmt *syntax.Stmt, header sourceLine) string {
 	if !stmt.Degraded && forIndexName.MatchString(stmt.Index) {
 		return stmt.Index
 	}
-	return forHeaderIndex(header.maskedCode)
+	return forHeaderIndex(header)
 }
 
 // reassignmentFindings walks the loop's own subtree — the statements the

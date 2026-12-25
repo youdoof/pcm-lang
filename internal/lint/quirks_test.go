@@ -1,6 +1,9 @@
 package lint
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // The structural quirk findings, one table per Grammar-document quirk the
 // flip activates: 3 (elseif), 11 (branch after caseElse), 14 (caseElse
@@ -362,6 +365,55 @@ func TestValueSlotFindingYieldsToTheGroupChecks(t *testing.T) {
 
 	findings, _ = Analyze("total = if ready = then 2)\n", Options{ExtraWarnings: true})
 	checkFindings(t, findings, []Finding{{1, Warning, surplusCloserMessage, CheckSurplusCloser}})
+}
+
+// A to or step glued to a number, a quote, a bracket or a sign is the keyword
+// the header writes, so the split lands on it. Glued to a letter it is part of
+// a name, and one inside an index name, brackets or quoted text is no keyword.
+func TestForHeaderSplitOnAGluedKeyword(t *testing.T) {
+	for header, warns := range map[string]bool{
+		"i=1to5step2":           false,
+		"i = 1to 5":             false,
+		"i = 1 to5":             false,
+		"i = 1 to 5step2":       false,
+		"i = 1 to 5 step2":      false,
+		"i=1TO5STEP2":           false,
+		"i=1.5to2.5step.5":      false,
+		"i=1e5to2e5":            false,
+		"i=1e-5to1e-3":          false,
+		"i=-1to5":               false,
+		"i=-1 to5step-1":        false,
+		"i=(1)to5step(2)":       false,
+		"i=a[1]to5":             false,
+		"i=\"a\"to5":            false,
+		"i=n to5":               false,
+		"i=n+1to5":              false,
+		"i=1ton":                true,
+		"i=nto5":                true,
+		"i=a1to5":               true,
+		"i=1ato5":               true,
+		"i=1to5stepSize":        true,
+		"i=1to a5step2":         true,
+		"i=1to maxSteps":        true,
+		"i=1 to step2":          true,
+		"i=to5 to 8":            true,
+		"i=a+to5 to 8":          true,
+		"i=a[1to5] to 8":        true,
+		"i=\"1to5\" to 8":       true,
+		"i=auto to 5":           true,
+		"to5 = 1 to 3":          true,
+		"total = 1to3":          true,
+		"i=1 to limits[1step2]": true,
+		"1to5":                  true,
+	} {
+		t.Run(header, func(t *testing.T) {
+			findings, _ := Analyze("for "+header+"\nnext i\n", Options{})
+			warned := slices.ContainsFunc(findings, func(f Finding) bool { return f.Check == CheckForHeaderSplit })
+			if warned != warns {
+				t.Errorf("findings = %v, want the split warning: %v", findings, warns)
+			}
+		})
+	}
 }
 
 // Quirk 5, a default warning: the for header is split at the first to and

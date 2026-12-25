@@ -56,7 +56,7 @@ func blockBoundary(line sourceLine) (kind blockKind, closes, valid bool) {
 			return ifBlock, true, len(tail) == 0
 		}
 	case forBlock.opening:
-		return forBlock, false, line.wellQuoted && forHeaderIndex(line.maskedCode) != ""
+		return forBlock, false, line.wellQuoted && forHeaderIndex(line) != ""
 	case repeatBlock.opening:
 		// The reference opens a repeat on the keyword whatever follows it
 		// and drops the tail, an until included: there is no one-line
@@ -91,11 +91,19 @@ func nextIndex(closing string) string {
 
 // forHeaderIndex extracts the index text from a structurally recognizable for
 // header. A usable index name is not required to recognize the boundary.
-func forHeaderIndex(header string) string {
+//
+// A to with a value on each side opens a loop when it stands alone, when a
+// bracket follows it, or when the split lands on it as a keyword glued to what
+// is beside it, as in 1to5 (syntax.ForReachesEnd).
+func forHeaderIndex(line sourceLine) string {
+	header := line.maskedCode
 	index, rangeText, found := strings.Cut(header[len(forBlock.opening):], "=")
 	indices := strings.Fields(index)
 	if !found || len(indices) != 1 || strings.HasPrefix(rangeText, "=") {
 		return ""
+	}
+	if syntax.ForReachesEnd(line.text[len(forBlock.opening):]) {
+		return indices[0]
 	}
 	values := strings.Fields(rangeText)
 	for i := 1; i < len(values); i++ {

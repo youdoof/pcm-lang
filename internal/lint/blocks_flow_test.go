@@ -230,6 +230,44 @@ func TestTerminatorMismatchOverTheTree(t *testing.T) {
 			want:   []Finding{{1, Error, "Missing next for this for block.", CheckUnclosedBlock}},
 		},
 		{
+			name:   "missing next after a to glued to a number",
+			source: "for i = 1to 5\n",
+			want:   []Finding{{1, Error, "Missing next for this for block.", CheckUnclosedBlock}},
+		},
+		{
+			name:   "missing next after a to glued to a group",
+			source: "for i = (1)to 5\n",
+			want:   []Finding{{1, Error, "Missing next for this for block.", CheckUnclosedBlock}},
+		},
+		{
+			name:   "missing next after a to glued to a sign",
+			source: "for i = 1 to-1\n",
+			want:   []Finding{{1, Error, "Missing next for this for block.", CheckUnclosedBlock}},
+		},
+		{
+			name:   "missing next after a to glued to quoted text",
+			source: "for i = \"a b\"to\"c\"\n",
+			want:   []Finding{{1, Error, "Missing next for this for block.", CheckUnclosedBlock}},
+		},
+		{
+			name:   "mismatched next index after a to between brackets",
+			source: "for i=a[1]TO(5)\nnext j\n",
+			want:   []Finding{{2, Error, "Expected index i after next to match this for block.", CheckNextIndexMismatch}},
+		},
+		{
+			name:   "mismatched next index after a to between numbers",
+			source: "for i=1to5step2\nnext j\n",
+			want:   []Finding{{2, Error, "Expected index i after next to match this for block.", CheckNextIndexMismatch}},
+		},
+		{
+			name:   "a glued to with no end value stays quiet",
+			source: "for i=1to\nnext j\n",
+		},
+		{
+			name:   "a to glued to a letter stays quiet",
+			source: "for i=1ton\nnext j\n",
+		},
+		{
 			name:   "missing endSelect",
 			source: "selectCase x\n",
 			want:   []Finding{{1, Error, "Missing endSelect for this selectCase block.", CheckUnclosedBlock}},

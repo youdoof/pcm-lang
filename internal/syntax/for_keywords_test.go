@@ -21,7 +21,7 @@ func TestForSplitShifted(t *testing.T) {
 		{"i = 1 to 5 junk", false},
 		{"i = 1 to 5 step 2 to", false},
 		{"i=-1 to 1", false},
-		{"i=1to 5", true},
+		{"i=1to 5", false},
 		{"i = \"a\"\"to\" to 5 +", true},
 	}
 	for _, test := range tests {

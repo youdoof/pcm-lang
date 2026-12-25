@@ -1,0 +1,9 @@
+for i=1to5step2
+next i
+for i = 1 to-1 step-1
+next i
+
+for i=(1)to(5)step(2)
+next j
+for i=1ton
+next i
