@@ -1,4 +1,4 @@
-.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode vsix premerge tag-ready
+.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode vsix notepadpp-zip premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
 # It needs Go only; the check of the VS Code extension is check-vscode.
@@ -119,6 +119,13 @@ check-vscode:
 TAG ?= v0.0.0
 vsix:
 	@tools/release/vsix.sh "$(TAG)"
+
+# Build the zip for Notepad++ users as dist/pcm-lang-notepadpp-X.Y.Z.zip: the
+# language and completion files, the samples, the install notes and the licence.
+# Give a release tag: make notepadpp-zip TAG=vX.Y.Z. Without one, the version is
+# the placeholder 0.0.0. Needs Go only.
+notepadpp-zip:
+	@go run ./cmd/notepadpack --tag "$(TAG)" --out dist
 
 # Push the current feature branch to the private CI mirror (remote `mirror`)
 # and wait for its CI run on Linux and Windows amd64. Run before merging to master.
