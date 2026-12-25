@@ -2,10 +2,12 @@
 
 PCM (Parameter Coded Measurement) is the scripting language used in ZEISS CALYPSO measurement plans. This reference describes PCM as it behaves in **ZEISS CALYPSO 2021**.
 
+This is an independent project. It is not made, endorsed or supported by ZEISS. ZEISS and CALYPSO are trademarks of their respective owners.
+
 - [Read the PCM Language Reference](docs/reference/README.md), starting with comments, whitespace, names, and literals.
 - [Browse the examples](examples/README.md) for copyable PCM and instructions on where to try it.
 
-You can read the reference and copy the examples without CALYPSO installed. The [contributor guide](CONTRIBUTING.md) explains how to check claims using the optional 2021 manual or an installed build.
+You can read the reference and copy the examples without CALYPSO installed. The [contributor guide](CONTRIBUTING.md) explains how to report a mistake, propose a change, and check a claim with the 2021 manual or an installed build.
 
 ## PCM linter
 
