@@ -1,4 +1,6 @@
-# What `make check-pygments` installs besides the package, pinned to exact files.
+# What `make check-pygments` and `make pygments-wheel` install besides the package,
+# pinned to exact files. The Pygments version here must be the oldest one that
+# pyproject.toml accepts, so that the checks run against it.
 # Take a new hash from https://pypi.org/project/<name>/#files.
 flit_core==4.2.0 --hash=sha256:2bee22dc8ba89c2e35b4e1ad575e596aac945c85672dd8f3cad21b629036e044
 Pygments==2.21.1 --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6
