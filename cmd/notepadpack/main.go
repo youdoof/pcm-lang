@@ -8,7 +8,8 @@
 // editors/notepadpp/, the licence, and the shared highlighting samples, renamed
 // to .para so that Notepad++ colours them. The version goes into the install
 // notes. A file that is missing or not expected is a failure, and so is a
-// completion file without a language of the same name. To ship another file, put
+// completion file without a language of the same name, or a sample without an
+// item in the manual checklist. To ship another file, put
 // it in editors/notepadpp/ and add it to shipped.
 package main
 
@@ -35,6 +36,7 @@ import (
 
 const (
 	notes       = "INSTALL.txt"
+	checklist   = "CHECKLIST.txt"
 	licence     = "LICENSE.txt"
 	completions = "autoCompletion/"
 	samplesDir  = "samples/"
@@ -43,6 +45,7 @@ const (
 // shipped lists what the zip must hold, the samples apart.
 var shipped = []string{
 	notes,
+	checklist,
 	licence,
 	"pcm-lang-light.xml",
 	"pcm-lang-dark.xml",
@@ -181,7 +184,20 @@ func check(files map[string][]byte) error {
 			faults = append(faults, fmt.Errorf("%s: no language is named %s", name, language))
 		}
 	}
+	// Nothing else tests the colours and folds of a sample in Notepad++.
+	for _, name := range slices.Sorted(maps.Keys(files)) {
+		if sample, inFolder := strings.CutPrefix(name, samplesDir); inFolder && files[checklist] != nil && !hasItem(files[checklist], sample) {
+			faults = append(faults, fmt.Errorf("%s: no item for %s with a light and a dark result", checklist, sample))
+		}
+	}
 	return errors.Join(faults...)
+}
+
+// hasItem reports whether the checklist has a numbered item for a sample, with
+// room for the result in light mode and in dark mode.
+func hasItem(list []byte, sample string) bool {
+	item := regexp.MustCompile(`(?m)^[0-9]+\. samples\\` + regexp.QuoteMeta(sample) + `\r?\n +Light: \[ \] pass \[ \] fail +Dark: \[ \] pass \[ \] fail\r?$`)
+	return item.Match(list)
 }
 
 // stamp writes the version into the install notes, over their placeholder.

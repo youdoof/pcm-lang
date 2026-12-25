@@ -64,6 +64,7 @@ func TestPacksTheRepository(t *testing.T) {
 
 	for _, name := range []string{
 		"INSTALL.txt",
+		"CHECKLIST.txt",
 		"LICENSE.txt",
 		"pcm-lang-light.xml",
 		"pcm-lang-dark.xml",
@@ -108,7 +109,7 @@ func TestStampsTheVersionIntoTheInstallNotes(t *testing.T) {
 		if !strings.Contains(files["INSTALL.txt"], want) {
 			t.Errorf("%s: the install notes do not hold the line %q", tag, want)
 		}
-		for _, name := range []string{"INSTALL.txt", "LICENSE.txt"} {
+		for _, name := range []string{"INSTALL.txt", "CHECKLIST.txt", "LICENSE.txt"} {
 			if strings.Count(files[name], "\n") != strings.Count(files[name], "\r\n") {
 				t.Errorf("%s: a line does not end in CR LF", name)
 			}
@@ -154,6 +155,9 @@ func TestRefuses(t *testing.T) {
 		{"a missing language file", "v1.2.3", remove(surface + "pcm-lang-dark.xml"), "missing: pcm-lang-dark.xml"},
 		{"a missing completion file", "v1.2.3", remove(surface + "autoCompletion/pcm-lang-light.xml"), "missing: autoCompletion/pcm-lang-light.xml"},
 		{"missing install notes", "v1.2.3", remove(surface + "INSTALL.txt"), "INSTALL.txt"},
+		{"a missing checklist", "v1.2.3", remove(surface + "CHECKLIST.txt"), "missing: CHECKLIST.txt"},
+		{"a sample without an item in the checklist", "v1.2.3",
+			replace(surface+"CHECKLIST.txt", `. samples\loops.para`, `. the loops, see samples\loops.para`), "CHECKLIST.txt: no item for loops.para"},
 		{"a missing licence", "v1.2.3", remove("LICENSE"), "LICENSE"},
 		{"a missing sample", "v1.2.3", remove(samples + "loops.pcm"), "loops.pcm"},
 		{"an unexpected file", "v1.2.3", write(surface+"backup.xml", "x"), "unexpected: backup.xml"},
