@@ -36,10 +36,12 @@ Programs that use Pygments know the language by the same name, `pcm`.
 
 Without `-l pcm`, Pygments goes by the file name:
 
-- files that end in `.para`
-- files whose names end in `_pcm.txt`, when at least a quarter of the lines that are not empty look like PCM
+- files whose names end in `.para`
+- files whose names end in `_pcm.txt`, when at least a quarter of the lines that are not empty look like PCM: comments, assignments, calls, labels, and lines such as `endif` or `for i = 1 to 3`
 
-For any other file, give `-l pcm`.
+Upper and lower case count: `SETUP.PARA` and `setup_PCM.txt` are not recognized. For any other file, give `-l pcm`.
+
+A program that guesses the language from the text alone may take a short list of assignments, such as `name = "x"`, for PCM.
 
 ## The two styles
 
