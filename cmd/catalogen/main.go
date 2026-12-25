@@ -1,7 +1,8 @@
 // Command catalogen generates every file this repository derives from the
 // vocabulary pages in docs/reference/ (builtins.md, keywords.md and
-// attributes.md) and from the headings of the linter guide, docs/lint.md. The
-// variable outputs lists the files, one renderer each.
+// attributes.md), from the headings of the linter guide, docs/lint.md, and from
+// the shared colours in tools/highlight/palette.json. The variable outputs
+// lists the files, one renderer each.
 //
 // It refuses to generate anything from a bad page: a malformed row, a call form
 // in another notation, a function with a manual citation but no Call or no
@@ -24,6 +25,7 @@ import (
 	"path/filepath"
 
 	"pcm-lang/internal/vocabulary"
+	"pcm-lang/tools/highlight"
 )
 
 // output is one generated file.
@@ -38,11 +40,14 @@ var outputs = []output{
 	{"editors/vscode/syntaxes/pcm.tmLanguage.json", renderGrammar},
 	{"editors/vscode/src/guide-anchors.ts", renderGuideAnchors},
 	{"editors/vscode/src/vocabulary.json", renderCompletion},
+	{"editors/notepadpp/pcm-lang-light.xml", renderLightLanguage},
+	{"editors/notepadpp/pcm-lang-dark.xml", renderDarkLanguage},
 	{"editors/notepadpp/autoCompletion/pcm-lang-light.xml", renderNotepadppCompletion("pcm-lang-light")},
 	{"editors/notepadpp/autoCompletion/pcm-lang-dark.xml", renderNotepadppCompletion("pcm-lang-dark")},
 }
 
-// pages is what the vocabulary pages and the linter guide say, read and checked.
+// pages is what the vocabulary pages, the linter guide and the palette say, read
+// and checked.
 type pages struct {
 	functions  []vocabulary.Function
 	keywords   vocabulary.Keywords
@@ -50,6 +55,7 @@ type pages struct {
 	entries    []entry   // the rows of the linter's catalog
 	outside    []string  // the names listed outside the function tables
 	sections   []section // where the linter guide explains each check
+	palette    highlight.Palette
 }
 
 // checkFilled returns an error when a function the manual documents has no
@@ -125,6 +131,13 @@ func generate(root string) (map[string][]byte, error) {
 		return nil, err
 	}
 	if p.sections, err = readGuide(filepath.Join(root, "docs", "lint.md")); err != nil {
+		return nil, err
+	}
+	colours, err := os.ReadFile(filepath.Join(root, "tools", "highlight", "palette.json"))
+	if err != nil {
+		return nil, err
+	}
+	if p.palette, err = highlight.Parse(colours); err != nil {
 		return nil, err
 	}
 	files := map[string][]byte{}
