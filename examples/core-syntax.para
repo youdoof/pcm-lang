@@ -1,4 +1,6 @@
 // Add two counts and display the total.
-  sample_count = 7 + 2 // Two samples were added.
+sample_count = 7 + 2 // Two samples were added.
 
-message("Sample count: ", sample_count)
+if sample_count > 5 then
+    message("Sample count: ", sample_count)
+endif
