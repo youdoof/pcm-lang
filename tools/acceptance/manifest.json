@@ -572,6 +572,17 @@
       }
     },
     {
+      "name": "a glued to and step read as the keywords",
+      "args": [
+        "glued-to-and-step.txt"
+      ],
+      "expect": {
+        "exit": 1,
+        "stdout": "glued-to-and-step.txt:7: error: Expected index i after next to match this for block. [next-index-mismatch]\nglued-to-and-step.txt:8: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]\n",
+        "stderr": ""
+      }
+    },
+    {
       "name": "loop index reassigned in body",
       "args": [
         "loop-index-reassigned.txt"

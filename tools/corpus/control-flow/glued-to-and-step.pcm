@@ -1,0 +1,56 @@
+// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
+// A to or step written straight against a number, a quote, a bracket or a
+// sign is still the keyword, so the header reads like a spaced one: a sound
+// one is silent, and the other checks read its fields and pair its next. Next
+// to a letter the to or step is part of a name, and the split warning stays.
+
+for i=1to5step2
+next i
+for i=(1)to(5)step(2)
+next i
+for i = 1 to-1 step-1
+next i
+for i = 1 to5
+next i
+
+for i=5to1
+next i
+for i=1to5step0
+next i
+for i=1to5 junk
+next i
+for i=1to5
+next j
+
+for i=1ton
+next i
+for i=1to5stepSize
+next i
+for i=a1to5
+next i
+
+// A header with another fault is read the same way: it draws that fault, not
+// the split warning.
+for i=(1to5
+next i
+for i=1to(5step2
+next i
+for i=1to5 to 6step2
+next i
+for i==1to5
+next i
+
+for i = (1)to 5
+
+// expect: 16: warning: This for range 5 to 1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step. [reversed-for-range]
+// expect: 18: warning: step 0 adds nothing to the index. Use a nonzero step. [zero-step]
+// expect: 20: error: The end value of this for header, 5 junk, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 23: error: Expected index i after next to match this for block. [next-index-mismatch]
+// expect: 25: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]
+// expect: 27: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]
+// expect: 29: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]
+// expect: 34: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]
+// expect: 36: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]
+// expect: 38: error: The end value of this for header, 5 to 6, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 40: error: The start value of this for header, =1, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 43: error: Missing next for this for block. [unclosed-block]

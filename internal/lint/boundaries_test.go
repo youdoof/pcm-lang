@@ -105,7 +105,7 @@ func TestForHeaderIndexExtractsTheLoopIndex(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if got := forHeaderIndex(test.header); got != test.want {
+			if got := forHeaderIndex(lineOf(t, test.header)); got != test.want {
 				t.Fatalf("forHeaderIndex(%q) = %q, want %q", test.header, got, test.want)
 			}
 		})

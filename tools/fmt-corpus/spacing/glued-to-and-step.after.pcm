@@ -1,7 +1,28 @@
 // lint-only fragment: pcm-fmt fixture, not a runnable PCM script.
-for i=1to5step2
+for i = 1 to 5 step 2
+    y = 1
+next i
+for i = (1) to (5) step (2)
+    y = 1
+next i
+for i = PX[1] to 5 step (n + 1)
+    y = 1
+next i
+for i = 1 to -1 step -1
+    y = 1
+next i
+for i=-1 to 5
+    y = 1
+next i
+for i = "a" to "b"
     y = 1
 next i
 for i=1 to maxSteps
+    y = 1
+next i
+for i=1ton
+    y = 1
+next i
+for i=1to5stepSize
     y = 1
 next i

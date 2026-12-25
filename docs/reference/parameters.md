@@ -14,6 +14,10 @@ If ordinary parameter lookup misses, PCM recognizes `true`, `false`, and `pi` re
 
 To see how the spelling affects lookup, use **Compute** on these two lines together as a script in the PCM editor for an idle scratch plan:
 
+<!-- docscheck-expect: 1: warning [keyword-prefix-name] -->
+<!-- docscheck-expect: 2: warning [case-twin-name] -->
+<!-- docscheck-expect: 2: warning [keyword-prefix-name] -->
+
 ```text
 caseProbe = 1
 caseprobe = 2
