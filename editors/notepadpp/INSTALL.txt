@@ -73,8 +73,9 @@ choose the language under "User language" and add a space and txt to the "Ext."
 box, so that it reads: para txt
 Do this for each language you imported, and again after an update.
 
-An open file keeps its colours when you switch between light and dark mode.
-Close it and open it again.
+Up to Notepad++ 8.9.9.1, an open file keeps its colours when you switch between
+light and dark mode. Close it and open it again. By the Notepad++ manual, newer
+versions change open files too.
 
 
 Completion and call tips (optional)
@@ -121,8 +122,11 @@ some things look wrong although your script is fine:
   also count inside longer names.
 - else, case and caseElse are not folds of their own.
 - defineFunctionStart and defineFunctionEnd can also fold in a comment.
-- The background is that of your Notepad++ theme. On a lighter dark theme, some
-  colours are harder to read.
+- The background is that of your Notepad++ theme. Notepad++'s own default dark
+  theme has a lighter background than our dark colours are made for. On it,
+  comments, internal functions, loop words (for, to, step, next, repeat, until)
+  and operators have low contrast and are harder to read. This is calculated,
+  not yet seen on a screen. A theme with a darker background helps.
 - A call tip marks the wrong argument after an optional one you left out, and
   marks none for the further arguments of a function that takes any number.
 - When a function has several call forms, the tip starts with the first one.

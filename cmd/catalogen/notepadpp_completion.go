@@ -6,8 +6,6 @@ import (
 	"maps"
 	"slices"
 	"strings"
-
-	"pcm-lang/internal/vocabulary"
 )
 
 // renderNotepadppCompletion returns a renderer of the Notepad++ completion
@@ -22,13 +20,14 @@ func renderNotepadppCompletion(language string) func(pages) ([]byte, error) {
   <AutoComplete language="%s">
     <Environment ignoreCase="no" startFunc="(" stopFunc=")" paramSeparator="," />
 `, generatedNote, language)
-		functions := map[string]vocabulary.Function{}
-		for _, f := range p.functions {
+		c := readCompletion(p)
+		functions := map[string]completionFunction{}
+		for _, f := range c.Functions {
 			functions[f.Name] = f
 		}
-		for _, name := range notepadppNames(p) {
+		for _, name := range notepadppNames(c) {
 			f := functions[name]
-			if !offered(f) || f.Calls == nil {
+			if len(f.Calls) == 0 {
 				fmt.Fprintf(&b, "    <KeyWord name=\"%s\" />\n", name)
 				continue
 			}
@@ -54,25 +53,15 @@ func renderNotepadppCompletion(language string) func(pages) ([]byte, error) {
 // notepadppNames returns the names Notepad++ offers, each once. Notepad++
 // needs them in byte order to match them in exact case. It offers attributes
 // everywhere, not only after a dot, so those of one letter stay out.
-func notepadppNames(p pages) []string {
+func notepadppNames(c completion) []string {
 	names := map[string]bool{}
-	for _, word := range p.keywords.Words {
-		names[word.Text] = true
+	for _, word := range slices.Concat(c.Words, c.Values) {
+		names[word.Name] = true
 	}
-	for _, operator := range p.keywords.Operators {
-		if operator.Group == vocabulary.Logical {
-			names[operator.Text] = true
-		}
+	for _, f := range c.Functions {
+		names[f.Name] = true
 	}
-	for _, value := range p.keywords.Values {
-		names[value.Text] = true
-	}
-	for _, f := range p.functions {
-		if offered(f) {
-			names[f.Name] = true
-		}
-	}
-	for _, attribute := range p.attributes {
+	for _, attribute := range c.Attributes {
 		if len(attribute.Name) > 1 {
 			names[attribute.Name] = true
 		}
@@ -90,7 +79,7 @@ type callTip struct {
 // callTips returns the call tips of a function, one for each call form.
 // Notepad++ can show nothing after the closing bracket, so a form that goes on
 // there stands in full above the description.
-func callTips(f vocabulary.Function) []callTip {
+func callTips(f completionFunction) []callTip {
 	var tips []callTip
 	for _, call := range f.Calls {
 		list, after, _ := strings.Cut(strings.TrimPrefix(call, f.Name+"("), ")")

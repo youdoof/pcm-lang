@@ -11,25 +11,32 @@ import (
 	"pcm-lang/tools/highlight"
 )
 
+// The names of our two Notepad++ languages. Each has a language file and a
+// completion file of the same name.
+const (
+	notepadppLight = "pcm-lang-light"
+	notepadppDark  = "pcm-lang-dark"
+)
+
 // The parts of a Notepad++ language file ("user defined language" 2.1).
-type notepadFile struct {
+type notepadppFile struct {
 	XMLName  xml.Name `xml:"NotepadPlus"`
-	Language notepadLanguage
+	Language notepadppLanguage
 }
 
-type notepadLanguage struct {
-	XMLName      xml.Name       `xml:"UserLang"`
-	Name         string         `xml:"name,attr"`
-	Ext          string         `xml:"ext,attr"`
-	DarkMode     string         `xml:"darkModeTheme,attr,omitempty"`
-	Version      string         `xml:"udlVersion,attr"`
-	Global       notepadGlobal  `xml:"Settings>Global"`
-	Prefix       notepadPrefix  `xml:"Settings>Prefix"`
-	KeywordLists []notepadList  `xml:"KeywordLists>Keywords"`
-	Styles       []notepadStyle `xml:"Styles>WordsStyle"`
+type notepadppLanguage struct {
+	XMLName      xml.Name         `xml:"UserLang"`
+	Name         string           `xml:"name,attr"`
+	Ext          string           `xml:"ext,attr"`
+	DarkMode     string           `xml:"darkModeTheme,attr,omitempty"`
+	Version      string           `xml:"udlVersion,attr"`
+	Global       notepadppGlobal  `xml:"Settings>Global"`
+	Prefix       notepadppPrefix  `xml:"Settings>Prefix"`
+	KeywordLists []notepadppList  `xml:"KeywordLists>Keywords"`
+	Styles       []notepadppStyle `xml:"Styles>WordsStyle"`
 }
 
-type notepadGlobal struct {
+type notepadppGlobal struct {
 	CaseIgnored         string `xml:"caseIgnored,attr"`
 	AllowFoldOfComments string `xml:"allowFoldOfComments,attr"`
 	FoldCompact         string `xml:"foldCompact,attr"`
@@ -37,9 +44,9 @@ type notepadGlobal struct {
 	DecimalSeparator    int    `xml:"decimalSeparator,attr"` // 0: a dot
 }
 
-// notepadPrefix says of each keyword group whether its words may also start a
+// notepadppPrefix says of each keyword group whether its words may also start a
 // longer one.
-type notepadPrefix struct {
+type notepadppPrefix struct {
 	Group1 string `xml:"Keywords1,attr"`
 	Group2 string `xml:"Keywords2,attr"`
 	Group3 string `xml:"Keywords3,attr"`
@@ -50,12 +57,12 @@ type notepadPrefix struct {
 	Group8 string `xml:"Keywords8,attr"`
 }
 
-type notepadList struct {
+type notepadppList struct {
 	Name  string `xml:"name,attr"`
 	Words string `xml:",chardata"`
 }
 
-type notepadStyle struct {
+type notepadppStyle struct {
 	Name       string `xml:"name,attr"`
 	Foreground string `xml:"fgColor,attr"`
 	Background string `xml:"bgColor,attr"`
@@ -77,14 +84,14 @@ const (
 	// string.
 	commentInside = 0x2
 
-	// maxNotepadList is the length in bytes from which Notepad++ does not
+	// maxNotepadppList is the length in bytes from which Notepad++ does not
 	// import a word list.
-	maxNotepadList = 30720
+	maxNotepadppList = 30720
 )
 
-// notepadStyles is every style of a language file, in Notepad++'s order, with
+// notepadppStyles is every style of a language file, in Notepad++'s order, with
 // the token classes that share it. A style with no class is never used.
-var notepadStyles = []struct {
+var notepadppStyles = []struct {
 	name    string
 	classes []highlight.Class
 	nesting int
@@ -118,17 +125,21 @@ var notepadStyles = []struct {
 // foldWords holds the words that open and close the blocks of one fold slot.
 type foldWords struct{ open, close []string }
 
-// notepadFolds returns the fold words of the three slots. A word that folds
-// must be in no keyword group.
-func notepadFolds(p pages) (code1, code2, comment foldWords, err error) {
+// notepadppFolds holds the fold words of the three slots.
+type notepadppFolds struct{ code1, code2, comment foldWords }
+
+// readNotepadppFolds returns the words that fold. Such a word must be in no
+// keyword group.
+func readNotepadppFolds(p pages) (notepadppFolds, error) {
+	var folds notepadppFolds
 	for _, word := range p.keywords.Words {
-		slot := &code1
+		slot := &folds.code1
 		switch word.Block {
 		case "for", "repeat":
-			slot = &code2
+			slot = &folds.code2
 		case "if", "selectCase", "":
 		default:
-			return code1, code2, comment, fmt.Errorf("block %q has no fold slot", word.Block)
+			return notepadppFolds{}, fmt.Errorf("block %q has no fold slot", word.Block)
 		}
 		switch {
 		case word.Text == "then":
@@ -142,25 +153,25 @@ func notepadFolds(p pages) (code1, code2, comment foldWords, err error) {
 		}
 	}
 	// This slot matches whole words only, in code as well as in comments.
-	comment = foldWords{[]string{"defineFunctionStart"}, []string{"defineFunctionEnd"}}
-	for _, name := range slices.Concat(comment.open, comment.close) {
+	folds.comment = foldWords{[]string{"defineFunctionStart"}, []string{"defineFunctionEnd"}}
+	for _, name := range slices.Concat(folds.comment.open, folds.comment.close) {
 		if !slices.ContainsFunc(p.functions, func(f vocabulary.Function) bool {
 			class, ok := highlight.FunctionClass(f)
 			return f.Name == name && ok && class == highlight.BuiltInFunction
 		}) {
-			return code1, code2, comment, fmt.Errorf("%q folds, but the functions page does not list it as a function", name)
+			return notepadppFolds{}, fmt.Errorf("%q folds, but the functions page does not list it as a function", name)
 		}
 	}
-	return code1, code2, comment, nil
+	return folds, nil
 }
 
-// notepadGroups returns the words of each token class that stand in a keyword
+// notepadppGroups returns the words of each token class that stand in a keyword
 // group, sorted. No word is in two of them: a function that is also an
 // attribute is a function.
-func notepadGroups(p pages, folds ...foldWords) map[highlight.Class][]string {
+func notepadppGroups(p pages, folds notepadppFolds) map[highlight.Class][]string {
 	groups := map[highlight.Class][]string{}
 	taken := map[string]bool{}
-	for _, fold := range folds {
+	for _, fold := range []foldWords{folds.code1, folds.code2, folds.comment} {
 		for _, word := range slices.Concat(fold.open, fold.close) {
 			taken[word] = true
 		}
@@ -188,14 +199,14 @@ func notepadGroups(p pages, folds ...foldWords) map[highlight.Class][]string {
 	return groups
 }
 
-// notepadLists returns every word list of a language file, in Notepad++'s
+// notepadppLists returns every word list of a language file, in Notepad++'s
 // order.
-func notepadLists(p pages) ([]notepadList, error) {
-	code1, code2, comment, err := notepadFolds(p)
+func notepadppLists(p pages) ([]notepadppList, error) {
+	folds, err := readNotepadppFolds(p)
 	if err != nil {
 		return nil, err
 	}
-	groups := notepadGroups(p, code1, code2, comment)
+	groups := notepadppGroups(p, folds)
 	// Notepad++ takes the first symbol that matches, so a longer one stands
 	// before any it starts with.
 	operators := slices.SortedFunc(slices.Values(groups[highlight.Operator]), func(a, b string) int {
@@ -205,10 +216,10 @@ func notepadLists(p pages) ([]notepadList, error) {
 	operators = append(operators, "(", ")", "[", "]", ",", ".")
 	shared := slices.Concat(groups[highlight.ConditionKeyword], groups[highlight.WordOperator], groups[highlight.BuiltInValue])
 
-	list := func(name string, words ...string) notepadList {
-		return notepadList{name, strings.Join(words, " ")}
+	list := func(name string, words ...string) notepadppList {
+		return notepadppList{name, strings.Join(words, " ")}
 	}
-	lists := []notepadList{
+	lists := []notepadppList{
 		// The start, continuation and end of a line comment, then the start
 		// and end of a block comment, which PCM does not have.
 		list("Comments", "00//", "01", "02", "03", "04"),
@@ -221,15 +232,15 @@ func notepadLists(p pages) ([]notepadList, error) {
 		list("Numbers, range"),
 		list("Operators1", operators...),
 		list("Operators2"),
-		list("Folders in code1, open", code1.open...),
+		list("Folders in code1, open", folds.code1.open...),
 		list("Folders in code1, middle"),
-		list("Folders in code1, close", code1.close...),
-		list("Folders in code2, open", code2.open...),
+		list("Folders in code1, close", folds.code1.close...),
+		list("Folders in code2, open", folds.code2.open...),
 		list("Folders in code2, middle"),
-		list("Folders in code2, close", code2.close...),
-		list("Folders in comment, open", comment.open...),
+		list("Folders in code2, close", folds.code2.close...),
+		list("Folders in comment, open", folds.comment.open...),
 		list("Folders in comment, middle"),
-		list("Folders in comment, close", comment.close...),
+		list("Folders in comment, close", folds.comment.close...),
 		list("Keywords1", groups[highlight.BuiltInFunction]...),
 		list("Keywords2", groups[highlight.InternalFunction]...),
 		list("Keywords3", groups[highlight.LoopKeyword]...),
@@ -249,33 +260,33 @@ func notepadLists(p pages) ([]notepadList, error) {
 			"12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"),
 	}
 	for _, list := range lists {
-		if len(list.Words) >= maxNotepadList {
-			return nil, fmt.Errorf("list %q holds %d bytes: Notepad++ imports fewer than %d", list.Name, len(list.Words), maxNotepadList)
+		if len(list.Words) >= maxNotepadppList {
+			return nil, fmt.Errorf("list %q holds %d bytes: Notepad++ imports fewer than %d", list.Name, len(list.Words), maxNotepadppList)
 		}
 	}
 	return lists, nil
 }
 
-// renderLightLanguage returns the Notepad++ language file for a light theme.
-func renderLightLanguage(p pages) ([]byte, error) {
-	return renderLanguage(p, "pcm-lang-light", "", func(c highlight.Colours) string { return c.Light })
+// renderNotepadppLight returns the Notepad++ language file for a light theme.
+func renderNotepadppLight(p pages) ([]byte, error) {
+	return renderNotepadppLanguage(p, notepadppLight, "", func(c highlight.Colours) string { return c.Light })
 }
 
-// renderDarkLanguage returns the Notepad++ language file for dark mode.
-func renderDarkLanguage(p pages) ([]byte, error) {
-	return renderLanguage(p, "pcm-lang-dark", "yes", func(c highlight.Colours) string { return c.Dark })
+// renderNotepadppDark returns the Notepad++ language file for dark mode.
+func renderNotepadppDark(p pages) ([]byte, error) {
+	return renderNotepadppLanguage(p, notepadppDark, "yes", func(c highlight.Colours) string { return c.Dark })
 }
 
-// renderLanguage returns one Notepad++ language file. darkMode is "yes" for
+// renderNotepadppLanguage returns one Notepad++ language file. darkMode is "yes" for
 // the language that Notepad++ picks in dark mode.
-func renderLanguage(p pages, name, darkMode string, pick func(highlight.Colours) string) ([]byte, error) {
-	lists, err := notepadLists(p)
+func renderNotepadppLanguage(p pages, name, darkMode string, pick func(highlight.Colours) string) ([]byte, error) {
+	lists, err := notepadppLists(p)
 	if err != nil {
 		return nil, err
 	}
 	hex := func(c highlight.Colours) string { return strings.TrimPrefix(pick(c), "#") }
-	var styles []notepadStyle
-	for _, slot := range notepadStyles {
+	var styles []notepadppStyle
+	for _, slot := range notepadppStyles {
 		style := p.palette.Classes[highlight.Plain]
 		for i, class := range slot.classes {
 			if i == 0 {
@@ -288,21 +299,22 @@ func renderLanguage(p pages, name, darkMode string, pick func(highlight.Colours)
 		if style.Underline {
 			fontStyle = underlined
 		}
-		styles = append(styles, notepadStyle{
+		styles = append(styles, notepadppStyle{
 			Name: slot.name, Foreground: hex(style.Colours), Background: hex(p.palette.Background),
 			ColorStyle: foregroundOnly, FontStyle: fontStyle, Nesting: slot.nesting,
 		})
 	}
-	content, err := xml.MarshalIndent(notepadFile{Language: notepadLanguage{
+	content, err := xml.MarshalIndent(notepadppFile{Language: notepadppLanguage{
 		Name: name, Ext: "para", DarkMode: darkMode, Version: "2.1",
-		Global:       notepadGlobal{CaseIgnored: "no", AllowFoldOfComments: "no", FoldCompact: "no"},
-		Prefix:       notepadPrefix{"no", "no", "no", "no", "no", "no", "no", "no"},
+		Global:       notepadppGlobal{CaseIgnored: "no", AllowFoldOfComments: "no", FoldCompact: "no"},
+		Prefix:       notepadppPrefix{"no", "no", "no", "no", "no", "no", "no", "no"},
 		KeywordLists: lists,
 		Styles:       styles,
 	}}, "", "  ")
 	if err != nil {
 		return nil, err
 	}
-	head := `<?xml version="1.0" encoding="UTF-8" ?>` + "\n<!-- " + generatedNote + "\n     " + p.palette.About + " -->\n"
+	head := `<?xml version="1.0" encoding="UTF-8" ?>` + "\n<!-- " + generatedNote +
+		"\n     The colours come from tools/highlight/palette.json.\n     " + p.palette.About + " -->\n"
 	return []byte(head + string(content) + "\n"), nil
 }

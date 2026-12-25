@@ -300,11 +300,12 @@ remember the language of an open file.
    easy the text is to read. Look most at the comments (comments.para), the red
    names (internal-functions.para), the purple words (loops.para) and the grey
    operators (operators.para).
-   Expect: all of it is easy to read, and no word has a box of another
-   background colour behind it.
-   Known: the background is the theme's, and may be a lighter grey than you
-   expect. These four colours have the least contrast on it.
-   [ ] pass   [ ] fail   Which are hard to read:
+   Expect: you can read all of it, and no word has a box of another background
+   colour behind it.
+   Known: the background is the theme's, a lighter grey than our dark colours
+   are made for. These four colours have low contrast on it and are harder to
+   read than the rest, as INSTALL.txt says. Write down any that are too hard.
+   [ ] pass   [ ] fail   Which are too hard to read:
 
 
 
