@@ -68,13 +68,15 @@ jobs:
 
   # The Pygments lexer against the shared highlighting samples, on the oldest
   # Python it supports and the newest stable one. Always runs, because the lexer
-  # reads the vocabulary pages and the samples too.
+  # reads the vocabulary pages and the samples too. It names Ubuntu 24.04 because
+  # setup-python has no Python 3.9 for Ubuntu 26.04, which the latest label now
+  # means. No other job may: tools/release/platforms-test.sh fails it.
   pygments:
     name: check-pygments (Python ${{ matrix.python }})
     strategy:
       matrix:
         python: ["3.9", "3.15"]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
