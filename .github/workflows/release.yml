@@ -47,9 +47,9 @@ jobs:
           echo "$platforms"
           echo "platforms=$platforms" >> "$GITHUB_OUTPUT"
 
-  # Build each platform's program once, on a real runner of that platform, with
-  # the release flags and the tag as its --version value. Hand that same file
-  # to publish only after it passes the CLI acceptance suite.
+  # Build pcm-lint and pcm-fmt once for each platform, on a real runner of that
+  # platform, with the release flags and the tag as their --version value. Hand
+  # those same files to publish only after each passes its CLI acceptance suite.
   build:
     needs: platforms
     if: github.repository == 'youdoof/pcm-lang'
@@ -80,15 +80,27 @@ jobs:
         run: go test -count=1 ./...
 
       - name: Build
-        run: tools/release/build.sh "$GOOS_NAME" "$GOARCH_NAME" "$GITHUB_REF_NAME" "dist/pcm-lint$EXE" pcm-lint
+        run: |
+          for tool in pcm-lint pcm-fmt; do
+            tools/release/build.sh "$GOOS_NAME" "$GOARCH_NAME" "$GITHUB_REF_NAME" "dist/$tool/$tool$EXE" "$tool"
+          done
 
       - name: Acceptance
-        run: go run ./cmd/acceptcheck --exe "dist/pcm-lint$EXE" --expect-version "$GITHUB_REF_NAME"
+        run: |
+          go run ./cmd/acceptcheck --exe "dist/pcm-lint/pcm-lint$EXE" --expect-version "$GITHUB_REF_NAME"
+          go run ./cmd/acceptcheck --exe "dist/pcm-fmt/pcm-fmt$EXE" --expect-version "$GITHUB_REF_NAME" \
+            --manifest tools/acceptance-fmt/manifest.json
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pcm-lint-${{ matrix.platform.goos }}-${{ matrix.platform.goarch }}
-          path: dist
+          path: dist/pcm-lint
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pcm-fmt-${{ matrix.platform.goos }}-${{ matrix.platform.goarch }}
+          path: dist/pcm-fmt
           if-no-files-found: error
 
   publish:
@@ -109,7 +121,7 @@ jobs:
       # Each artifact lands in dist/<artifact name>/.
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: pcm-lint-*
+          pattern: pcm-*
           path: dist
 
       - name: Package
@@ -117,24 +129,26 @@ jobs:
           PLATFORMS: ${{ needs.platforms.outputs.platforms }}
         run: go run ./cmd/releasepack --platforms "$PLATFORMS" --builds dist --out release
 
-      # Open all four archives with the tools a user has: each program must be
+      # Open all eight archives with the tools a user has: each program must be
       # the exact file that passed acceptance, and executable from a .tar.gz.
       - name: Check the archives
         run: |
           (cd release && sha256sum --check --strict SHA256SUMS.txt)
-          test "$(wc -l < release/SHA256SUMS.txt)" -eq 4
-          for target in linux-amd64 linux-arm64; do
-            opened="$RUNNER_TEMP/$target"
-            mkdir "$opened"
-            tar -C "$opened" -xzf "release/pcm-lint-$target.tar.gz"
-            test -x "$opened/pcm-lint"
-            cmp "$opened/pcm-lint" "dist/pcm-lint-$target/pcm-lint"
+          test "$(wc -l < release/SHA256SUMS.txt)" -eq 8
+          for tool in pcm-lint pcm-fmt; do
+            for target in linux-amd64 linux-arm64; do
+              opened="$RUNNER_TEMP/$tool-$target"
+              mkdir "$opened"
+              tar -C "$opened" -xzf "release/$tool-$target.tar.gz"
+              test -x "$opened/$tool"
+              cmp "$opened/$tool" "dist/$tool-$target/$tool"
+            done
+            for target in windows-amd64 windows-arm64; do
+              unzip -q "release/$tool-$target.zip" -d "$RUNNER_TEMP/$tool-$target"
+              cmp "$RUNNER_TEMP/$tool-$target/$tool.exe" "dist/$tool-$target/$tool.exe"
+            done
+            "$RUNNER_TEMP/$tool-linux-amd64/$tool" --version
           done
-          for target in windows-amd64 windows-arm64; do
-            unzip -q "release/pcm-lint-$target.zip" -d "$RUNNER_TEMP/$target"
-            cmp "$RUNNER_TEMP/$target/pcm-lint.exe" "dist/pcm-lint-$target/pcm-lint.exe"
-          done
-          "$RUNNER_TEMP/linux-amd64/pcm-lint" --version
 
       # Created as a draft: the runbook adds a summary to the notes, then
       # publishes it. --verify-tag refuses to create a tag that is not pushed.

@@ -59,7 +59,7 @@ the `pcm-fmt` one on a real runner of each platform:
   Windows and Linux, each amd64 and arm64.
 
 `tools/release/platforms.sh` lists the platforms and their runners. The release
-workflow (`.github/workflows/release.yml`) runs this suite again, against the
+workflow (`.github/workflows/release.yml`) runs both suites again, against the
 exact release binaries, before they are published.
 
 Provenance: reconstructed from the original guest-verification logs; the

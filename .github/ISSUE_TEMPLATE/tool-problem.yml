@@ -1,5 +1,5 @@
 name: Problem with a tool
-description: pcm-lint, an editor extension or another tool of this project does something wrong.
+description: pcm-lint, pcm-fmt, an editor extension or another tool of this project does something wrong.
 labels: [bug]
 body:
   - type: markdown
@@ -12,8 +12,8 @@ body:
     id: tool
     attributes:
       label: Tool and version
-      description: For pcm-lint, run `pcm-lint --version`.
-      placeholder: pcm-lint v1.0.1 on Windows
+      description: For pcm-lint, run `pcm-lint --version`; for pcm-fmt, `pcm-fmt --version`.
+      placeholder: pcm-lint v1.1.0 on Windows
     validations:
       required: true
   - type: textarea
