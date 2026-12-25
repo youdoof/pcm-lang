@@ -11,7 +11,8 @@ You can read the reference and copy the examples without CALYPSO installed. The 
 
 ## PCM linter
 
-`pcm-lint` checks scripts for ZEISS CALYPSO 2021 without executing them. It runs
+`pcm-lint` checks scripts for ZEISS CALYPSO 2021 without executing them. Its
+companion [`pcm-fmt`](#pcm-formatter) formats their whitespace. Both run
 on Windows and Linux, each on Intel or AMD 64-bit processors (`amd64`)
 and on ARM ones (`arm64`). Put the executable in a folder you can write to and
 run it from that folder. It needs no installer, administrator rights, `PATH`
@@ -21,18 +22,14 @@ change, separate runtime, or CALYPSO.
 
 Get the latest version from the
 [releases page](https://github.com/youdoof/pcm-lang/releases/latest) and take the
-archive for your system:
+archive of the tool you want for your system:
 
-| System | Processor | Archive |
-| --- | --- | --- |
-| Windows | Intel or AMD | `pcm-lint-windows-amd64.zip` |
-| Windows | ARM | `pcm-lint-windows-arm64.zip` |
-| Linux | Intel or AMD | `pcm-lint-linux-amd64.tar.gz` |
-| Linux | ARM | `pcm-lint-linux-arm64.tar.gz` |
-
-Releases up to v1.0.1 have only `pcm-lint-windows-amd64.zip` and
-`pcm-lint-linux-amd64.tar.gz`. The two ARM archives come with the
-next release; until then, [build the program yourself](#build-and-test).
+| System | Processor | Linter | Formatter |
+| --- | --- | --- | --- |
+| Windows | Intel or AMD | `pcm-lint-windows-amd64.zip` | `pcm-fmt-windows-amd64.zip` |
+| Windows | ARM | `pcm-lint-windows-arm64.zip` | `pcm-fmt-windows-arm64.zip` |
+| Linux | Intel or AMD | `pcm-lint-linux-amd64.tar.gz` | `pcm-fmt-linux-amd64.tar.gz` |
+| Linux | ARM | `pcm-lint-linux-arm64.tar.gz` | `pcm-fmt-linux-arm64.tar.gz` |
 
 Each archive holds only the executable; `SHA256SUMS.txt` on the release lets you
 verify the download. On Windows, right-click the `.zip` and choose "Extract All".
@@ -142,10 +139,48 @@ readme-not-pcm.txt: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase b
 readme-not-pcm.txt: note: No PCM block keywords or assignments recognized in this file.
 ```
 
-### Build and test
+## PCM formatter
+
+`pcm-fmt` formats the whitespace of a script: the indentation, the spaces inside
+a line, and the spaces at its end. It changes nothing else, and it leaves
+whitespace alone wherever a space may change what the script does. It turns
+
+```text
+if ready==1 then
+total=max( first,second )*2
+endif
+```
+
+into
+
+```text
+if ready == 1 then
+    total = max(first, second) * 2
+endif
+```
+
+[Download](#download) it like the linter. Then see which files would change, and
+rewrite them:
+
+```powershell
+.\pcm-fmt.exe --check "C:\PCM jobs\setup.para" "C:\PCM jobs\probe.txt"
+.\pcm-fmt.exe --write "C:\PCM jobs\setup.para" "C:\PCM jobs\probe.txt"
+```
+
+```sh
+./pcm-fmt --check "./PCM jobs/setup.para" "./PCM jobs/probe.txt"
+./pcm-fmt --write "./PCM jobs/setup.para" "./PCM jobs/probe.txt"
+```
+
+With neither option it takes one file, prints the formatted script and leaves
+the file as it is. The [formatter guide](docs/fmt.md) covers the style, the places
+it never touches and why, the options and the exit statuses. Both tools share one
+version number.
+
+## Build and test
 
 From the repository root in a POSIX shell, with Bash and Go 1.24.0 or later (the version `go.mod`
-names) installed, run the tests, then build for each platform with the release flags, which
+names) installed, run the tests, then build both tools for each platform with the release flags, which
 [`tools/release/build.sh`](tools/release/build.sh) holds:
 
 ```sh
@@ -154,8 +189,10 @@ version=dev
 for platform in windows/amd64 windows/arm64 linux/amd64 linux/arm64; do
   goos="${platform%/*}" goarch="${platform#*/}" exe=""
   if [ "$goos" = windows ]; then exe=.exe; fi
-  tools/release/build.sh "$goos" "$goarch" "$version" \
-    "dist/pcm-lint-$goos-$goarch/pcm-lint$exe" pcm-lint
+  for tool in pcm-lint pcm-fmt; do
+    tools/release/build.sh "$goos" "$goarch" "$version" \
+      "dist/$tool-$goos-$goarch/$tool$exe" "$tool"
+  done
 done
 ```
 
@@ -164,7 +201,7 @@ done
 table and debug data.
 
 The Go tests launch a host-native build and check stdout, stderr, and exit status.
-To smoke-test the release binaries, copy each executable and the two reference
+To smoke-test the release binaries of the linter, copy each executable and the two reference
 scripts, [`core-syntax.para`](examples/core-syntax.para) and
 [`if-missing-endif.para`](examples/if-missing-endif.para), into the same writable
 folder on its target OS. From that folder, as a standard user, run:
@@ -185,4 +222,5 @@ echo $?
 
 The first invocation is silent and exits `0`. The second exits `1` and writes
 `if-missing-endif.para:2: error: Missing endif for this if block. [unclosed-block]` to stdout.
-Both leave stderr empty.
+Both leave stderr empty. To test the formatter, run
+`pcm-fmt --check core-syntax.para` there too: it is silent and exits `0`.
