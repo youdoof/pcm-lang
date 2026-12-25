@@ -43,3 +43,6 @@
 # An unknown name is a parameter, even when it is called.
 12	1	mysin	parameter
 12	7	3	number
+# A name listed outside the function tables is no function.
+13	1	defineCFAttribute	parameter
+13	19	4	number

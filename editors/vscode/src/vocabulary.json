@@ -1604,7 +1604,7 @@
       "calls": [
         "rtPositionOffset(angle)"
       ],
-      "description": "Moves the rotary table to a given position."
+      "description": "Sets an offset angle for the rotary table, kept with the measurement plan."
     }
   ],
   "attributes": [
