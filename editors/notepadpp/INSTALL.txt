@@ -23,6 +23,7 @@ pcm-lang-light.xml   the language for Notepad++'s light mode
 pcm-lang-dark.xml    the language for its dark mode
 autoCompletion\      two optional completion files, with the same names
 samples\             small PCM files to look at
+CHECKLIST.txt        a test list for new versions; you do not need it
 LICENSE.txt          the licence
 
 
