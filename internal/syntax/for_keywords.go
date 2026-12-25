@@ -1,6 +1,9 @@
 package syntax
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // ForKeywords returns the byte offsets, in a for header (the text after the
 // for keyword), of the to and the step the header writes: the keywords a
@@ -25,13 +28,16 @@ func ForKeywords(header string) (to, step int, ok bool) {
 		tokens[1].kind != tkOp || tokens[1].text != "=" {
 		return -1, -1, false
 	}
-	if to, step := ForSplit(header); landsOnTo(header, to) && (step < 0 || landsOnStep(header, to, step)) {
-		last := header[to+len("to"):]
+	to, step = ForSplit(header)
+	if landsOnTo(header, to) && (step < 0 || landsOnStep(header, to, step)) {
+		fields := []string{startField(header, to), header[to+len("to"):]}
 		if step >= 0 {
-			last = header[step+len("step"):]
+			fields = []string{fields[0], header[to+len("to") : step], header[step+len("step"):]}
 		}
-		if !oneExpression(lexed(last)) {
-			return -1, -1, false
+		for _, field := range fields {
+			if !oneExpression(lexed(field)) {
+				return -1, -1, false
+			}
 		}
 		return to, step, true
 	}
@@ -66,48 +72,96 @@ func keywordEnding(tokens []token, from int, word string) int {
 	return -1
 }
 
-// landsOnTo reports whether the split's to, at offset to, is a keyword that ends
-// the start value.
-func landsOnTo(header string, to int) bool {
+// startField returns the text between the first = of the header and the split's
+// to, at offset to; "" when there is none.
+func startField(header string, to int) string {
 	if to < 0 {
-		return false
+		return ""
 	}
-	equals := strings.Index(header[:to], "=")
-	return equals >= 0 && landsOnKeyword(header[equals+1:], to-equals-1, "to")
+	_, start, _ := strings.Cut(header[:to], "=")
+	return start
+}
+
+// landsOnTo reports whether the split's to, at offset to, is a keyword after a
+// start value.
+func landsOnTo(header string, to int) bool {
+	start := startField(header, to)
+	return start != "" && landsOnKeyword(start, header[to+len("to"):])
 }
 
 // landsOnStep reports whether the split's step, at offset step, is a keyword
-// that ends the end value, where to is the offset of the split's to.
+// after an end value, where to is the offset of the split's to.
 func landsOnStep(header string, to, step int) bool {
 	from := to + len("to")
-	return to >= 0 && step >= from && landsOnKeyword(header[from:], step-from, "step")
+	return to >= 0 && step >= from && landsOnKeyword(header[from:step], header[step+len("step"):])
 }
 
-// ForReachesEnd reports whether the split's to is a keyword that ends the start
+// ForReachesEnd reports whether the split's to is a keyword after the start
 // value of the header, with text after it.
 func ForReachesEnd(header string) bool {
 	to, _ := ForSplit(header)
 	return landsOnTo(header, to) && strings.TrimSpace(header[to+len("to"):]) != ""
 }
 
-// landsOnKeyword reports whether the word at offset at of text is a keyword that
-// ends the field text starts with: the text before it is one expression, and no
-// letter touches it. A number may, on either side, as in 1to5. In nto5 and 1ton
-// the word is part of a name.
-func landsOnKeyword(text string, at int, word string) bool {
-	if !oneExpression(lexed(text[:at])) {
-		return false
-	}
-	end := at + len(word)
-	if end < len(text) && isNameStart(text[end]) {
+// landsOnKeyword reports whether the word between before, the field it ends,
+// and after is a keyword: it follows an expression or an operand, no letter
+// touches it, and it stands in no brackets and no quoted text. A number may touch it on either
+// side, as in 1to5. In nto5 and 1ton the word is part of a name.
+//
+// The field may hold a fault of its own, as in (1to5 or =1to5. That fault is
+// for the other checks to report: the split still lands on the keyword.
+func landsOnKeyword(before, after string) bool {
+	tokens, quoted := lexLine(before)
+	if quoted || !oneExpression(tokens) && !endsOperand(tokens) || after != "" && isNameStart(after[0]) {
 		return false
 	}
 	// The name characters right before the word are a number, or none.
-	from := at
-	for from > 0 && isNameChar(text[from-1]) {
+	from := len(before)
+	for from > 0 && isNameChar(before[from-1]) {
 		from--
 	}
-	return from == at || isWholeNumber(text[from:at])
+	if from < len(before) && !isWholeNumber(before[from:]) {
+		return false
+	}
+	// Brackets hold the word when one opened before it closes after it.
+	rest, _ := lexLine(after)
+	_, open := unmatchedBrackets(tokens)
+	closed, _ := unmatchedBrackets(rest)
+	return open == 0 || closed == 0
+}
+
+// endsOperand reports whether the last token can end an operand, so that a word
+// after it is no operand itself: after x and, to5 is a name.
+func endsOperand(tokens []token) bool {
+	if len(tokens) == 0 {
+		return false
+	}
+	switch last := tokens[len(tokens)-1]; last.kind {
+	case tkNumber, tkString:
+		return true
+	case tkName:
+		return !slices.Contains([]string{"and", "or", "not"}, strings.ToLower(last.text))
+	default:
+		return last.text == ")" || last.text == "]"
+	}
+}
+
+// unmatchedBrackets counts the closing brackets with no opening one before
+// them, and the opening ones never closed.
+func unmatchedBrackets(tokens []token) (closing, opening int) {
+	for _, tok := range tokens {
+		switch tok.text {
+		case "(", "[":
+			opening++
+		case ")", "]":
+			if opening > 0 {
+				opening--
+			} else {
+				closing++
+			}
+		}
+	}
+	return closing, opening
 }
 
 // isWholeNumber reports digits, with an exponent such as the one of 1e5 or none.

@@ -67,7 +67,9 @@ Label an observation with its build and context. Use the reference's [evidence r
 
 A rule's evidence is written once, in its `docs/lint.md` section: exactly one bold label (`**Documented:**`, `**Observed in CALYPSO:**`, or `**Linter-only:**`), or — only when no bold label applies — the claim ends with the inline clause `(not verified on an installed 2021 build)`. A decision ticket cites the section heading and does not restate the label; the guide section stays the single home for the evidence.
 
-`make check-docs` (part of `make verify`) asserts this document shape only: whether a label is *adequate* for the claim it supports stays a review judgement, checked by people, not by the gate.
+`make check-docs` (part of `make verify`) checks this shape. Whether a label is *adequate* for the claim it supports stays a review judgement, checked by people, not by the gate.
+
+`make check-docs` also runs the examples in `docs/lint.md` and `docs/fmt.md`, and both tools over every script in `examples/` and `docs/reference/`. `pcm-fmt` must leave a script there unchanged and print no note, and `pcm-lint` must find nothing. To publish an example with a mistake on purpose, or a code block that is not a script, mark it with an HTML comment. The comment at the top of [`cmd/docscheck/published.go`](cmd/docscheck/published.go) describes the markers.
 
 ## Add a page
 

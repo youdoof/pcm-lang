@@ -29,6 +29,17 @@ next i
 for i=a1to5
 next i
 
+// A header with another fault is read the same way: it draws that fault, not
+// the split warning.
+for i=(1to5
+next i
+for i=1to(5step2
+next i
+for i=1to5 to 6step2
+next i
+for i==1to5
+next i
+
 for i = (1)to 5
 
 // expect: 16: warning: This for range 5 to 1 starts above its end and has no step, so the index counts up and the loop body never runs. Swap the start and end values, or count down with a negative step. [reversed-for-range]
@@ -38,4 +49,8 @@ for i = (1)to 5
 // expect: 25: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]
 // expect: 27: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]
 // expect: 29: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]
-// expect: 32: error: Missing next for this for block. [unclosed-block]
+// expect: 34: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]
+// expect: 36: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]
+// expect: 38: error: The end value of this for header, 5 to 6, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 40: error: The start value of this for header, =1, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
+// expect: 43: error: Missing next for this for block. [unclosed-block]

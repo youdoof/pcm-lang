@@ -1,6 +1,9 @@
 package lint
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // The for header is a typed node: the reference's split at the first to
 // and the first step anywhere in the header, the start field cut at its
@@ -38,6 +41,14 @@ func TestForHeaderVerdict(t *testing.T) {
 		{"a sound header", "for i = (1) to 5 step -1\nnext i\n", nil},
 		{"text after a glued range", "for i=1to5 x\nnext i\n",
 			[]Finding{{1, Error, "The end value of this for header, 5 x, is not one expression." + form, CheckMalformedForHeader}}},
+		{"a glued to after a doubled =", "for i==1to5\nnext i\n",
+			[]Finding{{1, Error, "The start value of this for header, =1, is not one expression." + form, CheckMalformedForHeader}}},
+		{"a second to between a glued to and a glued step", "for i=1to5 to 6step2\nnext i\n",
+			[]Finding{{1, Error, "The end value of this for header, 5 to 6, is not one expression." + form, CheckMalformedForHeader}}},
+		{"an unclosed group before a glued to", "for i=(1to5\nnext i\n",
+			[]Finding{{1, Error, unbalancedParenthesesMessage, CheckUnbalancedGroup}}},
+		{"an unclosed group before a glued step", "for i=1to(5step2\nnext i\n",
+			[]Finding{{1, Error, unbalancedParenthesesMessage, CheckUnbalancedGroup}}},
 		{"a glued to with a blank end value", "for i=1to\nnext i\n",
 			[]Finding{{1, Error, "This for header has no end value." + form, CheckMalformedForHeader}}},
 		{"a glued step with a blank step value", "for i=1 to 5step\nnext i\n",
@@ -130,5 +141,37 @@ func TestForHeaderShiftYields(t *testing.T) {
 			findings, _ := Analyze(test.source, Options{ExtraWarnings: true})
 			checkFindings(t, findings, shifted)
 		})
+	}
+}
+
+// A header with a glued to or step and a fault of its own draws the findings
+// and notes of the same header written with spaces, whatever closes the loop.
+func TestFaultyGluedForHeaderReadsLikeTheSpacedOne(t *testing.T) {
+	type place struct {
+		line  int
+		check Check
+	}
+	read := func(header, closer string) (places []place, notes []string) {
+		findings, notes := Analyze("for "+header+"\n    x = i\n"+closer+"\n", Options{ExtraWarnings: true, ExternalParams: true})
+		for _, finding := range findings {
+			places = append(places, place{finding.Line, finding.Check})
+		}
+		return places, notes
+	}
+	for glued, spaced := range map[string]string{
+		"i=(1to5":          "i = (1 to 5",
+		"i=1to(5step2":     "i = 1 to (5 step 2",
+		"i=1to5 to 6step2": "i = 1 to 5 to 6 step 2",
+		"i==1to5":          "i == 1 to 5",
+	} {
+		for _, closer := range []string{"next i", "next j", "x = 2"} {
+			t.Run(glued+"/"+closer, func(t *testing.T) {
+				got, gotNotes := read(glued, closer)
+				want, wantNotes := read(spaced, closer)
+				if len(want) == 0 || !slices.Equal(got, want) || !slices.Equal(gotNotes, wantNotes) {
+					t.Errorf("got %v %q, want %v %q", got, gotNotes, want, wantNotes)
+				}
+			})
+		}
 	}
 }

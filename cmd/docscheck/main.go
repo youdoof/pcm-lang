@@ -14,8 +14,9 @@
 // the notes, and on any script in the guide that is not part of an example.
 //
 // With both --exe and --fmt it checks the published examples in the given
-// directories: pcm-fmt must leave each script as it is, and pcm-lint must find
-// only what the script's markers name. See published.go for the markers.
+// directories: pcm-fmt must leave each script as it is, with no note that no
+// marker accounts for, and pcm-lint must find only what the script's markers
+// name. See published.go for the markers.
 package main
 
 import (
