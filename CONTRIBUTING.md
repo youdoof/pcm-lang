@@ -18,7 +18,7 @@ Open an issue first for everything else: what CALYPSO does, the lists of PCM wor
 
 ## What a claim about CALYPSO needs
 
-A change to what the project says about CALYPSO, including its lists of words and functions, needs one of these:
+A labelled claim about CALYPSO, or a change to the lists of PCM words and functions, needs one of these:
 
 - **Documented:** you name the section and printed page of the 2021 manual, and the maintainer checks that page.
 - **Observed in CALYPSO:** the maintainer reproduces the behavior on CALYPSO 2021, or you send complete proof from CALYPSO 2021. Complete proof is a screenshot or recording that shows the CALYPSO version, the exact snippet, how it was run, and the result. A claim that rests on your proof says "reported by a reader" and links the issue.
@@ -40,7 +40,7 @@ Check screenshots and recordings for these too.
 
 ## How pull requests are checked
 
-1. Run `make verify` before you open the pull request. It needs Bash and Go 1.24.0 or later. If you changed `editors/vscode/`, also run `make check-vscode`, which needs Node 22.15 or later.
+1. Run `make verify` before you open the pull request. It needs Bash and Go 1.24.0 or later. If you changed `editors/vscode/` or something it reads, also run `make check-vscode`, which needs Node 22.15 or later. The extension reads the word, function and attribute pages in `docs/reference/`, the headings of `docs/lint.md`, `tools/highlight/samples/` and the output of `pcm-lint`.
 2. The maintainer reads the change.
 3. The maintainer then runs it on Linux and Windows in a private copy of this repository. The pull request itself shows no check results.
 

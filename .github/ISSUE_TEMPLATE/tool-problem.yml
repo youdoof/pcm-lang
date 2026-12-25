@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **This report will be public.** Do not include customer names, part data, pages of the CALYPSO manual, or files copied from CALYPSO. Check screenshots for them too.
+        **This report will be public.** Do not include customer names, part data, pages of the CALYPSO manual, or files copied from CALYPSO. Check screenshots for them too. If a bug could be used to harm someone, [report it privately](https://github.com/youdoof/pcm-lang/security/advisories/new) instead.
 
         Write in English or German. One person maintains this project in their spare time, so a reply may take a while.
   - type: input

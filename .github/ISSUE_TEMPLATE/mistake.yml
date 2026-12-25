@@ -32,8 +32,8 @@ body:
     id: calypso-version
     attributes:
       label: CALYPSO version
-      description: Reports about any version are welcome. The Reference describes CALYPSO 2021.
-      placeholder: CALYPSO 2021
+      description: Add the build number if you know it. Reports about any version are welcome. The Reference describes CALYPSO 2021.
+      placeholder: CALYPSO 2021, build 7.2.20
   - type: textarea
     id: snippet
     attributes:
@@ -44,7 +44,8 @@ body:
     id: how-run
     attributes:
       label: How did you run it?
-      placeholder: With Compute in the PCM editor
+      description: Where you started it, and anything in the measurement plan that it needs.
+      placeholder: With Compute in the PCM editor, in an empty measurement plan
   - type: textarea
     id: result
     attributes:
