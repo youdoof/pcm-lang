@@ -63,5 +63,5 @@ cat <<MSG
 tag-ready: CI green on all four platforms, on master @ ${sha:0:7}. For the release record:
   CI run $run (workflow_dispatch on $repo), commit $sha
 Tag it once the go-ahead is given (this script never tags or pushes a tag):
-  git tag -a vX.Y.Z -m "tag pcm-lint vX.Y.Z" $sha
+  git tag -a vX.Y.Z -m "tag pcm-lang vX.Y.Z" $sha
 MSG

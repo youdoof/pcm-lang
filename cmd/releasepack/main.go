@@ -1,12 +1,13 @@
-// Command releasepack packages the pcm-lint programs of a release.
+// Command releasepack packages the pcm-lint and pcm-fmt programs of a
+// release.
 //
 // Usage:
 //
 //	releasepack --platforms "$(tools/release/platforms.sh all)" --builds DIR --out DIR
 //
-// For each platform it takes the program from
-// BUILDS/pcm-lint-GOOS-GOARCH/ and writes OUT/pcm-lint-GOOS-GOARCH.zip for
-// Windows or .tar.gz for the other systems. Each archive holds the program
+// For each tool and platform it takes the program from
+// BUILDS/TOOL-GOOS-GOARCH/ and writes OUT/TOOL-GOOS-GOARCH.zip for Windows or
+// .tar.gz for the other systems. Each archive holds the program
 // alone, marked executable: GitHub's workflow artifacts drop file modes.
 // OUT/SHA256SUMS.txt lists every archive, in the form `sha256sum -c` reads. A
 // missing program or an OUT that already exists is a failure.
@@ -28,7 +29,8 @@ import (
 	"time"
 )
 
-const tool = "pcm-lint"
+// tools are the programs of a release, in the order SHA256SUMS.txt lists them.
+var tools = []string{"pcm-lint", "pcm-fmt"}
 
 // platform is one entry of the list tools/release/platforms.sh prints. Exe is
 // the file name suffix of a program there.
@@ -72,32 +74,43 @@ func packAll(list, builds, out string, stdout io.Writer) error {
 		return err
 	}
 	var sums bytes.Buffer
-	for _, p := range platforms {
-		build := fmt.Sprintf("%s-%s-%s", tool, p.Goos, p.Goarch)
-		name, write := build+".tar.gz", tarGz
-		if p.Goos == "windows" {
-			name, write = build+".zip", zipped
+	for _, tool := range tools {
+		for _, p := range platforms {
+			name, archive, err := pack(tool, p, builds)
+			if err != nil {
+				return err
+			}
+			if err := os.WriteFile(filepath.Join(out, name), archive, 0o644); err != nil {
+				return err
+			}
+			fmt.Fprintf(&sums, "%x  %s\n", sha256.Sum256(archive), name)
 		}
-		path := filepath.Join(builds, build, tool+p.Exe)
-		info, err := os.Stat(path)
-		if err != nil {
-			return err
-		}
-		program, err := os.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		archive, err := write(tool+p.Exe, program, info.ModTime())
-		if err != nil {
-			return fmt.Errorf("%s: %w", name, err)
-		}
-		if err := os.WriteFile(filepath.Join(out, name), archive, 0o644); err != nil {
-			return err
-		}
-		fmt.Fprintf(&sums, "%x  %s\n", sha256.Sum256(archive), name)
 	}
 	fmt.Fprint(stdout, sums.String())
 	return os.WriteFile(filepath.Join(out, "SHA256SUMS.txt"), sums.Bytes(), 0o644)
+}
+
+// pack returns the archive of one tool for one platform, and its file name.
+func pack(tool string, p platform, builds string) (string, []byte, error) {
+	build := fmt.Sprintf("%s-%s-%s", tool, p.Goos, p.Goarch)
+	name, write := build+".tar.gz", tarGz
+	if p.Goos == "windows" {
+		name, write = build+".zip", zipped
+	}
+	path := filepath.Join(builds, build, tool+p.Exe)
+	info, err := os.Stat(path)
+	if err != nil {
+		return "", nil, err
+	}
+	program, err := os.ReadFile(path)
+	if err != nil {
+		return "", nil, err
+	}
+	archive, err := write(tool+p.Exe, program, info.ModTime())
+	if err != nil {
+		return "", nil, fmt.Errorf("%s: %w", name, err)
+	}
+	return name, archive, nil
 }
 
 func tarGz(name string, program []byte, modified time.Time) ([]byte, error) {

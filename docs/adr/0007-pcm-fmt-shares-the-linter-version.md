@@ -21,6 +21,7 @@ reaches both together, and there is one release workflow to trust.
 
 - A release may change only one of the two tools.
 - Breaking either tool's fixed surface means a new major version for both.
-- An unfinished formatter does not hold up linter releases. It can be on
-  `master`, but the release workflow leaves it out until its neutral gaps have
-  been checked on an installed CALYPSO 2021 build.
+- An unfinished formatter does not hold up linter releases. It was on `master`
+  but not in the release workflow until its neutral gaps had been checked on an
+  installed CALYPSO 2021 build (2026-12-23). v1.1.0 is planned as its first
+  release.

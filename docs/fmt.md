@@ -21,13 +21,7 @@ and this one runs the section's scripts as written, with LF line ends:
 blocks. Any other block fails the check, so every script here is one that runs.
 -->
 
-**`pcm-fmt` is not in a release yet.** To try it, build it from this repository:
-
-```sh
-go build ./cmd/pcm-fmt
-```
-
-`pcm-fmt` formats the whitespace of PCM scripts for ZEISS CALYPSO 2021: the indentation, the spaces inside a line, and the spaces at its end. It changes nothing else, and it leaves whitespace alone wherever there is reason to think a space may change what the script does.
+`pcm-fmt` formats the whitespace of PCM scripts for ZEISS CALYPSO 2021: the indentation, the spaces inside a line, and the spaces at its end. It changes nothing else, and it leaves whitespace alone wherever there is reason to think a space may change what the script does. [Download it](../README.md#download) for Windows or Linux; it comes with every release from v1.1.0 on, next to `pcm-lint`.
 
 ```text
 if ready==1 then
@@ -451,7 +445,7 @@ While `--write` replaces a file, a copy of the old content stands beside it. The
 
 ## Compatibility
 
-This promise holds from the first release that includes `pcm-fmt`. The tool shares its version number with `pcm-lint`, so a release may change only one of them.
+This promise holds from v1.1.0 on, the first release that includes `pcm-fmt`. The tool shares its version number with `pcm-lint`, so a release may change only one of them.
 
 Every release keeps [the guarantee](#the-guarantee): the output differs from the input only at neutral gaps.
 
@@ -467,7 +461,7 @@ Notes and the wording of errors can change in any release. A new major version f
 | Release | What it may do |
 | --- | --- |
 | Major (`v2.0.0`) | Break the fixed surface. |
-| Minor (`v1.1.0`) | Change the style. The release notes name the change. |
-| Patch (`v1.0.1`) | Change the output only to fix a bug: output that breaks the guarantee, or that contradicts the style on this page. |
+| Minor (`v1.2.0`) | Change the style. The release notes name the change. |
+| Patch (`v1.1.1`) | Change the output only to fix a bug: output that breaks the guarantee, or that contradicts the style on this page. |
 
 A minor release can therefore make `--check` list a file that passed before. To get the same result from run to run, for example in an automated check, pin one version.
