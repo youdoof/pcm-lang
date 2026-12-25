@@ -29,12 +29,6 @@ var sectionFamilies = map[string]string{
 	vocabulary.ControlFlowSection:  "familyControlFlow",
 }
 
-// outsideTables names rows filed in a family section that are not in the
-// function tables themselves. The page notes each one.
-var outsideTables = map[string]bool{
-	"defineCFAttribute": true,
-}
-
 type entry struct {
 	name   string
 	family string
@@ -55,7 +49,7 @@ func catalogRows(functions []vocabulary.Function) ([]entry, []string, error) {
 		// The not in a family section is a row of the build's own table.
 		family, ok := sectionFamilies[f.Section]
 		noFunction := f.Kind == vocabulary.WordOperator || f.Kind == vocabulary.PreprocessorName
-		if outsideTables[f.Name] || !ok && noFunction {
+		if vocabulary.OutsideTables[f.Name] || !ok && noFunction {
 			skipped[f.Name] = true
 			outside = append(outside, f.Name)
 			continue
@@ -69,7 +63,7 @@ func catalogRows(functions []vocabulary.Function) ([]entry, []string, error) {
 		seen[f.Name] = true
 		entries = append(entries, entry{f.Name, family})
 	}
-	for name := range outsideTables {
+	for name := range vocabulary.OutsideTables {
 		if !skipped[name] {
 			return nil, nil, fmt.Errorf("name %q is marked outside the tables but the page does not list it", name)
 		}
@@ -80,7 +74,7 @@ func catalogRows(functions []vocabulary.Function) ([]entry, []string, error) {
 // renderCatalog returns the gofmt'd Go source of the linter's builtin catalog.
 // Each family section of the functions page becomes one family. The word
 // operators and DMIS preprocessor names in the other sections, and the rows
-// named in outsideTables, go to a separate list the linter's near-miss table is
+// named in vocabulary.OutsideTables, go to a separate list the linter's near-miss table is
 // checked against.
 func renderCatalog(p pages) ([]byte, error) {
 	var b bytes.Buffer

@@ -74,6 +74,12 @@ var (
 // countsSection is the one section whose table holds no names.
 const countsSection = "Counts"
 
+// OutsideTables names the rows filed in a family section that are not in the
+// function tables themselves, so no call reaches them. The page notes each one.
+var OutsideTables = map[string]bool{
+	"defineCFAttribute": true,
+}
+
 // ReadFunctions reads and checks the functions page at path.
 func ReadFunctions(path string) ([]Function, error) {
 	return readPage(path, ParseFunctions)

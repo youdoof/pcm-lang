@@ -19,10 +19,10 @@ func TestFunctionClass(t *testing.T) {
 			counts[class]++
 		}
 	}
-	// 331 names less not, which is a word operator: the 330 names of the
-	// build's tables and getActualCurvePoint.
-	if counts[InternalFunction] != 65 || counts[BuiltInFunction] != 265 || len(counts) != 2 || len(classes) != 330 {
-		t.Errorf("counts = %v over %d names, want 65 internal and 265 built-in functions", counts, len(classes))
+	// The 330 names of the build's tables and getActualCurvePoint, less not,
+	// which is a word operator, and defineCFAttribute, which no call can reach.
+	if counts[InternalFunction] != 65 || counts[BuiltInFunction] != 264 || len(counts) != 2 || len(classes) != 329 {
+		t.Errorf("counts = %v over %d names, want 65 internal and 264 built-in functions", counts, len(classes))
 	}
 	for name, want := range map[string]Class{
 		"executeCode":          InternalFunction,
@@ -39,6 +39,7 @@ func TestFunctionClass(t *testing.T) {
 		"not":                  "",
 		"and":                  "",
 		"for_next":             "",
+		"defineCFAttribute":    "", // listed outside the function tables
 		"P1":                   "", // the DMIS preprocessor's own names
 		"setProbe":             "",
 	} {
