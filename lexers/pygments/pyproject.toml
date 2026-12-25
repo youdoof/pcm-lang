@@ -1,0 +1,22 @@
+[build-system]
+requires = ["flit_core >=4.2,<5"]
+build-backend = "flit_core.buildapi"
+
+# The version is a placeholder: every surface takes its number from the release
+# tag, and no commit changes it here.
+[project]
+name = "pygments-pcm"
+version = "0.0.0"
+description = "Pygments lexer for PCM scripts in ZEISS CALYPSO. Not a ZEISS product."
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = ["Pygments >=2.21.1"]
+
+[project.urls]
+Source = "https://github.com/youdoof/pcm-lang"
+
+[project.entry-points."pygments.lexers"]
+pcm = "pygments_pcm:PcmLexer"
+
+[tool.flit.module]
+name = "pygments_pcm"
