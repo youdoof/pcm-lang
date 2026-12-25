@@ -1,0 +1,138 @@
+PCM for CALYPSO in Notepad++ (unofficial)
+=========================================
+
+Version 0.0.0
+
+Colours, folding and optional completion for PCM (Parameter Coded
+Measurement) scripts for ZEISS CALYPSO. The colours are based on those of the
+CALYPSO PCM editor.
+
+Checked against CALYPSO 2021. Other versions may differ.
+
+This is an independent project. It is not made, endorsed or supported by
+ZEISS. ZEISS and CALYPSO are trademarks of their respective owners.
+
+For Notepad++ 8.2 and later.
+Tested in Notepad++: no version yet.
+
+
+What is in the zip
+------------------
+
+pcm-lang-light.xml   the language for Notepad++'s light mode
+pcm-lang-dark.xml    the language for its dark mode
+autoCompletion\      two optional completion files, with the same names
+samples\             small PCM files to look at
+CHECKLIST.txt        a test list for new versions; you do not need it
+LICENSE.txt          the licence
+
+
+Install
+-------
+
+You need no administrator rights and no restart.
+
+1. Extract the zip ("Extract All").
+2. In Notepad++, open Language > User Defined Language > Define your
+   language...
+3. Installing for the first time, but had another PCM language before? Choose
+   it under "User language" and click Remove. Two languages that claim the
+   same files get in each other's way.
+4. Click Import... and choose pcm-lang-light.xml.
+5. Click Import... again and choose pcm-lang-dark.xml.
+6. Close that window, and reopen any script that was already open.
+
+Take the two files beside this one, not those in autoCompletion\: they have
+the same names, but Import does not read them.
+
+One file is enough if you want one look. Notepad++ then uses it in both modes.
+
+Older than 8.2: those versions cannot choose a language by light or dark mode.
+Import pcm-lang-light.xml only. This is a suggestion, not tested.
+
+
+Update
+------
+
+Remove the old languages first. Importing over them leaves duplicates.
+
+1. In the same window, choose pcm-lang-light under "User language" and click
+   Remove. Do the same for pcm-lang-dark.
+2. Import the new files as above.
+3. If you use the completion files, replace those too.
+
+
+Which files are coloured
+------------------------
+
+Files that end in .para. For a script in a .txt file, choose pcm-lang-light or
+pcm-lang-dark near the end of the Language menu.
+
+To colour every .txt file, PCM or not: in the "Define your language" window,
+choose the language under "User language" and add a space and txt to the "Ext."
+box, so that it reads: para txt
+Do this for each language you imported, and again after an update.
+
+Up to Notepad++ 8.9.9.1, an open file keeps its colours when you switch between
+light and dark mode. Close it and open it again. By the Notepad++ manual, newer
+versions change open files too.
+
+
+Completion and call tips (optional)
+-----------------------------------
+
+These offer the PCM names as you type, and show how to call a function. They
+work only from Notepad++'s own program folder, so you need administrator rights
+or a portable copy of Notepad++.
+
+1. Copy both files from autoCompletion\ into the autoCompletion folder beside
+   notepad++.exe, often C:\Program Files\Notepad++\autoCompletion.
+   The one in %AppData% does not work.
+2. Restart Notepad++.
+
+Keep the file names: Notepad++ finds each file by the name of its language.
+Without these files, Notepad++ still completes words already in the script.
+
+
+The samples
+-----------
+
+Open a file from samples\ to see the colours. Never run one in CALYPSO: they
+are not working scripts, and some are broken on purpose.
+
+
+What to expect
+--------------
+
+Notepad++ colours words by lists, with little sense of where they stand. So
+some things look wrong although your script is fine:
+
+- Function names, keywords and attribute names have their colour everywhere,
+  also as a parameter name or after a dot. The attribute .len has the function
+  colour, because len is also a function.
+- An attribute that the CALYPSO manual does not list looks like a parameter,
+  and so do jump labels and names that start with a digit, such as 5KM.
+- Only the documented spelling is coloured: for, not FOR.
+- In numbers, the dot of 2.5 and the e of 1e-5 have other colours than the
+  digits, and so can a leading minus.
+- After // inside quotes, colours can go wrong up to the end of the next line.
+  "A//B" alone is fine; "A//B" + c is not.
+- Folding starts at "then", also inside a longer name. A name such as lengthen
+  opens a fold that never closes. The words endif, selectCase and endSelect
+  also count inside longer names.
+- else, case and caseElse are not folds of their own.
+- defineFunctionStart and defineFunctionEnd can also fold in a comment.
+- The background is that of your Notepad++ theme. Notepad++'s own default dark
+  theme has a lighter background than our dark colours are made for. On it,
+  comments, internal functions, loop words (for, to, step, next, repeat, until)
+  and operators have low contrast and are harder to read. This is calculated,
+  not yet seen on a screen. A theme with a darker background helps.
+- A call tip marks the wrong argument after an optional one you left out, and
+  marks none for the further arguments of a function that takes any number.
+- When a function has several call forms, the tip starts with the first one.
+  Click its arrows to see the others.
+
+Colours do not check a script. pcm-lint does:
+https://github.com/youdoof/pcm-lang
+
+Report a problem: https://github.com/youdoof/pcm-lang/issues

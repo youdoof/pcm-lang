@@ -1,0 +1,429 @@
+Checklist for PCM in Notepad++
+==============================
+
+This list tests a new version of these files on a real Notepad++. You do not
+need it to use them.
+
+Go through the items in order, on Windows. Each item says what to do and what
+you should see. Mark the box, [x], and write down what differs. "Known" marks
+something that looks wrong but is expected: it is not a fail.
+
+Never run the samples or the lines below in CALYPSO.
+
+Version of these files (in INSTALL.txt):  ______________
+Notepad++ version (? > About Notepad++):  ______________
+Windows version (run winver):             ______________
+Installed or portable Notepad++:          ______________
+Date:                                     ______________
+
+
+The colours
+-----------
+
+                                   Light mode       Dark mode
+Parameters and jump labels         green            light green
+Functions                          blue             light blue
+Internal functions, underlined     red              light red
+for to step next repeat until      purple           light purple
+Other keywords, and or not,
+  true false pi                    brown orange     bright orange
+Attributes, such as diameter       dark yellow      yellow
+Text in quotes                     magenta          pink
+Comments                           violet blue      violet blue
+Operators, brackets, commas, dots  grey             grey
+Numbers                            black            nearly white
+
+The items below use the short names: green, blue, red, purple, orange, yellow,
+magenta, violet, grey and black. In dark mode, read "black" as nearly white and
+"magenta" as pink. Nothing is bold or italic, and only internal functions are
+underlined.
+
+
+Part 1: Install, light mode
+---------------------------
+
+If you have a PCM language that you want back later, first select it in the
+"Define your language" window and click Export...
+
+1. Set Notepad++ to light mode (Settings > Preferences > Dark Mode). Close all
+   files. Follow "Install" in INSTALL.txt word for word, both files included.
+   Expect: every menu, button and box has the name that INSTALL.txt gives it.
+   Each import says that it worked. No administrator rights and no restart were
+   needed. The Language menu lists pcm-lang-light and pcm-lang-dark, once each.
+   [ ] pass   [ ] fail   Names that differ, and notes:
+
+
+2. Open samples\conditions.para. Look at the Language menu and the status bar.
+   Expect: the file is coloured at once. pcm-lang-light is the chosen language.
+   [ ] pass   [ ] fail   Notes:
+
+
+
+Part 2: The samples
+-------------------
+
+Open every file from samples\ now, in light mode, and mark the Light boxes.
+Part 4 comes back to these items for the Dark boxes.
+
+To test a fold, click the box in the margin left of its first line. The lines
+below it hide, up to the last line of the block. Click again to show them.
+
+Known in every sample:
+- Brackets, commas and dots are grey, like operators.
+- A function, keyword or attribute name has its colour wherever it stands.
+- Line 1 is a comment, violet to its end.
+
+3. samples\attributes.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: yellow after a bracket: diameter in line 2 and y in line 8. Yellow
+   after a name: x in line 3, probeVector and z in line 9. getActual is blue,
+   "Bore" magenta. The names before the dots are green.
+   Known: step is purple (line 4), sin blue (line 5), colour green (line 6),
+   pi orange (line 10). diameter is yellow in line 7, although it is a
+   parameter there.
+   Notes:
+
+
+4. samples\casing.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: the words in the wrong case are green: FOR, TO, NEXT, IF, THEN,
+   ENDIF, selectcase, CaseElse, ENDSELECT, TRUE, OR, SIN, PI and Diameter.
+   Only false (orange) and getActual (blue) have a word colour. No line has a
+   fold box.
+   Notes:
+
+
+5. samples\comments.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: in line 2, all from // on is violet, "x" included. Line 3 is violet
+   after its tab, line 6 is all violet, and so is the // that ends line 7.
+   // inside quotes, line 4: "A is magenta and //B" is violet. Line 5 looks
+   normal again: ratio green, the single / grey.
+   Notes:
+
+
+6. samples\conditions.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: if, then, else, endif, selectCase, case, is, caseElse, goto,
+   endSelect, true and false are orange. to is purple. packDone: is green.
+   Two folds: lines 2 to 6 (if, opened by "then") and lines 7 to 14
+   (selectCase).
+   Known: else, case and caseElse are not folds of their own.
+   Notes:
+
+
+7. samples\functions.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: blue: sin, max, abs, defineFunctionStart, defineFunctionEnd,
+   executeFunctionNamed, rotateCADModel and getActualCurvePoint. Green: mysin
+   and defineCFAttribute. One fold: lines 6 to 8 (the function pair).
+   Known: sin is blue in lines 3 and 5 too.
+   Notes:
+
+
+8. samples\internal-functions.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: executeCode and setProbeOffset are red and underlined. bitAnd,
+   bitOr, bitXor, inquire, rtPositionOffset and serviceHeader are blue.
+   setProbe, sqared, error and P1 are green.
+   Known: halt in line 14 is red and underlined, although it is a parameter
+   there.
+   Notes:
+
+
+9. samples\labels.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: goto is orange, and packDone green everywhere. 200 is black in lines
+   4 and 5.
+   Known: the colon of packDone: is green, and so is 5: in line 6.
+   Notes:
+
+
+10. samples\loops.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: for, to, step, next, repeat and until are purple. steps and total
+   are green. Four folds: lines 2 to 4 (for), 5 to 7 (repeat), 9 to 10 and
+   11 to 12 (for).
+   Known: step is purple in line 8, although it is a parameter there.
+   Notes:
+
+
+11. samples\numbers.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: 42, 10, 3 and 2 are black. part2 is green, its 2 included.
+   Known: the dots in 2.5 and -0.125 are grey. The minus of -0.125 is black. In
+   1e-5, the e is green and the minus grey. 5KM is green.
+   Notes:
+
+
+12. samples\operators.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: + - * / ** = == <> < > <= and >= are grey, with or without spaces
+   beside them. The names are green.
+   Known: x and y in lines 4 and 5 are yellow. The minus is black in -12, -2
+   and -1.
+   Notes:
+
+
+13. samples\plain.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: min and message are blue, "a" and "b" in line 3 magenta. esle, a
+   misspelt else, is green.
+   Known: list in line 2 is blue, although it is a parameter there.
+   Notes:
+
+
+14. samples\strings.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: "Plate ""A""" in line 2 is magenta from its first quote to its last.
+   So are "" in line 3, and "if sin(1) = 5" in line 4 with no word of it in
+   another colour. The unclosed text in line 6 is magenta to the end of that
+   line only: in line 7, after is green and 1 is black.
+   Notes:
+
+
+15. samples\words.para
+   Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
+   Expect: and, or, not, true, false and pi are orange. The longer names that
+   hold such words are green: android, order, nothing, isOn, isOff, pin, pivot,
+   true_width, total and nextValue.
+   Known: in lengthen, line 11, "leng" is green and "then" orange. The line may
+   have a fold box.
+   Notes:
+
+
+
+Part 3: Lines to type
+---------------------
+
+For each item, open a new file and choose pcm-lang-light in the Language menu.
+Type the lines as shown. If Notepad++ adds a closing quote or bracket for you,
+delete it. The colours should be right as soon as a line is complete.
+
+16. A commented-out function pair.
+
+        // defineFunctionStart
+        // a = 1
+        // defineFunctionEnd
+        b = 2
+
+   Expect: lines 1 to 3 fold. The two function names are blue, the rest of
+   those lines violet. Line 4 is outside the fold.
+   Known: with brackets after the name, as in // defineFunctionStart("f"),
+   nothing folds.
+   [ ] pass   [ ] fail   Notes:
+
+
+17. A name that contains "then".
+
+        a = 1
+        lengthen = 2
+        b = 3
+
+   Expect, all known: "leng" is green and "then" orange. Line 2 opens a fold
+   that never closes, so line 3 is inside it.
+   [ ] pass   [ ] fail   Notes:
+
+
+18. // inside quotes.
+
+        a = "A//B"
+        if a == b then
+          c = 1
+        endif
+
+   Expect: "A is magenta and //B" violet. Line 2 has its normal colours, and
+   lines 2 to 4 fold.
+   [ ] pass   [ ] fail   Notes:
+
+
+19. // inside quotes, with more after it.
+
+        a = "A//B" + c
+        b = 2
+        d = "A//B" // note
+        if b == 1 then
+
+   Expect: line 2 has its normal colours.
+   Known: + c in line 1 is magenta. All of line 4 is magenta, and it has no
+   fold box.
+   [ ] pass   [ ] fail   Notes:
+
+
+20. Text without a closing quote.
+
+        a = "no end
+        if a == 1 then
+          b = 2
+        endif
+
+   Expect: the magenta stops at the end of line 1. Lines 2 to 4 have their
+   normal colours and fold.
+   [ ] pass   [ ] fail   Notes:
+
+
+
+Part 4: Restart, dark mode
+--------------------------
+
+Close all files before each restart and each change of mode: Notepad++ can
+remember the language of an open file.
+
+21. Close all files, without saving the typed ones, then close
+   Notepad++ and start it again.
+   Expect: the Language menu still lists pcm-lang-light and pcm-lang-dark, once
+   each. In light mode, samples\loops.para opens in pcm-lang-light.
+   [ ] pass   [ ] fail   Notes:
+
+
+22. Leave samples\loops.para open and switch to dark mode.
+   Expect: the file keeps its light mode colours until you close it and open it
+   again. A Notepad++ newer than 8.9.9.1 may change them at once: also a pass,
+   but write it down.
+   [ ] pass   [ ] fail   Notes:
+
+
+23. Close all files, stay in dark mode, and restart Notepad++. Open
+   samples\loops.para.
+   Expect: it opens in pcm-lang-dark, with the dark mode colours. This shows
+   that Notepad++ kept the mark that makes this the dark language.
+   [ ] pass   [ ] fail   Notes:
+
+
+24. Open every sample in dark mode. Go back to items 3 to 15, folds included,
+   and mark the Dark boxes. Then do items 16 to 20 again with pcm-lang-dark.
+   Expect: the same results, in the dark mode colours.
+   Items 16 to 20:   [ ] pass   [ ] fail   Notes:
+
+
+25. Still in dark mode, with the dark theme that Notepad++ comes with, check how
+   easy the text is to read. Look most at the comments (comments.para), the red
+   names (internal-functions.para), the purple words (loops.para) and the grey
+   operators (operators.para).
+   Expect: you can read all of it, and no word has a box of another background
+   colour behind it.
+   Known: the background is the theme's, a lighter grey than our dark colours
+   are made for. These four colours have low contrast on it and are harder to
+   read than the rest, as INSTALL.txt says. Write down any that are too hard.
+   [ ] pass   [ ] fail   Which are too hard to read:
+
+
+
+Part 5: .txt files
+------------------
+
+26. Copy samples\loops.para to loops.txt and open the copy. Follow the first
+   paragraph of "Which files are coloured" in INSTALL.txt.
+   Expect: the file has no PCM colours until you choose the language, and all
+   of them after.
+   [ ] pass   [ ] fail   Notes:
+
+
+27. Close the file. Follow the second paragraph there, for both languages. Then
+   open loops.txt again, in dark mode and in light mode.
+   Expect: it is coloured at once, in the language of the mode. .para files
+   still are too.
+   [ ] pass   [ ] fail   Notes:
+
+
+
+Part 6: Update, and one file only
+---------------------------------
+
+28. Close all files. Follow "Update" in INSTALL.txt word for word, with the
+   files from this zip as the new ones. Then restart Notepad++.
+   Expect: the Language menu and the "User language" list hold pcm-lang-light
+   and pcm-lang-dark once each, with no duplicates. The "Ext." box of each says
+   only para again. A sample opens in the language of the mode.
+   [ ] pass   [ ] fail   Notes:
+
+
+29. Close all files. Remove pcm-lang-dark. Open samples\loops.para in light
+   mode, close it, switch to dark mode and open it again.
+   Expect: it opens in pcm-lang-light in both modes.
+   Known: in dark mode, the light mode colours are hard to read.
+   [ ] pass   [ ] fail   Notes:
+
+
+30. The other way round: close all files, remove pcm-lang-light and import
+   pcm-lang-dark.xml. Open samples\loops.para in dark mode and in light mode.
+   Expect: it opens in pcm-lang-dark in both modes.
+   [ ] pass   [ ] fail   Notes:
+
+
+Import pcm-lang-light.xml again, so that both are installed.
+
+
+Part 7: Completion and call tips
+--------------------------------
+
+THIS PART NEEDS ADMINISTRATOR RIGHTS OR A PORTABLE COPY of Notepad++. Without
+either, skip it and write "skipped". A portable copy has its own languages:
+import both language files there first.
+
+Turn on completion and the function hints under Settings > Preferences >
+Auto-Completion. Type in a new file with pcm-lang-light chosen, on an empty line
+each time. Ctrl+Space asks for completion.
+
+31. Follow "Completion and call tips" in INSTALL.txt word for word.
+   Expect: the folder is where it says, and the names are right.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+32. Type sele and press Ctrl+Space.
+   Expect: a list with selectCase and selectFileDialog.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+33. In a new file, type dev and press Ctrl+Space. In another new file, type Dev
+   and press Ctrl+Space.
+   Expect: dev gives only deviation, Dev gives only Deviation. A single match
+   may be filled in without a list.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+34. In a new file, type setProbeO and press Ctrl+Space.
+   Expect: nothing is offered. setProbeOffset is an internal function.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+35. Type len( and, on a new line, date(
+   Expect: the tip of len names text and says "Number of characters in a text."
+   The tip of date speaks of "the country's language", with a proper apostrophe.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+36. Type getMaxActual( and click the arrows in the tip.
+   Expect: three call forms. The first says getMaxActual(bestFitName).deviation
+   on the line below the brackets, and a description below that.
+   Known: the call form stands there twice, because Notepad++ has no place for
+   the text after the bracket.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+37. Type getActualCurvePoint(
+   Expect: the name is offered while you type, but there is no tip after the
+   bracket.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+38. Choose pcm-lang-dark in a new file. Type sele and press Ctrl+Space, then
+   type len( on a new line.
+   Expect: the same list and the same tip as with pcm-lang-light.
+   Known, in both languages: a tip marks the wrong argument after an optional
+   one you left out, and none for the further arguments of max. The tip of
+   getActual starts with its form without arguments.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+
+Result
+------
+
+Failed items:
+
+
+Anything else you noticed:
+
+
+Report a problem: https://github.com/youdoof/pcm-lang/issues

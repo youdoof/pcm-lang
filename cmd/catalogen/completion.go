@@ -2,8 +2,9 @@ package main
 
 import "pcm-lang/internal/vocabulary"
 
-// completion is what the VS Code extension offers while the user types and
-// shows about it. A name the pages list more than once is there once. The
+// completion is what an editor offers while the user types and shows about it.
+// A name the pages list more than once is there once. It is the VS Code
+// extension's data as it stands, and Notepad++'s files are made from it. The
 // types in editors/vscode/src/vocabulary.ts follow these.
 type completion struct {
 	Comment    string                `json:"information_for_contributors"`
@@ -42,7 +43,10 @@ func offered(f vocabulary.Function) bool {
 }
 
 // renderCompletion returns the completion data of the VS Code extension.
-func renderCompletion(p pages) ([]byte, error) {
+func renderCompletion(p pages) ([]byte, error) { return encodeJSON(readCompletion(p)) }
+
+// readCompletion returns what completion offers of the pages.
+func readCompletion(p pages) completion {
 	c := completion{Comment: generatedNote}
 	addWord := func(words *[]completionWord, name, description string) {
 		for i := range *words {
@@ -81,5 +85,5 @@ func renderCompletion(p pages) ([]byte, error) {
 		}
 		c.Attributes[i].Uses = append(c.Attributes[i].Uses, attributeUse{a.Functions, a.Description})
 	}
-	return encodeJSON(c)
+	return c
 }
