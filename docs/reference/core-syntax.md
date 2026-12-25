@@ -6,7 +6,19 @@
 
 When running a script, CALYPSO skips empty, blank, and comment-only lines and trims leading and trailing spaces on the other lines (not verified on an installed 2021 build). Use one simple statement per line. The manual's rule that `//` starts a comment states no exception for quotes, so the reference treats the first `//` as a comment even inside double quotes: `label = "A//B"` loses the rest of the line. **Observed in CALYPSO:** that assignment warned `Second exclamation mark missed at: A`, the build's wording for a missing closing quote, and `label` held empty text: the cut left the unclosed literal `"A`, and an unclosed literal loses its last character, as `"Trial plate` gave `Trial plat` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). Ordinary spaces inside a quoted string are part of the value (not verified on an installed 2021 build).
 
-**Documented:** the manual says blanks are not permitted in names and formulas (“PCM syntax,” p. 1-60). It then shows spaced assignments in “Variables in PCM” (p. 1-60) — an internal contradiction in the manual itself. Whether spaces around `=` and around simple arithmetic operators work in a running script, as in `probe_offset = 7 + 2`, is unverified (not verified on an installed 2021 build). Keep names together, keep operators like `<=` intact, and prefer tight spacing. The spaced assignment in the [core syntax example](../../examples/core-syntax.md) is unverified for the same reason.
+**Documented:** the manual says blanks are not permitted in names and formulas (“PCM syntax,” p. 1-60). It then shows spaced assignments in “Variables in PCM” (p. 1-60) — an internal contradiction in the manual itself. Keep names together and keep operators like `<=` intact.
+
+Put a space on each side of the assignment `=`, and on each side of an arithmetic or comparison operator between two operands, as in `probe_offset = 7 + 2`. This is for readability; CALYPSO does not require it. **Observed in CALYPSO:** assignments and expressions written with these spaces gave the same results as the same ones written without them (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-23).
+
+In a few places a space changes the result, so leave it out there. **Observed in CALYPSO:** each of these gave a different result with the spaces than without them (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-23):
+
+| With the spaces | What happened | Write instead |
+| --- | --- | --- |
+| `case n + 1` | The case did not match a value equal to `n + 1`. | `case n+1` |
+| `for i = -1 to 1` | The loop never ran. | `for i=-1 to 1` |
+| `( 1e-5 )` | The value was `-4`. | `(1e-5)` |
+
+The formatter guide has the full list, under [What it never touches](../fmt.md#what-it-never-touches).
 
 ## Names
 
@@ -43,4 +55,4 @@ These outcomes apply to standalone expression selections evaluated with PCM edit
 
 **Observed in CALYPSO:** two literal mistakes, each assigned to a name and read back on a later line (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). An assignment of `12,5` warned `The number 12,5 contains a comma instead of a decimal point` and left its target undefined: the later read warned that the parameter is not defined and returned `9999`, not empty text. An assignment of a lone opening quote, `name = "`, warned that the closing quote is missing at the end of the line, then raised an internal error, and the target read `9999` with no undefined-name warning. The comma row above describes a standalone selection, which that run did not test.
 
-Try the [core syntax example](../../examples/core-syntax.md) to see how a comment, a blank line, spaces, and a quoted string fit into a script.
+Try the [core syntax example](../../examples/core-syntax.md) to see how a comment, a blank line, spaces, an indented block, and a quoted string fit into a script.
