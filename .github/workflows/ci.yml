@@ -83,8 +83,15 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
 
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+
       - name: Check the lexer
         run: make check-pygments
+
+      - name: Build the wheel and check it
+        run: make pygments-wheel
 
   # Choose the platforms of this run: Linux and Windows amd64 for a branch push
   # (`make premerge`), all four when it is dispatched (`make tag-ready`).
