@@ -35,7 +35,7 @@ check-fmt:
 check-scripts:
 	@bash tools/release/platforms-test.sh
 	@bash tools/release/tag-ready-test.sh
-	@bash tools/node-modules-test.sh
+	@bash tools/installed-packages-test.sh
 
 vet:
 	go vet ./...
