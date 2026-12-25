@@ -132,6 +132,23 @@ func TestLanguagesClaimParaInOneModeEach(t *testing.T) {
 	}
 }
 
+// An editor of the file must learn from its opening note that the colours have
+// a source of their own.
+func TestLanguagesNameTheirSources(t *testing.T) {
+	files, err := generate("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{lightLanguage, darkLanguage} {
+		note, _, _ := strings.Cut(string(files[path]), "-->")
+		for _, source := range []string{"docs/reference/", "tools/highlight/palette.json"} {
+			if !strings.Contains(note, source) {
+				t.Errorf("%s: the opening note does not name %s", path, source)
+			}
+		}
+	}
+}
+
 // The agreed slots, written out here so that a change to the generator is a
 // change made on purpose.
 func TestLanguagesFollowTheSlotTable(t *testing.T) {
@@ -249,7 +266,7 @@ func languagePages(t *testing.T) pages {
 	}
 }
 
-func TestLanguageRefusesWhatNotepadCannotShow(t *testing.T) {
+func TestLanguageRefusesWhatNotepadppCannotShow(t *testing.T) {
 	attributes := func(bytes int) []vocabulary.Attribute {
 		return []vocabulary.Attribute{{Name: strings.Repeat("a", bytes)}}
 	}
@@ -274,7 +291,7 @@ func TestLanguageRefusesWhatNotepadCannotShow(t *testing.T) {
 	for _, tt := range tests {
 		p := languagePages(t)
 		tt.spoil(&p)
-		_, err := renderLightLanguage(p)
+		_, err := renderNotepadppLight(p)
 		if got := fmt.Sprint(err); tt.want == "" && err != nil || !strings.Contains(got, tt.want) {
 			t.Errorf("%s: err = %v, want %q", tt.name, err, tt.want)
 		}
