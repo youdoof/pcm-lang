@@ -38,6 +38,8 @@ var outputs = []output{
 	{"editors/vscode/syntaxes/pcm.tmLanguage.json", renderGrammar},
 	{"editors/vscode/src/guide-anchors.ts", renderGuideAnchors},
 	{"editors/vscode/src/vocabulary.json", renderCompletion},
+	{"editors/notepadpp/autoCompletion/pcm-lang-light.xml", renderNotepadppCompletion("pcm-lang-light")},
+	{"editors/notepadpp/autoCompletion/pcm-lang-dark.xml", renderNotepadppCompletion("pcm-lang-dark")},
 }
 
 // pages is what the vocabulary pages and the linter guide say, read and checked.
