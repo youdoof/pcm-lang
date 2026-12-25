@@ -1,0 +1,37 @@
+name: Problem with a tool
+description: pcm-lint, an editor extension or another tool of this project does something wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report will be public.** Do not include customer names, part data, pages of the CALYPSO manual, or files copied from CALYPSO. Check screenshots for them too. If a bug could be used to harm someone, [report it privately](https://github.com/youdoof/pcm-lang/security/advisories/new) instead.
+
+        Write in English or German. One person maintains this project in their spare time, so a reply may take a while.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and version
+      description: For pcm-lint, run `pcm-lint --version`.
+      placeholder: pcm-lint v1.0.1 on Windows
+    validations:
+      required: true
+  - type: textarea
+    id: script
+    attributes:
+      label: Smallest script that shows the problem
+      description: Cut the script down and rename anything private. Leave this empty if the problem needs no script.
+      render: text
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Include the command you ran and the exact output, if there was any.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
