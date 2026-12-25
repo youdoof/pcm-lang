@@ -163,11 +163,14 @@ jobs:
           go run ./cmd/acceptcheck --exe "$RUNNER_TEMP/accept/pcm-fmt$EXE" --expect-version "$CI_VERSION" \
             --manifest tools/acceptance-fmt/manifest.json
 
-      # The verify job runs the examples of both guides on Ubuntu only; run
-      # them against the Windows binaries too. The checkout may hold the guides
-      # with CRLF line endings, which docscheck reads like LF.
+      # The verify job runs the examples of both guides, and the published
+      # examples, on Ubuntu only; run them against the Windows binaries too.
+      # The checkout may hold the pages with CRLF line endings, which docscheck
+      # reads like LF.
       - name: Guide examples
         if: matrix.platform.goos == 'windows'
         run: |
           go run ./cmd/docscheck --exe "$RUNNER_TEMP/accept/pcm-lint$EXE" docs/lint.md
           go run ./cmd/docscheck --fmt "$RUNNER_TEMP/accept/pcm-fmt$EXE" docs/fmt.md
+          go run ./cmd/docscheck --exe "$RUNNER_TEMP/accept/pcm-lint$EXE" --fmt "$RUNNER_TEMP/accept/pcm-fmt$EXE" \
+            examples docs/reference
