@@ -63,18 +63,7 @@ const (
 // position the first rule that matches wins, and every name and number is
 // matched whole, so no rule starts in the middle of one.
 func renderGrammar(p pages) ([]byte, error) {
-	words := map[highlight.Class][]string{}
-	for text, class := range highlight.WordClasses(p.keywords) {
-		words[class] = append(words[class], text)
-	}
-	for _, function := range p.functions {
-		if class, ok := highlight.FunctionClass(function); ok {
-			words[class] = append(words[class], function.Name)
-		}
-	}
-	for _, attribute := range p.attributes {
-		words[highlight.Attribute] = append(words[highlight.Attribute], attribute.Name)
-	}
+	words := wordsByClass(p)
 	// Words that keep their class where a jump label could stand.
 	reserved := slices.Concat(words[highlight.LoopKeyword], words[highlight.ConditionKeyword],
 		words[highlight.WordOperator], words[highlight.BuiltInValue])
