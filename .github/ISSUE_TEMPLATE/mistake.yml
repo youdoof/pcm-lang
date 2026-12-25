@@ -1,0 +1,57 @@
+# The field ids are part of the form's address: a link such as
+# issues/new?template=mistake.yml&page=... fills in a field. Keep the file name
+# and the id "page" the same.
+name: Mistake in the Reference or site
+description: Something in the documentation is wrong, unclear or missing.
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report will be public.** Do not include customer names, part data, pages of the CALYPSO manual, or files copied from CALYPSO. Check screenshots for them too.
+
+        Write in English or German. Only the first two fields are required. One person maintains this project in their spare time, so a reply may take a while.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The page's address or title, and the section if you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        If the mistake is about how CALYPSO behaves, the fields below help to confirm it.
+  - type: input
+    id: calypso-version
+    attributes:
+      label: CALYPSO version
+      description: Reports about any version are welcome. The Reference describes CALYPSO 2021.
+      placeholder: CALYPSO 2021
+  - type: textarea
+    id: snippet
+    attributes:
+      label: PCM snippet
+      description: The smallest piece of PCM that shows the behavior.
+      render: text
+  - type: input
+    id: how-run
+    attributes:
+      label: How did you run it?
+      placeholder: With Compute in the PCM editor
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: What CALYPSO did, with the exact text of any message.
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof
+      description: A screenshot or recording that shows the CALYPSO version, the exact snippet, how it was run, and the result. Or the section and page number in the manual, but not the page itself.

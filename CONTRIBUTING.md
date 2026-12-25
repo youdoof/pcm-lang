@@ -1,4 +1,50 @@
-# Contributing to the PCM Language Reference
+# Contributing
+
+## Report a mistake
+
+[Open an issue](https://github.com/youdoof/pcm-lang/issues/new/choose) and pick the form that fits: one is for a mistake in the Reference or site, the other for a problem with a tool. If neither fits, open a blank issue. Write in English or German.
+
+One person maintains this project in their spare time, so a reply may take a while.
+
+Reports about any CALYPSO version are welcome; say which version you use. A report about a version other than 2021 gets a label, such as `calypso-2024`. The Reference describes CALYPSO 2021 only, so it is corrected when the behavior also occurs there.
+
+If a bug could be used to harm someone, [report it privately](https://github.com/youdoof/pcm-lang/security/advisories/new) instead.
+
+## Propose a change
+
+Open a pull request directly for a typo, a broken link or clearer wording.
+
+Open an issue first for everything else: what CALYPSO does, the lists of PCM words and functions, a linter check, or code.
+
+## What a claim about CALYPSO needs
+
+A change to what the project says about CALYPSO, including its lists of words and functions, needs one of these:
+
+- **Documented:** you name the section and printed page of the 2021 manual, and the maintainer checks that page.
+- **Observed in CALYPSO:** the maintainer reproduces the behavior on CALYPSO 2021, or you send complete proof from CALYPSO 2021. Complete proof is a screenshot or recording that shows the CALYPSO version, the exact snippet, how it was run, and the result. A claim that rests on your proof says "reported by a reader" and links the issue.
+
+A credible report with less than this can still help: it can change a labelled claim to `(not verified on an installed 2021 build)`. It cannot add a labelled claim.
+
+The [evidence labels](docs/reference/README.md#evidence-labels) are defined in the Reference.
+
+## What never to post
+
+Issues and pull requests are public. Never post:
+
+- customer names
+- part data
+- pages of the CALYPSO manual; cite the section and page number instead
+- files copied from CALYPSO
+
+Check screenshots and recordings for these too.
+
+## How pull requests are checked
+
+1. Run `make verify` before you open the pull request. It needs Bash and Go 1.24.0 or later. If you changed `editors/vscode/`, also run `make check-vscode`, which needs Node 22.15 or later.
+2. The maintainer reads the change.
+3. The maintainer then runs it on Linux and Windows in a private copy of this repository. The pull request itself shows no check results.
+
+## Work with local evidence
 
 The public reference and examples are self-contained. If you have local evidence, keep your copy of the 2021 manual under `sources/` and detailed notes under `.scratch/`. Both directories are ignored by Git and absent from a fresh clone. Keep links in the public reference usable without either directory.
 
@@ -22,3 +68,7 @@ Label an observation with its build and context. Use the reference's [evidence r
 A rule's evidence is written once, in its `docs/lint.md` section: exactly one bold label (`**Documented:**`, `**Observed in CALYPSO:**`, or `**Linter-only:**`), or — only when no bold label applies — the claim ends with the inline clause `(not verified on an installed 2021 build)`. A decision ticket cites the section heading and does not restate the label; the guide section stays the single home for the evidence.
 
 `make check-docs` (part of `make verify`) asserts this document shape only: whether a label is *adequate* for the claim it supports stays a review judgement, checked by people, not by the gate.
+
+## Add a page
+
+Use [Diátaxis](https://diataxis.fr) as a test for a new page. Each page is one kind: a tutorial, a how-to guide, reference or explanation. It links to the other kinds instead of mixing them in. Existing pages do not need to be reorganized.
