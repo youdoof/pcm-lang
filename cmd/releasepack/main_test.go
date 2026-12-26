@@ -29,10 +29,11 @@ func writeBuild(t *testing.T, builds, dir, name, content string) {
 	}
 }
 
-func runPack(t *testing.T, platforms, builds, out string) (int, string) {
+func runPack(t *testing.T, platforms, builds, out string, files ...string) (int, string) {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
-	status := run([]string{"--platforms", platforms, "--builds", builds, "--out", out}, &stdout, &stderr)
+	args := append([]string{"--platforms", platforms, "--builds", builds, "--out", out}, files...)
+	status := run(args, &stdout, &stderr)
 	return status, stderr.String()
 }
 
@@ -70,6 +71,40 @@ func TestPacksEachBuildAndListsItsChecksum(t *testing.T) {
 	}
 	if files, err := os.ReadDir(out); err != nil || len(files) != len(archives)+1 {
 		t.Errorf("%d files in the release, %v; want the archives and SHA256SUMS.txt", len(files), err)
+	}
+}
+
+func TestAddsAFinishedFileUnchangedAndListsItsChecksum(t *testing.T) {
+	builds, out := t.TempDir(), filepath.Join(t.TempDir(), "release")
+	writeBuild(t, builds, "pcm-lint-linux-amd64", "pcm-lint", "linter")
+	writeBuild(t, builds, "pcm-fmt-linux-amd64", "pcm-fmt", "formatter")
+	writeBuild(t, builds, "notepadpp", "pcm-lang-notepadpp-1.2.3.zip", "abc")
+	linux := `[{"goos":"linux","goarch":"amd64","exe":""}]`
+
+	status, stderr := runPack(t, linux, builds, out, filepath.Join(builds, "notepadpp", "pcm-lang-notepadpp-1.2.3.zip"))
+	if status != 0 {
+		t.Fatalf("exit %d: %s", status, stderr)
+	}
+	if got := string(read(t, filepath.Join(out, "pcm-lang-notepadpp-1.2.3.zip"))); got != "abc" {
+		t.Errorf("the file in the release holds %q, want it unchanged", got)
+	}
+	// The published SHA-256 test vector for "abc".
+	const want = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  pcm-lang-notepadpp-1.2.3.zip\n"
+	sums := string(read(t, filepath.Join(out, "SHA256SUMS.txt")))
+	if !strings.HasSuffix(sums, "\n"+want) || strings.Count(sums, "\n") != 3 {
+		t.Errorf("SHA256SUMS.txt:\n%swant two archives, then:\n%s", sums, want)
+	}
+}
+
+func TestRefusesAMissingFinishedFile(t *testing.T) {
+	builds, out := t.TempDir(), filepath.Join(t.TempDir(), "release")
+	writeBuild(t, builds, "pcm-lint-linux-amd64", "pcm-lint", "linter")
+	writeBuild(t, builds, "pcm-fmt-linux-amd64", "pcm-fmt", "formatter")
+	linux := `[{"goos":"linux","goarch":"amd64","exe":""}]`
+
+	status, stderr := runPack(t, linux, builds, out, filepath.Join(builds, "pcm-lang-notepadpp-1.2.3.zip"))
+	if status == 0 || !strings.Contains(stderr, "pcm-lang-notepadpp-1.2.3.zip") {
+		t.Errorf("exit %d, stderr %q; want a failure naming the zip", status, stderr)
 	}
 }
 

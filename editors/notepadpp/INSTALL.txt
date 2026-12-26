@@ -13,7 +13,7 @@ This is an independent project. It is not made, endorsed or supported by
 ZEISS. ZEISS and CALYPSO are trademarks of their respective owners.
 
 For Notepad++ 8.2 and later.
-Tested in Notepad++: no version yet.
+Tested in Notepad++ 8.9.9.1.
 
 
 What is in the zip
@@ -121,12 +121,14 @@ some things look wrong although your script is fine:
   opens a fold that never closes. The words endif, selectCase and endSelect
   also count inside longer names.
 - else, case and caseElse are not folds of their own.
-- defineFunctionStart and defineFunctionEnd can also fold in a comment.
+- defineFunctionStart and defineFunctionEnd can also fold in a comment, and
+  they are blue there.
 - The background is that of your Notepad++ theme. Notepad++'s own default dark
   theme has a lighter background than our dark colours are made for. On it,
   comments, internal functions, loop words (for, to, step, next, repeat, until)
-  and operators have low contrast and are harder to read. This is calculated,
-  not yet seen on a screen. A theme with a darker background helps.
+  and operators have low contrast and are harder to read. In our test with
+  Notepad++ 8.9.9.1 they could still be read. A theme with a darker background
+  helps.
 - A call tip marks the wrong argument after an optional one you left out, and
   marks none for the further arguments of a function that takes any number.
 - When a function has several call forms, the tip starts with the first one.

@@ -127,14 +127,19 @@ jobs:
       - name: Package
         env:
           PLATFORMS: ${{ needs.platforms.outputs.platforms }}
-        run: go run ./cmd/releasepack --platforms "$PLATFORMS" --builds dist --out release
+        run: |
+          go run ./cmd/notepadpack --tag "$GITHUB_REF_NAME" --out dist/notepadpp
+          go run ./cmd/releasepack --platforms "$PLATFORMS" --builds dist --out release \
+            "dist/notepadpp/pcm-lang-notepadpp-${GITHUB_REF_NAME#v}.zip"
 
-      # Open all eight archives with the tools a user has: each program must be
-      # the exact file that passed acceptance, and executable from a .tar.gz.
+      # Open every archive with the tools a user has: each program must be the
+      # exact file that passed acceptance, and executable from a .tar.gz. The
+      # Notepad++ zip must hold the committed language and completion files, and
+      # install notes with the version of the tag.
       - name: Check the archives
         run: |
           (cd release && sha256sum --check --strict SHA256SUMS.txt)
-          test "$(wc -l < release/SHA256SUMS.txt)" -eq 8
+          test "$(wc -l < release/SHA256SUMS.txt)" -eq 9
           for tool in pcm-lint pcm-fmt; do
             for target in linux-amd64 linux-arm64; do
               opened="$RUNNER_TEMP/$tool-$target"
@@ -149,6 +154,13 @@ jobs:
             done
             "$RUNNER_TEMP/$tool-linux-amd64/$tool" --version
           done
+          opened="$RUNNER_TEMP/notepadpp"
+          unzip -q "release/pcm-lang-notepadpp-${GITHUB_REF_NAME#v}.zip" -d "$opened"
+          for file in pcm-lang-light.xml pcm-lang-dark.xml; do
+            cmp "$opened/$file" "editors/notepadpp/$file"
+            cmp "$opened/autoCompletion/$file" "editors/notepadpp/autoCompletion/$file"
+          done
+          tr -d '\r' < "$opened/INSTALL.txt" | grep -Fx "Version ${GITHUB_REF_NAME#v}"
 
       # Created as a draft: the runbook adds a summary to the notes, then
       # publishes it. --verify-tag refuses to create a tag that is not pushed.

@@ -1,6 +1,6 @@
 # Release runbook
 
-How to publish a release of `pcm-lint` and `pcm-fmt`. Both ship under one tag and version number (`docs/adr/0007-pcm-fmt-shares-the-linter-version.md`). The tag-driven pipeline (`.github/workflows/release.yml`) builds both tools for four platforms, runs the tests and each tool's CLI acceptance suite on a real runner of each, and drafts the GitHub release with eight archives, one per tool and platform, and `SHA256SUMS.txt`:
+How to publish a release of `pcm-lint`, `pcm-fmt` and the Notepad++ files. All ship under one tag and version number (`docs/adr/0008-every-surface-shares-one-version.md`). The tag-driven pipeline (`.github/workflows/release.yml`) builds both tools for four platforms, runs the tests and each tool's CLI acceptance suite on a real runner of each, and drafts the GitHub release with nine archives and `SHA256SUMS.txt`: `pcm-lang-notepadpp-X.Y.Z.zip`, and one per tool and platform:
 
 | Platform | `pcm-lint` | `pcm-fmt` |
 | --- | --- | --- |
@@ -9,13 +9,14 @@ How to publish a release of `pcm-lint` and `pcm-fmt`. Both ship under one tag an
 | Linux amd64 | `pcm-lint-linux-amd64.tar.gz` | `pcm-fmt-linux-amd64.tar.gz` |
 | Linux arm64 | `pcm-lint-linux-arm64.tar.gz` | `pcm-fmt-linux-arm64.tar.gz` |
 
-The platforms, their runners and the build flags come from `tools/release/`, shared with CI. `cmd/releasepack` writes the archives.
+The platforms, their runners and the build flags come from `tools/release/`, shared with CI. `cmd/releasepack` writes the archives of the tools and the checksums; `cmd/notepadpack` writes the Notepad++ zip.
 
 ## Preconditions
 
 1. `make verify` green. It includes the acceptance suites of both tools (`release-smoke`) and runs every example in `docs/lint.md` and `docs/fmt.md` against the build (`check-docs`), so the guides' examples need no hand run. `check-docs` also runs both tools over the published examples in `examples/` and `docs/reference/`.
 2. Every merge since the last release went through a green `make premerge`, and `master` is pushed. Origin runs no CI on `master`; the release run is the tagged commit's own test.
 3. `make tag-ready` green on `master`. It refuses unless `master` is clean and equal to `origin/master`, fast-forwards the mirror's `master`, dispatches `ci.yml` there on `master` (the workflow's push trigger ignores `master`), and waits for the run to pass on all four platforms: Windows and Linux, each amd64 and arm64. A run uses billed minutes on the private mirror, so start it only when you mean to tag. It prints the run id and SHA for the release record and the `git tag -a` command for that SHA. It never tags or pushes a tag.
+4. If the colours or folding in Notepad++ changed since the last release, the user has run `editors/notepadpp/CHECKLIST.txt` on Windows, and `INSTALL.txt` names the Notepad++ version they used. Changes to word lists alone do not need it.
 
 ## Tag and push
 
@@ -27,13 +28,13 @@ The platforms, their runners and the build flags come from `tools/release/`, sha
 ## Watch the run
 
 1. `gh run watch <run-id>`; the run builds both programs of each platform, runs each one's acceptance suite on a real runner, and creates a **draft** release from those same files. `make verify` and all four platforms must pass before `publish` runs. When one platform fails, GitHub cancels the others, so a run may show only the first fault.
-2. When green, confirm the draft carries the eight archives and `SHA256SUMS.txt` (`gh release view vX.Y.Z --json assets`).
-3. `--generate-notes` produces only the changelog link; edit the body to add a summary of what the release changes (`gh release edit vX.Y.Z --notes-file FILE`), keeping the changelog line. Cover both tools, and say so when only one changed. Name each change of the formatting style, and new `pcm-lint` errors that can turn an exit status of `0` into `1`. Run the public-surface check on the file first.
+2. When green, confirm the draft carries the nine archives and `SHA256SUMS.txt` (`gh release view vX.Y.Z --json assets`).
+3. `--generate-notes` produces only the changelog link; edit the body to add a summary of what the release changes (`gh release edit vX.Y.Z --notes-file FILE`), keeping the changelog line. Cover both tools and the Notepad++ files, and say what did not change. Name each change of the formatting style, and new `pcm-lint` errors that can turn an exit status of `0` into `1`, and any change to the Notepad++ files that breaks an installed setup. Run the public-surface check on the file first.
 4. Publish the draft: `gh release edit vX.Y.Z --draft=false`. Nothing is public until this step.
 
 ## After publish
 
 1. Write the release record (`release-verification.md` in the owning effort's Git-ignored `.scratch/` directory): artifact hashes (CI-built), platform acceptance results from the CI runners, the release URL, and a local tie-in run. Claim **CI-based verification only** unless the destination explicitly adds guest verification; never carry forward a prior release's clean-guest claims.
-2. Refresh local artifacts so exactly one canonical place holds the current released binaries: download the release assets, extract the binaries of both tools into the owning effort's `release/<target>/` dirs alongside `SHA256SUMS.txt`, and re-run each tool's acceptance suite against its downloaded binary with `--expect-version vX.Y.Z`, which also confirms the tag was stamped (`pcm-fmt` needs `--manifest tools/acceptance-fmt/manifest.json`).
+2. Refresh local artifacts so exactly one canonical place holds the current released binaries: download the release assets, extract the binaries of both tools into the owning effort's `release/<target>/` dirs alongside `SHA256SUMS.txt` and the Notepad++ zip, and re-run each tool's acceptance suite against its downloaded binary with `--expect-version vX.Y.Z`, which also confirms the tag was stamped (`pcm-fmt` needs `--manifest tools/acceptance-fmt/manifest.json`).
 3. Add a one-line superseded pointer to the *previous* release's record rather than rewriting it.
 4. Update repo docs that name the current release location (README's Download section names the archives of the latest release). For each ledger entry marked *wired, unexercised*, decide whether this run exercised it, and if so raise it to green, citing the run id.

@@ -3,14 +3,16 @@
 //
 // Usage:
 //
-//	releasepack --platforms "$(tools/release/platforms.sh all)" --builds DIR --out DIR
+//	releasepack --platforms "$(tools/release/platforms.sh all)" --builds DIR --out DIR [FILE...]
 //
 // For each tool and platform it takes the program from
 // BUILDS/TOOL-GOOS-GOARCH/ and writes OUT/TOOL-GOOS-GOARCH.zip for Windows or
 // .tar.gz for the other systems. Each archive holds the program
 // alone, marked executable: GitHub's workflow artifacts drop file modes.
-// OUT/SHA256SUMS.txt lists every archive, in the form `sha256sum -c` reads. A
-// missing program or an OUT that already exists is a failure.
+// Each FILE is a finished download, such as the zip of cmd/notepadpack, and is
+// copied to OUT as it is. OUT/SHA256SUMS.txt lists every archive, then every
+// FILE, in the form `sha256sum -c` reads. A missing program or FILE, or an OUT
+// that already exists, is a failure.
 package main
 
 import (
@@ -51,18 +53,18 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if err := flags.Parse(args); err != nil {
 		return 2
 	}
-	if *list == "" || *builds == "" || *out == "" || flags.NArg() > 0 {
-		fmt.Fprintln(stderr, "releasepack: --platforms, --builds and --out are required, and nothing else")
+	if *list == "" || *builds == "" || *out == "" {
+		fmt.Fprintln(stderr, "releasepack: --platforms, --builds and --out are required")
 		return 2
 	}
-	if err := packAll(*list, *builds, *out, stdout); err != nil {
+	if err := packAll(*list, *builds, *out, flags.Args(), stdout); err != nil {
 		fmt.Fprintf(stderr, "releasepack: %v\n", err)
 		return 1
 	}
 	return 0
 }
 
-func packAll(list, builds, out string, stdout io.Writer) error {
+func packAll(list, builds, out string, files []string, stdout io.Writer) error {
 	var platforms []platform
 	if err := json.Unmarshal([]byte(list), &platforms); err != nil {
 		return fmt.Errorf("--platforms: %w", err)
@@ -74,16 +76,28 @@ func packAll(list, builds, out string, stdout io.Writer) error {
 		return err
 	}
 	var sums bytes.Buffer
+	add := func(name string, content []byte) error {
+		fmt.Fprintf(&sums, "%x  %s\n", sha256.Sum256(content), name)
+		return os.WriteFile(filepath.Join(out, name), content, 0o644)
+	}
 	for _, tool := range tools {
 		for _, p := range platforms {
 			name, archive, err := pack(tool, p, builds)
 			if err != nil {
 				return err
 			}
-			if err := os.WriteFile(filepath.Join(out, name), archive, 0o644); err != nil {
+			if err := add(name, archive); err != nil {
 				return err
 			}
-			fmt.Fprintf(&sums, "%x  %s\n", sha256.Sum256(archive), name)
+		}
+	}
+	for _, file := range files {
+		content, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		if err := add(filepath.Base(file), content); err != nil {
+			return err
 		}
 	}
 	fmt.Fprint(stdout, sums.String())
