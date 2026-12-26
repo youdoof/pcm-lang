@@ -6,6 +6,7 @@ This is an independent project. It is not made, endorsed or supported by ZEISS. 
 
 - [Read the PCM Language Reference](docs/reference/README.md), starting with comments, whitespace, names, and literals.
 - [Browse the examples](examples/README.md) for copyable PCM and instructions on where to try it.
+- [Check a script](#pcm-linter), [format one](#pcm-formatter), or [colour PCM in Notepad++](#pcm-in-notepad).
 
 You can read the reference and copy the examples without CALYPSO installed. The [contributor guide](CONTRIBUTING.md) explains how to report a mistake, propose a change, and check a claim with the 2021 manual or an installed build.
 
@@ -176,6 +177,24 @@ With neither option it takes one file, prints the formatted script and leaves
 the file as it is. The [formatter guide](docs/fmt.md) covers the style, the places
 it never touches and why, the options and the exit statuses. Both tools share one
 version number.
+
+## PCM in Notepad++
+
+`pcm-lang-notepadpp-X.Y.Z.zip` on the
+[releases page](https://github.com/youdoof/pcm-lang/releases/latest) adds colours
+and folding for PCM scripts to Notepad++ 8.2 or later, in light and dark mode.
+`X.Y.Z` is the version of the release. Extract the zip and follow `INSTALL.txt`
+inside: you import two files in Notepad++, with no administrator rights and no
+restart. Files that end in `.para` are then coloured. For a `.txt` script, choose
+the language in the Language menu.
+
+Completion of PCM names and call tips for the functions are optional. They go
+into Notepad++'s own program folder, so they need administrator rights or a
+portable copy.
+
+The colours do not check a script; [`pcm-lint`](#pcm-linter) does. The files share
+the version number of the tools, but not their
+[compatibility promise](docs/lint.md#compatibility).
 
 ## Build and test
 
