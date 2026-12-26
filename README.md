@@ -6,7 +6,7 @@ This is an independent project. It is not made, endorsed or supported by ZEISS. 
 
 - [Read the PCM Language Reference](docs/reference/README.md), starting with comments, whitespace, names, and literals.
 - [Browse the examples](examples/README.md) for copyable PCM and instructions on where to try it.
-- [Check a script](#pcm-linter), [format one](#pcm-formatter), or [colour PCM in Notepad++](#pcm-in-notepad).
+- [Check a script](#pcm-linter), [format one](#pcm-formatter), or colour PCM [in Notepad++](#pcm-in-notepad) or [with Pygments](#pcm-in-pygments).
 
 You can read the reference and copy the examples without CALYPSO installed. The [contributor guide](CONTRIBUTING.md) explains how to report a mistake, propose a change, and check a claim with the 2021 manual or an installed build.
 
@@ -195,6 +195,24 @@ portable copy.
 The colours do not check a script; [`pcm-lint`](#pcm-linter) does. The files share
 the version number of the tools, but not their
 [compatibility promise](docs/lint.md#compatibility).
+
+## PCM in Pygments
+
+`pygments_pcm-X.Y.Z-py3-none-any.whl` on the
+[releases page](https://github.com/youdoof/pcm-lang/releases/latest) adds PCM to
+[Pygments](https://pygments.org/), the highlighter behind many Python
+documentation tools. `X.Y.Z` is the version of the release. You need Python 3.9 or
+later. Install the downloaded file, then colour a script in the terminal:
+
+```sh
+pip install pygments_pcm-X.Y.Z-py3-none-any.whl
+pygmentize -l pcm setup.para
+```
+
+The package is not on PyPI, so `pip` needs the file. Its
+[guide](lexers/pygments/README.md) covers web pages, the `pcm-light` and `pcm-dark`
+styles, and which file names count as PCM. Like the Notepad++ files, it does not
+check a script and is outside the tools' compatibility promise.
 
 ## Build and test
 

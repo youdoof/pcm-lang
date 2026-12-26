@@ -8,7 +8,7 @@ This is an independent project. It is not made, endorsed or supported by ZEISS. 
 
 ## Install
 
-You need Python 3.9 or later. The package is one file, a wheel. Install it with `pip`, with the version of your file in place of `X.Y.Z`:
+You need Python 3.9 or later. The package is one file, a wheel, on the [releases page](https://github.com/youdoof/pcm-lang/releases/latest). Download it, then install it with `pip`, with the version of your file in place of `X.Y.Z`:
 
 ```sh
 pip install pygments_pcm-X.Y.Z-py3-none-any.whl

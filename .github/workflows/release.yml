@@ -15,7 +15,8 @@ concurrency:
 
 # Every job runs only in the public repository, so a tag pushed to the CI
 # mirror publishes nothing. A job that fails or is skipped skips every job that
-# needs it, so publish runs only when all four platforms and verify pass.
+# needs it, so publish runs only when verify, all four platforms and both
+# Python versions of pygments pass.
 jobs:
   verify:
     if: github.repository == 'youdoof/pcm-lang'
@@ -103,8 +104,44 @@ jobs:
           path: dist/pcm-fmt
           if-no-files-found: error
 
+  # Check the Pygments lexer and build its wheel with the version of the tag, on
+  # the oldest Python it supports and the newest stable one, like the pygments job
+  # of ci.yml, which explains the runner. A pure Python wheel is the same on both,
+  # so publish gets the one that passed on the newest.
+  pygments:
+    if: github.repository == 'youdoof/pcm-lang'
+    name: check-pygments (Python ${{ matrix.python }})
+    strategy:
+      matrix:
+        python: ["3.9", "3.15"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check the lexer
+        run: make check-pygments
+
+      - name: Build the wheel and check it
+        run: make pygments-wheel TAG="$GITHUB_REF_NAME"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: matrix.python == '3.15'
+        with:
+          name: pcm-pygments
+          path: dist/pygments_pcm-*.whl
+          if-no-files-found: error
+
   publish:
-    needs: [verify, platforms, build]
+    needs: [verify, platforms, build, pygments]
     if: github.repository == 'youdoof/pcm-lang'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -130,16 +167,19 @@ jobs:
         run: |
           go run ./cmd/notepadpack --tag "$GITHUB_REF_NAME" --out dist/notepadpp
           go run ./cmd/releasepack --platforms "$PLATFORMS" --builds dist --out release \
-            "dist/notepadpp/pcm-lang-notepadpp-${GITHUB_REF_NAME#v}.zip"
+            "dist/notepadpp/pcm-lang-notepadpp-${GITHUB_REF_NAME#v}.zip" \
+            "dist/pcm-pygments/pygments_pcm-${GITHUB_REF_NAME#v}-py3-none-any.whl"
 
       # Open every archive with the tools a user has: each program must be the
       # exact file that passed acceptance, and executable from a .tar.gz. The
       # Notepad++ zip must hold the committed language and completion files, and
-      # install notes with the version of the tag.
+      # install notes with the version of the tag. The wheel must be the exact file
+      # that passed its tests, hold the committed modules, and carry the tag's
+      # version.
       - name: Check the archives
         run: |
           (cd release && sha256sum --check --strict SHA256SUMS.txt)
-          test "$(wc -l < release/SHA256SUMS.txt)" -eq 9
+          test "$(wc -l < release/SHA256SUMS.txt)" -eq 10
           for tool in pcm-lint pcm-fmt; do
             for target in linux-amd64 linux-arm64; do
               opened="$RUNNER_TEMP/$tool-$target"
@@ -161,6 +201,11 @@ jobs:
             cmp "$opened/autoCompletion/$file" "editors/notepadpp/autoCompletion/$file"
           done
           tr -d '\r' < "$opened/INSTALL.txt" | grep -Fx "Version ${GITHUB_REF_NAME#v}"
+          wheel="pygments_pcm-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+          cmp "release/$wheel" "dist/pcm-pygments/$wheel"
+          go run ./cmd/wheelcheck --tag "$GITHUB_REF_NAME" "release/$wheel"
+          unzip -q "release/$wheel" -d "$RUNNER_TEMP/pygments"
+          diff -r "$RUNNER_TEMP/pygments/pygments_pcm" lexers/pygments/src/pygments_pcm
 
       # Created as a draft: the runbook adds a summary to the notes, then
       # publishes it. --verify-tag refuses to create a tag that is not pushed.
