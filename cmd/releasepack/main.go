@@ -10,9 +10,10 @@
 // .tar.gz for the other systems. Each archive holds the program
 // alone, marked executable: GitHub's workflow artifacts drop file modes.
 // Each FILE is a finished download, such as the zip of cmd/notepadpack or the
-// wheel of the Pygments lexer, and is copied to OUT as it is. OUT/SHA256SUMS.txt lists every archive, then every
-// FILE, in the form `sha256sum -c` reads. A missing program or FILE, or an OUT
-// that already exists, is a failure.
+// wheel of the Pygments lexer, and is copied to OUT as it is.
+// OUT/SHA256SUMS.txt lists every archive, then every FILE, in the form
+// `sha256sum -c` reads. A missing program or FILE, or an OUT that already
+// exists, is a failure.
 package main
 
 import (

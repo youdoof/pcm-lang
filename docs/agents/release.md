@@ -27,7 +27,7 @@ The platforms, their runners and the build flags come from `tools/release/`, sha
 
 ## Watch the run
 
-1. `gh run watch <run-id>`; the run builds both programs of each platform, runs each one's acceptance suite on a real runner, and creates a **draft** release from those same files. `make verify`, all four platforms and both Python versions of the lexer's check must pass before `publish` runs. When one platform fails, GitHub cancels the others, so a run may show only the first fault.
+1. `gh run watch <run-id>`; the run builds both programs of each platform, runs each one's acceptance suite on a real runner, and creates a **draft** release from those same files. `make verify`, all four platforms and both Python versions of the lexer's check must pass before `publish` runs. When one platform or Python version fails, GitHub cancels the others of its kind, so a run may show only the first fault.
 2. When green, confirm the draft carries the ten downloads and `SHA256SUMS.txt` (`gh release view vX.Y.Z --json assets`).
 3. `--generate-notes` produces only the changelog link; edit the body to add a summary of what the release changes (`gh release edit vX.Y.Z --notes-file FILE`), keeping the changelog line. Cover both tools, the Notepad++ files and the Pygments lexer, and say what did not change. Name each change of the formatting style, and new `pcm-lint` errors that can turn an exit status of `0` into `1`, and any change to the Notepad++ files or the lexer that breaks an installed setup. Run the public-surface check on the file first.
 4. Publish the draft: `gh release edit vX.Y.Z --draft=false`. Nothing is public until this step.

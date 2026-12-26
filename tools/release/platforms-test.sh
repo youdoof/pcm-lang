@@ -36,7 +36,8 @@ exit 1" "$(platforms schedule)"
 
 # The workflows take their runners from platforms.sh. Only the jobs that need no
 # particular platform name one, and it is ubuntu-latest. The one exception is the
-# job pygments of each: it has to name ubuntu-24.04, as a comment in ci.yml explains.
+# job pygments of ci.yml and release.yml: it has to name ubuntu-24.04, as a comment
+# in ci.yml explains.
 # runner_faults DIR: every other line in the workflows of DIR with a runner label.
 runner_faults() {
     (cd "$1" && awk '
@@ -64,6 +65,43 @@ for file in ci.yml release.yml; do
     check "the pygments job of $file may name no other runner" "$file:pygments:    runs-on: ubuntu-22.04" \
         "$(with_runner "$file" pygments ubuntu-22.04)"
 done
+
+# Both workflows check the lexer on the same Python versions, and release.yml
+# uploads the wheel of the last one, the newest. Without that match a release run
+# would have no wheel to publish.
+# python_versions DIR: the versions in ci.yml, in release.yml, and of the upload.
+python_versions() {
+    (cd "$1" && for file in ci.yml release.yml; do
+        sed -n 's/^        python: \[\(.*\)\]$/\1/p' "$file" | tr -d '" '
+    done
+    sed -n "s/^        if: matrix\.python == '\(.*\)'\$/\1/p" release.yml)
+}
+# python_fault DIR: what does not match in the workflows of DIR.
+python_fault() {
+    local versions
+    mapfile -t versions < <(python_versions "$1")
+    if [ "${#versions[@]}" -ne 3 ]; then
+        echo "found ${#versions[@]} of 3 version lines"
+    elif [ "${versions[0]}" != "${versions[1]}" ]; then
+        echo "ci.yml has ${versions[0]}, release.yml has ${versions[1]}"
+    elif [ "${versions[1]##*,}" != "${versions[2]}" ]; then
+        echo "release.yml uploads ${versions[2]}, but its newest is ${versions[1]##*,}"
+    fi
+}
+check "the Python versions of the workflows match" "" "$(python_fault "$workflows")"
+# with_python FILE...: the fault once the matrix of each workflow FILE has 3.99 as its newest.
+with_python() {
+    rm -rf "$tmp/workflows"
+    cp -r "$workflows" "$tmp/workflows"
+    for file in "$@"; do
+        sed -i 's/^\(        python: \["3.9", \)".*"\]$/\1"3.99"]/' "$tmp/workflows/$file"
+    done
+    python_fault "$tmp/workflows"
+}
+check "a new Python in one workflow only is a fault" "ci.yml has 3.9,3.99, release.yml has 3.9,3.15" \
+    "$(with_python ci.yml)"
+check "a new Python without its upload is a fault" "release.yml uploads 3.15, but its newest is 3.99" \
+    "$(with_python ci.yml release.yml)"
 
 # --- check-runner.sh: the runner is the platform its job names. RUNNER_OS and
 # RUNNER_ARCH are GitHub's variables; the stub stands in for the Go toolchain.
