@@ -56,7 +56,7 @@ These stay the same until the next major release:
 
 These can change in any release: the wording of a message, the notes, the `--help` text, and the text on stderr. Which findings a given script draws can also change, within the limits below. A tool that reads the output should key on the check name, never on the message.
 
-The editor files in [`editors/`](../editors/) are outside this promise. Their settings, snippets and other behavior can change in any release; the release notes name a change that would break a setup.
+The editor files in [`editors/`](../editors/) and the Pygments lexer in [`lexers/`](../lexers/) are outside this promise. Their settings, snippets, colours and other behavior can change in any release; the release notes name a change that would break a setup.
 
 | Release | What it may do |
 | --- | --- |
