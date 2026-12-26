@@ -185,7 +185,7 @@ version number.
 and folding for PCM scripts to Notepad++ 8.2 or later, in light and dark mode.
 `X.Y.Z` is the version of the release. Extract the zip and follow `INSTALL.txt`
 inside: you import two files in Notepad++, with no administrator rights and no
-restart. Files that end in `.para` are then coloured. For a `.txt` script, choose
+restart. It was tested in Notepad++ 8.9.9.1. Files that end in `.para` are then coloured. For a `.txt` script, choose
 the language in the Language menu.
 
 Completion of PCM names and call tips for the functions are optional. They go

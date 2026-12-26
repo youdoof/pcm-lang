@@ -96,6 +96,18 @@ func TestAddsAFinishedFileUnchangedAndListsItsChecksum(t *testing.T) {
 	}
 }
 
+func TestRefusesAMissingFinishedFile(t *testing.T) {
+	builds, out := t.TempDir(), filepath.Join(t.TempDir(), "release")
+	writeBuild(t, builds, "pcm-lint-linux-amd64", "pcm-lint", "linter")
+	writeBuild(t, builds, "pcm-fmt-linux-amd64", "pcm-fmt", "formatter")
+	linux := `[{"goos":"linux","goarch":"amd64","exe":""}]`
+
+	status, stderr := runPack(t, linux, builds, out, filepath.Join(builds, "pcm-lang-notepadpp-1.2.3.zip"))
+	if status == 0 || !strings.Contains(stderr, "pcm-lang-notepadpp-1.2.3.zip") {
+		t.Errorf("exit %d, stderr %q; want a failure naming the zip", status, stderr)
+	}
+}
+
 // openTarGz returns the one file a .tar.gz holds, and fails on another.
 func openTarGz(t *testing.T, tarball []byte) (string, os.FileMode, string) {
 	t.Helper()
