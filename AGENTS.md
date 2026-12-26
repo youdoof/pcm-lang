@@ -63,7 +63,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - `make pygments-wheel` (files, version stamp, metadata, install into a new environment, the package's tests against the installed wheel): green locally on Linux with Python 3.9.25 and 3.15.2, with a tag and without (2026-12-24), and the Go tests of `cmd/wheelcheck` in `make verify`. Its CI step, without a tag: green on ubuntu-24.04 with both versions (run 51730561974, 2026-12-24)
 - Notepad++ language files, `editors/notepadpp/` (slots, colours, fold words, no word in two groups, stale check): green locally (`make verify`, 2026-12-24). Colours and folding in a running Notepad++: checked by hand in light and dark mode, Notepad++ 8.9.9.1 on Windows (2026-12-25)
 - `make notepadpp-zip` (files, version stamp, language and completion names, a checklist item per sample): green locally on Linux, and its Go tests in `make verify` (2026-12-24). Install, update, completion and call tips: every item of the checklist passed by hand, Notepad++ 8.9.9.1 on Windows (2026-12-25)
-- the Notepad++ zip in the release run (built with the tag, listed in `SHA256SUMS.txt`, opened by the archive check): wired, unexercised
+- the Notepad++ zip in the release run (built with the tag, listed in `SHA256SUMS.txt`, opened by the archive check): green (release run 52009300047, v1.2.0, 2026-12-26)
 - `make vsix` (four programs, stamps, package check): green locally on Linux; the package was installed in a throwaway VS Code profile on linux/amd64 and its `pcm-lint` ran (2026-12-24). Its CI step: green on ubuntu-latest (run 51681850166, 2026-12-24)
 
 ## Known debts
