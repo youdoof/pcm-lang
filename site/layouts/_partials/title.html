@@ -1,0 +1,6 @@
+{{- /* Returns a page's title as plain text: the front matter's, else the first heading. */ -}}
+{{- $title := .Title -}}
+{{- if not $title -}}
+  {{- with .Fragments.Headings }}{{ $title = (index . 0).Title }}{{ end -}}
+{{- end -}}
+{{- return ($title | plainify | htmlUnescape) -}}

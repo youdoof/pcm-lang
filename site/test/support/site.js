@@ -1,5 +1,5 @@
 // The built site, as the tests read it.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import * as path from "node:path";
 import { parseHTML } from "linkedom";
 
@@ -20,7 +20,18 @@ export function readPage(address) {
   return parseHTML(readFileSync(file, "utf8")).document;
 }
 
-/** Returns an element's text with each run of white space made one space. */
+/** Returns the address of every page of the site, in the form readPage takes. The home page is "". */
+export function pageAddresses() {
+  return readdirSync(publicDir, { recursive: true })
+    .map((file) => file.split(path.sep).join("/"))
+    .filter((file) => file === "index.html" || file.endsWith("/index.html"))
+    .map((file) => file.slice(0, -"index.html".length))
+    .sort();
+}
+
+/** Returns the text a reader sees in an element, with each run of white space made one space. The notes of its badges are hidden. */
 export function textOf(element) {
-  return element.textContent.replace(/\s+/g, " ").trim();
+  const seen = element.cloneNode(true);
+  seen.querySelectorAll(".badge-note").forEach((note) => note.remove());
+  return seen.textContent.replace(/\s+/g, " ").trim();
 }

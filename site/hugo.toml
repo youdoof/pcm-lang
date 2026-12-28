@@ -3,12 +3,18 @@ baseURL = "https://youdoof.github.io/pcm-lang/"
 locale = "en"
 title = "PCM Language Reference"
 # Kinds of page the site does not have. Remove one here when you write its layout.
-disableKinds = ["section", "taxonomy", "term", "rss", "sitemap", "404"]
+disableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]
 
+[markup.goldmark.renderer]
+unsafe = true # the Reference holds <br> and <sub>; only our own pages are rendered
 [markup.goldmark.extensions.typographer]
 disable = true # it changes quotes, dashes and dots
 [markup.highlight]
 codeFences = false # steps/10-pcm-colours.js colours PCM, and nothing else is coloured
+
+[markup.tableOfContents]
+startLevel = 2
+endLevel = 3
 
 # What the site reads. The first mount of a folder replaces Hugo's own, so each
 # folder in site/ that Hugo uses is listed too. Pages outside site/ are read in
@@ -26,8 +32,24 @@ target = "layouts"
 source = "assets"
 target = "assets"
 
+# The Reference. Its README is the page of the folder.
+[[module.mounts]]
+source = "../docs/reference"
+target = "content/reference"
+files = ["! README.md", "! builtins.md", "! functions/**"]
+[[module.mounts]]
+source = "../docs/reference/README.md"
+target = "content/reference/_index.md"
+[[module.mounts]]
+source = "../docs/reference/builtins.md"
+target = "content/reference/functions/_index.md"
+
 # The hand-written files of single functions. They are no pages of their own:
 # content/reference/functions/_content.gotmpl puts each into its function's page.
 [[module.mounts]]
 source = "../docs/reference/functions"
 target = "assets/functions"
+
+# The tool guides: add their mounts here.
+
+# The examples: add their mounts here.

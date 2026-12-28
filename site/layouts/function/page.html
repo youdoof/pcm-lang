@@ -6,9 +6,9 @@
 {{ define "main" }}
 {{- $function := .Params.function }}
 <h1>{{ .Title }}</h1>
-<p class="evidence">{{ partial "badge.html" $function.status }}</p>
+<p class="evidence">{{ partial "badge.html" $function.status }} {{ partial "describes.html" . }}</p>
 {{- with $function.description }}
-<p class="description">{{ . | $.RenderString }}</p>
+<p class="description">{{ partial "vocabulary-text.html" (dict "text" . "page" $) }}</p>
 {{- end }}
 {{- with $function.calls }}
 <div class="calls">
@@ -26,8 +26,8 @@
 {{- end }}
 {{- with $function.notes }}
 <dt>Notes</dt>
-<dd>{{ . | $.RenderString }}</dd>
+<dd>{{ partial "vocabulary-text.html" (dict "text" . "page" $) }}</dd>
 {{- end }}
 </dl>
-{{ .Content }}
+{{ partial "article.html" . }}
 {{ end }}

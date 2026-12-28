@@ -28,7 +28,7 @@ test("the group, the manual page and the notes are given", () => {
   );
   assert.equal(facts.Group, "String Handling");
   assert.equal(facts.Manual, "“Character string functions in PCM” (p. 1-65)");
-  assert.match(facts.Notes, /^The manual puts the optional start index first \(p\. 1-65\)\. Observed in CALYPSO: /);
+  assert.match(facts.Notes, /^The manual puts the optional start index first \(p\. 1-65\)\. Observed in CALYPSO the 2026-12-08 run /);
 });
 
 test("the example comes from the function's own file, coloured", () => {

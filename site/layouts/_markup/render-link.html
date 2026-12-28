@@ -1,0 +1,20 @@
+{{- /*
+  A link in Markdown. The pages link to each other as files of the repository,
+  so that they work on GitHub. A path that starts with "/" starts at the root of
+  the repository, as it does on GitHub.
+*/ -}}
+{{- $url := urls.Parse .Destination -}}
+{{- $href := .Destination -}}
+{{- if and $url.Path (not $url.IsAbs) (not $url.Host) -}}
+  {{- $target := $url.Path -}}
+  {{- if strings.HasPrefix $target "/" -}}
+    {{- $target = strings.TrimPrefix "/" $target -}}
+  {{- else -}}
+    {{- $folder := path.Dir (partial "source.html" .Page) -}}
+    {{- $target = printf "%s%s" (path.Join $folder $target) (cond (strings.HasSuffix $target "/") "/" "") -}}
+  {{- end -}}
+  {{- $href = partial "repo-link.html" $target -}}
+  {{- with $url.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /**/ -}}

@@ -1,0 +1,4 @@
+{{- /* The menu, from data/menu.toml. Its context is the page it stands on. */ -}}
+<nav class="menu" aria-label="Site">
+{{ partial "menu-entries.html" (dict "entries" hugo.Data.menu.entries "current" .) }}
+</nav>

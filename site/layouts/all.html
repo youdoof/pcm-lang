@@ -1,0 +1,9 @@
+{{- /* A page made from one Markdown file, unless its type has a layout of its own. The file holds the title. */ -}}
+{{ define "main" }}
+{{- $article := partial "article.html" . }}
+{{- if eq .Section "reference" }}
+{{- $below := printf "</h1>\n<p class=\"evidence\">%s</p>" (partial "describes.html" .) }}
+{{- $article = replaceRE `</h1>` $below $article 1 | safeHTML }}
+{{- end }}
+{{ $article }}
+{{ end }}
