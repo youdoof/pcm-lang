@@ -2,14 +2,14 @@ package lint
 
 import "strings"
 
-// builtinFamily is the function table a catalog name belongs to. Each family
-// is one section of docs/reference/builtins.md, the page the catalog is
+// builtinFamily is the group a catalog name belongs to. Each family
+// is one group of docs/reference/builtins.md, the page the catalog is
 // generated from.
 type builtinFamily uint8
 
 const (
-	familyMath builtinFamily = iota + 1
-	familyCompatTrig
+	familyOperator builtinFamily = iota + 1
+	familyMath
 	familyString
 	familyInputOutput
 	familyFile

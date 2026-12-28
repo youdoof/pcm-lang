@@ -97,8 +97,8 @@ func TestNotepadppCompletionOffersEachNameOnceInByteOrder(t *testing.T) {
 		citedRow("len", "`len(text)`", "Number of characters.") +
 		row("unlabelled") +
 		"| `observed` | — | Returns 9999. | A category | — | Observed in CALYPSO | — |\n" +
-		"\n## Internal functions\n\n" + header + row("internal") +
-		"\n## Control-flow keywords\n\n" + header + citedRow("for_next", "—", "—"))
+		"\n## Internal\n\n" + header + row("internal") +
+		"\n## Conditions / Loops\n\n" + header + citedRow("for_next", "—", "—"))
 	if err != nil {
 		t.Fatal(err)
 	}

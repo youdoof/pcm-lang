@@ -1,6 +1,6 @@
 # Built-in functions
 
-This page catalogs every PCM name that ZEISS CALYPSO 2021 recognizes as a built-in function or control-flow keyword. Names are grouped into family sections; the Category column carries the finer grouping the manual or the build uses within that family. Each row gives the name, how to call it, what it does in one line, its category, its manual citation, its evidence status, and discrepancy notes. **Call, Description, and Notes are Documented from the row’s citation unless the note says otherwise**; [the next section](#how-to-read-call-description-and-notes) says how a note marks an exception. Fuller behavior claims live on the individual reference pages. The statement words, operators, and built-in values have [their own page](keywords.md).
+This page catalogs every PCM name that ZEISS CALYPSO 2021 recognizes as a built-in function or control-flow keyword. The groups are described [below](#the-groups); the Category column carries the finer grouping the manual or the build uses within a group. Each row gives the name, how to call it, what it does in one line, its category, its manual citation, its [evidence status](#evidence-statuses), and discrepancy notes. **Call, Description, and Notes are Documented from the row’s citation unless the note says otherwise**; [the next section](#how-to-read-call-description-and-notes) says how a note marks an exception. Fuller behavior claims live on the individual reference pages. The statement words, operators, and built-in values have [their own page](keywords.md).
 
 ## How to read Call, Description, and Notes
 
@@ -15,37 +15,32 @@ This page catalogs every PCM name that ZEISS CALYPSO 2021 recognizes as a built-
   - “This page …” marks this page’s own reading where the manual is unclear, contradicts itself, or has a misprint. No run has checked it.
   - “The build …” states what the 2021 build’s function tables hold, and nothing about behavior.
 
-## Provenance
+## The groups
 
-- **Manual citations lead.** Each citation gives the section title and printed page in ZEISS’s *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (document 61212-2721902), the same citation format the rest of this reference uses. Where the build’s family and the manual’s section differ — a name documented in a section other than its build family — the citation names the manual’s section. A dash in the citation column means a text search across the manual’s PCM chapter found no documentation of the name.
-- **Presence cross-check.** Every name was also cross-checked for presence against the 2021 build’s function tables. Names found only there are recorded as identifiers — runtime-observable names any PCM user can see — never as verbatim vendor source text, decompiled bodies, or quoted predictions.
-- **The linter, the VS Code extension, the Notepad++ files and the Pygments lexer read this page.** The linter's builtin catalog is generated from these tables by `cmd/catalogen`: each family section becomes a catalog family, and the names listed outside the function tables become the near misses the linter must never accept as calls. The extension's highlighting grammar, completion and call hints come from the same tables, and so do the Notepad++ language and completion files and the word table of the Pygments lexer. A test fails when the page and a committed generated file drift apart, so a change to a section or row here is a change to them. The generator refuses a malformed row, or a function with a manual citation but no Call or Description, and names its line. Run `make generate` after editing the page.
-- **Evidence statuses.** Every row reuses the [evidence labels](README.md#evidence-labels) defined for this reference; a row that carries neither label says so plainly.
+The groups have the names and the order of the PCM editor’s own function window, **Edit > Function**. The maintainer confirmed both on CALYPSO 2021 on 2026-12-28. The names for which the window has no group are under [Not in the Editor’s List](#not-in-the-editors-list). The smaller text under a heading gives the manual’s section names.
 
-## Evidence statuses
+Which group a name is in follows the build’s function tables, with these exceptions:
 
-Every row carries one of the two [evidence labels](README.md#evidence-labels), or states plainly that it carries neither. As that definition allows for a catalog page, the observed check is stated once here for all rows: the **Observed in CALYPSO** rows were exercised by the combined [test coupon](../../GLOSSARY.md) run on an installed CALYPSO 2021 build, **Compute** on an idle scratch plan, 2026-12-08, or, where a row's notes say so, by coupon bundle 1 or coupon bundle 2 on CALYPSO 2021 build 7.2.20, **Compute** on an idle scratch plan, 2026-12-17.
+- `and`, `or`, and `not` stand together under Operators. The build has `not` in its math table and has no function-table row for the other two.
+- `getActualCurvePoint` and `defineCFAttribute` are under Measurement Functions, although neither is in those tables. Their notes say more.
 
-The status describes the name, not the Call, Description, and Notes cells.
+The window was not compared name by name, so it may list a name in another group.
 
-- **Observed in CALYPSO.** The name ran in one of those sessions; the row records that fact, and the observed behavior claims live on the individual pages.
-- **Documented.** The manual documents the name — the citation column gives the page — and catalog rows are unprobed unless a row states otherwise. This status is itself a discrepancy flag: every such row is manual-documented surface that no coupon run has covered yet.
-- **Neither label.** The name carries no manual citation and no coupon run has exercised it. Its presence in the 2021 build’s function tables is the identifier-level fact the row records; the status is itself a discrepancy flag for documentation gaps and tooling targets.
+## Operators
 
-## Counts
+<sub>In the manual: “Logical operators”</sub>
 
-| Group | Names | Manual-cited | Observed in CALYPSO | Neither label |
-| --- | --- | --- | --- | --- |
-| Built-in function names in the 2021 build’s tables | 330 | 209 | 53 | 121 |
-| Names that run without a function-table row | 1 | 0 | 1 | 0 |
-| Control-flow keywords | 5 | 5 | 5 | 0 |
-| DMIS-preprocessor-only names | 4 | 0 | 0 | 4 |
-| Documented logical operators without a function-table row | 2 | 2 | 2 | 0 |
-| **All rows** | **342** | **216** | **61** | **125** |
+The [keywords page](keywords.md#operators) describes these three and the operators written as symbols.
 
-The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercised 45 of the 216 manual-documented rows. On build 7.2.20 (2026-12-17), coupon bundle 1 exercised 10 more and coupon bundle 2 another 5; the remaining 156 documented rows are unprobed. Coupon bundle 1 also ran `getActualCurvePoint`, which has neither a manual citation nor a function-table row.
+| Name | Call | Description | Category | Manual citation | Evidence status | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `and` | — | — | Logical operator | “Logical operators” (pp. 1-62–1-63) | Observed in CALYPSO | The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Operator precedence](expressions.md#operator-precedence-and-parentheses). |
+| `not` | — | — | Logical operator | “Logical operators” (p. 1-63) | Observed in CALYPSO | The manual lists it as a logical operator (p. 1-63). The build’s math table lists it among its functions. |
+| `or` | — | — | Logical operator | “Logical operators” (pp. 1-62–1-63) | Observed in CALYPSO | The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Operator precedence](expressions.md#operator-precedence-and-parentheses). |
 
-## Mathematical functions
+## Mathematical Functions
+
+<sub>In the manual: “Mathematical functions in PCM”, “Trigonometric Functions”, “Other functions”, “Generating functions”</sub>
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -58,6 +53,7 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 | `calculatePointOnHelix` | `calculatePointOnHelix(radius, index, lead, trapezoidAngle, coneAngle)` | Point on a cylindrical or conical helix or a tapered thread. | Geometry generator | “Generating functions” (p. 1-65) | Documented | The manual spells it “calculatePointOnHelx” (p. 1-65). The build’s table spells it with “-li-”. The manual describes the result as “points”, does not say what `index` counts, and names no unit for the angles. |
 | `convert` | — | — | General math | — | Neither label | — |
 | `cos` | `cos(degrees)` | Cosine of an angle in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `cosRad` | `cosRad(radians)` | Cosine of an angle in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
 | `deg` | `deg(radians)` | Angle in radians as decimal degrees. | Angle conversion | “Mathematical functions in PCM” (p. 1-62) | Observed in CALYPSO | — |
 | `exp` | `exp(value)` | The number e raised to a given power. | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
 | `int` | `int(value)` | Whole-number part of a number. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
@@ -66,32 +62,27 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 | `max` | `max(value, ...)` | Largest of the given values. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
 | `min` | `min(value, ...)` | Smallest of the given values. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
 | `mod` | `mod(dividend, divisor)` | Remainder after dividing one number by another. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
-| `not` | — | — | Logical operator | “Logical operators” (p. 1-63) | Observed in CALYPSO | The manual lists it as a logical operator (p. 1-63). The build’s math table lists it among its functions. |
+| `ord` | `ord(boolean)` | Boolean value as a number: 1 for true, 0 for false. | Boolean conversion | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
 | `point` | `point(x, y, z, [normalX], [normalY], [normalZ])` | Point at given coordinates, with an optional normal vector. | Geometry generator | “Generating functions” (p. 1-65) | Documented | The manual brackets the three normal components together, as one optional group. Two calls in a parameter table (p. 1-5), such as `point(-20.30,40,0,0,1)`, have only five arguments. This page reads the period as a misprinted comma, because `point(-60,30,40,0,0,1)` in the same table has six. The normal vector must have the length 1 (p. 1-11). |
 | `rad` | `rad(degrees)` | Angle in degrees as radians. | Angle conversion | “Mathematical functions in PCM” (p. 1-62) | Observed in CALYPSO | — |
-| `round` | `round(value, [places])` | Number rounded to a set number of decimal places. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | Without `places`, the result has no decimal places. |
-| `sign` | `sign([number], value)` | Number multiplied by the sign of a value, where zero counts as positive. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | Without `number`, 1 is used. |
-| `signWithZero` | `signWithZero([number], value)` | Number multiplied by the sign of a value, or zero when the value is zero. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | The manual’s table row is hyphen-wrapped as “signWith-Zero” (p. 1-64). The build’s table has the name unbroken. Without `number`, 1 is used. |
-| `sin` | `sin(degrees)` | Sine of an angle in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
-| `sqrt` | `sqrt(value)` | Square root of a number. | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
-| `squared` | `squared(value)` | Square of a number. | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
-| `tan` | `tan(degrees)` | Tangent of an angle in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `vector` | `vector(x, y, z)` | Vector with given components. | Geometry generator | “Generating functions” (p. 1-65) | Documented | — |
-
-## Compatibility trigonometric functions
-
-| Name | Call | Description | Category | Manual citation | Evidence status | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| `cosRad` | `cosRad(radians)` | Cosine of an angle in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
-| `ord` | `ord(boolean)` | Boolean value as a number: 1 for true, 0 for false. | Boolean conversion | “Other functions” (p. 1-64) | Observed in CALYPSO | — |
 | `radArccos` | `radArccos(value)` | Arc cosine of a number, in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
 | `radArcsin` | `radArcsin(value)` | Arc sine of a number, in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
 | `radArctan` | `radArctan(value)` | Arc tangent of a number, in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
 | `radArctan2` | `radArctan2(dividend, divisor)` | Arc tangent of the quotient of two numbers, in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `round` | `round(value, [places])` | Number rounded to a set number of decimal places. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | Without `places`, the result has no decimal places. |
+| `sign` | `sign([number], value)` | Number multiplied by the sign of a value, where zero counts as positive. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | Without `number`, 1 is used. |
+| `signWithZero` | `signWithZero([number], value)` | Number multiplied by the sign of a value, or zero when the value is zero. | General math | “Other functions” (p. 1-64) | Observed in CALYPSO | The manual’s table row is hyphen-wrapped as “signWith-Zero” (p. 1-64). The build’s table has the name unbroken. Without `number`, 1 is used. |
+| `sin` | `sin(degrees)` | Sine of an angle in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
 | `sinRad` | `sinRad(radians)` | Sine of an angle in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `sqrt` | `sqrt(value)` | Square root of a number. | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
+| `squared` | `squared(value)` | Square of a number. | General math | “Other functions” (p. 1-63) | Observed in CALYPSO | — |
+| `tan` | `tan(degrees)` | Tangent of an angle in degrees. | Trigonometric | “Trigonometric Functions” (p. 1-62) | Documented | — |
 | `tanRad` | `tanRad(radians)` | Tangent of an angle in radians. | Radian trigonometric variant | “Trigonometric Functions” (p. 1-62) | Documented | — |
+| `vector` | `vector(x, y, z)` | Vector with given components. | Geometry generator | “Generating functions” (p. 1-65) | Documented | — |
 
-## Character string functions
+## String Handling
+
+<sub>In the manual: “Character string functions in PCM”</sub>
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -110,7 +101,9 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 | `text` | `text(value1, [value2], [value3])` | All given values joined into one text. | String | “Character string functions in PCM” (p. 1-66) | Observed in CALYPSO | The manual brackets `value2` and `value3` together, as one optional group. |
 | `val` | `val(text)` | Number that a text represents. | String | “Character string functions in PCM” (p. 1-66) | Observed in CALYPSO | The manual’s example `val("3278,45")` (p. 1-66) has a decimal comma inside the text. **Observed in CALYPSO:** `val` reads one: `val("3,75")` gave `3.75`; see [String functions](expressions.md#string-functions-instr-val-and-qm). |
 
-## Input and output
+## Input / Output
+
+<sub>In the manual: “PCM functions: Input and output”</sub>
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -126,7 +119,9 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 | `print` | `print(value, ...)` | Adds the given values to the printout. | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Documented | The manual’s syntax line and second example separate the values with semicolons (p. 1-70), but its other examples use commas (pp. 1-40, 1-47), as does its general rule for parameters (p. 1-60). The call works only while the print command is activated in the PCM test settings. |
 | `redrawCAD` | `redrawCAD()` | Computes the features again and refreshes the CAD window. | Dialog and output | “PCM functions: Input and output” (p. 1-70) | Documented | — |
 
-## File commands
+## File Handling
+
+<sub>In the manual: “PCM functions: File commands”</sub>
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -161,7 +156,9 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 | `writePointsCloudToFile` | `writePointsCloudToFile([pointCloud], fileName)` | Saves a point cloud to a session file. | File | “PCM functions: File commands” (p. 1-82) | Documented | Without `pointCloud`, the current feature is used, which only makes sense in the postsettings of a point cloud. |
 | `writeUserAttributes` | `writeUserAttributes([fileName], [attribute], ...)` | Writes characteristic attributes with their values to a tab-separated text file. | File | “PCM functions: File commands” (p. 1-82) | Documented | With no parameters, it writes all attributes to `userattributes.txt` in the measurement plan directory. The manual describes `attribute` only after a `fileName`, although its syntax line brackets the two separately (p. 1-82). |
 
-## Measurement-specific and measurement plan-specific functions
+## Measurement Functions
+
+<sub>In the manual: “PCM functions: Measurement-specific and measurement plan-specific functions”</sub>
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -225,7 +222,9 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 | `setRoughnessValue` | `setRoughnessValue(characteristicName, roughnessParameter, nominal, upperValue, [lowerValue])` | Sets the nominal value and the upper and lower values of one roughness parameter. | Measurement plan | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-108) | Documented | `upperValue` and `lowerValue` are tolerances or limits, depending on the **Max/Min dimension** column of the feature window. Returns 0, or a negative number for an error. |
 | `setRunID` | `setRunID(groupName, ...)` | Selects the mini-plans for the CNC start and replaces the saved selection. | Measurement plan | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-108) | Documented | `groupName` is the name of a characteristic group. The manual prints a stray degree sign before the name in its syntax line. |
 
-## CMM-specific functions and travel commands
+## CMM Access
+
+<sub>In the manual: “PCM functions: CMM-specific functions and travel commands”</sub>
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -266,18 +265,9 @@ The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercise
 | `setWPTemperature` | `setWPTemperature(temperature)` | Replaces the workpiece temperature in use with a given value. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-118) | Documented | `temperature` is in °C. The command works only in the measurement plan defaults, with temperature compensation enabled there. |
 | `stepRS` | `stepRS(x, y, z, [coordinateSystem])` | Moves the probe by a distance along each axis of an alignment, from its current position. | CMM and travel | “PCM functions: CMM-specific functions and travel commands” (p. 1-119) | Documented | The base alignment is the default. |
 
-## DMIS functions
+## System Access
 
-None of these names is documented anywhere in the manual.
-
-| Name | Call | Description | Category | Manual citation | Evidence status | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| `DMIS` | — | — | DMIS | — | Neither label | — |
-| `dmisoutput` | — | — | DMIS | — | Neither label | — |
-| `goHome` | — | — | DMIS | — | Neither label | — |
-| `inquireTextDMIS` | — | — | DMIS | — | Neither label | — |
-
-## System commands
+<sub>In the manual: “PCM functions: System Commands”</sub>
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -300,7 +290,9 @@ None of these names is documented anywhere in the manual.
 | `timeInSeconds` | `timeInSeconds()` | Time of day, given in seconds. | System | “PCM functions: System Commands” (p. 1-123) | Documented | The manual’s example shows the result as text, `"35246"`, and does not say when the count starts (p. 1-123). This page reads it as a count from midnight: 35246 seconds are 9:47:26, and the example for `time` on the same page is `9:46:28`. |
 | `wait` | `wait(seconds)` | Stops the measurement plan run for a number of seconds. | System | “PCM functions: System Commands” (p. 1-123) | Documented | — |
 
-## Protocol and custom printout
+## Protocol Access
+
+<sub>In the manual: “PCM functions: Output in printout”, “PCM functions: Custom printout”</sub>
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -317,7 +309,21 @@ None of these names is documented anywhere in the manual.
 | `setRecordHead` | `setRecordHead(variable, value)` | Gives a variable in the printout header a new value. | Protocol | “PCM functions: Custom printout” (p. 1-125) | Documented | — |
 | `setViewsForProtocol` | `setViewsForProtocol(viewName, ...)` | Sets which CAD views appear in the printout. | Protocol | “PCM functions: Custom printout” (p. 1-125) | Documented | — |
 
-## CAD functions
+## Conditions / Loops
+
+<sub>In the manual: “PCM functions: Conditions/Loops”</sub>
+
+| Name | Call | Description | Category | Manual citation | Evidence status | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `for_next` | — | — | Control flow | “PCM functions: Conditions/Loops” (p. 1-125) | Observed in CALYPSO | — |
+| `if_else_endif` | — | — | Control flow | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
+| `if_endif` | — | — | Control flow | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). |
+| `repeat_until` | — | — | Control flow | “PCM functions: Conditions/Loops” (p. 1-127) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
+| `selectCase_endSelect` | — | — | Control flow | “PCM functions: Conditions/Loops” (pp. 1-128–1-129) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
+
+## CAD
+
+<sub>In the manual, for four of the names: “PCM functions: Measurement-specific and measurement plan-specific functions”</sub>
 
 The manual documents four of these names, `clearCAD`, `loadCADFile`, `setShaded`, and `setWireframe`, among its measurement-specific functions; the remaining names are build-table presence only.
 
@@ -342,7 +348,7 @@ The manual documents four of these names, `clearCAD`, `loadCADFile`, `setShaded`
 | `showBanner` | — | — | CAD | — | Neither label | — |
 | `stitchingCAD` | — | — | CAD | — | Neither label | — |
 
-## Test-plan edit functions
+## Edit
 
 None of these names is documented in the manual.
 
@@ -363,7 +369,7 @@ None of these names is documented in the manual.
 | `setNumberOfPoints` | — | — | Test-plan edit | — | Neither label | — |
 | `setStep` | — | — | Test-plan edit | — | Neither label | — |
 
-## Service functions
+## Service
 
 None of these names is documented in the manual.
 
@@ -379,7 +385,33 @@ None of these names is documented in the manual.
 | `serviceStartTemperatureProtocol` | — | — | Service | — | Neither label | — |
 | `serviceTemperaturelement` | — | — | Service | — | Neither label | — |
 
-## Private functions
+## Not in the Editor’s List
+
+The editor’s function window has no group for the names below.
+
+### DMIS
+
+None of these names is documented anywhere in the manual.
+
+| Name | Call | Description | Category | Manual citation | Evidence status | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `DMIS` | — | — | DMIS | — | Neither label | — |
+| `dmisoutput` | — | — | DMIS | — | Neither label | — |
+| `goHome` | — | — | DMIS | — | Neither label | — |
+| `inquireTextDMIS` | — | — | DMIS | — | Neither label | — |
+
+### DMIS Preprocessor
+
+These four names appear only in the DMIS preprocessor’s own function tables, not in the main function tables. `sqared` is a misspelled duplicate of `squared`.
+
+| Name | Call | Description | Category | Manual citation | Evidence status | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `error` | — | — | DMIS preprocessor | — | Neither label | — |
+| `P1` | — | — | DMIS preprocessor | — | Neither label | The manual’s examples use P1 as an ordinary parameter name (e.g. p. 1-68); it is not documented as a function. |
+| `setProbe` | — | — | DMIS preprocessor | — | Neither label | — |
+| `sqared` | — | — | DMIS preprocessor | — | Neither label | The build has it only in the DMIS preprocessor’s tables. This page reads it as a misspelled duplicate of `squared`. |
+
+### Private
 
 None of these names is documented in the manual.
 
@@ -388,7 +420,9 @@ None of these names is documented in the manual.
 | `setOpticalOffset` | — | — | Private | — | Neither label | — |
 | `setProbeOffset` | — | — | Private | — | Neither label | — |
 
-## Internal functions
+### Internal
+
+<sub>In the manual, for five of the names: “Bit operations”, “PCM functions: Input and output”, “PCM functions: CMM-specific functions and travel commands”</sub>
 
 The build groups these names in an internal table. The manual documents five of them: `bitAnd`, `bitOr`, and `bitXor` under “Bit operations” (p. 1-63), `inquire` among the input and output functions (p. 1-67), and `rtPositionOffset` among the CMM-specific functions (p. 1-117). The rest are undocumented.
 
@@ -463,30 +497,32 @@ The build groups these names in an internal table. The manual documents five of 
 | `writeNominalCurve` | — | — | Internal | — | Neither label | — |
 | `zipDir` | — | — | Internal | — | Neither label | — |
 
-## Control-flow keywords
+## Provenance
 
-| Name | Call | Description | Category | Manual citation | Evidence status | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| `for_next` | — | — | Control flow | “PCM functions: Conditions/Loops” (p. 1-125) | Observed in CALYPSO | — |
-| `if_else_endif` | — | — | Control flow | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
-| `if_endif` | — | — | Control flow | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). |
-| `repeat_until` | — | — | Control flow | “PCM functions: Conditions/Loops” (p. 1-127) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
-| `selectCase_endSelect` | — | — | Control flow | “PCM functions: Conditions/Loops” (pp. 1-128–1-129) | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
+- **Manual citations lead.** Each citation gives the section title and printed page in ZEISS’s *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (document 61212-2721902), the same citation format the rest of this reference uses. Where a name’s group and the manual’s section differ, the citation names the manual’s section. A dash in the citation column means a text search across the manual’s PCM chapter found no documentation of the name.
+- **Presence cross-check.** Every name was also cross-checked for presence against the 2021 build’s function tables. Names found only there are recorded as identifiers — runtime-observable names any PCM user can see — never as verbatim vendor source text, decompiled bodies, or quoted predictions.
+- **The linter, the VS Code extension, the Notepad++ files and the Pygments lexer read this page.** The linter's builtin catalog is generated from these tables by `cmd/catalogen`: each group becomes a catalog family, and the names listed outside the function tables become the near misses the linter must never accept as calls. The extension's highlighting grammar, completion and call hints come from the same tables, and so do the Notepad++ language and completion files and the word table of the Pygments lexer. A test fails when the page and a committed generated file drift apart, so a change to a section or row here is a change to them. The generator refuses a malformed row, or a function with a manual citation but no Call or Description, and names its line. Run `make generate` after editing the page.
+- **Evidence statuses.** Every row reuses the [evidence labels](README.md#evidence-labels) defined for this reference; a row that carries neither label says so plainly.
 
-## DMIS preprocessor tables
+## Evidence statuses
 
-These four names appear only in the DMIS preprocessor’s own function tables, not in the main function tables. `sqared` is a misspelled duplicate of `squared`.
+Every row carries one of the two [evidence labels](README.md#evidence-labels), or states plainly that it carries neither. As that definition allows for a catalog page, the observed check is stated once here for all rows: the **Observed in CALYPSO** rows were exercised by the combined [test coupon](../../GLOSSARY.md) run on an installed CALYPSO 2021 build, **Compute** on an idle scratch plan, 2026-12-08, or, where a row's notes say so, by coupon bundle 1 or coupon bundle 2 on CALYPSO 2021 build 7.2.20, **Compute** on an idle scratch plan, 2026-12-17.
 
-| Name | Call | Description | Category | Manual citation | Evidence status | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| `error` | — | — | DMIS preprocessor | — | Neither label | — |
-| `P1` | — | — | DMIS preprocessor | — | Neither label | The manual’s examples use P1 as an ordinary parameter name (e.g. p. 1-68); it is not documented as a function. |
-| `setProbe` | — | — | DMIS preprocessor | — | Neither label | — |
-| `sqared` | — | — | DMIS preprocessor | — | Neither label | The build has it only in the DMIS preprocessor’s tables. This page reads it as a misspelled duplicate of `squared`. |
+The status describes the name, not the Call, Description, and Notes cells.
 
-## Logical operators without function-table rows
+- **Observed in CALYPSO.** The name ran in one of those sessions; the row records that fact, and the observed behavior claims live on the individual pages.
+- **Documented.** The manual documents the name — the citation column gives the page — and catalog rows are unprobed unless a row states otherwise. This status is itself a discrepancy flag: every such row is manual-documented surface that no coupon run has covered yet.
+- **Neither label.** The name carries no manual citation and no coupon run has exercised it. Its presence in the 2021 build’s function tables is the identifier-level fact the row records; the status is itself a discrepancy flag for documentation gaps and tooling targets.
 
-| Name | Call | Description | Category | Manual citation | Evidence status | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| `and` | — | — | Logical operator | “Logical operators” (pp. 1-62–1-63) | Observed in CALYPSO | The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Operator precedence](expressions.md#operator-precedence-and-parentheses). |
-| `or` | — | — | Logical operator | “Logical operators” (pp. 1-62–1-63) | Observed in CALYPSO | The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Operator precedence](expressions.md#operator-precedence-and-parentheses). |
+## Counts
+
+| Group | Names | Manual-cited | Observed in CALYPSO | Neither label |
+| --- | --- | --- | --- | --- |
+| Built-in function names in the 2021 build’s tables | 330 | 209 | 53 | 121 |
+| Names that run without a function-table row | 1 | 0 | 1 | 0 |
+| Control-flow keywords | 5 | 5 | 5 | 0 |
+| DMIS-preprocessor-only names | 4 | 0 | 0 | 4 |
+| Documented logical operators without a function-table row | 2 | 2 | 2 | 0 |
+| **All rows** | **342** | **216** | **61** | **125** |
+
+The combined coupon run on an installed CALYPSO 2021 build (2026-12-08) exercised 45 of the 216 manual-documented rows. On build 7.2.20 (2026-12-17), coupon bundle 1 exercised 10 more and coupon bundle 2 another 5; the remaining 156 documented rows are unprobed. Coupon bundle 1 also ran `getActualCurvePoint`, which has neither a manual citation nor a function-table row.

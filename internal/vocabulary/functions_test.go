@@ -123,12 +123,14 @@ func TestParseFunctionsKind(t *testing.T) {
 	section := func(name string, rows ...string) string {
 		return "## " + name + "\n\n" + functionsHeader + strings.Join(rows, "") + "\n"
 	}
-	functions, err := ParseFunctions(section("Mathematical functions", uncited("abs", "Neither label"), uncited("not", "Observed in CALYPSO")) +
-		section("Private functions", uncited("setOffset", "Neither label")) +
-		section("Internal functions", uncited("runCode", "Neither label"), uncited("ranCode", "Observed in CALYPSO"), cited) +
-		section("Control-flow keywords", uncited("for_next", "Observed in CALYPSO")) +
-		section("DMIS preprocessor tables", uncited("P1", "Neither label")) +
-		section("Logical operators without function-table rows", uncited("and", "Observed in CALYPSO"), uncited("or", "Observed in CALYPSO")))
+	subsection := func(name string, rows ...string) string { return "#" + section(name, rows...) }
+	functions, err := ParseFunctions(section("Mathematical Functions", uncited("abs", "Neither label")) +
+		"## Not in the Editor’s List\n\nProse.\n\n" +
+		subsection("Private", uncited("setOffset", "Neither label")) +
+		subsection("Internal", uncited("runCode", "Neither label"), uncited("ranCode", "Observed in CALYPSO"), cited) +
+		section("Conditions / Loops", uncited("for_next", "Observed in CALYPSO")) +
+		subsection("DMIS Preprocessor", uncited("P1", "Neither label")) +
+		section("Operators", uncited("and", "Observed in CALYPSO"), uncited("not", "Observed in CALYPSO"), uncited("or", "Observed in CALYPSO")))
 	if err != nil {
 		t.Fatal(err)
 	}
