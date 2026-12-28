@@ -96,6 +96,23 @@ jobs:
       - name: Build the wheel and check it
         run: make pygments-wheel
 
+  # The docs site: a whole build with the pinned Hugo and the colours of PCM code,
+  # then the tests of the built pages. Always runs, because the site reads the
+  # docs, the vocabulary, the grammar and the samples. It deploys nothing.
+  site:
+    name: check-site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      - name: Check the site
+        run: make check-site
+
   # Choose the platforms of this run: Linux and Windows amd64 for a branch push
   # (`make premerge`), all four when it is dispatched (`make tag-ready`).
   # The two ARM platforms wait for the dispatch, which keeps branch runs short.

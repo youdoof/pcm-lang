@@ -1,0 +1,22 @@
+/* The page of one function. */
+.evidence {
+  margin: -0.5rem 0 1rem;
+}
+
+.calls pre {
+  margin: 0.5rem 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.5rem;
+}
+
+.facts dt {
+  color: var(--quiet);
+}
+
+.facts dd {
+  margin: 0;
+}

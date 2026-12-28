@@ -1,0 +1,33 @@
+# The settings of the docs site. site/README.md describes the folder.
+baseURL = "https://youdoof.github.io/pcm-lang/"
+locale = "en"
+title = "PCM Language Reference"
+# Kinds of page the site does not have. Remove one here when you write its layout.
+disableKinds = ["section", "taxonomy", "term", "rss", "sitemap", "404"]
+
+[markup.goldmark.extensions.typographer]
+disable = true # it changes quotes, dashes and dots
+[markup.highlight]
+codeFences = false # steps/10-pcm-colours.js colours PCM, and nothing else is coloured
+
+# What the site reads. The first mount of a folder replaces Hugo's own, so each
+# folder in site/ that Hugo uses is listed too. Pages outside site/ are read in
+# place: never copy one here.
+[[module.mounts]]
+source = "content"
+target = "content"
+[[module.mounts]]
+source = "data"
+target = "data"
+[[module.mounts]]
+source = "layouts"
+target = "layouts"
+[[module.mounts]]
+source = "assets"
+target = "assets"
+
+# The hand-written files of single functions. They are no pages of their own:
+# content/reference/functions/_content.gotmpl puts each into its function's page.
+[[module.mounts]]
+source = "../docs/reference/functions"
+target = "assets/functions"

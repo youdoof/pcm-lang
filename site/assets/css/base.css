@@ -1,0 +1,36 @@
+/* The frame of every page. A page type has a file of its own beside this one. */
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1b1b1b, #d4d4d4);
+  --page: light-dark(#ffffff, #1e1e1e);
+  --quiet: light-dark(#595959, #a6a6a6);
+  --line: light-dark(#d0d0d0, #444444);
+  --link: light-dark(#0b57a4, #7ab8f5);
+}
+
+body {
+  margin: 0 auto;
+  max-width: 50rem;
+  padding: 0 1rem 3rem;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+a {
+  color: var(--link);
+}
+
+.site-header {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0 0.6em;
+  border: 1px solid var(--quiet);
+  border-radius: 1em;
+  color: var(--quiet);
+  font-size: 0.85rem;
+}

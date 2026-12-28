@@ -7,7 +7,9 @@
 // It refuses to generate anything from a bad page: a malformed row, a call form
 // in another notation, a function with a manual citation but no Call or no
 // Description, a name on both the functions page and the keywords page, or an
-// attribute of a function the functions page does not list.
+// attribute of a function the functions page does not list. It also refuses a
+// file in docs/reference/functions/ that belongs to no function with a page on
+// the docs site.
 //
 // Usage, from the repository root:
 //
@@ -46,6 +48,8 @@ var outputs = []output{
 	{"editors/notepadpp/autoCompletion/" + notepadppDark + ".xml", renderNotepadppCompletion(notepadppDark)},
 	{"lexers/pygments/src/pygments_pcm/_words.py", renderPygmentsWords},
 	{"lexers/pygments/src/pygments_pcm/_colours.py", renderPygmentsColours},
+	{"site/data/functions.json", renderSiteFunctions},
+	{"site/data/themes.json", renderSiteThemes},
 }
 
 // pages is what the vocabulary pages, the linter guide and the palette say, read
@@ -130,6 +134,9 @@ func generate(root string) (map[string][]byte, error) {
 	reference := filepath.Join(root, "docs", "reference")
 	p, err := readPages(filepath.Join(reference, "builtins.md"), filepath.Join(reference, "keywords.md"), filepath.Join(reference, "attributes.md"))
 	if err != nil {
+		return nil, err
+	}
+	if err := checkFunctionFiles(filepath.Join(reference, "functions"), p.functions); err != nil {
 		return nil, err
 	}
 	if p.sections, err = readGuide(filepath.Join(root, "docs", "lint.md")); err != nil {

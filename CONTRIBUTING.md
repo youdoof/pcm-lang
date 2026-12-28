@@ -40,7 +40,7 @@ Check screenshots and recordings for these too.
 
 ## How pull requests are checked
 
-1. Run `make verify` before you open the pull request. It needs Bash and Go 1.24.0 or later. If you changed `editors/vscode/` or something it reads, also run `make check-vscode`, which needs Node 22.15 or later. The extension reads the word, function and attribute pages in `docs/reference/`, the headings of `docs/lint.md`, `tools/highlight/samples/` and the output of `pcm-lint` and `pcm-fmt`. If you changed `lexers/pygments/`, one of those word, function and attribute pages, `tools/highlight/samples/` or `tools/highlight/palette.json`, also run `make check-pygments`, which needs Python 3.9 or later. If you changed `lexers/pygments/`, run `make pygments-wheel` too.
+1. Run `make verify` before you open the pull request. It needs Bash and Go 1.24.0 or later. If you changed `editors/vscode/` or something it reads, also run `make check-vscode`, which needs Node 22.15 or later. The extension reads the word, function and attribute pages in `docs/reference/`, the headings of `docs/lint.md`, `tools/highlight/samples/` and the output of `pcm-lint` and `pcm-fmt`. If you changed `lexers/pygments/`, one of those word, function and attribute pages, `tools/highlight/samples/` or `tools/highlight/palette.json`, also run `make check-pygments`, which needs Python 3.9 or later. If you changed `lexers/pygments/`, run `make pygments-wheel` too. If you changed `site/`, `docs/reference/builtins.md`, `docs/reference/functions/`, `editors/vscode/syntaxes/`, `tools/highlight/samples/` or `tools/highlight/palette.json`, also run `make check-site`, which needs Node 22.15 or later on Linux amd64.
 2. The maintainer reads the change.
 3. The maintainer then runs it on Linux and Windows in a private copy of this repository. The pull request itself shows no check results.
 
@@ -72,6 +72,10 @@ A rule's evidence is written once, in its `docs/lint.md` section: exactly one bo
 Tag a PCM script ` ```pcm `, the output of a tool ` ```text `, and a command ` ```sh `. `make check-docs` fails when a script or output in the guides, the Reference or the examples has another tag.
 
 `make check-docs` also runs the examples in `docs/lint.md` and `docs/fmt.md`, and both tools over every script in `examples/` and `docs/reference/`. `pcm-fmt` must leave a script there unchanged and print no note, and `pcm-lint` must find nothing. To publish an example with a mistake on purpose, or a code block that is not a script, mark it with an HTML comment. The comment at the top of [`cmd/docscheck/published.go`](cmd/docscheck/published.go) describes the markers.
+
+## Say more about one function
+
+A function's row in `docs/reference/builtins.md` holds its call forms, description and notes. An example, or behavior that only this function has, goes in `docs/reference/functions/<name>.md`. The file is optional. It starts with `# <name>` and holds `## Example`, `## Behavior`, or both in that order. The docs site shows it on the function's page. `make verify` checks the form of these files and runs their scripts through both tools.
 
 ## Add a page
 

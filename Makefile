@@ -1,8 +1,8 @@
-.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode check-pygments vsix notepadpp-zip pygments-wheel premerge tag-ready
+.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode check-pygments check-site serve-site vsix notepadpp-zip pygments-wheel premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
-# It needs Go only; the VS Code extension and the Pygments lexer have checks of
-# their own, check-vscode and check-pygments.
+# It needs Go only; the VS Code extension, the Pygments lexer and the docs site
+# have checks of their own: check-vscode, check-pygments and check-site.
 verify: check-fmt check-docs check-scripts vet build test cover corpus release-smoke
 
 # with-tools: shell text that builds pcm-lint and pcm-fmt into a fresh temp
@@ -134,6 +134,20 @@ check-pygments:
 	"$$python" -m pip install --quiet --force-reinstall --no-build-isolation --no-deps ./lexers/pygments && \
 	"$$python" -m pip check && \
 	"$$python" -m unittest discover -s lexers/pygments/tests
+
+# Build the docs site into site/public/ and test the result: Hugo, then the
+# colours of PCM code. site/hugo.sh downloads the pinned Hugo once, and the npm
+# packages come from the lockfile in site/. Nothing is published. Needs Node
+# 22.15 or later, the network and Linux amd64, so it is not part of
+# `make verify`. Run it after a change to site/ or something it reads.
+site-packages = cd site && npm ci --ignore-scripts --no-audit --no-fund
+check-site:
+	$(site-packages) && npm test
+
+# Build the docs site and serve it on this machine, at
+# http://127.0.0.1:8080/pcm-lang/, until Ctrl+C. PORT=9000 picks another port.
+serve-site:
+	$(site-packages) && npm run serve
 
 # Package the VS Code extension with the pcm-lint and the pcm-fmt of every
 # release platform as dist/pcm-lang-X.Y.Z.vsix, then check what the package

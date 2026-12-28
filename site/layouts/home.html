@@ -1,0 +1,10 @@
+{{- /* A plain list of the pages, until the site has a front page of its own. */ -}}
+{{ define "title" }}{{ site.Title }}{{ end }}
+{{ define "main" }}
+<h1>{{ site.Title }}</h1>
+<ul>
+{{- range site.RegularPages.ByTitle }}
+<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+{{- end }}
+</ul>
+{{ end }}
