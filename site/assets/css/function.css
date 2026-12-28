@@ -3,8 +3,8 @@
   margin: -0.5rem 0 1rem;
 }
 
-.calls pre {
-  margin: 0.5rem 0;
+.calls {
+  --code-gap: 0.5rem;
 }
 
 .facts {

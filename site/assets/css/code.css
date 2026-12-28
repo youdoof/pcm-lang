@@ -12,6 +12,7 @@ pre code {
 
 pre {
   overflow-x: auto;
+  margin: var(--code-gap, 1rem) 0; /* a page type can set the variable */
   padding: 0.75rem 1rem;
   border: 1px solid var(--line);
   border-radius: 0.3rem;
@@ -30,4 +31,43 @@ pre {
 /* The palette underlines a class in both modes or in neither. */
 .shiki span {
   text-decoration: var(--shiki-light-text-decoration, none);
+}
+
+/* assets/js/copy.js puts a box with a button around each block. The button
+   stands above the code or beside it, never on it. */
+.code-box {
+  display: flex;
+  flex-direction: column-reverse;
+  margin: var(--code-gap, 1rem) 0;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+}
+
+.code-box > pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-top: 0.25rem;
+  border: 0;
+}
+
+.code-box > .copy {
+  align-self: end;
+  margin: 0.4rem 0.4rem 0;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+@media (min-width: 60rem) {
+  .code-box {
+    flex-direction: row;
+  }
+
+  .code-box > pre {
+    padding-top: 0.75rem;
+  }
+
+  .code-box > .copy {
+    align-self: start;
+  }
 }

@@ -31,7 +31,7 @@
   font-size: 0.9rem;
 }
 
-.badge-box:hover .badge-note,
-.badge-box:focus-within .badge-note {
+/* Esc closes it: assets/js/close.js. */
+.badge-box:not(.closed):is(:hover, :focus-within) .badge-note {
   display: block;
 }

@@ -1,0 +1,19 @@
+{{- /*
+  Returns what a page is about, in at most 200 characters of plain text: the
+  front matter's "description", a function's description, or the start of the
+  first paragraph that is more than a few words.
+*/ -}}
+{{- $text := .Description -}}
+{{- if not $text -}}
+  {{- with .Params.function }}{{ $text = $.RenderString (.description | default "") }}{{ end -}}
+{{- end -}}
+{{- if not $text -}}
+  {{- range findRE `(?s)<p>.*?</p>` (replaceRE `(?s)<!--.*?-->` "" .Content) -}}
+    {{- if and (not $text) (ge (len (plainify .)) 40) }}{{ $text = . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $text }}{{ $text = printf "%s %s" site.Title site.Params.subtitle }}{{ end -}}
+{{- $text = $text | plainify | htmlUnescape | strings.TrimSpace -}}
+{{- /* An evidence label at the start is a badge on the page. */ -}}
+{{- range hugo.Data.evidence.labels }}{{ $text = strings.TrimPrefix (printf "%s: " .label) $text }}{{ end -}}
+{{- return (replaceRE `\s+` " " $text | strings.TrimSpace | truncate 195 | plainify | htmlUnescape) -}}
