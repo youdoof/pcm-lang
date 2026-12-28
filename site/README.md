@@ -11,17 +11,17 @@ Give each page type and each concern its own files. The folders marked * are rea
 | Path | Holds |
 | --- | --- |
 | `hugo.toml` | settings and mounts |
-| `content/` * | pages that only the site has, and `_content.gotmpl` files that make pages from data |
+| `content/` * | pages that only the site has, and `_content.gotmpl` files that make pages from data, such as the page of each function |
 | `data/` * | data for the layouts. `functions.json` and `themes.json` are written by `make generate`. `menu.toml` is the menu, `evidence.toml` the wording of the badges |
 | `layouts/baseof.html` | the frame of every page |
 | `layouts/all.html` | a page made from one Markdown file, when its type has no layout |
 | `layouts/<type>/` | the layout of one page type, such as `function/`. For the pages below one address, use its path: `layouts/reference/functions/section.html` |
-| `layouts/_markup/` | how one kind of Markdown element is printed, such as a link |
+| `layouts/_markup/` | how one kind of Markdown element is printed, such as a link. `layouts/reference/functions/_markup/render-table.html` makes the list of all functions from the tables of `builtins.md` |
 | `layouts/_partials/` | pieces that several layouts share, one file each |
 | `assets/css/` * | `base.css` for colours and text, `frame.css` for the places of menu, text and contents list, `code.css` for code, then one file for each page type or concern. They are joined in name order |
 | `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. A search index must come last |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
-| `test/support/` | helpers for the tests: `readPage` returns a built page as a document |
+| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `vocabularyRows` the rows of `builtins.md` |
 | `pcm-colours.js` | colours one PCM script, with the VS Code grammar and `data/themes.json` |
 | `build.js`, `serve.js`, `hugo.sh` | the build, the local server, and the download of the pinned Hugo |
 
@@ -38,7 +38,7 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | --- | --- |
 | `title.html` | the title as plain text. `.Title` is empty for a page without front matter |
 | `article.html` | the text of the page, title included, with badges and without comments for maintainers. Use it instead of `.Content` |
-| `vocabulary-text.html` | a cell of `builtins.md`, such as a function's notes, with its links made right for any page |
+| `vocabulary-text.html` | a cell of `builtins.md`, such as a function's notes, with its links made right for any page. `"display" "block"` keeps its paragraphs |
 | `badge.html` | the badge of an evidence label, or of a status in the vocabulary: `Neither label` becomes "Undocumented, not tested" |
 | `describes.html` | "Describes CALYPSO 2021", for every page below `/reference/`. `all.html` adds it there |
 | `source.html` | the repo path of the page's source, for a link to GitHub |

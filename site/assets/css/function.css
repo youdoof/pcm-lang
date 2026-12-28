@@ -5,6 +5,15 @@
 
 .calls pre {
   margin: 0.5rem 0;
+  padding-left: 3rem;
+  text-indent: -2rem; /* the rest of a long call form stands to the right of its start */
+  white-space: pre-wrap;
+}
+
+.notation {
+  margin-top: 0;
+  color: var(--quiet);
+  font-size: 0.9rem;
 }
 
 .facts {
@@ -19,4 +28,8 @@
 
 .facts dd {
   margin: 0;
+}
+
+.facts dd p {
+  margin: 0 0 0.6rem;
 }
