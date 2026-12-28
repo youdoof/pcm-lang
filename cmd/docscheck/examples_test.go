@@ -7,12 +7,12 @@ import (
 )
 
 const flagGuide = "# Guide\n" +
-	"\n## Control flow\n\n### Plain rule (error)\n\n```text\nfor i = 1 to 3\n```\n\n```text\njob:1: error: plain.\n```\n" +
-	"\n## Expressions\n\n### Surplus closer (warning)\n\n<!-- docscheck-flags: -x -->\n\n```text\ntotal = 3)\n```\n\n```text\njob:1: warning: surplus.\n```\n" +
-	"\n### After the marked rule (warning)\n\n```text\na = 1\n```\n\n```text\njob:1: warning: unmarked.\n```\n" +
-	"\n## Extra warnings (`--extra-warnings`)\n\n### Extra rule (warning)\n\n```text\nb = 2\n```\n\n```text\njob:1: warning: extra.\n```\n" +
-	"\n## The external-parameter advisory (`--external-params`)\n\n### Advisory (external-params)\n\n```text\nc = d\n```\n\n```text\njob:1: advisory: external.\n```\n" +
-	"\n## Coverage notes (`--verbose`)\n\n```text\ne = 5\n```\n\n```text\njob: note: verbose.\n```\n"
+	"\n## Control flow\n\n### Plain rule (error)\n\n```pcm\nfor i = 1 to 3\n```\n\n```text\njob:1: error: plain.\n```\n" +
+	"\n## Expressions\n\n### Surplus closer (warning)\n\n<!-- docscheck-flags: -x -->\n\n```pcm\ntotal = 3)\n```\n\n```text\njob:1: warning: surplus.\n```\n" +
+	"\n### After the marked rule (warning)\n\n```pcm\na = 1\n```\n\n```text\njob:1: warning: unmarked.\n```\n" +
+	"\n## Extra warnings (`--extra-warnings`)\n\n### Extra rule (warning)\n\n```pcm\nb = 2\n```\n\n```text\njob:1: warning: extra.\n```\n" +
+	"\n## The external-parameter advisory (`--external-params`)\n\n### Advisory (external-params)\n\n```pcm\nc = d\n```\n\n```text\njob:1: advisory: external.\n```\n" +
+	"\n## Coverage notes (`--verbose`)\n\n```pcm\ne = 5\n```\n\n```text\njob: note: verbose.\n```\n"
 
 func TestExampleFlagsFollowTopLevelSectionAndMarker(t *testing.T) {
 	pairs, _ := examplePairs(flagGuide)
@@ -40,13 +40,13 @@ func TestCRLFGuideReadsLikeLF(t *testing.T) {
 func TestOnlyAdjacentInputOutputBlocksPair(t *testing.T) {
 	doc := "## Control flow\n\n" +
 		// Prose between the blocks breaks the pair.
-		"```text\na = 1\n```\n\nSome prose.\n\n```text\njob:1: error: x.\n```\n\n" +
+		"```pcm\na = 1\n```\n\nSome prose.\n\n```text\njob:1: error: x.\n```\n\n" +
 		// An output block alone is not a pair.
 		"```text\njob:2: error: y.\n```\n\n" +
-		// A non-text fence is not an input.
-		"```pcm\nb = 2\n```\n\n```text\njob:1: error: z.\n```\n\n" +
+		// A block that is not tagged as a script is not an input.
+		"```text\nb = 2\n```\n\n```text\njob:1: error: z.\n```\n\n" +
 		// An indented fence (inside a list item) is not a pair.
-		"- item:\n\n  ```text\n  c = 3\n  ```\n\n  ```text\n  job:1: error: w.\n  ```\n"
+		"- item:\n\n  ```pcm\n  c = 3\n  ```\n\n  ```text\n  job:1: error: w.\n  ```\n"
 	if pairs, problems := examplePairs(doc); len(pairs) != 0 || len(problems) != 0 {
 		t.Errorf("examplePairs() = %+v, %+v, want none", pairs, problems)
 	}
@@ -96,6 +96,9 @@ func TestRealGuideHasExamplePairs(t *testing.T) {
 	if len(problems) != 0 {
 		t.Errorf("malformed output blocks in the real guide: %+v", problems)
 	}
+	if problems := tagProblems(string(mustRead(t, "../../docs/lint.md"))); len(problems) != 0 {
+		t.Errorf("wrong block tags in the real guide: %+v", problems)
+	}
 	for name, flags := range topLevelFlags {
 		found := false
 		for _, pair := range pairs {
@@ -111,7 +114,7 @@ func TestRealGuideHasExamplePairs(t *testing.T) {
 }
 
 func TestFlagsComeFromTheTopLevelSectionName(t *testing.T) {
-	pair := "\n```text\na = 1\n```\n\n```text\njob:1: error: x.\n```\n"
+	pair := "\n```pcm\na = 1\n```\n\n```text\njob:1: error: x.\n```\n"
 	tests := []struct {
 		heading string
 		want    []string
@@ -135,11 +138,11 @@ func TestFlagsComeFromTheTopLevelSectionName(t *testing.T) {
 func TestOutputBlockMustBeAllFindingLines(t *testing.T) {
 	doc := "## Control flow\n\n" +
 		// A blank line inside an output block is fine.
-		"```text\na = 1\n```\n\n```text\njob:1: error: x.\n\njob:2: error: y.\n```\n\n" +
+		"```pcm\na = 1\n```\n\n```text\njob:1: error: x.\n\njob:2: error: y.\n```\n\n" +
 		// Line 17: an output block with a stray line after a finding.
-		"```text\nb = 2\n```\n\n```text\njob:1: error: x.\nstray prose\n```\n\n" +
+		"```pcm\nb = 2\n```\n\n```text\njob:1: error: x.\nstray prose\n```\n\n" +
 		// Line 26: a stray line before the finding.
-		"```text\nc = 3\n```\n\n```text\nstray prose\njob:1: error: x.\n```\n"
+		"```pcm\nc = 3\n```\n\n```text\nstray prose\njob:1: error: x.\n```\n"
 	pairs, problems := examplePairs(doc)
 	if len(pairs) != 1 || pairs[0].Output != "job:1: error: x.\n\njob:2: error: y.\n" {
 		t.Errorf("pairs = %+v, want only the first example", pairs)
@@ -155,8 +158,8 @@ func TestOutputBlockMustBeAllFindingLines(t *testing.T) {
 // The marker lasts until the next heading.
 func TestLineEndMarkerKeepsBareLineFeeds(t *testing.T) {
 	doc := "## Line ends\n\n### Bare line feed (error)\n\n<!-- docscheck-line-ends: lf -->\n\n" +
-		"```text\na = 1\nb = 2\n```\n\n```text\njob:2: error: merged.\n```\n\n" +
-		"### Next rule (error)\n\n```text\nc = 3\nd = 4\n```\n\n```text\njob:1: error: x.\n```\n"
+		"```pcm\na = 1\nb = 2\n```\n\n```text\njob:2: error: merged.\n```\n\n" +
+		"### Next rule (error)\n\n```pcm\nc = 3\nd = 4\n```\n\n```text\njob:1: error: x.\n```\n"
 	pairs, problems := examplePairs(doc)
 	if len(pairs) != 2 || len(problems) != 0 {
 		t.Fatalf("examplePairs() = %+v, %+v, want two pairs", pairs, problems)
@@ -170,5 +173,52 @@ func TestLineEndMarkerKeepsBareLineFeeds(t *testing.T) {
 	want := []string{"a = 1\nb = 2\n", "c = 3\r\nd = 4\r\n"}
 	if !reflect.DeepEqual(inputs, want) {
 		t.Errorf("inputs = %q, want %q", inputs, want)
+	}
+}
+
+// Every fenced block of the linter guide is a script tagged pcm or output
+// tagged text, in a list too, so the site colors the scripts and no example
+// drops out of the check through its tag.
+func TestLinterGuideBlockTags(t *testing.T) {
+	const (
+		script = "a script tagged ```text: tag it ```pcm, or mark the block docscheck-not-a-script with the reason"
+		output = "output tagged ```pcm: tag it ```text"
+		other  = "a code block that is not ```pcm, ```text or ```sh"
+	)
+	for _, test := range []struct {
+		name, doc string
+		want      []blockProblem
+	}{
+		{"an example", "```pcm\na = 1\n```\n\n```text\njob:1: error: x.\n```\n", nil},
+		{"output with a note and another file name", "```text\nscript:2: error: x.\n\njob: note: y.\n```\n", nil},
+		{"a script in a list", "- item:\n\n  ```pcm\n  a = 1\n  ```\n", nil},
+		{"a command", "```sh\npcm-lint job\n```\n", nil},
+		{"prose that starts with a fence", "```text starts this line of prose.\n\n```pcm\na = 1\n```\n", nil},
+		{"text that is not PCM, marked", "<!-- docscheck-not-a-script: a letter -->\n\n```text\nDear colleague,\n```\n", nil},
+
+		{"a script tagged text", "```text\na = 1\n```\n\n```text\njob:1: error: x.\n```\n", []blockProblem{{1, script}}},
+		{"a script in a list tagged text", "- item:\n\n  ```text\n  a = 1\n  ```\n", []blockProblem{{3, script}}},
+		{"a script after a marked block", "<!-- docscheck-not-a-script: a letter -->\n```text\nDear colleague,\n```\n\n```text\na = 1\n```\n", []blockProblem{{6, script}}},
+		{"a marker with prose after it", "<!-- docscheck-not-a-script: a letter -->\nProse.\n\n```text\na = 1\n```\n", []blockProblem{{4, script}}},
+		{"output tagged pcm", "```pcm\na = 1\n```\n\n```pcm\njob:1: error: x.\n```\n", []blockProblem{{5, output}}},
+		{"no tag", "```\na = 1\n```\n", []blockProblem{{1, other}}},
+		{"another tag", "```json\n{}\n```\n", []blockProblem{{1, other}}},
+	} {
+		for ends, doc := range map[string]string{"LF": test.doc, "CRLF": strings.ReplaceAll(test.doc, "\n", "\r\n")} {
+			if got := tagProblems(doc); !reflect.DeepEqual(got, test.want) {
+				t.Errorf("%s, %s: tagProblems() = %+v, want %+v", test.name, ends, got, test.want)
+			}
+		}
+	}
+}
+
+func TestLinterGuideCheckReportsTags(t *testing.T) {
+	failures, _ := checkLintGuide("guide.md", "# Guide\n\n```text\na = 1\n```\n", "")
+	found := false
+	for _, failure := range failures {
+		found = found || strings.HasPrefix(failure, "guide.md:3: a script tagged ```text")
+	}
+	if !found {
+		t.Errorf("checkLintGuide() = %q, want the script's tag among the failures", failures)
 	}
 }

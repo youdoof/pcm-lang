@@ -17,16 +17,21 @@ import (
 //	<!- - docscheck-expect: 2: error [unclosed-block] - ->
 //	<!- - docscheck-expect NAME.para: 2: error [unclosed-block] - ->
 //	<!- - docscheck-not-a-script: a syntax template - ->
+//	<!- - docscheck-output: size-check.txt - ->
 //
 // (without the spaces inside the dashes). The first names a finding that the
 // code block right below must draw: the line in the script, the kind and the
 // check name. A block with several findings carries one marker for each. The
 // second does the same for a script file in the page's directory, and may
 // stand anywhere in the page. The third, with its reason, takes the block
-// right below out of the check: output, a template, or a command.
+// right below out of the check: output, a template, or a command. The linter
+// guide uses the third too, for text that is neither a script nor output. The
+// fourth stands above a text block that shows what pcm-lint prints, without any
+// flag, for the script block before it, saved in a file with the name given.
 var (
 	expectRe     = regexp.MustCompile(`^<!-- docscheck-expect(?: ([^\s:]+\.para))?: (\d+): (error|warning|advisory) \[([a-z-]+)\] -->$`)
 	notAScriptRe = regexp.MustCompile(`^<!-- docscheck-not-a-script: \S.* -->$`)
+	outputRe     = regexp.MustCompile(`^<!-- docscheck-output: (\S.*) -->$`)
 	markerRe     = regexp.MustCompile(`<!--\s*docscheck`)
 )
 
@@ -48,6 +53,9 @@ var (
 	findingRe  = regexp.MustCompile(`^job:(\d+): ((error|warning|advisory): .* \[([a-z-]+)\])$`)
 	lintNoteRe = regexp.MustCompile(`^job:(?:\d+:)? note: `)
 )
+
+// jobRe matches the file name job at the start of a line of output.
+var jobRe = regexp.MustCompile(`(?m)^job:`)
 
 // formatNoteRe matches a note of pcm-fmt on the file job.
 var formatNoteRe = regexp.MustCompile(`^job:(\d+): note: (.*)$`)
@@ -84,14 +92,23 @@ type publishedScript struct {
 	Offset     int
 	Text       string
 	Expect     []expectation
+	Outputs    []shownOutput
+}
+
+// shownOutput is a block that shows what pcm-lint prints for a script saved as
+// Name. Line is the block's line in the page.
+type shownOutput struct {
+	Line       int
+	Name, Text string
 }
 
 // checkPublished checks every script under the directories roots: each .para
-// file, and each ```text block of a Markdown page. pcm-fmt must leave it
+// file, and each ```pcm block of a Markdown page. pcm-fmt must leave it
 // unchanged with no note but those its markers account for (see checkNotes), and
-// pcm-lint must report exactly the findings its markers name. A file or a code
-// block that cannot be read as either is a failure, never skipped. It returns
-// the failures, and what to print when there are none.
+// pcm-lint must report exactly the findings its markers name, and print what the
+// page shows as its output. A file or a code block that cannot be read as
+// either is a failure, never skipped. It returns the failures, and what to print
+// when there are none.
 func checkPublished(roots []string, tools publishedTools) (failures []string, matched string) {
 	for _, root := range roots {
 		scripts, problems, err := publishedScripts(root)
@@ -106,6 +123,7 @@ func checkPublished(roots []string, tools publishedTools) (failures []string, ma
 		for _, script := range scripts {
 			failures = append(failures, checkFormatted(script, tools)...)
 			failures = append(failures, checkFindings(script, tools)...)
+			failures = append(failures, checkOutputs(script, tools)...)
 		}
 		matched += fmt.Sprintf("%s: %d scripts are formatted and draw only the findings they are marked with\n", root, len(scripts))
 	}
@@ -131,6 +149,7 @@ func publishedScripts(root string) (scripts []*publishedScript, problems []strin
 			scripts = append(scripts, files[path])
 		case ".md":
 			pages = append(pages, path)
+		case ".gotmpl": // Hugo makes pages of the docs site from data with it
 		default:
 			problems = append(problems, path+": neither a .para script nor a .md page, so nothing checks it")
 		}
@@ -157,7 +176,7 @@ func pageScripts(page, doc string, files map[string]*publishedScript) (scripts [
 	problem := func(line int, format string, args ...any) {
 		problems = append(problems, fmt.Sprintf("%s:%d: ", page, line)+fmt.Sprintf(format, args...))
 	}
-	const unreadable = "a code block docscheck cannot read: start it at column 0 with ```text and end it with ```"
+	const unreadable = "a code block docscheck cannot read: start it at column 0 with ```pcm and end it with ```"
 	lines := strings.Split(strings.ReplaceAll(doc, "\r\n", "\n"), "\n")
 	blocks := codeBlocks(doc)
 
@@ -180,6 +199,13 @@ func pageScripts(page, doc string, files map[string]*publishedScript) (scripts [
 				problem(block.Line, unreadable)
 				return scripts, problems
 			}
+			if slices.ContainsFunc(above, func(line int) bool { return outputRe.MatchString(lines[line-1]) }) {
+				if msg := readOutput(block, lines, above, scripts); msg != nil {
+					problem(msg.Line, "%s", msg.Msg)
+				}
+				above = nil
+				break
+			}
 			script, unread := readBlock(page, block, lines, above)
 			if unread != nil {
 				problem(unread.Line, "%s", unread.Msg)
@@ -195,7 +221,7 @@ func pageScripts(page, doc string, files map[string]*publishedScript) (scripts [
 				break
 			}
 			script.Expect = append(script.Expect, readExpectation(page, i+1, expect))
-		case expect != nil, notAScriptRe.MatchString(line):
+		case expect != nil, notAScriptRe.MatchString(line), outputRe.MatchString(line):
 			above = append(above, i+1)
 		case markerRe.MatchString(line):
 			problem(i+1, "malformed marker: %s", strings.TrimSpace(line))
@@ -242,10 +268,27 @@ func readBlock(page string, block codeBlock, lines []string, markers []int) (*pu
 		return nil, &blockProblem{markers[len(markers)-1], "a block marked docscheck-not-a-script cannot expect a finding"}
 	case notAScript:
 		return nil, nil
-	case block.Tag != "text":
-		return nil, &blockProblem{block.Line, "cannot tell whether this code block is a script: tag a script ```text, or mark the block docscheck-not-a-script with the reason"}
+	case block.Tag != "pcm":
+		return nil, &blockProblem{block.Line, "cannot tell whether this code block is a script: tag a script ```pcm, or mark the block docscheck-not-a-script with the reason"}
 	}
 	return script, nil
+}
+
+// readOutput adds a block of output, with the markers right above it given as
+// line numbers, to the last of the scripts before it.
+func readOutput(block codeBlock, lines []string, markers []int, scripts []*publishedScript) *blockProblem {
+	switch {
+	case len(markers) > 1:
+		return &blockProblem{markers[len(markers)-1], "a block of output cannot carry another marker"}
+	case block.Tag != "text":
+		return &blockProblem{block.Line, "tag output ```text"}
+	case len(scripts) == 0:
+		return &blockProblem{block.Line, "output with no script above it"}
+	}
+	script := scripts[len(scripts)-1]
+	name := outputRe.FindStringSubmatch(lines[markers[0]-1])[1]
+	script.Outputs = append(script.Outputs, shownOutput{block.Line, name, block.Text})
+	return nil
 }
 
 // readExpectation reads a match of expectRe.
@@ -331,4 +374,24 @@ func checkFindings(script *publishedScript, tools publishedTools) []string {
 		failures = append(failures, fmt.Sprintf("%s: missing finding: %s does not draw %s", expect.At, script.Name, expect.finding))
 	}
 	return append(failures, unexpected...)
+}
+
+// checkOutputs returns a failure for each block of output that is not exactly
+// what pcm-lint prints for the script, but for the line ends.
+func checkOutputs(script *publishedScript, tools publishedTools) []string {
+	var failures []string
+	for _, shown := range script.Outputs {
+		stdout, err := tools.lint(nil, script.Text)
+		if err != nil {
+			failures = append(failures, fmt.Sprintf("%s:%d: %v", script.File, shown.Line, err))
+			continue
+		}
+		// The tool ran on a file named job.
+		got := jobRe.ReplaceAllLiteralString(strings.ReplaceAll(stdout, "\r\n", "\n"), shown.Name+":")
+		if got != shown.Text {
+			failures = append(failures, fmt.Sprintf("%s:%d: pcm-lint prints other output for %s\n--- page ---\n%s--- build ---\n%s",
+				script.File, shown.Line, script.Name, shown.Text, got))
+		}
+	}
+	return failures
 }

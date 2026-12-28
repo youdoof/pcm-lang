@@ -8,7 +8,7 @@ import (
 )
 
 // A rule section with its name line and an example that prints the name.
-const namedRule = "### First rule (error)\n\nCheck name: `first-rule`\n\nText.\n\n```text\nx\n```\n\n```text\njob:1: error: Bad. [first-rule]\n```\n"
+const namedRule = "### First rule (error)\n\nCheck name: `first-rule`\n\nText.\n\n```pcm\nx\n```\n\n```text\njob:1: error: Bad. [first-rule]\n```\n"
 
 func TestCheckNamesMatchTheTableOneToOne(t *testing.T) {
 	tests := []struct {
@@ -34,7 +34,7 @@ func TestCheckNamesMatchTheTableOneToOne(t *testing.T) {
 			namedRule + strings.Replace(namedRule, "First rule", "Other rule", 1), []string{"first-rule"},
 			[]string{"check name `first-rule` names more than one section"}},
 		{"a section whose examples never print its name fails",
-			"### First rule (error)\n\nCheck name: `first-rule`\n\n```text\nx\n```\n\n```text\njob:1: error: Bad. [other-rule]\n```\n",
+			"### First rule (error)\n\nCheck name: `first-rule`\n\n```pcm\nx\n```\n\n```text\njob:1: error: Bad. [other-rule]\n```\n",
 			[]string{"first-rule"},
 			[]string{"no example in this section prints [first-rule]"}},
 		{"a named section with no example pairs passes",

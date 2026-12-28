@@ -1,0 +1,13 @@
+{{- /*
+  The end of every page: a way to report a mistake, the page's source, and the
+  disclaimer. The report opens .github/ISSUE_TEMPLATE/mistake.yml with its
+  field "page" filled in.
+*/ -}}
+{{- $repo := site.Params.repository -}}
+{{- $source := partial "source.html" . -}}
+<footer class="site-footer">
+<p class="page-links"><a href="{{ printf "%s/issues/new?%s" $repo (querify "template" "mistake.yml" "page" .Permalink) | safeURL }}">Report a mistake</a>
+{{- /* A page made by its layout alone, as the front page is, has no file. */}}
+<a href="{{ $repo }}/{{ with $source }}blob/master/{{ . }}{{ else }}tree/master/site{{ end }}">View on GitHub</a></p>
+<p>This is an independent project. It is not made, endorsed or supported by ZEISS. ZEISS and CALYPSO are trademarks of their respective owners.</p>
+</footer>

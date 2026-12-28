@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ with partial "title.html" . }}{{ if ne . site.Title }}{{ . }} - {{ end }}{{ end }}{{ site.Title }}</title>
+{{ partial "meta.html" . }}
+{{- /* Every file in assets/css/, in name order, so a new one needs no line here. */}}
+{{- with resources.Match "css/*.css" | resources.Concat "site.css" | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}">
+{{- end }}
+{{- with resources.Get "light-dark.js" | fingerprint }}
+<script src="{{ .RelPermalink }}"></script>
+{{- end }}
+{{- /* Every file in assets/js/, each a module of its own that runs once the page is read. */}}
+{{- range resources.Match "js/*.js" }}
+{{- with . | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}"></script>
+{{- end }}
+{{- end }}
+</head>
+<body>
+<a class="skip" href="#page-text">Skip to the text</a>
+{{ partial "header.html" . }}
+{{- /* On a narrow screen the menu and the contents list are popovers, which the bar's buttons open without JavaScript. On a wide one frame.css shows them beside the text. */}}
+{{- $contents := "" }}
+{{- if not .IsHome }}{{ $contents = partial "contents.html" . | strings.TrimSpace }}{{ end }}
+<div class="columns">
+<div class="bar">
+<button type="button" class="open-menu" popovertarget="site-menu">Menu</button>
+{{- if $contents }}
+<button type="button" class="open-contents" popovertarget="page-contents">On this page</button>
+{{- end }}
+</div>
+{{ partial "menu.html" . }}
+{{ $contents | safeHTML }}
+<main id="page-text" tabindex="-1">
+{{ block "main" . }}{{ end }}
+</main>
+</div>
+{{ partial "footer.html" . }}
+</body>
+</html>

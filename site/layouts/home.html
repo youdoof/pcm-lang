@@ -1,0 +1,5 @@
+{{- /* The front page: content/_index.md, with the search box above its first section. */ -}}
+{{ define "main" }}
+{{- $search := printf "%s\n<h2" (partial "search.html" .) }}
+{{ replaceRE `<h2` $search (partial "article.html" .) 1 | safeHTML }}
+{{ end }}

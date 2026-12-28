@@ -1,0 +1,26 @@
+{{- /*
+  A link in Markdown. The pages link to each other as files of the repository,
+  so that they work on GitHub. A path that starts with "/" starts at the root of
+  the repository, as it does on GitHub. A page that is also shown elsewhere, such
+  as on a package index, gives the full address of the file on GitHub instead.
+*/ -}}
+{{- $href := .Destination -}}
+{{- $inRepo := $href -}}
+{{- range slice "blob" "tree" -}}
+  {{- $master := printf "%s/%s/master/" site.Params.repository . -}}
+  {{- if strings.HasPrefix $href $master }}{{ $inRepo = printf "/%s" (strings.TrimPrefix $master $href) }}{{ end -}}
+{{- end -}}
+{{- $url := urls.Parse $inRepo -}}
+{{- if and $url.Path (not $url.IsAbs) (not $url.Host) -}}
+  {{- $target := $url.Path -}}
+  {{- if strings.HasPrefix $target "/" -}}
+    {{- $target = strings.TrimPrefix "/" $target -}}
+  {{- else -}}
+    {{- $folder := path.Dir (partial "source.html" .Page) -}}
+    {{- $target = printf "%s%s" (path.Join $folder $target) (cond (strings.HasSuffix $target "/") "/" "") -}}
+  {{- end -}}
+  {{- $href = partial "repo-link.html" $target -}}
+  {{- with $url.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /**/ -}}

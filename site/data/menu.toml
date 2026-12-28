@@ -1,0 +1,47 @@
+# The menu of every page, in order. "page" is an address on the site. An entry
+# shows only when the site holds its page, so the entries of pages still to come
+# are here too. An entry without a page is a group, and shows with its entries.
+# test/menu.test.js fails for a page that no entry names.
+[[entries]]
+name = "Home"
+page = "/"
+
+[[entries]]
+name = "Getting started"
+page = "/getting-started"
+
+[[entries]]
+name = "PCM Reference"
+page = "/reference"
+entries = [
+  { name = "Core syntax", page = "/reference/core-syntax" },
+  { name = "Parameters", page = "/reference/parameters" },
+  { name = "Expressions", page = "/reference/expressions" },
+  { name = "Control flow", page = "/reference/control-flow" },
+  { name = "Keywords", page = "/reference/keywords" },
+  { name = "Functions", page = "/reference/functions" },
+  { name = "Attributes", page = "/reference/attributes" },
+  { name = "Scripts and measurement plans", page = "/reference/measurement-plan-context" },
+  { name = "PCM files", page = "/reference/pcm-files" },
+]
+
+[[entries]]
+name = "Examples"
+page = "/examples"
+
+[[entries]]
+name = "Tools"
+entries = [
+  { name = "pcm-lint", page = "/tools/pcm-lint", entries = [
+    { name = "Install", page = "/tools/pcm-lint/install" },
+    { name = "Grammar", page = "/tools/pcm-lint/grammar" },
+  ] },
+  { name = "pcm-fmt", page = "/tools/pcm-fmt" },
+  { name = "VS Code", page = "/tools/vscode" },
+  { name = "Notepad++", page = "/tools/notepadpp" },
+  { name = "Pygments", page = "/tools/pygments" },
+]
+
+[[entries]]
+name = "About"
+page = "/about"

@@ -44,7 +44,7 @@ func publish(t *testing.T, files map[string]string) string {
 	return root
 }
 
-func fence(body string) string { return "```text\n" + body + "```\n" }
+func fence(body string) string { return "```pcm\n" + body + "```\n" }
 
 const (
 	clean       = "total = 1\r\n"
@@ -53,6 +53,8 @@ const (
 	caseTwins   = "result = 1\nRESULT = 2\n"
 	expectBlock = "<!-- docscheck-expect: 2: error [unclosed-block] -->\n"
 	expectFile  = "<!-- docscheck-expect bad.para: 2: error [unclosed-block] -->\n"
+	showsOutput = "<!-- docscheck-output: my job.txt -->\n"
+	outputBlock = "```text\nmy job.txt:2: error: Missing endif for this if block. [unclosed-block]\n```\n"
 )
 
 func TestPublishedExamples(t *testing.T) {
@@ -134,23 +136,32 @@ func TestPublishedExamples(t *testing.T) {
 		{"a marker of the guides", map[string]string{"a.md": "<!-- docscheck-flags: -x -->\n" + fence("total = 1\n")},
 			[]string{"a.md:1: malformed marker"}},
 
-		{"another fence tag", map[string]string{"a.md": "```pcm\ntotal = 1\n```\n"}, []string{"a.md:1: cannot tell whether this code block"}},
+		{"a script tagged text", map[string]string{"a.md": "```text\ntotal = 1\n```\n"}, []string{"a.md:1: cannot tell whether this code block"}},
 		{"a script tagged as a command", map[string]string{"a.md": "```sh\ntotal=1\n```\n"}, []string{"a.md:1: cannot tell whether this code block"}},
 		{"no fence tag", map[string]string{"a.md": "```\ntotal = 1\n```\n"}, []string{"a.md:1: cannot tell whether this code block"}},
 		{"another fence tag, marked", map[string]string{"a.para": clean, "a.md": "<!-- docscheck-not-a-script: output -->\n```json\n{}\n```\n"}, nil},
-		{"a fence in a list", map[string]string{"a.md": "- item:\n\n  ```text\n  total=1\n  ```\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
-		{"a fence on a list item's line", map[string]string{"a.md": "1. ```text\n   total=1\n   ```\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
-		{"a fence in a quotation", map[string]string{"a.md": "> ```text\n> total=1\n> ```\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
-		{"a tilde fence", map[string]string{"a.md": "~~~text\ntotal=1\n~~~\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
+		{"output, marked", map[string]string{"a.para": clean, "a.md": "<!-- docscheck-not-a-script: output -->\n```text\njob:1: error: x.\n```\n"}, nil},
+		{"a fence in a list", map[string]string{"a.md": "- item:\n\n  ```pcm\n  total=1\n  ```\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
+		{"a fence on a list item's line", map[string]string{"a.md": "1. ```pcm\n   total=1\n   ```\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
+		{"a fence in a quotation", map[string]string{"a.md": "> ```pcm\n> total=1\n> ```\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
+		{"a tilde fence", map[string]string{"a.md": "~~~pcm\ntotal=1\n~~~\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
 		{"an indented code block", map[string]string{"a.md": "Prose:\n\n    total=1\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
 		{"an indented code block after a heading", map[string]string{"a.md": "# A\n    total=1\n"}, []string{"a.md:2: a code block docscheck cannot read"}},
 		{"an indented code block after a fence", map[string]string{"a.md": fence("total = 1\n") + "\ttotal=1\n"}, []string{"a.md:4: a code block docscheck cannot read"}},
 		{"an indented line in a paragraph", map[string]string{"a.para": clean, "a.md": "- Some prose\n    that goes on.\n"}, nil},
 		{"an HTML code block in capitals", map[string]string{"a.md": "<PRE>total=1</PRE>\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
 		{"an HTML code block", map[string]string{"a.md": "<pre>total=1</pre>\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
-		{"a fence never closed", map[string]string{"a.md": "# A\n\n```text\ntotal = 1\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
-		{"a longer closing fence", map[string]string{"a.md": fence("total = 1\n") + "\n```text\ntotal = 1\n````\n"}, []string{"a.md:5: a code block docscheck cannot read"}},
+		{"a fence never closed", map[string]string{"a.md": "# A\n\n```pcm\ntotal = 1\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
+		{"a longer closing fence", map[string]string{"a.md": fence("total = 1\n") + "\n```pcm\ntotal = 1\n````\n"}, []string{"a.md:5: a code block docscheck cannot read"}},
 
+		{"the output shown for the script above", map[string]string{"a.md": expectBlock + fence(unclosedMD) + "\nIt prints:\n\n" + showsOutput + outputBlock}, nil},
+		{"output that pcm-lint does not print", map[string]string{"a.md": expectBlock + fence(unclosedMD) + "\n" + showsOutput + "```text\nmy job.txt:3: error: Missing endif.\n```\n"}, []string{"a.md:9: pcm-lint prints other output for the script at line 2"}},
+		{"output with no script above", map[string]string{"a.md": showsOutput + outputBlock + fence("total = 1\n")}, []string{"a.md:2: output with no script above it"}},
+		{"output tagged as a script", map[string]string{"a.md": expectBlock + fence(unclosedMD) + "\n" + showsOutput + fence("total = 1\n")}, []string{"a.md:9: tag output ```text"}},
+		{"output that expects a finding", map[string]string{"a.md": fence("total = 1\n") + "\n" + expectBlock + showsOutput + outputBlock}, []string{"a.md:6: a block of output cannot carry another marker"}},
+		{"output marker with no file name", map[string]string{"a.md": fence("total = 1\n") + "\n<!-- docscheck-output -->\n" + outputBlock}, []string{"a.md:5: malformed marker", "a.md:6: cannot tell whether this code block is a script"}},
+
+		{"a Hugo file that makes pages from data", map[string]string{"a.md": fence("total = 1\n"), "_content.gotmpl": "{{ $x }}\n"}, nil},
 		{"a file of another type", map[string]string{"a.para": clean, "b.pcm": clean}, []string{"b.pcm: neither a .para script nor a .md page"}},
 		{"no script at all", map[string]string{"a.md": "# A\n"}, []string{": no script to check"}},
 	} {

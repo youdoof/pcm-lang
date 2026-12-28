@@ -1,0 +1,51 @@
+{{- /*
+  The page of one function. The parts stand in a fixed order, and an empty one
+  is left out: name, badge and description; call forms; group, manual page and
+  notes; then the function's own file with its example and behavior, and the "Read
+  more" links, both from content/reference/functions/_content.gotmpl.
+*/ -}}
+{{ define "main" }}
+{{- $function := .Params.function }}
+{{- $list := .Parent.RelPermalink }}
+<h1>{{ .Title }}</h1>
+<p class="evidence">{{ partial "status-badge.html" (dict "status" $function.status "description" (cond (ne $function.citation "") "manual" "run")) }} {{ partial "describes.html" . }}</p>
+{{- with $function.description }}
+<p class="description">{{ partial "vocabulary-text.html" (dict "text" . "page" $) }}</p>
+{{- end }}
+{{- with $function.calls }}
+<div class="calls">
+{{- range . }}
+<pre><code class="language-pcm">{{ . }}</code></pre>
+{{- end }}
+{{- /* What the signs in these call forms mean. The list explains the notation in full. */}}
+{{- $all := delimit . "\n" }}
+{{- $signs := slice }}
+{{- if in $all "[" }}{{ $signs = $signs | append "<code>[ ]</code> marks an optional parameter." }}{{ end }}
+{{- if in $all "..." }}{{ $signs = $signs | append "<code>...</code> repeats the parameter before it." }}{{ end }}
+{{- if in $all ").attribute" }}{{ $signs = $signs | append "<code>.attribute</code> stands for the attribute to read." }}{{ end }}
+{{- with $signs }}
+<p class="notation">{{ delimit . " " | safeHTML }} <a href="{{ $list }}#how-to-read-call-description-and-notes">How to read a call</a></p>
+{{- end }}
+</div>
+{{- end }}
+<dl class="facts">
+<dt>Group</dt>
+<dd><a href="{{ $list }}#{{ $function.group | anchorize }}">{{ $function.group }}</a></dd>
+{{- with $function.citation }}
+<dt>Manual</dt>
+<dd>{{ . }}</dd>
+{{- end }}
+{{- with $function.notes }}
+<dt>Notes</dt>
+{{- /* Each evidence label starts a paragraph, so that a long note shows what it covers. */}}
+{{- $text := . }}
+{{- range hugo.Data.evidence.labels }}
+{{- $label := printf "**%s:**" .label }}
+{{- $text = replace $text (printf ". %s" $label) (printf ".\n\n%s" $label) }}
+{{- end }}
+<dd>{{ partial "vocabulary-text.html" (dict "text" $text "page" $ "display" "block") }}</dd>
+{{- end }}
+</dl>
+{{- /* "Read more" is the last part. The search leaves it out by its class. */}}
+{{ replaceRE `(?s)<h2 id="read-more".*$` "<div class=\"read-more\">\n$0</div>" (partial "article.html" .) | safeHTML }}
+{{ end }}

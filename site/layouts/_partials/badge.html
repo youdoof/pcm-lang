@@ -1,0 +1,14 @@
+{{- /*
+  The evidence badge of a claim. Its context is a label of data/evidence.toml.
+  The status of a function has status-badge.html.
+*/ -}}
+{{- $label := . -}}
+{{- $about := site.GetPage "/about" -}}
+{{- $found := false -}}
+{{- range hugo.Data.evidence.labels -}}
+  {{- if eq .label $label -}}
+    {{- $found = true -}}
+    {{- partial "badge-box.html" (dict "label" .label "means" .means "link" (printf "%s#%s" $about.RelPermalink (anchorize .label)) "about" "About this label") -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $found }}{{ errorf "badge.html: %q is no evidence label of data/evidence.toml" $label }}{{ end -}}

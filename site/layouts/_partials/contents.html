@@ -1,0 +1,7 @@
+{{- /* The contents list of a page: its headings of level 2 and 3. A page without them has no list. */ -}}
+{{- if in .TableOfContents "<li>" }}
+<nav class="contents" id="page-contents" popover aria-labelledby="contents-title">
+<p id="contents-title">On this page</p>
+{{ replaceRE `</?nav[^>]*>` "" .TableOfContents | safeHTML }}
+</nav>
+{{- end }}

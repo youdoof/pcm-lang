@@ -1,0 +1,9 @@
+{{- /*
+  Returns HTML made from Markdown with a badge for each bold evidence label. A
+  colon or full stop inside the label goes with it. Its context is the HTML.
+*/ -}}
+{{- $html := . -}}
+{{- range hugo.Data.evidence.labels -}}
+  {{- $html = replaceRE (printf `<strong>%s[:.]?</strong>` .label) (partialCached "badge.html" .label .label) $html -}}
+{{- end -}}
+{{- return ($html | safeHTML) -}}

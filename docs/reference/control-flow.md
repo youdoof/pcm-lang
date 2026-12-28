@@ -8,7 +8,7 @@ The invalid-form diagnostics below are for a script executed with the PCM editor
 
 **Documented:** Write `if` and `then` on the opening line, an optional `else` on its own line, and a closing `endif`. If the condition is true, PCM runs the first branch. If it is false, PCM runs the `else` branch if present and otherwise passes to the next statement after `endif`. To test another condition in the alternative branch, nest a separate `if` inside `else`. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`if_else_endif` and `if_endif`, pp. 1-126–1-127).
 
-```text
+```pcm
 pieces = 4
 if pieces >= 3 then
     packing = "Crate"
@@ -25,7 +25,7 @@ A non-Boolean condition such as `if 3 then` issues a warning and runs neither br
 
 **Documented:** Write `for` with an index and start value, `to` with an end value, an optional `step` with an increment, and a closing `next` with the same index name. Use whole numbers for the start, end, and step. If you omit `step`, the increment is `1`. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`for_next`, pp. 1-125–1-126).
 
-```text
+```pcm
 total = 0
 for bin = 2 to 8 step 3
     total = total + bin
@@ -38,7 +38,7 @@ next bin
 
 A missing `next` warns and skips from the `for` on, with the same reach as a [missing `endif`](#branch-with-if). If the start, end, or step evaluates to a non-number, PCM warns and skips the body. Match the name after `next` to the one after `for`: a mismatched `next otherIndex` makes `otherIndex` the index the loop updates. Keep the index unchanged in the body, since PCM reads it back before adding the step. Use a nonzero step; `step 0` adds nothing to the index and can repeat indefinitely. **Observed in CALYPSO** (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): a body that added `1` to its index in `for i = 1 to 5` ran three passes, at `1`, `3` and `5`, so the index is read back. A header whose start value came out empty warned `Error in 'for' loop: incorrect start value  .` (two blanks, as shown) and skipped the body. The reach of a missing `next` is observed above. The mismatched-`next` binding, a non-number end or step, and the `step 0` behavior are unverified (not verified on an installed 2021 build).
 
-**Observed in CALYPSO:** a reversed range with the default step — the start already past the end — skipped the body entirely: an accumulator the body would have updated kept its starting value, and a following forward `for` loop in the same run still produced its full count, so the skipped loop did not contaminate later statements. When a loop body did run, an assignment made in the body still read its final value after the loop's `next`. Loop headers written with spaces (`for gg = 1 to 3`) and with tight spacing (`for tt=1 to 3`), each closed with a named `next` and the same three-iteration range, each ran to completion, with an accumulator in the body reaching `6` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). These observations cover the default-step reversed range and the header-spacing shapes shown; the remaining visit-set rules above stay unverified. The [external-parameter advisory](../../lint.md#the-external-parameter-advisory---external-params) restates this observation from the linter's side.
+**Observed in CALYPSO:** a reversed range with the default step — the start already past the end — skipped the body entirely: an accumulator the body would have updated kept its starting value, and a following forward `for` loop in the same run still produced its full count, so the skipped loop did not contaminate later statements. When a loop body did run, an assignment made in the body still read its final value after the loop's `next`. Loop headers written with spaces (`for gg = 1 to 3`) and with tight spacing (`for tt=1 to 3`), each closed with a named `next` and the same three-iteration range, each ran to completion, with an accumulator in the body reaching `6` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). These observations cover the default-step reversed range and the header-spacing shapes shown; the remaining visit-set rules above stay unverified. The [external-parameter advisory](../lint.md#the-external-parameter-advisory---external-params) restates this observation from the linter's side.
 
 **Observed in CALYPSO:** closing a `for` block with a bare `next` — the keyword alone, with no index name — lost the loop variable: the loop warned with a dialog naming the index, and the loop's index read-back then raised an unhandled-exception error dialog that aborted the whole **Compute**, so the statements after the loop did not run. A line that merely begins with the keyword while no block is open — a top-level assignment to a name such as `nextValue = 0` — drew no warning and the run continued (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). A glued tail is not fatal: a loop closed with `nextstep=0` ran all its passes, and a read of its index after the loop warned once that the parameter was not defined and returned `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
 
@@ -50,7 +50,7 @@ In `for tool = 2 to 8` with `next tool`, the linter reads the `to` in `tool` as 
 
 **Documented:** Open with `repeat` and close with `until` followed by the condition. PCM runs the body before testing the condition. If it is true, the loop ends; if false, PCM runs the body again. The body runs at least once, and the loop can repeat indefinitely if the condition stays false. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`repeat_until`, p. 1-127).
 
-```text
+```pcm
 attempts = 0
 repeat
     attempts = attempts + 1
@@ -65,7 +65,7 @@ Without `until`, PCM warns and skips from the `repeat` on, with the same reach a
 
 **Documented:** After `selectCase`, put a numeric expression, string, or parameter to test. Start each `case` with one or more comma-separated matches: exact values, ranges written with `to` from lower to higher, or comparisons written with `is`, such as `is >= 5`. Cases are tried in order and only the first match runs. If no case matches, PCM runs the optional `caseElse` branch; with no default, no branch runs. Execution continues after `endSelect`. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`selectCase_endSelect`, pp. 1-128–1-129).
 
-```text
+```pcm
 batchSize = 6
 selectCase batchSize
     case 1, 2
@@ -95,7 +95,7 @@ A named label is one word followed by the line's only colon, its last character,
 
 **Observed in CALYPSO:** the line `5 KM=K*10` inside a `for` body assigned nothing: the loop's own accumulator ended at `7` after its three iterations, and `KM` read back as undefined, with the warning and the `9999` fallback. Had the line assigned, `KM` would have read as a defined value (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The [invalid-assignment-target check](../lint.md#invalid-assignment-target-error) pins the same observation on the linter's side.
 
-```text
+```pcm
 state = "Ready"
 goto packDone
 state = "Waiting"

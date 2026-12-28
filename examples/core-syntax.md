@@ -4,7 +4,7 @@
 - **Purpose:** Show a full-line comment, an inline comment, a blank line, an assignment using a name with an underscore, and an indented `if` block. Display a quoted label and the calculated count when the count is greater than 5.
 - **Version:** ZEISS CALYPSO 2021.
 - **Entry point:** In the PCM editor, paste the snippet, select the whole snippet, and choose **Compute** to execute it as a script. Use the file as a source of text for the editor.
-- **Setup:** Open a scratch measurement plan with PCM available. No features, characteristics, existing parameters, or measurement run are needed. No machine connection is required. If a machine traffic light is present, it must be green for the script to run.
+- **Setup:** Open a scratch measurement plan with PCM available. No features, characteristics, existing parameters, or measurement run are needed. No machine connection is required. If a machine traffic light is present, it must be green for the script to run (not verified on an installed 2021 build).
 
 ## Expected outcome
 

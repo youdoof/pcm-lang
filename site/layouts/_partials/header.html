@@ -1,0 +1,12 @@
+{{- /* The top of every page: the name of the site, what it is for, and the light/dark switch, which assets/light-dark.js shows and names. */ -}}
+<header class="site-header">
+{{- with resources.Get "images/favicon.svg" }}
+<img src="{{ .RelPermalink }}" alt="" width="32" height="32">
+{{- end }}
+<p class="site-name"><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a> <span class="site-subtitle">{{ site.Params.subtitle }}</span></p>
+{{- /* The front page has the search in its text. */}}
+{{- if not .IsHome }}
+{{ partial "search.html" . }}
+{{- end }}
+<button type="button" class="light-dark" hidden></button>
+</header>

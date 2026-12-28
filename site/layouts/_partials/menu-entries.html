@@ -1,0 +1,19 @@
+{{- /* Returns one level of the menu as a list, or nothing when the site holds none of its pages. */ -}}
+{{- $current := .current -}}
+{{- $items := "" -}}
+{{- range $entry := .entries -}}
+  {{- $below := "" -}}
+  {{- with $entry.entries }}{{ $below = partial "menu-entries.html" (dict "entries" . "current" $current) }}{{ end -}}
+  {{- $item := "" -}}
+  {{- with $entry.page -}}
+    {{- with site.GetPage . -}}
+      {{- $mark := cond (eq . $current) ` aria-current="page"` "" -}}
+      {{- $item = printf `<a href="%s"%s>%s</a>` .RelPermalink $mark (htmlEscape $entry.name) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- if $below }}{{ $item = printf `<span class="menu-group">%s</span>` (htmlEscape $entry.name) }}{{ end -}}
+  {{- end -}}
+  {{- if or $item $below }}{{ $items = printf "%s<li>%s%s</li>\n" $items $item $below }}{{ end -}}
+{{- end -}}
+{{- if $items }}{{ $items = printf "<ul>\n%s</ul>" $items }}{{ end -}}
+{{- return ($items | safeHTML) -}}

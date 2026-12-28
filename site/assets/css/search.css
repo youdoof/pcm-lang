@@ -1,0 +1,95 @@
+/* The search box in the header, and the list it opens over the text. */
+.site-header {
+  flex-wrap: wrap;
+}
+
+.site-search {
+  position: relative;
+  order: 1; /* a row of its own on a narrow screen */
+  flex: 1 1 100%;
+}
+
+.site-search input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--quiet);
+  border-radius: 0.3rem;
+  background: var(--page);
+  color: var(--text);
+  font: inherit;
+}
+
+.site-search input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.search-panel {
+  position: absolute;
+  inset: calc(100% + 0.25rem) 0 auto;
+  z-index: 4; /* above the bar and the notes of the badges */
+  box-sizing: border-box;
+  max-height: min(34rem, 70vh);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--quiet);
+  border-radius: 0.3rem;
+  background: var(--page);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.search-message {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+.search-panel :is(ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-panel ol > li {
+  margin-top: 0.75rem;
+}
+
+.search-panel ol > li > a {
+  font-weight: 600;
+}
+
+.search-panel ol p {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.search-panel ul {
+  padding-left: 1rem;
+  font-size: 0.9rem;
+}
+
+.search-panel mark {
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+
+@media (min-width: 60rem) {
+  .site-search {
+    order: 0;
+    flex: 0 1 20rem;
+  }
+
+  .search-panel {
+    left: auto;
+    width: min(36rem, 90vw);
+  }
+}
+
+@media (scripting: none) {
+  .site-search {
+    display: none;
+  }
+}

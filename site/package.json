@@ -1,0 +1,21 @@
+{
+  "name": "pcm-lang-site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "serve": "node build.js && node serve.js",
+    "test": "node build.js && node --test \"test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "github-slugger": "2.0.0",
+    "linkedom": "0.18.15",
+    "pagefind": "1.6.0",
+    "shiki": "4.8.2"
+  }
+}

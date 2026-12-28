@@ -35,7 +35,7 @@ In an ordinary plan outside a macro, an assignment in a hook updates a temporary
 
 The manual says the next CNC run uses the plan's original start settings (“PCM functions: File commands,” `readPCMFile`, p. 1-74). Whether temporary values outlast the hook and carry over to the next run of the same loaded plan when **Clear existing results** is off is unverified (not verified on an installed 2021 build); a normal CNC start with **Clear existing results** selected can clear them without removing the stored plan definitions. For a value required on every run, store a plan parameter or initialize it in a hook that runs before its first use on every relevant run.
 
-`clearParameter()` clears temporary values and normally keeps stored plan definitions. A plan configured to use older behavior can lose its stored plan definitions as well; that compatibility case is unverified (not verified on an installed 2021 build). The CALYPSO 2021 PCM manual says the no-argument call keeps parameters entered directly in the plan; see “PCM functions: Measurement-specific and measurement plan-specific functions” (`clearParameter`, p. 1-84).
+A script can clear parameters; the page of [`clearParameter`](functions/clearParameter.md) says which ones.
 
 ## Nominal and actual values
 
@@ -48,6 +48,6 @@ For example, suppose the active plan contains a circle feature named `CheckBore`
 | `getNominal("CheckBore").diameter` | Returns the diameter of the defined circle geometry. No prior measurement of this circle is needed. |
 | `getActual("CheckBore").diameter` | Uses the available actual result for the circle. To consume the current run's measured diameter, use it in the plan output hook after the run has successfully measured `CheckBore`. An available result may be from a previous run if it was retained. |
 
-Reading an actual value early can change when the feature runs. During CNC execution, if no result is available for the named feature, `getActual` can cause CALYPSO to measure it on demand. If that lookup still finds no actual result and falls back to the feature geometry, the call discards the fallback during CNC execution. In an idle plan-level **Compute** expression, the same fallback can return the defined diameter. A displayed diameter alone does not establish that the feature has been measured (not verified on an installed 2021 build).
+For what happens when an actual value is read early, see [`getActual`](functions/getActual.md).
 
-If the name resolves to neither a plan element nor a result, the two expressions above can yield the fallback `9999`. That value is not a diameter for the missing object. A missing name can also produce a warning and, during a run, request a stop; the exact warning text and run outcome are unverified (not verified on an installed 2021 build). **Observed in CALYPSO:** in an idle scratch plan, `getActual("no_such_feature")`, with no attribute, returned `9999` without a dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The attribute forms were not part of that run.
+If the name resolves to neither a plan element nor a result, the two expressions above can yield the fallback `9999`. That value is not a diameter for the missing object. A missing name can also produce a warning and, during a run, request a stop; the exact warning text and run outcome are unverified (not verified on an installed 2021 build). For a run with a missing name and no attribute, see [`getActual`](functions/getActual.md).

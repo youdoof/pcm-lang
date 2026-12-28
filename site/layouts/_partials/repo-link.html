@@ -1,0 +1,19 @@
+{{- /*
+  Returns the address of a file or folder of the repository, given by its repo
+  path: its page on the site if there is one, else the file on GitHub. Hugo
+  cannot see whether the file exists; test/links.test.js does.
+*/ -}}
+{{- $pages := partialCached "pages-by-source.html" site "all" -}}
+{{- $isFolder := strings.HasSuffix . "/" -}}
+{{- $target := path.Join . -}}
+{{- $address := printf "%s/%s/master/%s" site.Params.repository (cond $isFolder "tree" "blob") $target -}}
+{{- with index $pages $target -}}
+  {{- $address = .RelPermalink -}}
+{{- else with index $pages (path.Join $target "README.md") -}}
+  {{- /* A folder's page is made from its README. */ -}}
+  {{- $address = .RelPermalink -}}
+{{- else with index $pages (path.Join (path.Dir $target) "README.md") -}}
+  {{- /* Another file of a mounted folder, such as an example's .para file. */ -}}
+  {{- with .Resources.Get (path.Base $target) }}{{ $address = .RelPermalink }}{{ end -}}
+{{- end -}}
+{{- return $address -}}

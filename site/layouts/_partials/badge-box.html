@@ -1,0 +1,6 @@
+{{- /*
+  A badge, "label", and a note that shows on hover, tap or keyboard focus, by
+  assets/css/badge.css: what it "means", and a "link" with the text "about".
+*/ -}}
+<span class="badge-box"><button type="button" class="badge badge-{{ .label | anchorize }}" aria-description="{{ .means | markdownify | plainify | htmlUnescape }}">{{ .label }}</button><span class="badge-note" data-pagefind-ignore>{{ .means | markdownify }} <a href="{{ .link }}">{{ .about }}</a></span></span>
+{{- /**/ -}}

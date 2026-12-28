@@ -1,0 +1,10 @@
+{{- /*
+  Returns the repo path of the file a page is made from, such as
+  "docs/reference/keywords.md". A page made from data names its file in the
+  parameter "source".
+*/ -}}
+{{- $source := .Params.source | default "" -}}
+{{- if not $source -}}
+  {{- with .File }}{{ $source = strings.TrimPrefix (printf "%s/" (path.Dir hugo.WorkingDir)) .Filename }}{{ end -}}
+{{- end -}}
+{{- return $source -}}
