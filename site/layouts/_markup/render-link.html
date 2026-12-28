@@ -1,10 +1,11 @@
 {{- /*
   A link in Markdown. The pages link to each other as files of the repository,
   so that they work on GitHub. A path that starts with "/" starts at the root of
-  the repository, as it does on GitHub.
+  the repository, as it does on GitHub. A page that is also shown elsewhere, such
+  as on a package index, gives the full address of the file on GitHub instead.
 */ -}}
-{{- $url := urls.Parse .Destination -}}
 {{- $href := .Destination -}}
+{{- $url := urls.Parse (replaceRE `^https://github\.com/youdoof/pcm-lang/(?:blob|tree)/master/` "/" $href) -}}
 {{- if and $url.Path (not $url.IsAbs) (not $url.Host) -}}
   {{- $target := $url.Path -}}
   {{- if strings.HasPrefix $target "/" -}}

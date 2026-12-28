@@ -1,0 +1,41 @@
+// The functions page of the repository, as the tests read it: by itself, not
+// through the generator, so that both must agree.
+import { readFileSync } from "node:fs";
+import * as path from "node:path";
+import { repoDir } from "./site.js";
+
+/**
+ * Returns the rows of docs/reference/builtins.md that hold a name, in page
+ * order. Each has the heading above its table as "group", and its cells by
+ * column, such as row["Evidence status"]. "Name" is without its backticks.
+ */
+export function vocabularyRows() {
+  const rows = [];
+  let group;
+  let columns;
+  for (const line of readFileSync(path.join(repoDir, "docs/reference/builtins.md"), "utf8").split(/\r?\n/)) {
+    if (!line.startsWith("|")) {
+      group = line.match(/^#+ (.*)/)?.[1] ?? group;
+      columns = undefined;
+      continue;
+    }
+    const cells = line.replace(/^\| | \|$/g, "").split(" | ");
+    if (!columns) {
+      columns = cells;
+    } else if (columns.includes("Name") && !cells[0].startsWith("---")) {
+      const row = Object.fromEntries(columns.map((column, i) => [column, cells[i]]));
+      rows.push({ ...row, group, Name: row.Name.replaceAll("`", "") });
+    }
+  }
+  return rows;
+}
+
+/** Whether the row's name is no function: an operator word, or a block name such as for_next. Keywords and Control flow describe these. */
+export function isStatementWord(row) {
+  return ["and", "or", "not"].includes(row.Name) || row.group === "Conditions / Loops";
+}
+
+/** Whether the manual or a run vouches for a function, so that it has a page of its own. */
+export function hasOwnPage(row) {
+  return row["Evidence status"] !== "Neither label" && !isStatementWord(row);
+}

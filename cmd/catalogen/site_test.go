@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -23,7 +24,8 @@ const functionsPage = "## Operators\n\n" + header +
 	"| `ran` | — | Did run. | Private | — | Observed in CALYPSO | — |\n"
 
 // The site gets every function with evidence, with what its row says. Names
-// without evidence, word operators and block names have no page.
+// without evidence, word operators and block names have no page; for the last
+// two it gets the page that describes them.
 func TestSiteFunctions(t *testing.T) {
 	functions, err := vocabulary.ParseFunctions(functionsPage)
 	if err != nil {
@@ -33,7 +35,10 @@ func TestSiteFunctions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var got struct{ Functions []map[string]any }
+	var got struct {
+		Functions []map[string]any
+		Elsewhere map[string]string `json:"described_elsewhere"`
+	}
 	if err := json.Unmarshal(content, &got); err != nil {
 		t.Fatal(err)
 	}
@@ -58,6 +63,13 @@ func TestSiteFunctions(t *testing.T) {
 	}
 	if calls, ok := got.Functions[1]["calls"].([]any); !ok || len(calls) != 0 {
 		t.Errorf("calls of a row without one = %v, want an empty list", got.Functions[1]["calls"])
+	}
+	elsewhere := map[string]string{
+		"not":      "docs/reference/keywords.md#operators",
+		"for_next": "docs/reference/control-flow.md",
+	}
+	if !maps.Equal(got.Elsewhere, elsewhere) {
+		t.Errorf("described_elsewhere = %v, want %v", got.Elsewhere, elsewhere)
 	}
 }
 

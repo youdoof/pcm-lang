@@ -42,7 +42,7 @@ You need no administrator rights and no restart.
 5. Click Import... again and choose pcm-lang-dark.xml.
 6. Close that window, and reopen any script that was already open.
 
-Take the two files beside this one, not those in autoCompletion\: they have
+Take the two files beside INSTALL.txt, not those in autoCompletion\: they have
 the same names, but Import does not read them.
 
 One file is enough if you want one look. Notepad++ then uses it in both modes.
@@ -71,6 +71,7 @@ pcm-lang-dark near the end of the Language menu.
 To colour every .txt file, PCM or not: in the "Define your language" window,
 choose the language under "User language" and add a space and txt to the "Ext."
 box, so that it reads: para txt
+
 Do this for each language you imported, and again after an update.
 
 Up to Notepad++ 8.9.9.1, an open file keeps its colours when you switch between

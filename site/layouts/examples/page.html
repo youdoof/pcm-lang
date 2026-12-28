@@ -1,0 +1,16 @@
+{{- /*
+  The page of one example: the title of its companion page, the script of the
+  .para file with the same name, its download, then the rest of the companion.
+*/ -}}
+{{ define "main" }}
+{{- $name := printf "%s.para" .File.ContentBaseName }}
+{{- $parts := split (partial "article.html" .) "</h1>" }}
+{{ index $parts 0 | safeHTML }}</h1>
+{{- with .Parent.Resources.Get $name }}
+<pre><code class="language-pcm">{{ .Content }}</code></pre>
+<p class="download"><a href="{{ .RelPermalink }}" download>Download {{ $name }}</a>. Its lines end in CR LF. Keep them so: CALYPSO <a href="{{ partial "repo-link.html" "docs/lint.md" }}#line-ends">reads lines that end in LF alone as one long line</a>.</p>
+{{- else }}
+{{- errorf "examples/%s.md has no script %s beside it" .File.ContentBaseName $name }}
+{{- end }}
+{{ delimit (after 1 $parts) "</h1>" | safeHTML }}
+{{ end }}

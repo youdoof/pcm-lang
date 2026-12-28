@@ -11,12 +11,12 @@ Give each page type and each concern its own files. The folders marked * are rea
 | Path | Holds |
 | --- | --- |
 | `hugo.toml` | settings and mounts |
-| `content/` * | pages that only the site has, and `_content.gotmpl` files that make pages from data |
+| `content/` * | pages that only the site has, and `_content.gotmpl` files that make pages from data, such as the page of each function |
 | `data/` * | data for the layouts. `functions.json` and `themes.json` are written by `make generate`. `menu.toml` is the menu, `evidence.toml` the wording of the badges |
 | `layouts/baseof.html` | the frame of every page |
 | `layouts/all.html` | a page made from one Markdown file, when its type has no layout |
 | `layouts/<type>/` | the layout of one page type, such as `function/`. For the pages below one address, use its path: `layouts/reference/functions/section.html` |
-| `layouts/_markup/` | how one kind of Markdown element is printed, such as a link |
+| `layouts/_markup/` | how one kind of Markdown element is printed, such as a link. `layouts/reference/functions/_markup/render-table.html` makes the list of all functions from the tables of `builtins.md` |
 | `layouts/_partials/` | pieces that several layouts share, one file each |
 | `assets/css/` * | `base.css` for colours and text, `frame.css` for the top and end of a page and the places of menu, text and contents list, `code.css` for code, then one file for each page type or concern. They are joined in name order |
 | `assets/js/` * | what a page can do with JavaScript, one file each: the copy buttons, closing with Esc. Each is a module that runs once the page is read |
@@ -25,7 +25,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `social-preview.svg` | the source of `assets/images/social-preview.png`. After a change, export it at 1280×640, for example with `firefox --headless --window-size=1280,640 --screenshot` |
 | `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. A search index must come last |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
-| `test/support/` | helpers for the tests: `readPage` returns a built page as a document |
+| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `vocabularyRows` the rows of `builtins.md` |
 | `pcm-colours.js` | colours one PCM script, with the VS Code grammar and `data/themes.json` |
 | `build.js`, `serve.js`, `hugo.sh` | the build, the local server, and the download of the pinned Hugo |
 
@@ -33,8 +33,12 @@ Give each page type and each concern its own files. The folders marked * are rea
 
 1. Mount its file in `hugo.toml`, below the comment of its group. A page that only the site has goes in `content/` and needs no mount. The page's address is its place under `content/`, and its title is its first heading: it needs no front matter.
 2. The menu lists it by itself when `data/menu.toml` names its address, as it does for every page of the site plan. Entries whose page does not exist yet do not show. `test/menu.test.js` fails for a page that is not in the menu, except below `/reference/functions/` and `/examples/`, and `/why/`.
-3. Links need no work. Write them as links between files of the repository, so that they work on GitHub too. `layouts/_markup/render-link.html` leads each to the page made from that file, or to the file on GitHub when the site has no such page. So a link moves onto the site once its page is mounted. In `content/`, start the path at the root of the repository: `/docs/reference/keywords.md`.
+3. Links need no work. Write them as links between files of the repository, so that they work on GitHub too. `layouts/_markup/render-link.html` leads each to the page made from that file, or to the file on GitHub when the site has no such page. So a link moves onto the site once its page is mounted. The full address of a file on this repository's `master` works the same way, for a page that is also read outside GitHub. In `content/`, start the path at the root of the repository: `/docs/reference/keywords.md`.
 4. A page made from data (a content adapter) must name the file it comes from in the parameter `source`. A link to a function's own file then leads to the function's page.
+
+An example needs nothing here: put `<name>.para` and its companion `<name>.md` in `examples/` and list it in `examples/README.md`. `layouts/examples/page.html` prints the script from the `.para` file, below the title, and offers that file as it is, with the CR LF line ends that `.gitattributes` gives every checkout.
+
+A tool guide needs a mount only. `layouts/tools/all.html` adds the line about the development version, and an index of check names when the guide has "Check name:" lines. The Notepad++ guide has no Markdown file: `content/tools/_content.gotmpl` makes it from `editors/notepadpp/INSTALL.txt`, so keep the form of its titles, steps and lists.
 
 A layout of your own uses these pieces in `layouts/_partials/`:
 
@@ -42,7 +46,7 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | --- | --- |
 | `title.html` | the title as plain text. `.Title` is empty for a page without front matter |
 | `article.html` | the text of the page, title included, with badges and without comments for maintainers. Use it instead of `.Content` |
-| `vocabulary-text.html` | a cell of `builtins.md`, such as a function's notes, with its links made right for any page |
+| `vocabulary-text.html` | a cell of `builtins.md`, such as a function's notes, with its links made right for any page. `"display" "block"` keeps its paragraphs |
 | `badge.html` | the badge of an evidence label, or of a status in the vocabulary: `Neither label` becomes "Undocumented, not tested" |
 | `describes.html` | "Describes CALYPSO 2021", for every page below `/reference/`. `all.html` adds it there |
 | `source.html` | the repo path of the page's source, for a link to GitHub |

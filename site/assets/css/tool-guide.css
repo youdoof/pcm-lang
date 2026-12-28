@@ -1,0 +1,22 @@
+/* The guides of the tools. */
+.development-version {
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+/* The index of check names in the linter guide. */
+#check-index-title {
+  margin: 1.5rem 0 0.5rem;
+  font-weight: 600;
+}
+
+.check-index ul {
+  margin: 0;
+  padding: 0;
+  columns: 15rem;
+  list-style: none;
+}
+
+.check-index li {
+  break-inside: avoid;
+}

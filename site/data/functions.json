@@ -2305,5 +2305,15 @@
       "status": "Documented",
       "notes": "`angle` is in radians. The manual describes the call in two ways: here it “moves” the rotary table to a position, but its example (pp. 1-56–1-57) puts the call in the presettings and says that the offset angle is saved in the measurement plan, even after the function is deleted. This page follows the example. The rotary table must be homed before the CNC run (p. 1-57)."
     }
-  ]
+  ],
+  "described_elsewhere": {
+    "and": "docs/reference/keywords.md#operators",
+    "for_next": "docs/reference/control-flow.md",
+    "if_else_endif": "docs/reference/control-flow.md",
+    "if_endif": "docs/reference/control-flow.md",
+    "not": "docs/reference/keywords.md#operators",
+    "or": "docs/reference/keywords.md#operators",
+    "repeat_until": "docs/reference/control-flow.md",
+    "selectCase_endSelect": "docs/reference/control-flow.md"
+  }
 }

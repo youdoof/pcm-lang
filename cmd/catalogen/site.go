@@ -14,10 +14,20 @@ import (
 )
 
 // siteFunctions is what the docs site shows of the functions page. The layouts
-// in site/layouts/function/ read it.
+// in site/layouts/function/ and site/layouts/reference/functions/ read it.
 type siteFunctions struct {
 	Comment   string         `json:"information_for_contributors"`
 	Functions []siteFunction `json:"functions"`
+	// Elsewhere leads each name that is no function to the page that describes
+	// it: a repo path, with an anchor if need be.
+	Elsewhere map[string]string `json:"described_elsewhere"`
+}
+
+// describedElsewhere is the page that describes each kind of name that is no
+// function.
+var describedElsewhere = map[vocabulary.FunctionKind]string{
+	vocabulary.WordOperator: "docs/reference/keywords.md#operators",
+	vocabulary.BlockName:    "docs/reference/control-flow.md",
 }
 
 // siteFunction is one function that has a page of its own on the site.
@@ -35,14 +45,17 @@ type siteFunction struct {
 // own on the site: the manual or a run must vouch for it, and the keywords and
 // control-flow pages describe the names that are no functions.
 func hasSitePage(f vocabulary.Function) bool {
-	return f.Kind != vocabulary.WordOperator && f.Kind != vocabulary.BlockName && f.Status != vocabulary.NeitherLabel
+	return describedElsewhere[f.Kind] == "" && f.Status != vocabulary.NeitherLabel
 }
 
 // renderSiteFunctions returns the data of the site's function pages, in the
 // order of the functions page.
 func renderSiteFunctions(p pages) ([]byte, error) {
-	data := siteFunctions{Comment: generatedNote}
+	data := siteFunctions{Comment: generatedNote, Elsewhere: map[string]string{}}
 	for _, f := range p.functions {
+		if page := describedElsewhere[f.Kind]; page != "" {
+			data.Elsewhere[f.Name] = page
+		}
 		if hasSitePage(f) {
 			data.Functions = append(data.Functions, siteFunction{
 				Name:        f.Name,

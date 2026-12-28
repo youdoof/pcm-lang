@@ -53,6 +53,35 @@ target = "content/reference/functions/_index.md"
 source = "../docs/reference/functions"
 target = "assets/functions"
 
-# The tool guides: add their mounts here.
+# The tool guides. The Notepad++ one is made from the install notes in its zip:
+# content/tools/_content.gotmpl turns them into a page.
+[[module.mounts]]
+source = "../docs/lint.md"
+target = "content/tools/pcm-lint/_index.md"
+[[module.mounts]]
+source = "../docs/install.md"
+target = "content/tools/pcm-lint/install.md"
+[[module.mounts]]
+source = "../docs/grammar.md"
+target = "content/tools/pcm-lint/grammar.md"
+[[module.mounts]]
+source = "../docs/fmt.md"
+target = "content/tools/pcm-fmt.md"
+[[module.mounts]]
+source = "../editors/vscode/README.md"
+target = "content/tools/vscode.md"
+[[module.mounts]]
+source = "../lexers/pygments/README.md"
+target = "content/tools/pygments.md"
+[[module.mounts]]
+source = "../editors/notepadpp/INSTALL.txt"
+target = "assets/notepadpp/INSTALL.txt"
 
-# The examples: add their mounts here.
+# The examples. Each .para file is published beside the page of its companion.
+[[module.mounts]]
+source = "../examples"
+target = "content/examples"
+files = ["! README.md"]
+[[module.mounts]]
+source = "../examples/README.md"
+target = "content/examples/_index.md"

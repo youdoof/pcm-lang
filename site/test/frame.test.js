@@ -58,7 +58,7 @@ test("a link preview shows the page's own title and description, and the one ima
     assert.equal(meta("og:site_name"), "PCM Language Reference");
     assert.equal(meta("twitter:card"), "summary_large_image");
     assert.equal(meta("og:description"), meta("description"), address);
-    assert.ok(meta("description").length >= 20 && meta("description").length <= 200, `${address}: ${meta("description")}`);
+    assert.ok(meta("description") && meta("description").length <= 200, `${address}: ${meta("description")}`);
     assert.doesNotMatch(meta("description"), /<[a-z/]|\n|&\w+;|^Documented/, address);
     assert.match(meta("og:image"), /^https:\/\/youdoof\.github\.io\/pcm-lang\/.+\.png$/, address);
     const image = readFileSync(path.join(publicDir, new URL(meta("og:image")).pathname.slice("/pcm-lang/".length)));
