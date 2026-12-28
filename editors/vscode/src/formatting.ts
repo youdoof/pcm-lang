@@ -1,0 +1,57 @@
+import * as vscode from "vscode";
+import { fileName } from "./filename";
+import { format, type Outcome } from "./formatter";
+import { sharedLog } from "./log";
+import { findProgram } from "./program";
+
+/**
+ * Formats whole PCM files with pcm-fmt, for "Format Document" and for VS
+ * Code's own format on save. When that fails, the text stays as it is.
+ */
+export function formatScripts(context: vscode.ExtensionContext): void {
+  const log = sharedLog(context);
+
+  const provideDocumentFormattingEdits = async (
+    document: vscode.TextDocument,
+    { tabSize }: vscode.FormattingOptions,
+    token: vscode.CancellationToken,
+  ): Promise<vscode.TextEdit[]> => {
+    const script = document.getText();
+    const whole = new vscode.Range(document.positionAt(0), document.positionAt(script.length));
+    const controller = new AbortController();
+    const listener = token.onCancellationRequested(() => controller.abort());
+    const outcome = await formatDocument(document, script, tabSize, context.extensionPath, controller.signal);
+    listener.dispose();
+    if (controller.signal.aborted) {
+      return [];
+    }
+
+    const name = fileName(document.uri);
+    if ("failure" in outcome) {
+      const { reason, details } = outcome.failure;
+      const message = `${name} was not formatted. ${reason}`;
+      log.error(details ? `${message}\n${details}` : message);
+      return [];
+    }
+    if (outcome.notes) {
+      log.info(outcome.notes.trimEnd().replace(/^-(?=:\d+: note: )/gm, () => name));
+    }
+    return outcome.formatted === script ? [] : [vscode.TextEdit.replace(whole, outcome.formatted)];
+  };
+
+  context.subscriptions.push(
+    vscode.languages.registerDocumentFormattingEditProvider("pcm", { provideDocumentFormattingEdits }),
+  );
+}
+
+async function formatDocument(
+  document: vscode.TextDocument,
+  script: string,
+  tabSize: number,
+  extensionPath: string,
+  signal: AbortSignal,
+): Promise<Outcome> {
+  const configured = vscode.workspace.getConfiguration("pcm.format", document).get<string>("path");
+  const found = findProgram("pcm-fmt", configured, extensionPath);
+  return "failure" in found ? found : format(found.program, script, tabSize, signal);
+}

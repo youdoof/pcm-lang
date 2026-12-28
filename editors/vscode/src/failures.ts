@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { fileName } from "./filename";
-import type { Failure } from "./linter";
+import { sharedLog } from "./log";
+import type { Failure } from "./run";
 
 const showLog = "pcm.lint.showLog";
 
@@ -10,14 +11,13 @@ const showLog = "pcm.lint.showLog";
  * warning in the status bar while such a file is open, and a log.
  */
 export function reportFailures(context: vscode.ExtensionContext) {
-  const log = vscode.window.createOutputChannel("PCM", { log: true });
+  const log = sharedLog(context);
   const status = vscode.window.createStatusBarItem("pcm.lint", vscode.StatusBarAlignment.Right);
   status.name = "pcm-lint";
   status.text = "$(warning) pcm-lint";
   status.backgroundColor = new vscode.ThemeColor("statusBarItem.warningBackground");
   status.command = showLog;
   context.subscriptions.push(
-    log,
     status,
     vscode.commands.registerCommand(showLog, () => log.show()),
   );

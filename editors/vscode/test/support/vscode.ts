@@ -28,6 +28,17 @@ class Range {
   }
 }
 
+class TextEdit {
+  constructor(
+    readonly range: Range,
+    readonly newText: string,
+  ) {}
+
+  static replace(range: Range, newText: string): TextEdit {
+    return new TextEdit(range, newText);
+  }
+}
+
 /** Holds the address as text, which is enough for files and web links. */
 class Uri {
   readonly scheme: string;
@@ -123,6 +134,7 @@ class ThemeColor {
 const valueTypes: Record<string, unknown> = {
   Position,
   Range,
+  TextEdit,
   Uri,
   DiagnosticSeverity,
   Diagnostic,

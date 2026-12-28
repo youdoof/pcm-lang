@@ -5,9 +5,9 @@ import { test } from "node:test";
 import { Uri } from "vscode";
 import { showFindings } from "../src/diagnostics";
 import { delay, eventually, fakeEditor, node, untitled } from "./support/editor";
-import { extensionFolderWithPcmLint, temporaryFolder } from "./support/pcm-lint";
+import { extensionFolderWith, temporaryFolder } from "./support/programs";
 
-const extensionFolder = extensionFolderWithPcmLint();
+const extensionFolder = extensionFolderWith("pcm-lint");
 const scripts = temporaryFolder();
 
 /** Writes a script and returns its address. */

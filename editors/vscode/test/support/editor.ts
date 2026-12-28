@@ -38,6 +38,19 @@ function eventSource<T>() {
   return { event, fire: (value: T) => [...listeners].forEach((listener) => listener(value)) };
 }
 
+/** A request that the test can cancel. */
+export function cancellation(): { token: vscode.CancellationToken; cancel(): void } {
+  const requested = eventSource<unknown>();
+  const token = { isCancellationRequested: false, onCancellationRequested: requested.event };
+  return {
+    token,
+    cancel() {
+      token.isCancellationRequested = true;
+      requested.fire(undefined);
+    },
+  };
+}
+
 /** An editor with open documents, settings and a Problems panel. */
 export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
   const settings = { ...initialSettings };
@@ -57,6 +70,7 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
   const commands = new Map<string, () => unknown>();
   const executed: unknown[][] = [];
   let completions: vscode.CompletionItemProvider | undefined;
+  let formatter: { selector: vscode.DocumentSelector; provider: vscode.DocumentFormattingEditProvider } | undefined;
 
   // A setting the manifest does not declare has no value, as in VS Code.
   const setting = (name: string) => settings[name] ?? manifest.contributes.configuration.properties[name]?.default;
@@ -81,6 +95,10 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
         completions = provider;
         return { dispose() {} };
       },
+      registerDocumentFormattingEditProvider: (selector, provider) => {
+        formatter = { selector, provider };
+        return { dispose() {} };
+      },
       registerSignatureHelpProvider: () => ({ dispose() {} }),
       createDiagnosticCollection: (() => ({
         set: (uri: vscode.Uri, list: readonly vscode.Diagnostic[]) => problems.set(uri.toString(), list),
@@ -95,6 +113,7 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
       }) as unknown as typeof vscode.window.showWarningMessage,
       createOutputChannel: ((name: string) => ({
         error: (text: string) => log.lines.push(`${name}: ${text}`),
+        info: (text: string) => log.lines.push(`${name}: ${text}`),
         show: () => (log.shown = true),
         dispose: () => {},
       })) as unknown as typeof vscode.window.createOutputChannel,
@@ -184,6 +203,31 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
     /** What completion offers at the start of a document. */
     completions: (document: vscode.TextDocument) =>
       completions!.provideCompletionItems(document, document.positionAt(0), undefined!, undefined!),
+
+    /** What the extension formats, as a language or a filter. */
+    formats: () => formatter?.selector,
+
+    /**
+     * Formats a document as "Format Document" does: asks the extension for its
+     * edits, applies them unless the request was cancelled, and returns them.
+     */
+    async format(
+      document: vscode.TextDocument,
+      { tabSize = 4, token = cancellation().token }: { tabSize?: number; token?: vscode.CancellationToken } = {},
+    ): Promise<vscode.TextEdit[]> {
+      const options = { tabSize, insertSpaces: true };
+      const edits = (await formatter!.provider.provideDocumentFormattingEdits(document, options, token)) ?? [];
+      if (edits.length > 0 && !token.isCancellationRequested) {
+        assert.equal(edits.length, 1, "the stand-in applies only one edit");
+        const { range, newText } = edits[0]!;
+        const text = document.getText();
+        const { uri, languageId } = document;
+        const formatted = text.slice(0, document.offsetAt(range.start)) + newText + text.slice(document.offsetAt(range.end));
+        contents.set(document, textDocument(formatted, { uri, languageId, isDirty: true }));
+        changed.fire({ document, contentChanges: [], reason: undefined });
+      }
+      return edits;
+    },
 
     clickStatus: () => commands.get(status!.item.command as string)!(),
 
