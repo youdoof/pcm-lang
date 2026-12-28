@@ -66,7 +66,7 @@ Hooks live in `.githooks/`. After a fresh clone, run `git config core.hooksPath 
 - `make notepadpp-zip` (files, version stamp, language and completion names, a checklist item per sample): green locally on Linux, and its Go tests in `make verify` (2026-12-24). Install, update, completion and call tips: every item of the checklist passed by hand, Notepad++ 8.9.9.1 on Windows (2026-12-25)
 - the Notepad++ zip in the release run (built with the tag, listed in `SHA256SUMS.txt`, opened by the archive check): green (release run 52009300047, v1.2.0, 2026-12-26)
 - `make vsix` (four programs, stamps, package check): green locally on Linux; the package was installed in a throwaway VS Code profile on linux/amd64 and its `pcm-lint` ran (2026-12-24). Its CI step: green on ubuntu-latest (run 51681850166, 2026-12-24). In a running VS Code on Windows: every item of the user's checklist passed by hand (2026-12-27)
-- the VS Code extension in the release run (`check-vscode` on Linux and Windows amd64, `make vsix` with the tag, the `.vsix` listed in `SHA256SUMS.txt` and opened by the archive check): wired, unexercised
+- the VS Code extension in the release run (`check-vscode` on Linux and Windows amd64, `make vsix` with the tag, the `.vsix` listed in `SHA256SUMS.txt` and opened by the archive check): green (release run 52194950271, v1.4.0, 2026-12-27)
 
 ## Known debts
 
