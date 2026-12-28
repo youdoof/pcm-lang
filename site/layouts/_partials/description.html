@@ -1,11 +1,14 @@
 {{- /*
   Returns what a page is about, in at most 200 characters of plain text: the
-  front matter's "description", a function's description, or the start of the
-  first paragraph that is more than a few words.
+  front matter's "description", a function's description, the "Purpose" of an
+  example, or the start of the first paragraph that is more than a few words.
 */ -}}
 {{- $text := .Description -}}
 {{- if not $text -}}
   {{- with .Params.function }}{{ $text = $.RenderString (.description | default "") }}{{ end -}}
+{{- end -}}
+{{- if not $text -}}
+  {{- with findRESubmatch `(?s)<li>(?:<p>)?<strong>Purpose:</strong>(.*?)</li>` .Content 1 }}{{ $text = index . 0 1 }}{{ end -}}
 {{- end -}}
 {{- if not $text -}}
   {{- range findRE `(?s)<p>.*?</p>` (replaceRE `(?s)<!--.*?-->` "" .Content) -}}

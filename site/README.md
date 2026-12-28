@@ -52,7 +52,7 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | `source.html` | the repo path of the page's source, for a link to GitHub |
 | `repo-link.html` | the address for a repo path: a page of the site, or GitHub |
 | `menu.html`, `contents.html`, `header.html`, `footer.html` | the frame. `baseof.html` prints them |
-| `meta.html`, `description.html` | the title, description and image for link previews and search engines. The description is the front matter's `description`, a function's own, or the start of the first paragraph |
+| `meta.html`, `description.html` | the title, description and image for link previews and search engines. The description is the front matter's `description`, a function's own, the "Purpose" of an example, or the start of the first paragraph |
 
 The tests check every page the site holds, so a new page is covered at once: links and anchors, those to files of this repository on GitHub included; heading anchors against GitHub's; menu, contents list, badges, and the case of the address.
 

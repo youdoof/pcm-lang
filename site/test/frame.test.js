@@ -114,3 +114,8 @@ test("a page loads nothing from another site and sets no cookie", () => {
     assert.doesNotMatch(code, /document\.cookie|sendBeacon|@import|url\(\s*["']?(https?:)?\/\//, file);
   }
 });
+
+test("an example is described by its purpose", () => {
+  const description = readPage("examples/if-missing-endif/").querySelector('meta[name="description"]').getAttribute("content");
+  assert.match(description, /^Show what the companion records for a missing endif /);
+});
