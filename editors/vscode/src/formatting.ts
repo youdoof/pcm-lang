@@ -3,18 +3,25 @@ import { fileName } from "./filename";
 import { format, type Outcome } from "./formatter";
 import { sharedLog } from "./log";
 import { findProgram } from "./program";
+import { watchSaves } from "./saves";
+import { logFailure, warn } from "./warning";
 
 /**
  * Formats whole PCM files with pcm-fmt, for "Format Document" and for VS
- * Code's own format on save. When that fails, the text stays as it is.
+ * Code's own format on save. When that fails, the text stays as it is, a save
+ * goes ahead, and a message says why: every time after "Format Document", once
+ * per session on save.
  */
 export function formatScripts(context: vscode.ExtensionContext): void {
   const log = sharedLog(context);
+  const saves = watchSaves(context);
+  let warnedOnSave = false;
 
-  const provideDocumentFormattingEdits = async (
+  const formatScript = async (
     document: vscode.TextDocument,
     { tabSize }: vscode.FormattingOptions,
     token: vscode.CancellationToken,
+    onSave: boolean,
   ): Promise<vscode.TextEdit[]> => {
     const script = document.getText();
     const whole = new vscode.Range(document.positionAt(0), document.positionAt(script.length));
@@ -28,9 +35,11 @@ export function formatScripts(context: vscode.ExtensionContext): void {
 
     const name = fileName(document.uri);
     if ("failure" in outcome) {
-      const { reason, details } = outcome.failure;
-      const message = `${name} was not formatted. ${reason}`;
-      log.error(details ? `${message}\n${details}` : message);
+      const message = logFailure(log, `${name} was not formatted.`, outcome.failure);
+      if (!onSave || !warnedOnSave) {
+        warnedOnSave ||= onSave;
+        void warn(message, "pcm.format", log); // a save must not wait for the answer
+      }
       return [];
     }
     if (outcome.notes) {
@@ -40,7 +49,10 @@ export function formatScripts(context: vscode.ExtensionContext): void {
   };
 
   context.subscriptions.push(
-    vscode.languages.registerDocumentFormattingEditProvider("pcm", { provideDocumentFormattingEdits }),
+    vscode.languages.registerDocumentFormattingEditProvider("pcm", {
+      provideDocumentFormattingEdits: (document, options, token) =>
+        saves.during(document, (onSave) => formatScript(document, options, token, onSave)),
+    }),
   );
 }
 

@@ -127,6 +127,12 @@ enum StatusBarAlignment {
   Right,
 }
 
+enum TextDocumentSaveReason {
+  Manual = 1,
+  AfterDelay,
+  FocusOut,
+}
+
 class ThemeColor {
   constructor(readonly id: string) {}
 }
@@ -146,6 +152,7 @@ const valueTypes: Record<string, unknown> = {
   SignatureInformation,
   SignatureHelp,
   StatusBarAlignment,
+  TextDocumentSaveReason,
   ThemeColor,
 };
 

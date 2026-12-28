@@ -1,9 +1,12 @@
 import * as assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
+import { TextDocumentSaveReason } from "vscode";
+import { showFindings } from "../src/diagnostics";
 import { formatScripts } from "../src/formatting";
-import { cancellation, eventually, fakeEditor, untitled } from "./support/editor";
+import { includedProgram } from "../src/program";
+import { cancellation, eventually, fakeEditor, node, untitled } from "./support/editor";
 import { act, extensionFolderWith, standIn, temporaryFolder } from "./support/programs";
 
 const extensionFolder = extensionFolderWith("pcm-fmt");
@@ -65,57 +68,113 @@ test("notes go to the log only", async () => {
   assert.deepEqual(editor.warnings, []);
 });
 
-/** Formats a text that must stay as it is, and returns what the log says. */
-async function failure(text: string, settings: Record<string, unknown>): Promise<string> {
+/**
+ * Formats a text that must stay as it is, as "Format Document" does, and
+ * returns the reason that the user reads and what the log adds to it.
+ */
+async function failure(
+  text: string,
+  settings: Record<string, unknown>,
+  options: { tabSize?: number } = {},
+): Promise<{ reason: string; details: string }> {
   const editor = fakeEditor(settings);
   formatScripts(editor.context(folder));
   const document = editor.open(untitled("script"), text);
-  assert.deepEqual(await editor.format(document), []);
+  assert.deepEqual(await editor.format(document, options), []);
   assert.equal(document.getText(), text);
+  assert.equal(editor.warnings.length, 1);
+  const { message, buttons } = editor.warnings[0]!;
+  assert.deepEqual(buttons, ["Open settings", "Show log"]);
+  const start = "script was not formatted. ";
+  assert.ok(message.startsWith(start), message);
   assert.equal(editor.log.lines.length, 1);
-  const start = "PCM: script was not formatted. ";
-  assert.ok(editor.log.lines[0]!.startsWith(start), editor.log.lines[0]);
-  return editor.log.lines[0]!.slice(start.length);
+  assert.ok(editor.log.lines[0]!.startsWith(`PCM: ${message}`), editor.log.lines[0]);
+  return {
+    reason: message.slice(start.length),
+    details: editor.log.lines[0]!.slice(`PCM: ${message}`.length).trim(),
+  };
 }
 
 const useStandIn = { "pcm.format.path": program };
 
-test("a missing program changes nothing", async () => {
+test("a missing program", async () => {
   const missing = path.join(folder, "missing", "pcm-fmt");
-  assert.ok((await failure("a=1", { "pcm.format.path": missing })).startsWith(`There is no program at ${missing}.`));
+  const { reason } = await failure("a=1", { "pcm.format.path": missing });
+  assert.equal(reason, `There is no program at ${missing}.`);
   // The folder of this extension holds none for this system either.
-  assert.match(await failure("a=1", {}), /^There is no program at .*pcm-fmt(\.exe)?\.\n/);
+  assert.match((await failure("a=1", {})).reason, /^There is no program at .*pcm-fmt(\.exe)?\.$/);
+});
+
+test("a program the system does not start", async () => {
+  // Linux refuses it because it may not be executed, Windows because it is no program.
+  const blocked = path.join(folder, "blocked.exe");
+  writeFileSync(blocked, "This is not a program.", { mode: 0o644 });
+  const { reason } = await failure("a=1", { "pcm.format.path": blocked });
+  assert.match(reason, /^The system did not let pcm-fmt start \([A-Z]+\)\.$/);
 });
 
 test("pcm.format.path must be a full path, and PATH is not searched", async () => {
-  assert.equal(await failure("a=1", { "pcm.format.path": "go" }), 'The setting pcm.format.path needs a full path, not "go".');
+  const { reason } = await failure("a=1", { "pcm.format.path": "go" });
+  assert.equal(reason, 'The setting pcm.format.path needs a full path, not "go".');
+});
+
+test("a system without an included program", async (t) => {
+  const real = Object.getOwnPropertyDescriptor(process, "platform")!;
+  t.after(() => Object.defineProperty(process, "platform", real));
+  Object.defineProperty(process, "platform", { ...real, value: "darwin" });
+  assert.equal(
+    (await failure("a=1", {})).reason,
+    `The extension includes no pcm-fmt for macOS (${process.arch}). ` +
+      "To format scripts, set pcm.format.path to the full path of one.",
+  );
 });
 
 test("output of a run that fails is never applied", async () => {
   const refuses = act({ stdout: "half of", stderr: "-: error: Cannot decode file.\n", exit: 2 });
-  assert.match(await failure(refuses, useStandIn), /^Cannot decode file\.\nProgram: /);
-  const crashes = act({ stdout: "half of", stderr: "panic: oh no", exit: 3 });
-  assert.match(await failure(crashes, useStandIn), /^pcm-fmt stopped unexpectedly \(exit status 3\)\.\n.*panic: oh no/s);
+  assert.equal((await failure(refuses, useStandIn)).reason, "Cannot decode file.");
+  const panics = act({ stdout: "half of", stderr: "panic: oh no", exit: 3 });
+  const { reason, details } = await failure(panics, useStandIn);
+  assert.equal(reason, "pcm-fmt stopped unexpectedly (exit status 3).");
+  assert.equal(details, `Program: ${program}\npanic: oh no`);
 });
 
-test("a tab size that pcm-fmt refuses changes nothing", async () => {
-  const editor = fakeEditor();
-  formatScripts(editor.context(extensionFolder));
-  const document = editor.open(untitled("wide"), "a=1");
-  assert.deepEqual(await editor.format(document, { tabSize: 101 }), []);
-  assert.match(editor.log.lines[0]!, /--indent needs a whole number from 1 to 100/);
+test("a failed guarantee check is a fault in pcm-fmt, not in the script", async () => {
+  // What pcm-fmt prints; a test in cmd/pcm-fmt pins it.
+  const sentence =
+    "Formatting line 1 could change what the script does, so nothing was written. " +
+    "This is a fault in pcm-fmt, not in the script.";
+  const { reason } = await failure(act({ stderr: `-: error: ${sentence}\n`, exit: 2 }), useStandIn);
+  assert.equal(reason, sentence);
+});
+
+test("a tab size that pcm-fmt refuses is no fault in pcm-fmt", async () => {
+  const real = includedProgram("pcm-fmt", extensionFolder, process.platform, process.arch);
+  const { reason } = await failure("a=1", { "pcm.format.path": real }, { tabSize: 101 });
+  assert.equal(reason, "pcm-fmt cannot use the tab size 101: --indent needs a whole number from 1 to 100.");
+});
+
+test("a program that does not know the options says so", async () => {
+  // What pcm-lint prints when pcm.format.path names it by mistake.
+  const usage = act({ stderr: 'Unknown option "--indent".\nUsage: pcm-lint [--help] FILE...\n', exit: 2 });
+  assert.equal(
+    (await failure(usage, useStandIn)).reason,
+    'The program does not take the options that the extension gives it: Unknown option "--indent".',
+  );
 });
 
 // Such as another program that pcm.format.path names by mistake.
 test("output that is not the same script is never applied", async () => {
   for (const stdout of ["", "something else"]) {
-    assert.match(await failure(act({ stdout }), useStandIn), /^The program did not return the same script\./);
+    assert.equal((await failure(act({ stdout }), useStandIn)).reason, "The program did not return the same script.");
   }
 });
 
-test("a run is stopped after 5 seconds", async () => {
-  const hangs = act({ stdout: "half of", hang: path.join(folder, "slow") });
-  assert.match(await failure(hangs, useStandIn), /^pcm-fmt took longer than 5 seconds and was stopped\./);
+test("a run is stopped after 5 seconds and leaves no process behind", async () => {
+  const file = path.join(folder, "slow");
+  const { reason } = await failure(act({ stdout: "half of", hang: file }), useStandIn);
+  assert.equal(reason, "pcm-fmt took longer than 5 seconds and was stopped.");
+  const pid = Number(readFileSync(file, "utf8"));
+  await eventually(() => assert.throws(() => process.kill(pid, 0), { code: "ESRCH" }));
 });
 
 test("a cancelled request stops the program and is no failure", async () => {
@@ -131,4 +190,160 @@ test("a cancelled request stops the program and is no failure", async () => {
   const pid = Number(readFileSync(file, "utf8"));
   await eventually(() => assert.throws(() => process.kill(pid, 0), { code: "ESRCH" }));
   assert.deepEqual(editor.log.lines, []);
+  assert.deepEqual(editor.warnings, []);
+});
+
+const crashes = act({ exit: 3 });
+
+/** An editor in which pcm-fmt crashes on the open script. */
+function withCrash() {
+  const editor = fakeEditor(useStandIn);
+  formatScripts(editor.context(folder));
+  const document = editor.open(untitled("script"), crashes);
+  return {
+    editor,
+    document,
+    /** How many warnings an action adds. */
+    async warningsFrom(action: () => Promise<unknown>): Promise<number> {
+      const before = editor.warnings.length;
+      await action();
+      return editor.warnings.length - before;
+    },
+    /** "Format Document" by hand. */
+    byHand: () => editor.format(document),
+    /** A save that formats, with the event before a save first, as VS Code normally does it. */
+    async save(): Promise<void> {
+      editor.beginSave(document);
+      await editor.format(document);
+      editor.save(document);
+    },
+  };
+}
+
+/** Holds the clock, and returns a way to move it on by so many milliseconds. */
+function holdClock(t: TestContext): (milliseconds: number) => void {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  return (milliseconds) => t.mock.timers.tick(milliseconds);
+}
+
+const minute = 60_000;
+
+test("the buttons open the formatting settings and the log", async () => {
+  for (const button of ["Open settings", "Show log"]) {
+    const { editor, byHand } = withCrash();
+    editor.willPress(button);
+    await byHand();
+    await eventually(() => assert.ok(editor.log.shown || editor.executed.length > 0));
+    assert.equal(editor.log.shown, button === "Show log");
+    const opened = [["workbench.action.openSettings", "pcm.format"]];
+    assert.deepEqual(editor.executed, button === "Open settings" ? opened : []);
+  }
+});
+
+test("a failure on save warns once per session, and by hand every time", async (t) => {
+  const wait = holdClock(t);
+  const { editor, warningsFrom, byHand, save } = withCrash();
+  const warnings: number[] = [];
+  for (const action of [byHand, save, save, byHand, save, byHand, byHand]) {
+    warnings.push(await warningsFrom(action));
+    wait(minute);
+  }
+  assert.deepEqual(warnings, [1, 1, 0, 1, 0, 1, 1]);
+  assert.equal(editor.log.lines.length, 7);
+});
+
+test("saves in quick succession warn once", async () => {
+  const { warningsFrom, save } = withCrash();
+  assert.deepEqual([await warningsFrom(save), await warningsFrom(save), await warningsFrom(save)], [1, 0, 0]);
+});
+
+test("a save goes ahead after a failure, without waiting for an answer", async () => {
+  const { editor, document, save } = withCrash();
+  editor.willNotAnswer();
+  await save();
+  assert.equal(editor.warnings.length, 1);
+  assert.equal(document.getText(), crashes);
+  assert.equal(document.isDirty, false);
+});
+
+test("by hand says why after a save that never completes", async () => {
+  const { editor, document, warningsFrom, byHand, save } = withCrash();
+  await save(); // the session's one warning
+  const unfinished = async () => {
+    editor.beginSave(document);
+    await editor.format(document);
+  };
+  assert.equal(await warningsFrom(unfinished), 0);
+  assert.equal(await warningsFrom(byHand), 1);
+});
+
+test("by hand says why after a save that stops before it formats", async (t) => {
+  const wait = holdClock(t);
+  const { editor, document, warningsFrom, byHand, save } = withCrash();
+  await save();
+  wait(minute);
+  editor.beginSave(document);
+  wait(2001);
+  assert.equal(await warningsFrom(byHand), 1);
+});
+
+// VS Code can do this after its extension host restarts. Nothing then tells the
+// two apart while pcm-fmt runs, so every failure is shown.
+test("no failure is hidden when the event before a save comes after the formatting", async (t) => {
+  const wait = holdClock(t);
+  const { editor, document, warningsFrom, byHand, save } = withCrash();
+  await save();
+  wait(minute);
+  const lateEvent = async () => {
+    await editor.format(document);
+    editor.beginSave(document);
+  };
+  assert.equal(await warningsFrom(lateEvent), 1);
+  assert.equal(await warningsFrom(byHand), 1, "after a save that never completes");
+  wait(minute);
+  assert.equal(await warningsFrom(lateEvent), 1);
+  editor.save(document);
+  assert.equal(await warningsFrom(byHand), 1, "after a save that completes");
+});
+
+test("a save without formatting hides nothing", async (t) => {
+  const wait = holdClock(t);
+  const { editor, document, warningsFrom, byHand, save } = withCrash();
+  await save();
+  wait(minute);
+  editor.beginSave(document);
+  editor.save(document);
+  assert.equal(await warningsFrom(byHand), 1);
+  wait(minute);
+  // VS Code never formats when it saves by itself after a delay.
+  editor.beginSave(document, TextDocumentSaveReason.AfterDelay);
+  assert.equal(await warningsFrom(byHand), 1);
+});
+
+test("the save of one file does not hide a failure by hand in another", async () => {
+  const { editor, document, warningsFrom, save } = withCrash();
+  const other = editor.open(untitled("other"), crashes);
+  await save();
+  editor.beginSave(document);
+  assert.equal(await warningsFrom(() => editor.format(other)), 1);
+});
+
+test("the linter's findings, message and status are its own", async () => {
+  const editor = fakeEditor({ ...node, ...useStandIn });
+  const context = editor.context(folder);
+  showFindings(context);
+  formatScripts(context);
+  // Node runs the text as pcm-lint; the stand-in for pcm-fmt cannot read it, and crashes.
+  const finds = 'console.log("-:1: error: Made up. [zero-step]"); process.exitCode = 1;';
+  const document = editor.open(untitled("both"), finds);
+  await editor.shows(document, ["1 error zero-step"]);
+  editor.beginSave(document);
+  await editor.format(document);
+  assert.match(editor.warnings[0]!.message, /^both was not formatted\. /);
+  assert.equal(editor.problems(document).length, 1);
+  assert.equal(editor.status(), undefined);
+  editor.edit(document, "process.exitCode = 3;");
+  await eventually(() => assert.equal(editor.warnings.length, 2));
+  assert.match(editor.warnings[1]!.message, /^both was not checked\. /);
+  assert.equal(editor.status(), editor.warnings[1]!.message);
 });
