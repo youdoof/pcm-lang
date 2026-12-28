@@ -29,10 +29,12 @@ Give each page type and each concern its own files. The folders marked * are rea
 
 1. Mount its file in `hugo.toml`, below the comment of its group. A page that only the site has goes in `content/` and needs no mount. The page's address is its place under `content/`, and its title is its first heading: it needs no front matter.
 2. The menu lists it by itself when `data/menu.toml` names its address, as it does for every page of the site plan. Entries whose page does not exist yet do not show. `test/menu.test.js` fails for a page that is not in the menu, except below `/reference/functions/` and `/examples/`, and `/why/`.
-3. Links need no work. Write them as links between files of the repository, so that they work on GitHub too. `layouts/_markup/render-link.html` leads each to the page made from that file, or to the file on GitHub when the site has no such page. So a link moves onto the site once its page is mounted. In `content/`, start the path at the root of the repository: `/docs/reference/keywords.md`.
+3. Links need no work. Write them as links between files of the repository, so that they work on GitHub too. `layouts/_markup/render-link.html` leads each to the page made from that file, or to the file on GitHub when the site has no such page. So a link moves onto the site once its page is mounted. The full address of a file on this repository's `master` works the same way, for a page that is also read outside GitHub. In `content/`, start the path at the root of the repository: `/docs/reference/keywords.md`.
 4. A page made from data (a content adapter) must name the file it comes from in the parameter `source`. A link to a function's own file then leads to the function's page.
 
 An example needs nothing here: put `<name>.para` and its companion `<name>.md` in `examples/` and list it in `examples/README.md`. `layouts/examples/page.html` prints the script from the `.para` file, below the title, and offers that file as it is, with the CR LF line ends that `.gitattributes` gives every checkout.
+
+A tool guide needs a mount only. `layouts/tools/all.html` adds the line about the development version, and an index of check names when the guide has "Check name:" lines. The Notepad++ guide has no Markdown file: `content/tools/_content.gotmpl` makes it from `editors/notepadpp/INSTALL.txt`, so keep the form of its titles, steps and lists.
 
 A layout of your own uses these pieces in `layouts/_partials/`:
 
