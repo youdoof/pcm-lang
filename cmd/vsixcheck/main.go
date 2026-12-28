@@ -6,10 +6,10 @@
 //
 // The package must hold exactly the files the extension needs at run time:
 // those its manifest names, one compiled file per source file, the licence, the
-// README, and a pcm-lint for each platform. Each program must be
-// built for its platform and, outside Windows, be executable. The manifest must
-// hold the tag's version, and so must the program for this system, which is
-// run. A new kind of contribution in the manifest needs a line in expected.
+// README, and a pcm-lint and a pcm-fmt for each platform. Each program must be
+// the tool its name says, built for its platform and, outside Windows, be
+// executable. The manifest must hold the tag's version, and so must the
+// programs for this system, which are run. A new kind of contribution in the manifest needs a line in expected.
 package main
 
 import (
@@ -29,16 +29,19 @@ import (
 	"strings"
 )
 
+// tools are the programs the package holds for each platform.
+var tools = []string{"pcm-lint", "pcm-fmt"}
+
 // platform is one entry of the list tools/release/platforms.sh prints. Exe is
 // the file name suffix of a program there.
 type platform struct {
 	Goos, Goarch, Exe string
 }
 
-// program returns where the package holds pcm-lint for p. The extension looks
+// program returns where the package holds a tool for p. The extension looks
 // for it there: see editors/vscode/src/program.ts.
-func (p platform) program() string {
-	return fmt.Sprintf("extension/bin/%s-%s/pcm-lint%s", p.Goos, p.Goarch, p.Exe)
+func (p platform) program(tool string) string {
+	return fmt.Sprintf("extension/bin/%s-%s/%s%s", p.Goos, p.Goarch, tool, p.Exe)
 }
 
 type manifest struct {
@@ -126,8 +129,12 @@ func check(list, extension, tag, vsix string, stdout io.Writer) ([]string, error
 		}
 	}
 	for _, p := range platforms {
-		if file := files[p.program()]; file != nil {
-			fault, err := checkProgram(p, tag, file)
+		for _, tool := range tools {
+			file := files[p.program(tool)]
+			if file == nil {
+				continue
+			}
+			fault, err := checkProgram(tool, p, tag, file)
 			if err != nil {
 				return faults, err
 			}
@@ -143,8 +150,8 @@ func check(list, extension, tag, vsix string, stdout io.Writer) ([]string, error
 	if err != nil {
 		return nil, err
 	}
-	fmt.Fprintf(stdout, "vsixcheck: %s holds %d files and pcm-lint for %d platforms, %.1f MB\n",
-		filepath.Base(vsix), len(files), len(platforms), float64(info.Size())/1e6)
+	fmt.Fprintf(stdout, "vsixcheck: %s holds %d files, with %s for %d platforms, %.1f MB\n",
+		filepath.Base(vsix), len(files), strings.Join(tools, " and "), len(platforms), float64(info.Size())/1e6)
 	return nil, nil
 }
 
@@ -195,14 +202,16 @@ func expected(platforms []platform, extension string) ([]string, error) {
 	}
 
 	for _, p := range platforms {
-		names = append(names, p.program())
+		for _, tool := range tools {
+			names = append(names, p.program(tool))
+		}
 	}
 	slices.Sort(names)
 	return slices.Compact(names), nil
 }
 
-// checkProgram returns what is wrong with the program for p, or "".
-func checkProgram(p platform, tag string, file *zip.File) (string, error) {
+// checkProgram returns what is wrong with the tool's program for p, or "".
+func checkProgram(tool string, p platform, tag string, file *zip.File) (string, error) {
 	program, err := read(file)
 	if err != nil {
 		return "", err
@@ -210,6 +219,9 @@ func checkProgram(p platform, tag string, file *zip.File) (string, error) {
 	info, err := buildinfo.Read(bytes.NewReader(program))
 	if err != nil {
 		return "not a Go program", nil
+	}
+	if is := path.Base(info.Path); is != tool {
+		return "is " + is, nil
 	}
 	settings := map[string]string{}
 	for _, setting := range info.Settings {
@@ -231,7 +243,7 @@ func checkProgram(p platform, tag string, file *zip.File) (string, error) {
 		return "", err
 	}
 	defer os.RemoveAll(dir)
-	installed := filepath.Join(dir, "pcm-lint"+p.Exe)
+	installed := filepath.Join(dir, tool+p.Exe)
 	if err := os.WriteFile(installed, program, 0o755); err != nil {
 		return "", err
 	}
@@ -239,7 +251,7 @@ func checkProgram(p platform, tag string, file *zip.File) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", file.Name, err)
 	}
-	if got, want := strings.TrimSpace(string(output)), "pcm-lint "+tag; got != want {
+	if got, want := strings.TrimSpace(string(output)), tool+" "+tag; got != want {
 		return fmt.Sprintf("--version prints %q, want %q", got, want), nil
 	}
 	return "", nil
