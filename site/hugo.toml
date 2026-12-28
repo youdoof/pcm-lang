@@ -74,4 +74,11 @@ target = "content/tools/pygments.md"
 source = "../editors/notepadpp/INSTALL.txt"
 target = "assets/notepadpp/INSTALL.txt"
 
-# The examples: add their mounts here.
+# The examples. Each .para file is published beside the page of its companion.
+[[module.mounts]]
+source = "../examples"
+target = "content/examples"
+files = ["! README.md"]
+[[module.mounts]]
+source = "../examples/README.md"
+target = "content/examples/_index.md"

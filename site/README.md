@@ -32,6 +32,8 @@ Give each page type and each concern its own files. The folders marked * are rea
 3. Links need no work. Write them as links between files of the repository, so that they work on GitHub too. `layouts/_markup/render-link.html` leads each to the page made from that file, or to the file on GitHub when the site has no such page. So a link moves onto the site once its page is mounted. In `content/`, start the path at the root of the repository: `/docs/reference/keywords.md`.
 4. A page made from data (a content adapter) must name the file it comes from in the parameter `source`. A link to a function's own file then leads to the function's page.
 
+An example needs nothing here: put `<name>.para` and its companion `<name>.md` in `examples/` and list it in `examples/README.md`. `layouts/examples/page.html` prints the script from the `.para` file, below the title, and offers that file as it is, with the CR LF line ends that `.gitattributes` gives every checkout.
+
 A layout of your own uses these pieces in `layouts/_partials/`:
 
 | Piece | Gives |
