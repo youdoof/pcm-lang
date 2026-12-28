@@ -15,8 +15,8 @@ concurrency:
 
 # Every job runs only in the public repository, so a tag pushed to the CI
 # mirror publishes nothing. A job that fails or is skipped skips every job that
-# needs it, so publish runs only when verify, all four platforms and both
-# Python versions of pygments pass.
+# needs it, so publish runs only when verify, all four platforms, both systems of
+# vscode and both Python versions of pygments pass.
 jobs:
   verify:
     if: github.repository == 'youdoof/pcm-lang'
@@ -38,6 +38,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       platforms: ${{ steps.list.outputs.platforms }}
+      vscode: ${{ steps.list.outputs.vscode }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -46,7 +47,9 @@ jobs:
         run: |
           platforms="$(tools/release/platforms.sh all)"
           echo "$platforms"
+          vscode="$(tools/release/platforms.sh push)"
           echo "platforms=$platforms" >> "$GITHUB_OUTPUT"
+          echo "vscode=$vscode" >> "$GITHUB_OUTPUT"
 
   # Build pcm-lint and pcm-fmt once for each platform, on a real runner of that
   # platform, with the release flags and the tag as their --version value. Hand
@@ -104,6 +107,46 @@ jobs:
           path: dist/pcm-fmt
           if-no-files-found: error
 
+  # Check the VS Code extension on Linux and Windows amd64, like the vscode job of
+  # ci.yml, and package it with the version of the tag. Only Linux packages it:
+  # Windows cannot mark the Linux programs executable.
+  vscode:
+    needs: platforms
+    if: github.repository == 'youdoof/pcm-lang'
+    name: check-vscode (${{ matrix.platform.goos }}, ${{ matrix.platform.goarch }})
+    strategy:
+      matrix:
+        platform: ${{ fromJSON(needs.platforms.outputs.vscode) }}
+    runs-on: ${{ matrix.platform.runner }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check the extension
+        run: make check-vscode
+
+      - name: Package the extension and check it
+        if: matrix.platform.goos == 'linux'
+        run: make vsix TAG="$GITHUB_REF_NAME"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: matrix.platform.goos == 'linux'
+        with:
+          name: pcm-vscode
+          path: dist/pcm-lang-*.vsix
+          if-no-files-found: error
+
   # Check the Pygments lexer and build its wheel with the version of the tag, on
   # the oldest Python it supports and the newest stable one, like the pygments job
   # of ci.yml, which explains the runner. A pure Python wheel is the same on both,
@@ -141,7 +184,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [verify, platforms, build, pygments]
+    needs: [verify, platforms, build, vscode, pygments]
     if: github.repository == 'youdoof/pcm-lang'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -168,18 +211,24 @@ jobs:
           go run ./cmd/notepadpack --tag "$GITHUB_REF_NAME" --out dist/notepadpp
           go run ./cmd/releasepack --platforms "$PLATFORMS" --builds dist --out release \
             "dist/notepadpp/pcm-lang-notepadpp-${GITHUB_REF_NAME#v}.zip" \
-            "dist/pcm-pygments/pygments_pcm-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+            "dist/pcm-pygments/pygments_pcm-${GITHUB_REF_NAME#v}-py3-none-any.whl" \
+            "dist/pcm-vscode/pcm-lang-${GITHUB_REF_NAME#v}.vsix"
 
       # Open every archive with the tools a user has: each program must be the
       # exact file that passed acceptance, and executable from a .tar.gz. The
       # Notepad++ zip must hold the committed language and completion files, and
       # install notes with the version of the tag. The wheel must be the exact file
       # that passed its tests, hold the committed modules, and carry the tag's
-      # version.
+      # version. The .vsix must be the exact file that the vscode job packaged, and
+      # each pcm-lint in it the program that passed acceptance, byte for byte but for
+      # Go's build ID: that also hashes the sources, which a Windows runner checks out
+      # with CR LF line ends.
       - name: Check the archives
+        env:
+          PLATFORMS: ${{ needs.platforms.outputs.platforms }}
         run: |
           (cd release && sha256sum --check --strict SHA256SUMS.txt)
-          test "$(wc -l < release/SHA256SUMS.txt)" -eq 10
+          test "$(wc -l < release/SHA256SUMS.txt)" -eq 11
           for tool in pcm-lint pcm-fmt; do
             for target in linux-amd64 linux-arm64; do
               opened="$RUNNER_TEMP/$tool-$target"
@@ -206,6 +255,22 @@ jobs:
           go run ./cmd/wheelcheck --tag "$GITHUB_REF_NAME" "release/$wheel"
           unzip -q "release/$wheel" -d "$RUNNER_TEMP/pygments"
           diff -r "$RUNNER_TEMP/pygments/pygments_pcm" lexers/pygments/src/pygments_pcm
+          vsix="pcm-lang-${GITHUB_REF_NAME#v}.vsix"
+          cmp "release/$vsix" "dist/pcm-vscode/$vsix"
+          go run ./cmd/vsixcheck --platforms "$PLATFORMS" --extension editors/vscode --tag "$GITHUB_REF_NAME" "release/$vsix"
+          unzip -q "release/$vsix" -d "$RUNNER_TEMP/vscode"
+          without_id() {
+            id="$(go tool buildid "$1")"
+            test -n "$id"
+            LC_ALL=C sed "s|$id||" "$1" > "$2"
+          }
+          for target in linux-amd64 linux-arm64 windows-amd64 windows-arm64; do
+            for program in "dist/pcm-lint-$target"/*; do
+              without_id "$program" "$RUNNER_TEMP/accepted"
+              without_id "$RUNNER_TEMP/vscode/extension/bin/$target/${program##*/}" "$RUNNER_TEMP/packaged"
+              cmp "$RUNNER_TEMP/accepted" "$RUNNER_TEMP/packaged"
+            done
+          done
 
       # Created as a draft: the runbook adds a summary to the notes, then
       # publishes it. --verify-tag refuses to create a tag that is not pushed.
