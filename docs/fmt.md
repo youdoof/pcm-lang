@@ -2,11 +2,11 @@
 
 <!--
 Maintainers: `make check-docs` runs every example on this page against a fresh
-build. An example is two column-0 ```text blocks with only whitespace between
+build. An example is two column-0 ```pcm blocks with only whitespace between
 them: a script, then the same script formatted. When pcm-fmt prints notes on
-the script, a third ```text block follows with the notes, and an example with
-no third block fails if there is a note. The script runs as a file named `job`,
-with CR LF line ends. Stdout must be the second block exactly, CR LF line ends
+the script, a ```text block follows with the notes, and an example with no such
+block fails if there is a note. The script runs as a file named `job`, with
+CR LF line ends. Stdout must be the second block exactly, CR LF line ends
 included, and stderr the third.
 
 A marker line inside a heading's section, before its blocks, sets flags:
@@ -23,7 +23,7 @@ blocks. Any other block fails the check, so every script here is one that runs.
 
 `pcm-fmt` formats the whitespace of PCM scripts for ZEISS CALYPSO 2021: the indentation, the spaces inside a line, and the spaces at its end. It changes nothing else, and it leaves whitespace alone wherever there is reason to think a space may change what the script does. [Download it](../README.md#download) for Windows or Linux; it comes with every release from v1.1.0 on, next to `pcm-lint`.
 
-```text
+```pcm
 if ready==1 then
 total=max( first,second )*2
 else
@@ -31,7 +31,7 @@ total=0//nothing measured
 endif
 ```
 
-```text
+```pcm
 if ready == 1 then
     total = max(first, second) * 2
 else
@@ -65,13 +65,13 @@ Spacing inside a line changes only when `pcm-fmt` can read the whole line. The e
 
 One space goes on each side of the assignment `=`, and on each side of an operator between two operands. Several spaces around `and` or `or` become one.
 
-```text
+```pcm
 total=first+2*third
 power  =  base**2
 inside=(total>=low)   and   (total<=high)
 ```
 
-```text
+```pcm
 total = first + 2 * third
 power = base ** 2
 inside = (total >= low) and (total <= high)
@@ -79,14 +79,14 @@ inside = (total >= low) and (total <= high)
 
 A `-` or `+` is an operator only when an operand stands directly to its left. Otherwise it is a sign, and it stays next to its number or name:
 
-```text
+```pcm
 offset=total-12
 offset=total -12
 offset=-12
 offset=1e-12
 ```
 
-```text
+```pcm
 offset = total - 12
 offset = total - 12
 offset = -12
@@ -101,13 +101,13 @@ offset = 1e-12
 
 In a call, no space goes before a comma and one goes after it. The spaces just inside `( )` and `[ ]` go, and so do those between a function's name and its `(`. A few numbers keep the spaces beside them, such as `max( 1e-5 , 2)`; see [Single gaps](#single-gaps).
 
-```text
+```pcm
 size = max (first ,second,third)
 size = ( first+second )*2
 size = list[ i+1 ]
 ```
 
-```text
+```pcm
 size = max(first, second, third)
 size = (first + second) * 2
 size = list[i + 1]
@@ -119,7 +119,7 @@ size = list[i + 1]
 
 One space goes after `if`, `for`, `until` and `selectCase`, after a `next` that closes a loop, and before `then`. One space goes on each side of `to` and `step`. A `then` written straight after a number, a quote or a closing bracket is split from it. One written after a letter stays there, because it may be the end of a longer name, such as `strengthen`. A `to` or `step` is split from a number, a quote, a bracket or a sign. One next to a letter may be part of a name, so the whole line is [left alone](#lines-left-alone-with-a-note).
 
-```text
+```pcm
 for   i=1  to  count   step 2
 if   list[i]>=5then
 total=total+i
@@ -133,7 +133,7 @@ total=total+i
 next i
 ```
 
-```text
+```pcm
 for i = 1 to count step 2
     if list[i] >= 5 then
         total = total + i
@@ -161,7 +161,7 @@ Each open block indents its lines by four spaces, or by the width given with `--
 - A jump label is indented like any other line.
 - A comment on a line of its own takes the level of the body it sits in. Comments directly above a `case` or `caseElse` line up with it.
 
-```text
+```pcm
 defineFunctionStart("grade")
 selectCase size
 // small parts
@@ -176,7 +176,7 @@ endSelect
 defineFunctionEnd(result)
 ```
 
-```text
+```pcm
 defineFunctionStart("grade")
     selectCase size
         // small parts
@@ -195,12 +195,12 @@ defineFunctionEnd(result)
 
 When the blocks do not pair, `pcm-fmt` cannot know the levels. The whole file then keeps its indentation, and one note names the first line at fault. The other rules still apply.
 
-```text
+```pcm
 if ready then
   total=1
 ```
 
-```text
+```pcm
 if ready then
   total = 1
 ```
@@ -211,14 +211,14 @@ job:1: note: This if block has no endif line. The whole file keeps its indentati
 
 The same happens when CALYPSO may pair the blocks in another way than the script seems to, for example because a name inside a `for` starts with `next`:
 
-```text
+```pcm
 for i = 1 to 3
 nextRun = i
 total=total+i
 next i
 ```
 
-```text
+```pcm
 for i = 1 to 3
 nextRun = i
 total = total + i
@@ -238,13 +238,13 @@ job:2: note: CALYPSO may read this line as a next line, because it starts with n
 
 `--indent 2` indents each block by two spaces:
 
-```text
+```pcm
 if ready then
     total = 1
 endif
 ```
 
-```text
+```pcm
 if ready then
   total = 1
 endif
@@ -256,13 +256,13 @@ Spaces and tabs at the end of a line go, on comment lines and blank lines too. *
 
 A comment written straight after the code gets one space before it. A gap that is already there keeps its width, so comments you lined up stay lined up. The text of a comment never changes, except for the spaces at its end. A line that starts with a digit, such as the jump label `12`, keeps a comment glued to it.
 
-```text
+```pcm
 first=1//no gap
 second=2   // three spaces
 12//a jump label
 ```
 
-```text
+```pcm
 first = 1 //no gap
 second = 2   // three spaces
 12//a jump label
@@ -288,7 +288,7 @@ These keep the whitespace they have, while the rest of the line is formatted. Th
 - **The gap between a name and its `[`**, and the gaps around a dot inside a name or an access, such as `part . x`. The dot of a number such as `.5` is not one of these: the number gets the normal space after `=`, a comma or a block word. That whitespace there changes nothing is unverified (not verified on an installed 2021 build).
 - **The gap after `goto`**, and after a `next` with no loop to close. **Observed in CALYPSO:** a `goto` with three spaces before its label jumped to it (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-23). Other gaps after a `goto`, and the one after such a `next`, are unverified (not verified on an installed 2021 build).
 
-```text
+```pcm
 label="a  +  b"
 ready=( not first )
 total=2*(  -first )
@@ -302,7 +302,7 @@ next i
 goto   12
 ```
 
-```text
+```pcm
 label = "a  +  b"
 ready = ( not first)
 total = 2 * (  -first)
@@ -320,14 +320,14 @@ goto   12
 
 A `case` line is indented and loses the whitespace at its end. Nothing inside it changes, and a comment glued to it stays glued. It gets no note.
 
-```text
+```pcm
 selectCase total
 case 1+1,  3//both
 size=2
 endSelect
 ```
 
-```text
+```pcm
 selectCase total
     case 1+1,  3//both
         size = 2
@@ -351,7 +351,7 @@ On these lines nothing inside the line changes, and a note says why. Unless stat
 
 For the lines above with no observation, that other spacing could change how CALYPSO reads them is unverified (not verified on an installed 2021 build).
 
-```text
+```pcm
 gotoCount=1
 5( 3 )
 total=first+
@@ -361,7 +361,7 @@ label="bore
 size=1
 ```
 
-```text
+```pcm
 gotoCount=1
 5( 3 )
 total=first+
@@ -386,12 +386,12 @@ job:6: note: This line ends inside a quote. The spacing inside it is left as wri
 
 **Observed in CALYPSO:** `v = 1`, a line feed with no carriage return before it, and `w = 2` ran as one statement (checked on CALYPSO 2021, build 7.2.20, through `runPCMFile` on an idle scratch plan, 2026-12-17); see [Bare line feed](lint.md#bare-line-feed-error). The text on both sides of one stays exactly as written, and the file gets one note. Save the file with CR LF line ends, then format it.
 
-```text
+```pcm
 first=1
 second=2
 ```
 
-```text
+```pcm
 first=1
 second=2
 ```

@@ -95,7 +95,7 @@ stdout of a run against the same-named fixture in
 
 A missing `endif` is an error and gives exit status `1`:
 
-```text
+```pcm
 if ready then
 ```
 
@@ -105,7 +105,7 @@ readme-missing-endif.txt:1: error: Missing endif for this if block. [unclosed-bl
 
 A `for` header and its `next` must name the same index:
 
-```text
+```pcm
 for i = 1 to 2
 next j
 ```
@@ -117,7 +117,7 @@ readme-next-mismatch.txt:2: error: Expected index i after next to match this for
 A quoted Boolean stores the text, not the value, so it is a warning and keeps
 exit status `0`:
 
-```text
+```pcm
 mode = "true"
 ```
 
@@ -146,7 +146,7 @@ readme-not-pcm.txt: note: No PCM block keywords or assignments recognized in thi
 a line, and the spaces at its end. It changes nothing else, and it leaves
 whitespace alone wherever a space may change what the script does. It turns
 
-```text
+```pcm
 if ready==1 then
 total=max( first,second )*2
 endif
@@ -154,7 +154,7 @@ endif
 
 into
 
-```text
+```pcm
 if ready == 1 then
     total = max(first, second) * 2
 endif

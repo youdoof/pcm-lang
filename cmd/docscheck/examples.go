@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
@@ -28,7 +29,7 @@ type blockSource struct {
 	BareLineFeeds bool
 }
 
-// examplePair is one guide example: a text input block followed, with only
+// examplePair is one guide example: a pcm input block followed, with only
 // whitespace between, by a text block of findings. Its source is the input
 // block's.
 type examplePair struct {
@@ -137,26 +138,66 @@ func codeBlocks(doc string) []codeBlock {
 func examplePairs(doc string) ([]examplePair, []blockProblem) {
 	var pairs []examplePair
 	var problems []blockProblem
-	var input *examplePair // the text block just before, if it can be an input
+	var input *examplePair // the script block just before, if it can be an input
 	for _, block := range codeBlocks(doc) {
 		if !block.Adjacent {
 			input = nil
 		}
-		isText := block.Tag == "text"
+		isOutput := input != nil && block.Tag == "text"
 		all, some := findingLines(block.Text)
 		switch {
-		case input != nil && isText && all:
+		case isOutput && all:
 			input.Output = block.Text
 			pairs = append(pairs, *input)
-		case input != nil && isText && some:
+		case isOutput && some:
 			problems = append(problems, blockProblem{block.Line, "output block mixes job: finding lines with other lines"})
 		}
 		input = nil
-		if isText && !all && !some {
+		if block.Tag == "pcm" && !all && !some {
 			input = &examplePair{blockSource: block.blockSource, Input: block.Text}
 		}
 	}
 	return pairs, problems
+}
+
+var (
+	// guideFenceRe matches the opening line of a fenced block, in a list too.
+	guideFenceRe = regexp.MustCompile("^\\s*```([a-z]*)$")
+	// outputLineRe matches a line that pcm-lint prints on any file.
+	outputLineRe = regexp.MustCompile(`^\S+:(?:\d+:)? (?:error|warning|advisory|note): `)
+)
+
+// tagProblems returns a problem for each fenced block of the linter guide,
+// indented ones included, whose tag does not say what it holds: pcm for a
+// script, text for the linter's output, sh for a command. A block of text that
+// is neither carries a docscheck-not-a-script marker (see published.go).
+func tagProblems(doc string) []blockProblem {
+	var problems []blockProblem
+	lines := strings.Split(strings.ReplaceAll(doc, "\r\n", "\n"), "\n")
+	marked := false // only blank lines stand between a marker and this line
+	for i := 0; i < len(lines); i++ {
+		fence := guideFenceRe.FindStringSubmatch(lines[i])
+		if fence == nil {
+			if strings.TrimSpace(lines[i]) != "" {
+				marked = notAScriptRe.MatchString(strings.TrimSpace(lines[i]))
+			}
+			continue
+		}
+		at, isOutput := i+1, false
+		for i++; i < len(lines) && strings.TrimSpace(lines[i]) != "```"; i++ {
+			isOutput = isOutput || outputLineRe.MatchString(strings.TrimSpace(lines[i]))
+		}
+		switch tag := fence[1]; {
+		case tag != "pcm" && tag != "text" && tag != "sh":
+			problems = append(problems, blockProblem{at, "a code block that is not ```pcm, ```text or ```sh"})
+		case tag == "pcm" && isOutput:
+			problems = append(problems, blockProblem{at, "output tagged ```pcm: tag it ```text"})
+		case tag == "text" && !isOutput && !marked:
+			problems = append(problems, blockProblem{at, "a script tagged ```text: tag it ```pcm, or mark the block docscheck-not-a-script with the reason"})
+		}
+		marked = false
+	}
+	return problems
 }
 
 // checkExamples runs each pair's input with its flags and returns one failure

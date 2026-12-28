@@ -5,8 +5,8 @@ import (
 	"strings"
 )
 
-// formatExample is one example of the formatter guide: a text block with a
-// script, a text block with that script formatted, and, when pcm-fmt prints
+// formatExample is one example of the formatter guide: a pcm block with a
+// script, a pcm block with that script formatted, and, when pcm-fmt prints
 // notes on it, a text block with the notes, with only whitespace between them.
 // Its source is the first block's.
 type formatExample struct {
@@ -16,7 +16,10 @@ type formatExample struct {
 	Notes  string
 }
 
-const strayBlock = "a code block that is neither ```text nor ```sh, or is indented"
+const (
+	strayBlock   = "a code block that is not ```pcm, ```text or ```sh, or is indented"
+	scriptAsText = "a script tagged ```text: tag it ```pcm"
+)
 
 // checkFormatGuide returns the formatter guide's failures, and the line to
 // print when there are none.
@@ -38,9 +41,9 @@ func formatExamples(doc string) ([]formatExample, []blockProblem) {
 	blocks := codeBlocks(doc)
 	for i := 0; i < len(blocks); {
 		switch blocks[i].Tag {
-		case "text":
+		case "pcm", "text":
 			end := i + 1
-			for end < len(blocks) && blocks[end].Tag == "text" && blocks[end].Adjacent {
+			for end < len(blocks) && (blocks[end].Tag == "pcm" || blocks[end].Tag == "text") && blocks[end].Adjacent {
 				end++
 			}
 			if example, problem := readExample(blocks[i:end]); problem == nil {
@@ -59,9 +62,15 @@ func formatExamples(doc string) ([]formatExample, []blockProblem) {
 	return examples, problems
 }
 
-// readExample reads neighboring text blocks as one example.
+// readExample reads neighboring pcm and text blocks as one example.
 func readExample(blocks []codeBlock) (formatExample, *blockProblem) {
 	first := blocks[0]
+	if notes, _ := findingLines(first.Text); notes {
+		return formatExample{}, &blockProblem{first.Line, "notes with no script before them"}
+	}
+	if first.Tag == "text" {
+		return formatExample{}, &blockProblem{first.Line, scriptAsText}
+	}
 	if len(blocks) == 1 {
 		return formatExample{}, &blockProblem{first.Line, "a script with no formatted script after it"}
 	}
@@ -71,10 +80,16 @@ func readExample(blocks []codeBlock) (formatExample, *blockProblem) {
 	if notes, _ := findingLines(blocks[1].Text); notes {
 		return formatExample{}, &blockProblem{blocks[1].Line, "notes where the formatted script belongs"}
 	}
+	if blocks[1].Tag == "text" {
+		return formatExample{}, &blockProblem{blocks[1].Line, scriptAsText}
+	}
 	example := formatExample{blockSource: first.blockSource, Before: first.Text, After: blocks[1].Text}
 	if len(blocks) == 3 {
 		if notes, _ := findingLines(blocks[2].Text); !notes {
 			return formatExample{}, &blockProblem{blocks[2].Line, "the third block of an example holds something other than job: notes"}
+		}
+		if blocks[2].Tag == "pcm" {
+			return formatExample{}, &blockProblem{blocks[2].Line, "notes tagged ```pcm: tag them ```text"}
 		}
 		example.Notes = blocks[2].Text
 	}

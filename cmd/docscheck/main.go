@@ -3,8 +3,9 @@
 //
 // For the linter guide it asserts the document shape: every
 // rule section names a finding kind from the fixed set and declares exactly
-// one evidence statement, and the guide's check-name lines match the linter's
-// check table one-to-one. Whether a label is adequate stays a review
+// one evidence statement, the guide's check-name lines match the linter's
+// check table one-to-one, and each code block's tag says whether it is a
+// script, output or a command. Whether a label is adequate stays a review
 // judgement; the checker asserts shape only. With --exe it also runs every
 // guide example pair against that pcm-lint binary and fails on any pair whose
 // output differs from the build's stdout.
@@ -143,6 +144,7 @@ func report(failures []string, matched string) {
 // when there are none. Without a binary it runs no example.
 func checkLintGuide(guide, doc, exe string) (failures []string, matched string) {
 	failures = append(checkDocs(guide, doc), checkNames(guide, doc, checkTable())...)
+	failures = append(failures, problemLines(guide, tagProblems(doc))...)
 	if exe == "" {
 		return failures, ""
 	}
