@@ -36,6 +36,12 @@ test("the README lists exactly the editor defaults that the extension changes, w
   assert.deepEqual(Object.fromEntries(listed), manifest.contributes.configurationDefaults["[pcm]"]);
 });
 
+test("the README shows the setting that turns on formatting on save, for PCM files only", () => {
+  const blocks = [...readme.matchAll(/^ *```json\r?\n([^]*?)^ *```/gm)].map((match) => JSON.parse(`{${match[1]}}`));
+  assert.ok(blocks.some((settings) => settings["[pcm]"]?.["editor.formatOnSave"] === true));
+  assert.ok(blocks.every((settings) => !("editor.formatOnSave" in settings)));
+});
+
 test("the README says that the project is independent, and which CALYPSO it was checked against", () => {
   assert.ok(
     readme.includes(

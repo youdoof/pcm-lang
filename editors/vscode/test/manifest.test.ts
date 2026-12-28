@@ -65,7 +65,7 @@ test("the title and short description say what it is, and that it is not a ZEISS
   assert.equal(manifest.displayName, "PCM for CALYPSO (unofficial)");
   assert.equal(
     manifest.description,
-    "Highlighting, completion and error checking for PCM scripts in ZEISS CALYPSO. Not a ZEISS product.",
+    "Highlighting, completion, error checking and formatting for PCM scripts in ZEISS CALYPSO. Not a ZEISS product.",
   );
 });
 

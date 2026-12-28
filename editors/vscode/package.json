@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "private": true,
   "displayName": "PCM for CALYPSO (unofficial)",
-  "description": "Highlighting, completion and error checking for PCM scripts in ZEISS CALYPSO. Not a ZEISS product.",
+  "description": "Highlighting, completion, error checking and formatting for PCM scripts in ZEISS CALYPSO. Not a ZEISS product.",
   "icon": "images/icon.png",
   "license": "MIT",
   "repository": {

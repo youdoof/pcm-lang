@@ -184,17 +184,19 @@ version number.
 [releases page](https://github.com/youdoof/pcm-lang/releases/latest) is an
 extension for Visual Studio Code 1.100 or later. `X.Y.Z` is the version of the
 release. It adds colours, completion, call hints and snippets for PCM scripts, and
-underlines what [`pcm-lint`](#pcm-linter) finds as you type. It includes `pcm-lint`
-for Windows and Linux, so you need no other download.
+underlines what [`pcm-lint`](#pcm-linter) finds as you type. Versions after v1.4.0
+also format scripts with [`pcm-fmt`](#pcm-formatter); v1.4.0 does not. The
+extension includes the tools it uses, for Windows and Linux, so you need no other
+download.
 
 To install it, open the Extensions view (Ctrl+Shift+X), choose "Install from
 VSIX..." in its "..." menu, and pick the downloaded file. To update, install the
-newer file the same way. The extension is not in the VS Code Marketplace.
+newer file the same way, then close VS Code and open it again. The extension is
+not in the VS Code Marketplace.
 
 Files that end in `.para` or `_pcm.txt` count as PCM. The extension's
-[guide](editors/vscode/README.md) covers other `.txt` files, the settings, and
-scripts with letters such as `ä` or `°`. It does not format scripts;
-[`pcm-fmt`](#pcm-formatter) does. Like the Notepad++ files, the extension is outside
+[guide](editors/vscode/README.md) covers other `.txt` files, the settings,
+formatting on save, and scripts with letters such as `ä` or `°`. Like the Notepad++ files, the extension is outside
 the tools' [compatibility promise](docs/lint.md#compatibility).
 
 ## PCM in Notepad++
