@@ -40,8 +40,9 @@ test("the extension works in Restricted Mode", () => {
   assert.equal(manifest.capabilities.untrustedWorkspaces.supported, true);
 });
 
-test("a project folder cannot choose the linter's program", () => {
+test("a project folder cannot choose the programs", () => {
   assert.equal(manifest.contributes.configuration.properties["pcm.lint.path"].scope, "machine");
+  assert.equal(manifest.contributes.configuration.properties["pcm.format.path"].scope, "machine");
 });
 
 // The user's own settings for PCM files still win over these.
@@ -64,7 +65,7 @@ test("the title and short description say what it is, and that it is not a ZEISS
   assert.equal(manifest.displayName, "PCM for CALYPSO (unofficial)");
   assert.equal(
     manifest.description,
-    "Highlighting, completion and error checking for PCM scripts in ZEISS CALYPSO. Not a ZEISS product.",
+    "Highlighting, completion, error checking and formatting for PCM scripts in ZEISS CALYPSO. Not a ZEISS product.",
   );
 });
 

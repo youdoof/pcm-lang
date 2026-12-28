@@ -1,10 +1,9 @@
 import { existsSync } from "node:fs";
-import * as path from "node:path";
 import * as vscode from "vscode";
 import { reportFailures } from "./failures";
 import { guideAnchors } from "./guide-anchors";
 import { type Finding, lint, type Outcome } from "./linter";
-import { includedProgram } from "./program";
+import { findProgram } from "./program";
 
 /** How long the typing must stop before a script is checked, in milliseconds. */
 const typingPause = 300;
@@ -116,28 +115,14 @@ function runSetting(document: vscode.TextDocument): string | undefined {
   return settings(document).get<string>("run");
 }
 
-const systemNames: Partial<Record<NodeJS.Platform, string>> = { darwin: "macOS", linux: "Linux", win32: "Windows" };
-
 async function lintDocument(
   document: vscode.TextDocument,
   extensionPath: string,
   signal: AbortSignal,
 ): Promise<Outcome> {
-  const configured = settings(document).get<string>("path");
-  // A bare name would make the system search PATH.
-  if (configured && !path.isAbsolute(configured)) {
-    return { failure: { reason: `The setting pcm.lint.path needs a full path, not "${configured}".` } };
-  }
-  const program = configured || includedProgram(extensionPath, process.platform, process.arch);
-  if (!program) {
-    const system = systemNames[process.platform] ?? process.platform;
-    return {
-      failure: {
-        reason:
-          `The extension includes no pcm-lint for ${system} (${process.arch}). ` +
-          "To check scripts, set pcm.lint.path to the full path of one.",
-      },
-    };
+  const found = findProgram("pcm-lint", settings(document).get("path"), extensionPath);
+  if ("failure" in found) {
+    return found;
   }
   const flags: string[] = [];
   if (settings(document).get<boolean>("externalParams")) {
@@ -150,7 +135,7 @@ async function lintDocument(
   // first edit only the file itself shows a bare line feed. A deleted file
   // stays open, and then only the editor has the text.
   const onDisk = document.uri.scheme === "file" && !document.isDirty && existsSync(document.uri.fsPath);
-  return lint(program, flags, onDisk ? { file: document.uri.fsPath } : { text: document.getText() }, signal);
+  return lint(found.program, flags, onDisk ? { file: document.uri.fsPath } : { text: document.getText() }, signal);
 }
 
 /** The linter guide at the extension's release tag, or on master for an unstamped build. */

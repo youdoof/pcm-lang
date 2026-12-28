@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Uri } from "vscode";
 import { showFindings } from "../src/diagnostics";
 import { eventually, fakeEditor, node, untitled } from "./support/editor";
-import { temporaryFolder } from "./support/pcm-lint";
+import { temporaryFolder } from "./support/programs";
 
 const folder = temporaryFolder();
 
@@ -122,6 +122,15 @@ test("pcm.lint.path must be a full path", async () => {
     await reasonFor("", { "pcm.lint.path": "pcm-lint" }),
     'The setting pcm.lint.path needs a full path, not "pcm-lint".',
   );
+});
+
+test("pcm.lint.path must be text", async () => {
+  for (const value of [5, 0, false, null, ["pcm-lint"]]) {
+    assert.equal(
+      await reasonFor("", { "pcm.lint.path": value }),
+      `The setting pcm.lint.path needs a full path, not ${JSON.stringify(value)}.`,
+    );
+  }
 });
 
 test("one message per session, whose buttons open the settings and the log", async () => {

@@ -1,8 +1,8 @@
 #!/bin/bash
-# Package the VS Code extension with one pcm-lint per release platform as
-# dist/pcm-lang-X.Y.Z.vsix, then check the package. The programs are stamped
-# with TAG and the extension with TAG without its v. The package is put
-# together in a temporary folder, so no committed file changes.
+# Package the VS Code extension with the pcm-lint and the pcm-fmt of every
+# release platform as dist/pcm-lang-X.Y.Z.vsix, then check the package. The
+# programs are stamped with TAG and the extension with TAG without its v. The
+# package is put together in a temporary folder, so no committed file changes.
 # Usage: vsix.sh TAG
 set -euo pipefail
 tag="${1:-}"
@@ -29,7 +29,9 @@ cp -r "$extension/out/src" "$stage/out"
 
 targets="$(node -e 'for (const p of JSON.parse(process.argv[1])) console.log(p.goos, p.goarch, p.exe)' "$platforms")"
 while read -r goos goarch exe; do
-    tools/release/build.sh "$goos" "$goarch" "$tag" "$stage/bin/$goos-$goarch/pcm-lint$exe" pcm-lint
+    for tool in pcm-lint pcm-fmt; do
+        tools/release/build.sh "$goos" "$goarch" "$tag" "$stage/bin/$goos-$goarch/$tool$exe" "$tool"
+    done
 done <<<"$targets"
 
 # vsce makes the README's relative links absolute, but from the root of the
