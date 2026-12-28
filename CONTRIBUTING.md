@@ -71,7 +71,7 @@ A rule's evidence is written once, in its `docs/lint.md` section: exactly one bo
 
 Tag a PCM script ` ```pcm `, the output of a tool ` ```text `, and a command ` ```sh `. `make check-docs` fails when a script or output in the guides, the Reference or the examples has another tag.
 
-`make check-docs` also runs the examples in `docs/lint.md` and `docs/fmt.md`, and both tools over every script in `examples/` and `docs/reference/`. `pcm-fmt` must leave a script there unchanged and print no note, and `pcm-lint` must find nothing. To publish an example with a mistake on purpose, or a code block that is not a script, mark it with an HTML comment. The comment at the top of [`cmd/docscheck/published.go`](cmd/docscheck/published.go) describes the markers.
+`make check-docs` also runs the examples in `docs/lint.md` and `docs/fmt.md`, and both tools over every script in `examples/`, `docs/reference/` and `site/content/`. `pcm-fmt` must leave a script there unchanged and print no note, and `pcm-lint` must find nothing. To publish an example with a mistake on purpose, or a code block that is not a script, mark it with an HTML comment. Another comment marks a block that shows what `pcm-lint` prints for the script before it, and the check compares the two. The comment at the top of [`cmd/docscheck/published.go`](cmd/docscheck/published.go) describes the markers.
 
 ## Say more about one function
 
