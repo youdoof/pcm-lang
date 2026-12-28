@@ -53,6 +53,8 @@ const (
 	caseTwins   = "result = 1\nRESULT = 2\n"
 	expectBlock = "<!-- docscheck-expect: 2: error [unclosed-block] -->\n"
 	expectFile  = "<!-- docscheck-expect bad.para: 2: error [unclosed-block] -->\n"
+	showsOutput = "<!-- docscheck-output: my job.txt -->\n"
+	outputBlock = "```text\nmy job.txt:2: error: Missing endif for this if block. [unclosed-block]\n```\n"
 )
 
 func TestPublishedExamples(t *testing.T) {
@@ -152,6 +154,14 @@ func TestPublishedExamples(t *testing.T) {
 		{"a fence never closed", map[string]string{"a.md": "# A\n\n```pcm\ntotal = 1\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
 		{"a longer closing fence", map[string]string{"a.md": fence("total = 1\n") + "\n```pcm\ntotal = 1\n````\n"}, []string{"a.md:5: a code block docscheck cannot read"}},
 
+		{"the output shown for the script above", map[string]string{"a.md": expectBlock + fence(unclosedMD) + "\nIt prints:\n\n" + showsOutput + outputBlock}, nil},
+		{"output that pcm-lint does not print", map[string]string{"a.md": expectBlock + fence(unclosedMD) + "\n" + showsOutput + "```text\nmy job.txt:3: error: Missing endif.\n```\n"}, []string{"a.md:9: pcm-lint prints other output for the script at line 2"}},
+		{"output with no script above", map[string]string{"a.md": showsOutput + outputBlock + fence("total = 1\n")}, []string{"a.md:2: output with no script above it"}},
+		{"output tagged as a script", map[string]string{"a.md": expectBlock + fence(unclosedMD) + "\n" + showsOutput + fence("total = 1\n")}, []string{"a.md:9: tag output ```text"}},
+		{"output that expects a finding", map[string]string{"a.md": fence("total = 1\n") + "\n" + expectBlock + showsOutput + outputBlock}, []string{"a.md:6: a block of output cannot carry another marker"}},
+		{"output marker with no file name", map[string]string{"a.md": fence("total = 1\n") + "\n<!-- docscheck-output -->\n" + outputBlock}, []string{"a.md:5: malformed marker", "a.md:6: cannot tell whether this code block is a script"}},
+
+		{"a Hugo file that makes pages from data", map[string]string{"a.md": fence("total = 1\n"), "_content.gotmpl": "{{ $x }}\n"}, nil},
 		{"a file of another type", map[string]string{"a.para": clean, "b.pcm": clean}, []string{"b.pcm: neither a .para script nor a .md page"}},
 		{"no script at all", map[string]string{"a.md": "# A\n"}, []string{": no script to check"}},
 	} {
