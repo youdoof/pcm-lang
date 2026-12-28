@@ -184,10 +184,9 @@ version number.
 [releases page](https://github.com/youdoof/pcm-lang/releases/latest) is an
 extension for Visual Studio Code 1.100 or later. `X.Y.Z` is the version of the
 release. It adds colours, completion, call hints and snippets for PCM scripts, and
-underlines what [`pcm-lint`](#pcm-linter) finds as you type. Versions after v1.4.0
-also format scripts with [`pcm-fmt`](#pcm-formatter); v1.4.0 does not. The
-extension includes the tools it uses, for Windows and Linux, so you need no other
-download.
+underlines what [`pcm-lint`](#pcm-linter) finds as you type. It also formats
+scripts with [`pcm-fmt`](#pcm-formatter). The extension includes both tools, for
+Windows and Linux, so you need no other download.
 
 To install it, open the Extensions view (Ctrl+Shift+X), choose "Install from
 VSIX..." in its "..." menu, and pick the downloaded file. To update, install the

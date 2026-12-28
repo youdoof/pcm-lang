@@ -13,7 +13,7 @@ This is an independent project. It is not made, endorsed or supported by ZEISS. 
 - **Call hints** inside the brackets of a function call: the call form, the current argument in bold, and a short description. A function with several call forms lets you switch with the up and down arrow keys.
 - **Snippets** for the PCM blocks: `if`, `ifelse`, `for`, `forstep`, `repeat`, `selectCase` and `function`. Type the word, choose the snippet from the list, and press Tab to move between the parts to fill in.
 - **Error checking** as you type. The extension includes [`pcm-lint`](../../docs/lint.md), underlines what it finds and lists it in the Problems panel. Each finding links to its explanation. No finding means that no check fired, not that the script is correct.
-- **Formatting** of the indentation and the spaces in a script, with "Format Document" or each time you save. The extension includes [`pcm-fmt`](../../docs/fmt.md) for it. Version 1.4.0 does not have this yet. See [Formatting](#formatting).
+- **Formatting** of the indentation and the spaces in a script, with "Format Document" or each time you save. The extension includes [`pcm-fmt`](../../docs/fmt.md) for it. See [Formatting](#formatting).
 - **A warning about lost letters** when a file opens with `�` in place of letters such as `ä`, `°` or `µ`.
 
 The extension does not run your scripts or send them anywhere. Everything also works in Restricted Mode, in a folder you have not trusted.
