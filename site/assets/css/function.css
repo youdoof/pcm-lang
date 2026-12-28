@@ -3,8 +3,11 @@
   margin: -0.5rem 0 1rem;
 }
 
+.calls {
+  --code-gap: 0.5rem;
+}
+
 .calls pre {
-  margin: 0.5rem 0;
   padding-left: 3rem;
   text-indent: -2rem; /* the rest of a long call form stands to the right of its start */
   white-space: pre-wrap;
@@ -18,7 +21,7 @@
 
 .facts {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: max-content minmax(0, 1fr); /* a long word breaks */
   gap: 0.4rem 1.5rem;
 }
 

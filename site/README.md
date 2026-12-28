@@ -18,7 +18,11 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `layouts/<type>/` | the layout of one page type, such as `function/`. For the pages below one address, use its path: `layouts/reference/functions/section.html` |
 | `layouts/_markup/` | how one kind of Markdown element is printed, such as a link. `layouts/reference/functions/_markup/render-table.html` makes the list of all functions from the tables of `builtins.md` |
 | `layouts/_partials/` | pieces that several layouts share, one file each |
-| `assets/css/` * | `base.css` for colours and text, `frame.css` for the places of menu, text and contents list, `code.css` for code, then one file for each page type or concern. They are joined in name order |
+| `assets/css/` * | `base.css` for colours and text, `frame.css` for the top and end of a page and the places of menu, text and contents list, `code.css` for code, then one file for each page type or concern. They are joined in name order |
+| `assets/js/` * | what a page can do with JavaScript, one file each: the copy buttons, closing with Esc. Each is a module that runs once the page is read |
+| `assets/light-dark.js` | the light/dark switch. It runs before the page is drawn |
+| `assets/images/` | the icon of the tab and the image of link previews |
+| `social-preview.svg` | the source of `assets/images/social-preview.png`. After a change, export it at 1280×640, for example with `firefox --headless --window-size=1280,640 --screenshot` |
 | `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. A search index must come last |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
 | `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `vocabularyRows` the rows of `builtins.md` |
@@ -48,13 +52,18 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | `describes.html` | "Describes CALYPSO 2021", for every page below `/reference/`. `all.html` adds it there |
 | `source.html` | the repo path of the page's source, for a link to GitHub |
 | `repo-link.html` | the address for a repo path: a page of the site, or GitHub |
-| `menu.html`, `contents.html` | the menu and the contents list. `baseof.html` prints both |
+| `menu.html`, `contents.html`, `header.html`, `footer.html` | the frame. `baseof.html` prints them |
+| `meta.html`, `description.html` | the title, description and image for link previews and search engines. The description is the front matter's `description`, a function's own, the "Purpose" of an example, or the start of the first paragraph |
 
 The tests check every page the site holds, so a new page is covered at once: links and anchors, those to files of this repository on GitHub included; heading anchors against GitHub's; menu, contents list, badges, and the case of the address.
 
 ## Rules
 
 - A Hugo warning fails the build.
+- A page can be read without JavaScript. A script adds what it needs itself, or shows an element that is `hidden` until then.
+- Nothing loads from another site, and nothing sets a cookie. `test/frame.test.js` checks the pages, styles and scripts.
+- Text takes its colour from `--text`, `--quiet` or `--link`, on `--page` or `--panel`. `test/contrast.test.js` checks that each pair reaches 4.5:1 in both modes.
+- "Report a mistake" fills in the field `page` of `.github/ISSUE_TEMPLATE/mistake.yml`. Keep the file name and the id.
 - A layout prints PCM as `<pre><code class="language-pcm">`, and the step colours it. Hugo itself colours nothing.
 - Colours for light and dark mode use `light-dark()` in the CSS and follow `color-scheme` on `:root`. The colours of PCM code come from the shared palette only.
 - Write the test first: it reads the page a visitor gets, so it needs a built site. After `npm run build`, run one with `node --test test/function-page.test.js`.
