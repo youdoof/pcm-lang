@@ -96,7 +96,7 @@ test("a copy that worked says so, and one that failed selects the script", async
   button.click();
   await new Promise(setImmediate);
   assert.equal(textOf(button), "Copied");
-  assert.equal(textOf(page.document.querySelector("[role=status]")), "Copied");
+  assert.equal(textOf(page.document.querySelector("body > [role=status]")), "Copied");
 
   const refused = open(address, { clipboard: { writeText: () => Promise.reject(new Error("no")) } });
   const [other] = refused.document.querySelectorAll("button.copy");

@@ -15,6 +15,7 @@
   "devDependencies": {
     "github-slugger": "2.0.0",
     "linkedom": "0.18.15",
+    "pagefind": "1.6.0",
     "shiki": "4.8.2"
   }
 }
