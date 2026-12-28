@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ block "title" . }}{{ .Title }} - {{ site.Title }}{{ end }}</title>
+{{- /* Every file in assets/css/, in name order, so a new one needs no line here. */}}
+{{- with resources.Match "css/*.css" | resources.Concat "site.css" | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}">
+{{- end }}
+</head>
+<body>
+<header class="site-header"><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></header>
+<main>
+{{ block "main" . }}{{ end }}
+</main>
+</body>
+</html>

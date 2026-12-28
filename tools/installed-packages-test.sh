@@ -21,10 +21,12 @@ check() {
 
 cp "$root/Makefile" "$root/go.mod" "$work"
 venv="$work/lexers/pygments/.venv/3.9/lib/bad"
-mkdir -p "$work/own" "$work/editors/vscode/node_modules/bad" "$venv"
+mkdir -p "$work/own" "$work/editors/vscode/node_modules/bad" "$work/site/node_modules/bad" "$venv"
 cp "$root/editors/vscode/go.mod" "$work/editors/vscode/" 2>/dev/null || true
+cp "$root/site/go.mod" "$work/site/" 2>/dev/null || true
 echo 'package own' >"$work/own/own.go"
 echo 'package   bad; func (' >"$work/editors/vscode/node_modules/bad/bad.go"
+echo 'package   bad; func (' >"$work/site/node_modules/bad/bad.go"
 echo 'package   bad; func (' >"$venv/bad.go"
 cd "$work"
 

@@ -1,0 +1,33 @@
+{{- /*
+  The page of one function. The parts stand in a fixed order, and an empty one
+  is left out: name, badge and description; call forms; group, manual page and
+  notes; then the function's own file with its example and behavior.
+*/ -}}
+{{ define "main" }}
+{{- $function := .Params.function }}
+<h1>{{ .Title }}</h1>
+<p class="evidence">{{ partial "badge.html" $function.status }}</p>
+{{- with $function.description }}
+<p class="description">{{ . | $.RenderString }}</p>
+{{- end }}
+{{- with $function.calls }}
+<div class="calls">
+{{- range . }}
+<pre><code class="language-pcm">{{ . }}</code></pre>
+{{- end }}
+</div>
+{{- end }}
+<dl class="facts">
+<dt>Group</dt>
+<dd>{{ $function.group }}</dd>
+{{- with $function.citation }}
+<dt>Manual</dt>
+<dd>{{ . }}</dd>
+{{- end }}
+{{- with $function.notes }}
+<dt>Notes</dt>
+<dd>{{ . | $.RenderString }}</dd>
+{{- end }}
+</dl>
+{{ .Content }}
+{{ end }}

@@ -6,3 +6,7 @@ __pycache__/
 node_modules/
 /editors/vscode/out/
 /lexers/pygments/.venv/
+/site/.hugo/
+/site/.hugo_build.lock
+/site/public/
+/site/resources/
