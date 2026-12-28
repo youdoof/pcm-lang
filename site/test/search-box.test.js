@@ -1,20 +1,13 @@
 // The search box on every page, with the built index behind it. Links and
 // focus on a real screen are the browser's own.
 import * as assert from "node:assert/strict";
-import * as path from "node:path";
-import { after, test } from "node:test";
-import { serve } from "../serve.js";
-import { pageAddresses, publicDir, readPage, textOf } from "./support/site.js";
+import { test } from "node:test";
+import { openIndex } from "./support/search.js";
+import { pageAddresses, readPage, textOf } from "./support/site.js";
 import { searchBox } from "../assets/search/box.js";
-import { ranking, shown } from "../assets/search/settings.js";
+import { shown } from "../assets/search/settings.js";
 
-const { url, close } = await serve(publicDir);
-const pagefind = await import(path.join(publicDir, "pagefind/pagefind.js"));
-await pagefind.options({ basePath: `${url}pagefind/`, baseUrl: "/pcm-lang/", ranking });
-after(async () => {
-  await pagefind.destroy();
-  close();
-});
+const pagefind = await openIndex();
 
 /** Opens a page with a working search box. "opened" lists the addresses it leads to, "focused" what got the focus. */
 function open({ load = async () => pagefind } = {}) {

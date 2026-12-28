@@ -35,6 +35,10 @@ test("the page says what pcm-lint cannot know, and that nobody ran the steps", (
   assert.match(text, /not verified on an installed 2021 build/);
 });
 
+test("what only we say about the traffic light is marked as not verified", () => {
+  assert.match(text, /traffic light [^.]*\(not verified on an installed 2021 build\)/);
+});
+
 test("the page leads to the install page and the Reference", () => {
   for (const address of ["tools/pcm-lint/install/", "reference/", "reference/control-flow/#branch-with-if", "reference/measurement-plan-context/#scripts-formulas-and-compute"]) {
     assert.ok(links.some((link) => link.startsWith(`/pcm-lang/${address}`)), address);

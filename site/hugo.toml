@@ -7,6 +7,7 @@ disableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]
 
 [params]
 subtitle = "for ZEISS CALYPSO"
+repository = "https://github.com/youdoof/pcm-lang"
 
 [markup.goldmark.renderer]
 unsafe = true # the Reference holds <br> and <sub>; only our own pages are rendered

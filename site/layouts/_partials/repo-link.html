@@ -6,7 +6,7 @@
 {{- $pages := partialCached "pages-by-source.html" site "all" -}}
 {{- $isFolder := strings.HasSuffix . "/" -}}
 {{- $target := path.Join . -}}
-{{- $address := printf "https://github.com/youdoof/pcm-lang/%s/master/%s" (cond $isFolder "tree" "blob") $target -}}
+{{- $address := printf "%s/%s/master/%s" site.Params.repository (cond $isFolder "tree" "blob") $target -}}
 {{- with index $pages $target -}}
   {{- $address = .RelPermalink -}}
 {{- else with index $pages (path.Join $target "README.md") -}}

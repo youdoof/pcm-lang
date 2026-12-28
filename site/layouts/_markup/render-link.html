@@ -5,7 +5,12 @@
   as on a package index, gives the full address of the file on GitHub instead.
 */ -}}
 {{- $href := .Destination -}}
-{{- $url := urls.Parse (replaceRE `^https://github\.com/youdoof/pcm-lang/(?:blob|tree)/master/` "/" $href) -}}
+{{- $inRepo := $href -}}
+{{- range slice "blob" "tree" -}}
+  {{- $master := printf "%s/%s/master/" site.Params.repository . -}}
+  {{- if strings.HasPrefix $href $master }}{{ $inRepo = printf "/%s" (strings.TrimPrefix $master $href) }}{{ end -}}
+{{- end -}}
+{{- $url := urls.Parse $inRepo -}}
 {{- if and $url.Path (not $url.IsAbs) (not $url.Host) -}}
   {{- $target := $url.Path -}}
   {{- if strings.HasPrefix $target "/" -}}

@@ -1,0 +1,22 @@
+{{- /*
+  The badge of a function's status in the vocabulary, "status". It covers the
+  name alone, so its note says where the "description" beside it comes from: the
+  "manual", the "run", or another "page". See data/evidence.toml.
+*/ -}}
+{{- $status := .status -}}
+{{- $description := .description -}}
+{{- $found := false -}}
+{{- range hugo.Data.evidence.labels -}}
+  {{- if in (slice .label .in_vocabulary) $status -}}
+    {{- $found = true -}}
+    {{- if .status -}}
+      {{- $means := index .status $description -}}
+      {{- if not $means }}{{ errorf "status-badge.html: data/evidence.toml has no wording for the status %q with a description from the %s" $status $description }}{{ end -}}
+      {{- $list := site.GetPage "/reference/functions" -}}
+      {{- partial "badge-box.html" (dict "label" .label "means" $means "link" (printf "%s#evidence-statuses" $list.RelPermalink) "about" "About this status") -}}
+    {{- else -}}
+      {{- partial "badge.html" .label -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $found }}{{ errorf "status-badge.html: %q is no status of data/evidence.toml" $status }}{{ end -}}

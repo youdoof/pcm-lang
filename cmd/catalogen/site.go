@@ -129,29 +129,33 @@ func checkFunctionFiles(dir string, functions []vocabulary.Function) error {
 }
 
 func checkFunctionFile(content, name string) error {
-	title, body, _ := strings.Cut(content, "\n")
+	title, _, _ := strings.Cut(content, "\n")
 	if title != "# "+name {
 		return fmt.Errorf("the file must start with %q", "# "+name)
 	}
-	next, found, inCode := 0, false, false
-	for i, line := range strings.Split(body, "\n") {
-		if guideFenceRe.MatchString(line) {
-			inCode = !inCode
+	// The first section is empty, and the second holds the title.
+	sections := pageSections(content)[1:]
+	for _, line := range sections[0].lines {
+		if strings.TrimSpace(line.text) != "" {
+			return fmt.Errorf("%q: the file holds only the parts %q", line.text, functionFileParts)
 		}
-		isPart := !inCode && (strings.HasPrefix(line, "# ") || strings.HasPrefix(line, "## "))
-		if !isPart && (found || strings.TrimSpace(line) == "") {
-			continue
+	}
+	next := 0
+	for _, s := range sections[1:] {
+		if s.level > 2 && next > 0 {
+			continue // a smaller heading within a part
 		}
-		part := slices.Index(functionFileParts, line)
+		heading := strings.Repeat("#", s.level) + " " + s.heading
+		part := slices.Index(functionFileParts, heading)
 		if part < 0 {
-			return fmt.Errorf("line %d: %q: the file holds only the parts %q", i+2, line, functionFileParts)
+			return fmt.Errorf("%q: the file holds only the parts %q", heading, functionFileParts)
 		}
 		if part < next {
-			return fmt.Errorf("line %d: each part stands once, in this order: %q", i+2, functionFileParts)
+			return fmt.Errorf("%q: each part stands once, in this order: %q", heading, functionFileParts)
 		}
-		next, found = part+1, true
+		next = part + 1
 	}
-	if !found {
+	if next == 0 {
 		return fmt.Errorf("the file has no part: want one of %q", functionFileParts)
 	}
 	return nil

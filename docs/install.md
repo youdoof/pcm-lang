@@ -107,7 +107,7 @@ It prints the name and the release, such as `pcm-lint v1.5.0`. For the formatter
 
 ### First run on Linux
 
-Try the linter on a script with a mistake in it. The first command writes a file named `first.txt` with one line, an `if` without its `endif`. The `\r\n` ends the line the way CALYPSO expects. The second command checks the file:
+Try the linter on a script with a mistake in it. The first command writes a file named `first.txt` with one line, an `if` without its `endif`. The `\r\n` ends the line the way [CALYPSO expects](lint.md#bare-line-feed-error). The second command checks the file:
 
 ```sh
 printf 'if ready then\r\n' > first.txt

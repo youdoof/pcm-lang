@@ -27,7 +27,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `content/_index.md` | the front page. `layouts/home.html` adds the search box above its first section |
 | `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. `90-search-index.js` must stay last: Pagefind reads the finished pages and writes `pagefind/` |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
-| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `vocabularyRows` the rows of `builtins.md` |
+| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `openIndex` the search with the built index, `vocabularyRows` the rows of `builtins.md` |
 | `pcm-colours.js` | colours one PCM script, with the VS Code grammar and `data/themes.json` |
 | `build.js`, `serve.js`, `hugo.sh` | the build, the local server, and the download of the pinned Hugo |
 
@@ -38,6 +38,17 @@ Give each page type and each concern its own files. The folders marked * are rea
 3. `make check-docs` runs the scripts of a page in `content/` through both tools, and compares the output it shows. Mark each block that is not a script, as the comment at the top of `cmd/docscheck/published.go` describes, and start every block at column 0.
 4. Links need no work. Write them as links between files of the repository, so that they work on GitHub too. `layouts/_markup/render-link.html` leads each to the page made from that file, or to the file on GitHub when the site has no such page. So a link moves onto the site once its page is mounted. The full address of a file on this repository's `master` works the same way, for a page that is also read outside GitHub. In `content/`, start the path at the root of the repository: `/docs/reference/keywords.md`.
 5. A page made from data (a content adapter) must name the file it comes from in the parameter `source`. A link to a function's own file then leads to the function's page.
+
+**Move a page.** A link from another site to the old address must still work. A page made from a file of the Reference or a guide has no front matter, so Hugo's `aliases` cannot stand in that file. Give them from `hugo.toml` instead, with the page's new path:
+
+```toml
+[[cascade]]
+aliases = ["/reference/old-name/"]
+[cascade.target]
+path = "/reference/new-name"
+```
+
+Hugo then writes a small page at the old address that sends the reader on. No page has moved yet, so nothing here uses this. The tests and the search read every page in `public/`: make both leave out such pages with the first one.
 
 An example needs nothing here: put `<name>.para` and its companion `<name>.md` in `examples/` and list it in `examples/README.md`. `layouts/examples/page.html` prints the script from the `.para` file, below the title, and offers that file as it is, with the CR LF line ends that `.gitattributes` gives every checkout.
 
@@ -50,7 +61,10 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | `title.html` | the title as plain text. `.Title` is empty for a page without front matter |
 | `article.html` | the text of the page, title included, with badges and without comments for maintainers. Use it instead of `.Content` |
 | `vocabulary-text.html` | a cell of `builtins.md`, such as a function's notes, with its links made right for any page. `"display" "block"` keeps its paragraphs |
-| `badge.html` | the badge of an evidence label, or of a status in the vocabulary: `Neither label` becomes "Undocumented, not tested" |
+| `badge.html` | the badge of an evidence label, on a claim |
+| `status-badge.html` | the badge of a status in the vocabulary, which covers the name and not its description: `Neither label` becomes "Undocumented, not tested" |
+| `below-title.html` | the text of a page with something added right below its title |
+| `without-comments.html` | HTML without the comments for maintainers |
 | `describes.html` | "Describes CALYPSO 2021", for every page below `/reference/`. `all.html` adds it there |
 | `source.html` | the repo path of the page's source, for a link to GitHub |
 | `repo-link.html` | the address for a repo path: a page of the site, or GitHub |

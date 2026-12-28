@@ -18,16 +18,18 @@
 {{- $description := index $row (index $column "description") }}
 {{- $status := index $row (index $column "evidence status") }}
 {{- $link := "" }}
+{{- $from := cond (eq (plainify (index $row (index $column "manual citation")).Text) "—") "run" "manual" }}
 {{- with site.GetPage (printf "/reference/functions/%s" $plain) }}
   {{- $link = .RelPermalink }}
 {{- else }}
   {{- $description = index $row (index $column "notes") }}
   {{- with index hugo.Data.functions.described_elsewhere $plain }}
+    {{- $from = "page" }}
     {{- $target := urls.Parse . }}
     {{- $link = printf "%s#%s" (partial "repo-link.html" $target.Path) $target.Fragment | strings.TrimSuffix "#" }}
   {{- end }}
 {{- end }}
-<tr><td>{{ if $link }}<a href="{{ $link }}"><code>{{ $plain }}</code></a>{{ else }}<code>{{ $plain }}</code>{{ end }}</td><td>{{ if ne (plainify $description.Text) "—" }}{{ $description.Text }}{{ end }}</td><td>{{ partial "badge.html" (plainify $status.Text) }}</td></tr>
+<tr><td>{{ if $link }}<a href="{{ $link }}"><code>{{ $plain }}</code></a>{{ else }}<code>{{ $plain }}</code>{{ end }}</td><td>{{ if ne (plainify $description.Text) "—" }}{{ $description.Text }}{{ end }}</td><td>{{ partial "status-badge.html" (dict "status" (plainify $status.Text) "description" $from) }}</td></tr>
 {{- end }}
 </tbody>
 </table>

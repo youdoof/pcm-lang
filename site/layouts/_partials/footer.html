@@ -3,7 +3,7 @@
   disclaimer. The report opens .github/ISSUE_TEMPLATE/mistake.yml with its
   field "page" filled in.
 */ -}}
-{{- $repo := "https://github.com/youdoof/pcm-lang" -}}
+{{- $repo := site.Params.repository -}}
 {{- $source := partial "source.html" . -}}
 <footer class="site-footer">
 <p class="page-links"><a href="{{ printf "%s/issues/new?%s" $repo (querify "template" "mistake.yml" "page" .Permalink) | safeURL }}">Report a mistake</a>

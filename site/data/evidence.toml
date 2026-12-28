@@ -2,13 +2,24 @@
 # is a heading on /about/ (content/about.md), where a badge leads.
 # "in_vocabulary" is the status that docs/reference/builtins.md writes for it,
 # where the words differ.
+#
+# As the status of a row there, a label covers the name alone. "status" says so,
+# and where the row's description comes from: the "manual", the "run" for a name
+# without a page in the manual, or, for a name that is no function, another
+# "page". A status without this wording has the meaning of its label.
 [[labels]]
 label = "Documented"
 means = "The CALYPSO 2021 manual says this, on the page given."
+[labels.status]
+manual = "The CALYPSO 2021 manual describes this function. We haven't run it."
 
 [[labels]]
 label = "Observed in CALYPSO"
 means = "We ran this in CALYPSO 2021 and saw this result."
+[labels.status]
+manual = "This function ran in CALYPSO 2021. The description comes from the manual."
+run = "This function ran in CALYPSO 2021. The description comes from that run."
+page = "This ran in CALYPSO 2021. The linked page describes it."
 
 [[labels]]
 label = "Linter-only"
