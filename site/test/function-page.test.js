@@ -22,13 +22,13 @@ test("the call form is the vocabulary page's, coloured", () => {
   assert.ok(call.querySelector("span[style*='--shiki-light']"));
 });
 
-test("the group, the manual page and the notes are given", () => {
+test("the group and the manual page are given, and no notes that the function's own file repeats", () => {
   const facts = Object.fromEntries(
     [...article.querySelectorAll(".facts dt")].map((term) => [textOf(term), textOf(term.nextElementSibling)]),
   );
   assert.equal(facts.Group, "String Handling");
   assert.equal(facts.Manual, "“Character string functions in PCM” (p. 1-65)");
-  assert.match(facts.Notes, /^The manual puts the optional start index first \(p\. 1-65\)\. Observed in CALYPSO the 2026-12-08 run /);
+  assert.equal(facts.Notes, undefined, "its own file says it all");
 });
 
 test("the example comes from the function's own file, coloured", () => {

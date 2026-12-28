@@ -11,7 +11,7 @@
   {{- with findRESubmatch `(?s)<li>(?:<p>)?<strong>Purpose:</strong>(.*?)</li>` .Content 1 }}{{ $text = index . 0 1 }}{{ end -}}
 {{- end -}}
 {{- if not $text -}}
-  {{- range findRE `(?s)<p>.*?</p>` (replaceRE `(?s)<!--.*?-->` "" .Content) -}}
+  {{- range findRE `(?s)<p>.*?</p>` (partial "without-comments.html" .Content) -}}
     {{- if and (not $text) (ge (len (plainify .)) 40) }}{{ $text = . }}{{ end -}}
   {{- end -}}
 {{- end -}}

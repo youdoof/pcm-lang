@@ -2,8 +2,8 @@
 {{ define "main" }}
 {{- $article := partial "article.html" . }}
 {{- if eq .Section "reference" }}
-{{- $below := printf "</h1>\n<p class=\"evidence\">%s</p>" (partial "describes.html" .) }}
-{{- $article = replaceRE `</h1>` $below $article 1 | safeHTML }}
+{{- $describes := printf "<p class=\"evidence\">%s</p>" (partial "describes.html" .) }}
+{{- $article = partial "below-title.html" (dict "article" $article "add" $describes) }}
 {{- end }}
 {{ $article }}
 {{ end }}

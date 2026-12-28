@@ -16,6 +16,7 @@ test("the page has the title that the site plan gives it", () => {
 test("what the page says about CALYPSO leads to its evidence", () => {
   for (const address of [
     "reference/measurement-plan-context/#scripts-formulas-and-compute",
+    "reference/core-syntax/#common-literal-mistakes",
     "reference/control-flow/#branch-with-if",
     "reference/functions/runpcmfile/",
     "reference/pcm-files/#let-calypso-pick-up-a-script-automatically",

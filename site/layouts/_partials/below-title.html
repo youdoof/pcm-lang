@@ -1,0 +1,2 @@
+{{- /* Returns the text of a page, "article", with the HTML "add" right below its title. */ -}}
+{{- return (replaceRE `</h1>` (printf "</h1>\n%s" .add) .article 1 | safeHTML) -}}

@@ -1,27 +1,19 @@
 // Searches of the built site, with the index and the settings that a reader's
 // browser uses.
 import * as assert from "node:assert/strict";
-import * as path from "node:path";
-import { after, test } from "node:test";
-import { serve } from "../serve.js";
-import { pageAddresses, publicDir, readPage, textOf } from "./support/site.js";
+import { test } from "node:test";
+import { openIndex } from "./support/search.js";
+import { pageAddresses, readPage, textOf } from "./support/site.js";
 import { hasOwnPage, vocabularyRows } from "./support/vocabulary.js";
-import { ranking } from "../assets/search/settings.js";
 
 /**
  * What a reader types, and the address of the page that must come first. When a
  * search disappoints, add it here as one line, then change
  * assets/search/settings.js until the test passes again.
  */
-const searches = [];
+const searches = [["for loop", "reference/control-flow/"]];
 
-const { url, close } = await serve(publicDir);
-const pagefind = await import(path.join(publicDir, "pagefind/pagefind.js"));
-await pagefind.options({ basePath: `${url}pagefind/`, baseUrl: "/pcm-lang/", ranking });
-after(async () => {
-  await pagefind.destroy();
-  close();
-});
+const pagefind = await openIndex();
 
 /** Returns the addresses below /pcm-lang/ that a search finds, the best first. */
 async function find(text, count = 1) {
@@ -62,6 +54,7 @@ test("the text of every page is searched, but not what frames it or stands on ma
     textOf(readPage("examples/if-missing-endif/").querySelector(".download")),
     textOf(readPage("about/").querySelector("nav.contents")),
     "About this label",
+    "About this status",
     textOf(readPage("reference/functions/val/").querySelector("#read-more ~ ul")),
     "Report a mistake View on GitHub",
     "Skip to the text",

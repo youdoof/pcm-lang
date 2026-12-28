@@ -11,7 +11,7 @@ Nobody has done these exact steps in CALYPSO yet, so what you see may differ (no
 1. Open a measurement plan made for testing. Do not use one that you need for real parts.
 2. Install `pcm-lint`, the program that finds the mistake. The [install page](/docs/install.md#install-on-windows) shows how. Come back here when it prints its version.
 
-You do not need a part or a connection to a machine. If a machine traffic light is present, it must be green.
+You do not need a part or a connection to a machine. If a machine traffic light is present, it must be green (not verified on an installed 2021 build).
 
 ## Read the example
 

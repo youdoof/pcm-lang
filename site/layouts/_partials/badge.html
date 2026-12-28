@@ -1,15 +1,14 @@
 {{- /*
-  An evidence badge: the label, and a note that shows on hover, tap or keyboard
-  focus, by assets/css/badge.css. Its context is a label of data/evidence.toml,
-  or the status of a function in the vocabulary.
+  The evidence badge of a claim. Its context is a label of data/evidence.toml.
+  The status of a function has status-badge.html.
 */ -}}
 {{- $label := . -}}
 {{- $about := site.GetPage "/about" -}}
 {{- $found := false -}}
 {{- range hugo.Data.evidence.labels -}}
-  {{- if in (slice .label .in_vocabulary) $label -}}
+  {{- if eq .label $label -}}
     {{- $found = true -}}
-    <span class="badge-box"><button type="button" class="badge badge-{{ .label | anchorize }}" aria-description="{{ .means | markdownify | plainify | htmlUnescape }}">{{ .label }}</button><span class="badge-note" data-pagefind-ignore>{{ .means | markdownify }} <a href="{{ $about.RelPermalink }}#{{ .label | anchorize }}">About this label</a></span></span>
+    {{- partial "badge-box.html" (dict "label" .label "means" .means "link" (printf "%s#%s" $about.RelPermalink (anchorize .label)) "about" "About this label") -}}
   {{- end -}}
 {{- end -}}
 {{- if not $found }}{{ errorf "badge.html: %q is no evidence label of data/evidence.toml" $label }}{{ end -}}

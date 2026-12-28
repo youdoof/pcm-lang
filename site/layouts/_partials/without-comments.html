@@ -1,0 +1,2 @@
+{{- /* Returns HTML without its comments, which are for maintainers. */ -}}
+{{- return (replaceRE `(?s)<!--.*?-->` "" .) -}}

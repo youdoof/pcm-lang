@@ -2,6 +2,7 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
+import { hasOwnPage, isStatementWord, vocabularyRows } from "./support/vocabulary.js";
 
 // The wording the badges show, next to the label.
 const explanations = {
@@ -10,6 +11,13 @@ const explanations = {
   "Linter-only": "This describes pcm-lint, not CALYPSO.",
   "Undocumented, not tested": "CALYPSO 2021 has a function with this name. The manual doesn't mention it and we haven't run it.",
 };
+
+// The status of a function describes its name, not the text beside it: "Evidence
+// statuses" on the functions page.
+const ranAndManual = "This function ran in CALYPSO 2021. The description comes from the manual.";
+const ranAlone = "This function ran in CALYPSO 2021. The description comes from that run.";
+const manualAlone = "The CALYPSO 2021 manual describes this function. We haven't run it.";
+const ranElsewhere = "This ran in CALYPSO 2021. The linked page describes it.";
 
 const about = readPage("about/");
 
@@ -33,7 +41,7 @@ test("a label at the start of a paragraph loses its colon, and its claim keeps i
 
 test("each badge can take the focus, and holds its explanation and a link to About", () => {
   for (const address of ["reference/", "reference/expressions/", "reference/functions/instr/"]) {
-    const boxes = [...readPage(address).querySelectorAll(".badge-box")];
+    const boxes = [...readPage(address).querySelectorAll(".badge-box")].filter((box) => !box.closest(".evidence"));
     assert.ok(boxes.length > 0);
     for (const box of boxes) {
       const badge = box.querySelector("button.badge");
@@ -44,6 +52,31 @@ test("each badge can take the focus, and holds its explanation and a link to Abo
       assert.equal(badge.getAttribute("aria-description"), explanations[label]);
       const [, anchor] = note.querySelector("a").getAttribute("href").match(/^\/pcm-lang\/about\/#(.+)$/);
       assert.equal(textOf(about.getElementById(anchor)), label);
+    }
+  }
+});
+
+/** Checks the badge of a status: its explanation, and the link to the rules for a status. */
+function checkStatus(box, means, name) {
+  assert.equal(box.querySelector(".badge").getAttribute("aria-description"), means, name);
+  assert.ok(textOf(box.querySelector(".badge-note")).startsWith(means), name);
+  assert.equal(box.querySelector(".badge-note a").getAttribute("href"), "/pcm-lang/reference/functions/#evidence-statuses", name);
+}
+
+test("the badge of a function says what its status covers, on its page and in the list", () => {
+  const list = readPage("reference/functions/");
+  assert.ok(list.getElementById("evidence-statuses"));
+  const listed = new Map([...list.querySelectorAll("table.functions tbody tr")].map((row) => [textOf(row.querySelector("td")), row]));
+  const status = (row) => (row["Evidence status"] === "Documented" ? manualAlone : row.Name === "getActualCurvePoint" ? ranAlone : ranAndManual);
+  for (const row of vocabularyRows()) {
+    const inList = listed.get(row.Name).querySelector("td:last-child .badge-box");
+    if (hasOwnPage(row)) {
+      checkStatus(inList, status(row), row.Name);
+      checkStatus(readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelector(".evidence .badge-box"), status(row), row.Name);
+    } else if (isStatementWord(row)) {
+      checkStatus(inList, ranElsewhere, row.Name);
+    } else {
+      assert.equal(inList.querySelector(".badge").getAttribute("aria-description"), explanations["Undocumented, not tested"], row.Name);
     }
   }
 });
