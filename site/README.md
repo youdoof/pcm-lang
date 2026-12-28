@@ -12,7 +12,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 | --- | --- |
 | `hugo.toml` | settings and mounts |
 | `content/` * | pages that only the site has, and `_content.gotmpl` files that make pages from data, such as the page of each function |
-| `data/` * | data for the layouts. `functions.json` and `themes.json` are written by `make generate`. `menu.toml` is the menu, `evidence.toml` the wording of the badges |
+| `data/` * | data for the layouts. `functions.json` and `themes.json` are written by `make generate`. `functions.json` also holds the "Read more" links of each function, from the headings and the code of the Reference pages. `menu.toml` is the menu, `evidence.toml` the wording of the badges |
 | `layouts/baseof.html` | the frame of every page |
 | `layouts/all.html` | a page made from one Markdown file, when its type has no layout |
 | `layouts/<type>/` | the layout of one page type, such as `function/`. For the pages below one address, use its path: `layouts/reference/functions/section.html` |

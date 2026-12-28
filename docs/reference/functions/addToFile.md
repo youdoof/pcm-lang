@@ -1,0 +1,9 @@
+# addToFile
+
+## Behavior
+
+**Documented:** `addToFile(file name,value1,...)` adds a line to a file and creates the file first if it does not exist. See the CALYPSO 2021 PCM manual, “PCM functions: File commands” (`addToFile`, p. 1-71).
+
+**Observed in CALYPSO:** `addToFile` created a fresh output file in the results directory and appended lines to it. The call returned without a dialog (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+
+For the folder that a bare file name leads to, see [Create, copy, and delete files from PCM](../pcm-files.md#create-copy-and-delete-files-from-pcm).

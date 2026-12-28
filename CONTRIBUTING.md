@@ -75,7 +75,7 @@ Tag a PCM script ` ```pcm `, the output of a tool ` ```text `, and a command ` `
 
 ## Say more about one function
 
-A function's row in `docs/reference/builtins.md` holds its call forms, description and notes. An example, or behavior that only this function has, goes in `docs/reference/functions/<name>.md`. The file is optional. It starts with `# <name>` and holds `## Example`, `## Behavior`, or both in that order. The docs site shows it on the function's page. `make verify` checks the form of these files and runs their scripts through both tools.
+A function's row in `docs/reference/builtins.md` holds its call forms, description and notes. An example, or behavior that only this function has, goes in `docs/reference/functions/<name>.md`. The file is optional. It starts with `# <name>` and holds `## Example`, `## Behavior`, or both in that order. Link the function's name in `builtins.md` to the file. The docs site shows it on the function's page. Behavior that several functions share stays on a topic page, such as `docs/reference/expressions.md`, and links to the functions. `make verify` checks the form of these files and runs their scripts through both tools.
 
 ## Add a page
 

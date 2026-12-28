@@ -20,6 +20,7 @@ type Function struct {
 	Citation    string
 	Status      Status
 	Notes       string
+	OwnFile     bool // the name links to the function's own file, functions/<name>.md
 }
 
 // FunctionKind says what a row of the functions page names. Most rows name a
@@ -66,6 +67,7 @@ var functionColumns = []string{"Name", "Call", "Description", "Category", "Manua
 
 var (
 	nameRe      = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	namedLinkRe = regexp.MustCompile("^\\[`([^`]+)`\\]\\(([^()]*)\\)$")
 	parameterRe = regexp.MustCompile(`^(?:([a-z][A-Za-z0-9]*)|\[([a-z][A-Za-z0-9]*)\])$`)
 	attributeRe = regexp.MustCompile(`^(\.[A-Za-z][A-Za-z0-9]*)?$`)
 )
@@ -116,7 +118,7 @@ func ParseFunctions(page string) ([]Function, error) {
 }
 
 func parseFunction(row Row) (Function, error) {
-	name, err := row.Code("Name")
+	name, ownFile, err := parseName(row)
 	if err != nil {
 		return Function{}, err
 	}
@@ -154,7 +156,22 @@ func parseFunction(row Row) (Function, error) {
 		Citation:    citation,
 		Status:      status,
 		Notes:       textOf(row.Cell("Notes")),
+		OwnFile:     ownFile,
 	}, nil
+}
+
+// parseName returns the name of a row, and whether it links to the function's
+// own file.
+func parseName(row Row) (name string, ownFile bool, err error) {
+	m := namedLinkRe.FindStringSubmatch(row.Cell("Name"))
+	if m == nil {
+		name, err = row.Code("Name")
+		return name, false, err
+	}
+	if want := "functions/" + m[1] + ".md"; m[2] != want {
+		return "", false, row.errorf("Name: want a link to %s, got %q", want, m[2])
+	}
+	return m[1], true, nil
 }
 
 // textOf returns the text of a cell, "" when it holds a dash.

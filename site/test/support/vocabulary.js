@@ -7,7 +7,8 @@ import { repoDir } from "./site.js";
 /**
  * Returns the rows of docs/reference/builtins.md that hold a name, in page
  * order. Each has the heading above its table as "group", and its cells by
- * column, such as row["Evidence status"]. "Name" is without its backticks.
+ * column, such as row["Evidence status"]. "Name" is without its backticks and
+ * the link to the function's own file.
  */
 export function vocabularyRows() {
   const rows = [];
@@ -24,7 +25,7 @@ export function vocabularyRows() {
       columns = cells;
     } else if (columns.includes("Name") && !cells[0].startsWith("---")) {
       const row = Object.fromEntries(columns.map((column, i) => [column, cells[i]]));
-      rows.push({ ...row, group, Name: row.Name.replaceAll("`", "") });
+      rows.push({ ...row, group, Name: row.Name.match(/`(\w+)`/)[1] });
     }
   }
   return rows;

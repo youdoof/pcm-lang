@@ -43,6 +43,22 @@ func TestParseFunctions(t *testing.T) {
 	}
 }
 
+// A function with a file of its own has a name that links to it, so that a
+// reader on GitHub finds it. The link is no part of the name.
+func TestParseFunctionsOwnFile(t *testing.T) {
+	linked := strings.Replace(functionsFixture, "| `len` |", "| [`len`](functions/len.md) |", 1)
+	got, err := ParseFunctions(linked)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Name != "len" || !got[0].OwnFile {
+		t.Errorf("linked row: Name = %q, OwnFile = %v, want len, true", got[0].Name, got[0].OwnFile)
+	}
+	if got[1].OwnFile {
+		t.Errorf("%s: OwnFile = true for a name without a link", got[1].Name)
+	}
+}
+
 func TestParseFunctionsCallNotation(t *testing.T) {
 	tests := []struct {
 		name, cell string
@@ -95,6 +111,8 @@ func TestParseFunctionsRejects(t *testing.T) {
 		{"a description nothing supports", "| `convert` | — | — |", "| `convert` | — | Converts. |", `line 14: Description: a row with status "Neither label" has none`},
 		{"a name with no code span", "| `len` |", "| len |", "line 13: Name: want one code span"},
 		{"a name that is no name", "| `len` |", "| `len()` |", `line 13: "len()" is not a name`},
+		{"a link to another function's file", "| `len` |", "| [`len`](functions/val.md) |", "line 13: Name: want a link to functions/len.md"},
+		{"a link without a code span", "| `len` |", "| [len](functions/len.md) |", "line 13: Name: want one code span"},
 		{"an empty category", "| String |", "|  |", "line 13: Category: the cell is empty"},
 		{"empty notes", "| A note. |", "|  |", "line 20: Notes: the cell is empty"},
 		{"a status", "| Documented |", "| Known |", `line 13: unknown evidence status "Known"`},
