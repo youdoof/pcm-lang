@@ -1,0 +1,14 @@
+{{- /*
+  Returns the index of the check names a guide explains, or nothing when it
+  explains none. A section explains a check when its first line is
+  "Check name: `name`". Its context is the HTML of the guide.
+*/ -}}
+{{- $index := "" -}}
+{{- $heading := `<h[2-6][^>]*\bid="([^"]*)"[^>]*>.*</h[2-6]>` -}}
+{{- range findRESubmatch (printf `%s\s*<p>Check name: <code>([^<]*)</code>` $heading) . -}}
+  {{- $index = printf "%s<li><a href=\"#%s\"><code>%s</code></a></li>\n" $index (index . 1) (index . 2) -}}
+{{- end -}}
+{{- with $index -}}
+  {{- $index = printf "<nav class=\"check-index\" aria-labelledby=\"check-index-title\">\n<p id=\"check-index-title\">Check names</p>\n<ul>\n%s</ul>\n</nav>" . -}}
+{{- end -}}
+{{- return $index -}}

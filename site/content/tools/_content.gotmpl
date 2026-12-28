@@ -1,0 +1,19 @@
+{{- /*
+  Makes the Notepad++ guide from editors/notepadpp/INSTALL.txt, the install
+  notes in the zip. They are plain text for a Windows editor, but their titles,
+  steps and lists are laid out as Markdown reads them. Three things are not:
+  characters that Markdown would take for its own, the list of files, which is
+  set in columns, and the version, which only the zip fills in.
+*/ -}}
+{{- $source := "editors/notepadpp/INSTALL.txt" -}}
+{{- with resources.Get "notepadpp/INSTALL.txt" -}}
+  {{- $text := replaceRE `\r\n` "\n" .Content -}}
+  {{- $text = replaceRE `(?m)^Version \d+\.\d+\.\d+\n\n` "" $text -}}
+  {{- $text = replaceRE "[\\\\`*_<\\[&]" `\$0` $text -}}
+  {{- /* "name   what it is" becomes a list item, its name as code. */ -}}
+  {{- $text = replaceRE `(?m)^([\w.-]+)(\\?)\\? {2,}` "- `$1$2`: " $text -}}
+  {{- $.AddPage (dict
+      "path" "notepadpp"
+      "content" (dict "mediaType" "text/markdown" "value" $text)
+      "params" (dict "source" $source)) -}}
+{{- end -}}

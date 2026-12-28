@@ -1,0 +1,10 @@
+{{- /* The guide of a tool, and the pages below it. The file holds the title. */ -}}
+{{ define "main" }}
+{{- $article := partial "article.html" . }}
+{{- $below := printf "</h1>\n%s" (partial "development-version.html" .) }}
+{{- $article = replaceRE `</h1>` $below $article 1 }}
+{{- with partial "check-index.html" $article }}
+{{- $article = replaceRE `<h2` (printf "%s\n<h2" .) $article 1 }}
+{{- end }}
+{{ $article | safeHTML }}
+{{ end }}
