@@ -3,22 +3,30 @@
 <!--
 Maintainers: `make check-docs` runs every example pair on this page against a
 fresh build and fails unless stdout matches the output block exactly. A pair
-is a column-0 ```text input block followed, with only whitespace between, by a
-```text block whose lines start with `job:`; the input runs as a file named
-`job`. Flags come from the name of the top-level section; the mapping lives in
-topLevelFlags in cmd/docscheck/examples.go. An example that needs other flags
-carries a marker line inside its heading section, before its blocks, such as:
+is a column-0 ```pcm block with a script, followed, with only whitespace
+between, by a ```text block whose lines start with `job:`; the script runs as a
+file named `job`. Flags come from the name of the top-level section; the
+mapping lives in topLevelFlags in cmd/docscheck/examples.go. An example that
+needs other flags carries a marker line inside its heading section, before its
+blocks, such as:
 
     <!- - docscheck-flags: -x - ->
 
-(written without the spaces inside the dashes). The marker sets the flags for
-the rest of that heading's section. Each input runs with CR LF line ends;
-an example that needs bare line feeds carries the marker
+(written, like the markers below, without the spaces inside the dashes). The
+marker sets the flags for the rest of that heading's section. Each script runs
+with CR LF line ends; an example that needs bare line feeds carries the marker
 
     <!- - docscheck-line-ends: lf - ->
 
-in its heading section, which runs the rest of that section's inputs as
+in its heading section, which runs the rest of that section's scripts as
 written, with LF line ends.
+
+Every script on this page, one in a list too, is tagged ```pcm, all output is
+tagged ```text, and commands go in ```sh blocks; any other tag fails. Text that
+is none of these, such as a file that is not PCM, goes in a ```text block with
+this marker right above it:
+
+    <!- - docscheck-not-a-script: the reason - ->
 -->
 
 `pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 without executing them. [Install it](install.md), then run it with one or more script paths, or `-` for standard input; add `--external-params`, `--extra-warnings`, or `--verbose` for the optional analyses. Run `pcm-lint --help` for the flags, the exit statuses, and a link to this guide at the release you run, and `pcm-lint --version` to print the version: the release tag, or `dev` for a local build.
@@ -98,7 +106,7 @@ CALYPSO ends a line only at a carriage return. A line feed with no carriage retu
 
 <!-- docscheck-line-ends: lf -->
 
-```text
+```pcm
 offset = 1
 scale = 2
 // result follows
@@ -123,7 +131,7 @@ Check name: `unclosed-block`
 
 A recognized block never reaches its closing keyword: an `if` without `endif`, a `for` without `next`, a `repeat` without `until`, a `selectCase` without `endSelect`.
 
-```text
+```pcm
 for bin = 1 to 3
     total = total + bin
 ```
@@ -138,7 +146,7 @@ Default because the block pairing is reliable: the check fires only when no clos
 
 Casing differs by block. The `if` block's words, `if`, `then`, `else` and `endif`, pair and split only in exact lower case. `for`, `next`, `repeat`, `until`, `selectCase`, `case`, `caseElse` and `endSelect` are recognized in any casing. A line that starts with `IF` or `If` is still an `if` header, but no `endif` closes it, so the linter reports its missing `endif` and names the casing:
 
-```text
+```pcm
 IF ready THEN
     total = 1
 ENDIF
@@ -153,7 +161,7 @@ The `ENDIF` line is the [miscased-`if`-word](#miscased-if-word-warning) warning.
 
 The `next` and `until` closers match by prefix, not by whole word: any line starting with `next` closes a `for`, and any line starting with `until` closes a `repeat`, even without a space after the keyword. This block is complete and draws no report:
 
-```text
+```pcm
 for bin = 1 to 3
     total = total + bin
 nextbin
@@ -163,7 +171,7 @@ That is deliberate: a line like `nextbin` counts as a closer for the linter, and
 
 A `repeat` has no one-line form. The `until` closes the loop only at the start of its own line, so an `until` written on the `repeat` line closes nothing, and the loop is missing its `until`:
 
-```text
+```pcm
 repeat pieces = 0 until pieces >= 3
 message(pieces)
 ```
@@ -181,7 +189,7 @@ Check name: `next-index-mismatch`
 
 The name after `next` differs from the index in the `for` header.
 
-```text
+```pcm
 for bin = 1 to 3
 next otherIndex
 ```
@@ -198,7 +206,7 @@ Check name: `malformed-next`
 
 A `for` block closes with a `next` line that does not name one index: a bare `next`, or a `next` line whose tail after the keyword is not a single index name — glued text, extra names, anything else. The documented closer is `next` followed by the loop's index name (`for_next`, pp. 1-125–1-126), so neither shape is the form the manual defines. Each message states the defect; the bare closer's also names the fate the build observation below recorded:
 
-```text
+```pcm
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 for i = 1 to 2
     total = total + i
@@ -209,7 +217,7 @@ next
 job:4: error: A bare next closes this for block, so the loop variable is lost and the run aborts. Name the loop index after next. [malformed-next]
 ```
 
-```text
+```pcm
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 for i = 1 to 2
     total = total + i
@@ -236,7 +244,7 @@ Check name: `zero-step`
 
 A `for` header carries the literal step value `0`:
 
-```text
+```pcm
 for bin = 2 to 8 step 0
     count = bin
 next bin
@@ -258,7 +266,7 @@ Check name: `reversed-for-range`
 
 A `for` header whose start and end are plain numbers, with the start above the end, and with no step or a plain positive one:
 
-```text
+```pcm
 for bin = 5 to 1
     count = bin
 next bin
@@ -282,7 +290,7 @@ Check name: `next-without-for`
 
 A `next` line appears where no `for` block is open: at the top level, or inside an `if`, `repeat` or `selectCase` body with no loop around it. A bare `next` and a `next` with any text after it draw the same error:
 
-```text
+```pcm
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 if ready then
     next
@@ -303,7 +311,7 @@ Check name: `loop-index-reassigned`
 
 The body of a `for` loop assigns the loop's own index:
 
-```text
+```pcm
 for i = 1 to 3
     i = 5
 next i
@@ -325,7 +333,7 @@ Check name: `for-header-split`
 
 The `for` header's split at the first `to` and the first `step` anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step the header writes:
 
-```text
+```pcm
 for i = 1 to maxSteps
     count = count + 1
 next i
@@ -345,7 +353,7 @@ Check name: `malformed-for-header`
 
 The header's split leaves a field that is not one expression: a value missing, text after the range, a second `step`, or no index name and `=` before the start value:
 
-```text
+```pcm
 for i = 1 to 5 x
 next i
 ```
@@ -354,7 +362,7 @@ next i
 job:1: error: The end value of this for header, 5 x, is not one expression. Write the header as for index = start to end, with an optional step increment. [malformed-for-header]
 ```
 
-```text
+```pcm
 for i = to 5
 next i
 ```
@@ -379,7 +387,7 @@ Check name: `malformed-condition`
 
 An `if` condition, an `until` condition, or a `selectCase` test is there but is not one expression: an operator with nothing on one side, a lone `not`, or two operands with no operator between them:
 
-```text
+```pcm
 if pieces > then
     pieces = 0
 endif
@@ -389,7 +397,7 @@ endif
 job:1: error: The condition of this if header, pieces >, is not one expression. Write the condition as one expression, such as count > 0. [malformed-condition]
 ```
 
-```text
+```pcm
 selectCase tool slot
 case 1
     message("one")
@@ -416,7 +424,7 @@ A header line that starts a block but is not a valid header of that block. Exact
 
 - an `if` line with text after its `then` — a statement, a literal, or anything else that is not a comment. A header without `then` is complete and stays silent: its condition is the rest of the line, and it pairs with `endif` like any `if` (see the [then-less header row](grammar.md#the-quirk-table)):
 
-  ```text
+  ```pcm
   if pieces >= 3 then pieces = 0
   endif
   ```
@@ -424,7 +432,7 @@ A header line that starts a block but is not a valid header of that block. Exact
 
 - an `if` whose header has no condition before `then` — the [first-`then` cut](grammar.md#the-quirk-table) left nothing to test, whether the header is a bare `if`, `if then`, or a `then`-led spelling cut at its first character (`if thenX == 1 then`):
 
-  ```text
+  ```pcm
   if then
   endif
   ```
@@ -432,14 +440,14 @@ A header line that starts a block but is not a valid header of that block. Exact
 
 - a `selectCase` with no test expression after it:
 
-  ```text
+  ```pcm
   selectCase
   ```
   → `job:1: error: The selectCase statement is missing its test expression. [malformed-block-header]`
 
 - an `until` on its own line, with nothing after it — the condition lives on the `until` line, and a bare `until` has none (outside any `repeat` the same line also draws the [stray-closer](#stray-or-wrong-kind-closer-error) error for closing no open block):
 
-  ```text
+  ```pcm
   until
   ```
   → `job:1: error: The until statement is missing its condition. [malformed-block-header]`
@@ -454,7 +462,7 @@ Check name: `text-after-block-word`
 
 An `else`, `endif`, or `repeat` line that carries text after its keyword. Each of the three words stands alone on its line in the documented form, so the text is outside it:
 
-```text
+```pcm
 if pieces == 0 then
     message("empty")
 else total = 0
@@ -484,7 +492,7 @@ Check name: `case-else-without-case`
 
 A `caseElse` branch runs but no `case` line precedes it in the same `selectCase` block.
 
-```text
+```pcm
 selectCase batchSize
     caseElse
         result = 0
@@ -508,7 +516,7 @@ A `selectCase` block whose case structure cannot run as written:
 
 - a `case` or `caseElse` branch written after the block's `caseElse` — it never runs as a branch, because `caseElse` runs when no case matched:
 
-  ```text
+  ```pcm
   selectCase batchSize
   caseElse
       result = 0
@@ -520,7 +528,7 @@ A `selectCase` block whose case structure cannot run as written:
 
 - a `caseElse` with text after it, or a `case` with no match list — the documented forms are `caseElse` alone and a `case` with at least one match:
 
-  ```text
+  ```pcm
   selectCase weight
   caseElse extra
   endSelect
@@ -529,7 +537,7 @@ A `selectCase` block whose case structure cannot run as written:
 
 - a statement written directly under `selectCase`, outside every case branch:
 
-  ```text
+  ```pcm
   selectCase size
       result = 0
   endSelect
@@ -538,7 +546,7 @@ A `selectCase` block whose case structure cannot run as written:
 
 - a selection whose `endSelect` arrives with no `case` line before it:
 
-  ```text
+  ```pcm
   selectCase batchSize
   caseElse
       result = 0
@@ -560,7 +568,7 @@ Check name: `reversed-case-range`
 
 A `case` range written from the higher value to the lower one:
 
-```text
+```pcm
 selectCase batchSize
 case 6 to 3
     result = 0
@@ -581,7 +589,7 @@ Check name: `duplicate-case-value`
 
 A literal value an earlier case in the same selection already matches:
 
-```text
+```pcm
 selectCase size
 case 1, 2
     result = 1
@@ -604,7 +612,7 @@ Check name: `case-comparison-without-is`
 
 A `case` match starts with a comparison operator, `<`, `>`, or `=`, but has no `is` before it:
 
-```text
+```pcm
 selectCase weight
 case >= 5
     result = 1
@@ -630,7 +638,7 @@ Check name: `quoted-comma-in-case`
 
 Quoted text in a `case` match list holds a comma:
 
-```text
+```pcm
 selectCase code
 case "a,b"
     result = 1
@@ -653,7 +661,7 @@ Check name: `stray-closer`
 
 A closer or branch keyword that closes no open block, or closes a block of another kind. The parsed nesting names both sides:
 
-```text
+```pcm
 if ready then
 for bin = 1 to 2
 endif
@@ -669,7 +677,7 @@ Once the `endif` has closed the `for`, no `for` is open, so the `next` closes no
 
 A closer with nothing open at all names itself instead:
 
-```text
+```pcm
 endif
 ```
 
@@ -681,7 +689,7 @@ The same check covers an `else` with no open `if`, a second `else` for one `if`,
 
 A closing or branch word followed by a lone `=` is a closer only while a block of its own kind is open. Otherwise the line is an ordinary assignment, and this check stays silent on it:
 
-```text
+```pcm
 until = 3
 if ready then
     case = 1
@@ -692,7 +700,7 @@ Neither line is a stray closer: no `repeat` is open at line 1 and no `selectCase
 
 An `until` with no open `repeat` closes no open block whether it is bare or carries a condition, and the bare shape is also the [malformed-header check](#malformed-block-header-error)'s fourth form — so that one line draws both findings:
 
-```text
+```pcm
 until
 ```
 
@@ -713,7 +721,7 @@ Check name: `elseif-line`
 
 A line that leads with `elseif`:
 
-```text
+```pcm
 if ready then
     pack = true
 elseif count > 1 then
@@ -735,7 +743,7 @@ Check name: `miscased-if-word`
 
 A word of the `if` block written in another case: an `EndIf` or `ENDIF`, an `Else` or `ELSE`, or a `Then` or `THEN` in an `if` header. The linter reads `if`, `then`, `else` and `endif` only in exact lower case, so each spelling misses what its author meant:
 
-```text
+```pcm
 if ready Then
     total = 1
 ELSE
@@ -766,7 +774,7 @@ Check name: `malformed-goto`
 
 A `goto` line that carries no destination, or more than one token after the keyword:
 
-```text
+```pcm
 goto
 ```
 
@@ -786,7 +794,7 @@ Check name: `unknown-label`
 
 A `goto` names a destination that no label in the script spells exactly. Matching includes case and leading zeros, so `goto Done` does not find `done:`, and `goto 020` does not find `20`:
 
-```text
+```pcm
 state = "Ready"
 goto packdone
 state = "Waiting"
@@ -812,7 +820,7 @@ Check name: `assignment-shaped-label`
 
 A jump label whose text holds an `=`. The line reads like an assignment, but it is a label, so it runs nothing and stores nothing. Both label forms count: one word before a final colon, as in `i=5:`, which is the label `i=5`, and one token with no blank in it that starts with a digit, as in `5KM=K*10`, which is one label kept whole:
 
-```text
+```pcm
 i=5:
 5KM=K*10
 goto j=2
@@ -836,7 +844,7 @@ Check name: `goto-into-block`
 
 A `goto` names a label that exists, but every label with that text sits inside a block the jump cannot reach:
 
-```text
+```pcm
 goto retry
 for i = 1 to 3
     retry:
@@ -862,7 +870,7 @@ Check name: `goto-repeated-label`
 
 A `goto` jumps back to a label written more than once at the top level, and the copy it lands on is not the nearest one:
 
-```text
+```pcm
 count = 0
 loop:
 count = count + 1
@@ -892,7 +900,7 @@ Check name: `goto-back-without-exit`
 
 A top-level `goto` jumps back to an earlier top-level label, and no other `goto` sits anywhere between the label and the jump:
 
-```text
+```pcm
 n = 0
 ready:
 n = n + 1
@@ -918,7 +926,7 @@ Check name: `goto-out-of-repeat`
 
 A `goto` inside a `repeat` body names a label that no line of that body can catch:
 
-```text
+```pcm
 n = 0
 repeat
     n = n + 1
@@ -945,7 +953,7 @@ Check name: `goto-back-in-loop-body`
 
 A `goto` inside a `for` or `repeat` body names a label that sits earlier in a loop body around it, and no label later in the same pass catches it:
 
-```text
+```pcm
 n = 0
 for i = 1 to 3
 again:
@@ -962,7 +970,7 @@ job:6: warning: This goto lands on the label again at line 3 only on the next pa
 
 A pending jump only looks forward through the running lines, so it never goes back within the pass. The rest of the body is skipped, the loop advances (a `for` steps its index; a `repeat` tests its `until` condition), and the next pass starts at the label. That happens on every pass that runs the jump. On the last pass no pass is left, so the jump leaves the loop still pending. The message names the loop whose body holds the label, and adds the last-pass sentences only when no label outside that loop body can catch the jump. A label with the same text at the top level, before or after the loop, counts as a catch:
 
-```text
+```pcm
 for i = 1 to 3
 again:
     goto again
@@ -986,7 +994,7 @@ Check name: `unclosed-function`
 
 A `defineFunctionStart` line opens a function definition that no later `defineFunctionEnd` line closes:
 
-```text
+```pcm
 defineFunctionStart("SUM")
 C = A + B
 ```
@@ -1007,7 +1015,7 @@ Check name: `function-end-in-block`
 
 A function definition's only later `defineFunctionEnd` sits inside a block the definition's body holds, such as an `if` or its `else` branch, a loop, or a case branch, instead of on the definition's own level:
 
-```text
+```pcm
 defineFunctionStart("HALF")
 if A > 0 then
     E = A / 2
@@ -1033,7 +1041,7 @@ Check name: `digit-led-target`
 
 An assignment target starts with a digit, which is not a valid parameter name. Both the plain target and the name before indexed-access brackets are checked. Whatever follows the first digit, the target is reported as written: letters as in `2offset`, a comma as in `2,5`, a period as in `2.5`, or a sign as in `2-offset`.
 
-```text
+```pcm
 2offset = 4
 ```
 
@@ -1041,7 +1049,7 @@ An assignment target starts with a digit, which is not a valid parameter name. B
 job:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
 ```
 
-```text
+```pcm
 2offset[i] = 4
 ```
 
@@ -1049,7 +1057,7 @@ job:1: error: The assignment target 2offset is not a valid parameter name; param
 job:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
 ```
 
-```text
+```pcm
 2,5 = 3
 ```
 
@@ -1067,7 +1075,7 @@ Check name: `digit-led-operand`
 
 An operand starts with a number that runs straight into a letter or an underscore, as in `2offset`, `2.5abc`, or `3_a`. A parameter name cannot start with a digit, and a number is digits with at most one decimal point, so the operand is neither. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, case parts included, and reports the first such operand on each line.
 
-```text
+```pcm
 total = 2offset + 1
 scale = 1e5
 if count > 3_a then
@@ -1091,7 +1099,7 @@ Check name: `two-name-target`
 
 Two names stand where one assignment target belongs, so the line assigns nothing.
 
-```text
+```pcm
 total count = 3
 ```
 
@@ -1109,7 +1117,7 @@ Check name: `multi-token-target`
 
 An assignment target starts with a digit and carries more tokens after it — for example a digit-leading name with a space and an expression on the right. Such a target is not one valid parameter name, so the line assigns nothing.
 
-```text
+```pcm
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 for k = 1 to 2
 5 KM = K * 10
@@ -1135,7 +1143,7 @@ Check name: `signed-target`
 
 An assignment target carries a `+` or a `-` outside its index brackets, as in `offset-1 = 3` or `-offset = 1`. In a value or a condition both characters are operators, so no later line can spell that name to read it back: `total = offset-1` reads `offset` minus `1`.
 
-```text
+```pcm
 offset-1 = 3
 -offset = 1
 ```
@@ -1157,7 +1165,7 @@ Check name: `first-equals-split`
 
 The linter splits a command line at its first `=` character, not at an operator token. A quote or an opening parenthesis before that `=` stops the split, and the whole line is one expression. The check reports each line where that cut differs from what the line spells:
 
-```text
+```pcm
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 pieces == 3
 pieces >= 3
@@ -1186,7 +1194,7 @@ Check name: `unterminated-string`
 
 A line's quotes do not close once its comment is cut.
 
-```text
+```pcm
 message("ready
 label = "A//B"
 ```
@@ -1208,7 +1216,7 @@ Check name: `quoted-boolean`
 
 The entire assigned value is the quoted word `true` or `false` (any casing), so the parameter holds text, not a Boolean.
 
-```text
+```pcm
 done = "true"
 ```
 
@@ -1226,7 +1234,7 @@ Check name: `single-equals-in-condition`
 
 A condition written with a single `=` — between `if` and `then`, or after `until` — does not compare. PCM compares with `<`, `>`, `<>`, `==`, `>=`, and `<=`; equality is `==`, and a single `=` marks assignment, which a condition cannot carry.
 
-```text
+```pcm
 if slotsPacked = 4 then
     packed = true
 endif
@@ -1246,7 +1254,7 @@ Check name: `non-boolean-condition`
 
 A condition that is one bare literal — a plain number or one quoted string — cannot be a Boolean test:
 
-```text
+```pcm
 if 3 then
 endif
 if "ready" then
@@ -1270,7 +1278,7 @@ Check name: `string-index`
 
 The brackets of an indexed access hold a quoted string instead of a number.
 
-```text
+```pcm
 offsets["4"] = 12
 ```
 
@@ -1286,7 +1294,7 @@ Check name: `fractional-index`
 
 The brackets of an indexed access hold a fractional number:
 
-```text
+```pcm
 PX[4.9] = 1
 ```
 
@@ -1304,7 +1312,7 @@ Check name: `malformed-value`
 
 An assignment's value slot holds nothing, or holds tokens that do not form one well-formed expression; a command line — a content line whose first word is no keyword — forms no expression at all:
 
-```text
+```pcm
 total = if ready then 2.
 ```
 
@@ -1312,7 +1320,7 @@ total = if ready then 2.
 job:1: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]
 ```
 
-```text
+```pcm
 total =
 ```
 
@@ -1320,7 +1328,7 @@ total =
 job:1: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign. [malformed-value]
 ```
 
-```text
+```pcm
 probe offset
 ```
 
@@ -1342,7 +1350,7 @@ Check name: `merged-operator`
 
 Two operator characters written together, with no space between them, read as one token, and only `**`, `==`, `<=`, `>=`, and `<>` are operators. Any other pair, such as `*-` in `2*-3`, `+-`, or a reversed `><`, `=<`, or `=>`, is a token that names no operator. The check reads the expression slots of every line: a command line's value and target index, an `if`, `until`, or `selectCase` condition, the `for` header's start, end, and step, and each part of a case match list.
 
-```text
+```pcm
 x = 2*-3
 if count >< limit then
 endif
@@ -1359,7 +1367,7 @@ A pair that ends in a minus asks for the signed operand in parentheses. A pair t
 
 On a command line, the `=` that separates the target from the value is not part of either expression, so a character written against it pairs with nothing. The check names the two shapes glued to that `=` instead: a compound assignment, which PCM does not have, and a value that starts with an operator.
 
-```text
+```pcm
 total += 1
 total =*2
 ```
@@ -1381,7 +1389,7 @@ Check name: `sign-after-operator`
 
 A minus or a plus that follows an operator has no operand before it. PCM reads a sign only at the start of a value, a condition, a `for` field, a case part, a group, or an argument, so a minus written after `>=`, after `**`, or after a spaced `-`, `*`, or `==` is a subtraction with nothing on its left, and a plus there is an addition with nothing on its left. The check reads the same expression slots as the [merged-operator](#merged-operator-characters-error) check, and reports the first such sign written on each line. The sign need not be the whole operand after the operator: in `total = 3 - -1 * 2` it starts the `*` run that the `-` takes, and it is reported the same way.
 
-```text
+```pcm
 x = a >= -1
 total = 2**-3
 if offset == -1 then
@@ -1410,7 +1418,7 @@ Check name: `decimal-comma`
 
 A number is written with a comma, such as `12,5` or `1,000`. An expression is cut into operands only at operator characters and at the logical words `and`, `or`, and `not`, so a comma stays inside the operand it is written in, unless it separates the arguments of a call. An operand that starts with a digit is a number, so one that holds a comma, even with a space after it as in `1, 5`, is a number written with a comma. The check reads the same slots as the [merged-operator](#merged-operator-characters-error) check: a command line's value and target index, an `if`, `until`, or `selectCase` condition, and the `for` header's start, end, and step.
 
-```text
+```pcm
 total = 12,5
 if count == 2,5 then
 endif
@@ -1433,7 +1441,7 @@ Check name: `unbalanced-group`
 
 A line ends with unclosed `(` or `[` groups: a closing parenthesis or bracket is missing.
 
-```text
+```pcm
 total = (count + 2 * 3
 ```
 
@@ -1443,7 +1451,7 @@ job:1: error: A closing parenthesis or bracket is missing on this line. Add it w
 
 A `)` or `]` that closes nothing is not an error. `count + 3)` draws no report by default; with `--extra-warnings` it is the [surplus-closer warning](#surplus-closer-warning):
 
-```text
+```pcm
 total = count + 3)
 ```
 
@@ -1459,7 +1467,7 @@ Check name: `quoted-open-parenthesis`
 
 Quoted text inside a parenthesis group or a call holds a `(` that the group never closes when the quoted characters are counted. The written line balances, because the linter reads quoted text as one token, but counted with the quoted `(`, the group's parentheses stay open to the end of the expression:
 
-```text
+```pcm
 message("a(b")
 x = 1 + len("(", "x")
 message(")(")
@@ -1483,7 +1491,7 @@ Check name: `quoted-bracket-in-group`
 
 Quoted text inside a parenthesis group, a call, or an index holds a bracket character of the group's own kind that the group does not pair. Counted with the quoted characters, the group closes somewhere else. A parenthesis group that the count never closes is the [quoted opening parenthesis](#quoted-opening-parenthesis-in-a-group-error) error instead; a square-bracket group stays here whether the count closes it early or never.
 
-```text
+```pcm
 message("a)")
 total = x[("a]")]
 ```
@@ -1507,7 +1515,7 @@ Check name: `surplus-closer`
 
 A closing parenthesis or bracket on the line closes nothing:
 
-```text
+```pcm
 total = count + 3)
 ```
 
@@ -1525,7 +1533,7 @@ Check name: `arithmetic-in-comparison`
 
 A comparison operator and a binary `+` or `-` share one parenthesis group on the line, with the arithmetic on the comparison's left. The left order is the one the manual's arithmetic reads, so it is only ambiguous to read:
 
-```text
+```pcm
 if count + 1 > 3 then
 endif
 ```
@@ -1546,7 +1554,7 @@ Check name: `operator-after-comparison`
 
 An operator takes a comparison's truth value, or an `and` or `or` result, on its left with no parentheses around it. The line reads from left to right, so the outer operator tests or adds that truth value. The check covers a comparison after a comparison, `and`, or `or`, and a `+` or `-` after a comparison, `and`, or `or`:
 
-```text
+```pcm
 if offset > 0 and ready > 0 then
 endif
 total = offset < limit + 1
@@ -1573,7 +1581,7 @@ Check name: `case-bound-operator`
 
 A case range's upper bound, and the text after `is`, go into the comparison the selection builds on the test, with no parentheses around them. A bound that holds an unparenthesized `+`, `-`, comparison, `and`, or `or` is read from left to right with that comparison, and a range's upper bound that starts with a minus follows the comparison's operator with no operand before it. The check reads each case part and reports the first such part on a line:
 
-```text
+```pcm
 selectCase r
 case 1 to n - 1
   r = 1
@@ -1605,7 +1613,7 @@ Check name: `not-after-operator`
 
 A `not` that follows a binary operator, `and`, or `or` does not start an operand. Negation reads only at the start of an expression or of a parenthesized group, so the `not` after an operator has nothing to negate. The check reads the same expression slots as the [comparison with a truth value](#comparison-with-a-truth-value-on-its-left-error) check, and reports the first such `not` on each line:
 
-```text
+```pcm
 if ready and not done then
 endif
 x = ready == not y
@@ -1630,7 +1638,7 @@ Check name: `not-before-operator`
 
 An ordering comparison or an arithmetic operator takes a `not` on its left with no parentheses around it. A `not` writes its negation onto the one operand after it, so `not offset > 0` negates `offset` first, and the `>` then compares that truth value with `0`. The check covers a `not` whose operand is the left side of `<`, `>`, `<=`, `>=`, `+`, `-`, `*`, `/`, or `**`:
 
-```text
+```pcm
 x = not offset > 0
 total = not count + 1
 x = not (offset > 0)
@@ -1654,7 +1662,7 @@ Check name: `not-before-comparison`
 
 A `not` writes its negation onto the one operand after it, so `not count == 1` negates `count` first and then tests the result for equality. The check reads the same slots and reports a `not` whose operand is the left side of `==` or `<>`:
 
-```text
+```pcm
 if not count == 1 then
 endif
 x = not offset <> limit
@@ -1678,7 +1686,7 @@ Check name: `glued-logical-word`
 
 An `and` or `or` is an operator only when a space comes before it. A word glued to the text on its left, such as a closing parenthesis, a closing bracket, a closing quote, or a tab, is not read as a logical word, so the text around it is not two operands. The check reads the same expression slots as the [`not` after an operator](#not-after-an-operator-error) check, and reports the first glued word on each line:
 
-```text
+```pcm
 if (a > 0)and(b > 0) then
 endif
 x = (a > 0) and(b > 0)
@@ -1702,7 +1710,7 @@ Check name: `second-index`
 
 A name takes one index in square brackets. A second bracket pair, as in `grid[1][2]`, does not make a two-level element. The check reads the same expression slots as the [glued logical word](#logical-word-glued-on-its-left-error) check, plus the assignment target, and reports the first such name on each line:
 
-```text
+```pcm
 grid[1][2] = 5
 x = grid[1][2] + 1
 x = grid[1] + grid[2]
@@ -1726,7 +1734,7 @@ Check name: `index-after-call`
 
 An index applies to a name, not to the result of a call. A bracket pair written right after a call's closing parenthesis, as in `max(a, b)[1]`, is not an index into what the call returns. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such call on each line:
 
-```text
+```pcm
 x = max(a, b)[1]
 if list(5, 6)[1] > 0 then
 endif
@@ -1751,7 +1759,7 @@ Check name: `text-in-arithmetic`
 
 Quoted text is text, not a number. Of the arithmetic operators, only `+` takes text, and it joins the two sides as text. A `-`, `*`, `/`, or `**` with a text operand has nothing to compute with. A leading minus counts, since it subtracts its operand from zero. A `+` with text on either side gives text, so arithmetic written after the join, as in `"Count: " + n - 1`, has a text operand too: the line groups from left to right, and the join comes first. A leading `+` directly before quoted text, as the whole of a slot or the whole of a call's argument, is the check's second shape: it gives neither the number nor the text. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such shape on each line:
 
-```text
+```pcm
 label = "Count: " + n - 1
 total = "5" * 2
 label = "Count: " + (n - 1)
@@ -1779,7 +1787,7 @@ Check name: `number-spelling`
 
 A PCM number is digits with at most one decimal point. Two other spellings come apart inside a longer expression. A signed exponent such as `1e-5` is split at its sign, so the line holds `1e`, the `-`, and `5`, not one small number. A number that starts with its decimal point, such as `.5`, is no number at all. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such spelling on each line:
 
-```text
+```pcm
 tolerance = 1e-5 + offset
 tolerance = 1e-5
 half = .5 + offset
@@ -1805,7 +1813,7 @@ Check name: `unknown-function`
 
 A call names no function in the builtin catalog. The name is compared exactly as written, so a misspelled name, a name from another tool, and a word that is not a function all count:
 
-```text
+```pcm
 total = nosuch(1)
 area = sqared(2)
 both = and(ready, done)
@@ -1821,7 +1829,7 @@ job:3: error: and is a logical operator, not a PCM function name. Write it betwe
 
 The catalog is the [built-in functions page](reference/builtins.md): the linter's table is generated from it. Where that page records a name as easily taken for a function, the message says why and names the fix: the manual's spelling `calculatePointOnHelx` names `calculatePointOnHelix`; the DMIS preprocessor names `error`, `P1`, `setProbe`, and `sqared` (with `squared` for the last); `defineCFAttribute`, which is listed outside the function tables; and `and` or `or` in any case. A name the script defines with a quoted literal, as in `defineFunctionStart("SUM")`, draws its own message wherever the direct call stands in the script:
 
-```text
+```pcm
 defineFunctionStart("SUM")
 C = A + B
 defineFunctionEnd(C)
@@ -1844,7 +1852,7 @@ Check name: `miscased-function`
 
 A call spells a catalog function in another case:
 
-```text
+```pcm
 angle = SIN(0)
 if Sqrt(total) > 1 then
 endif
@@ -1871,7 +1879,7 @@ Check name: `case-twin-name`
 
 A name differs only in case from an earlier one in the script, so the two spellings define separate parameters.
 
-```text
+```pcm
 result = 1
 RESULT = 2
 ```
@@ -1890,7 +1898,7 @@ Check name: `mixed-and-or`
 
 `and` and `or` share one parenthesis group in a condition.
 
-```text
+```pcm
 if ready and (count > 0) or (pieces > 2) then
 endif
 ```
@@ -1911,7 +1919,7 @@ Check name: `chained-power`
 
 Two `**` operators share one parenthesis group, separated only by operands.
 
-```text
+```pcm
 area = 2**3**2
 ```
 
@@ -1929,7 +1937,7 @@ Check name: `keyword-prefix-name`
 
 An assignment target's name starts with the spelling of a statement keyword:
 
-```text
+```pcm
 nextRun = 1
 ```
 
@@ -1947,7 +1955,7 @@ Check name: `keyword-as-name`
 
 A line that leads with a keyword followed by `=`. Only `if`, `for`, `repeat`, `goto`, and `selectCase` begin a statement, so a line that leads with one of them followed by `=` is read as that statement, not an assignment:
 
-```text
+```pcm
 goto = 1
 ```
 
@@ -1958,7 +1966,7 @@ job:1: warning: This line is read as the goto statement, not an assignment to a 
 
 The closing and branch words `else`, `endif`, `next`, `until`, `case`, `caseElse`, and `endSelect` are keywords only while a block of their own kind is open. `else` and `endif` are keywords only in lower case, so `ENDIF = 1` is an assignment everywhere and draws no statement reading. Inside that block the line keeps the keyword reading and draws the same statement warning. With no such block open, at the top level or inside a block of another kind, the line is an ordinary assignment, and the warning names the block in which it would change meaning:
 
-```text
+```pcm
 case = 1
 repeat
     tries = 1
@@ -1983,7 +1991,7 @@ Check name: `external-parameter-read`
 
 Pass `-e` or `--external-params` and the linter also runs the advisory: it reads each line for bare names the script has not yet assigned on the paths reaching that line — external parameters (see [Vocabulary](#vocabulary)) — and reports one **advisory** per read:
 
-```text
+```pcm
 total = total + 1
 ```
 
@@ -2005,7 +2013,7 @@ The advisory follows the documented flow of the script:
 
 A read with a literal index — `PX[9]` — is checked like any other read, against the indexed names the script has assigned by that line. A literal index is one number, optionally negated. A write to `PX[2]` registers the key `PX[2]`, and a read of another element under the same base with no matching write draws the ordinary advisory, naming the indexed text exactly as written:
 
-```text
+```pcm
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 PX[2] = 5
 x = PX[9]
@@ -2020,7 +2028,7 @@ The read of `PX[2]` on the last line stays quiet — the write registered that k
 
 **Linter-only:** the advisory keys an element by its index rounded down to an integer, so `PX[2.0]`, `PX[02]` and `PX[2.9]` all name the element `PX[2]`, and `PX[-0.5]` names `PX[-1]`. A write under one spelling quiets a read under another:
 
-```text
+```pcm
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 PX[02] = 5
 x = PX[2]
@@ -2035,7 +2043,7 @@ The read on line 3 is silent; line 4 draws only the [fractional-index](#fraction
 
 An indexed read whose brackets hold an expression — `counts[slot]` — cannot be resolved to a key, so the read itself is not reported; the read of the base name without its index is likewise not a bare read. The statement's own bare reads still report, and coverage continues past the statement:
 
-```text
+```pcm
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
 counts[2] = 1
 x = counts[slot]
@@ -2053,7 +2061,7 @@ job:4: advisory: This script may read after before assigning it. Check that a va
 
 The advisory is honest about its limits and reports one note per statement it could not check, printed in line order after the file's findings:
 
-```text
+```pcm
 a = 1
 brokenLine =
 message(after)
@@ -2073,7 +2081,7 @@ Two further note forms exist:
 
 - A `for` loop whose header the linter's split cuts before the start value can be read is not checked as a loop body, and the note says so in the linter's own terms — it makes no claim about what CALYPSO does with such a header. The note names the cut: an index name that starts with `to` (`for tool = 2 to 8`) or a start name that does (`for i = total to 5`) leaves the start value empty; a `to` later in the index name (`for stop = 1 to 5`) leaves the header's `=` in the end value; a `step` before the first `to` (`for stepLimit = 1 to 5`) leaves no end value; and a `to` inside a quoted start value cuts the quotes. The header also draws the default [`for`-header split](#for-header-split-warning) warning:
 
-  ```text
+  ```pcm
   for tool = 2 to 8
       count = tool + 1
   next tool
@@ -2094,7 +2102,7 @@ Behind its own flag because the advisory is an analysis mode, not a noise dial: 
 
 Pass `-v` or `--verbose` and the linter reports after each file's findings what the parse recognized, so a silent run can be told apart from a run that found nothing. The notes never change a finding, its order, or the exit status; without the flag the output is unchanged, byte for byte. The flag combines freely with `--external-params` and `--extra-warnings`; the advisory's notes come first, the coverage notes after them.
 
-```text
+```pcm
 if ready then
     message("unclosed
 endif
@@ -2110,7 +2118,7 @@ job: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.
 - The second note pairs the blocks the parse recognized, by kind: `if`/`endif`, `for`/`next`, `repeat`/`until`, and `selectCase`/`endSelect`. An opening whose terminator is missing is reported by the default check and is not counted as paired.
 - A third note appears only when the walk dropped openings as uncertain — crossed closers, malformed headers, and the openings they poison count once each. The [stray-or-wrong-kind-closer check](#stray-or-wrong-kind-closer-error) reports the crossing the drop would otherwise hide:
 
-  ```text
+  ```pcm
   if a then
   for b = 1 to 2
   endif
@@ -2120,6 +2128,7 @@ job: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.
 
 On a non-empty file where the parse recognized no block boundary, no jump label, no statement keyword, no assignment target, and nothing that parses as a statement, one further note says so:
 
+<!-- docscheck-not-a-script: a file that is not PCM -->
 ```text
 Dear colleague,
 Please review the attached report.

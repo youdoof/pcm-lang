@@ -18,7 +18,7 @@ To see how the spelling affects lookup, use **Compute** on these two lines toget
 <!-- docscheck-expect: 2: warning [case-twin-name] -->
 <!-- docscheck-expect: 2: warning [keyword-prefix-name] -->
 
-```text
+```pcm
 caseProbe = 1
 caseprobe = 2
 ```
@@ -31,7 +31,7 @@ Then select only the expression `caseProbe+10*caseprobe` and use **Compute** aga
 
 For example, select the following assignments together and use **Compute** in the same idle scratch-plan PCM editor:
 
-```text
+```pcm
 offsets[1] = 8
 slot = 4
 offsets[slot] = 12

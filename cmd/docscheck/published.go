@@ -23,7 +23,8 @@ import (
 // check name. A block with several findings carries one marker for each. The
 // second does the same for a script file in the page's directory, and may
 // stand anywhere in the page. The third, with its reason, takes the block
-// right below out of the check: output, a template, or a command.
+// right below out of the check: output, a template, or a command. The linter
+// guide uses the third too, for text that is neither a script nor output.
 var (
 	expectRe     = regexp.MustCompile(`^<!-- docscheck-expect(?: ([^\s:]+\.para))?: (\d+): (error|warning|advisory) \[([a-z-]+)\] -->$`)
 	notAScriptRe = regexp.MustCompile(`^<!-- docscheck-not-a-script: \S.* -->$`)
@@ -87,7 +88,7 @@ type publishedScript struct {
 }
 
 // checkPublished checks every script under the directories roots: each .para
-// file, and each ```text block of a Markdown page. pcm-fmt must leave it
+// file, and each ```pcm block of a Markdown page. pcm-fmt must leave it
 // unchanged with no note but those its markers account for (see checkNotes), and
 // pcm-lint must report exactly the findings its markers name. A file or a code
 // block that cannot be read as either is a failure, never skipped. It returns
@@ -157,7 +158,7 @@ func pageScripts(page, doc string, files map[string]*publishedScript) (scripts [
 	problem := func(line int, format string, args ...any) {
 		problems = append(problems, fmt.Sprintf("%s:%d: ", page, line)+fmt.Sprintf(format, args...))
 	}
-	const unreadable = "a code block docscheck cannot read: start it at column 0 with ```text and end it with ```"
+	const unreadable = "a code block docscheck cannot read: start it at column 0 with ```pcm and end it with ```"
 	lines := strings.Split(strings.ReplaceAll(doc, "\r\n", "\n"), "\n")
 	blocks := codeBlocks(doc)
 
@@ -242,8 +243,8 @@ func readBlock(page string, block codeBlock, lines []string, markers []int) (*pu
 		return nil, &blockProblem{markers[len(markers)-1], "a block marked docscheck-not-a-script cannot expect a finding"}
 	case notAScript:
 		return nil, nil
-	case block.Tag != "text":
-		return nil, &blockProblem{block.Line, "cannot tell whether this code block is a script: tag a script ```text, or mark the block docscheck-not-a-script with the reason"}
+	case block.Tag != "pcm":
+		return nil, &blockProblem{block.Line, "cannot tell whether this code block is a script: tag a script ```pcm, or mark the block docscheck-not-a-script with the reason"}
 	}
 	return script, nil
 }

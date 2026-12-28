@@ -44,7 +44,7 @@ func publish(t *testing.T, files map[string]string) string {
 	return root
 }
 
-func fence(body string) string { return "```text\n" + body + "```\n" }
+func fence(body string) string { return "```pcm\n" + body + "```\n" }
 
 const (
 	clean       = "total = 1\r\n"
@@ -134,22 +134,23 @@ func TestPublishedExamples(t *testing.T) {
 		{"a marker of the guides", map[string]string{"a.md": "<!-- docscheck-flags: -x -->\n" + fence("total = 1\n")},
 			[]string{"a.md:1: malformed marker"}},
 
-		{"another fence tag", map[string]string{"a.md": "```pcm\ntotal = 1\n```\n"}, []string{"a.md:1: cannot tell whether this code block"}},
+		{"a script tagged text", map[string]string{"a.md": "```text\ntotal = 1\n```\n"}, []string{"a.md:1: cannot tell whether this code block"}},
 		{"a script tagged as a command", map[string]string{"a.md": "```sh\ntotal=1\n```\n"}, []string{"a.md:1: cannot tell whether this code block"}},
 		{"no fence tag", map[string]string{"a.md": "```\ntotal = 1\n```\n"}, []string{"a.md:1: cannot tell whether this code block"}},
 		{"another fence tag, marked", map[string]string{"a.para": clean, "a.md": "<!-- docscheck-not-a-script: output -->\n```json\n{}\n```\n"}, nil},
-		{"a fence in a list", map[string]string{"a.md": "- item:\n\n  ```text\n  total=1\n  ```\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
-		{"a fence on a list item's line", map[string]string{"a.md": "1. ```text\n   total=1\n   ```\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
-		{"a fence in a quotation", map[string]string{"a.md": "> ```text\n> total=1\n> ```\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
-		{"a tilde fence", map[string]string{"a.md": "~~~text\ntotal=1\n~~~\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
+		{"output, marked", map[string]string{"a.para": clean, "a.md": "<!-- docscheck-not-a-script: output -->\n```text\njob:1: error: x.\n```\n"}, nil},
+		{"a fence in a list", map[string]string{"a.md": "- item:\n\n  ```pcm\n  total=1\n  ```\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
+		{"a fence on a list item's line", map[string]string{"a.md": "1. ```pcm\n   total=1\n   ```\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
+		{"a fence in a quotation", map[string]string{"a.md": "> ```pcm\n> total=1\n> ```\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
+		{"a tilde fence", map[string]string{"a.md": "~~~pcm\ntotal=1\n~~~\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
 		{"an indented code block", map[string]string{"a.md": "Prose:\n\n    total=1\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
 		{"an indented code block after a heading", map[string]string{"a.md": "# A\n    total=1\n"}, []string{"a.md:2: a code block docscheck cannot read"}},
 		{"an indented code block after a fence", map[string]string{"a.md": fence("total = 1\n") + "\ttotal=1\n"}, []string{"a.md:4: a code block docscheck cannot read"}},
 		{"an indented line in a paragraph", map[string]string{"a.para": clean, "a.md": "- Some prose\n    that goes on.\n"}, nil},
 		{"an HTML code block in capitals", map[string]string{"a.md": "<PRE>total=1</PRE>\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
 		{"an HTML code block", map[string]string{"a.md": "<pre>total=1</pre>\n"}, []string{"a.md:1: a code block docscheck cannot read"}},
-		{"a fence never closed", map[string]string{"a.md": "# A\n\n```text\ntotal = 1\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
-		{"a longer closing fence", map[string]string{"a.md": fence("total = 1\n") + "\n```text\ntotal = 1\n````\n"}, []string{"a.md:5: a code block docscheck cannot read"}},
+		{"a fence never closed", map[string]string{"a.md": "# A\n\n```pcm\ntotal = 1\n"}, []string{"a.md:3: a code block docscheck cannot read"}},
+		{"a longer closing fence", map[string]string{"a.md": fence("total = 1\n") + "\n```pcm\ntotal = 1\n````\n"}, []string{"a.md:5: a code block docscheck cannot read"}},
 
 		{"a file of another type", map[string]string{"a.para": clean, "b.pcm": clean}, []string{"b.pcm: neither a .para script nor a .md page"}},
 		{"no script at all", map[string]string{"a.md": "# A\n"}, []string{": no script to check"}},
