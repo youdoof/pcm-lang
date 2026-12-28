@@ -21,7 +21,7 @@ and this one runs the section's scripts as written, with LF line ends:
 blocks. Any other block fails the check, so every script here is one that runs.
 -->
 
-`pcm-fmt` formats the whitespace of PCM scripts for ZEISS CALYPSO 2021: the indentation, the spaces inside a line, and the spaces at its end. It changes nothing else, and it leaves whitespace alone wherever there is reason to think a space may change what the script does. [Download it](../README.md#download) for Windows or Linux; it comes with every release from v1.1.0 on, next to `pcm-lint`.
+`pcm-fmt` formats the whitespace of PCM scripts for ZEISS CALYPSO 2021: the indentation, the spaces inside a line, and the spaces at its end. It changes nothing else, and it leaves whitespace alone wherever there is reason to think a space may change what the script does. [Download it](install.md) for Windows or Linux; it comes with every release from v1.1.0 on, next to `pcm-lint`.
 
 ```text
 if ready==1 then

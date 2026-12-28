@@ -14,50 +14,16 @@ You can read the reference and copy the examples without CALYPSO installed. The 
 
 `pcm-lint` checks scripts for ZEISS CALYPSO 2021 without executing them. Its
 companion [`pcm-fmt`](#pcm-formatter) formats their whitespace. Both run
-on Windows and Linux, each on Intel or AMD 64-bit processors (`amd64`)
-and on ARM ones (`arm64`). Put the executable in a folder you can write to and
-run it from that folder. It needs no installer, administrator rights, `PATH`
-change, separate runtime, or CALYPSO.
+on Windows and Linux, each on Intel or AMD processors and on ARM ones, and need
+no installer, administrator rights or CALYPSO.
 
 ### Download
 
-Get the latest version from the
-[releases page](https://github.com/youdoof/pcm-lang/releases/latest) and take the
-archive of the tool you want for your system:
+[Install pcm-lint and pcm-fmt](docs/install.md) shows which file to download, how
+to unpack it, and the first run on Windows and Linux.
 
-| System | Processor | Linter | Formatter |
-| --- | --- | --- | --- |
-| Windows | Intel or AMD | `pcm-lint-windows-amd64.zip` | `pcm-fmt-windows-amd64.zip` |
-| Windows | ARM | `pcm-lint-windows-arm64.zip` | `pcm-fmt-windows-arm64.zip` |
-| Linux | Intel or AMD | `pcm-lint-linux-amd64.tar.gz` | `pcm-fmt-linux-amd64.tar.gz` |
-| Linux | ARM | `pcm-lint-linux-arm64.tar.gz` | `pcm-fmt-linux-arm64.tar.gz` |
+### Use
 
-Each archive holds only the executable; `SHA256SUMS.txt` on the release lets you
-verify the download. On Windows, right-click the `.zip` and choose "Extract All".
-On Linux, unpack the `.tar.gz` in a terminal, which keeps the program executable:
-
-```sh
-tar -xzf pcm-lint-linux-amd64.tar.gz
-```
-
-The programs are built by GitHub Actions from the tagged source and are not
-signed by a registered publisher, so Windows SmartScreen may warn on the first
-run. If you trust the download, choose "More info" → "Run anyway".
-
-Then check a script:
-
-```powershell
-.\pcm-lint.exe --external-params "C:\PCM jobs\setup.para" "C:\PCM jobs\probe.txt"
-$LASTEXITCODE
-```
-
-```sh
-./pcm-lint --external-params "./PCM jobs/setup.para" "./PCM jobs/probe.txt"
-echo $?
-```
-
-Run `./pcm-lint --version` to see which release you have; it prints the
-release tag, such as `pcm-lint v0.4.0`, or `pcm-lint dev` for a local build.
 Run `./pcm-lint --help` for the flags, the exit statuses, and a link to the
 linter guide for that release; the guide, not `--help`, explains the checks.
 The guide's [Compatibility section](docs/lint.md#compatibility) says what can change between releases.
@@ -160,21 +126,7 @@ if ready == 1 then
 endif
 ```
 
-[Download](#download) it like the linter. Then see which files would change, and
-rewrite them:
-
-```powershell
-.\pcm-fmt.exe --check "C:\PCM jobs\setup.para" "C:\PCM jobs\probe.txt"
-.\pcm-fmt.exe --write "C:\PCM jobs\setup.para" "C:\PCM jobs\probe.txt"
-```
-
-```sh
-./pcm-fmt --check "./PCM jobs/setup.para" "./PCM jobs/probe.txt"
-./pcm-fmt --write "./PCM jobs/setup.para" "./PCM jobs/probe.txt"
-```
-
-With neither option it takes one file, prints the formatted script and leaves
-the file as it is. The [formatter guide](docs/fmt.md) covers the style, the places
+[Install it](docs/install.md) like the linter. The [formatter guide](docs/fmt.md) covers the style, the places
 it never touches and why, the options and the exit statuses. Both tools share one
 version number.
 
@@ -188,10 +140,8 @@ underlines what [`pcm-lint`](#pcm-linter) finds as you type. It also formats
 scripts with [`pcm-fmt`](#pcm-formatter). The extension includes both tools, for
 Windows and Linux, so you need no other download.
 
-To install it, open the Extensions view (Ctrl+Shift+X), choose "Install from
-VSIX..." in its "..." menu, and pick the downloaded file. To update, install the
-newer file the same way, then close VS Code and open it again. The extension is
-not in the VS Code Marketplace.
+The extension is not in the VS Code Marketplace. Its guide shows
+[how to install and update it](editors/vscode/README.md#install-from-a-vsix-file).
 
 Files that end in `.para` or `_pcm.txt` count as PCM. The extension's
 [guide](editors/vscode/README.md) covers other `.txt` files, the settings,
@@ -223,15 +173,8 @@ the version number of the tools, but not their
 [releases page](https://github.com/youdoof/pcm-lang/releases/latest) adds PCM to
 [Pygments](https://pygments.org/), the highlighter behind many Python
 documentation tools. `X.Y.Z` is the version of the release. You need Python 3.9 or
-later. Install the downloaded file, then colour a script in the terminal:
-
-```sh
-pip install pygments_pcm-X.Y.Z-py3-none-any.whl
-pygmentize -l pcm setup.para
-```
-
-The package is not on PyPI, so `pip` needs the file. Its
-[guide](lexers/pygments/README.md) covers web pages, the `pcm-light` and `pcm-dark`
+later. The package is not on PyPI, so `pip` needs the file. Its
+[guide](lexers/pygments/README.md) covers installing it, web pages, the `pcm-light` and `pcm-dark`
 styles, and which file names count as PCM. Like the Notepad++ files, it does not
 check a script and is outside the tools' compatibility promise.
 
