@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -27,8 +28,8 @@ const sourceManifest = `{
 // target is a platform of the fixture package.
 type target struct{ goos, goarch, exe string }
 
-func (p target) path() string {
-	return fmt.Sprintf("extension/bin/%s-%s/pcm-lint%s", p.goos, p.goarch, p.exe)
+func (p target) path(tool string) string {
+	return fmt.Sprintf("extension/bin/%s-%s/%s%s", p.goos, p.goarch, tool, p.exe)
 }
 
 func (p target) json() string {
@@ -45,11 +46,11 @@ func targets() (host, other target) {
 	return linux, windows
 }
 
-// build compiles pcm-lint for a platform, stamped with a version.
-func build(t *testing.T, p target, version string) string {
+// build compiles a tool for a platform, stamped with a version.
+func build(t *testing.T, tool string, p target, version string) string {
 	t.Helper()
 	out := filepath.Join(t.TempDir(), "program")
-	cmd := exec.Command("go", "build", "-ldflags", "-s -w -X main.version="+version, "-o", out, "../pcm-lint")
+	cmd := exec.Command("go", "build", "-ldflags", "-s -w -X main.version="+version, "-o", out, "../"+tool)
 	cmd.Env = append(os.Environ(), "GOOS="+p.goos, "GOARCH="+p.goarch, "CGO_ENABLED=0")
 	if output, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("%v: %s", err, output)
@@ -118,20 +119,24 @@ func checkFiles(t *testing.T, dir string, files map[string]entry) (status int, s
 
 func TestPackage(t *testing.T) {
 	host, other := targets()
-	hostProgram, otherProgram := build(t, host, "v1.2.3"), build(t, other, "v1.2.3")
-	stale := build(t, host, "v1.2.2")
-	linux := host.path()
+	linux := host
 	if other.goos == "linux" {
-		linux = other.path()
+		linux = other
+	}
+	tools := []string{"pcm-lint", "pcm-fmt"}
+	programs := map[string]entry{}
+	for _, tool := range tools {
+		for _, p := range []target{host, other} {
+			programs[p.path(tool)] = entry{build(t, tool, p, "v1.2.3"), 0o755}
+		}
 	}
 
 	// complete is a sound package. Each case below changes one thing in it.
 	complete := func() map[string]entry {
 		files := map[string]entry{
 			"extension/package.json": {strings.Replace(sourceManifest, "0.0.0", "1.2.3", 1), 0o644},
-			host.path():              {hostProgram, 0o755},
-			other.path():             {otherProgram, 0o755},
 		}
+		maps.Copy(files, programs)
 		for _, name := range []string{
 			"[Content_Types].xml",
 			"extension.vsixmanifest",
@@ -155,28 +160,37 @@ func TestPackage(t *testing.T) {
 	with := func(name, content string, mode os.FileMode) func(map[string]entry) {
 		return func(files map[string]entry) { files[name] = entry{content, mode} }
 	}
-	cases := []struct {
+	type testCase struct {
 		name   string
 		change func(map[string]entry)
 		want   string // the one fault reported; "" for a sound package
-	}{
+	}
+	cases := []testCase{
 		{"complete", func(map[string]entry) {}, ""},
 		{"README missing", without("extension/readme.md"), "missing: extension/readme.md"},
-		{"program missing", without(other.path()), "missing: " + other.path()},
 		{"licence missing", without("extension/LICENSE.txt"), "missing: extension/LICENSE.txt"},
 		{"snippets missing", without("extension/snippets/pcm.json"), "missing: extension/snippets/pcm.json"},
 		{"module missing", without("extension/out/src/vocabulary.js"), "missing: extension/out/src/vocabulary.js"},
 		{"a test included", with("extension/out/test/grammar.test.js", "", 0o644), "unexpected: extension/out/test/grammar.test.js"},
 		{"icon source included", with("extension/images/icon.svg", "", 0o644), "unexpected: extension/images/icon.svg"},
-		{"not executable", func(files map[string]entry) { files[linux] = entry{files[linux].content, 0o644} },
-			linux + ": not executable"},
-		{"program of another system", with(other.path(), hostProgram, 0o755),
-			fmt.Sprintf("%s: built for %s/%s", other.path(), host.goos, host.goarch)},
-		{"not a program", with(other.path(), "text", 0o755), other.path() + ": not a Go program"},
-		{"another stamp", with(host.path(), stale, 0o755),
-			host.path() + `: --version prints "pcm-lint v1.2.2", want "pcm-lint v1.2.3"`},
 		{"placeholder version", with("extension/package.json", sourceManifest, 0o644),
 			`extension/package.json: version "0.0.0", want "1.2.3"`},
+	}
+	for i, tool := range tools {
+		onHost, onOther, onLinux := host.path(tool), other.path(tool), linux.path(tool)
+		otherTool := tools[1-i]
+		cases = append(cases,
+			testCase{tool + " missing", without(onOther), "missing: " + onOther},
+			testCase{tool + " not executable", with(onLinux, programs[onLinux].content, 0o644),
+				onLinux + ": not executable"},
+			testCase{tool + " of another system", with(onOther, programs[onHost].content, 0o755),
+				fmt.Sprintf("%s: built for %s/%s", onOther, host.goos, host.goarch)},
+			testCase{tool + " not a program", with(onOther, "text", 0o755), onOther + ": not a Go program"},
+			testCase{tool + " with another stamp", with(onHost, build(t, tool, host, "v1.2.2"), 0o755),
+				fmt.Sprintf(`%s: --version prints "%s v1.2.2", want "%s v1.2.3"`, onHost, tool, tool)},
+			testCase{otherTool + " in place of " + tool, with(onOther, programs[other.path(otherTool)].content, 0o755),
+				onOther + ": is " + otherTool},
+		)
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
