@@ -13,4 +13,5 @@ test("the program the manifest names starts, and completion works when pcm-lint 
   await eventually(() => assert.equal(editor.warnings.length, 1));
   const items = (await editor.completions(document)) as { label: unknown }[];
   assert.ok(items.some(({ label }) => label === "endif"));
+  assert.equal(editor.formats(), "pcm");
 });

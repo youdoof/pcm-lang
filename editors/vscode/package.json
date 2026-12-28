@@ -85,6 +85,13 @@
           "scope": "machine",
           "order": 4,
           "markdownDescription": "Full path of the `pcm-lint` program to run. Leave it empty to run the one included in the extension."
+        },
+        "pcm.format.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "order": 5,
+          "markdownDescription": "Full path of the `pcm-fmt` program that formats PCM scripts. Leave it empty to run the one included in the extension."
         }
       }
     },

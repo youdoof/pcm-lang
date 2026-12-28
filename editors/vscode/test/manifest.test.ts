@@ -40,8 +40,9 @@ test("the extension works in Restricted Mode", () => {
   assert.equal(manifest.capabilities.untrustedWorkspaces.supported, true);
 });
 
-test("a project folder cannot choose the linter's program", () => {
+test("a project folder cannot choose the programs", () => {
   assert.equal(manifest.contributes.configuration.properties["pcm.lint.path"].scope, "machine");
+  assert.equal(manifest.contributes.configuration.properties["pcm.format.path"].scope, "machine");
 });
 
 // The user's own settings for PCM files still win over these.

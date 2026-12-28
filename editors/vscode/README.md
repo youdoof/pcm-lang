@@ -44,7 +44,7 @@ Error checking works on Windows and Linux, each on Intel or AMD 64-bit processor
 
 ## Settings
 
-Search for `pcm.lint` in the Settings editor.
+Search for `pcm.lint` or `pcm.format` in the Settings editor.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -52,6 +52,7 @@ Search for `pcm.lint` in the Settings editor.
 | `pcm.lint.externalParams` | `false` | Also reports parameters that a script reads but never assigns. Their values may come from the measurement plan. This is [`--external-params`](../../docs/lint.md). |
 | `pcm.lint.extraWarnings` | `false` | Also runs the extra checks, which may fire on correct scripts. This is [`--extra-warnings`](../../docs/lint.md). |
 | `pcm.lint.path` | empty | Full path of another `pcm-lint` to run, v1.1.0 or later. Empty runs the included one. A project folder cannot set it. |
+| `pcm.format.path` | empty | Full path of another `pcm-fmt` to run for "Format Document". Empty runs the included one. A project folder cannot set it. |
 
 ## Changed editor defaults
 
