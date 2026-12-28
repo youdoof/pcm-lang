@@ -23,7 +23,8 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `assets/light-dark.js` | the light/dark switch. It runs before the page is drawn |
 | `assets/images/` | the icon of the tab and the image of link previews |
 | `social-preview.svg` | the source of `assets/images/social-preview.png`. After a change, export it at 1280×640, for example with `firefox --headless --window-size=1280,640 --screenshot` |
-| `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. A search index must come last |
+| `assets/search/` | the search. `settings.js` holds every setting, for the index and for the results; `box.js` is the search box, and `main.js` starts it. `layouts/_partials/search.html` prints it in the header |
+| `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. `90-search-index.js` must stay last: Pagefind reads the finished pages and writes `pagefind/` |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
 | `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `vocabularyRows` the rows of `builtins.md` |
 | `pcm-colours.js` | colours one PCM script, with the VS Code grammar and `data/themes.json` |
@@ -56,6 +57,12 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | `meta.html`, `description.html` | the title, description and image for link previews and search engines. The description is the front matter's `description`, a function's own, the "Purpose" of an example, or the start of the first paragraph |
 
 The tests check every page the site holds, so a new page is covered at once: links and anchors, those to files of this repository on GitHub included; heading anchors against GitHub's; menu, contents list, badges, and the case of the address.
+
+## Search
+
+Each page has a search box, and Pagefind searches in the reader's browser. Only the text in `<main>` is searched. A line that says the same on many pages goes into `excludeSelectors` in `assets/search/settings.js`.
+
+`test/search.test.js` searches the built site as a browser does, and expects the page of each function first for its exact name. When another search disappoints, add it to `searches` there as one line: what the reader types, and the address that must come first. Then change the settings until all of them pass.
 
 ## Rules
 

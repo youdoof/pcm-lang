@@ -42,5 +42,6 @@
 <dd>{{ partial "vocabulary-text.html" (dict "text" $text "page" $ "display" "block") }}</dd>
 {{- end }}
 </dl>
-{{ partial "article.html" . }}
+{{- /* "Read more" is the last part. The search leaves it out by its class. */}}
+{{ replaceRE `(?s)<h2 id="read-more".*$` "<div class=\"read-more\">\n$0</div>" (partial "article.html" .) | safeHTML }}
 {{ end }}
