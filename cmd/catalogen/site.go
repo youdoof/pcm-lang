@@ -39,6 +39,7 @@ type siteFunction struct {
 	Citation    string            `json:"citation"`
 	Status      vocabulary.Status `json:"status"`
 	Notes       string            `json:"notes"` // Markdown; its links are relative to docs/reference/
+	ReadMore    []siteSection     `json:"read_more"`
 }
 
 // hasSitePage reports whether a row of the functions page has a page of its
@@ -52,6 +53,13 @@ func hasSitePage(f vocabulary.Function) bool {
 // order of the functions page.
 func renderSiteFunctions(p pages) ([]byte, error) {
 	data := siteFunctions{Comment: generatedNote, Elsewhere: map[string]string{}}
+	var names []string
+	for _, f := range p.functions {
+		if hasSitePage(f) {
+			names = append(names, f.Name)
+		}
+	}
+	sections := readMore(p.topics, names, p.attributes)
 	for _, f := range p.functions {
 		if page := describedElsewhere[f.Kind]; page != "" {
 			data.Elsewhere[f.Name] = page
@@ -65,6 +73,7 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 				Citation:    f.Citation,
 				Status:      f.Status,
 				Notes:       f.Notes,
+				ReadMore:    append([]siteSection{}, sections[f.Name]...),
 			})
 		}
 	}
@@ -78,14 +87,12 @@ var functionFileParts = []string{"## Example", "## Behavior"}
 // checkFunctionFiles checks the optional hand-written files at dir, one
 // <function>.md for each function with something more to say. A file must name
 // a function that has a page on the site, and hold a title and at least one of
-// functionFileParts, because the page shows it below its generated parts. No
-// folder means no files.
+// functionFileParts, because the page shows it below its generated parts. The
+// function's name on the functions page must link to it, and to no file that
+// does not exist. No folder means no files.
 func checkFunctionFiles(dir string, functions []vocabulary.Function) error {
 	files, err := os.ReadDir(dir)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil
-	}
-	if err != nil {
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
 	for _, file := range files {
@@ -107,6 +114,15 @@ func checkFunctionFiles(dir string, functions []vocabulary.Function) error {
 		}
 		if err := checkFunctionFile(string(normalizeEOL(content)), name); err != nil {
 			return fmt.Errorf("%s: %w", path, err)
+		}
+		if f := functions[at]; !f.OwnFile {
+			return fmt.Errorf("%s: line %d of the functions page does not link to this file: write the name as [`%s`](functions/%s.md)", path, f.Line, name, name)
+		}
+	}
+	for _, f := range functions {
+		exists := slices.ContainsFunc(files, func(file os.DirEntry) bool { return file.Name() == f.Name+".md" })
+		if f.OwnFile && !exists {
+			return fmt.Errorf("line %d of the functions page: %q links to a file that does not exist in %s", f.Line, f.Name, dir)
 		}
 	}
 	return nil

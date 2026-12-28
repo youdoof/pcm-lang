@@ -10,7 +10,8 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "angle",
@@ -21,7 +22,15 @@
       "group": "Mathematical Functions",
       "citation": "“Mathematical functions in PCM” (p. 1-62)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](expressions.md#how-computed-values-display) used that form."
+      "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](expressions.md#how-computed-values-display) used that form.",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "how-computed-values-display",
+          "title": "Expressions and function calls",
+          "section": "How computed values display"
+        }
+      ]
     },
     {
       "name": "arccos",
@@ -32,7 +41,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "arcsin",
@@ -43,7 +53,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "arctan",
@@ -54,7 +65,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "arctan2",
@@ -65,7 +77,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "calculatePointOnHelix",
@@ -76,7 +89,8 @@
       "group": "Mathematical Functions",
       "citation": "“Generating functions” (p. 1-65)",
       "status": "Documented",
-      "notes": "The manual spells it “calculatePointOnHelx” (p. 1-65). The build’s table spells it with “-li-”. The manual describes the result as “points”, does not say what `index` counts, and names no unit for the angles."
+      "notes": "The manual spells it “calculatePointOnHelx” (p. 1-65). The build’s table spells it with “-li-”. The manual describes the result as “points”, does not say what `index` counts, and names no unit for the angles.",
+      "read_more": []
     },
     {
       "name": "cos",
@@ -87,7 +101,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "cosRad",
@@ -98,7 +113,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "deg",
@@ -109,7 +125,8 @@
       "group": "Mathematical Functions",
       "citation": "“Mathematical functions in PCM” (p. 1-62)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "exp",
@@ -120,7 +137,8 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-63)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "int",
@@ -131,7 +149,8 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "ln",
@@ -142,7 +161,8 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "log",
@@ -153,7 +173,8 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "max",
@@ -164,7 +185,15 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": [
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "count-with-for",
+          "title": "Control flow",
+          "section": "Count with `for`"
+        }
+      ]
     },
     {
       "name": "min",
@@ -175,7 +204,8 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "mod",
@@ -186,7 +216,21 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "calling-a-function",
+          "title": "Expressions and function calls",
+          "section": "Calling a function"
+        },
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "how-computed-values-display",
+          "title": "Expressions and function calls",
+          "section": "How computed values display"
+        }
+      ]
     },
     {
       "name": "ord",
@@ -197,7 +241,8 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "point",
@@ -208,7 +253,21 @@
       "group": "Mathematical Functions",
       "citation": "“Generating functions” (p. 1-65)",
       "status": "Documented",
-      "notes": "The manual brackets the three normal components together, as one optional group. Two calls in a parameter table (p. 1-5), such as `point(-20.30,40,0,0,1)`, have only five arguments. This page reads the period as a misprinted comma, because `point(-60,30,40,0,0,1)` in the same table has six. The normal vector must have the length 1 (p. 1-11)."
+      "notes": "The manual brackets the three normal components together, as one optional group. Two calls in a parameter table (p. 1-5), such as `point(-20.30,40,0,0,1)`, have only five arguments. This page reads the period as a misprinted comma, because `point(-60,30,40,0,0,1)` in the same table has six. The normal vector must have the length 1 (p. 1-11).",
+      "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "literals-and-built-in-values",
+          "title": "Core syntax",
+          "section": "Literals and built-in values"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "points-and-vectors",
+          "title": "Attributes",
+          "section": "Points and vectors"
+        }
+      ]
     },
     {
       "name": "rad",
@@ -219,7 +278,15 @@
       "group": "Mathematical Functions",
       "citation": "“Mathematical functions in PCM” (p. 1-62)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "how-computed-values-display",
+          "title": "Expressions and function calls",
+          "section": "How computed values display"
+        }
+      ]
     },
     {
       "name": "radArccos",
@@ -230,7 +297,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "radArcsin",
@@ -241,7 +309,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "radArctan",
@@ -252,7 +321,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "radArctan2",
@@ -263,7 +333,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "round",
@@ -274,7 +345,15 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": "Without `places`, the result has no decimal places."
+      "notes": "Without `places`, the result has no decimal places.",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "how-computed-values-display",
+          "title": "Expressions and function calls",
+          "section": "How computed values display"
+        }
+      ]
     },
     {
       "name": "sign",
@@ -285,7 +364,15 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": "Without `number`, 1 is used."
+      "notes": "Without `number`, 1 is used.",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "calling-a-function",
+          "title": "Expressions and function calls",
+          "section": "Calling a function"
+        }
+      ]
     },
     {
       "name": "signWithZero",
@@ -296,7 +383,8 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual’s table row is hyphen-wrapped as “signWith-Zero” (p. 1-64). The build’s table has the name unbroken. Without `number`, 1 is used."
+      "notes": "The manual’s table row is hyphen-wrapped as “signWith-Zero” (p. 1-64). The build’s table has the name unbroken. Without `number`, 1 is used.",
+      "read_more": []
     },
     {
       "name": "sin",
@@ -307,7 +395,21 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Observed in CALYPSO",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17)."
+      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "calling-a-function",
+          "title": "Expressions and function calls",
+          "section": "Calling a function"
+        },
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "call-and-expression-mistakes",
+          "title": "Expressions and function calls",
+          "section": "Call and expression mistakes"
+        }
+      ]
     },
     {
       "name": "sinRad",
@@ -318,7 +420,15 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "calling-a-function",
+          "title": "Expressions and function calls",
+          "section": "Calling a function"
+        }
+      ]
     },
     {
       "name": "sqrt",
@@ -329,7 +439,8 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-63)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "squared",
@@ -340,7 +451,8 @@
       "group": "Mathematical Functions",
       "citation": "“Other functions” (p. 1-63)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "tan",
@@ -351,7 +463,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "tanRad",
@@ -362,7 +475,8 @@
       "group": "Mathematical Functions",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "vector",
@@ -373,7 +487,21 @@
       "group": "Mathematical Functions",
       "citation": "“Generating functions” (p. 1-65)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "literals-and-built-in-values",
+          "title": "Core syntax",
+          "section": "Literals and built-in values"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "points-and-vectors",
+          "title": "Attributes",
+          "section": "Points and vectors"
+        }
+      ]
     },
     {
       "name": "asc",
@@ -384,7 +512,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "chr",
@@ -395,7 +524,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "cr",
@@ -406,7 +536,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "format",
@@ -417,7 +548,15 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual’s example `format(3278,45)` (p. 1-66) writes a decimal comma, although its syntax rules make the point the decimal separator (p. 1-60)."
+      "notes": "The manual’s example `format(3278,45)` (p. 1-66) writes a decimal comma, although its syntax rules make the point the decimal separator (p. 1-60).",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "how-computed-values-display",
+          "title": "Expressions and function calls",
+          "section": "How computed values display"
+        }
+      ]
     },
     {
       "name": "formatL",
@@ -428,7 +567,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Documented",
-      "notes": "`places` can only follow `length`. The decimal point does not count toward `length`."
+      "notes": "`places` can only follow `length`. The decimal point does not count toward `length`.",
+      "read_more": []
     },
     {
       "name": "formatR",
@@ -439,7 +579,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Documented",
-      "notes": "`places` can only follow `length`. The decimal point does not count toward `length`."
+      "notes": "`places` can only follow `length`. The decimal point does not count toward `length`.",
+      "read_more": []
     },
     {
       "name": "inStr",
@@ -450,7 +591,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual puts the optional start index first (p. 1-65). **Observed in CALYPSO:** the 2026-12-08 run confirmed that order; a call with the start index last returned the fallback `9999`."
+      "notes": "The manual puts the optional start index first (p. 1-65). **Observed in CALYPSO:** the 2026-12-08 run confirmed that order; a call with the start index last returned the fallback `9999`.",
+      "read_more": []
     },
     {
       "name": "len",
@@ -461,7 +603,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "mid",
@@ -472,7 +615,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "qm",
@@ -483,7 +627,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "strElement",
@@ -494,7 +639,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual’s second example, `strElement(4,\"e\",\"here,we,are,again\")`, prints `ar` (p. 1-66). This page counts `,ar` as the fourth element, because splitting at every `e` gives `h`, `r`, `,w`, `,ar`, and `,again`."
+      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual’s second example, `strElement(4,\"e\",\"here,we,are,again\")`, prints `ar` (p. 1-66). This page counts `,ar` as the fourth element, because splitting at every `e` gives `h`, `r`, `,w`, `,ar`, and `,again`.",
+      "read_more": []
     },
     {
       "name": "subStr",
@@ -505,7 +651,8 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "text",
@@ -516,7 +663,15 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual brackets `value2` and `value3` together, as one optional group."
+      "notes": "The manual brackets `value2` and `value3` together, as one optional group.",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "operator-precedence-and-parentheses",
+          "title": "Expressions and function calls",
+          "section": "Operator precedence and parentheses"
+        }
+      ]
     },
     {
       "name": "val",
@@ -527,7 +682,15 @@
       "group": "String Handling",
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual’s example `val(\"3278,45\")` (p. 1-66) has a decimal comma inside the text. **Observed in CALYPSO:** `val` reads one: `val(\"3,75\")` gave `3.75`; see [String functions](expressions.md#string-functions-instr-val-and-qm)."
+      "notes": "The manual’s example `val(\"3278,45\")` (p. 1-66) has a decimal comma inside the text. **Observed in CALYPSO:** `val` reads one: `val(\"3,75\")` gave `3.75`.",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "how-computed-values-display",
+          "title": "Expressions and function calls",
+          "section": "How computed values display"
+        }
+      ]
     },
     {
       "name": "confirm",
@@ -538,7 +701,8 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-66)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "display",
@@ -549,7 +713,8 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-67)",
       "status": "Documented",
-      "notes": "Three texts are commands instead (p. 1-67): `#displayCLOSE` closes all of these windows, `#displayOFF` ignores further `display` calls, and `#displayON` allows them again."
+      "notes": "Three texts are commands instead (p. 1-67): `#displayCLOSE` closes all of these windows, `#displayOFF` ignores further `display` calls, and `#displayON` allows them again.",
+      "read_more": []
     },
     {
       "name": "inquireList",
@@ -560,7 +725,8 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-67)",
       "status": "Documented",
-      "notes": "The manual’s example (p. 1-68) ends the list with a comma, which its syntax line does not have."
+      "notes": "The manual’s example (p. 1-68) ends the list with a comma, which its syntax line does not have.",
+      "read_more": []
     },
     {
       "name": "inquireNumber",
@@ -571,7 +737,8 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-68)",
       "status": "Documented",
-      "notes": "`cr()` between two texts breaks the line. The manual’s syntax lines (p. 1-68) list only texts and `cr()`, but its examples also pass a number variable."
+      "notes": "`cr()` between two texts breaks the line. The manual’s syntax lines (p. 1-68) list only texts and `cr()`, but its examples also pass a number variable.",
+      "read_more": []
     },
     {
       "name": "inquireParameterList",
@@ -582,7 +749,8 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-69)",
       "status": "Documented",
-      "notes": "Repeat the two together: a parameter name, then its comment, both as text. The dialog opens when the user selects the line in the settings and chooses **Calculate**."
+      "notes": "Repeat the two together: a parameter name, then its comment, both as text. The dialog opens when the user selects the line in the settings and chooses **Calculate**.",
+      "read_more": []
     },
     {
       "name": "inquirePasswordText",
@@ -593,7 +761,8 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-69)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "inquireText",
@@ -604,7 +773,8 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-69)",
       "status": "Documented",
-      "notes": "`cr()` between two texts breaks the line."
+      "notes": "`cr()` between two texts breaks the line.",
+      "read_more": []
     },
     {
       "name": "list",
@@ -615,7 +785,21 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-70)",
       "status": "Documented",
-      "notes": "The syntax line (p. 1-70) names features as the values; other examples also list numbers (p. 1-11) and variables (p. 1-60)."
+      "notes": "The syntax line (p. 1-70) names features as the values; other examples also list numbers (p. 1-11) and variables (p. 1-60).",
+      "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "literals-and-built-in-values",
+          "title": "Core syntax",
+          "section": "Literals and built-in values"
+        },
+        {
+          "page": "docs/reference/parameters.md",
+          "anchor": "reading-and-writing-indexed-parameters",
+          "title": "Parameters and indexed access",
+          "section": "Reading and writing indexed parameters"
+        }
+      ]
     },
     {
       "name": "message",
@@ -626,7 +810,15 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-70)",
       "status": "Observed in CALYPSO",
-      "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** `cr()` as a value breaks the line (p. 1-70)."
+      "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** `cr()` as a value breaks the line (p. 1-70).",
+      "read_more": [
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "jump-with-goto",
+          "title": "Control flow",
+          "section": "Jump with `goto`"
+        }
+      ]
     },
     {
       "name": "print",
@@ -637,7 +829,8 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-70)",
       "status": "Documented",
-      "notes": "The manual’s syntax line and second example separate the values with semicolons (p. 1-70), but its other examples use commas (pp. 1-40, 1-47), as does its general rule for parameters (p. 1-60). The call works only while the print command is activated in the PCM test settings."
+      "notes": "The manual’s syntax line and second example separate the values with semicolons (p. 1-70), but its other examples use commas (pp. 1-40, 1-47), as does its general rule for parameters (p. 1-60). The call works only while the print command is activated in the PCM test settings.",
+      "read_more": []
     },
     {
       "name": "redrawCAD",
@@ -648,7 +841,8 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-70)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "addToFile",
@@ -659,7 +853,21 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-71)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": [
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "jump-with-goto",
+          "title": "Control flow",
+          "section": "Jump with `goto`"
+        },
+        {
+          "page": "docs/reference/pcm-files.md",
+          "anchor": "create-copy-and-delete-files-from-pcm",
+          "title": "PCM files in a measurement plan",
+          "section": "Create, copy, and delete files from PCM"
+        }
+      ]
     },
     {
       "name": "copyFile",
@@ -670,7 +878,15 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-71)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": [
+        {
+          "page": "docs/reference/pcm-files.md",
+          "anchor": "create-copy-and-delete-files-from-pcm",
+          "title": "PCM files in a measurement plan",
+          "section": "Create, copy, and delete files from PCM"
+        }
+      ]
     },
     {
       "name": "deleteFile",
@@ -681,7 +897,15 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-71)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": [
+        {
+          "page": "docs/reference/pcm-files.md",
+          "anchor": "create-copy-and-delete-files-from-pcm",
+          "title": "PCM files in a measurement plan",
+          "section": "Create, copy, and delete files from PCM"
+        }
+      ]
     },
     {
       "name": "directoryPath",
@@ -692,7 +916,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-71)",
       "status": "Documented",
-      "notes": "The manual lists the names, such as `actuals`, `results` and `workarea` (p. 1-72), without quotes and gives no example call."
+      "notes": "The manual lists the names, such as `actuals`, `results` and `workarea` (p. 1-72), without quotes and gives no example call.",
+      "read_more": []
     },
     {
       "name": "exportCharacteristicsHierarchy",
@@ -703,7 +928,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-72)",
       "status": "Documented",
-      "notes": "The file is always `cfHierarchy.txt` in the measurement plan directory."
+      "notes": "The file is always `cfHierarchy.txt` in the measurement plan directory.",
+      "read_more": []
     },
     {
       "name": "exportPoints",
@@ -714,7 +940,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-72)",
       "status": "Documented",
-      "notes": "The feature’s own export settings decide the format and content."
+      "notes": "The feature’s own export settings decide the format and content.",
+      "read_more": []
     },
     {
       "name": "fileExists",
@@ -725,7 +952,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-73)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "generateTableColumn",
@@ -736,7 +964,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-73)",
       "status": "Documented",
-      "notes": "The syntax line (p. 1-73) shows no quotes; the examples pass both values as text (p. 1-55)."
+      "notes": "The syntax line (p. 1-73) shows no quotes; the examples pass both values as text (p. 1-55).",
+      "read_more": []
     },
     {
       "name": "getActualInspectionDir",
@@ -747,7 +976,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-73)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getRESULTS",
@@ -758,7 +988,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getWD",
@@ -769,7 +1000,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-73)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "readCTFile",
@@ -780,7 +1012,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-73)",
       "status": "Documented",
-      "notes": "Needs the Metrotomography option."
+      "notes": "Needs the Metrotomography option.",
+      "read_more": []
     },
     {
       "name": "readListFile",
@@ -791,7 +1024,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-74)",
       "status": "Documented",
-      "notes": "The example on p. 1-74 writes the file name without quotes; those on pp. 1-55 and 1-119 pass it as text."
+      "notes": "The example on p. 1-74 writes the file name without quotes; those on pp. 1-55 and 1-119 pass it as text.",
+      "read_more": []
     },
     {
       "name": "readPCMFile",
@@ -802,7 +1036,33 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-74)",
       "status": "Documented",
-      "notes": "Several values are joined into one file name. The manual’s examples (p. 1-74) have blanks inside the quoted names, and the second and third have no backslash after `c:`."
+      "notes": "Several values are joined into one file name. The manual’s examples (p. 1-74) have blanks inside the quoted names, and the second and third have no backslash after `c:`.",
+      "read_more": [
+        {
+          "page": "docs/reference/measurement-plan-context.md",
+          "anchor": "which-parameters-a-script-or-formula-can-see",
+          "title": "Scripts, formulas, and measurement-plan context",
+          "section": "Which parameters a script or formula can see"
+        },
+        {
+          "page": "docs/reference/pcm-files.md",
+          "anchor": "",
+          "title": "PCM files in a measurement plan",
+          "section": ""
+        },
+        {
+          "page": "docs/reference/pcm-files.md",
+          "anchor": "paths-in-explicit-calls",
+          "title": "PCM files in a measurement plan",
+          "section": "Paths in explicit calls"
+        },
+        {
+          "page": "docs/reference/pcm-files.md",
+          "anchor": "diagnostics-and-return-values",
+          "title": "PCM files in a measurement plan",
+          "section": "Diagnostics and return values"
+        }
+      ]
     },
     {
       "name": "readUserAttributes",
@@ -813,7 +1073,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-75)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "renameFile",
@@ -824,7 +1085,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-75)",
       "status": "Observed in CALYPSO",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17)."
+      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+      "read_more": []
     },
     {
       "name": "runPCMFile",
@@ -835,7 +1097,33 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-75)",
       "status": "Observed in CALYPSO",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual first says that a missing file stops the CNC run, then that the result is 9999 when the file does not exist (p. 1-76). The call needs the PCM Technology option (p. 1-76)."
+      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual first says that a missing file stops the CNC run, then that the result is 9999 when the file does not exist (p. 1-76). The call needs the PCM Technology option (p. 1-76).",
+      "read_more": [
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "branch-with-if",
+          "title": "Control flow",
+          "section": "Branch with `if`"
+        },
+        {
+          "page": "docs/reference/pcm-files.md",
+          "anchor": "",
+          "title": "PCM files in a measurement plan",
+          "section": ""
+        },
+        {
+          "page": "docs/reference/pcm-files.md",
+          "anchor": "paths-in-explicit-calls",
+          "title": "PCM files in a measurement plan",
+          "section": "Paths in explicit calls"
+        },
+        {
+          "page": "docs/reference/pcm-files.md",
+          "anchor": "diagnostics-and-return-values",
+          "title": "PCM files in a measurement plan",
+          "section": "Diagnostics and return values"
+        }
+      ]
     },
     {
       "name": "saveViewToFile",
@@ -846,7 +1134,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-76)",
       "status": "Documented",
-      "notes": "The manual’s text says the file takes the view’s name, but its syntax line has a separate file name (p. 1-76)."
+      "notes": "The manual’s text says the file takes the view’s name, but its syntax line has a separate file name (p. 1-76).",
+      "read_more": []
     },
     {
       "name": "selectFileDialog",
@@ -857,7 +1146,15 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-76)",
       "status": "Documented",
-      "notes": "Each parameter can only follow the one before it. `directory` is a path or a symbolic name (p. 1-77); left blank, it is the measurement plan directory. `returnMode` 0 or blank returns the full path, 1 the file name, 2 the directory and 3 a file object, which can be read with `.head`, `.tail` and `.asString`. The manual’s syntax line closes the parenthesis too early, after `directory name`."
+      "notes": "Each parameter can only follow the one before it. `directory` is a path or a symbolic name (p. 1-77); left blank, it is the measurement plan directory. `returnMode` 0 or blank returns the full path, 1 the file name, 2 the directory and 3 a file object, which can be read with `.head`, `.tail` and `.asString`. The manual’s syntax line closes the parenthesis too early, after `directory name`.",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "selected-file",
+          "title": "Attributes",
+          "section": "Selected file"
+        }
+      ]
     },
     {
       "name": "waitForFile",
@@ -868,7 +1165,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-77)",
       "status": "Documented",
-      "notes": "The manual brackets the last five parameters together, as one optional group (p. 1-78). `showName` and `checkDirectory` are 0 for no and 1 for yes; `timeout` is in seconds. Returns 0 when the file is available, 1 when the time is over and 2 when the directory does not exist."
+      "notes": "The manual brackets the last five parameters together, as one optional group (p. 1-78). `showName` and `checkDirectory` are 0 for no and 1 for yes; `timeout` is in seconds. Returns 0 when the file is available, 1 when the time is over and 2 when the directory does not exist.",
+      "read_more": []
     },
     {
       "name": "writeActualsToFile",
@@ -879,7 +1177,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-78)",
       "status": "Documented",
-      "notes": "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. A Curve Form characteristic takes only `characteristic` and `fileName`, and always gives surface points (p. 1-79)."
+      "notes": "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. A Curve Form characteristic takes only `characteristic` and `fileName`, and always gives surface points (p. 1-79).",
+      "read_more": []
     },
     {
       "name": "writeActualsToVDA",
@@ -890,7 +1189,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-79)",
       "status": "Documented",
-      "notes": "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. One of the manual’s short forms (p. 1-79) puts the comma after `characteristic` outside the brackets, unlike its syntax line."
+      "notes": "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. One of the manual’s short forms (p. 1-79) puts the comma after `characteristic` outside the brackets, unlike its syntax line.",
+      "read_more": []
     },
     {
       "name": "writeBliskFinishFile",
@@ -901,7 +1201,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-80)",
       "status": "Documented",
-      "notes": "The file is `bliskfinish.xml`. Use the same `bliskName` as in `writeBliskStartFile`. For a Turbine Blade element in a loop, call it in the postsettings."
+      "notes": "The file is `bliskfinish.xml`. Use the same `bliskName` as in `writeBliskStartFile`. For a Turbine Blade element in a loop, call it in the postsettings.",
+      "read_more": []
     },
     {
       "name": "writeBliskStartFile",
@@ -912,7 +1213,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-80)",
       "status": "Documented",
-      "notes": "The file is `bliskstartup.xml`. Use the same `bliskName` as in `writeBliskFinishFile`. For a Turbine Blade element in a loop, call it in the presettings."
+      "notes": "The file is `bliskstartup.xml`. Use the same `bliskName` as in `writeBliskFinishFile`. For a Turbine Blade element in a loop, call it in the presettings.",
+      "read_more": []
     },
     {
       "name": "writeCurveDistanceAsPlaneToFile",
@@ -923,7 +1225,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-80)",
       "status": "Documented",
-      "notes": "`axis` is 1, 2 or 3 for X, Y or Z."
+      "notes": "`axis` is 1, 2 or 3 for X, Y or Z.",
+      "read_more": []
     },
     {
       "name": "writeDiffCoordSysToFile",
@@ -934,7 +1237,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-81)",
       "status": "Documented",
-      "notes": "`index1` and `actual1` can only follow `name1`; without `name1`, the base alignment is used. An index is the loop index, by default the current one. `actual1` and `actual2` are `true` (the default) for the actual system and `false` for the nominal one. The manual’s table prints `actual1` as `Actual` (p. 1-82)."
+      "notes": "`index1` and `actual1` can only follow `name1`; without `name1`, the base alignment is used. An index is the loop index, by default the current one. `actual1` and `actual2` are `true` (the default) for the actual system and `false` for the nominal one. The manual’s table prints `actual1` as `Actual` (p. 1-82).",
+      "read_more": []
     },
     {
       "name": "writePointsCloudToFile",
@@ -945,7 +1249,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-82)",
       "status": "Documented",
-      "notes": "Without `pointCloud`, the current feature is used, which only makes sense in the postsettings of a point cloud."
+      "notes": "Without `pointCloud`, the current feature is used, which only makes sense in the postsettings of a point cloud.",
+      "read_more": []
     },
     {
       "name": "writeUserAttributes",
@@ -956,7 +1261,8 @@
       "group": "File Handling",
       "citation": "“PCM functions: File commands” (p. 1-82)",
       "status": "Documented",
-      "notes": "With no parameters, it writes all attributes to `userattributes.txt` in the measurement plan directory. The manual describes `attribute` only after a `fileName`, although its syntax line brackets the two separately (p. 1-82)."
+      "notes": "With no parameters, it writes all attributes to `userattributes.txt` in the measurement plan directory. The manual describes `attribute` only after a `fileName`, although its syntax line brackets the two separately (p. 1-82).",
+      "read_more": []
     },
     {
       "name": "addCF",
@@ -968,7 +1274,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-83)",
       "status": "Documented",
-      "notes": "`characteristicName` can also name a group. The added characteristics are checked even when they are not selected at CNC start."
+      "notes": "`characteristicName` can also name a group. The added characteristics are checked even when they are not selected at CNC start.",
+      "read_more": []
     },
     {
       "name": "addME",
@@ -979,7 +1286,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-83)",
       "status": "Documented",
-      "notes": "Only takes effect when **Order of run** is set to **From Feature List**."
+      "notes": "Only takes effect when **Order of run** is set to **From Feature List**.",
+      "read_more": []
     },
     {
       "name": "baseSystem",
@@ -990,7 +1298,15 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-83)",
       "status": "Documented",
-      "notes": "The three `euler` attributes are in radians (p. 1-84)."
+      "notes": "The three `euler` attributes are in radians (p. 1-84).",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "base-alignment-and-iterative-alignment",
+          "title": "Attributes",
+          "section": "Base alignment and iterative alignment"
+        }
+      ]
     },
     {
       "name": "clearParameter",
@@ -1001,7 +1317,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "compute",
@@ -1012,7 +1329,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "defineFunctionEnd",
@@ -1023,7 +1341,15 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual’s example (p. 1-87) passes the name of a parameter in quotation marks: `defineFunctionEnd(\"C\")`."
+      "notes": "The manual’s example (p. 1-87) passes the name of a parameter in quotation marks: `defineFunctionEnd(\"C\")`.",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "defining-a-function-in-a-script",
+          "title": "Expressions and function calls",
+          "section": "Defining a function in a script"
+        }
+      ]
     },
     {
       "name": "defineFunctionStart",
@@ -1034,7 +1360,15 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "defining-a-function-in-a-script",
+          "title": "Expressions and function calls",
+          "section": "Defining a function in a script"
+        }
+      ]
     },
     {
       "name": "defineRecheckPartNumber",
@@ -1045,7 +1379,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Documented",
-      "notes": "The manual’s example passes the expression as text, but prints unescaped quotation marks inside that text: `\"getRunID()+getRecordHead(\"order\")\"`."
+      "notes": "The manual’s example passes the expression as text, but prints unescaped quotation marks inside that text: `\"getRunID()+getRecordHead(\"order\")\"`.",
+      "read_more": []
     },
     {
       "name": "differenceSystem",
@@ -1056,7 +1391,15 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Documented",
-      "notes": "The three `euler` attributes are in radians (p. 1-86)."
+      "notes": "The three `euler` attributes are in radians (p. 1-86).",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "base-alignment-and-iterative-alignment",
+          "title": "Attributes",
+          "section": "Base alignment and iterative alignment"
+        }
+      ]
     },
     {
       "name": "endInspection",
@@ -1067,7 +1410,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86)",
       "status": "Observed in CALYPSO",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17)."
+      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+      "read_more": []
     },
     {
       "name": "executeFunctionNamed",
@@ -1078,7 +1422,15 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": [
+        {
+          "page": "docs/reference/expressions.md",
+          "anchor": "defining-a-function-in-a-script",
+          "title": "Expressions and function calls",
+          "section": "Defining a function in a script"
+        }
+      ]
     },
     {
       "name": "getActual",
@@ -1090,7 +1442,51 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-87)",
       "status": "Observed in CALYPSO",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** to pass `stepNumber` without `loopIndex`, keep the empty place between the commas: `getActual(\"StepCylinder1\",,4).diameter` (p. 1-87). `stepNumber` applies only to stepped and parallel cylinders."
+      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** to pass `stepNumber` without `loopIndex`, keep the empty place between the commas: `getActual(\"StepCylinder1\",,4).diameter` (p. 1-87). `stepNumber` applies only to stepped and parallel cylinders.",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "",
+          "title": "Attributes",
+          "section": ""
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "features-alignments-and-bore-patterns",
+          "title": "Attributes",
+          "section": "Features, alignments, and bore patterns"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "capital-letters",
+          "title": "Attributes",
+          "section": "Capital letters"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "characteristics",
+          "title": "Attributes",
+          "section": "Characteristics"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "surface-measurement-with-rotos",
+          "title": "Attributes",
+          "section": "Surface measurement with ROTOS"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "qualification-with-rotos",
+          "title": "Attributes",
+          "section": "Qualification with ROTOS"
+        },
+        {
+          "page": "docs/reference/measurement-plan-context.md",
+          "anchor": "nominal-and-actual-values",
+          "title": "Scripts, formulas, and measurement-plan context",
+          "section": "Nominal and actual values"
+        }
+      ]
     },
     {
       "name": "getActualCurvePoint",
@@ -1099,7 +1495,8 @@
       "group": "Measurement Functions",
       "citation": "",
       "status": "Observed in CALYPSO",
-      "notes": "The build has no function-table row for it. Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** the call ran without the `Function: … not defined` dialog. The description comes from that run too: the call named a feature that does not exist, warned that a parameter is not defined, and returned `9999`. What the function returns for an existing feature is not known."
+      "notes": "The build has no function-table row for it. Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** the call ran without the `Function: … not defined` dialog. The description comes from that run too: the call named a feature that does not exist, warned that a parameter is not defined, and returned `9999`. What the function returns for an existing feature is not known.",
+      "read_more": []
     },
     {
       "name": "getActualCurvePointCoord",
@@ -1110,7 +1507,15 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-91)",
       "status": "Documented",
-      "notes": "`coordinate` is `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"`, or `\"Height\"`."
+      "notes": "`coordinate` is `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"`, or `\"Height\"`.",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "how-to-read-the-tables",
+          "title": "Attributes",
+          "section": "How to read the tables"
+        }
+      ]
     },
     {
       "name": "getActualCurvePointDev",
@@ -1121,7 +1526,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-91)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getActualCurvePointDevX",
@@ -1132,7 +1538,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getActualCurvePointDevY",
@@ -1143,7 +1550,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getActualCurvePointDevZ",
@@ -1154,7 +1562,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getActualCurvePointLowTol",
@@ -1165,7 +1574,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getActualCurvePointUppTol",
@@ -1176,7 +1586,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
       "status": "Documented",
-      "notes": "The manual’s syntax line (p. 1-93) prints the name `getActualCurvePointLowTol` by mistake; its examples use `getActualCurvePointUppTol`."
+      "notes": "The manual’s syntax line (p. 1-93) prints the name `getActualCurvePointLowTol` by mistake; its examples use `getActualCurvePointUppTol`.",
+      "read_more": []
     },
     {
       "name": "getCFAttribute",
@@ -1187,7 +1598,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
       "status": "Documented",
-      "notes": "Without `characteristicName`, the call works only inside functions."
+      "notes": "Without `characteristicName`, the call works only inside functions.",
+      "read_more": []
     },
     {
       "name": "getCFGroupname",
@@ -1198,7 +1610,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
       "status": "Documented",
-      "notes": "Without `characteristicName`, the call works only inside functions."
+      "notes": "Without `characteristicName`, the call works only inside functions.",
+      "read_more": []
     },
     {
       "name": "getCFGroupname2",
@@ -1209,7 +1622,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
       "status": "Documented",
-      "notes": "Without `characteristicName`, the call works only inside functions."
+      "notes": "Without `characteristicName`, the call works only inside functions.",
+      "read_more": []
     },
     {
       "name": "getCornerPointFromCAD",
@@ -1220,7 +1634,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
       "status": "Documented",
-      "notes": "`extremum` is `\"min\"` or `\"max\"`."
+      "notes": "`extremum` is `\"min\"` or `\"max\"`.",
+      "read_more": []
     },
     {
       "name": "getFunctionObjectName",
@@ -1231,7 +1646,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-94)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getMaxActual",
@@ -1244,7 +1660,21 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-94)",
       "status": "Documented",
-      "notes": "`.actual` reads a two-point diameter or width; `.angleOfRadiusPoint` reads the angle of a two-point diameter. The manual prints one pair of quotation marks around the name and the loop index together, `\"element_name[,loop_index]\"`. This page reads them as two parameters, as in `getActual`. Give the characteristic’s name without its `^Max` suffix."
+      "notes": "`.actual` reads a two-point diameter or width; `.angleOfRadiusPoint` reads the angle of a two-point diameter. The manual prints one pair of quotation marks around the name and the loop index together, `\"element_name[,loop_index]\"`. This page reads them as two parameters, as in `getActual`. Give the characteristic’s name without its `^Max` suffix.",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "capital-letters",
+          "title": "Attributes",
+          "section": "Capital letters"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "largest-and-smallest-values",
+          "title": "Attributes",
+          "section": "Largest and smallest values"
+        }
+      ]
     },
     {
       "name": "getMinActual",
@@ -1256,7 +1686,15 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-94)",
       "status": "Documented",
-      "notes": "The manual prints one pair of quotation marks around the name and the loop index together, `\"element_name[,loop_index]\"`. This page reads them as two parameters, as in `getActual`. Give the characteristic’s name without its `^Min` suffix."
+      "notes": "The manual prints one pair of quotation marks around the name and the loop index together, `\"element_name[,loop_index]\"`. This page reads them as two parameters, as in `getActual`. Give the characteristic’s name without its `^Min` suffix.",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "largest-and-smallest-values",
+          "title": "Attributes",
+          "section": "Largest and smallest values"
+        }
+      ]
     },
     {
       "name": "getNominal",
@@ -1267,7 +1705,27 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)",
       "status": "Documented",
-      "notes": "The manual’s syntax line brackets `loopIndex` and `stepNumber` as it does for `getActual`, but no example here leaves one out. This page takes the empty place for a missing `loopIndex` from the `getActual` example (p. 1-87)."
+      "notes": "The manual’s syntax line brackets `loopIndex` and `stepNumber` as it does for `getActual`, but no example here leaves one out. This page takes the empty place for a missing `loopIndex` from the `getActual` example (p. 1-87).",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "features-alignments-and-bore-patterns",
+          "title": "Attributes",
+          "section": "Features, alignments, and bore patterns"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "surface-measurement-with-rotos",
+          "title": "Attributes",
+          "section": "Surface measurement with ROTOS"
+        },
+        {
+          "page": "docs/reference/measurement-plan-context.md",
+          "anchor": "nominal-and-actual-values",
+          "title": "Scripts, formulas, and measurement-plan context",
+          "section": "Nominal and actual values"
+        }
+      ]
     },
     {
       "name": "getNominalCurvePointCoord",
@@ -1278,7 +1736,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)",
       "status": "Documented",
-      "notes": "`coordinate` is `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"`, or `\"Height\"`. Unlike `getActualCurvePointCoord`, the manual shows no loop index."
+      "notes": "`coordinate` is `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"`, or `\"Height\"`. Unlike `getActualCurvePointCoord`, the manual shows no loop index.",
+      "read_more": []
     },
     {
       "name": "getParameterNamed",
@@ -1289,7 +1748,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)",
       "status": "Documented",
-      "notes": "The manual’s syntax line shows only the name. An example for `setWPTemperature` (p. 1-119) adds an index to read one value of a list: `getParameterNamed(ALIST,1)`. The manual’s second example (p. 1-96) assigns to `Basic color`, although its syntax rules do not permit blanks in names (p. 1-60)."
+      "notes": "The manual’s syntax line shows only the name. An example for `setWPTemperature` (p. 1-119) adds an index to read one value of a list: `getParameterNamed(ALIST,1)`. The manual’s second example (p. 1-96) assigns to `Basic color`, although its syntax rules do not permit blanks in names (p. 1-60).",
+      "read_more": []
     },
     {
       "name": "getRecheckMode",
@@ -1300,7 +1760,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getRunID",
@@ -1311,7 +1772,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getStartSetting",
@@ -1322,7 +1784,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
       "status": "Documented",
-      "notes": "`setting` is a name from the manual’s table (pp. 1-96–1-97), such as `\"runMode\"`. The table prints Boolean return values both as `True` and as `TRUE`."
+      "notes": "`setting` is a name from the manual’s table (pp. 1-96–1-97), such as `\"runMode\"`. The table prints Boolean return values both as `True` and as `TRUE`.",
+      "read_more": []
     },
     {
       "name": "inspectionToleranceState",
@@ -1333,7 +1796,15 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-97)",
       "status": "Documented",
-      "notes": "The manual’s syntax line shows the parameter as required, but its text and example (p. 1-98) leave it out to read the status of the plan. Its introduction says that the function counts features; its table says characteristics and alignments."
+      "notes": "The manual’s syntax line shows the parameter as required, but its text and example (p. 1-98) leave it out to read the status of the plan. Its introduction says that the function counts features; its table says characteristics and alignments.",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "how-to-read-the-tables",
+          "title": "Attributes",
+          "section": "How to read the tables"
+        }
+      ]
     },
     {
       "name": "isParameterDefined",
@@ -1344,7 +1815,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98)",
       "status": "Observed in CALYPSO",
-      "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** the manual closes the optional part with `}` instead of `]` (p. 1-98)."
+      "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** the manual closes the optional part with `}` instead of `]` (p. 1-98).",
+      "read_more": []
     },
     {
       "name": "measure",
@@ -1356,7 +1828,21 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-99)",
       "status": "Documented",
-      "notes": "The manual prints the heading as `Measure`, but writes `measure` in every call. It describes the function in the same words as `getActual` and states no difference."
+      "notes": "The manual prints the heading as `Measure`, but writes `measure` in every call. It describes the function in the same words as `getActual` and states no difference.",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "features-alignments-and-bore-patterns",
+          "title": "Attributes",
+          "section": "Features, alignments, and bore patterns"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "surface-measurement-with-rotos",
+          "title": "Attributes",
+          "section": "Surface measurement with ROTOS"
+        }
+      ]
     },
     {
       "name": "measuringForce",
@@ -1367,7 +1853,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-99)",
       "status": "Documented",
-      "notes": "With `force`, the call sets the measuring force; without it, the call returns the force."
+      "notes": "With `force`, the call sets the measuring force; without it, the call returns the force.",
+      "read_more": []
     },
     {
       "name": "numberOfPointDistanceExceed",
@@ -1378,7 +1865,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100)",
       "status": "Documented",
-      "notes": "The manual’s example passes `0.025`, but its explanation says 0.0025."
+      "notes": "The manual’s example passes `0.025`, but its explanation says 0.0025.",
+      "read_more": []
     },
     {
       "name": "numberOfPointDistanceLessThan",
@@ -1389,7 +1877,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "outputMultiQdas",
@@ -1400,7 +1889,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "setCF",
@@ -1412,7 +1902,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
       "status": "Documented",
-      "notes": "`characteristicName` can also name a group."
+      "notes": "`characteristicName` can also name a group.",
+      "read_more": []
     },
     {
       "name": "setCFAttribute",
@@ -1423,7 +1914,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "setElementStrategy",
@@ -1434,7 +1926,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
       "status": "Documented",
-      "notes": "In a feature’s input parameters, the call acts on that feature; in those of the measurement plan, on the named feature. The manual prints the comma outside the brackets, `([feature_name],strategy_name)`, and does not say whether it stays when `featureName` is left out. The manual prints a stray degree sign before the name in its syntax line."
+      "notes": "In a feature’s input parameters, the call acts on that feature; in those of the measurement plan, on the named feature. The manual prints the comma outside the brackets, `([feature_name],strategy_name)`, and does not say whether it stays when `featureName` is left out. The manual prints a stray degree sign before the name in its syntax line.",
+      "read_more": []
     },
     {
       "name": "setFilter",
@@ -1445,7 +1938,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
       "status": "Observed in CALYPSO",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line marks no parameter as optional and does not show the one or two numbers after `criterion`. This page takes the optional parameters from its text and examples (pp. 1-102–1-104). `\"off\"` and `\"fromFeature\"` (characteristics only) end the call. The low-pass example gives one number, the band-pass examples two. Without `connectSegments`, segments are not connected; no example gives it after a single number. Returns 0, or a number from 1 to 5 for an error (p. 1-103). **Observed in CALYPSO:** the run’s call with one argument, `setFilter(\"x\")`, returned `-1`, which the manual does not list."
+      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line marks no parameter as optional and does not show the one or two numbers after `criterion`. This page takes the optional parameters from its text and examples (pp. 1-102–1-104). `\"off\"` and `\"fromFeature\"` (characteristics only) end the call. The low-pass example gives one number, the band-pass examples two. Without `connectSegments`, segments are not connected; no example gives it after a single number. Returns 0, or a number from 1 to 5 for an error (p. 1-103). **Observed in CALYPSO:** the run’s call with one argument, `setFilter(\"x\")`, returned `-1`, which the manual does not list.",
+      "read_more": []
     },
     {
       "name": "setGeometryInnerOuter",
@@ -1456,7 +1950,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
       "status": "Documented",
-      "notes": "`featureId` is the text `INNER` or `OUTER`, not the name of a feature. The call acts only on the feature whose input parameters contain it."
+      "notes": "`featureId` is the text `INNER` or `OUTER`, not the name of a feature. The call acts only on the feature whose input parameters contain it.",
+      "read_more": []
     },
     {
       "name": "setInspectionStrategy",
@@ -1467,7 +1962,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
       "status": "Documented",
-      "notes": "Works only in the measurement plan’s input parameters. An empty name selects the evasion strategy."
+      "notes": "Works only in the measurement plan’s input parameters. An empty name selects the evasion strategy.",
+      "read_more": []
     },
     {
       "name": "setMissingBore",
@@ -1478,7 +1974,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
       "status": "Documented",
-      "notes": "`featureName` can be left out in the input parameters of the current feature."
+      "notes": "`featureName` can be left out in the input parameters of the current feature.",
+      "read_more": []
     },
     {
       "name": "setOutlier",
@@ -1489,7 +1986,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
       "status": "Documented",
-      "notes": "Without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line (p. 1-105) marks no parameter as optional and does not show `pointCount`, `toFeature`, or the two numbers after `criterion`. This page takes the call from its text and examples (pp. 1-106–1-107). `pointCount` and `toFeature` are used only when `dataReduction` is `\"adjacentPoints\"`. In the examples, `\"off\"` and `\"fromFeature\"` (characteristics only) stand in place of `innerFactor` and end the call; the tables also list them for `outerFactor`, and `\"fromFeature\"` for `dataReduction`. The last example passes 2 iterations, but its explanation says 1. Returns 0, or a number from 1 to 5 for an error (p. 1-106)."
+      "notes": "Without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line (p. 1-105) marks no parameter as optional and does not show `pointCount`, `toFeature`, or the two numbers after `criterion`. This page takes the call from its text and examples (pp. 1-106–1-107). `pointCount` and `toFeature` are used only when `dataReduction` is `\"adjacentPoints\"`. In the examples, `\"off\"` and `\"fromFeature\"` (characteristics only) stand in place of `innerFactor` and end the call; the tables also list them for `outerFactor`, and `\"fromFeature\"` for `dataReduction`. The last example passes 2 iterations, but its explanation says 1. Returns 0, or a number from 1 to 5 for an error (p. 1-106).",
+      "read_more": []
     },
     {
       "name": "setParameterNamed",
@@ -1500,7 +1998,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-107)",
       "status": "Documented",
-      "notes": "The manual closes the optional part with `}` instead of `]`. Its example calls `setParameterNamed(Adress type,Adresse)`, although its text names the variable `Address type` and its syntax rules do not permit blanks in names (p. 1-60)."
+      "notes": "The manual closes the optional part with `}` instead of `]`. Its example calls `setParameterNamed(Adress type,Adresse)`, although its text names the variable `Address type` and its syntax rules do not permit blanks in names (p. 1-60).",
+      "read_more": []
     },
     {
       "name": "setRecheckMode",
@@ -1511,7 +2010,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-107)",
       "status": "Documented",
-      "notes": "`recheck` is 1 for on and 0 for off; `reset` is 1 to reset all part numbers; `maximum` is the largest number of repeats, 0 for no limit. The manual brackets `reset` and `maximum` separately, but does not say how to pass `maximum` without `reset`."
+      "notes": "`recheck` is 1 for on and 0 for off; `reset` is 1 to reset all part numbers; `maximum` is the largest number of repeats, 0 for no limit. The manual brackets `reset` and `maximum` separately, but does not say how to pass `maximum` without `reset`.",
+      "read_more": []
     },
     {
       "name": "setRoughnessValue",
@@ -1522,7 +2022,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-108)",
       "status": "Documented",
-      "notes": "`upperValue` and `lowerValue` are tolerances or limits, depending on the **Max/Min dimension** column of the feature window. Returns 0, or a negative number for an error."
+      "notes": "`upperValue` and `lowerValue` are tolerances or limits, depending on the **Max/Min dimension** column of the feature window. Returns 0, or a negative number for an error.",
+      "read_more": []
     },
     {
       "name": "setRunID",
@@ -1533,7 +2034,8 @@
       "group": "Measurement Functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-108)",
       "status": "Documented",
-      "notes": "`groupName` is the name of a characteristic group. The manual prints a stray degree sign before the name in its syntax line."
+      "notes": "`groupName` is the name of a characteristic group. The manual prints a stray degree sign before the name in its syntax line.",
+      "read_more": []
     },
     {
       "name": "cmmCanUseNavigator",
@@ -1544,7 +2046,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
       "status": "Documented",
-      "notes": "True when the CMM is suitable and has the option. The manual adds simulation mode as an alternative, but does not make clear whether the CMM must be suitable then too."
+      "notes": "True when the CMM is suitable and has the option. The manual adds simulation mode as an alternative, but does not make clear whether the CMM must be suitable then too.",
+      "read_more": []
     },
     {
       "name": "cncBreak",
@@ -1555,7 +2058,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
       "status": "Documented",
-      "notes": "The manual says elsewhere (p. 1-25) that no printouts are generated."
+      "notes": "The manual says elsewhere (p. 1-25) that no printouts are generated.",
+      "read_more": []
     },
     {
       "name": "displayPositionCMM",
@@ -1566,7 +2070,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
       "status": "Documented",
-      "notes": "The user can set coordinates to zero in the window; the values shown after that are relative to the zero position."
+      "notes": "The user can set coordinates to zero in the window; the values shown after that are relative to the zero position.",
+      "read_more": []
     },
     {
       "name": "getActualSide",
@@ -1577,7 +2082,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getCNCMode",
@@ -1588,7 +2094,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
       "status": "Documented",
-      "notes": "The value is `\"manual\"` or `\"cnc\"`."
+      "notes": "The value is `\"manual\"` or `\"cnc\"`.",
+      "read_more": []
     },
     {
       "name": "getNextStylusSystemName",
@@ -1599,7 +2106,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getPositionCMM",
@@ -1610,7 +2118,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getProbe",
@@ -1621,7 +2130,15 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
       "status": "Documented",
-      "notes": "The manual’s syntax line shows both names as required, but its text lets you omit the current stylus name, and its examples (p. 1-111) call `getProbe()` and `getProbe(\"probe_+Y\")`. No example gives a plate without a stylus."
+      "notes": "The manual’s syntax line shows both names as required, but its text lets you omit the current stylus name, and its examples (p. 1-111) call `getProbe()` and `getProbe(\"probe_+Y\")`. No example gives a plate without a stylus.",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "styli",
+          "title": "Attributes",
+          "section": "Styli"
+        }
+      ]
     },
     {
       "name": "getProbeRadiusFromActual",
@@ -1632,7 +2149,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-111)",
       "status": "Documented",
-      "notes": "`featureIndex` can only follow `pointIndex`. `pointIndex` is 1 by default; `featureIndex` selects a feature of a pattern."
+      "notes": "`featureIndex` can only follow `pointIndex`. `pointIndex` is 1 by default; `featureIndex` selects a feature of a pattern.",
+      "read_more": []
     },
     {
       "name": "getRTData",
@@ -1643,7 +2161,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-112)",
       "status": "Documented",
-      "notes": "`property` is a text such as `\"rtId\"`. The manual’s text says that the function returns data to the rotary table, but its table lists values read from it."
+      "notes": "`property` is a text such as `\"rtId\"`. The manual’s text says that the function returns data to the rotary table, but its table lists values read from it.",
+      "read_more": []
     },
     {
       "name": "getRTOffset",
@@ -1654,7 +2173,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getRTPosition",
@@ -1665,7 +2185,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
       "status": "Documented",
-      "notes": "The manual relates the value to features in the measurement plan and says that it can be set, but gives no way to set it here. It differs from the machine position, `getRTPositionCMM`, by the offset that `getRTOffset` returns (p. 1-113)."
+      "notes": "The manual relates the value to features in the measurement plan and says that it can be set, but gives no way to set it here. It differs from the machine position, `getRTPositionCMM`, by the offset that `getRTOffset` returns (p. 1-113).",
+      "read_more": []
     },
     {
       "name": "getRTPositionCMM",
@@ -1676,7 +2197,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
       "status": "Documented",
-      "notes": "Read-only, unlike the value of `getRTPosition`."
+      "notes": "Read-only, unlike the value of `getRTPosition`.",
+      "read_more": []
     },
     {
       "name": "getRackAssignment",
@@ -1687,7 +2209,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-112)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getRunMode",
@@ -1698,7 +2221,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
       "status": "Documented",
-      "notes": "`state` is a text such as `\"simulation\"`."
+      "notes": "`state` is a text such as `\"simulation\"`.",
+      "read_more": []
     },
     {
       "name": "getTemperatureCorrection",
@@ -1709,7 +2233,15 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
       "status": "Documented",
-      "notes": "Four of the table temperatures exist only on certain machines with a thermal bending correction option (p. 1-114)."
+      "notes": "Four of the table temperatures exist only on certain machines with a thermal bending correction option (p. 1-114).",
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "temperature-correction",
+          "title": "Attributes",
+          "section": "Temperature correction"
+        }
+      ]
     },
     {
       "name": "isManProbeChange",
@@ -1720,7 +2252,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-114)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "lowerableRT",
@@ -1731,7 +2264,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-114)",
       "status": "Documented",
-      "notes": "`action` is `\"UP\"`, `\"DOWN\"` or `\"STATUS\"`. Without a lowerable rotary table, the call returns 9999 (p. 1-115). The manual’s syntax line prints a stray degree sign before the name."
+      "notes": "`action` is `\"UP\"`, `\"DOWN\"` or `\"STATUS\"`. Without a lowerable rotary table, the call returns 9999 (p. 1-115). The manual’s syntax line prints a stray degree sign before the name.",
+      "read_more": []
     },
     {
       "name": "measVolumeIlluminationOff",
@@ -1742,7 +2276,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
       "status": "Documented",
-      "notes": "The manual recommends using it in the parameters of a feature."
+      "notes": "The manual recommends using it in the parameters of a feature.",
+      "read_more": []
     },
     {
       "name": "measVolumeIlluminationOn",
@@ -1753,7 +2288,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
       "status": "Documented",
-      "notes": "The manual recommends using it in the parameters of a feature."
+      "notes": "The manual recommends using it in the parameters of a feature.",
+      "read_more": []
     },
     {
       "name": "measureMTMValue",
@@ -1764,7 +2300,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
       "status": "Documented",
-      "notes": "Needs a suitable rotary table that is installed and logged in."
+      "notes": "Needs a suitable rotary table that is installed and logged in.",
+      "read_more": []
     },
     {
       "name": "positionCMM",
@@ -1775,7 +2312,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
       "status": "Documented",
-      "notes": "The manual warns of a collision risk. It brackets `axis1`, `axis2` and `axis3` together, as one optional group: the order in which the axes move, such as `\"Y\",\"Z\",\"X\"` (p. 1-116). The default order is Z, Y, X."
+      "notes": "The manual warns of a collision risk. It brackets `axis1`, `axis2` and `axis3` together, as one optional group: the order in which the axes move, such as `\"Y\",\"Z\",\"X\"` (p. 1-116). The default order is Z, Y, X.",
+      "read_more": []
     },
     {
       "name": "positionRS",
@@ -1786,7 +2324,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-116)",
       "status": "Documented",
-      "notes": "The manual brackets `coordinateSystem` and `stylus` together, as one optional group. The base alignment is the default."
+      "notes": "The manual brackets `coordinateSystem` and `stylus` together, as one optional group. The base alignment is the default.",
+      "read_more": []
     },
     {
       "name": "readActualWPTemperature",
@@ -1797,7 +2336,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-116)",
       "status": "Documented",
-      "notes": "`sensors` is a text of sensor numbers, such as `\"1+2\"` or `\"1,3-5\"`. Without it, the call uses the sensors chosen in the dialog."
+      "notes": "`sensors` is a text of sensor numbers, such as `\"1+2\"` or `\"1,3-5\"`. Without it, the call uses the sensors chosen in the dialog.",
+      "read_more": []
     },
     {
       "name": "readWPTemperature",
@@ -1808,7 +2348,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
-      "notes": "Needs active temperature compensation. The manual allows it only once in a measurement plan."
+      "notes": "Needs active temperature compensation. The manual allows it only once in a measurement plan.",
+      "read_more": []
     },
     {
       "name": "rtAxisDefinition",
@@ -1819,7 +2360,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
-      "notes": "`mode` is `\"load\"` or `\"measure\"`."
+      "notes": "`mode` is `\"load\"` or `\"measure\"`.",
+      "read_more": []
     },
     {
       "name": "searchDistance",
@@ -1830,7 +2372,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
-      "notes": "`distance` is in units of 0.1 mm: `searchDistance(10.000)` sets 1 mm. The setting lasts until another call replaces it or a reset cancels it."
+      "notes": "`distance` is in units of 0.1 mm: `searchDistance(10.000)` sets 1 mm. The setting lasts until another call replaces it or a reset cancels it.",
+      "read_more": []
     },
     {
       "name": "setCNCMode",
@@ -1841,7 +2384,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
-      "notes": "`mode` is `\"manual\"` or `\"cnc\"`."
+      "notes": "`mode` is `\"manual\"` or `\"cnc\"`.",
+      "read_more": []
     },
     {
       "name": "setInspectionDrivingSpeed",
@@ -1852,7 +2396,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
       "status": "Documented",
-      "notes": "`speed` is in mm/s and cannot exceed the speed set at CNC start."
+      "notes": "`speed` is in mm/s and cannot exceed the speed set at CNC start.",
+      "read_more": []
     },
     {
       "name": "setMTMValue",
@@ -1863,7 +2408,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
       "status": "Documented",
-      "notes": "`inertia` is in kg·m²."
+      "notes": "`inertia` is in kg·m².",
+      "read_more": []
     },
     {
       "name": "setNavigationPath",
@@ -1874,7 +2420,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
       "status": "Documented",
-      "notes": "`direction` is `\"fromProbeChange\"` or `\"toProbeChange\"`; `path` is the name of a defined path. If no path has that name, CALYPSO determines the path itself."
+      "notes": "`direction` is `\"fromProbeChange\"` or `\"toProbeChange\"`; `path` is the name of a defined path. If no path has that name, CALYPSO determines the path itself.",
+      "read_more": []
     },
     {
       "name": "setWPTemperature",
@@ -1885,7 +2432,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
       "status": "Documented",
-      "notes": "`temperature` is in °C. The command works only in the measurement plan defaults, with temperature compensation enabled there."
+      "notes": "`temperature` is in °C. The command works only in the measurement plan defaults, with temperature compensation enabled there.",
+      "read_more": []
     },
     {
       "name": "stepRS",
@@ -1896,7 +2444,8 @@
       "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-119)",
       "status": "Documented",
-      "notes": "The base alignment is the default."
+      "notes": "The base alignment is the default.",
+      "read_more": []
     },
     {
       "name": "actCalypsoWindowName",
@@ -1907,7 +2456,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-119)",
       "status": "Documented",
-      "notes": "The manual’s syntax line has no parentheses (p. 1-119). This page adds them, as for every other call."
+      "notes": "The manual’s syntax line has no parentheses (p. 1-119). This page adds them, as for every other call.",
+      "read_more": []
     },
     {
       "name": "closeSocket",
@@ -1918,7 +2468,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-119)",
       "status": "Documented",
-      "notes": "Used with `openSocket` and `systemCallForResultAccess`."
+      "notes": "Used with `openSocket` and `systemCallForResultAccess`.",
+      "read_more": []
     },
     {
       "name": "date",
@@ -1929,7 +2480,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "dateAndTime",
@@ -1940,7 +2492,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Observed in CALYPSO",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "dateInNumbers",
@@ -1951,7 +2504,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
-      "notes": "The manual calls the result numerical values, but its example shows one text, `12/07/03` (p. 1-120)."
+      "notes": "The manual calls the result numerical values, but its example shows one text, `12/07/03` (p. 1-120).",
+      "read_more": []
     },
     {
       "name": "expandCalypso",
@@ -1962,7 +2516,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
-      "notes": "The manual’s syntax line has no parentheses (p. 1-120). This page adds them, as for every other call."
+      "notes": "The manual’s syntax line has no parentheses (p. 1-120). This page adds them, as for every other call.",
+      "read_more": []
     },
     {
       "name": "facsIsActive",
@@ -1973,7 +2528,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "language",
@@ -1984,7 +2540,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
-      "notes": "The manual’s syntax line has a stray degree sign before the name; its example does not (p. 1-120)."
+      "notes": "The manual’s syntax line has a stray degree sign before the name; its example does not (p. 1-120).",
+      "read_more": []
     },
     {
       "name": "millisecondClockValue",
@@ -1995,7 +2552,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "openSocket",
@@ -2006,7 +2564,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-121)",
       "status": "Documented",
-      "notes": "Used with `systemCallForResultAccess` and `closeSocket`."
+      "notes": "Used with `systemCallForResultAccess` and `closeSocket`.",
+      "read_more": []
     },
     {
       "name": "systemCall",
@@ -2017,7 +2576,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-121)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "systemCallForResultAccess",
@@ -2028,7 +2588,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-121)",
       "status": "Documented",
-      "notes": "Use it between `openSocket` and `closeSocket`."
+      "notes": "Use it between `openSocket` and `closeSocket`.",
+      "read_more": []
     },
     {
       "name": "systemCallIcon",
@@ -2039,7 +2600,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-122)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "systemCallWithWait",
@@ -2050,7 +2612,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-122)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "time",
@@ -2061,7 +2624,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-123)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "timeInSeconds",
@@ -2072,7 +2636,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-123)",
       "status": "Documented",
-      "notes": "The manual’s example shows the result as text, `\"35246\"`, and does not say when the count starts (p. 1-123). This page reads it as a count from midnight: 35246 seconds are 9:47:26, and the example for `time` on the same page is `9:46:28`."
+      "notes": "The manual’s example shows the result as text, `\"35246\"`, and does not say when the count starts (p. 1-123). This page reads it as a count from midnight: 35246 seconds are 9:47:26, and the example for `time` on the same page is `9:46:28`.",
+      "read_more": []
     },
     {
       "name": "wait",
@@ -2083,7 +2648,8 @@
       "group": "System Access",
       "citation": "“PCM functions: System Commands” (p. 1-123)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "defineProtocol",
@@ -2094,7 +2660,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Output in printout” (p. 1-129)",
       "status": "Documented",
-      "notes": "Only the parameter `#medium` takes several values (p. 1-129)."
+      "notes": "Only the parameter `#medium` takes several values (p. 1-129).",
+      "read_more": []
     },
     {
       "name": "getRecHdForFil",
@@ -2105,7 +2672,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Custom printout” (p. 1-123)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getRecordHead",
@@ -2116,7 +2684,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Custom printout” (p. 1-123)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "getRecordHeadM",
@@ -2127,7 +2696,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
-      "notes": "The manual does not say which measurement that is (p. 1-124)."
+      "notes": "The manual does not say which measurement that is (p. 1-124).",
+      "read_more": []
     },
     {
       "name": "presentationOff",
@@ -2138,7 +2708,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "presentationOn",
@@ -2149,7 +2720,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "setElementsForProtocol",
@@ -2160,7 +2732,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
-      "notes": "The manual’s syntax line has neither parentheses nor parameters (p. 1-124). This page adds the parentheses, as for every other call. The text does not say how to name the characteristics. It refers to a command `displayGraphicsWhileSelection` that it explains nowhere."
+      "notes": "The manual’s syntax line has neither parentheses nor parameters (p. 1-124). This page adds the parentheses, as for every other call. The text does not say how to name the characteristics. It refers to a command `displayGraphicsWhileSelection` that it explains nowhere.",
+      "read_more": []
     },
     {
       "name": "setProtocolOutput",
@@ -2171,7 +2744,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
-      "notes": "`output` is `list` or `print`, as text."
+      "notes": "`output` is `list` or `print`, as text.",
+      "read_more": []
     },
     {
       "name": "setProtocolSetting",
@@ -2182,7 +2756,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
-      "notes": "`setting` is `outputFormat` or `userDefinedPages`, as text (p. 1-125)."
+      "notes": "`setting` is `outputFormat` or `userDefinedPages`, as text (p. 1-125).",
+      "read_more": []
     },
     {
       "name": "setRecordHead",
@@ -2193,7 +2768,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Custom printout” (p. 1-125)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "setViewsForProtocol",
@@ -2204,7 +2780,8 @@
       "group": "Protocol Access",
       "citation": "“PCM functions: Custom printout” (p. 1-125)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "clearCAD",
@@ -2215,7 +2792,8 @@
       "group": "CAD",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "loadCADFile",
@@ -2226,7 +2804,8 @@
       "group": "CAD",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98)",
       "status": "Documented",
-      "notes": "`path` is the complete file path."
+      "notes": "`path` is the complete file path.",
+      "read_more": []
     },
     {
       "name": "setShaded",
@@ -2237,7 +2816,8 @@
       "group": "CAD",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-109)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "setWireframe",
@@ -2248,7 +2828,8 @@
       "group": "CAD",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-109)",
       "status": "Documented",
-      "notes": ""
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "bitAnd",
@@ -2259,7 +2840,8 @@
       "group": "Internal",
       "citation": "“Bit operations” (p. 1-63)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions."
+      "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions.",
+      "read_more": []
     },
     {
       "name": "bitOr",
@@ -2270,7 +2852,8 @@
       "group": "Internal",
       "citation": "“Bit operations” (p. 1-63)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual has it under “Bit operations” (p. 1-63), and its example spells it “bitOR”. The build lists it among its internal functions."
+      "notes": "The manual has it under “Bit operations” (p. 1-63), and its example spells it “bitOR”. The build lists it among its internal functions.",
+      "read_more": []
     },
     {
       "name": "bitXor",
@@ -2281,7 +2864,8 @@
       "group": "Internal",
       "citation": "“Bit operations” (p. 1-63)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions."
+      "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions.",
+      "read_more": []
     },
     {
       "name": "inquire",
@@ -2292,7 +2876,8 @@
       "group": "Internal",
       "citation": "“PCM functions: Input and output” (p. 1-67)",
       "status": "Documented",
-      "notes": "Kept only for compatibility; the manual describes it as the same as `inquireNumber`."
+      "notes": "Kept only for compatibility; the manual describes it as the same as `inquireNumber`.",
+      "read_more": []
     },
     {
       "name": "rtPositionOffset",
@@ -2303,7 +2888,8 @@
       "group": "Internal",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
-      "notes": "`angle` is in radians. The manual describes the call in two ways: here it “moves” the rotary table to a position, but its example (pp. 1-56–1-57) puts the call in the presettings and says that the offset angle is saved in the measurement plan, even after the function is deleted. This page follows the example. The rotary table must be homed before the CNC run (p. 1-57)."
+      "notes": "`angle` is in radians. The manual describes the call in two ways: here it “moves” the rotary table to a position, but its example (pp. 1-56–1-57) puts the call in the presettings and says that the offset angle is saved in the measurement plan, even after the function is deleted. This page follows the example. The rotary table must be homed before the CNC run (p. 1-57).",
+      "read_more": []
     }
   ],
   "described_elsewhere": {

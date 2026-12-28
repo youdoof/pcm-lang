@@ -1,0 +1,129 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"pcm-lang/internal/vocabulary"
+)
+
+// topicPages are the pages of docs/reference/ that the "Read more" links of the
+// function pages lead to, in the order of the links: that of the Reference's
+// contents. README.md and builtins.md, the list of all functions, are none.
+var topicPages = []string{
+	"core-syntax.md",
+	"parameters.md",
+	"expressions.md",
+	"control-flow.md",
+	"keywords.md",
+	"attributes.md",
+	"measurement-plan-context.md",
+	"pcm-files.md",
+}
+
+// topicPage is one of topicPages, read.
+type topicPage struct {
+	path    string // from the repository root
+	content string
+}
+
+// siteSection is a section of the Reference that uses a function.
+type siteSection struct {
+	Page    string `json:"page"`    // a repo path
+	Anchor  string `json:"anchor"`  // "" for the text above the first heading below the title
+	Title   string `json:"title"`   // the page's, in Markdown
+	Section string `json:"section"` // its heading, in Markdown; "" as Anchor
+}
+
+// readTopicPages reads topicPages from the folder of the Reference. It refuses
+// a page there that the list does not have.
+func readTopicPages(dir string) ([]topicPage, error) {
+	files, err := filepath.Glob(filepath.Join(dir, "*.md"))
+	if err != nil {
+		return nil, err
+	}
+	for _, file := range files {
+		if name := filepath.Base(file); !slices.Contains(topicPages, name) && name != "README.md" && name != "builtins.md" {
+			return nil, fmt.Errorf("%s: topicPages in cmd/catalogen/readmore.go does not list this page", file)
+		}
+	}
+	var pages []topicPage
+	for _, name := range topicPages {
+		content, err := os.ReadFile(filepath.Join(dir, name))
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("%w: remove it from topicPages in cmd/catalogen/readmore.go", err)
+		}
+		if err != nil {
+			return nil, err
+		}
+		pages = append(pages, topicPage{"docs/reference/" + name, string(content)})
+	}
+	return pages, nil
+}
+
+var (
+	codeSpanRe = regexp.MustCompile("`([^`]+)`")
+	// A name before a parenthesis, and no part of a longer name.
+	callRe = regexp.MustCompile(`(?:^|[^\w.$])([A-Za-z_]\w*)\(`)
+	// The pointer from a topic page to a function's own file.
+	ownFileLinkRe = regexp.MustCompile("\\[`\\w+`\\]\\(functions/\\w+\\.md\\)")
+)
+
+// readMore returns the sections that use each of the named functions, in page
+// order. A section uses a function when its code calls it or when a code span
+// is the name alone. A link from the name to the function's own file does not
+// count: it would only lead the reader back. Nor does the name alone when an
+// attribute has it too, such as len.
+func readMore(pages []topicPage, names []string, attributes []vocabulary.Attribute) map[string][]siteSection {
+	uses := map[string][]siteSection{}
+	isAttribute := map[string]bool{}
+	for _, a := range attributes {
+		isAttribute[a.Name] = true
+	}
+	for _, page := range pages {
+		title := ""
+		for _, s := range pageSections(page.content) {
+			link := siteSection{Page: page.path, Anchor: s.anchor, Section: s.heading}
+			if s.level == 1 {
+				title, link.Anchor, link.Section = s.heading, "", ""
+			}
+			link.Title = title
+			for _, name := range usedNames(s.lines, isAttribute) {
+				if slices.Contains(names, name) && !slices.Contains(uses[name], link) {
+					uses[name] = append(uses[name], link)
+				}
+			}
+		}
+	}
+	return uses
+}
+
+// usedNames returns the names that the lines call, and the code spans that may
+// be a name alone.
+func usedNames(lines []pageLine, isAttribute map[string]bool) []string {
+	var names []string
+	for _, line := range lines {
+		code := []string{line.text}
+		if !line.inCode {
+			code = nil
+			for _, span := range codeSpanRe.FindAllStringSubmatch(ownFileLinkRe.ReplaceAllString(line.text, ""), -1) {
+				code = append(code, span[1])
+				if !isAttribute[span[1]] {
+					names = append(names, span[1])
+				}
+			}
+		}
+		for _, text := range code {
+			text, _, _ = strings.Cut(text, "//")
+			for _, call := range callRe.FindAllStringSubmatch(text, -1) {
+				names = append(names, call[1])
+			}
+		}
+	}
+	return names
+}

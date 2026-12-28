@@ -1,7 +1,8 @@
 {{- /*
   The page of one function. The parts stand in a fixed order, and an empty one
   is left out: name, badge and description; call forms; group, manual page and
-  notes; then the function's own file with its example and behavior.
+  notes; then the function's own file with its example and behavior, and the "Read
+  more" links, both from content/reference/functions/_content.gotmpl.
 */ -}}
 {{ define "main" }}
 {{- $function := .Params.function }}

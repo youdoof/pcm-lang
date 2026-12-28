@@ -5,6 +5,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -74,7 +75,7 @@ func TestSiteFunctions(t *testing.T) {
 }
 
 func TestCheckFunctionFiles(t *testing.T) {
-	functions, err := vocabulary.ParseFunctions(functionsPage)
+	functions, err := vocabulary.ParseFunctions(strings.Replace(functionsPage, "| `inStr` |", "| [`inStr`](functions/inStr.md) |", 1))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,6 +106,91 @@ func TestCheckFunctionFiles(t *testing.T) {
 		if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(err.Error(), tt.want)) {
 			t.Errorf("%s: err = %v, want %q", tt.name, err, tt.want)
 		}
+	}
+}
+
+// A file and the link to it from the functions page need each other.
+func TestCheckFunctionFilesLinks(t *testing.T) {
+	const link = "[`inStr`](functions/inStr.md)"
+	tests := []struct {
+		name, cell string
+		file       bool
+		want       string
+	}{
+		{"neither", "`inStr`", false, ""},
+		{"both", link, true, ""},
+		{"a file without a link", "`inStr`", true, "write the name as [`inStr`](functions/inStr.md)"},
+		{"a link without a file", link, false, `"inStr" links to a file that does not exist`},
+	}
+	for _, tt := range tests {
+		functions, err := vocabulary.ParseFunctions(strings.Replace(functionsPage, "`inStr` |", tt.cell+" |", 1))
+		if err != nil {
+			t.Fatal(err)
+		}
+		dirs := map[string]string{"in a folder": t.TempDir()}
+		if tt.file {
+			if err := os.WriteFile(filepath.Join(dirs["in a folder"], "inStr.md"), []byte("# inStr\n\n## Example\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		} else {
+			dirs["without a folder"] = filepath.Join(t.TempDir(), "none")
+		}
+		for where, dir := range dirs {
+			err := checkFunctionFiles(dir, functions)
+			if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(err.Error(), tt.want)) {
+				t.Errorf("%s, %s: err = %v, want %q", tt.name, where, err, tt.want)
+			}
+		}
+	}
+}
+
+// Each function gets the sections of the Reference that call it or name it.
+// The pointer from a topic page to the function's own file is no use of it, and
+// neither is an attribute of the same name.
+func TestReadMore(t *testing.T) {
+	page := topicPage{path: "docs/reference/topics.md", content: strings.ReplaceAll(strings.Join([]string{
+		"# Topics", "", "Text about `inStr`.", "",
+		"## Calls with `for`", "", "A call: `1+inStr(\"a\",\"b\")`. Again `inStr`.", "",
+		"## Other names", "", "`inStrX(1)`, `myinStr(1)`, `INSTR(1)`, inStr(1) as plain text, `a.inStr(1)`, `inStr = 1`.", "",
+		"## Same", "", "See [`inStr`](functions/inStr.md).", "",
+		"### Same", "", "[`inStr(1,2)`](functions/inStr.md) gave 0.", "",
+		"## Code", "", "```pcm", "a = inStr(b, c)", "```", "",
+		"## Table", "", "| `ran`, `inStr` | Text. |", "",
+		"## Attributes", "", "| `len` | `ran` |", "",
+		"## A call with an attribute's name", "", "`len(1)`",
+	}, "\n"), "\n", "\r\n")}
+	got := readMore([]topicPage{page}, []string{"inStr", "ran", "len", "unused"}, []vocabulary.Attribute{{Name: "len"}})
+	link := func(anchor, section string) siteSection {
+		return siteSection{Page: "docs/reference/topics.md", Anchor: anchor, Title: "Topics", Section: section}
+	}
+	want := map[string][]siteSection{
+		"inStr": {link("", ""), link("calls-with-for", "Calls with `for`"), link("same-1", "Same"), link("code", "Code"), link("table", "Table")},
+		"ran":   {link("table", "Table"), link("attributes", "Attributes")},
+		"len":   {link("a-call-with-an-attributes-name", "A call with an attribute's name")},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("readMore = %+v\nwant %+v", got, want)
+	}
+}
+
+// A new page of the Reference must get its place among the "Read more" links.
+func TestReadTopicPages(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name string) {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("# Page\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range slices.Concat(topicPages, []string{"README.md", "builtins.md"}) {
+		write(name)
+	}
+	got, err := readTopicPages(dir)
+	if err != nil || len(got) != len(topicPages) || got[0].path != "docs/reference/"+topicPages[0] {
+		t.Errorf("readTopicPages = %+v, %v", got, err)
+	}
+	write("new-topic.md")
+	if _, err := readTopicPages(dir); err == nil || !strings.Contains(err.Error(), "new-topic.md") {
+		t.Errorf("err = %v, want it to name new-topic.md", err)
 	}
 }
 
