@@ -58,6 +58,11 @@ test("each name leads to its own page, or to the page that describes it", () => 
   }
 });
 
+test("a name is one link, also when it links to the function's own file", () => {
+  const name = [...list.querySelectorAll("table.functions tr td:first-child")].find((cell) => textOf(cell) === "inStr");
+  assert.equal(name.innerHTML, '<a href="/pcm-lang/reference/functions/instr/"><code>inStr</code></a>');
+});
+
 test("each row has the badge of its evidence, with the explanation", () => {
   const undocumented = listed.filter((row) => textOf(row.evidence) === "Undocumented, not tested");
   assert.deepEqual(undocumented.map((row) => row.name), rows.filter((row) => row["Evidence status"] === "Neither label").map((row) => row.Name));

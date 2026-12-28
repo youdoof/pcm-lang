@@ -12,7 +12,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 | --- | --- |
 | `hugo.toml` | settings and mounts |
 | `content/` * | pages that only the site has, and `_content.gotmpl` files that make pages from data, such as the page of each function |
-| `data/` * | data for the layouts. `functions.json` and `themes.json` are written by `make generate`. `menu.toml` is the menu, `evidence.toml` the wording of the badges |
+| `data/` * | data for the layouts. `functions.json` and `themes.json` are written by `make generate`. `functions.json` also holds the "Read more" links of each function, from the headings and the code of the Reference pages. `menu.toml` is the menu, `evidence.toml` the wording of the badges |
 | `layouts/baseof.html` | the frame of every page |
 | `layouts/all.html` | a page made from one Markdown file, when its type has no layout |
 | `layouts/<type>/` | the layout of one page type, such as `function/`. For the pages below one address, use its path: `layouts/reference/functions/section.html` |
@@ -34,8 +34,9 @@ Give each page type and each concern its own files. The folders marked * are rea
 
 1. Mount its file in `hugo.toml`, below the comment of its group. A page that only the site has goes in `content/` and needs no mount. The page's address is its place under `content/`, and its title is its first heading: it needs no front matter.
 2. The menu lists it by itself when `data/menu.toml` names its address, as it does for every page of the site plan. Entries whose page does not exist yet do not show. `test/menu.test.js` fails for a page that is not in the menu, except below `/reference/functions/` and `/examples/`, and `/why/`.
-3. Links need no work. Write them as links between files of the repository, so that they work on GitHub too. `layouts/_markup/render-link.html` leads each to the page made from that file, or to the file on GitHub when the site has no such page. So a link moves onto the site once its page is mounted. The full address of a file on this repository's `master` works the same way, for a page that is also read outside GitHub. In `content/`, start the path at the root of the repository: `/docs/reference/keywords.md`.
-4. A page made from data (a content adapter) must name the file it comes from in the parameter `source`. A link to a function's own file then leads to the function's page.
+3. `make check-docs` runs the scripts of a page in `content/` through both tools, and compares the output it shows. Mark each block that is not a script, as the comment at the top of `cmd/docscheck/published.go` describes, and start every block at column 0.
+4. Links need no work. Write them as links between files of the repository, so that they work on GitHub too. `layouts/_markup/render-link.html` leads each to the page made from that file, or to the file on GitHub when the site has no such page. So a link moves onto the site once its page is mounted. The full address of a file on this repository's `master` works the same way, for a page that is also read outside GitHub. In `content/`, start the path at the root of the repository: `/docs/reference/keywords.md`.
+5. A page made from data (a content adapter) must name the file it comes from in the parameter `source`. A link to a function's own file then leads to the function's page.
 
 An example needs nothing here: put `<name>.para` and its companion `<name>.md` in `examples/` and list it in `examples/README.md`. `layouts/examples/page.html` prints the script from the `.para` file, below the title, and offers that file as it is, with the CR LF line ends that `.gitattributes` gives every checkout.
 

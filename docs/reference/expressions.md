@@ -60,43 +60,36 @@ These outcomes apply to single expressions selected with PCM editor **Compute** 
 
 ## Rounding, truncation, and remainders
 
-**Documented:** `round(value[,figures])` returns the value rounded to the given number of places — zero places when the second argument is omitted — `int(value)` returns the integral proportion of the value, and `mod(value1,value2)` returns `value1` modulo `value2`. The manual’s examples include `mod(22,8) = 6`, `int(34.5674) = 34`, and `round(35.335,2) = 35.34`. See the CALYPSO 2021 PCM manual, “Other functions” (pp. 1-63–1-64).
+What these functions do with ties, negative values and signs stands on their own pages:
 
-The manual states no sign convention for ties, for negative values, or for a negative divisor. **Observed in CALYPSO:** `round` ties away from zero — `round(2.5)` returned `3` and `round(-2.5)` returned `-3` — and `round(35.335,2)` returned `35.34`, matching the manual’s example. `int` truncates toward zero — `int(34.5674)` returned `34` and `int(-2.7)` returned `-2`. `mod` takes the divisor’s sign — `mod(22,8)` returned `6`, `mod(-7,3)` returned `2`, and `mod(7,-3)` returned `-2` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
-
-**Documented:** `arctan2(value1,value2)` returns the arc tangent of the quotient `value1/value2` in degrees. See the CALYPSO 2021 PCM manual, “Trigonometric Functions” (p. 1-62).
-
-**Observed in CALYPSO:** the quotient decides the result and no quadrant fix follows: `arctan2(1,1)` returned `45`, and `arctan2(1,-1)` returned `-45`, not `135` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). Do not assume the two-argument arc tangent convention of a standard math library here. A one-argument call is an error, not a shortcut: `arctan2(1)` raised an internal error and returned the fallback `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+- [`round`](functions/round.md) rounds to a number of places.
+- [`int`](functions/int.md) gives the whole-number part.
+- [`mod`](functions/mod.md) gives the remainder.
+- [`arctan2`](functions/arctan2.md) gives the arc tangent of a quotient.
 
 ## String functions: `inStr`, `val`, and `qm`
 
-**Documented:** the manual’s string-function table gives `inStr([startIndex,] character string1, character string2)` — the position of the first occurrence of `string2` within `string1` after the `startIndex`-th character, or from the first character when no start index is given. The printed examples are `inStr(3,"Position","o") = 7` and `inStr("Position","o") = 2`. See the CALYPSO 2021 PCM manual, “Character string functions in PCM” (pp. 1-65–1-66).
+How each of these behaves stands on its own page:
 
-**Observed in CALYPSO:** the start index comes first, as the manual’s table shows: `inStr(4,"abcabc","bc")` returned `5`, and the same search written with the start index last — `inStr("abcabc","bc",4)` — returned the error fallback `9999` instead of searching. Two-argument `inStr("abcdef","cd")` returned `3`, and a search that finds no occurrence returned `0` — not the error fallback (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). An earlier prediction, derived from CALYPSO’s internal function signatures, had put the start index last; the observed run refuted it, and the manual’s order is the observed order. If a three-argument `inStr` returns `9999`, check that the start index is the first argument.
-
-**Documented:** `val(CharacterString)` returns the number represented by the character string; the manual’s example is `val("3278,45") = 3278,45`. See the CALYPSO 2021 PCM manual, “Character string functions in PCM” (p. 1-66).
-
-**Observed in CALYPSO:** `val("3,75")` produced the number `3.75` — the comma-separated decimal input yielded a decimal number — and `val(7)` passed the number through unchanged (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The display showed `3.75d`; see [How computed values display](#how-computed-values-display).
-
-**Documented:** `qm()` represents double quotes as a character string; the manual’s example builds a quoted path as `qm()+"..."+qm()`. See the CALYPSO 2021 PCM manual, “Character string functions in PCM” (p. 1-66).
-
-**Observed in CALYPSO:** `qm()` produced one double-quote character, and the comparison `qm()==chr(34)` evaluated true (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). Core syntax documents the doubled-quote literal form as an alternative way to embed quotes in a string.
+- [`inStr`](functions/inStr.md) finds one text in another.
+- [`val`](functions/val.md) turns text into a number.
+- [`qm`](functions/qm.md) gives a double quotation mark.
 
 ## Defining a function in a script
 
-**Documented:** a script can define its own function between `defineFunctionStart(FunctionName)` and `defineFunctionEnd(ReturnValue)` and call it with `executeFunctionNamed(function name)`. The manual’s example defines `SUM` with the body `C=A+B` and the end value `C`, then reads `ERG=executeFunctionNamed("SUM")` as `18`. See the CALYPSO 2021 PCM manual, “PCM functions: Measurement-specific and measurement plan-specific functions” (`defineFunctionStart` and `defineFunctionEnd`, pp. 1-85–1-87; `executeFunctionNamed`, pp. 1-86–1-87).
+**Documented:** a script can define its own function between `defineFunctionStart(FunctionName)` and `defineFunctionEnd(ReturnValue)` and call it with `executeFunctionNamed(function name)`. The manual’s example defines `SUM` with the body `C=A+B` and the end value `C`, then reads `ERG=executeFunctionNamed("SUM")` as `18`. See the CALYPSO 2021 PCM manual, “PCM functions: Measurement-specific and measurement plan-specific functions” (`defineFunctionStart` and `defineFunctionEnd`, pp. 1-85–1-87; `executeFunctionNamed`, pp. 1-86–1-87). The [list of functions](builtins.md#measurement-functions) gives their call forms.
 
 **Observed in CALYPSO:** the call returned the end-value parameter’s value: with the body `FN_TMP=21*2` and the end value `FN_TMP`, `executeFunctionNamed("FN_A")` returned `42`. The namespace is shared in both directions: after the call, reading `FN_TMP` in the caller returned `42` with no undefined warning, and with `PRESET=5` assigned before the call, a body `FN_OUT=PRESET+PRESET` returned `10`. A later definition replaced the earlier one: after redefining `FN_A` with the body `FN_TMP=100` and computing again, the call returned `100` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
 
 ## How computed values display
 
-The manual’s quick reference documents no display rules for how computed values appear. These observations record only what the PCM editor displayed; they make no claim about how CALYPSO stores or computes the values.
+The manual’s quick reference documents no display rules for how computed values appear. These observations record only what the PCM editor displayed; they make no claim about how CALYPSO stores or computes the values. The [list of functions](builtins.md) describes each function named here.
 
 **Observed in CALYPSO** (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08):
 
-- Several non-integer results displayed with a trailing `d`: `val("12.5")` displayed `12.5d` and `round(35.335,2)` displayed `35.34d`.
+- Several non-integer results displayed with a trailing `d`: [`val("12.5")`](functions/val.md) displayed `12.5d` and [`round(35.335,2)`](functions/round.md) displayed `35.34d`.
 - Whole-number results of some calls displayed with a decimal point and the trailing `d`: `4.0d`, `0.0d`, `15.0d`, `180.0d`, and `-45.0d`.
-- Other whole-number results stayed bare: `format(42)` displayed `42`, and integer results such as `mod(22,8)` displayed `6`.
+- Other whole-number results stayed bare: `format(42)` displayed `42`, and integer results such as [`mod(22,8)`](functions/mod.md) displayed `6`.
 - One exact fraction displayed as a ratio: `angle(1,30,0)` displayed `(3 / 2)` rather than a decimal.
 - A long decimal displayed thirteen decimal places: `rad(180)` displayed `3.1415926535898d`.
 

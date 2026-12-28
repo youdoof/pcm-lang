@@ -21,7 +21,7 @@ with-tools = tmp=$$(mktemp -d); pcm_lint="$$tmp/pcm-lint"; pcm_fmt="$$tmp/pcm-fm
 check-docs:
 	@$(call with-tools,go run ./cmd/docscheck --exe "$$pcm_lint" docs/lint.md && \
 		go run ./cmd/docscheck --fmt "$$pcm_fmt" docs/fmt.md && \
-		go run ./cmd/docscheck --exe "$$pcm_lint" --fmt "$$pcm_fmt" examples docs/reference)
+		go run ./cmd/docscheck --exe "$$pcm_lint" --fmt "$$pcm_fmt" examples docs/reference site/content)
 
 # node_modules and .venv are not ours: packages may ship Go files.
 check-fmt:

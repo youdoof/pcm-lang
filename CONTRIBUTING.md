@@ -71,11 +71,11 @@ A rule's evidence is written once, in its `docs/lint.md` section: exactly one bo
 
 Tag a PCM script ` ```pcm `, the output of a tool ` ```text `, and a command ` ```sh `. `make check-docs` fails when a script or output in the guides, the Reference or the examples has another tag.
 
-`make check-docs` also runs the examples in `docs/lint.md` and `docs/fmt.md`, and both tools over every script in `examples/` and `docs/reference/`. `pcm-fmt` must leave a script there unchanged and print no note, and `pcm-lint` must find nothing. To publish an example with a mistake on purpose, or a code block that is not a script, mark it with an HTML comment. The comment at the top of [`cmd/docscheck/published.go`](cmd/docscheck/published.go) describes the markers.
+`make check-docs` also runs the examples in `docs/lint.md` and `docs/fmt.md`, and both tools over every script in `examples/`, `docs/reference/` and `site/content/`. `pcm-fmt` must leave a script there unchanged and print no note, and `pcm-lint` must find nothing. To publish an example with a mistake on purpose, or a code block that is not a script, mark it with an HTML comment. Another comment marks a block that shows what `pcm-lint` prints for the script before it, and the check compares the two. The comment at the top of [`cmd/docscheck/published.go`](cmd/docscheck/published.go) describes the markers.
 
 ## Say more about one function
 
-A function's row in `docs/reference/builtins.md` holds its call forms, description and notes. An example, or behavior that only this function has, goes in `docs/reference/functions/<name>.md`. The file is optional. It starts with `# <name>` and holds `## Example`, `## Behavior`, or both in that order. The docs site shows it on the function's page. `make verify` checks the form of these files and runs their scripts through both tools.
+A function's row in `docs/reference/builtins.md` holds its call forms, description and notes. An example, or behavior that only this function has, goes in `docs/reference/functions/<name>.md`. The file is optional. It starts with `# <name>` and holds `## Example`, `## Behavior`, or both in that order. Link the function's name in `builtins.md` to the file. The docs site shows it on the function's page. Behavior that several functions share stays on a topic page, such as `docs/reference/expressions.md`, and links to the functions. `make verify` checks the form of these files and runs their scripts through both tools.
 
 ## Add a page
 

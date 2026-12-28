@@ -60,8 +60,9 @@ test("the text of every page is searched, but not what frames it or stands on ma
     ...["nav.menu", ".describes", ".notation"].map((part) => textOf(readPage("reference/functions/instr/").querySelector(part))),
     textOf(readPage("tools/pcm-fmt/").querySelector(".development-version")),
     textOf(readPage("examples/if-missing-endif/").querySelector(".download")),
-    "On this page",
+    textOf(readPage("about/").querySelector("nav.contents")),
     "About this label",
+    textOf(readPage("reference/functions/val/").querySelector("#read-more ~ ul")),
     "Report a mistake View on GitHub",
     "Skip to the text",
   ];

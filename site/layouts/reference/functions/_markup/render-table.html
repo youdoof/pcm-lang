@@ -3,6 +3,7 @@
   names becomes a short list: the name, the description and the evidence badge.
   The rest of a row stands on the function's own page. A name without such a page
   has its notes here, and a link to the page that describes it, if there is one.
+  The page may link a name to the function's own file; that link is not kept.
   Any other table is printed as it is, also on the pages of single functions.
 */ -}}
 {{- $column := dict -}}
@@ -26,7 +27,7 @@
     {{- $link = printf "%s#%s" (partial "repo-link.html" $target.Path) $target.Fragment | strings.TrimSuffix "#" }}
   {{- end }}
 {{- end }}
-<tr><td>{{ if $link }}<a href="{{ $link }}">{{ $name.Text }}</a>{{ else }}{{ $name.Text }}{{ end }}</td><td>{{ if ne (plainify $description.Text) "—" }}{{ $description.Text }}{{ end }}</td><td>{{ partial "badge.html" (plainify $status.Text) }}</td></tr>
+<tr><td>{{ if $link }}<a href="{{ $link }}"><code>{{ $plain }}</code></a>{{ else }}<code>{{ $plain }}</code>{{ end }}</td><td>{{ if ne (plainify $description.Text) "—" }}{{ $description.Text }}{{ end }}</td><td>{{ partial "badge.html" (plainify $status.Text) }}</td></tr>
 {{- end }}
 </tbody>
 </table>

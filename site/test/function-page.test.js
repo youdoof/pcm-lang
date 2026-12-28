@@ -43,7 +43,7 @@ test("the parts stand in the fixed order, and empty ones are left out", () => {
   const all = [...article.querySelectorAll("*")];
   const places = [".badge", ".description", ".calls", ".facts", "h2"].map((part) => all.indexOf(article.querySelector(part)));
   assert.deepEqual(places, places.toSorted((a, b) => a - b));
-  assert.deepEqual([...article.querySelectorAll("h2")].map(textOf), ["Example"]);
+  assert.deepEqual([...article.querySelectorAll("h2")].map(textOf), ["Example", "Behavior"]);
 });
 
 const mainOf = (name) => readPage(`reference/functions/${name}/`).querySelector("main");
@@ -79,8 +79,33 @@ test("in long notes, each evidence label starts a paragraph", () => {
 });
 
 test("a link inside the notes leads to the page of the site", () => {
-  const links = [...mainOf("val").querySelectorAll(".facts dd:last-child p a")].map((link) => link.getAttribute("href"));
+  const links = [...mainOf("angle").querySelectorAll(".facts dd:last-child p a")].map((link) => link.getAttribute("href"));
   assert.ok(links.some((link) => link.startsWith("/pcm-lang/reference/expressions/#")), links.join(" "));
+});
+
+test("behavior that only this function has comes from its own file, with badges", () => {
+  const heading = mainOf("round").querySelector("#behavior");
+  assert.match(textOf(heading.nextElementSibling), /^Documented round\(value\[,figures\]\) returns the value rounded /);
+  assert.equal(textOf(heading.nextElementSibling.querySelector(".badge")), "Documented");
+});
+
+const readMore = (name) => {
+  const heading = mainOf(name).querySelector("#read-more");
+  return heading && [...heading.nextElementSibling.querySelectorAll("a")].map((link) => [textOf(link), link.getAttribute("href")]);
+};
+
+test("Read more comes last, and leads to the sections of the Reference that use the function", () => {
+  assert.deepEqual([...mainOf("round").querySelectorAll("h2")].map(textOf), ["Behavior", "Read more"]);
+  assert.deepEqual(readMore("round"), [
+    ["Expressions and function calls: How computed values display", "/pcm-lang/reference/expressions/#how-computed-values-display"],
+  ]);
+  assert.deepEqual(readMore("message"), [["Control flow: Jump with goto", "/pcm-lang/reference/control-flow/#jump-with-goto"]]);
+  assert.deepEqual(readMore("readpcmfile")[1], ["PCM files in a measurement plan", "/pcm-lang/reference/pcm-files/"]);
+});
+
+test("a function that no other section uses has no Read more", () => {
+  assert.equal(readMore("instr"), null);
+  assert.equal(readMore("arccos"), null);
 });
 
 test("a function without a file of its own has the generated parts alone", () => {

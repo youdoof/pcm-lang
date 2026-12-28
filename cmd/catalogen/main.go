@@ -1,7 +1,8 @@
 // Command catalogen generates every file this repository derives from the
 // vocabulary pages in docs/reference/ (builtins.md, keywords.md and
-// attributes.md), from the headings of the linter guide, docs/lint.md, and from
-// the shared colours in tools/highlight/palette.json. The variable outputs
+// attributes.md), from the headings of the linter guide, docs/lint.md, from
+// the other pages in docs/reference/, which say where each function is used, and
+// from the shared colours in tools/highlight/palette.json. The variable outputs
 // lists the files, one renderer each.
 //
 // It refuses to generate anything from a bad page: a malformed row, a call form
@@ -9,7 +10,7 @@
 // Description, a name on both the functions page and the keywords page, or an
 // attribute of a function the functions page does not list. It also refuses a
 // file in docs/reference/functions/ that belongs to no function with a page on
-// the docs site.
+// the docs site, or that the functions page does not link to.
 //
 // Usage, from the repository root:
 //
@@ -61,6 +62,7 @@ type pages struct {
 	entries    []entry   // the rows of the linter's catalog
 	outside    []string  // the names listed outside the function tables
 	sections   []section // where the linter guide explains each check
+	topics     []topicPage
 	palette    highlight.Palette
 }
 
@@ -137,6 +139,9 @@ func generate(root string) (map[string][]byte, error) {
 		return nil, err
 	}
 	if err := checkFunctionFiles(filepath.Join(reference, "functions"), p.functions); err != nil {
+		return nil, err
+	}
+	if p.topics, err = readTopicPages(reference); err != nil {
 		return nil, err
 	}
 	if p.sections, err = readGuide(filepath.Join(root, "docs", "lint.md")); err != nil {

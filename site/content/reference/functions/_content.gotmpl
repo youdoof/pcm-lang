@@ -1,7 +1,8 @@
 {{- /*
   Makes the page of each function from site/data/functions.json and, if it has
-  one, the function's own file, docs/reference/functions/<name>.md. The layout
-  is layouts/function/page.html. "source" is the repo path of the file a page is
+  one, the function's own file, docs/reference/functions/<name>.md. Links to the
+  sections of the Reference that use the function come last. The layout is
+  layouts/function/page.html. "source" is the repo path of the file a page is
   made from: _partials/source.html.
 */ -}}
 {{- range $function := hugo.Data.functions.functions -}}
@@ -11,6 +12,17 @@
     {{- /* The layout prints the title, so the file's own is cut. */ -}}
     {{- $body = replaceRE `^# .*\r?\n` "" .Content -}}
     {{- $source = printf "docs/reference/functions/%s.md" $function.name -}}
+  {{- end -}}
+  {{- with $function.read_more -}}
+    {{- /* Markdown, so that the contents list and the links work as on any page. */ -}}
+    {{- $body = printf "%s\n\n## Read more\n" $body -}}
+    {{- range . -}}
+      {{- $text := .title -}}
+      {{- with .section }}{{ $text = printf "%s: %s" $text . }}{{ end -}}
+      {{- $target := printf "/%s" .page -}}
+      {{- with .anchor }}{{ $target = printf "%s#%s" $target . }}{{ end -}}
+      {{- $body = printf "%s\n- [%s](%s)" $body $text $target -}}
+    {{- end -}}
   {{- end -}}
   {{- $.AddPage (dict
       "path" $function.name
