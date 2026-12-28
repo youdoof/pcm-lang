@@ -6,7 +6,7 @@ This is an independent project. It is not made, endorsed or supported by ZEISS. 
 
 - [Read the PCM Language Reference](docs/reference/README.md), starting with comments, whitespace, names, and literals.
 - [Browse the examples](examples/README.md) for copyable PCM and instructions on where to try it.
-- [Check a script](#pcm-linter), [format one](#pcm-formatter), or colour PCM [in Notepad++](#pcm-in-notepad) or [with Pygments](#pcm-in-pygments).
+- [Check a script](#pcm-linter), [format one](#pcm-formatter), write PCM [in VS Code](#pcm-in-vs-code), or colour it [in Notepad++](#pcm-in-notepad) or [with Pygments](#pcm-in-pygments).
 
 You can read the reference and copy the examples without CALYPSO installed. The [contributor guide](CONTRIBUTING.md) explains how to report a mistake, propose a change, and check a claim with the 2021 manual or an installed build.
 
@@ -177,6 +177,25 @@ With neither option it takes one file, prints the formatted script and leaves
 the file as it is. The [formatter guide](docs/fmt.md) covers the style, the places
 it never touches and why, the options and the exit statuses. Both tools share one
 version number.
+
+## PCM in VS Code
+
+`pcm-lang-X.Y.Z.vsix` on the
+[releases page](https://github.com/youdoof/pcm-lang/releases/latest) is an
+extension for Visual Studio Code 1.100 or later. `X.Y.Z` is the version of the
+release. It adds colours, completion, call hints and snippets for PCM scripts, and
+underlines what [`pcm-lint`](#pcm-linter) finds as you type. It includes `pcm-lint`
+for Windows and Linux, so you need no other download.
+
+To install it, open the Extensions view (Ctrl+Shift+X), choose "Install from
+VSIX..." in its "..." menu, and pick the downloaded file. To update, install the
+newer file the same way. The extension is not in the VS Code Marketplace.
+
+Files that end in `.para` or `_pcm.txt` count as PCM. The extension's
+[guide](editors/vscode/README.md) covers other `.txt` files, the settings, and
+scripts with letters such as `ä` or `°`. It does not format scripts;
+[`pcm-fmt`](#pcm-formatter) does. Like the Notepad++ files, the extension is outside
+the tools' [compatibility promise](docs/lint.md#compatibility).
 
 ## PCM in Notepad++
 

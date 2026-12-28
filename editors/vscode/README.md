@@ -32,11 +32,11 @@ Files that end in `.para`, and files whose names end in `_pcm.txt`. Every other 
 
 ## Install from a .vsix file
 
-You need Visual Studio Code 1.100 or later.
+You need Visual Studio Code 1.100 or later. Download `pcm-lang-X.Y.Z.vsix` from the [releases page](https://github.com/youdoof/pcm-lang/releases/latest); `X.Y.Z` is the version of the release.
 
 1. Open the Extensions view (Ctrl+Shift+X).
 2. Open its "..." menu and choose "Install from VSIX...".
-3. Choose the `pcm-lang-X.Y.Z.vsix` file.
+3. Choose the downloaded file.
 
 Or run `code --install-extension pcm-lang-X.Y.Z.vsix` in a terminal. To update, install the newer file the same way.
 
