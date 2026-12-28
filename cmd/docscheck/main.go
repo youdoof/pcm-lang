@@ -17,7 +17,8 @@
 // With both --exe and --fmt it checks the published examples in the given
 // directories: pcm-fmt must leave each script as it is, with no note that no
 // marker accounts for, and pcm-lint must find only what the script's markers
-// name. See published.go for the markers.
+// name and print what a block marked as its output shows. See published.go for
+// the markers.
 package main
 
 import (
