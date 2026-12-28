@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { fileName } from "./filename";
 import { sharedLog } from "./log";
 import type { Failure } from "./run";
+import { logFailure, warn } from "./warning";
 
 const showLog = "pcm.lint.showLog";
 
@@ -35,29 +36,17 @@ export function reportFailures(context: vscode.ExtensionContext) {
       status.hide();
     }
   };
-  const warnOnce = async (message: string) => {
-    if (warned) {
-      return;
-    }
-    warned = true;
-    const settings = "Open settings";
-    const details = "Show log";
-    const pressed = await vscode.window.showWarningMessage(message, settings, details);
-    if (pressed === settings) {
-      await vscode.commands.executeCommand("workbench.action.openSettings", "pcm.lint");
-    } else if (pressed === details) {
-      log.show();
-    }
-  };
 
   return {
-    add(document: vscode.TextDocument, { reason, details }: Failure): void {
-      const message = `${fileName(document.uri)} was not checked. ${reason}`;
-      log.error(details ? `${message}\n${details}` : message);
+    add(document: vscode.TextDocument, failure: Failure): void {
+      const message = logFailure(log, `${fileName(document.uri)} was not checked.`, failure);
       failed.delete(document);
       failed.set(document, message);
       updateStatus();
-      void warnOnce(message);
+      if (!warned) {
+        warned = true;
+        void warn(message, "pcm.lint", log);
+      }
     },
 
     /** Returns whether the document's last run had failed. */

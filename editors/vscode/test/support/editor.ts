@@ -59,12 +59,13 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
   const problems = new Map<string, readonly vscode.Diagnostic[]>();
   const opened = eventSource<vscode.TextDocument>();
   const changed = eventSource<vscode.TextDocumentChangeEvent>();
+  const saving = eventSource<vscode.TextDocumentWillSaveEvent>();
   const saved = eventSource<vscode.TextDocument>();
   const closed = eventSource<vscode.TextDocument>();
   const configured = eventSource<vscode.ConfigurationChangeEvent>();
 
   const warnings: { message: string; buttons: string[] }[] = [];
-  let press: string | undefined;
+  let answer: Promise<string | undefined> = Promise.resolve(undefined);
   const log = { lines: [] as string[], shown: false };
   let status: { item: Partial<vscode.StatusBarItem>; visible: boolean } | undefined;
   const commands = new Map<string, () => unknown>();
@@ -80,6 +81,7 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
       textDocuments: documents,
       onDidOpenTextDocument: opened.event,
       onDidChangeTextDocument: changed.event,
+      onWillSaveTextDocument: saving.event,
       onDidSaveTextDocument: saved.event,
       onDidCloseTextDocument: closed.event,
       onDidChangeConfiguration: configured.event,
@@ -109,7 +111,7 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
     window: {
       showWarningMessage: (async (message: string, ...buttons: string[]) => {
         warnings.push({ message, buttons });
-        return press;
+        return answer;
       }) as unknown as typeof vscode.window.showWarningMessage,
       createOutputChannel: ((name: string) => ({
         error: (text: string) => log.lines.push(`${name}: ${text}`),
@@ -161,6 +163,15 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
       changed.fire({ document, contentChanges: [], reason: undefined });
     },
 
+    /** Fires the event before a save. The rest of the save is up to the test: formatting, then `save`. */
+    beginSave(document: vscode.TextDocument, reason = vscode.TextDocumentSaveReason.Manual): void {
+      saving.fire({
+        document,
+        reason,
+        waitUntil: () => assert.fail("nothing may hold a save up"),
+      });
+    },
+
     /** Marks the document as saved. The test writes the file itself. */
     save(document: vscode.TextDocument): void {
       const { uri, languageId } = document;
@@ -188,7 +199,12 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
 
     /** Makes the user press this button on each warning message from now on. */
     willPress(button: string): void {
-      press = button;
+      answer = Promise.resolve(button);
+    },
+
+    /** Leaves each warning message from now on open, without an answer. */
+    willNotAnswer(): void {
+      answer = new Promise(() => {});
     },
 
     /** The output log: its lines, each after the log's name, and whether it was brought to the front. */
