@@ -2,7 +2,7 @@ package lint
 
 import "strings"
 
-// builtinFamily is the function table a catalog name belongs to. Each family
+// builtinFamily is the group a catalog name belongs to. Each family
 // is one group of docs/reference/builtins.md, the page the catalog is
 // generated from.
 type builtinFamily uint8

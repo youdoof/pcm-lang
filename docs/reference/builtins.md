@@ -17,9 +17,14 @@ This page catalogs every PCM name that ZEISS CALYPSO 2021 recognizes as a built-
 
 ## The groups
 
-**Observed in CALYPSO:** The group names and their order are those of the PCM editor’s function window, **Edit > Function**, in CALYPSO 2021 (2026-12-28). The last section holds the names for which the window has no group. The smaller text under a heading gives the manual’s section names.
+The groups have the names and the order of the PCM editor’s own function window, **Edit > Function**. The maintainer confirmed both on CALYPSO 2021 on 2026-12-28. The names for which the window has no group are under [Not in the Editor’s List](#not-in-the-editors-list). The smaller text under a heading gives the manual’s section names.
 
-Which group a name is in follows the build’s function tables, except that `and`, `or`, and `not` stand together under Operators: the build has `not` in its math table and has no function-table row for the other two. The window itself was not compared name by name, so it may list a name in another group.
+Which group a name is in follows the build’s function tables, with these exceptions:
+
+- `and`, `or`, and `not` stand together under Operators. The build has `not` in its math table and has no function-table row for the other two.
+- `getActualCurvePoint` and `defineCFAttribute` are under Measurement Functions, although neither is in those tables. Their notes say more.
+
+The window was not compared name by name, so it may list a name in another group.
 
 ## Operators
 
@@ -318,6 +323,8 @@ The [keywords page](keywords.md#operators) describes these three and the operato
 
 ## CAD
 
+<sub>In the manual, for four of the names: “PCM functions: Measurement-specific and measurement plan-specific functions”</sub>
+
 The manual documents four of these names, `clearCAD`, `loadCADFile`, `setShaded`, and `setWireframe`, among its measurement-specific functions; the remaining names are build-table presence only.
 
 | Name | Call | Description | Category | Manual citation | Evidence status | Notes |
@@ -414,6 +421,8 @@ None of these names is documented in the manual.
 | `setProbeOffset` | — | — | Private | — | Neither label | — |
 
 ### Internal
+
+<sub>In the manual, for five of the names: “Bit operations”, “PCM functions: Input and output”, “PCM functions: CMM-specific functions and travel commands”</sub>
 
 The build groups these names in an internal table. The manual documents five of them: `bitAnd`, `bitOr`, and `bitXor` under “Bit operations” (p. 1-63), `inquire` among the input and output functions (p. 1-67), and `rtPositionOffset` among the CMM-specific functions (p. 1-117). The rest are undocumented.
 

@@ -32,7 +32,7 @@ func TestCompletionOffersTheFunctionsWithALabel(t *testing.T) {
 		citedRow("documentedPrivate", "`documentedPrivate(name)`", "Does it.") +
 		"\n## Conditions / Loops\n\n" + header +
 		citedRow("for_next", "—", "—") +
-		"\n## Logical operators without function-table rows\n\n" + header +
+		"\n## Operators\n\n" + header +
 		citedRow("and", "—", "—"))
 	if err != nil {
 		t.Fatal(err)
