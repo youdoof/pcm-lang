@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Uri } from "vscode";
 import { showFindings } from "../src/diagnostics";
 import { eventually, fakeEditor, node, untitled } from "./support/editor";
-import { temporaryFolder } from "./support/pcm-lint";
+import { temporaryFolder } from "./support/programs";
 
 const folder = temporaryFolder();
 
