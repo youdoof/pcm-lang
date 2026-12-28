@@ -35,11 +35,53 @@ test("every page has the whole menu, and marks itself in it", () => {
   }
 });
 
-test("the menu holds every page but those that a list on another page leads to", () => {
-  const listedElsewhere = /^(reference\/functions|examples)\/[^/]+\/$|^why\/$/;
+// The pages of the site plan, but those of single functions and examples:
+// function-page.test.js and example-page.test.js know which there are.
+const plan = [
+  "",
+  "about/",
+  "examples/",
+  "getting-started/",
+  "reference/",
+  "reference/attributes/",
+  "reference/control-flow/",
+  "reference/core-syntax/",
+  "reference/expressions/",
+  "reference/functions/",
+  "reference/keywords/",
+  "reference/measurement-plan-context/",
+  "reference/parameters/",
+  "reference/pcm-files/",
+  "tools/notepadpp/",
+  "tools/pcm-fmt/",
+  "tools/pcm-lint/",
+  "tools/pcm-lint/grammar/",
+  "tools/pcm-lint/install/",
+  "tools/pygments/",
+  "tools/vscode/",
+  "why/",
+];
+
+// The pages that stand in no menu, and the page whose text lists them.
+const lists = [
+  [/^reference\/functions\/[^/]+\/$/, "reference/functions/"],
+  [/^examples\/[^/]+\/$/, "examples/"],
+  [/^why\/$/, ""],
+];
+
+test("the site has every page of the site plan", () => {
+  const pages = pageAddresses();
+  assert.deepEqual(plan.filter((address) => !pages.includes(address)), []);
+});
+
+test("every page stands in the menu, or in the list on another page", () => {
   const menu = new Set(linksIn(readPage(""), "nav.menu").map(([, href]) => href));
-  const missing = pageAddresses().filter((address) => !listedElsewhere.test(address) && !menu.has(`/pcm-lang/${address}`));
-  assert.deepEqual(missing, []);
+  const lost = pageAddresses().filter((address) => {
+    const href = `/pcm-lang/${address}`;
+    const list = lists.find(([pages]) => pages.test(address))?.[1];
+    return !menu.has(href) && !(list !== undefined && linksIn(readPage(list), "main").some(([, link]) => link === href));
+  });
+  assert.deepEqual(lost, []);
 });
 
 test("every page has a contents list of its headings", () => {

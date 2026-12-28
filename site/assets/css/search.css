@@ -37,7 +37,6 @@
   background: var(--page);
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: var(--quiet) var(--page);
 }
 
 .search-message {

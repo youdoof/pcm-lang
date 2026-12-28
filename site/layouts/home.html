@@ -1,12 +1,5 @@
-{{- /* A plain list of the pages, until the site has a front page of its own. */ -}}
+{{- /* The front page: content/_index.md, with the search box above its first section. */ -}}
 {{ define "main" }}
-<h1>{{ site.Title }}</h1>
-<ul>
-{{- range where site.Pages "Kind" "ne" "home" }}
-{{- $title := partial "title.html" . }}
-{{- with .RelPermalink }}
-<li><a href="{{ . }}">{{ $title }}</a></li>
-{{- end }}
-{{- end }}
-</ul>
+{{- $search := printf "%s\n<h2" (partial "search.html" .) }}
+{{ replaceRE `<h2` $search (partial "article.html" .) 1 | safeHTML }}
 {{ end }}
