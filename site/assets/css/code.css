@@ -3,7 +3,11 @@
 pre,
 code {
   font-family: ui-monospace, Consolas, "DejaVu Sans Mono", monospace;
-  font-size: 0.9rem;
+  font-size: 0.9em; /* of the text around it, a heading too */
+}
+
+pre code {
+  font-size: inherit;
 }
 
 pre {

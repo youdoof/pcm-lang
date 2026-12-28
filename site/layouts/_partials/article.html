@@ -1,0 +1,5 @@
+{{- /*
+  Returns the text of a page made from Markdown, as every layout should print
+  it: with evidence badges, and without the comments for maintainers.
+*/ -}}
+{{- return (partial "badges.html" (replaceRE `(?s)<!--.*?-->` "" .Content)) -}}

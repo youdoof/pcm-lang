@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ block "title" . }}{{ .Title }} - {{ site.Title }}{{ end }}</title>
+<title>{{ with partial "title.html" . }}{{ if ne . site.Title }}{{ . }} - {{ end }}{{ end }}{{ site.Title }}</title>
 {{- /* Every file in assets/css/, in name order, so a new one needs no line here. */}}
 {{- with resources.Match "css/*.css" | resources.Concat "site.css" | fingerprint }}
 <link rel="stylesheet" href="{{ .RelPermalink }}">
@@ -11,8 +11,12 @@
 </head>
 <body>
 <header class="site-header"><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></header>
+<div class="columns">
+{{ partial "menu.html" . }}
+{{- if not .IsHome }}{{ partial "contents.html" . }}{{ end }}
 <main>
 {{ block "main" . }}{{ end }}
 </main>
+</div>
 </body>
 </html>

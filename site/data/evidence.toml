@@ -1,0 +1,20 @@
+# The evidence badges: the label, and what it means in one sentence. Each label
+# is a heading on /about/ (content/about.md), where a badge leads.
+# "in_vocabulary" is the status that docs/reference/builtins.md writes for it,
+# where the words differ.
+[[labels]]
+label = "Documented"
+means = "The CALYPSO 2021 manual says this, on the page given."
+
+[[labels]]
+label = "Observed in CALYPSO"
+means = "We ran this in CALYPSO 2021 and saw this result."
+
+[[labels]]
+label = "Linter-only"
+means = "This describes `pcm-lint`, not CALYPSO."
+
+[[labels]]
+label = "Undocumented, not tested"
+in_vocabulary = "Neither label"
+means = "CALYPSO 2021 has a function with this name. The manual doesn't mention it and we haven't run it."
