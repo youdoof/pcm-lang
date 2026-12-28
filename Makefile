@@ -135,11 +135,11 @@ check-pygments:
 	"$$python" -m pip check && \
 	"$$python" -m unittest discover -s lexers/pygments/tests
 
-# Package the VS Code extension with the pcm-lint of every release platform as
-# dist/pcm-lang-X.Y.Z.vsix, then check what the package holds. Give a release
-# tag: make vsix TAG=vX.Y.Z. Without one, the version is the placeholder 0.0.0.
-# Needs Node and the network. Run it on Linux: Windows cannot mark the Linux
-# programs executable.
+# Package the VS Code extension with the pcm-lint and the pcm-fmt of every
+# release platform as dist/pcm-lang-X.Y.Z.vsix, then check what the package
+# holds. Give a release tag: make vsix TAG=vX.Y.Z. Without one, the version is
+# the placeholder 0.0.0. Needs Node and the network. Run it on Linux: Windows
+# cannot mark the Linux programs executable.
 TAG ?= v0.0.0
 vsix:
 	@tools/release/vsix.sh "$(TAG)"
