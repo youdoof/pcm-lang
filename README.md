@@ -196,8 +196,9 @@ not in the VS Code Marketplace.
 
 Files that end in `.para` or `_pcm.txt` count as PCM. The extension's
 [guide](editors/vscode/README.md) covers other `.txt` files, the settings,
-formatting on save, and scripts with letters such as `ä` or `°`. Like the Notepad++ files, the extension is outside
-the tools' [compatibility promise](docs/lint.md#compatibility).
+formatting on save, and scripts with letters such as `ä` or `°`. Like the
+Notepad++ files, the extension is outside the tools'
+[compatibility promise](docs/lint.md#compatibility).
 
 ## PCM in Notepad++
 

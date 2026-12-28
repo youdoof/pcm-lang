@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
-import type { Tool } from "./program";
+
+/** A program that the extension runs. */
+export type Tool = "pcm-lint" | "pcm-fmt";
 
 export interface Failure {
   /** Why there was no result, as a sentence for the user. */

@@ -46,11 +46,12 @@ func targets() (host, other target) {
 	return linux, windows
 }
 
-// build compiles a tool for a platform, stamped with a version.
+// build compiles a tool for a platform, stamped with a version, with the flags of
+// tools/release/build.sh.
 func build(t *testing.T, tool string, p target, version string) string {
 	t.Helper()
 	out := filepath.Join(t.TempDir(), "program")
-	cmd := exec.Command("go", "build", "-ldflags", "-s -w -X main.version="+version, "-o", out, "../"+tool)
+	cmd := exec.Command("go", "build", "-buildvcs=false", "-trimpath", "-ldflags", "-s -w -X main.version="+version, "-o", out, "../"+tool)
 	cmd.Env = append(os.Environ(), "GOOS="+p.goos, "GOARCH="+p.goarch, "CGO_ENABLED=0")
 	if output, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("%v: %s", err, output)
@@ -188,6 +189,10 @@ func TestPackage(t *testing.T) {
 			testCase{tool + " not a program", with(onOther, "text", 0o755), onOther + ": not a Go program"},
 			testCase{tool + " with another stamp", with(onHost, build(t, tool, host, "v1.2.2"), 0o755),
 				fmt.Sprintf(`%s: --version prints "%s v1.2.2", want "%s v1.2.3"`, onHost, tool, tool)},
+			testCase{tool + " of another system with another stamp", with(onOther, build(t, tool, other, "v1.2.2"), 0o755),
+				onOther + ": not stamped v1.2.3"},
+			testCase{tool + " of another system with a longer stamp", with(onOther, build(t, tool, other, "v1.2.30"), 0o755),
+				onOther + ": not stamped v1.2.3"},
 			testCase{otherTool + " in place of " + tool, with(onOther, programs[other.path(otherTool)].content, 0o755),
 				onOther + ": is " + otherTool},
 		)

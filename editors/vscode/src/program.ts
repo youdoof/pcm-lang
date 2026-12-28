@@ -1,13 +1,11 @@
 import * as path from "node:path";
-import type { Failure } from "./run";
+import type { Failure, Tool } from "./run";
 
-/** The programs that the extension runs, each with its setting for another one and what it does with scripts. */
-const tools = {
+/** For each tool, its setting for another program and what it does with scripts. */
+const tools: Record<Tool, { setting: string; task: string }> = {
   "pcm-lint": { setting: "pcm.lint.path", task: "check" },
   "pcm-fmt": { setting: "pcm.format.path", task: "format" },
 };
-
-export type Tool = keyof typeof tools;
 
 /** Go's names for the systems the extension has programs for, by Node's. */
 const systems: Partial<Record<NodeJS.Platform, string>> = { linux: "linux", win32: "windows" };
@@ -37,17 +35,22 @@ export function includedProgram(
 
 /**
  * Returns the program to run for a tool on this system: the one that the
- * tool's setting names, or the included one if the setting is empty.
+ * tool's setting names, or the included one if the setting is empty. VS Code
+ * hands on whatever settings.json holds, text or not.
  */
 export function findProgram(
   tool: Tool,
-  configured: string | undefined,
+  configured: unknown,
   extensionPath: string,
 ): { program: string } | { failure: Failure } {
   const { setting, task } = tools[tool];
+  const needsPath = (not: string) => ({ failure: { reason: `The setting ${setting} needs a full path, not ${not}.` } });
+  if (configured !== undefined && typeof configured !== "string") {
+    return needsPath(JSON.stringify(configured));
+  }
   // A bare name would make the system search PATH.
   if (configured && !path.isAbsolute(configured)) {
-    return { failure: { reason: `The setting ${setting} needs a full path, not "${configured}".` } };
+    return needsPath(`"${configured}"`);
   }
   const program = configured || includedProgram(tool, extensionPath, process.platform, process.arch);
   if (!program) {

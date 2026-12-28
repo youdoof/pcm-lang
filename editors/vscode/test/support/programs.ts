@@ -3,7 +3,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { after } from "node:test";
-import { includedProgram, type Tool } from "../../src/program";
+import { includedProgram } from "../../src/program";
+import type { Tool } from "../../src/run";
 import { extensionDir, repoDir } from "./paths";
 
 /** A new folder that is deleted when the test file ends. */

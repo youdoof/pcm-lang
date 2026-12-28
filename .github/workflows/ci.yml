@@ -34,8 +34,8 @@ jobs:
 
   # The VS Code extension: its types, its tests and the shared highlighting
   # samples. Always runs, because the extension reads the vocabulary pages and
-  # the samples too, and its tests run a pcm-lint built from this commit. Linux
-  # and Windows amd64 only, also in a dispatched run.
+  # the samples too, and its tests run a pcm-lint and a pcm-fmt built from this
+  # commit. Linux and Windows amd64 only, also in a dispatched run.
   vscode:
     needs: platforms
     name: check-vscode (${{ matrix.platform.goos }}, ${{ matrix.platform.goarch }})

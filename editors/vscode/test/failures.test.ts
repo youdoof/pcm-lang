@@ -124,6 +124,15 @@ test("pcm.lint.path must be a full path", async () => {
   );
 });
 
+test("pcm.lint.path must be text", async () => {
+  for (const value of [5, 0, false, null, ["pcm-lint"]]) {
+    assert.equal(
+      await reasonFor("", { "pcm.lint.path": value }),
+      `The setting pcm.lint.path needs a full path, not ${JSON.stringify(value)}.`,
+    );
+  }
+});
+
 test("one message per session, whose buttons open the settings and the log", async () => {
   for (const button of ["Open settings", "Show log"]) {
     const editor = fakeEditor(node);
