@@ -118,6 +118,13 @@ test("pcm.format.path must be a full path, and PATH is not searched", async () =
   assert.equal(reason, 'The setting pcm.format.path needs a full path, not "go".');
 });
 
+test("pcm.format.path must be text", async () => {
+  for (const value of [5, 0, false, null, ["pcm-fmt"]]) {
+    const { reason } = await failure("a=1", { "pcm.format.path": value });
+    assert.equal(reason, `The setting pcm.format.path needs a full path, not ${JSON.stringify(value)}.`);
+  }
+});
+
 test("a system without an included program", async (t) => {
   const real = Object.getOwnPropertyDescriptor(process, "platform")!;
   t.after(() => Object.defineProperty(process, "platform", real));
@@ -198,10 +205,12 @@ const crashes = act({ exit: 3 });
 /** An editor in which pcm-fmt crashes on the open script. */
 function withCrash() {
   const editor = fakeEditor(useStandIn);
-  formatScripts(editor.context(folder));
+  const context = editor.context(folder);
+  formatScripts(context);
   const document = editor.open(untitled("script"), crashes);
   return {
     editor,
+    context,
     document,
     /** How many warnings an action adds. */
     async warningsFrom(action: () => Promise<unknown>): Promise<number> {
@@ -220,9 +229,9 @@ function withCrash() {
   };
 }
 
-/** Holds the clock, and returns a way to move it on by so many milliseconds. */
+/** Holds the clock and what waits for it, and returns a way to move it on by so many milliseconds. */
 function holdClock(t: TestContext): (milliseconds: number) => void {
-  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: Date.now() });
   return (milliseconds) => t.mock.timers.tick(milliseconds);
 }
 
@@ -266,7 +275,8 @@ test("a save goes ahead after a failure, without waiting for an answer", async (
   assert.equal(document.isDirty, false);
 });
 
-test("by hand says why after a save that never completes", async () => {
+test("by hand says why after a save that never completes", async (t) => {
+  holdClock(t);
   const { editor, document, warningsFrom, byHand, save } = withCrash();
   await save(); // the session's one warning
   const unfinished = async () => {
@@ -285,6 +295,110 @@ test("by hand says why after a save that stops before it formats", async (t) => 
   editor.beginSave(document);
   wait(2001);
   assert.equal(await warningsFrom(byHand), 1);
+});
+
+// The extension takes this failure for the save's at first, and nothing else would say why.
+test("by hand says why right after a save that stops before it formats", async (t) => {
+  const wait = holdClock(t);
+  const { editor, document, warningsFrom, byHand, save } = withCrash();
+  await save();
+  wait(minute);
+  editor.beginSave(document);
+  await byHand();
+  assert.equal(await warningsFrom(async () => wait(2001)), 1);
+  assert.equal(await warningsFrom(async () => wait(minute)), 0);
+});
+
+test("the end of another save does not hide a failure by hand", async (t) => {
+  const wait = holdClock(t);
+  const { editor, document, warningsFrom, byHand, save } = withCrash();
+  await save();
+  for (const reason of [TextDocumentSaveReason.Manual, TextDocumentSaveReason.AfterDelay]) {
+    wait(minute);
+    editor.beginSave(document);
+    await byHand();
+    const another = async () => {
+      editor.beginSave(document, reason);
+      editor.save(document);
+      wait(minute);
+    };
+    assert.equal(await warningsFrom(another), 1, "once pcm-fmt has failed");
+    editor.beginSave(document);
+    const formatting = byHand();
+    await another();
+    assert.equal(await warningsFrom(() => formatting), 1, "while pcm-fmt runs");
+  }
+});
+
+// "Save without Formatting" has no event before it.
+test("a save without that event does not hide a failure while pcm-fmt runs", async (t) => {
+  const wait = holdClock(t);
+  const { editor, document, warningsFrom, byHand, save } = withCrash();
+  await save();
+  wait(minute);
+  editor.beginSave(document);
+  const formatting = byHand();
+  editor.save(document);
+  await formatting;
+  assert.equal(await warningsFrom(async () => wait(2001)), 1);
+});
+
+test("a cancelled formatting does not hide the failure of a later one", async (t) => {
+  const wait = holdClock(t);
+  const { editor, document, warningsFrom, byHand, save } = withCrash();
+  await save();
+  wait(minute);
+  const file = path.join(folder, "overtaken");
+  editor.edit(document, act({ hang: file }));
+  const { token, cancel } = cancellation();
+  editor.beginSave(document);
+  const cancelled = editor.format(document, { token });
+  await eventually(() => assert.ok(existsSync(file)));
+  editor.edit(document, crashes);
+  editor.beginSave(document);
+  await byHand();
+  cancel();
+  await cancelled;
+  assert.equal(await warningsFrom(async () => wait(2001)), 1);
+});
+
+test("a save that completes in time stays silent for good", async (t) => {
+  const wait = holdClock(t);
+  const { editor, document, warningsFrom, save } = withCrash();
+  await save();
+  const slowSave = async () => {
+    editor.beginSave(document);
+    await editor.format(document);
+    wait(1900);
+    editor.save(document);
+    wait(minute);
+  };
+  assert.equal(await warningsFrom(slowSave), 0);
+  assert.equal(await warningsFrom(slowSave), 0);
+});
+
+test("a file that closes while its save is unclear does not take the message with it", async (t) => {
+  const wait = holdClock(t);
+  const { editor, document, warningsFrom, byHand, save } = withCrash();
+  await save();
+  wait(minute);
+  editor.beginSave(document);
+  await byHand();
+  editor.close(document);
+  assert.equal(await warningsFrom(async () => wait(2001)), 1);
+  assert.match(editor.warnings.at(-1)!.message, /^script was not formatted\. /);
+});
+
+test("nothing waits on after the window closes", async (t) => {
+  const wait = holdClock(t);
+  const { editor, context, document, warningsFrom, byHand, save } = withCrash();
+  await save();
+  wait(minute);
+  editor.beginSave(document);
+  await byHand();
+  context.subscriptions.forEach((subscription) => subscription.dispose());
+  assert.equal(await warningsFrom(async () => wait(minute)), 0);
+  assert.equal(editor.log.lines.length, 2, "the log has both failures");
 });
 
 // VS Code can do this after its extension host restarts. Nothing then tells the

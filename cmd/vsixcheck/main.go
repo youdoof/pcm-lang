@@ -8,8 +8,10 @@
 // those its manifest names, one compiled file per source file, the licence, the
 // README, and a pcm-lint and a pcm-fmt for each platform. Each program must be
 // the tool its name says, built for its platform and, outside Windows, be
-// executable. The manifest must hold the tag's version, and so must the
-// programs for this system, which are run. A new kind of contribution in the manifest needs a line in expected.
+// executable. The manifest must hold the tag's version, and each program must be
+// stamped with the tag: the programs for this system are run, and the others
+// searched for it. A new kind of contribution in the manifest needs a line in
+// expected.
 package main
 
 import (
@@ -235,6 +237,12 @@ func checkProgram(tool string, p platform, tag string, file *zip.File) (string, 
 		return "not executable", nil
 	}
 	if p.Goos != runtime.GOOS || p.Goarch != runtime.GOARCH {
+		// This system cannot run it. Go's linker ends a string that -X sets with
+		// a zero byte, unlike the strings in the code, so neither a longer
+		// version nor a message that names the tag passes for the stamp.
+		if !bytes.Contains(program, []byte(tag+"\x00")) {
+			return "not stamped " + tag, nil
+		}
 		return "", nil
 	}
 

@@ -74,7 +74,9 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
   let formatter: { selector: vscode.DocumentSelector; provider: vscode.DocumentFormattingEditProvider } | undefined;
 
   // A setting the manifest does not declare has no value, as in VS Code.
-  const setting = (name: string) => settings[name] ?? manifest.contributes.configuration.properties[name]?.default;
+  // One that is null in settings.json is null, not its default.
+  const setting = (name: string) =>
+    settings[name] === undefined ? manifest.contributes.configuration.properties[name]?.default : settings[name];
 
   useVscode({
     workspace: {

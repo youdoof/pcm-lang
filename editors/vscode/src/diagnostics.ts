@@ -120,7 +120,7 @@ async function lintDocument(
   extensionPath: string,
   signal: AbortSignal,
 ): Promise<Outcome> {
-  const found = findProgram("pcm-lint", settings(document).get<string>("path"), extensionPath);
+  const found = findProgram("pcm-lint", settings(document).get("path"), extensionPath);
   if ("failure" in found) {
     return found;
   }
