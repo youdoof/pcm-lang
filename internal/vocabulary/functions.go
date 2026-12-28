@@ -11,7 +11,7 @@ import (
 // cell holds a dash.
 type Function struct {
 	Line        int
-	Section     string // the ## heading above the row
+	Section     string // the group: the ## or ### heading above the row
 	Name        string // a function, or another name Kind tells apart
 	Kind        FunctionKind
 	Calls       []string // the call forms, in the page's notation
@@ -36,14 +36,13 @@ const (
 
 // The sections of the functions page that decide the kind of their rows.
 const (
-	PrivateSection      = "Private functions"
-	InternalSection     = "Internal functions"
-	ControlFlowSection  = "Control-flow keywords"
-	PreprocessorSection = "DMIS preprocessor tables"
+	PrivateSection      = "Private"
+	InternalSection     = "Internal"
+	ControlFlowSection  = "Conditions / Loops"
+	PreprocessorSection = "DMIS Preprocessor"
 )
 
-// wordOperators are operators wherever the page lists them: not has a row
-// among the functions of the build's math table.
+// wordOperators are operators wherever the page lists them.
 var wordOperators = []string{"and", "or", "not"}
 
 // functionKind is the one place that decides what a row names. The category
@@ -74,10 +73,13 @@ var (
 // countsSection is the one section whose table holds no names.
 const countsSection = "Counts"
 
-// OutsideTables names the rows filed in a family section that are not in the
+// OutsideTables names the rows filed in a function group that are not in the
 // function tables themselves, so no call reaches them. The page notes each one.
+// not is no such row: the build's math table has it.
 var OutsideTables = map[string]bool{
+	"and":               true,
 	"defineCFAttribute": true,
+	"or":                true,
 }
 
 // ReadFunctions reads and checks the functions page at path.

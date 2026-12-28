@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -49,20 +50,20 @@ func citedRow(name, call, description string) string {
 
 func TestParsePage(t *testing.T) {
 	page := "# Built-in functions\n\n## Counts\n\n| Group | Names |\n| --- | --- |\n\n" +
-		"## Mathematical functions\n\n" + header +
+		"## Mathematical Functions\n\n" + header +
 		row("abs") +
 		row("sin") + "\n" +
-		"## Measurement-specific and measurement plan-specific functions\n\n" + header +
+		"## Measurement Functions\n\n" + header +
 		row("defineCFAttribute") + "\n" +
-		"## Control-flow keywords\n\n" + header +
+		"## Conditions / Loops\n\n" + header +
 		row("for_next") + "\n" +
-		"## Logical operators without function-table rows\n\n" + header +
-		row("and")
+		"## Operators\n\n" + header +
+		row("and") + row("not") + row("or")
 	entries, outside, err := parsePage(page)
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantEntries := []entry{{"abs", "familyMath"}, {"sin", "familyMath"}, {"for_next", "familyControlFlow"}}
+	wantEntries := []entry{{"abs", "familyMath"}, {"sin", "familyMath"}, {"for_next", "familyControlFlow"}, {"not", "familyOperator"}}
 	if len(entries) != len(wantEntries) {
 		t.Fatalf("entries = %v, want %v", entries, wantEntries)
 	}
@@ -71,18 +72,17 @@ func TestParsePage(t *testing.T) {
 			t.Errorf("entry %d = %v, want %v", i, entries[i], wantEntries[i])
 		}
 	}
-	if strings.Join(outside, ",") != "defineCFAttribute,and" {
-		t.Errorf("outside = %v, want [defineCFAttribute and]", outside)
+	if strings.Join(outside, ",") != "defineCFAttribute,and,or" {
+		t.Errorf("outside = %v, want [defineCFAttribute and or]", outside)
 	}
 }
 
 // The keywords page describes the word operators and the statement words that
 // the block names are made of, so their rows here stay empty.
 func TestParsePageExemptsKeywordNames(t *testing.T) {
-	page := "## Mathematical functions\n\n" + header + citedRow("not", "—", "—") + "\n" +
-		"## Measurement-specific and measurement plan-specific functions\n\n" + header + row("defineCFAttribute") + "\n" +
-		"## Control-flow keywords\n\n" + header + citedRow("for_next", "—", "—") + "\n" +
-		"## Logical operators without function-table rows\n\n" + header + citedRow("and", "—", "—") + citedRow("or", "—", "—")
+	page := "## Measurement Functions\n\n" + header + row("defineCFAttribute") + "\n" +
+		"## Conditions / Loops\n\n" + header + citedRow("for_next", "—", "—") + "\n" +
+		"## Operators\n\n" + header + citedRow("and", "—", "—") + citedRow("not", "—", "—") + citedRow("or", "—", "—")
 	if _, _, err := parsePage(page); err != nil {
 		t.Error(err)
 	}
@@ -92,14 +92,14 @@ func TestParsePageExemptsKeywordNames(t *testing.T) {
 // generator with CRLF endings; the page must parse the same as its LF form.
 func TestParsePageAcceptsCRLF(t *testing.T) {
 	page := "# Built-in functions\n\n## Counts\n\n| Group | Names |\n| --- | --- |\n\n" +
-		"## Mathematical functions\n\n" + header +
+		"## Mathematical Functions\n\n" + header +
 		row("abs") + "\n" +
-		"## Measurement-specific and measurement plan-specific functions\n\n" + header +
+		"## Measurement Functions\n\n" + header +
 		row("defineCFAttribute") + "\n" +
-		"## Control-flow keywords\n\n" + header +
+		"## Conditions / Loops\n\n" + header +
 		row("for_next") + "\n" +
-		"## Logical operators without function-table rows\n\n" + header +
-		row("and")
+		"## Operators\n\n" + header +
+		row("and") + row("not") + row("or")
 	lf, _, err := parsePage(page)
 	if err != nil {
 		t.Fatal(err)
@@ -108,15 +108,15 @@ func TestParsePageAcceptsCRLF(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CRLF page: %v", err)
 	}
-	if len(crlf) != len(lf) || len(lf) != 2 || crlf[0] != lf[0] || crlf[1] != lf[1] {
+	if len(crlf) != len(lf) || len(lf) != 3 || !slices.Equal(crlf, lf) {
 		t.Fatalf("CRLF entries = %v, want %v", crlf, lf)
 	}
 }
 
 func TestParsePageRejects(t *testing.T) {
-	math := "## Mathematical functions\n\n" + header
-	cf := "## Measurement-specific and measurement plan-specific functions\n\n" + header +
-		row("defineCFAttribute")
+	math := "## Mathematical Functions\n\n" + header
+	cf := "## Measurement Functions\n\n" + header +
+		row("defineCFAttribute") + row("and") + row("or")
 	tests := []struct {
 		name string
 		page string
@@ -130,14 +130,14 @@ func TestParsePageRejects(t *testing.T) {
 			`name "abs" sits in section "Counts", which maps to no family`},
 		{"a name listed twice", cf + "\n" + math + row("abs") + row("abs"),
 			`name "abs" is listed twice`},
-		{"an outside-the-tables row the page lost", math + row("abs"),
+		{"an outside-the-tables row the page lost", math + row("abs") + row("and") + row("or"),
 			`name "defineCFAttribute" is marked outside the tables but the page does not list it`},
 		{"a malformed call", cf + "\n" + math + strings.Replace(row("abs"), "| — |", "| `abs(a;b)` |", 1),
-			`line 11: Call: "a;b" is not a parameter`},
+			`line 13: Call: "a;b" is not a parameter`},
 		{"a cited function without a call", cf + "\n" + math + citedRow("abs", "—", "Absolute value of a number."),
-			`line 11: "abs" has a manual citation, so it needs a Call`},
+			`line 13: "abs" has a manual citation, so it needs a Call`},
 		{"a cited function without a description", cf + "\n" + math + citedRow("abs", "`abs(value)`", "—"),
-			`line 11: "abs" has a manual citation, so it needs a Description`},
+			`line 13: "abs" has a manual citation, so it needs a Description`},
 	}
 	for _, tt := range tests {
 		_, _, err := parsePage(tt.page)

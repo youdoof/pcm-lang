@@ -27,10 +27,10 @@ func TestCompletionOffersTheFunctionsWithALabel(t *testing.T) {
 		citedRow("measure", "`measure()`<br>`measure(featureName, [loopIndex]).attribute`", "Returns a measured value.") +
 		row("unlabelled") +
 		"| `observed` | — | Returns 9999. | A category | — | Observed in CALYPSO | — |\n" +
-		"\n## Private functions\n\n" + header +
+		"\n## Private\n\n" + header +
 		row("internal") +
 		citedRow("documentedPrivate", "`documentedPrivate(name)`", "Does it.") +
-		"\n## Control-flow keywords\n\n" + header +
+		"\n## Conditions / Loops\n\n" + header +
 		citedRow("for_next", "—", "—") +
 		"\n## Logical operators without function-table rows\n\n" + header +
 		citedRow("and", "—", "—"))

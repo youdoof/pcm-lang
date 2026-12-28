@@ -30,7 +30,7 @@ func readPage[T any](path string, parse func(page string) (T, error)) (T, error)
 
 // Table is one Markdown table of a page.
 type Table struct {
-	Section string // the ## heading above it, or "" before the first
+	Section string // the nearest ## or ### heading above it, or "" before the first
 	Line    int    // the line of its header
 	Columns []string
 	Rows    []Row
@@ -44,6 +44,7 @@ type Row struct {
 }
 
 var (
+	headingRe   = regexp.MustCompile(`^###? (.+)$`)
 	separatorRe = regexp.MustCompile(`^:?-{3,}:?$`)
 	codeRe      = regexp.MustCompile("^`([^`]+)`$")
 	citationRe  = regexp.MustCompile(`^“[^“”]+” \((p\. 1-\d+|pp\. 1-\d+–1-\d+)\)$`)
@@ -58,8 +59,8 @@ func ParseTables(page string) ([]Table, error) {
 	section := ""
 	lines := strings.Split(strings.ReplaceAll(page, "\r\n", "\n"), "\n")
 	for i := 0; i < len(lines); i++ {
-		if heading, ok := strings.CutPrefix(lines[i], "## "); ok {
-			section = heading
+		if m := headingRe.FindStringSubmatch(lines[i]); m != nil {
+			section = m[1]
 		}
 		if !strings.HasPrefix(lines[i], "|") {
 			continue
