@@ -23,7 +23,8 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `assets/light-dark.js` | the light/dark switch. It runs before the page is drawn |
 | `assets/images/` | the icon of the tab and the image of link previews |
 | `social-preview.svg` | the source of `assets/images/social-preview.png`. After a change, export it at 1280×640, for example with `firefox --headless --window-size=1280,640 --screenshot` |
-| `assets/search/` | the search. `settings.js` holds every setting, for the index and for the results; `box.js` is the search box, and `main.js` starts it. `layouts/_partials/search.html` prints it in the header |
+| `assets/search/` | the search. `settings.js` holds every setting, for the index and for the results; `box.js` is the search box, and `main.js` starts it. `layouts/_partials/search.html` prints it: in the header, and on the front page in the text |
+| `content/_index.md` | the front page. `layouts/home.html` adds the search box above its first section |
 | `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. `90-search-index.js` must stay last: Pagefind reads the finished pages and writes `pagefind/` |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
 | `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `vocabularyRows` the rows of `builtins.md` |
@@ -33,7 +34,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 ## Add a page
 
 1. Mount its file in `hugo.toml`, below the comment of its group. A page that only the site has goes in `content/` and needs no mount. The page's address is its place under `content/`, and its title is its first heading: it needs no front matter.
-2. The menu lists it by itself when `data/menu.toml` names its address, as it does for every page of the site plan. Entries whose page does not exist yet do not show. `test/menu.test.js` fails for a page that is not in the menu, except below `/reference/functions/` and `/examples/`, and `/why/`.
+2. The menu lists it by itself when `data/menu.toml` names its address, as it does for every page of the site plan. Entries whose page does not exist yet do not show. `test/menu.test.js` fails for a page that is not in the menu, except below `/reference/functions/` and `/examples/`, and `/why/`. Those must stand in the list of all functions, in the list of examples, and on the front page. A page of the site plan that is missing fails too: add a new page to `plan` there.
 3. `make check-docs` runs the scripts of a page in `content/` through both tools, and compares the output it shows. Mark each block that is not a script, as the comment at the top of `cmd/docscheck/published.go` describes, and start every block at column 0.
 4. Links need no work. Write them as links between files of the repository, so that they work on GitHub too. `layouts/_markup/render-link.html` leads each to the page made from that file, or to the file on GitHub when the site has no such page. So a link moves onto the site once its page is mounted. The full address of a file on this repository's `master` works the same way, for a page that is also read outside GitHub. In `content/`, start the path at the root of the repository: `/docs/reference/keywords.md`.
 5. A page made from data (a content adapter) must name the file it comes from in the parameter `source`. A link to a function's own file then leads to the function's page.
@@ -60,7 +61,7 @@ The tests check every page the site holds, so a new page is covered at once: lin
 
 ## Search
 
-Each page has a search box, and Pagefind searches in the reader's browser. Only the text in `<main>` is searched. A line that says the same on many pages goes into `excludeSelectors` in `assets/search/settings.js`.
+Each page has one search box, and Pagefind searches in the reader's browser. Only the text in `<main>` is searched. A line that says the same on many pages goes into `excludeSelectors` in `assets/search/settings.js`.
 
 `test/search.test.js` searches the built site as a browser does, and expects the page of each function first for its exact name. When another search disappoints, add it to `searches` there as one line: what the reader types, and the address that must come first. Then change the settings until all of them pass.
 

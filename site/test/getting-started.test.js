@@ -2,6 +2,7 @@
 // tools and compares the output it shows.
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
+import { newWords, usedTooEarly } from "./support/new-words.js";
 import { readPage, textOf } from "./support/site.js";
 
 const page = readPage("getting-started/");
@@ -21,25 +22,11 @@ test("the page shows a script without its endif, the finding, and the script wit
 });
 
 test("a word in italics is a new word, explained where it first stands", () => {
-  const words = [...main.querySelectorAll("em")].map((word) => word.textContent);
+  const words = newWords(main);
   for (const word of ["script", "statement", "parameter", "text", "function", "condition", "block", "terminal", "expression", "formula"]) {
     assert.ok(words.includes(word), `${word} is not explained`);
   }
-  let before = "";
-  const walk = (node) => {
-    if (["PRE", "BLOCKQUOTE"].includes(node.nodeName)) {
-      return; // a script, output or message, which the text around it explains
-    }
-    if (node.nodeName === "EM") {
-      assert.doesNotMatch(before, new RegExp(`\\b${node.textContent}s?\\b`, "i"), `${node.textContent} stands above its explanation`);
-    }
-    if (node.nodeType === 3) {
-      before += node.textContent;
-    } else {
-      node.childNodes.forEach(walk);
-    }
-  };
-  walk(main);
+  assert.deepEqual(usedTooEarly(main), []);
 });
 
 test("the page says what pcm-lint cannot know, and that nobody ran the steps", () => {
