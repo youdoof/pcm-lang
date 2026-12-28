@@ -45,3 +45,45 @@ test("the parts stand in the fixed order, and empty ones are left out", () => {
   assert.deepEqual(places, places.toSorted((a, b) => a - b));
   assert.deepEqual([...article.querySelectorAll("h2")].map(textOf), ["Example"]);
 });
+
+const mainOf = (name) => readPage(`reference/functions/${name}/`).querySelector("main");
+
+test("each call form stands in a block of its own", () => {
+  const calls = [...mainOf("getmaxactual").querySelectorAll(".calls pre.shiki")].map((call) => call.textContent);
+  assert.ok(calls.length > 1);
+  assert.ok(calls.every((call) => /^getMaxActual\([^)]*\)[.\w]*$/.test(call)), calls.join("\n"));
+});
+
+test("a line below the call form explains the signs it uses, and only those", () => {
+  const hint = (name) => mainOf(name).querySelector(".notation");
+  assert.equal(textOf(hint("instr")), "[ ] marks an optional parameter. How to read a call");
+  assert.equal(hint("instr").querySelector("a").getAttribute("href"), "/pcm-lang/reference/functions/#how-to-read-call-description-and-notes");
+  assert.equal(textOf(hint("max")), "... repeats the parameter before it. How to read a call");
+  assert.equal(textOf(hint("basesystem")), ".attribute stands for the attribute to read. How to read a call");
+  assert.equal(textOf(hint("getactual")), "[ ] marks an optional parameter. .attribute stands for the attribute to read. How to read a call");
+  assert.equal(hint("abs"), null);
+});
+
+test("the group leads to its place in the list", () => {
+  const group = (name) => mainOf(name).querySelector(".facts dd a").getAttribute("href");
+  assert.equal(group("instr"), "/pcm-lang/reference/functions/#string-handling");
+  assert.equal(group("inquire"), "/pcm-lang/reference/functions/#internal");
+});
+
+test("in long notes, each evidence label starts a paragraph", () => {
+  const notes = [...mainOf("setfilter").querySelectorAll(".facts dd:last-child p")].map(textOf);
+  assert.equal(notes.length, 3);
+  assert.match(notes[0], /^Exercised by coupon bundle 1 /);
+  assert.match(notes[1], /^Documented without subelement, /);
+  assert.match(notes[2], /^Observed in CALYPSO the run’s call /);
+});
+
+test("a link inside the notes leads to the page of the site", () => {
+  const links = [...mainOf("val").querySelectorAll(".facts dd:last-child p a")].map((link) => link.getAttribute("href"));
+  assert.ok(links.some((link) => link.startsWith("/pcm-lang/reference/expressions/#")), links.join(" "));
+});
+
+test("a function without a file of its own has the generated parts alone", () => {
+  assert.equal(mainOf("arccos").querySelectorAll("h2").length, 0);
+  assert.deepEqual([...mainOf("arccos").querySelectorAll(".facts dt")].map(textOf), ["Group", "Manual"]);
+});

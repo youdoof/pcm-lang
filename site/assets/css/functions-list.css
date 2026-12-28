@@ -1,0 +1,56 @@
+/* The list of all functions, /reference/functions/. The columns have the same
+   width in every group, so that names and badges line up down the page. */
+.functions {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.functions :is(th, td) {
+  border-width: 0 0 1px;
+}
+
+.functions th:first-child {
+  width: 15.5rem;
+}
+
+.functions th:last-child {
+  width: 13.75rem;
+}
+
+.functions td {
+  overflow-wrap: anywhere;
+}
+
+/* The manual's name of a group, below the editor's. */
+main p > sub {
+  color: var(--quiet);
+  font-size: 0.85rem;
+  vertical-align: baseline;
+}
+
+/* On a narrow screen the parts of a row stand below each other. */
+@media (max-width: 45rem) {
+  .functions,
+  .functions :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .functions thead {
+    display: none;
+  }
+
+  .functions tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .functions td {
+    padding: 0.1rem 0;
+    border: 0;
+  }
+
+  .functions td:empty {
+    display: none;
+  }
+}
