@@ -31,6 +31,32 @@ export function vocabularyRows() {
   return rows;
 }
 
+/**
+ * Returns the text between the heading of each group and its table, in page
+ * order: [group, text]. A group without a table is one with smaller groups.
+ */
+export function groupTexts() {
+  const page = readFileSync(path.join(repoDir, "docs/reference/builtins.md"), "utf8").replaceAll("\r\n", "\n");
+  const [, groups] = page.match(/\n(## Operators\n[\s\S]*?)\n## Provenance\n/);
+  return groups
+    .split(/^#+ /m)
+    .slice(1)
+    .map((group) => {
+      const [heading, ...lines] = group.split("\n");
+      return [heading, plainText(lines.filter((line) => !line.startsWith("|")).join("\n"))];
+    });
+}
+
+/** Returns what a reader sees of a piece of Markdown from the functions page. */
+export function plainText(markdown) {
+  return markdown
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<\/?sub>|`/g, "")
+    .replace(/\*\*(.*?):?\*\*/g, "$1") // the badge of a label drops its colon
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Whether the row's name is no function: an operator word, or a block name such as for_next. Keywords and Control flow describe these. */
 export function isStatementWord(row) {
   return ["and", "or", "not"].includes(row.Name) || row.group === "Conditions / Loops";

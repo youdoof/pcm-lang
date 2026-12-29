@@ -236,6 +236,8 @@ func TestListsAreSortedByName(t *testing.T) {
 	catalog, outside, _ := strings.Cut(render(renderCatalog), "var builtinOutsideTables")
 	_, completionFunctions, _ := strings.Cut(render(renderCompletion), `"functions": [`)
 	completionFunctions, _, _ = strings.Cut(completionFunctions, `"attributes": [`)
+	// The groups of the site's list keep the page's order.
+	siteFunctionData, _, _ := strings.Cut(render(renderSiteFunctions), `"groups": [`)
 	documented := []string{"asc", "getActual", "getactual", "measure", "val"}
 	for _, list := range []struct {
 		name      string
@@ -244,7 +246,7 @@ func TestListsAreSortedByName(t *testing.T) {
 		{"the linter's catalog", names(catalog, `\{"(\w+)", `), []string{"asc", "getActual", "getactual", "measure", "not", "val"}},
 		{"the names outside the tables", names(outside, `"(\w+)"`), []string{"and", "defineCFAttribute", "or"}},
 		{"the completion data", names(completionFunctions, `"name": "(\w+)"`), documented},
-		{"the site's function data", names(render(renderSiteFunctions), `"name": "(\w+)"`), documented},
+		{"the site's function data", names(siteFunctionData, `"name": "(\w+)"`), documented},
 	} {
 		if !slices.Equal(list.got, list.want) {
 			t.Errorf("%s: got %v, want %v", list.name, list.got, list.want)

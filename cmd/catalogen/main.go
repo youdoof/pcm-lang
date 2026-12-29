@@ -59,6 +59,7 @@ var outputs = []output{
 // and checked.
 type pages struct {
 	functions  []vocabulary.Function // sorted by name
+	groups     []functionGroup       // in page order
 	keywords   vocabulary.Keywords
 	attributes []vocabulary.Attribute
 	entries    []entry   // the rows of the linter's catalog
@@ -108,12 +109,15 @@ func checkOverlap(keywords vocabulary.Keywords, functions []vocabulary.Function)
 }
 
 // readPages reads the three pages and checks them, alone and together. It sorts
-// the functions by name, so that no generated file depends on where a row
-// stands on the functions page.
+// the functions by name, so that only the groups depend on where a row stands
+// on the functions page.
 func readPages(functionsPath, keywordsPath, attributesPath string) (pages, error) {
 	var p pages
 	var err error
 	if p.functions, err = vocabulary.ReadFunctions(functionsPath); err != nil {
+		return pages{}, err
+	}
+	if p.groups, err = readGroups(functionsPath); err != nil {
 		return pages{}, err
 	}
 	slices.SortStableFunc(p.functions, func(a, b vocabulary.Function) int { return strings.Compare(a.Name, b.Name) })
