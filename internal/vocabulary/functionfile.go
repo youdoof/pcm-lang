@@ -581,7 +581,7 @@ func (field blockField) labels() ([]Label, error) {
 	m := labelsRe.FindStringSubmatch(field.inline)
 	if m == nil || len(field.below) > 0 {
 		return nil, lineErrorf(field.line, "labels: want one or two labels on this line, as [%s] or [%s, %s]",
-			LabelDocumented, LabelDocumented, LabelKnownFromUse)
+			LabelDocumented, LabelDocumented, LabelObserved)
 	}
 	var labels []Label
 	for _, text := range m[1:] {
