@@ -1,8 +1,9 @@
 // Closes what covers the text. The browser itself closes the menu and the
 // contents list with Esc or a click beside them.
+/** @type {HTMLElement | null} */
 const contents = document.querySelector("nav.contents");
 contents?.addEventListener("click", (event) => {
-  if (event.target.closest("a")) {
+  if (/** @type {Element} */ (event.target).closest("a")) {
     contents.hidePopover?.();
   }
 });

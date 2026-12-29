@@ -7,9 +7,14 @@ import * as path from "node:path";
 import { test } from "node:test";
 import { publicDir, readPage, textOf } from "./support/site.js";
 
-/** Opens a page and runs its scripts. "stored" outlives the page, as localStorage does. */
+/**
+ * Opens a page and runs its scripts. "stored" outlives the page, as localStorage does.
+ * @param {string} address
+ * @param {{ dark?: boolean, stored?: Map<string, string>, clipboard?: { writeText(text: string): Promise<void> } }} options
+ */
 function open(address, { dark = false, stored = new Map(), clipboard } = {}) {
   const document = readPage(address);
+  let selected;
   const listeners = [];
   const system = { matches: dark, addEventListener: (_, listener) => listeners.push(listener) };
   const windowListeners = {};
@@ -22,7 +27,7 @@ function open(address, { dark = false, stored = new Map(), clipboard } = {}) {
     matchMedia: () => system,
     navigator: { clipboard },
     addEventListener: (name, listener) => (windowListeners[name] = listener),
-    getSelection: () => ({ selectAllChildren: (element) => (document.selected = element) }),
+    getSelection: () => ({ selectAllChildren: (element) => (selected = element) }),
     setTimeout: () => 0,
     clearTimeout: () => {},
   };
@@ -33,8 +38,9 @@ function open(address, { dark = false, stored = new Map(), clipboard } = {}) {
   document.dispatchEvent(new document.defaultView.Event("DOMContentLoaded"));
   return {
     document,
+    selected: () => selected,
     mode: () => document.documentElement.style.colorScheme || "system",
-    toggle: document.querySelector("button.light-dark"),
+    toggle: /** @type {HTMLButtonElement} */ (document.querySelector("button.light-dark")),
     setSystem(value) {
       system.matches = value;
       listeners.forEach((listener) => listener());
@@ -81,7 +87,7 @@ test("each code block has a button that copies the script exactly", async () => 
     clipboard: { writeText: async (text) => void copied.push(text) },
   });
   const blocks = [...document.querySelectorAll("main pre")];
-  const buttons = [...document.querySelectorAll("main button.copy")];
+  const buttons = /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll("main button.copy")]);
   assert.ok(blocks.length > 3);
   assert.equal(buttons.length, blocks.length);
   for (const button of buttons) {
@@ -106,6 +112,7 @@ test("each code block has a button that copies the script exactly", async () => 
 
 test("a copy that worked says so, and one that failed selects the script", async () => {
   const page = open(address, { clipboard: { writeText: async () => {} } });
+  /** @type {HTMLButtonElement} */
   const button = page.document.querySelector("button.copy");
   button.click();
   await new Promise(setImmediate);
@@ -113,18 +120,20 @@ test("a copy that worked says so, and one that failed selects the script", async
   assert.equal(textOf(page.document.querySelector("body > [role=status]")), "Copied");
 
   const refused = open(address, { clipboard: { writeText: () => Promise.reject(new Error("no")) } });
-  const [other] = refused.document.querySelectorAll("button.copy");
+  /** @type {HTMLButtonElement} */
+  const other = refused.document.querySelector("button.copy");
   other.click();
   await new Promise(setImmediate);
   assert.equal(textOf(other), "Selected");
-  assert.equal(refused.document.selected, refused.document.querySelector("main pre code"));
+  assert.equal(refused.selected(), refused.document.querySelector("main pre code"));
 });
 
 test("following the contents list closes it", () => {
   const { document } = open("reference/control-flow/");
+  /** @type {HTMLElement} */
   const list = document.querySelector("nav.contents");
   let closed = 0;
-  list.hidePopover = () => closed++;
+  list.hidePopover = () => void closed++;
   list.querySelector("a").click();
   assert.equal(closed, 1);
 });

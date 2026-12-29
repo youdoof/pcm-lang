@@ -82,6 +82,7 @@ Each page has one search box, and Pagefind searches in the reader's browser. Onl
 ## Rules
 
 - A Hugo warning fails the build.
+- The files are plain JavaScript, and TypeScript checks their types: give a new function's parameters a JSDoc type. `npm run types` runs that check alone.
 - A page can be read without JavaScript. A script adds what it needs itself, or shows an element that is `hidden` until then.
 - Nothing loads from another site, and nothing sets a cookie. `test/frame.test.js` checks the pages, styles and scripts.
 - Text takes its colour from `--text`, `--quiet` or `--link`, on `--page` or `--panel`. `test/contrast.test.js` checks that each pair reaches 4.5:1 in both modes.

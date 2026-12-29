@@ -9,14 +9,14 @@ from test_lexer import CLASS_OF_TYPE
 
 
 class Lookup(unittest.TestCase):
-    def test_pygments_finds_each_style_by_name(self):
+    def test_pygments_finds_each_style_by_name(self) -> None:
         for name in STYLES:
             with self.subTest(name):
                 self.assertEqual(get_style_by_name(name).name, name)
 
 
 class Palette(unittest.TestCase):
-    def test_every_class_has_the_colour_of_the_palette_and_no_other_mark(self):
+    def test_every_class_has_the_colour_of_the_palette_and_no_other_mark(self) -> None:
         self.assertEqual(set(CLASS_OF_TYPE.values()), set(PALETTE["classes"]))
         for name, colours in STYLES.items():
             style = get_style_by_name(name)
@@ -28,7 +28,7 @@ class Palette(unittest.TestCase):
                     self.assertEqual(got["underline"], class_name == "internal-function")
                     self.assertFalse(got["bold"] or got["italic"] or got["bgcolor"] or got["border"])
 
-    def test_each_style_has_the_background_of_the_palette(self):
+    def test_each_style_has_the_background_of_the_palette(self) -> None:
         for name, colours in STYLES.items():
             with self.subTest(name):
                 self.assertEqual(get_style_by_name(name).background_color.upper(), PALETTE["background"][colours])

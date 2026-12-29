@@ -1,7 +1,19 @@
 // The search box: a list of links below the input, as the reader types.
 import { ranking, shown } from "./settings.js";
 
-/** Loads Pagefind from the built site, whose address is "site". */
+/**
+ * What the box uses of Pagefind, which comes from the built site and so brings
+ * no types.
+ * @typedef {{ title: string, url: string, anchor?: { element: string }, locations: number[] }} Section
+ * @typedef {{ url: string, excerpt: string, meta: { title: string }, sub_results: Section[] }} Page
+ * @typedef {{ search(text: string): Promise<{ results: { data(): Promise<Page> }[] }> }} Pagefind
+ */
+
+/**
+ * Loads Pagefind from the built site, whose address is "site".
+ * @param {string} site
+ * @returns {Promise<Pagefind>}
+ */
 export async function loadPagefind(site) {
   const pagefind = await import(`${site}pagefind/pagefind.js`);
   await pagefind.options({ baseUrl: site, ranking });
@@ -12,19 +24,26 @@ export async function loadPagefind(site) {
  * Makes the form of layouts/_partials/search.html work. "load" returns
  * Pagefind, and "go" opens an address. Returns a function "settled" that waits
  * for the list to follow the input.
+ * @param {HTMLFormElement} form
+ * @param {{ load: () => Promise<Pagefind>, go: (address: string) => void }} actions
  */
 export function searchBox(form, { load, go }) {
   const document = form.ownerDocument;
-  const input = form.querySelector("input");
-  const panel = form.querySelector(".search-panel");
-  const list = panel.querySelector("ol");
+  const input = /** @type {HTMLInputElement} */ (form.querySelector("input"));
+  const panel = /** @type {HTMLElement} */ (form.querySelector(".search-panel"));
+  const list = /** @type {HTMLOListElement} */ (panel.querySelector("ol"));
   // The same words twice: a screen reader needs an element that was there before.
-  const messages = [form.querySelector("[role=status]"), panel.querySelector(".search-message")];
+  const messages = /** @type {Element[]} */ ([
+    form.querySelector("[role=status]"),
+    panel.querySelector(".search-message"),
+  ]);
+  /** @type {Promise<Pagefind> | undefined} */
   let loading;
   let latest = 0; // the number of the last search: an earlier one that ends later is dropped
+  /** @type {Promise<unknown>} */
   let current = Promise.resolve();
 
-  /** Searches for what stands in the input, and lists it. Returns the first address. */
+  /** Searches for what stands in the input, and lists it. Returns the first address. @param {number} delay */
   async function update(delay) {
     const search = ++latest;
     const text = input.value.trim();
@@ -38,7 +57,7 @@ export function searchBox(form, { load, go }) {
     if (search !== latest) {
       return undefined;
     }
-    let count;
+    let count = 0;
     let pages;
     try {
       loading ??= load();
@@ -58,10 +77,12 @@ export function searchBox(form, { load, go }) {
     return pages?.[0]?.url;
   }
 
+  /** @param {string} message */
   function say(message) {
     messages.forEach((element) => (element.textContent = message));
   }
 
+  /** @param {Page} page */
   function entry(page) {
     const item = document.createElement("li");
     const excerpt = document.createElement("p");
@@ -80,6 +101,7 @@ export function searchBox(form, { load, go }) {
     return item;
   }
 
+  /** @param {string} title @param {string} url */
   function link(title, url) {
     const element = document.createElement("a");
     element.href = url;
@@ -111,7 +133,8 @@ export function searchBox(form, { load, go }) {
       close();
     } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !panel.hidden) {
       const stops = [input, ...panel.querySelectorAll("a")];
-      const next = stops[stops.indexOf(event.target) + (event.key === "ArrowDown" ? 1 : -1)];
+      const next =
+        stops[stops.indexOf(/** @type {HTMLInputElement} */ (event.target)) + (event.key === "ArrowDown" ? 1 : -1)];
       if (next) {
         event.preventDefault();
         next.focus();
@@ -121,12 +144,12 @@ export function searchBox(form, { load, go }) {
 
   // The list goes when the reader does, by keyboard or by mouse.
   form.addEventListener("focusout", (event) => {
-    if (event.relatedTarget && !form.contains(event.relatedTarget)) {
+    if (event.relatedTarget && !form.contains(/** @type {Node} */ (event.relatedTarget))) {
       close();
     }
   });
   document.addEventListener("pointerdown", (event) => {
-    if (!form.contains(event.target)) {
+    if (!form.contains(/** @type {Node} */ (event.target))) {
       close();
     }
   });
@@ -134,6 +157,7 @@ export function searchBox(form, { load, go }) {
   return { settled: () => current };
 }
 
+/** @param {number} count */
 function countOf(count) {
   if (count === 0) {
     return "No page found";
@@ -144,7 +168,7 @@ function countOf(count) {
   return count === 1 ? "1 page found" : `${count} pages found`;
 }
 
-/** Returns the sections of a page with the most matches. The page of a function is short: it needs none. */
+/** Returns the sections of a page with the most matches. The page of a function is short: it needs none. @param {Page} page */
 function sectionsOf(page) {
   if (/\/reference\/functions\/./.test(page.url)) {
     return [];

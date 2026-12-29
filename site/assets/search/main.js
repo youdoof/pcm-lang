@@ -1,9 +1,11 @@
 // What a page loads: Hugo joins it with the files it imports.
 import { loadPagefind, searchBox } from "./box.js";
 
-for (const form of document.querySelectorAll("form.site-search")) {
+/** @type {NodeListOf<HTMLFormElement>} */
+const forms = document.querySelectorAll("form.site-search");
+for (const form of forms) {
   searchBox(form, {
-    load: () => loadPagefind(form.dataset.site),
+    load: () => loadPagefind(/** @type {string} */ (form.dataset.site)),
     go: (address) => location.assign(address),
   });
 }

@@ -66,6 +66,7 @@ const plan = [
 ];
 
 // The pages that stand in no menu, and the page whose text lists them.
+/** @type {[RegExp, string][]} */
 const lists = [
   [/^reference\/functions\/[^/]+\/$/, "reference/functions/"],
   [/^examples\/[^/]+\/$/, "examples/"],

@@ -15,6 +15,7 @@ for (const block of document.querySelectorAll("main pre")) {
   block.replaceWith(box);
   box.append(block, button);
 
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
   button.addEventListener("click", async () => {
     let result = "Copied";
@@ -22,7 +23,7 @@ for (const block of document.querySelectorAll("main pre")) {
       await navigator.clipboard.writeText(block.textContent);
     } catch {
       // The browser refused: the reader can copy the selection.
-      getSelection().selectAllChildren(block.querySelector("code") ?? block);
+      getSelection()?.selectAllChildren(block.querySelector("code") ?? block);
       result = "Selected";
     }
     button.textContent = result;

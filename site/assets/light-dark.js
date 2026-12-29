@@ -5,6 +5,7 @@
   const key = "pcm-lang-mode"; // other sites share the storage of youdoof.github.io
   const root = document.documentElement;
   const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  /** @type {string | null} */
   let choice = null;
 
   const isDark = () => (choice ? choice === "dark" : systemDark.matches);
@@ -20,6 +21,7 @@
     } else {
       choice = null;
     }
+    /** @type {HTMLButtonElement | null} */
     const button = document.querySelector("button.light-dark");
     if (button) {
       button.textContent = isDark() ? "Light mode" : "Dark mode";
@@ -30,7 +32,7 @@
   apply();
   document.addEventListener("DOMContentLoaded", () => {
     apply();
-    document.querySelector("button.light-dark").addEventListener("click", () => {
+    document.querySelector("button.light-dark")?.addEventListener("click", () => {
       choice = isDark() ? "light" : "dark";
       try {
         localStorage.setItem(key, choice);

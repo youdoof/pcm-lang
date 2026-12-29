@@ -5,8 +5,9 @@ import { colourPCM } from "../pcm-colours.js";
 
 const block = /<pre[^>]*><code class="language-pcm"[^>]*>([\s\S]*?)<\/code><\/pre>/g;
 
+/** @param {string} publicDir */
 export default function colourPages(publicDir) {
-  for (const name of readdirSync(publicDir, { recursive: true })) {
+  for (const name of readdirSync(publicDir, { recursive: true, encoding: "utf8" })) {
     if (!name.endsWith(".html")) {
       continue;
     }
@@ -24,9 +25,10 @@ export default function colourPages(publicDir) {
   }
 }
 
+/** @type {Record<string, string>} */
 const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
-/** Decodes the character references Hugo writes: Markdown gives &quot;, a layout gives &#34;. */
+/** Decodes the character references Hugo writes: Markdown gives &quot;, a layout gives &#34;. @param {string} html */
 function textOfHTML(html) {
   return html.replace(/&(?:#x([0-9a-f]+)|#([0-9]+)|([a-z]+));/gi, (reference, hex, decimal, name) => {
     if (name) {

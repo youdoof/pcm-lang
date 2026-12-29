@@ -31,8 +31,8 @@ No gate here may need a dependency beyond Go and Bash.
   - `useIterableCallbackReturn` skips `forEach`, whose callbacks here are often one short call.
 - **`check-vscode`:** the settings and editor defaults in `editors/vscode/package.json` must match the tables in `editors/vscode/README.md`. The tests use a stand-in for the VS Code API, so they do not show how the extension behaves in a running editor.
 - **`vsix`:** a new kind of `contributes` file needs a line in `cmd/vsixcheck` and in `tools/release/vsix.sh`.
-- **`check-pygments` and `pygments-wheel`:** the package's version stays the placeholder `0.0.0`; the release stamps the tag. A new module needs a line in `modules` in `cmd/wheelcheck/main.go`. When a newer stable Python comes out, change the version in both workflows, in the condition of the upload step too.
-- **`check-site`:** `site/README.md` says where a new page type, build step or test goes.
+- **`check-pygments` and `pygments-wheel`:** the package's version stays the placeholder `0.0.0`; the release stamps the tag. Types are checked with mypy, pinned in `requirements-types.txt`, on Python 3.10 or later only: mypy does not run on 3.9, so CI's run on the newest Python is the one that checks them. For a newer Python, add its hashes there. A new module needs a line in `modules` in `cmd/wheelcheck/main.go`. When a newer stable Python comes out, change the version in both workflows, in the condition of the upload step too.
+- **`check-site`** checks the types first: plain JavaScript with types in JSDoc comments. What ships is `strict`, the tests are not. `site/README.md` says where a new page type, build step or test goes.
 - **`notepadpp-zip`:** to ship another file, put it in `editors/notepadpp/` and add it to `shipped` in `cmd/notepadpack/main.go`. Colours and folding in a running Notepad++ are checked by hand, with `editors/notepadpp/CHECKLIST.txt`.
 
 ## CI and releases
@@ -46,7 +46,6 @@ The release run repeats every check on the tagged commit, except `check-lint` an
 What is still loose. **Green** means observed on a real run: CI, a release run, or a local gate. A path that is wired but has never completed a real run goes here as *wired, unexercised*. Remove the entry once you have observed the run, and cite the run id in the commit message.
 
 - **ratchet in the release run:** `fetch-depth: 0` in the `verify` job of `release.yml` is *wired, unexercised* (route: the next release run).
-- **Types in `site/`:** plain JavaScript, not type-checked (route: `checkJs` with the TypeScript version of `editors/vscode/`, once the user approves it as a dependency of `site/`).
-- **Types in `lexers/pygments/`:** no type check (route: annotate the package, then add a type checker, once the user approves one).
+- **Types in the site's tests:** checked, but not `strict` (route: `strict` in `site/test/tsconfig.json`, about 250 errors, mostly elements that might be missing).
 - **Shell format:** not checked (route: `shfmt` in `tools/lint/`, once the user approves it).
 - **Coverage of `cmd/` and `tools/highlight/`:** no floors. `cmd/pcm-lint` shows 0% because its tests run the built program (route: a floor for each other package, in `tools/ratchet/coverage-floors.txt`).

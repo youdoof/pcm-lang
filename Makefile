@@ -118,8 +118,8 @@ check-vscode:
 	cd editors/vscode && npm ci --ignore-scripts --no-audit --no-fund && npm test
 
 # Check the Pygments lexer: install the package and the pinned versions of what it
-# needs into a virtual environment, and run its tests, the shared highlighting
-# samples included. Needs the network and Python 3.9 or later with venv, so it is
+# needs into a virtual environment, run its tests, the shared highlighting
+# samples included, and check its types with mypy. Needs the network and Python 3.9 or later with venv, so it is
 # not part of `make verify`. Run it after a change to lexers/pygments/ or
 # something it reads. Choose another Python with
 # make check-pygments PYTHON=python3.9; each version keeps its own environment in
@@ -134,7 +134,12 @@ check-pygments:
 		-r lexers/pygments/requirements-check.txt && \
 	"$$python" -m pip install --quiet --force-reinstall --no-build-isolation --no-deps ./lexers/pygments && \
 	"$$python" -m pip check && \
-	"$$python" -m unittest discover -s lexers/pygments/tests
+	"$$python" -m unittest discover -s lexers/pygments/tests && \
+	if "$$python" -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then \
+		"$$python" -m pip install --quiet --require-hashes --only-binary :all: \
+			-r lexers/pygments/requirements-types.txt && \
+		types="$$PWD/$$python" && cd lexers/pygments && "$$types" -m mypy; \
+	else echo "types not checked: mypy needs Python 3.10 or later"; fi
 
 # Lint Go, shell, Python, TypeScript, JavaScript and CSS, and check the format of
 # all but Go and shell. tools/lint/tool.sh downloads each pinned linter once. Needs
@@ -145,7 +150,8 @@ check-lint:
 fix-lint:
 	@tools/lint/check.sh --fix
 
-# Build the docs site into site/public/ and test the result: Hugo, then the
+# Check the types of the docs site's JavaScript, then build it into
+# site/public/ and test the result: Hugo, then the
 # colours of PCM code. site/hugo.sh downloads the pinned Hugo once, and the npm
 # packages come from the lockfile in site/. Nothing is published. Needs Node
 # 22.15 or later, the network and Linux amd64, so it is not part of
