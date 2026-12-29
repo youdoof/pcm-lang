@@ -2,18 +2,16 @@
 {{- $current := .current -}}
 {{- $items := "" -}}
 {{- range $entry := .entries -}}
-  {{- $below := "" -}}
-  {{- with $entry.entries }}{{ $below = partial "menu-entries.html" (dict "entries" . "current" $current) }}{{ end -}}
-  {{- $item := "" -}}
-  {{- with $entry.page -}}
-    {{- with site.GetPage . -}}
-      {{- $mark := cond (eq . $current) ` aria-current="page"` "" -}}
-      {{- $item = printf `<a href="%s"%s>%s</a>` .RelPermalink $mark (htmlEscape $entry.name) -}}
+  {{- with site.GetPage $entry.page -}}
+    {{- $entries := $entry.entries | default slice -}}
+    {{- if $entry.list -}}
+      {{- range .RegularPages }}{{ $entries = $entries | append (dict "name" (partial "title.html" .) "page" .Path) }}{{ end -}}
     {{- end -}}
-  {{- else -}}
-    {{- if $below }}{{ $item = printf `<span class="menu-group">%s</span>` (htmlEscape $entry.name) }}{{ end -}}
+    {{- $below := "" -}}
+    {{- with $entries }}{{ $below = partial "menu-entries.html" (dict "entries" . "current" $current) }}{{ end -}}
+    {{- $mark := cond (eq . $current) ` aria-current="page"` "" -}}
+    {{- $items = printf "%s<li><a href=\"%s\"%s>%s</a>%s</li>\n" $items .RelPermalink $mark (htmlEscape $entry.name) $below -}}
   {{- end -}}
-  {{- if or $item $below }}{{ $items = printf "%s<li>%s%s</li>\n" $items $item $below }}{{ end -}}
 {{- end -}}
 {{- if $items }}{{ $items = printf "<ul>\n%s</ul>" $items }}{{ end -}}
 {{- return ($items | safeHTML) -}}

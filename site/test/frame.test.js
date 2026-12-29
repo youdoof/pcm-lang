@@ -45,8 +45,8 @@ test("a page's source on GitHub is the file to change", () => {
   const source = (address) => linkNamed(readPage(address).querySelector(".site-footer"), "View on GitHub");
   const repo = "https://github.com/youdoof/pcm-lang";
   const files = `${repo}/blob/master/`;
-  assert.equal(source("reference/keywords/"), `${files}docs/reference/keywords.md`);
-  assert.equal(source("reference/"), `${files}docs/reference/README.md`);
+  assert.equal(source("reference/where-code-goes/"), `${files}docs/reference/where-code-goes.md`);
+  assert.equal(source("reference/"), `${files}site/content/reference/_index.md`);
   assert.equal(source("reference/functions/"), `${repo}/tree/master/docs/reference/functions/`);
   assert.equal(source("reference/functions/instr/"), `${files}docs/reference/functions/inStr.md`);
   assert.equal(source("reference/functions/abs/"), `${files}docs/reference/functions/abs.md`);
@@ -128,11 +128,4 @@ test("a page loads nothing from another site and sets no cookie", () => {
     const code = readFileSync(path.join(publicDir, file), "utf8");
     assert.doesNotMatch(code, /document\.cookie|sendBeacon|@import|url\(\s*["']?(https?:)?\/\//, file);
   }
-});
-
-test("an example is described by its purpose", () => {
-  const description = readPage("examples/if-missing-endif/")
-    .querySelector('meta[name="description"]')
-    .getAttribute("content");
-  assert.match(description, /^Show what the companion records for a missing endif /);
 });

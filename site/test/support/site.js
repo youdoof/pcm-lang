@@ -11,9 +11,9 @@ export const repoDir = path.dirname(siteDir);
 /** The folder build.js writes, served as /pcm-lang/. */
 export const publicDir = path.join(siteDir, "public");
 
-/** Returns the document at an address below /pcm-lang/, such as "reference/functions/instr/". */
-export function readPage(address) {
-  const file = path.join(publicDir, address, "index.html");
+/** Returns the document at an address below /pcm-lang/, such as "reference/functions/instr/", of the site built in a folder. */
+export function readPage(address, folder = publicDir) {
+  const file = path.join(folder, address, "index.html");
   if (!existsSync(file)) {
     throw new Error(`the site has no page ${address}`);
   }
@@ -21,8 +21,8 @@ export function readPage(address) {
 }
 
 /** Returns the address of every page of the site, in the form readPage takes. The home page is "". */
-export function pageAddresses() {
-  return readdirSync(publicDir, { recursive: true })
+export function pageAddresses(folder = publicDir) {
+  return readdirSync(folder, { recursive: true })
     .map((file) => file.split(path.sep).join("/"))
     .filter((file) => file === "index.html" || file.endsWith("/index.html"))
     .map((file) => file.slice(0, -"index.html".length))

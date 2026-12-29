@@ -1,0 +1,6 @@
+{{- /* The section of the full examples, or nothing when the site holds none. Call it with the percent signs, so that its heading stands in the contents list. */ -}}
+{{ with partial "guides-list.html" (dict "full" true) -}}
+## Full examples
+
+{{ . }}
+{{- end }}

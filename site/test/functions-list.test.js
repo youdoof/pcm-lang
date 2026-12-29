@@ -108,7 +108,7 @@ test("each name leads to its own page, or to the page that describes it", () => 
     }
   }
   for (const name of ["and", "or", "not"]) {
-    assert.equal(rowOf(name).link, "/pcm-lang/reference/keywords/#operators");
+    assert.equal(rowOf(name).link, "/pcm-lang/reference/core-syntax/#operator-precedence-and-parentheses");
   }
   for (const name of ["for_next", "if_endif", "if_else_endif", "repeat_until", "selectCase_endSelect"]) {
     assert.equal(rowOf(name).link, "/pcm-lang/reference/control-flow/");
@@ -144,7 +144,7 @@ test("a row describes its function, and a name without a page of its own keeps i
   assert.match(textOf(rowOf("sqared").description), /^The build has it only in the DMIS preprocessor’s tables\./);
   assert.match(
     rowOf("and").description.innerHTML,
-    /href="\/pcm-lang\/reference\/expressions\/#operator-precedence-and-parentheses"/,
+    /href="\/pcm-lang\/reference\/core-syntax\/#operator-precedence-and-parentheses"/,
   );
   assert.equal(textOf(rowOf("convert").description), "");
   assert.match(
@@ -154,18 +154,16 @@ test("a row describes its function, and a name without a page of its own keeps i
 });
 
 test("a link to other-names.md, which is no page, leads to the list too", () => {
-  const texts = { "reference/keywords/": "rows of their own", "tools/pcm-lint/": "other names" };
-  for (const [address, text] of Object.entries(texts)) {
-    const link = [...readPage(address).querySelectorAll("main a")].find((link) => textOf(link) === text);
-    assert.equal(link.getAttribute("href"), "/pcm-lang/reference/functions/", address);
-  }
+  const links = [...readPage("tools/pcm-lint/").querySelectorAll("main a")];
+  const link = links.find((candidate) => textOf(candidate) === "other names");
+  assert.equal(link.getAttribute("href"), "/pcm-lang/reference/functions/");
   for (const address of pageAddresses()) {
     assert.ok(!readPage(address).querySelector('a[href*="other-names.md"]'), address);
   }
 });
 
 test("links from the other Reference pages to the folder of the function files lead to the list", () => {
-  for (const address of ["reference/", "reference/keywords/", "reference/attributes/"]) {
+  for (const address of ["reference/", "reference/core-syntax/", "reference/attributes/"]) {
     const links = [...readPage(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
     assert.ok(links.includes("/pcm-lang/reference/functions/"), address);
   }

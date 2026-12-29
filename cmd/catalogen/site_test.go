@@ -78,8 +78,8 @@ func TestSiteGroups(t *testing.T) {
 	}
 	want := []siteGroup{
 		{"Operators", 2, "<sub>In the manual: “Logical operators”</sub>\n\nSee the [keywords](keywords.md).", []siteName{
-			{"or", "", "page", "Observed in CALYPSO", "/reference/keywords#operators"},
-			{"not", "A note.", "page", "Observed in CALYPSO", "/reference/keywords#operators"},
+			{"or", "", "page", "Observed in CALYPSO", "/reference/core-syntax#operator-precedence-and-parentheses"},
+			{"not", "A note.", "page", "Observed in CALYPSO", "/reference/core-syntax#operator-precedence-and-parentheses"},
 		}},
 		{"String Handling", 2, "", []siteName{
 			{"unknownOne", "See `val`.", "", "Neither label", ""},

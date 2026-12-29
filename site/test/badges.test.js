@@ -43,7 +43,7 @@ test("a label at the start of a paragraph loses its colon, and its claim keeps i
 });
 
 test("each badge can take the focus, and holds its explanation and a link to About", () => {
-  for (const address of ["reference/", "reference/expressions/", "reference/functions/instr/"]) {
+  for (const address of ["reference/core-syntax/", "reference/functions/instr/"]) {
     const boxes = [...readPage(address).querySelectorAll(".badge-box")].filter((box) => !box.closest(".evidence"));
     assert.ok(boxes.length > 0);
     for (const box of boxes) {
@@ -104,7 +104,7 @@ test("the badge of a function says what its status covers, on its page and in th
 });
 
 test("a claim that is not verified stays plain words", () => {
-  const claims = [...readPage("reference/expressions/").querySelectorAll("p")].filter((p) =>
+  const claims = [...readPage("reference/core-syntax/").querySelectorAll("p")].filter((p) =>
     textOf(p).includes("(not verified on an installed 2021 build)"),
   );
   assert.ok(claims.length > 0);

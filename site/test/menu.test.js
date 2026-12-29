@@ -1,28 +1,44 @@
 // The menu and the contents list of every page.
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
+import { liveGuides } from "./support/guides.js";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
 
 const linksIn = (page, part) =>
   [...page.querySelectorAll(`${part} a`)].map((link) => [textOf(link), link.getAttribute("href")]);
 
-test("the menu leads through the Reference, in the order of the site plan", () => {
-  const links = linksIn(readPage("reference/control-flow/"), "nav.menu");
-  const from = links.findIndex(([name]) => name === "PCM Reference");
-  assert.deepEqual(links.slice(from, from + 10), [
-    ["PCM Reference", "/pcm-lang/reference/"],
-    ["Core syntax", "/pcm-lang/reference/core-syntax/"],
-    ["Parameters", "/pcm-lang/reference/parameters/"],
-    ["Expressions", "/pcm-lang/reference/expressions/"],
-    ["Control flow", "/pcm-lang/reference/control-flow/"],
-    ["Keywords", "/pcm-lang/reference/keywords/"],
-    ["Functions", "/pcm-lang/reference/functions/"],
-    ["Attributes", "/pcm-lang/reference/attributes/"],
-    ["Scripts and measurement plans", "/pcm-lang/reference/measurement-plan-context/"],
-    ["PCM files", "/pcm-lang/reference/pcm-files/"],
+test("the menu has the entries of the site plan, in its order", () => {
+  const entries = [...readPage("reference/control-flow/").querySelectorAll("nav.menu > ul > li")].map((entry) =>
+    linksIn(entry, ":scope"),
+  );
+  assert.deepEqual(entries, [
+    [["Home", "/pcm-lang/"]],
+    [["Getting started", "/pcm-lang/getting-started/"]],
+    [
+      ["How-to guides", "/pcm-lang/guides/"],
+      // guides.test.js knows which guides there are.
+      ...liveGuides.map((guide) => [guide.title, guide.address]),
+    ],
+    [
+      ["PCM language", "/pcm-lang/reference/"],
+      ["Core syntax", "/pcm-lang/reference/core-syntax/"],
+      ["Where code goes and when it runs", "/pcm-lang/reference/where-code-goes/"],
+      ["Parameters", "/pcm-lang/reference/parameters/"],
+      ["Control flow", "/pcm-lang/reference/control-flow/"],
+      ["Attributes", "/pcm-lang/reference/attributes/"],
+    ],
+    [["Functions", "/pcm-lang/reference/functions/"]],
+    [
+      ["Tools", "/pcm-lang/tools/"],
+      ["Install", "/pcm-lang/tools/install/"],
+      ["pcm-lint", "/pcm-lang/tools/pcm-lint/"],
+      ["pcm-fmt", "/pcm-lang/tools/pcm-fmt/"],
+      ["VS Code", "/pcm-lang/tools/vscode/"],
+      ["Notepad++", "/pcm-lang/tools/notepadpp/"],
+      ["Pygments", "/pcm-lang/tools/pygments/"],
+    ],
+    [["About", "/pcm-lang/about/"]],
   ]);
-  assert.deepEqual(links[0], ["Home", "/pcm-lang/"]);
-  assert.deepEqual(links.at(-1), ["About", "/pcm-lang/about/"]);
 });
 
 test("every page has the whole menu, and marks itself in it", () => {
@@ -38,28 +54,26 @@ test("every page has the whole menu, and marks itself in it", () => {
   }
 });
 
-// The pages of the site plan, but those of single functions and examples:
-// function-page.test.js and example-page.test.js know which there are.
+// The pages of the site plan, but those of single functions, which
+// function-page.test.js knows, and those of single guides: a mark in a guide's
+// own file takes it off the site, and guides.test.js reads the mark.
 const plan = [
   "",
   "about/",
-  "examples/",
   "getting-started/",
+  "guides/",
   "reference/",
   "reference/attributes/",
   "reference/control-flow/",
   "reference/core-syntax/",
-  "reference/expressions/",
   "reference/functions/",
-  "reference/keywords/",
-  "reference/measurement-plan-context/",
   "reference/parameters/",
-  "reference/pcm-files/",
+  "reference/where-code-goes/",
+  "tools/",
+  "tools/install/",
   "tools/notepadpp/",
   "tools/pcm-fmt/",
   "tools/pcm-lint/",
-  "tools/pcm-lint/grammar/",
-  "tools/pcm-lint/install/",
   "tools/pygments/",
   "tools/vscode/",
   "why/",
@@ -69,16 +83,12 @@ const plan = [
 /** @type {[RegExp, string][]} */
 const lists = [
   [/^reference\/functions\/[^/]+\/$/, "reference/functions/"],
-  [/^examples\/[^/]+\/$/, "examples/"],
   [/^why\/$/, ""],
 ];
 
-test("the site has every page of the site plan", () => {
-  const pages = pageAddresses();
-  assert.deepEqual(
-    plan.filter((address) => !pages.includes(address)),
-    [],
-  );
+test("the site has every page of the site plan, and no other", () => {
+  const pages = pageAddresses().filter((address) => !/^(reference\/functions|guides)\/[^/]+\/$/.test(address));
+  assert.deepEqual(pages, plan);
 });
 
 test("every page stands in the menu, or in the list on another page", () => {
@@ -96,7 +106,7 @@ test("every page stands in the menu, or in the list on another page", () => {
 test("every page has a contents list of its headings", () => {
   const headings = (address) =>
     [...readPage(address).querySelectorAll("main :is(h2, h3)")].map((heading) => [textOf(heading), `#${heading.id}`]);
-  assert.equal(headings("reference/pcm-files/").length, 7);
+  assert.equal(headings("reference/control-flow/").length, 5);
   for (const address of pageAddresses().filter((page) => page !== "")) {
     assert.deepEqual(linksIn(readPage(address), "nav.contents"), headings(address), address);
   }
