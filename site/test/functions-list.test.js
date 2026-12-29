@@ -146,6 +146,17 @@ test("a row describes its function, and a name without a page of its own keeps i
   );
 });
 
+test("a link to other-names.md, which is no page, leads to the list too", () => {
+  const texts = { "reference/keywords/": "rows of their own", "tools/pcm-lint/": "other names" };
+  for (const [address, text] of Object.entries(texts)) {
+    const link = [...readPage(address).querySelectorAll("main a")].find((link) => textOf(link) === text);
+    assert.equal(link.getAttribute("href"), "/pcm-lang/reference/functions/", address);
+  }
+  for (const address of pageAddresses()) {
+    assert.ok(!readPage(address).querySelector('a[href*="other-names.md"]'), address);
+  }
+});
+
 test("links from the other Reference pages to the folder of the function files lead to the list", () => {
   for (const address of ["reference/", "reference/keywords/", "reference/attributes/"]) {
     const links = [...readPage(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));

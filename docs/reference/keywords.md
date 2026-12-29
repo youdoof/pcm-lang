@@ -62,7 +62,7 @@ This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart 
 | `or` | Logical | True when at least one side is true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
 | `not` | Logical | Turns true into false and false into true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
 
-`and`, `or` and `not` also have rows on the [built-in functions page](functions/), which records what the build's function tables hold. They are operators, not functions.
+`and`, `or` and `not` also have [rows of their own](other-names.md), which record what the build's function tables hold. They are operators, not functions.
 
 ## Built-in values
 
