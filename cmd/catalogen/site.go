@@ -111,7 +111,8 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 }
 
 // functionFileParts are the parts a function file may hold below its block, in
-// the order the site shows them.
+// the order the site shows them. The parts "## Common mistake" and "## Notes" are
+// still to come.
 var functionFileParts = []string{"## Example", "## Behavior"}
 
 // checkParts checks the text below the block of a function file. It holds

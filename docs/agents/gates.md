@@ -48,5 +48,7 @@ What is still loose. **Green** means observed on a real run: CI, a release run, 
 - **ratchet in the release run:** `fetch-depth: 0` in the `verify` job of `release.yml` is *wired, unexercised* (route: the next release run).
 - **Types in the site's tests:** checked, but not `strict` (route: `strict` in `site/test/tsconfig.json`, about 250 errors, mostly elements that might be missing).
 - **Function files:** missing types, argument texts, tasks, warnings and evidence files are accepted, and so are `old_notes` and `old_citation` (route: `internal/vocabulary/exemptions.go`, which goes once every file is complete).
+- **Exemptions of the function files:** `ratchet` does not read `UntilTheRewriteEnds` in that file. So it passes an exemption that comes back, and a function's name that is taken off one, which switches the check off for that function again. Review a change there by eye (route: the file goes).
+- **Parts of a function file:** only `## Example` and `## Behavior` may stand below the block. `## Common mistake` and `## Notes` belong to the format too, but the generator refuses them until the docs site is ready for them (route: `functionFileParts` in `cmd/catalogen/site.go`).
 - **Shell format:** not checked (route: `shfmt` in `tools/lint/`, once the user approves it).
 - **Coverage of `cmd/` and `tools/highlight/`:** no floors. `cmd/pcm-lint` shows 0% because its tests run the built program (route: a floor for each other package, in `tools/ratchet/coverage-floors.txt`).

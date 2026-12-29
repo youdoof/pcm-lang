@@ -156,7 +156,9 @@ The facts came from a table that did not have all of these fields, so most files
 - `old_notes`, the notes from the table. The docs site shows them as the function's notes. Correct a mistake there, but put new behavior under `## Behavior`
 - `old_citation`, the section title and pages from the table. The docs site shows it as the citation. Its pages must be those of `manual`, so change both
 
-Give a new file neither of the last two. The docs site and the editors do not show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet. `internal/vocabulary/exemptions.go` lists what is accepted, and switches each check on for one function or for all.
+It also still refuses two parts that the format will have below the block, `## Common mistake` and `## Notes`.
+
+Give a new file neither `old_notes` nor `old_citation`. The docs site and the editors do not show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet. `internal/vocabulary/exemptions.go` lists what is accepted, and switches each check on for one function or for all.
 
 ## Add a page
 
