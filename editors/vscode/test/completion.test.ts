@@ -45,25 +45,14 @@ test("completion is for PCM files, and a dot asks for it", () => {
 test("the vocabulary is offered", () => {
   const got = labels("|");
   const words = "if then else endif for to step next repeat until selectCase case is caseElse endSelect goto";
-  for (const name of [
-    ...words.split(" "),
-    "and",
-    "or",
-    "not",
-    "true",
-    "false",
-    "pi",
-    "sin",
-    "getActual",
-    "getActualCurvePoint",
-  ]) {
+  for (const name of [...words.split(" "), "and", "or", "not", "true", "false", "pi", "sin", "getActual"]) {
     assert.equal(got.filter((label) => label === name).length, 1, name);
   }
 });
 
-test("internal functions, block names and attributes are not offered", () => {
+test("undocumented functions, block names and attributes are not offered", () => {
   const got = labels("|");
-  for (const name of ["rotateCADModel", "defineFunction", "changeStylusSystem", "for_next", "diameter"]) {
+  for (const name of ["rotateCADModel", "defineFunction", "getActualCurvePoint", "for_next", "diameter"]) {
     assert.ok(!got.includes(name), name);
   }
 });
@@ -77,7 +66,6 @@ test("a function shows its call forms and its description", () => {
   const measure = item("|", "measure");
   assert.equal(measure.detail, "measure() or measure(featureName, [loopIndex]).attribute");
   assert.match(documentation(measure), /\.$/);
-  assert.equal(item("|", "getActualCurvePoint").detail, undefined);
 });
 
 test("the names in the file are offered as plain words", () => {
@@ -144,7 +132,6 @@ const accepts: [name: string, text: string, label: string, want: string][] = [
   ["a function that takes arguments", "a = si|", "sin", "a = sin(|)"],
   ["a function with a form without arguments", "a = mea|", "measure", "a = measure(|)"],
   ["a function without arguments", "a = baseS|", "baseSystem", "a = baseSystem()|"],
-  ["a function without a documented call form", "getAct|", "getActualCurvePoint", "getActualCurvePoint(|)"],
   ["a function whose brackets are there", "a = si|(30)", "sin", "a = sin|(30)"],
   ["a word", "i|", "if", "if|"],
   ["an attribute", "a.dia|", "diameter", "a.diameter|"],
@@ -160,7 +147,6 @@ test("accepting a function asks for the call hint when the cursor lands in its b
   assert.equal(item("a = si|", "sin").command?.command, "editor.action.triggerParameterHints");
   assert.equal(item("a = baseS|", "baseSystem").command, undefined);
   assert.equal(item("a = si|(30)", "sin").command, undefined);
-  assert.equal(item("getAct|", "getActualCurvePoint").command, undefined);
   assert.equal(item("i|", "if").command, undefined);
 });
 

@@ -64,6 +64,18 @@ type Value struct {
 	Entry
 }
 
+// holds reports whether the page lists a word or symbol.
+func (k Keywords) holds(text string) bool {
+	return slices.ContainsFunc(k.Words, func(w Word) bool { return w.Text == text }) ||
+		slices.ContainsFunc(k.Operators, func(o Operator) bool { return o.Text == text }) ||
+		slices.ContainsFunc(k.Values, func(v Value) bool { return v.Text == text })
+}
+
+// holdsLogical reports whether the page lists a logical operator.
+func (k Keywords) holdsLogical(text string) bool {
+	return slices.ContainsFunc(k.Operators, func(o Operator) bool { return o.Text == text && o.Group == Logical })
+}
+
 var (
 	roles  = []Role{Opens, Branches, Closes, InsideHeader, StandsAlone}
 	groups = []Group{Assignment, Arithmetic, Comparison, Logical}

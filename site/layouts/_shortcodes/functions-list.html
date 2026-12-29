@@ -1,0 +1,38 @@
+{{- /*
+  The groups of all functions, from site/data/functions.json: a text about all
+  of them, then the heading of each group, its text, and a table with the name,
+  the description and the evidence badge. The rest of what we know of a function
+  stands on its own page. A name without such a page has its notes here, and a
+  link to the page that describes it, if there is one.
+
+  Call it with the percent signs, so that the headings are Markdown and stand in
+  the contents list. A blank line would end the HTML of a table.
+*/ -}}
+{{- $page := .Page -}}
+{{- with hugo.Data.functions.groups_intro }}
+{{ partial "reference-links.html" . }}
+{{ else }}{{ errorf "functions-list.html: docs/reference/function-groups.md has no text about the groups" }}{{ end -}}
+{{- range hugo.Data.functions.groups }}
+{{ strings.Repeat .level "#" }} {{ .name }}
+
+{{ with .text }}{{ partial "vocabulary-text.html" (dict "text" . "page" $page "display" "block") }}{{ end }}
+{{ with .names }}
+<table class="functions">
+<thead><tr><th>Name</th><th>Description</th><th>Evidence</th></tr></thead>
+<tbody>
+{{- range . }}
+{{- $name := printf "<code>%s</code>" .name }}
+{{- with .page }}
+  {{- $target := urls.Parse . }}
+  {{- with site.GetPage $target.Path }}
+    {{- $name = printf "<a href=\"%s%s\">%s</a>" .RelPermalink (cond (ne $target.Fragment "") (printf "#%s" $target.Fragment) "") $name }}
+  {{- else }}
+    {{- errorf "functions-list.html: the site has no page %s" . }}
+  {{- end }}
+{{- end }}
+<tr><td>{{ $name | safeHTML }}</td><td>{{ with .text }}{{ partial "vocabulary-text.html" (dict "text" . "page" $page) }}{{ end }}</td><td>{{ partial "status-badge.html" (dict "status" .status "description" .description_from) }}</td></tr>
+{{- end }}
+</tbody>
+</table>
+{{ end }}
+{{- end -}}

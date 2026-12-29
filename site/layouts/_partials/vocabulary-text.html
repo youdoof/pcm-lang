@@ -1,10 +1,10 @@
 {{- /*
-  Prints a cell of docs/reference/builtins.md, such as a function's notes, on
-  the page given. Its links are relative to that file, not to the page's own
-  source, so they are made to start at the root of the repository. With "display"
-  "block", the text stands in paragraphs.
+  Prints a text of data/functions.json, such as a function's notes, on the page
+  given. Its links are relative to docs/reference/, not to the page's own source,
+  so they are made to start at the root of the repository. An anchor alone leads
+  to a group of the list. With "display" "block", the text stands in paragraphs.
 */ -}}
 {{- $text := .text -}}
-{{- $text = replaceRE `\]\(#` "](/docs/reference/builtins.md#" $text -}}
-{{- $text = replaceRE `\]\(([\w.][\w./-]*(?:#[^)]*)?)\)` "](/docs/reference/$1)" $text -}}
+{{- $text = replaceRE `\]\(#` "](/docs/reference/functions/#" $text -}}
+{{- $text = partial "reference-links.html" $text -}}
 {{- partial "badges.html" ($text | .page.RenderString (dict "display" (.display | default "inline"))) -}}

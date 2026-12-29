@@ -1,4 +1,17 @@
-# round
+---
+name: round
+group: Mathematical Functions
+description: "Number rounded to a set number of decimal places."
+calls:
+  - round(value, [places])
+arguments:
+  - name: value
+  - name: places
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-64
+old_notes: "Without `places`, the result has no decimal places."
+old_citation: "“Other functions” (p. 1-64)"
+---
 
 ## Behavior
 

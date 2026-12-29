@@ -72,7 +72,7 @@ func notepadppNames(c completion) []string {
 // callTip is what Notepad++ shows for one call form. It writes the name and
 // the parameters in brackets, then the description on the next line.
 type callTip struct {
-	parameters  []string // in the notation of the functions page
+	parameters  []string // in the notation of the function files
 	description string
 }
 

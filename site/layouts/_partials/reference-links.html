@@ -1,0 +1,5 @@
+{{- /*
+  Returns a text of data/functions.json, Markdown, with its links to files, which
+  are relative to docs/reference/, made to start at the root of the repository.
+*/ -}}
+{{- return replaceRE `\]\(([\w.][\w./-]*(?:#[^)]*)?)\)` "](/docs/reference/$1)" . -}}

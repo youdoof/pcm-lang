@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -14,37 +13,27 @@ import (
 	"pcm-lang/tools/highlight"
 )
 
-const functionsPage = "## Operators\n\n" + header +
-	"| `not` | — | — | Logical operator | “Logical operators” (p. 1-63) | Observed in CALYPSO | — |\n" +
-	"\n## String Handling\n\n" + header +
-	"| `inStr` | `inStr([startIndex], text, search)`<br>`inStr(text, search)` | Position of a match. | String | “A section” (p. 1-65) | Observed in CALYPSO | A [note](expressions.md#x). |\n" +
-	"| `unknownOne` | — | — | String | — | Neither label | — |\n" +
-	"\n## Conditions / Loops\n\n" + header +
-	"| `for_next` | — | — | Loop | “A section” (p. 1-70) | Documented | — |\n" +
-	"\n## Private\n\n" + header +
-	"| `ran` | — | Did run. | Private | — | Observed in CALYPSO | — |\n"
-
-// The site gets every function with evidence, with what its row says. Names
-// without evidence, word operators and block names have no page; for the last
-// two it gets the page that describes them.
+// The site gets every function that has a file, with what the file says. Any
+// other name has no page, a function that ran included.
 func TestSiteFunctions(t *testing.T) {
-	functions, err := vocabulary.ParseFunctions(functionsPage)
-	if err != nil {
-		t.Fatal(err)
+	functions := []vocabulary.Function{
+		{Name: "inStr", Group: "String Handling", Kind: vocabulary.BuiltInFunction, OwnFile: true,
+			Calls: []string{"inStr([startIndex], text, search)", "inStr(text, search)"}, Description: "Position of a match.",
+			Citation: "“A section” (p. 1-65)", Status: vocabulary.Observed, Notes: "A [note](expressions.md#x)."},
+		{Name: "not", Kind: vocabulary.WordOperator, Status: vocabulary.Observed},
+		{Name: "ran", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.Observed, Description: "Did run."},
+		{Name: "unknownOne", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.NeitherLabel},
 	}
 	content, err := renderSiteFunctions(pages{functions: functions})
 	if err != nil {
 		t.Fatal(err)
 	}
-	var got struct {
-		Functions []map[string]any
-		Elsewhere map[string]string `json:"described_elsewhere"`
-	}
+	var got struct{ Functions []map[string]any }
 	if err := json.Unmarshal(content, &got); err != nil {
 		t.Fatal(err)
 	}
-	if len(got.Functions) != 2 || got.Functions[0]["name"] != "inStr" || got.Functions[1]["name"] != "ran" {
-		t.Fatalf("functions = %v, want inStr and ran", got.Functions)
+	if len(got.Functions) != 1 || got.Functions[0]["name"] != "inStr" {
+		t.Fatalf("functions = %v, want inStr alone", got.Functions)
 	}
 	inStr := got.Functions[0]
 	for key, want := range map[string]string{
@@ -62,84 +51,83 @@ func TestSiteFunctions(t *testing.T) {
 	if !slices.Equal(calls, []any{"inStr([startIndex], text, search)", "inStr(text, search)"}) {
 		t.Errorf("calls = %v", inStr["calls"])
 	}
-	if calls, ok := got.Functions[1]["calls"].([]any); !ok || len(calls) != 0 {
-		t.Errorf("calls of a row without one = %v, want an empty list", got.Functions[1]["calls"])
-	}
-	elsewhere := map[string]string{
-		"not":      "docs/reference/keywords.md#operators",
-		"for_next": "docs/reference/control-flow.md",
-	}
-	if !maps.Equal(got.Elsewhere, elsewhere) {
-		t.Errorf("described_elsewhere = %v, want %v", got.Elsewhere, elsewhere)
-	}
 }
 
-func TestCheckFunctionFiles(t *testing.T) {
-	functions, err := vocabulary.ParseFunctions(strings.Replace(functionsPage, "| `inStr` |", "| [`inStr`](functions/inStr.md) |", 1))
+// The list of all functions gets every name, below its group and in the order of
+// the pages: a function with a file with its description, any other name with its
+// notes. A heading above smaller groups is a group without names.
+func TestSiteGroups(t *testing.T) {
+	windows := map[string]string{}
+	for name, content := range docs {
+		windows[name] = strings.ReplaceAll(content, "\n", "\r\n")
+	}
+	p, err := readPages(writeDocs(t, windows), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	const good = "# inStr\n\n## Example\n\n```pcm\n# no heading\n```\n\n## Behavior\n\nText.\n"
-	tests := []struct {
-		name, file, content, want string
-	}{
-		{"both parts", "inStr.md", good, ""},
-		{"CRLF line ends", "inStr.md", strings.ReplaceAll(good, "\n", "\r\n"), ""},
-		{"behavior alone, with a smaller heading", "inStr.md", "# inStr\n\n## Behavior\n\n### More\n", ""},
-		{"no such function", "inString.md", "# inString\n\n## Example\n", `no function "inString"`},
-		{"another casing", "instr.md", "# instr\n\n## Example\n", `no function "instr"`},
-		{"a function without evidence", "unknownOne.md", "# unknownOne\n\n## Example\n", `"unknownOne" has no page`},
-		{"a word operator", "not.md", "# not\n\n## Example\n", `"not" has no page`},
-		{"not Markdown", "inStr.txt", good, "want <function>.md"},
-		{"another title", "inStr.md", "# instr\n\n## Example\n", `must start with "# inStr"`},
-		{"text before the first part", "inStr.md", "# inStr\n\nText.\n\n## Example\n", "only the parts"},
-		{"the wrong order", "inStr.md", "# inStr\n\n## Behavior\n\n## Example\n", "in this order"},
-		{"another part", "inStr.md", "# inStr\n\n## Notes\n", "only the parts"},
-		{"no part", "inStr.md", "# inStr\n", "has no part"},
+	content, err := renderSiteFunctions(p)
+	if err != nil {
+		t.Fatal(err)
 	}
-	for _, tt := range tests {
-		dir := t.TempDir()
-		if err := os.WriteFile(filepath.Join(dir, tt.file), []byte(tt.content), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		err := checkFunctionFiles(dir, functions)
-		if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(err.Error(), tt.want)) {
-			t.Errorf("%s: err = %v, want %q", tt.name, err, tt.want)
-		}
+	var got struct {
+		Intro  string `json:"groups_intro"`
+		Groups []siteGroup
+	}
+	if err := json.Unmarshal(content, &got); err != nil {
+		t.Fatal(err)
+	}
+	want := []siteGroup{
+		{"Operators", 2, "<sub>In the manual: “Logical operators”</sub>\n\nSee the [keywords](keywords.md).", []siteName{
+			{"or", "", "page", "Observed in CALYPSO", "/reference/keywords#operators"},
+			{"not", "A note.", "page", "Observed in CALYPSO", "/reference/keywords#operators"},
+		}},
+		{"String Handling", 2, "", []siteName{
+			{"unknownOne", "See `val`.", "", "Neither label", ""},
+			{"val", "Does it.", "manual", "Documented", "/reference/functions/val"},
+		}},
+		{"Conditions / Loops", 2, "", []siteName{
+			{"for_next", "", "page", "Documented", "/reference/control-flow"},
+		}},
+		{"Not in the List", 2, "No group.", []siteName{}},
+		{"Private", 3, "", []siteName{
+			{"Big", "Does it.", "manual", "Documented", "/reference/functions/Big"},
+			{"asc", "Does it.", "manual", "Documented", "/reference/functions/asc"},
+			{"lost", "", "", "Neither label", ""},
+			{"ran", "It ran once.", "run", "Observed in CALYPSO", ""},
+		}},
+	}
+	if got.Intro != "An introduction." {
+		t.Errorf("groups_intro = %q", got.Intro)
+	}
+	if !reflect.DeepEqual(got.Groups, want) {
+		t.Errorf("groups = %+v\nwant %+v", got.Groups, want)
 	}
 }
 
-// A file and the link to it from the functions page need each other.
-func TestCheckFunctionFilesLinks(t *testing.T) {
-	const link = "[`inStr`](functions/inStr.md)"
+// The site shows the text below the block of a function file, so only the parts
+// it knows may stand there.
+func TestCheckParts(t *testing.T) {
+	const good = "\n## Example\n\n```pcm\n# no heading\n```\n\n## Behavior\n\nText.\n"
 	tests := []struct {
-		name, cell string
-		file       bool
-		want       string
+		name, body, want string
 	}{
-		{"neither", "`inStr`", false, ""},
-		{"both", link, true, ""},
-		{"a file without a link", "`inStr`", true, "write the name as [`inStr`](functions/inStr.md)"},
-		{"a link without a file", link, false, `"inStr" links to a file that does not exist`},
+		{"nothing", "", ""},
+		{"an empty line", "\n", ""},
+		{"both parts", good, ""},
+		{"CRLF line ends", strings.ReplaceAll(good, "\n", "\r\n"), ""},
+		{"behavior alone, with a smaller heading", "\n## Behavior\n\n### More\n", ""},
+		{"a title", "\n# asc\n\n## Example\n", `line 12: "# asc": the text holds only the parts`},
+		{"text before the first part", "\nText.\n\n## Example\n", `line 12: "Text.": the text holds only the parts`},
+		{"the wrong order", "\n## Behavior\n\n## Example\n", `line 14: "## Example": each part stands once, in this order`},
+		{"a part twice", "\n## Example\n\n## Example\n", `line 14: "## Example": each part stands once, in this order`},
+		{"another part", "\n## Notes\n", `line 12: "## Notes": the text holds only the parts`},
+		{"a smaller heading before the first part", "\n### More\n", `line 12: "### More": the text holds only the parts`},
 	}
 	for _, tt := range tests {
-		functions, err := vocabulary.ParseFunctions(strings.Replace(functionsPage, "`inStr` |", tt.cell+" |", 1))
-		if err != nil {
-			t.Fatal(err)
-		}
-		dirs := map[string]string{"in a folder": t.TempDir()}
-		if tt.file {
-			if err := os.WriteFile(filepath.Join(dirs["in a folder"], "inStr.md"), []byte("# inStr\n\n## Example\n"), 0o644); err != nil {
-				t.Fatal(err)
-			}
-		} else {
-			dirs["without a folder"] = filepath.Join(t.TempDir(), "none")
-		}
-		for where, dir := range dirs {
-			err := checkFunctionFiles(dir, functions)
-			if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(err.Error(), tt.want)) {
-				t.Errorf("%s, %s: err = %v, want %q", tt.name, where, err, tt.want)
-			}
+		const file = "reference/functions/asc.md"
+		_, err := readPages(writeDocs(t, map[string]string{file: docs[file] + tt.body}), nil)
+		if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(filepath.ToSlash(err.Error()), file+": "+tt.want)) {
+			t.Errorf("%s: err = %v, want %q", tt.name, err, tt.want)
 		}
 	}
 }
@@ -181,7 +169,7 @@ func TestReadTopicPages(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, name := range slices.Concat(topicPages, []string{"README.md", "builtins.md"}) {
+	for _, name := range slices.Concat(topicPages, []string{"README.md", "function-groups.md", "other-names.md"}) {
 		write(name)
 	}
 	got, err := readTopicPages(dir)
@@ -204,7 +192,7 @@ func TestSiteThemes(t *testing.T) {
 	for _, class := range highlight.Classes() {
 		palette.Classes[class] = highlight.Style{Colours: highlight.Colours{Light: "#000000", Dark: "#D4D4D4"}}
 	}
-	palette.Classes[highlight.InternalFunction] = highlight.Style{
+	palette.Classes[highlight.UndocumentedFunction] = highlight.Style{
 		Colours: highlight.Colours{Light: "#D00000", Dark: "#FF6464"}, Underline: true}
 	content, err := renderSiteThemes(pages{palette: palette})
 	if err != nil {
@@ -226,8 +214,8 @@ func TestSiteThemes(t *testing.T) {
 			t.Errorf("theme %d = %+v, want %+v", i, theme, want)
 		}
 		colour := []string{"#D00000", "#FF6464"}[i]
-		if !slices.Contains(theme.Settings, siteThemeRule{"support.function.internal.pcm", siteThemeStyle{colour, "underline"}}) {
-			t.Errorf("%s: no rule gives internal functions %s, underlined", theme.Name, colour)
+		if !slices.Contains(theme.Settings, siteThemeRule{"support.function.undocumented.pcm", siteThemeStyle{colour, "underline"}}) {
+			t.Errorf("%s: no rule gives undocumented functions %s, underlined", theme.Name, colour)
 		}
 	}
 }

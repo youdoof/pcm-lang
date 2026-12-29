@@ -93,14 +93,11 @@ func renderedNotepadppCompletion(t *testing.T, p pages) completionFile {
 // Names match in exact case, for which Notepad++ needs them in byte order:
 // capitals, then the underscore, then small letters.
 func TestNotepadppCompletionOffersEachNameOnceInByteOrder(t *testing.T) {
-	functions, err := vocabulary.ParseFunctions("## Measurement plan\n\n" + header +
-		citedRow("len", "`len(text)`", "Number of characters.") +
-		row("unlabelled") +
-		"| `observed` | — | Returns 9999. | A category | — | Observed in CALYPSO | — |\n" +
-		"\n## Internal\n\n" + header + row("internal") +
-		"\n## Conditions / Loops\n\n" + header + citedRow("for_next", "—", "—"))
-	if err != nil {
-		t.Fatal(err)
+	functions := []vocabulary.Function{
+		{Name: "for_next", Kind: vocabulary.BlockName, Status: vocabulary.Documented},
+		{Name: "len", Kind: vocabulary.BuiltInFunction, Status: vocabulary.Documented, OwnFile: true, Calls: []string{"len(text)"}, Description: "Number of characters."},
+		{Name: "observed", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.Observed, Description: "Returns 9999."},
+		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.NeitherLabel},
 	}
 	file := renderedNotepadppCompletion(t, pages{
 		functions: functions,
@@ -120,7 +117,7 @@ func TestNotepadppCompletionOffersEachNameOnceInByteOrder(t *testing.T) {
 	for _, word := range file.AutoComplete.KeyWords {
 		names = append(names, word.Name)
 	}
-	want := []string{"Deviation", "aB", "a_b", "ab", "and", "deviation", "endSelect", "len", "observed", "pi", "to"}
+	want := []string{"Deviation", "aB", "a_b", "ab", "and", "deviation", "endSelect", "len", "pi", "to"}
 	if !slices.Equal(names, want) {
 		t.Errorf("got  %q\nwant %q", names, want)
 	}
@@ -133,12 +130,11 @@ func TestNotepadppCompletionOffersEachNameOnceInByteOrder(t *testing.T) {
 // the next line. It has no place for text after the bracket, so a form that
 // ends in an attribute stands in full at the start of the description.
 func TestNotepadppCallTips(t *testing.T) {
-	functions, err := vocabulary.ParseFunctions("## Measurement plan\n\n" + header +
-		citedRow("getMaxActual", "`getMaxActual(bestFitName).deviation`<br>`getMaxActual(name, [loopIndex], ...)`", "Largest “deviation” < 1 & more.") +
-		citedRow("date", "`date()`", "Current date.") +
-		"| `observed` | — | Returns 9999. | A category | — | Observed in CALYPSO | — |\n")
-	if err != nil {
-		t.Fatal(err)
+	functions := []vocabulary.Function{
+		{Name: "date", Kind: vocabulary.BuiltInFunction, OwnFile: true, Calls: []string{"date()"}, Description: "Current date."},
+		{Name: "getMaxActual", Kind: vocabulary.BuiltInFunction, OwnFile: true,
+			Calls:       []string{"getMaxActual(bestFitName).deviation", "getMaxActual(name, [loopIndex], ...)"},
+			Description: "Largest “deviation” < 1 & more."},
 	}
 	// A name that is an attribute too must keep its call tip.
 	p := pages{functions: functions, attributes: []vocabulary.Attribute{{Name: "date"}}}
@@ -162,7 +158,6 @@ func TestNotepadppCallTips(t *testing.T) {
 		"getMaxActual func=yes",
 		"(bestFitName) getMaxActual(bestFitName).deviation\nLargest “deviation” < 1 & more.",
 		"(name|[loopIndex]|...) Largest “deviation” < 1 & more.",
-		"observed func=",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got  %q\nwant %q", got, want)
@@ -172,7 +167,7 @@ func TestNotepadppCallTips(t *testing.T) {
 // The Notepad++ manual asks for hexadecimal entities, and rules out decimal ones.
 func TestNotepadppCallTipsEscapeSpecialCharacters(t *testing.T) {
 	content, err := renderNotepadppCompletion("pcm-lang-light")(pages{functions: []vocabulary.Function{{
-		Name: "f", Kind: vocabulary.BuiltInFunction, Calls: []string{"f().x"}, Description: `The feature’s "a" < b & c.`,
+		Name: "f", Kind: vocabulary.BuiltInFunction, OwnFile: true, Calls: []string{"f().x"}, Description: `The feature’s "a" < b & c.`,
 	}}})
 	if err != nil {
 		t.Fatal(err)
@@ -199,7 +194,7 @@ func TestNotepadppRefusesACallTipOverTheLimit(t *testing.T) {
 	for _, tt := range tests {
 		render := func(description string) error {
 			_, err := renderNotepadppCompletion("pcm-lang-light")(pages{functions: []vocabulary.Function{
-				{Name: "long", Kind: vocabulary.BuiltInFunction, Calls: tt.calls, Description: description},
+				{Name: "long", Kind: vocabulary.BuiltInFunction, OwnFile: true, Calls: tt.calls, Description: description},
 			}})
 			return err
 		}

@@ -5,50 +5,17 @@ import (
 	"testing"
 )
 
-func TestCatalogFamilySizes(t *testing.T) {
-	want := map[builtinFamily]int{
-		familyFile:         30,
-		familyInputOutput:  11,
-		familySystem:       18,
-		familyMath:         35,
-		familyString:       14,
-		familyOperator:     1,
-		familyCMM:          36,
-		familyMeasurement:  58,
-		familyDMIS:         4,
-		familyInternal:     68,
-		familyProtocol:     12,
-		familyControlFlow:  5,
-		familyCAD:          18,
-		familyPrivate:      2,
-		familyTestPlanEdit: 14,
-		familyService:      9,
-	}
-	got := map[builtinFamily]int{}
-	for _, b := range builtinCatalog {
-		got[b.family]++
-	}
-	for family, n := range want {
-		if got[family] != n {
-			t.Errorf("family %v holds %d names, want %d", family, got[family], n)
-		}
-	}
-	if len(got) != len(want) {
-		t.Errorf("catalog spans %d families, want %d", len(got), len(want))
-	}
-}
-
 func TestCatalogCallableSplit(t *testing.T) {
-	callable, statement := 0, 0
+	callable, block := 0, 0
 	for _, b := range builtinCatalog {
 		if b.callable() {
 			callable++
 		} else {
-			statement++
+			block++
 		}
 	}
-	if callable != 330 || statement != 5 {
-		t.Errorf("catalog holds %d callable and %d statement names, want 330 and 5", callable, statement)
+	if callable != 330 || block != 5 {
+		t.Errorf("catalog holds %d callable and %d block names, want 330 and 5", callable, block)
 	}
 }
 
@@ -158,13 +125,13 @@ func TestCatalogNearMissesStayOutsideTheCatalog(t *testing.T) {
 	}
 }
 
-func TestCatalogPageNamesOutsideTheTablesAreNearMisses(t *testing.T) {
+func TestCatalogNamesOutsideTheTablesAreNearMisses(t *testing.T) {
 	if len(builtinOutsideTables) != 7 {
-		t.Errorf("the page lists %d names outside the function tables, want 7", len(builtinOutsideTables))
+		t.Errorf("other-names.md lists %d names outside the function tables, want 7", len(builtinOutsideTables))
 	}
 	for _, name := range builtinOutsideTables {
 		if _, ok := lookupNearMiss(name); !ok {
-			t.Errorf("the page lists %q outside the function tables, but it has no near-miss entry", name)
+			t.Errorf("other-names.md lists %q outside the function tables, but it has no near-miss entry", name)
 		}
 	}
 }

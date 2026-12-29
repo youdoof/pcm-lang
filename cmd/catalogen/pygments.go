@@ -19,7 +19,7 @@ var pygmentsTuples = []struct {
 	{"OPERATORS", highlight.Operator},
 	{"BUILT_IN_VALUES", highlight.BuiltInValue},
 	{"BUILT_IN_FUNCTIONS", highlight.BuiltInFunction},
-	{"INTERNAL_FUNCTIONS", highlight.InternalFunction},
+	{"UNDOCUMENTED_FUNCTIONS", highlight.UndocumentedFunction},
 	{"ATTRIBUTES", highlight.Attribute},
 }
 

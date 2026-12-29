@@ -1,4 +1,13 @@
-# getRESULTS
+---
+name: getRESULTS
+group: File Handling
+description: "Directory that holds the results of the measurement plan."
+calls:
+  - getRESULTS()
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-96
+old_citation: "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)"
+---
 
 ## Behavior
 

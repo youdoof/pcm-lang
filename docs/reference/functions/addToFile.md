@@ -1,4 +1,16 @@
-# addToFile
+---
+name: addToFile
+group: File Handling
+description: "Adds the given values to a file as one line, creating the file if needed."
+calls:
+  - addToFile(fileName, value, ...)
+arguments:
+  - name: fileName
+  - name: value
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-71
+old_citation: "“PCM functions: File commands” (p. 1-71)"
+---
 
 ## Behavior
 

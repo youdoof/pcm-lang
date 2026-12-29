@@ -1,4 +1,16 @@
-# copyFile
+---
+name: copyFile
+group: File Handling
+description: "Copies a file, and overwrites a file that already has the new name."
+calls:
+  - copyFile(fileName, copyName)
+arguments:
+  - name: fileName
+  - name: copyName
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-71
+old_citation: "“PCM functions: File commands” (p. 1-71)"
+---
 
 ## Behavior
 

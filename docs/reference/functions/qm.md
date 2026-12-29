@@ -1,4 +1,13 @@
-# qm
+---
+name: qm
+group: String Handling
+description: "Double quotation mark as text."
+calls:
+  - qm()
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-66
+old_citation: "“Character string functions in PCM” (p. 1-66)"
+---
 
 ## Behavior
 

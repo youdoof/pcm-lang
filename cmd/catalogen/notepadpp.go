@@ -101,7 +101,7 @@ var notepadppStyles = []struct {
 	{name: "LINE COMMENTS", classes: []highlight.Class{highlight.Comment}},
 	{name: "NUMBERS", classes: []highlight.Class{highlight.Number}},
 	{name: "KEYWORDS1", classes: []highlight.Class{highlight.BuiltInFunction}},
-	{name: "KEYWORDS2", classes: []highlight.Class{highlight.InternalFunction}},
+	{name: "KEYWORDS2", classes: []highlight.Class{highlight.UndocumentedFunction}},
 	{name: "KEYWORDS3", classes: []highlight.Class{highlight.LoopKeyword}},
 	{name: "KEYWORDS4", classes: []highlight.Class{highlight.ConditionKeyword, highlight.WordOperator, highlight.BuiltInValue}},
 	{name: "KEYWORDS5", classes: []highlight.Class{highlight.Attribute}},
@@ -159,7 +159,7 @@ func readNotepadppFolds(p pages) (notepadppFolds, error) {
 			class, ok := highlight.FunctionClass(f)
 			return f.Name == name && ok && class == highlight.BuiltInFunction
 		}) {
-			return notepadppFolds{}, fmt.Errorf("%q folds, but the functions page does not list it as a function", name)
+			return notepadppFolds{}, fmt.Errorf("%q folds, but docs/reference/ does not list it as a function", name)
 		}
 	}
 	return folds, nil
@@ -242,7 +242,7 @@ func notepadppLists(p pages) ([]notepadppList, error) {
 		list("Folders in comment, middle"),
 		list("Folders in comment, close", folds.comment.close...),
 		list("Keywords1", groups[highlight.BuiltInFunction]...),
-		list("Keywords2", groups[highlight.InternalFunction]...),
+		list("Keywords2", groups[highlight.UndocumentedFunction]...),
 		list("Keywords3", groups[highlight.LoopKeyword]...),
 		list("Keywords4", shared...),
 		list("Keywords5", groups[highlight.Attribute]...),

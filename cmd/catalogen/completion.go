@@ -21,7 +21,7 @@ type completionWord struct {
 
 type completionFunction struct {
 	Name        string   `json:"name"`
-	Calls       []string `json:"calls"` // in the notation of the functions page
+	Calls       []string `json:"calls"` // in the notation of the function files
 	Description string   `json:"description"`
 }
 
@@ -36,10 +36,10 @@ type attributeUse struct {
 	Description string   `json:"description"`
 }
 
-// offered reports whether completion offers the function: the manual or a run
-// must vouch for it.
+// offered reports whether completion offers the function: the manual must
+// document it.
 func offered(f vocabulary.Function) bool {
-	return f.Kind == vocabulary.BuiltInFunction && f.Status != vocabulary.NeitherLabel
+	return f.Kind == vocabulary.BuiltInFunction && f.OwnFile
 }
 
 // renderCompletion returns the completion data of the VS Code extension.
@@ -70,9 +70,7 @@ func readCompletion(p pages) completion {
 	}
 	for _, f := range p.functions {
 		if offered(f) {
-			// Never nil, which JSON would write as null.
-			calls := append([]string{}, f.Calls...)
-			c.Functions = append(c.Functions, completionFunction{f.Name, calls, f.Description})
+			c.Functions = append(c.Functions, completionFunction{f.Name, f.Calls, f.Description})
 		}
 	}
 	at := map[string]int{}

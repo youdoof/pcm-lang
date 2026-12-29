@@ -14,7 +14,7 @@ import (
 
 // topicPages are the pages of docs/reference/ that the "Read more" links of the
 // function pages lead to, in the order of the links: that of the Reference's
-// contents. README.md and builtins.md, the list of all functions, are none.
+// contents.
 var topicPages = []string{
 	"core-syntax.md",
 	"parameters.md",
@@ -25,6 +25,10 @@ var topicPages = []string{
 	"measurement-plan-context.md",
 	"pcm-files.md",
 }
+
+// notTopicPages are the other pages there: the contents, and the two that are
+// about functions themselves.
+var notTopicPages = []string{"README.md", "function-groups.md", "other-names.md"}
 
 // topicPage is one of topicPages, read.
 type topicPage struct {
@@ -41,14 +45,14 @@ type siteSection struct {
 }
 
 // readTopicPages reads topicPages from the folder of the Reference. It refuses
-// a page there that the list does not have.
+// a page there that neither list has.
 func readTopicPages(dir string) ([]topicPage, error) {
 	files, err := filepath.Glob(filepath.Join(dir, "*.md"))
 	if err != nil {
 		return nil, err
 	}
 	for _, file := range files {
-		if name := filepath.Base(file); !slices.Contains(topicPages, name) && name != "README.md" && name != "builtins.md" {
+		if name := filepath.Base(file); !slices.Contains(topicPages, name) && !slices.Contains(notTopicPages, name) {
 			return nil, fmt.Errorf("%s: topicPages in cmd/catalogen/readmore.go does not list this page", file)
 		}
 	}

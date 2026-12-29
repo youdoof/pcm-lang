@@ -1,4 +1,16 @@
-# runPCMFile
+---
+name: runPCMFile
+group: File Handling
+description: "Runs the PCM commands in a text file and returns 0 on success or 9999 on an error."
+calls:
+  - runPCMFile(fileName)
+arguments:
+  - name: fileName
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-75
+old_notes: "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual first says that a missing file stops the CNC run, then that the result is 9999 when the file does not exist (p. 1-76)."
+old_citation: "“PCM functions: File commands” (p. 1-75)"
+---
 
 ## Behavior
 

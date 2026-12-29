@@ -172,12 +172,13 @@ type classedWords struct {
 
 func readClassedWords(t *testing.T) classedWords {
 	t.Helper()
-	words := classedWords{highlight.WordClasses(readKeywords(t)), map[string]highlight.Class{}, map[string]bool{}}
-	functions, err := vocabulary.ReadFunctions("../../docs/reference/builtins.md")
+	keywords := readKeywords(t)
+	words := classedWords{highlight.WordClasses(keywords), map[string]highlight.Class{}, map[string]bool{}}
+	set, err := vocabulary.ReadFunctionSet("../../docs", keywords, vocabulary.Warned, vocabulary.UntilTheRewriteEnds)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, function := range functions {
+	for _, function := range set.Functions() {
 		if class, ok := highlight.FunctionClass(function); ok {
 			words.functions[function.Name] = class
 		}

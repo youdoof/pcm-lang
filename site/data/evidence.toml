@@ -1,11 +1,11 @@
 # The evidence badges: the label, and what it means in one sentence. Each label
 # is a heading on /about/ (content/about.md), where a badge leads.
-# "in_vocabulary" is the status that docs/reference/builtins.md writes for it,
+# "in_vocabulary" is the status that site/data/functions.json has for it,
 # where the words differ.
 #
-# As the status of a row there, a label covers the name alone. "status" says so,
-# and where the row's description comes from: the "manual", the "run" for a name
-# without a page in the manual, or, for a name that is no function, another
+# As the status of a name there, a label covers the name alone. "status" says so,
+# and where the text beside it comes from: the "manual", the "run" for a name that
+# the manual does not have, or, for a name that is no function, another
 # "page". A status without this wording has the meaning of its label.
 [[labels]]
 label = "Documented"

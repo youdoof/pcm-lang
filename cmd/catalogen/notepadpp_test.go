@@ -227,12 +227,13 @@ func TestLanguagesListEachWordOnce(t *testing.T) {
 			}
 		}
 		for word, want := range map[string]string{
-			"sin": "Keywords1", "getActualCurvePoint": "Keywords1", "bitAnd": "Keywords1",
+			"sin": "Keywords1", "bitAnd": "Keywords1", "goHome": "Keywords1",
 			"len":         "Keywords1", // a function and an attribute
 			"executeCode": "Keywords2", "setProbeOffset": "Keywords2",
+			"getActualCurvePoint": "Keywords2", "defineCFAttribute": "Keywords2",
 			"diameter": "Keywords5", "x": "Keywords5",
 			"then": "Folders in code1, open", "defineFunctionStart": "Folders in comment, open",
-			"error": "", "setProbe": "", "defineCFAttribute": "", // no functions
+			"error": "", "setProbe": "", // no functions
 		} {
 			if got := slot[word]; got != want {
 				t.Errorf("%s: %q is in %q, want %q", path, word, got, want)
@@ -282,7 +283,7 @@ func TestLanguageRefusesWhatNotepadppCannotShow(t *testing.T) {
 			p.keywords.Words = append(p.keywords.Words, vocabulary.Word{Text: "while", Block: "while", Role: vocabulary.Opens})
 		}, `block "while" has no fold slot`},
 		{"a fold word the page lost", func(p *pages) { p.functions = p.functions[:1] },
-			`"defineFunctionEnd" folds, but the functions page does not list it as a function`},
+			`"defineFunctionEnd" folds, but docs/reference/ does not list it as a function`},
 		{"two colours for one style", func(p *pages) {
 			p.palette.Classes = maps.Clone(p.palette.Classes)
 			p.palette.Classes[highlight.BuiltInValue] = p.palette.Classes[highlight.Comment]

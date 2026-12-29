@@ -49,15 +49,12 @@ function wordItem(word: Word, kind: vscode.CompletionItemKind): vscode.Completio
 
 function functionItem({ name, calls, description }: BuiltInFunction, hasBrackets: boolean): vscode.CompletionItem {
   const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Function);
-  if (calls.length > 0) {
-    item.detail = calls.join(" or ");
-  }
+  item.detail = calls.join(" or ");
   item.documentation = new vscode.MarkdownString(description);
   if (!hasBrackets) {
-    // Without a documented call form nothing says that it takes no arguments.
-    const takesNone = calls.length > 0 && calls.every((call) => call.startsWith(`${name}()`));
+    const takesNone = calls.every((call) => call.startsWith(`${name}()`));
     item.insertText = takesNone ? `${name}()` : new vscode.SnippetString(`${name}($0)`);
-    if (calls.length > 0 && !takesNone) {
+    if (!takesNone) {
       // An inserted bracket asks for nothing by itself, unlike a typed one.
       item.command = { command: "editor.action.triggerParameterHints", title: "Show the call hint" };
     }

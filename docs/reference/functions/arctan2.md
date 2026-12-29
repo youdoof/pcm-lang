@@ -1,4 +1,16 @@
-# arctan2
+---
+name: arctan2
+group: Mathematical Functions
+description: "Arc tangent of the quotient of two numbers, in degrees."
+calls:
+  - arctan2(dividend, divisor)
+arguments:
+  - name: dividend
+  - name: divisor
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-62
+old_citation: "“Trigonometric Functions” (p. 1-62)"
+---
 
 ## Behavior
 

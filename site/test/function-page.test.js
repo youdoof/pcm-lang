@@ -16,7 +16,7 @@ test("the evidence badge and the description follow the name", () => {
   assert.equal(textOf(article.querySelector(".description")), "Position of the first match of one text in another.");
 });
 
-test("the call form is the vocabulary page's, coloured", () => {
+test("the call form is the function file's, coloured", () => {
   const call = article.querySelector(".calls pre.shiki");
   assert.equal(call.textContent, "inStr([startIndex], text, search)");
   assert.ok(call.querySelector("span[style*='--shiki-light']"));

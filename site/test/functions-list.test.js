@@ -1,9 +1,16 @@
-// The functions the site holds: a page for each one with evidence, and all
+// The functions the site holds: a page for each one with a file, and all
 // names in the list /reference/functions/.
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
-import { hasOwnPage, isStatementWord, vocabularyRows } from "./support/vocabulary.js";
+import {
+  groupsIntro,
+  groupTexts,
+  hasOwnPage,
+  isStatementWord,
+  plainText,
+  vocabularyRows,
+} from "./support/vocabulary.js";
 
 const rows = vocabularyRows();
 const list = readPage("reference/functions/").querySelector("main");
@@ -27,14 +34,20 @@ for (const element of list.querySelectorAll("h2, h3, table.functions tbody tr"))
 }
 const rowOf = (name) => listed.find((row) => row.name === name);
 
-test("exactly the functions with evidence have a page", () => {
-  const expected = rows.filter(hasOwnPage).map((row) => `reference/functions/${row.Name.toLowerCase()}/`);
-  assert.ok(expected.length >= 209, `${expected.length} functions`); // evidence is never taken back
+test("exactly the functions with a file have a page", () => {
+  const files = rows.filter(hasOwnPage).map((row) => row.Name);
+  const documented = rows.filter((row) => row.labels.includes("Documented") && !isStatementWord(row));
+  assert.equal(documented.length, 208); // the functions in the manual, which does not change
+  assert.deepEqual(
+    files,
+    documented.map((row) => row.Name),
+  );
+  const expected = files.map((name) => `reference/functions/${name.toLowerCase()}/`);
   const pages = pageAddresses().filter((address) => /^reference\/functions\/./.test(address));
   assert.deepEqual(pages, expected.sort());
 });
 
-test("the list holds all names, in the groups and the order of the functions page", () => {
+test("the list holds all names, in the groups and the order of the files", () => {
   assert.deepEqual(
     listed.map(({ group, name }) => `${group}: ${name}`),
     rows.map((row) => `${row.group}: ${row.Name}`),
@@ -47,6 +60,44 @@ test("the list holds all names, in the groups and the order of the functions pag
 test("the manual's section name stands in smaller text below the name of its group", () => {
   const below = [...list.querySelectorAll("h2")].find((h2) => textOf(h2) === "String Handling").nextElementSibling;
   assert.equal(textOf(below.querySelector("sub")), "In the manual: “Character string functions in PCM”");
+});
+
+test("each group has its text below its heading", () => {
+  const expected = groupTexts();
+  assert.equal(expected.length, 18);
+  const headings = [...list.querySelectorAll("h2, h3")].filter((heading) =>
+    expected.some(([group]) => group === textOf(heading)),
+  );
+  const texts = headings.map((heading) => {
+    const text = [];
+    for (let next = heading.nextElementSibling; next?.localName === "p"; next = next.nextElementSibling) {
+      text.push(textOf(next));
+    }
+    return [textOf(heading), text.join(" ")];
+  });
+  assert.deepEqual(texts, expected);
+});
+
+test("the text about all groups stands above the first one", () => {
+  const text = [];
+  let next = [...list.querySelectorAll("h2")].find((h2) => textOf(h2) === "The groups").nextElementSibling;
+  for (; next.localName !== "h2"; next = next.nextElementSibling) {
+    text.push(...(next.localName === "ul" ? [...next.children] : [next]).map(textOf));
+  }
+  assert.equal(text.length, 5);
+  assert.deepEqual(text, groupsIntro());
+});
+
+test("the page explains how to read the list, without the counts and what concerns the source tables alone", () => {
+  const explanations = [...list.querySelectorAll("h2")].map(textOf).filter((h2) => !listed.some((r) => r.group === h2));
+  assert.deepEqual(explanations, [
+    "How to read Call, Description, and Notes",
+    "The groups",
+    "Not in the Editor’s List",
+    "Provenance",
+    "Evidence statuses",
+  ]);
+  assert.doesNotMatch(textOf(list), /cmd\/catalogen|make generate|rows are unprobed\./);
 });
 
 test("each name leads to its own page, or to the page that describes it", () => {
@@ -84,6 +135,11 @@ test("each row has the badge of its evidence, with the explanation", () => {
 });
 
 test("a row describes its function, and a name without a page of its own keeps its notes", () => {
+  assert.equal(listed.length, 342);
+  for (const [i, row] of rows.entries()) {
+    const text = hasOwnPage(row) ? row.Description : row.Notes;
+    assert.equal(textOf(listed[i].description), text === "—" ? "" : plainText(text), row.Name);
+  }
   assert.equal(textOf(rowOf("inStr").description), "Position of the first match of one text in another.");
   assert.match(textOf(rowOf("sqared").description), /^The build has it only in the DMIS preprocessor’s tables\./);
   assert.match(
@@ -91,9 +147,24 @@ test("a row describes its function, and a name without a page of its own keeps i
     /href="\/pcm-lang\/reference\/expressions\/#operator-precedence-and-parentheses"/,
   );
   assert.equal(textOf(rowOf("convert").description), "");
+  assert.match(
+    textOf(rowOf("getActualCurvePoint").description),
+    /What the function returns for an existing feature is not/,
+  );
 });
 
-test("links from the other Reference pages to the functions page lead to the list", () => {
+test("a link to other-names.md, which is no page, leads to the list too", () => {
+  const texts = { "reference/keywords/": "rows of their own", "tools/pcm-lint/": "other names" };
+  for (const [address, text] of Object.entries(texts)) {
+    const link = [...readPage(address).querySelectorAll("main a")].find((link) => textOf(link) === text);
+    assert.equal(link.getAttribute("href"), "/pcm-lang/reference/functions/", address);
+  }
+  for (const address of pageAddresses()) {
+    assert.ok(!readPage(address).querySelector('a[href*="other-names.md"]'), address);
+  }
+});
+
+test("links from the other Reference pages to the folder of the function files lead to the list", () => {
   for (const address of ["reference/", "reference/keywords/", "reference/attributes/"]) {
     const links = [...readPage(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
     assert.ok(links.includes("/pcm-lang/reference/functions/"), address);

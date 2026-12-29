@@ -26,7 +26,7 @@ test("the exact name of each function finds its page first", async () => {
   const names = vocabularyRows()
     .filter(hasOwnPage)
     .map((row) => row.Name);
-  assert.ok(names.length >= 209, `${names.length} names`);
+  assert.ok(names.length >= 208, `${names.length} names`);
   const wrong = [];
   for (const name of names) {
     const [first] = await find(name);

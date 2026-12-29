@@ -139,7 +139,7 @@ So when `pcm-lint` prints nothing, still try the script in a test plan before yo
 ## Where to go next
 
 - [Control flow](/docs/reference/control-flow.md) shows `else`, for the case that a condition is false, and how to repeat lines.
-- [Functions](/docs/reference/builtins.md) lists what you can use besides `message`.
+- [Functions](/docs/reference/functions/) lists what you can use besides `message`.
 - [Scripts and measurement plans](/docs/reference/measurement-plan-context.md#nominal-and-actual-values) shows how to read nominal and measured values of a feature.
 - The [examples](/examples/README.md) are more scripts to copy.
 - The [PCM Reference](/docs/reference/README.md) describes the whole language.

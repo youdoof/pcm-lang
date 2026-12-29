@@ -53,7 +53,7 @@ const (
 	writeFunctionAsFix    = " Write the function as %s."
 )
 
-// nearMissMessage explains a name the catalog page records as easily taken
+// nearMissMessage explains a name that is not in the catalog but is easily taken
 // for a function. The logical operators are words the parser reads in any
 // case, so they match in any case; every other near miss matches exactly.
 func nearMissMessage(name string) (string, bool) {

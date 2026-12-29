@@ -1,17 +1,18 @@
 {{- /*
-  Makes the page of each function from site/data/functions.json and, if it has
-  one, the function's own file, docs/reference/functions/<name>.md. Links to the
+  Makes the page of each function from site/data/functions.json and the text
+  below the block of the function's own file, docs/reference/functions/<name>.md.
+  The block itself is not read: its facts are in functions.json. Links to the
   sections of the Reference that use the function come last. The layout is
   layouts/function/page.html. "source" is the repo path of the file a page is
   made from: _partials/source.html.
 */ -}}
 {{- range $function := hugo.Data.functions.functions -}}
+  {{- $file := printf "functions/%s.md" $function.name -}}
   {{- $body := "" -}}
-  {{- $source := "docs/reference/builtins.md" -}}
-  {{- with resources.Get (printf "functions/%s.md" $function.name) -}}
-    {{- /* The layout prints the title, so the file's own is cut. */ -}}
-    {{- $body = replaceRE `^# .*\r?\n` "" .Content -}}
-    {{- $source = printf "docs/reference/functions/%s.md" $function.name -}}
+  {{- with resources.Get $file -}}
+    {{- $body = replaceRE `(?s)\A---\r?\n.*?\n---(\r?\n|\z)` "" .Content -}}
+  {{- else -}}
+    {{- errorf "_content.gotmpl: docs/reference/%s does not exist" $file -}}
   {{- end -}}
   {{- with $function.read_more -}}
     {{- /* Markdown, so that the contents list and the links work as on any page. */ -}}
@@ -29,5 +30,5 @@
       "title" $function.name
       "type" "function"
       "content" (dict "mediaType" "text/markdown" "value" $body)
-      "params" (dict "function" $function "source" $source)) -}}
+      "params" (dict "function" $function "source" (printf "docs/reference/%s" $file))) -}}
 {{- end -}}

@@ -14,7 +14,7 @@ const explanations = {
 };
 
 // The status of a function describes its name, not the text beside it: "Evidence
-// statuses" on the functions page.
+// statuses" on the list of all functions.
 const ranAndManual = "This function ran in CALYPSO 2021. The description comes from the manual.";
 const ranAlone = "This function ran in CALYPSO 2021. The description comes from that run.";
 const manualAlone = "The CALYPSO 2021 manual describes this function. We haven't run it.";
@@ -79,12 +79,7 @@ test("the badge of a function says what its status covers, on its page and in th
   const listed = new Map(
     [...list.querySelectorAll("table.functions tbody tr")].map((row) => [textOf(row.querySelector("td")), row]),
   );
-  const status = (row) =>
-    row["Evidence status"] === "Documented"
-      ? manualAlone
-      : row.Name === "getActualCurvePoint"
-        ? ranAlone
-        : ranAndManual;
+  const status = (row) => (row["Evidence status"] === "Documented" ? manualAlone : ranAndManual);
   for (const row of vocabularyRows()) {
     const inList = listed.get(row.Name).querySelector("td:last-child .badge-box");
     if (hasOwnPage(row)) {
@@ -96,6 +91,8 @@ test("the badge of a function says what its status covers, on its page and in th
       );
     } else if (isStatementWord(row)) {
       checkStatus(inList, ranElsewhere, row.Name);
+    } else if (row.Name === "getActualCurvePoint") {
+      checkStatus(inList, ranAlone, row.Name); // it has no page, but it ran
     } else {
       assert.equal(
         inList.querySelector(".badge").getAttribute("aria-description"),

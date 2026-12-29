@@ -23,7 +23,8 @@ The colours
                                    Light mode       Dark mode
 Parameters and jump labels         green            light green
 Functions                          blue             light blue
-Internal functions, underlined     red              light red
+Undocumented functions,
+  underlined                       red              light red
 for to step next repeat until      purple           light purple
 Other keywords, and or not,
   true false pi                    brown orange     bright orange
@@ -35,8 +36,8 @@ Numbers                            black            nearly white
 
 The items below use the short names: green, blue, red, purple, orange, yellow,
 magenta, violet, grey and black. In dark mode, read "black" as nearly white and
-"magenta" as pink. Nothing is bold or italic, and only internal functions are
-underlined.
+"magenta" as pink. Nothing is bold or italic, and only undocumented functions
+are underlined.
 
 
 Part 1: Install, light mode
@@ -114,17 +115,18 @@ Known in every sample:
 
 7. samples\functions.para
    Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
-   Expect: blue: sin, max, abs, defineFunctionStart, defineFunctionEnd,
-   executeFunctionNamed, rotateCADModel and getActualCurvePoint. Green: mysin
-   and defineCFAttribute. One fold: lines 6 to 8 (the function pair).
+   Expect: blue: sin, max, abs, defineFunctionStart, defineFunctionEnd and
+   executeFunctionNamed. Red and underlined: rotateCADModel, getActualCurvePoint
+   and defineCFAttribute. Green: mysin. One fold: lines 6 to 8 (the function
+   pair).
    Known: sin is blue in lines 3 and 5 too.
    Notes:
 
 
-8. samples\internal-functions.para
+8. samples\undocumented-functions.para
    Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
-   Expect: executeCode and setProbeOffset are red and underlined. bitAnd,
-   bitOr, bitXor, inquire, rtPositionOffset and serviceHeader are blue.
+   Expect: executeCode, setProbeOffset and serviceHeader are red and
+   underlined. bitAnd, bitOr, bitXor, inquire and rtPositionOffset are blue.
    setProbe, sqared, error and P1 are green.
    Known: halt in line 14 is red and underlined, although it is a parameter
    there.
@@ -298,7 +300,7 @@ remember the language of an open file.
 
 25. Still in dark mode, with the dark theme that Notepad++ comes with, check how
    easy the text is to read. Look most at the comments (comments.para), the red
-   names (internal-functions.para), the purple words (loops.para) and the grey
+   names (undocumented-functions.para), the purple words (loops.para) and the grey
    operators (operators.para).
    Expect: you can read all of it, and no word has a box of another background
    colour behind it.
@@ -383,7 +385,7 @@ each time. Ctrl+Space asks for completion.
 
 
 34. In a new file, type setProbeO and press Ctrl+Space.
-   Expect: nothing is offered. setProbeOffset is an internal function.
+   Expect: nothing is offered. setProbeOffset is an undocumented function.
    [ ] pass   [ ] fail   [ ] skipped   Notes:
 
 
@@ -402,8 +404,9 @@ each time. Ctrl+Space asks for completion.
 
 
 37. Type getActualCurvePoint(
-   Expect: the name is offered while you type, but there is no tip after the
-   bracket.
+   Expect: longer names such as getActualCurvePointCoord are offered while you
+   type, but not this one, and there is no tip after the bracket.
+   getActualCurvePoint is an undocumented function.
    [ ] pass   [ ] fail   [ ] skipped   Notes:
 
 

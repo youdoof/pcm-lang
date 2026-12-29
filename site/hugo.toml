@@ -36,20 +36,20 @@ target = "layouts"
 source = "assets"
 target = "assets"
 
-# The Reference. Its README is the page of the folder.
+# The Reference. Its README is the page of the folder. The list of all functions
+# is content/reference/functions/_index.md, and shows what function-groups.md and
+# other-names.md hold.
 [[module.mounts]]
 source = "../docs/reference"
 target = "content/reference"
-files = ["! README.md", "! builtins.md", "! functions/**"]
+files = ["! README.md", "! function-groups.md", "! other-names.md", "! functions/**"]
 [[module.mounts]]
 source = "../docs/reference/README.md"
 target = "content/reference/_index.md"
-[[module.mounts]]
-source = "../docs/reference/builtins.md"
-target = "content/reference/functions/_index.md"
 
-# The hand-written files of single functions. They are no pages of their own:
-# content/reference/functions/_content.gotmpl puts each into its function's page.
+# The function files. They are no pages of their own:
+# content/reference/functions/_content.gotmpl puts the text of each into its
+# function's page.
 [[module.mounts]]
 source = "../docs/reference/functions"
 target = "assets/functions"

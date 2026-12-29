@@ -1,4 +1,15 @@
-# deleteFile
+---
+name: deleteFile
+group: File Handling
+description: "Deletes a file."
+calls:
+  - deleteFile(fileName)
+arguments:
+  - name: fileName
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-71
+old_citation: "“PCM functions: File commands” (p. 1-71)"
+---
 
 ## Behavior
 

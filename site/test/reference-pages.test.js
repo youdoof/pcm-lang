@@ -28,10 +28,15 @@ test("each Reference page has its address, and its first heading as the title", 
   }
 });
 
-test("every file in docs/reference/ is a page, and stays plain GitHub Markdown", () => {
+// The site shows what these hold in the list of all functions.
+const inTheList = ["function-groups.md", "other-names.md"];
+
+test("every other file in docs/reference/ is a page, and all stay plain GitHub Markdown", () => {
   const folder = path.join(repoDir, "docs/reference");
   const files = readdirSync(folder).filter((file) => file.endsWith(".md"));
-  assert.equal(files.length, Object.keys(headings).length);
+  const list = "reference/functions/"; // made from the function files
+  const pages = Object.keys(headings).filter((address) => address !== list);
+  assert.equal(files.filter((file) => !inTheList.includes(file)).length, pages.length);
   const own = pageAddresses().filter((address) => /^reference\/([^/]+\/)?$/.test(address));
   assert.deepEqual(own, Object.keys(headings).sort());
   for (const file of files) {

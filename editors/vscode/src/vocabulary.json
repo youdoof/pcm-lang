@@ -146,6 +146,35 @@
       "description": "Absolute value of a number."
     },
     {
+      "name": "actCalypsoWindowName",
+      "calls": [
+        "actCalypsoWindowName()"
+      ],
+      "description": "Window name that CALYPSO has in Windows."
+    },
+    {
+      "name": "addCF",
+      "calls": [
+        "addCF(characteristicName, ...)",
+        "addCF(list)"
+      ],
+      "description": "Includes further characteristics in the run."
+    },
+    {
+      "name": "addME",
+      "calls": [
+        "addME(featureName, ...)"
+      ],
+      "description": "Includes further features in the run."
+    },
+    {
+      "name": "addToFile",
+      "calls": [
+        "addToFile(fileName, value, ...)"
+      ],
+      "description": "Adds the given values to a file as one line, creating the file if needed."
+    },
+    {
       "name": "angle",
       "calls": [
         "angle(degrees, minutes, seconds)"
@@ -181,11 +210,109 @@
       "description": "Arc tangent of the quotient of two numbers, in degrees."
     },
     {
+      "name": "asc",
+      "calls": [
+        "asc(character)"
+      ],
+      "description": "ASCII code of a character."
+    },
+    {
+      "name": "baseSystem",
+      "calls": [
+        "baseSystem().attribute"
+      ],
+      "description": "One value of the base alignment, such as an origin coordinate or a rotation angle."
+    },
+    {
+      "name": "bitAnd",
+      "calls": [
+        "bitAnd(number1, number2)"
+      ],
+      "description": "Bitwise AND of two integers."
+    },
+    {
+      "name": "bitOr",
+      "calls": [
+        "bitOr(number1, number2)"
+      ],
+      "description": "Bitwise OR of two integers."
+    },
+    {
+      "name": "bitXor",
+      "calls": [
+        "bitXor(number1, number2)"
+      ],
+      "description": "Bitwise exclusive OR of two integers."
+    },
+    {
       "name": "calculatePointOnHelix",
       "calls": [
         "calculatePointOnHelix(radius, index, lead, trapezoidAngle, coneAngle)"
       ],
       "description": "Point on a cylindrical or conical helix or a tapered thread."
+    },
+    {
+      "name": "chr",
+      "calls": [
+        "chr(code)"
+      ],
+      "description": "Character with a given ASCII code."
+    },
+    {
+      "name": "clearCAD",
+      "calls": [
+        "clearCAD()"
+      ],
+      "description": "Clears the CAD window."
+    },
+    {
+      "name": "clearParameter",
+      "calls": [
+        "clearParameter([parameterName], ...)"
+      ],
+      "description": "Deletes the named variables, or all variables that were not entered directly."
+    },
+    {
+      "name": "closeSocket",
+      "calls": [
+        "closeSocket()"
+      ],
+      "description": "Closes the channel through which another application reads CALYPSO data."
+    },
+    {
+      "name": "cmmCanUseNavigator",
+      "calls": [
+        "cmmCanUseNavigator()"
+      ],
+      "description": "Whether VAST navigator is usable on this CMM."
+    },
+    {
+      "name": "cncBreak",
+      "calls": [
+        "cncBreak()"
+      ],
+      "description": "Stops the CNC run."
+    },
+    {
+      "name": "compute",
+      "calls": [
+        "compute(expression)"
+      ],
+      "description": "Value of an expression or parameter name that is given as text."
+    },
+    {
+      "name": "confirm",
+      "calls": [
+        "confirm(question)"
+      ],
+      "description": "Shows a yes-or-no question and returns true for Yes and false for No."
+    },
+    {
+      "name": "copyFile",
+      "calls": [
+        "copyFile(fileName, copyName)"
+      ],
+      "description": "Copies a file, and overwrites a file that already has the new name."
     },
     {
       "name": "cos",
@@ -202,11 +329,116 @@
       "description": "Cosine of an angle in radians."
     },
     {
+      "name": "cr",
+      "calls": [
+        "cr()"
+      ],
+      "description": "Line break as text."
+    },
+    {
+      "name": "date",
+      "calls": [
+        "date()"
+      ],
+      "description": "Current date, written in the format of the country’s language."
+    },
+    {
+      "name": "dateAndTime",
+      "calls": [
+        "dateAndTime()"
+      ],
+      "description": "Current system date and time as text."
+    },
+    {
+      "name": "dateInNumbers",
+      "calls": [
+        "dateInNumbers()"
+      ],
+      "description": "Current date in figures."
+    },
+    {
+      "name": "defineFunctionEnd",
+      "calls": [
+        "defineFunctionEnd(returnValue)"
+      ],
+      "description": "Ends the definition of a function and sets the value it returns."
+    },
+    {
+      "name": "defineFunctionStart",
+      "calls": [
+        "defineFunctionStart(functionName)"
+      ],
+      "description": "Starts the definition of a function."
+    },
+    {
+      "name": "defineProtocol",
+      "calls": [
+        "defineProtocol(parameter, value, ...)"
+      ],
+      "description": "Sets one output property of the printout."
+    },
+    {
+      "name": "defineRecheckPartNumber",
+      "calls": [
+        "defineRecheckPartNumber(expression)"
+      ],
+      "description": "Sets the expression that identifies a part when it is measured again."
+    },
+    {
       "name": "deg",
       "calls": [
         "deg(radians)"
       ],
       "description": "Angle in radians as decimal degrees."
+    },
+    {
+      "name": "deleteFile",
+      "calls": [
+        "deleteFile(fileName)"
+      ],
+      "description": "Deletes a file."
+    },
+    {
+      "name": "differenceSystem",
+      "calls": [
+        "differenceSystem().attribute"
+      ],
+      "description": "Change in one value of an iterative alignment between its last two iterations."
+    },
+    {
+      "name": "directoryPath",
+      "calls": [
+        "directoryPath(directoryName)"
+      ],
+      "description": "Path of a CALYPSO directory, given its symbolic name."
+    },
+    {
+      "name": "display",
+      "calls": [
+        "display(text)"
+      ],
+      "description": "Shows text in a window without stopping the CNC run."
+    },
+    {
+      "name": "displayPositionCMM",
+      "calls": [
+        "displayPositionCMM()"
+      ],
+      "description": "Opens the Position window and returns the machine coordinates it last showed."
+    },
+    {
+      "name": "endInspection",
+      "calls": [
+        "endInspection()"
+      ],
+      "description": "Ends the measurement plan run after the current characteristic or feature and creates the reports."
+    },
+    {
+      "name": "executeFunctionNamed",
+      "calls": [
+        "executeFunctionNamed(functionName)"
+      ],
+      "description": "Runs a function that the script defined earlier and returns its value."
     },
     {
       "name": "exp",
@@ -216,11 +448,449 @@
       "description": "The number e raised to a given power."
     },
     {
+      "name": "expandCalypso",
+      "calls": [
+        "expandCalypso()"
+      ],
+      "description": "Maximizes the CALYPSO window again or brings it to the front."
+    },
+    {
+      "name": "exportCharacteristicsHierarchy",
+      "calls": [
+        "exportCharacteristicsHierarchy()"
+      ],
+      "description": "Writes all characteristics of the measurement plan to a text file, indented by group."
+    },
+    {
+      "name": "exportPoints",
+      "calls": [
+        "exportPoints(feature, fileName)"
+      ],
+      "description": "Exports the points of a feature to a file."
+    },
+    {
+      "name": "facsIsActive",
+      "calls": [
+        "facsIsActive()"
+      ],
+      "description": "State of FACS: active or not."
+    },
+    {
+      "name": "fileExists",
+      "calls": [
+        "fileExists(fileName)"
+      ],
+      "description": "Whether there is a file at a given path."
+    },
+    {
+      "name": "format",
+      "calls": [
+        "format(number)"
+      ],
+      "description": "Number as text."
+    },
+    {
+      "name": "formatL",
+      "calls": [
+        "formatL(number, [length], [places])"
+      ],
+      "description": "Number rounded to a set number of decimal places, as left-aligned text of a minimum length."
+    },
+    {
+      "name": "formatR",
+      "calls": [
+        "formatR(number, [length], [places])"
+      ],
+      "description": "Number rounded to a set number of decimal places, as right-aligned text of a minimum length."
+    },
+    {
+      "name": "generateTableColumn",
+      "calls": [
+        "generateTableColumn(column, functionName)"
+      ],
+      "description": "Adds a column to the characteristics table file and fills it with the results of a PCM function."
+    },
+    {
+      "name": "getActual",
+      "calls": [
+        "getActual()",
+        "getActual(featureName, [loopIndex], [stepNumber]).attribute"
+      ],
+      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
+    },
+    {
+      "name": "getActualCurvePointCoord",
+      "calls": [
+        "getActualCurvePointCoord(curveName, coordinate, [loopIndex], pointNumber)"
+      ],
+      "description": "One actual coordinate of a curve point, Cartesian or polar."
+    },
+    {
+      "name": "getActualCurvePointDev",
+      "calls": [
+        "getActualCurvePointDev(curveName, [loopIndex], pointNumber)"
+      ],
+      "description": "Deviation of a curve at one point."
+    },
+    {
+      "name": "getActualCurvePointDevX",
+      "calls": [
+        "getActualCurvePointDevX(curveName, [loopIndex], pointNumber)"
+      ],
+      "description": "How far one curve point deviates along X."
+    },
+    {
+      "name": "getActualCurvePointDevY",
+      "calls": [
+        "getActualCurvePointDevY(curveName, [loopIndex], pointNumber)"
+      ],
+      "description": "How far one curve point deviates along Y."
+    },
+    {
+      "name": "getActualCurvePointDevZ",
+      "calls": [
+        "getActualCurvePointDevZ(curveName, [loopIndex], pointNumber)"
+      ],
+      "description": "How far one curve point deviates along Z."
+    },
+    {
+      "name": "getActualCurvePointLowTol",
+      "calls": [
+        "getActualCurvePointLowTol(curveName, [loopIndex], pointNumber)"
+      ],
+      "description": "Lower tolerance of a curve at one point."
+    },
+    {
+      "name": "getActualCurvePointUppTol",
+      "calls": [
+        "getActualCurvePointUppTol(curveName, [loopIndex], pointNumber)"
+      ],
+      "description": "Upper tolerance of a curve at one point."
+    },
+    {
+      "name": "getActualInspectionDir",
+      "calls": [
+        "getActualInspectionDir()"
+      ],
+      "description": "Directory where the current measurement plan is stored."
+    },
+    {
+      "name": "getActualSide",
+      "calls": [
+        "getActualSide()"
+      ],
+      "description": "Current clearance plane."
+    },
+    {
+      "name": "getCFAttribute",
+      "calls": [
+        "getCFAttribute([characteristicName], attributeName)"
+      ],
+      "description": "Current value of an attribute of a characteristic."
+    },
+    {
+      "name": "getCFGroupname",
+      "calls": [
+        "getCFGroupname([characteristicName])"
+      ],
+      "description": "Name of the highest-level group that a characteristic belongs to."
+    },
+    {
+      "name": "getCFGroupname2",
+      "calls": [
+        "getCFGroupname2([characteristicName])"
+      ],
+      "description": "Name of the lowest-level group that a characteristic belongs to."
+    },
+    {
+      "name": "getCNCMode",
+      "calls": [
+        "getCNCMode()"
+      ],
+      "description": "How the CMM travels: manually or under CNC control."
+    },
+    {
+      "name": "getCornerPointFromCAD",
+      "calls": [
+        "getCornerPointFromCAD(extremum)"
+      ],
+      "description": "Vector to the minimum or maximum corner of the CAD model, relative to the base alignment."
+    },
+    {
+      "name": "getFunctionObjectName",
+      "calls": [
+        "getFunctionObjectName()"
+      ],
+      "description": "Name of the current characteristic."
+    },
+    {
+      "name": "getMaxActual",
+      "calls": [
+        "getMaxActual(bestFitName).deviation",
+        "getMaxActual(characteristicName, [loopIndex]).actual",
+        "getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
+      ],
+      "description": "Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle."
+    },
+    {
+      "name": "getMinActual",
+      "calls": [
+        "getMinActual(characteristicName, [loopIndex]).actual",
+        "getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
+      ],
+      "description": "Minimum of a two-point diameter or width, or the angle of the minimum diameter."
+    },
+    {
+      "name": "getNextStylusSystemName",
+      "calls": [
+        "getNextStylusSystemName()"
+      ],
+      "description": "Name of the stylus system needed for the next stylus system change."
+    },
+    {
+      "name": "getNominal",
+      "calls": [
+        "getNominal(featureName, [loopIndex], [stepNumber]).attribute"
+      ],
+      "description": "One of a feature’s nominal values."
+    },
+    {
+      "name": "getNominalCurvePointCoord",
+      "calls": [
+        "getNominalCurvePointCoord(curveName, coordinate, pointNumber)"
+      ],
+      "description": "One nominal coordinate of a curve point, Cartesian or polar."
+    },
+    {
+      "name": "getParameterNamed",
+      "calls": [
+        "getParameterNamed(parameterName, [index])"
+      ],
+      "description": "Value of a parameter that is looked up by its name."
+    },
+    {
+      "name": "getPositionCMM",
+      "calls": [
+        "getPositionCMM()"
+      ],
+      "description": "Where the probe is now, in machine coordinates."
+    },
+    {
+      "name": "getProbe",
+      "calls": [
+        "getProbe([stylus], [plate]).attribute"
+      ],
+      "description": "One property of a stylus."
+    },
+    {
+      "name": "getProbeRadiusFromActual",
+      "calls": [
+        "getProbeRadiusFromActual(feature, [pointIndex], [featureIndex])"
+      ],
+      "description": "Radius in mm of the stylus that measured a point of a feature."
+    },
+    {
+      "name": "getRESULTS",
+      "calls": [
+        "getRESULTS()"
+      ],
+      "description": "Directory that holds the results of the measurement plan."
+    },
+    {
+      "name": "getRTData",
+      "calls": [
+        "getRTData(property)"
+      ],
+      "description": "One property of the rotary table."
+    },
+    {
+      "name": "getRTOffset",
+      "calls": [
+        "getRTOffset()"
+      ],
+      "description": "Difference between the rotary table positions in the measurement plan and in machine coordinates."
+    },
+    {
+      "name": "getRTPosition",
+      "calls": [
+        "getRTPosition()"
+      ],
+      "description": "Last position of the rotary table, as a relative value."
+    },
+    {
+      "name": "getRTPositionCMM",
+      "calls": [
+        "getRTPositionCMM()"
+      ],
+      "description": "Where the rotary table is, in the absolute coordinates of the machine."
+    },
+    {
+      "name": "getRackAssignment",
+      "calls": [
+        "getRackAssignment()"
+      ],
+      "description": "Active rack assignment."
+    },
+    {
+      "name": "getRecHdForFil",
+      "calls": [
+        "getRecHdForFil(variable)"
+      ],
+      "description": "Value of a printout header variable, with characters unsuitable for file names replaced."
+    },
+    {
+      "name": "getRecheckMode",
+      "calls": [
+        "getRecheckMode()"
+      ],
+      "description": "Whether repeat measurements are on: 1 for on, 0 for off."
+    },
+    {
+      "name": "getRecordHead",
+      "calls": [
+        "getRecordHead(variable)"
+      ],
+      "description": "Current content of a variable in the printout header."
+    },
+    {
+      "name": "getRecordHeadM",
+      "calls": [
+        "getRecordHeadM(variable)"
+      ],
+      "description": "Printout header value that belongs to the corresponding measurement."
+    },
+    {
+      "name": "getRunID",
+      "calls": [
+        "getRunID()"
+      ],
+      "description": "Mini-plan chosen for the CNC start, by name."
+    },
+    {
+      "name": "getRunMode",
+      "calls": [
+        "getRunMode(state)"
+      ],
+      "description": "Whether the CMM is in a given run state."
+    },
+    {
+      "name": "getStartSetting",
+      "calls": [
+        "getStartSetting(setting)"
+      ],
+      "description": "Value of one CNC start setting."
+    },
+    {
+      "name": "getTemperatureCorrection",
+      "calls": [
+        "getTemperatureCorrection().attribute"
+      ],
+      "description": "One property of the temperature correction."
+    },
+    {
+      "name": "getWD",
+      "calls": [
+        "getWD()"
+      ],
+      "description": "Current directory."
+    },
+    {
+      "name": "inStr",
+      "calls": [
+        "inStr([startIndex], text, search)"
+      ],
+      "description": "Position of the first match of one text in another."
+    },
+    {
+      "name": "inquire",
+      "calls": [
+        "inquire(prompt)"
+      ],
+      "description": "Asks the user for a number in a dialog."
+    },
+    {
+      "name": "inquireList",
+      "calls": [
+        "inquireList(title, item, ...)"
+      ],
+      "description": "Shows a menu and returns the text of the chosen item."
+    },
+    {
+      "name": "inquireNumber",
+      "calls": [
+        "inquireNumber(text, ...)"
+      ],
+      "description": "Asks for a number in a dialog and returns it."
+    },
+    {
+      "name": "inquireParameterList",
+      "calls": [
+        "inquireParameterList(parameterName, comment, ...)"
+      ],
+      "description": "Lets the user enter several parameters in one list."
+    },
+    {
+      "name": "inquirePasswordText",
+      "calls": [
+        "inquirePasswordText(title)"
+      ],
+      "description": "Asks for text in a dialog that masks the input, and returns the text."
+    },
+    {
+      "name": "inquireText",
+      "calls": [
+        "inquireText(text, ...)"
+      ],
+      "description": "Asks for text in a dialog and returns it."
+    },
+    {
+      "name": "inspectionToleranceState",
+      "calls": [
+        "inspectionToleranceState([toleranceStatus])"
+      ],
+      "description": "Number of characteristics or alignments with a given status, or the tolerance status of the whole plan."
+    },
+    {
       "name": "int",
       "calls": [
         "int(value)"
       ],
       "description": "Whole-number part of a number."
+    },
+    {
+      "name": "isManProbeChange",
+      "calls": [
+        "isManProbeChange()"
+      ],
+      "description": "Whether the stylus system is changed manually."
+    },
+    {
+      "name": "isParameterDefined",
+      "calls": [
+        "isParameterDefined(parameterName, [loopIndex])"
+      ],
+      "description": "Whether a variable, or one component of a list, is defined."
+    },
+    {
+      "name": "language",
+      "calls": [
+        "language()"
+      ],
+      "description": "Short code of the user interface language, such as de for German."
+    },
+    {
+      "name": "len",
+      "calls": [
+        "len(text)"
+      ],
+      "description": "Number of characters in a text."
+    },
+    {
+      "name": "list",
+      "calls": [
+        "list(value, ...)"
+      ],
+      "description": "List of the given values."
     },
     {
       "name": "ln",
@@ -230,6 +900,13 @@
       "description": "Natural logarithm of a number."
     },
     {
+      "name": "loadCADFile",
+      "calls": [
+        "loadCADFile(path)"
+      ],
+      "description": "Loads a CAD file of type SAB or SAT."
+    },
+    {
       "name": "log",
       "calls": [
         "log(value)"
@@ -237,11 +914,75 @@
       "description": "Base-10 logarithm of a number."
     },
     {
+      "name": "lowerableRT",
+      "calls": [
+        "lowerableRT(action)"
+      ],
+      "description": "Raises or lowers the lowerable rotary table, or returns its status."
+    },
+    {
       "name": "max",
       "calls": [
         "max(value, ...)"
       ],
       "description": "Largest of the given values."
+    },
+    {
+      "name": "measVolumeIlluminationOff",
+      "calls": [
+        "measVolumeIlluminationOff()"
+      ],
+      "description": "Switches off the measuring area lighting of an O-INSPECT machine."
+    },
+    {
+      "name": "measVolumeIlluminationOn",
+      "calls": [
+        "measVolumeIlluminationOn()"
+      ],
+      "description": "Switches on the measuring area lighting of an O-INSPECT machine."
+    },
+    {
+      "name": "measure",
+      "calls": [
+        "measure()",
+        "measure(featureName, [loopIndex]).attribute"
+      ],
+      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
+    },
+    {
+      "name": "measureMTMValue",
+      "calls": [
+        "measureMTMValue()"
+      ],
+      "description": "Measures the rotary table’s mass moment of inertia, load included."
+    },
+    {
+      "name": "measuringForce",
+      "calls": [
+        "measuringForce([force], [featureName])"
+      ],
+      "description": "Sets or returns the measuring force of a feature or the measurement plan, in millinewtons."
+    },
+    {
+      "name": "message",
+      "calls": [
+        "message(value, ...)"
+      ],
+      "description": "Shows one or more values in a message on the screen."
+    },
+    {
+      "name": "mid",
+      "calls": [
+        "mid(text, startIndex, [length])"
+      ],
+      "description": "Part of a text from a start position, up to a given length or to the end."
+    },
+    {
+      "name": "millisecondClockValue",
+      "calls": [
+        "millisecondClockValue()"
+      ],
+      "description": "Current value of the CALYPSO millisecond counter."
     },
     {
       "name": "min",
@@ -258,6 +999,27 @@
       "description": "Remainder after dividing one number by another."
     },
     {
+      "name": "numberOfPointDistanceExceed",
+      "calls": [
+        "numberOfPointDistanceExceed(curveFormName, referenceValue)"
+      ],
+      "description": "Number of curve points whose deviation is greater than a reference value."
+    },
+    {
+      "name": "numberOfPointDistanceLessThan",
+      "calls": [
+        "numberOfPointDistanceLessThan(curveFormName, referenceValue)"
+      ],
+      "description": "Number of curve points whose deviation is smaller than a reference value."
+    },
+    {
+      "name": "openSocket",
+      "calls": [
+        "openSocket()"
+      ],
+      "description": "Opens the channel through which another application reads CALYPSO data."
+    },
+    {
       "name": "ord",
       "calls": [
         "ord(boolean)"
@@ -265,11 +1027,60 @@
       "description": "Boolean value as a number: 1 for true, 0 for false."
     },
     {
+      "name": "outputMultiQdas",
+      "calls": [
+        "outputMultiQdas(attributeName)"
+      ],
+      "description": "Evaluates the results in Q-DAS separately, based on a characteristic attribute."
+    },
+    {
       "name": "point",
       "calls": [
         "point(x, y, z, [normalX], [normalY], [normalZ])"
       ],
       "description": "Point at given coordinates, with an optional normal vector."
+    },
+    {
+      "name": "positionCMM",
+      "calls": [
+        "positionCMM(x, y, z, [axis1], [axis2], [axis3])"
+      ],
+      "description": "Moves the probe straight to a position in machine coordinates, ignoring the clearance planes."
+    },
+    {
+      "name": "positionRS",
+      "calls": [
+        "positionRS(x, y, z, [coordinateSystem], [stylus])"
+      ],
+      "description": "Moves the probe with a given stylus to a position in an alignment."
+    },
+    {
+      "name": "presentationOff",
+      "calls": [
+        "presentationOff()"
+      ],
+      "description": "Turns the custom printout off."
+    },
+    {
+      "name": "presentationOn",
+      "calls": [
+        "presentationOn()"
+      ],
+      "description": "Turns the custom printout on."
+    },
+    {
+      "name": "print",
+      "calls": [
+        "print(value, ...)"
+      ],
+      "description": "Adds the given values to the printout."
+    },
+    {
+      "name": "qm",
+      "calls": [
+        "qm()"
+      ],
+      "description": "Double quotation mark as text."
     },
     {
       "name": "rad",
@@ -307,11 +1118,278 @@
       "description": "Arc tangent of the quotient of two numbers, in radians."
     },
     {
+      "name": "readActualWPTemperature",
+      "calls": [
+        "readActualWPTemperature([sensors])"
+      ],
+      "description": "Average current temperature of the chosen workpiece sensors, in degrees Celsius."
+    },
+    {
+      "name": "readCTFile",
+      "calls": [
+        "readCTFile(fileName)"
+      ],
+      "description": "Loads a CT data set."
+    },
+    {
+      "name": "readListFile",
+      "calls": [
+        "readListFile(fileName)"
+      ],
+      "description": "List made from the lines of a text file."
+    },
+    {
+      "name": "readPCMFile",
+      "calls": [
+        "readPCMFile(fileName, ...)"
+      ],
+      "description": "Reads in a PCM file, whose parameters replace current ones of the same name."
+    },
+    {
+      "name": "readUserAttributes",
+      "calls": [
+        "readUserAttributes(fileName)"
+      ],
+      "description": "Reads characteristic attributes from a tab-separated text file."
+    },
+    {
+      "name": "readWPTemperature",
+      "calls": [
+        "readWPTemperature()"
+      ],
+      "description": "Reads and applies the workpiece temperature now instead of just before the first feature."
+    },
+    {
+      "name": "redrawCAD",
+      "calls": [
+        "redrawCAD()"
+      ],
+      "description": "Computes the features again and refreshes the CAD window."
+    },
+    {
+      "name": "renameFile",
+      "calls": [
+        "renameFile(oldName, newName)"
+      ],
+      "description": "Gives a file a new name."
+    },
+    {
       "name": "round",
       "calls": [
         "round(value, [places])"
       ],
       "description": "Number rounded to a set number of decimal places."
+    },
+    {
+      "name": "rtAxisDefinition",
+      "calls": [
+        "rtAxisDefinition(mode)"
+      ],
+      "description": "Overrides whether the rotary table axis is loaded or qualified."
+    },
+    {
+      "name": "rtPositionOffset",
+      "calls": [
+        "rtPositionOffset(angle)"
+      ],
+      "description": "Sets an offset angle for the rotary table, kept with the measurement plan."
+    },
+    {
+      "name": "runPCMFile",
+      "calls": [
+        "runPCMFile(fileName)"
+      ],
+      "description": "Runs the PCM commands in a text file and returns 0 on success or 9999 on an error."
+    },
+    {
+      "name": "saveViewToFile",
+      "calls": [
+        "saveViewToFile(viewName, fileName)"
+      ],
+      "description": "Saves a stored CAD view as a JPEG file."
+    },
+    {
+      "name": "searchDistance",
+      "calls": [
+        "searchDistance(distance)"
+      ],
+      "description": "Sets how far before the nominal point the probe starts to search."
+    },
+    {
+      "name": "selectFileDialog",
+      "calls": [
+        "selectFileDialog([directory], [filter], [title], [returnMode])"
+      ],
+      "description": "Lets the user choose a file in a dialog and returns its path or name."
+    },
+    {
+      "name": "setCF",
+      "calls": [
+        "setCF(characteristicName, ...)",
+        "setCF(list)"
+      ],
+      "description": "Replaces the scope of measurement with the given characteristics."
+    },
+    {
+      "name": "setCFAttribute",
+      "calls": [
+        "setCFAttribute(attributeName, value)"
+      ],
+      "description": "Sets an attribute of the current characteristic to a value."
+    },
+    {
+      "name": "setCNCMode",
+      "calls": [
+        "setCNCMode(mode)"
+      ],
+      "description": "Switches the CMM between manual and CNC travel."
+    },
+    {
+      "name": "setElementStrategy",
+      "calls": [
+        "setElementStrategy([featureName], strategyName)"
+      ],
+      "description": "Selects the strategy for a feature."
+    },
+    {
+      "name": "setElementsForProtocol",
+      "calls": [
+        "setElementsForProtocol()"
+      ],
+      "description": "Sets which characteristics are printed."
+    },
+    {
+      "name": "setFilter",
+      "calls": [
+        "setFilter(name, [subelement], filterMethod, [filterType], [criterion], [limit1], [limit2], [connectSegments])"
+      ],
+      "description": "Sets the filter for a feature, characteristic, or alignment."
+    },
+    {
+      "name": "setGeometryInnerOuter",
+      "calls": [
+        "setGeometryInnerOuter(featureId)"
+      ],
+      "description": "Defines a feature as an inner or outer element."
+    },
+    {
+      "name": "setInspectionDrivingSpeed",
+      "calls": [
+        "setInspectionDrivingSpeed(speed)"
+      ],
+      "description": "Sets the speed for travel between features."
+    },
+    {
+      "name": "setInspectionStrategy",
+      "calls": [
+        "setInspectionStrategy(strategyName)"
+      ],
+      "description": "Selects the strategy for the whole measurement plan."
+    },
+    {
+      "name": "setMTMValue",
+      "calls": [
+        "setMTMValue(inertia)"
+      ],
+      "description": "Gives CALYPSO the mass moment of inertia to use for the rotary table with its load."
+    },
+    {
+      "name": "setMissingBore",
+      "calls": [
+        "setMissingBore([featureName], searchDistance)"
+      ],
+      "description": "Sets a search distance for the first probing and slows the travel up to that distance."
+    },
+    {
+      "name": "setNavigationPath",
+      "calls": [
+        "setNavigationPath(direction, path)"
+      ],
+      "description": "Chooses the travel path to or from the stylus system changer."
+    },
+    {
+      "name": "setOutlier",
+      "calls": [
+        "setOutlier(name, [subelement], innerFactor, [outerFactor], [dataReduction], [pointCount], [toFeature], [iterations], [criterion], [limit1], [limit2])"
+      ],
+      "description": "Sets the outlier elimination for a feature, characteristic, or alignment."
+    },
+    {
+      "name": "setParameterNamed",
+      "calls": [
+        "setParameterNamed(parameterName, value, [loopIndex])"
+      ],
+      "description": "Assigns a value to the variable whose name is given."
+    },
+    {
+      "name": "setProtocolOutput",
+      "calls": [
+        "setProtocolOutput(printoutType, output)"
+      ],
+      "description": "Sets whether a type of printout is listed or printed, overriding the CNC start settings."
+    },
+    {
+      "name": "setProtocolSetting",
+      "calls": [
+        "setProtocolSetting(setting, value)"
+      ],
+      "description": "Sets the output format or an attached page of the custom printout."
+    },
+    {
+      "name": "setRecheckMode",
+      "calls": [
+        "setRecheckMode(recheck, [reset], [maximum])"
+      ],
+      "description": "Turns repeat measurements on or off for the measurement plan."
+    },
+    {
+      "name": "setRecordHead",
+      "calls": [
+        "setRecordHead(variable, value)"
+      ],
+      "description": "Gives a variable in the printout header a new value."
+    },
+    {
+      "name": "setRoughnessValue",
+      "calls": [
+        "setRoughnessValue(characteristicName, roughnessParameter, nominal, upperValue, [lowerValue])"
+      ],
+      "description": "Sets the nominal value and the upper and lower values of one roughness parameter."
+    },
+    {
+      "name": "setRunID",
+      "calls": [
+        "setRunID(groupName, ...)"
+      ],
+      "description": "Selects the mini-plans for the CNC start and replaces the saved selection."
+    },
+    {
+      "name": "setShaded",
+      "calls": [
+        "setShaded()"
+      ],
+      "description": "Shows the CAD model shaded."
+    },
+    {
+      "name": "setViewsForProtocol",
+      "calls": [
+        "setViewsForProtocol(viewName, ...)"
+      ],
+      "description": "Sets which CAD views appear in the printout."
+    },
+    {
+      "name": "setWPTemperature",
+      "calls": [
+        "setWPTemperature(temperature)"
+      ],
+      "description": "Replaces the workpiece temperature in use with a given value."
+    },
+    {
+      "name": "setWireframe",
+      "calls": [
+        "setWireframe()"
+      ],
+      "description": "Shows the CAD model as a wireframe."
     },
     {
       "name": "sign",
@@ -356,95 +1434,11 @@
       "description": "Square of a number."
     },
     {
-      "name": "tan",
+      "name": "stepRS",
       "calls": [
-        "tan(degrees)"
+        "stepRS(x, y, z, [coordinateSystem])"
       ],
-      "description": "Tangent of an angle in degrees."
-    },
-    {
-      "name": "tanRad",
-      "calls": [
-        "tanRad(radians)"
-      ],
-      "description": "Tangent of an angle in radians."
-    },
-    {
-      "name": "vector",
-      "calls": [
-        "vector(x, y, z)"
-      ],
-      "description": "Vector with given components."
-    },
-    {
-      "name": "asc",
-      "calls": [
-        "asc(character)"
-      ],
-      "description": "ASCII code of a character."
-    },
-    {
-      "name": "chr",
-      "calls": [
-        "chr(code)"
-      ],
-      "description": "Character with a given ASCII code."
-    },
-    {
-      "name": "cr",
-      "calls": [
-        "cr()"
-      ],
-      "description": "Line break as text."
-    },
-    {
-      "name": "format",
-      "calls": [
-        "format(number)"
-      ],
-      "description": "Number as text."
-    },
-    {
-      "name": "formatL",
-      "calls": [
-        "formatL(number, [length], [places])"
-      ],
-      "description": "Number rounded to a set number of decimal places, as left-aligned text of a minimum length."
-    },
-    {
-      "name": "formatR",
-      "calls": [
-        "formatR(number, [length], [places])"
-      ],
-      "description": "Number rounded to a set number of decimal places, as right-aligned text of a minimum length."
-    },
-    {
-      "name": "inStr",
-      "calls": [
-        "inStr([startIndex], text, search)"
-      ],
-      "description": "Position of the first match of one text in another."
-    },
-    {
-      "name": "len",
-      "calls": [
-        "len(text)"
-      ],
-      "description": "Number of characters in a text."
-    },
-    {
-      "name": "mid",
-      "calls": [
-        "mid(text, startIndex, [length])"
-      ],
-      "description": "Part of a text from a start position, up to a given length or to the end."
-    },
-    {
-      "name": "qm",
-      "calls": [
-        "qm()"
-      ],
-      "description": "Double quotation mark as text."
+      "description": "Moves the probe by a distance along each axis of an alignment, from its current position."
     },
     {
       "name": "strElement",
@@ -461,11 +1455,67 @@
       "description": "Part of a text from one position to another, both included."
     },
     {
+      "name": "systemCall",
+      "calls": [
+        "systemCall(fileName)"
+      ],
+      "description": "Runs an executable file while CALYPSO carries on."
+    },
+    {
+      "name": "systemCallForResultAccess",
+      "calls": [
+        "systemCallForResultAccess(command)"
+      ],
+      "description": "Runs a command and waits for it, while the started application can read CALYPSO data."
+    },
+    {
+      "name": "systemCallIcon",
+      "calls": [
+        "systemCallIcon(fileName)"
+      ],
+      "description": "Runs an executable file, minimized to an icon, and waits until it has finished."
+    },
+    {
+      "name": "systemCallWithWait",
+      "calls": [
+        "systemCallWithWait(fileName)"
+      ],
+      "description": "Runs an executable file in a program window and waits until it has finished."
+    },
+    {
+      "name": "tan",
+      "calls": [
+        "tan(degrees)"
+      ],
+      "description": "Tangent of an angle in degrees."
+    },
+    {
+      "name": "tanRad",
+      "calls": [
+        "tanRad(radians)"
+      ],
+      "description": "Tangent of an angle in radians."
+    },
+    {
       "name": "text",
       "calls": [
         "text(value1, [value2], [value3])"
       ],
       "description": "All given values joined into one text."
+    },
+    {
+      "name": "time",
+      "calls": [
+        "time()"
+      ],
+      "description": "Time of day in hours, minutes, and seconds."
+    },
+    {
+      "name": "timeInSeconds",
+      "calls": [
+        "timeInSeconds()"
+      ],
+      "description": "Time of day, given in seconds."
     },
     {
       "name": "val",
@@ -475,214 +1525,18 @@
       "description": "Number that a text represents."
     },
     {
-      "name": "confirm",
+      "name": "vector",
       "calls": [
-        "confirm(question)"
+        "vector(x, y, z)"
       ],
-      "description": "Shows a yes-or-no question and returns true for Yes and false for No."
+      "description": "Vector with given components."
     },
     {
-      "name": "display",
+      "name": "wait",
       "calls": [
-        "display(text)"
+        "wait(seconds)"
       ],
-      "description": "Shows text in a window without stopping the CNC run."
-    },
-    {
-      "name": "inquireList",
-      "calls": [
-        "inquireList(title, item, ...)"
-      ],
-      "description": "Shows a menu and returns the text of the chosen item."
-    },
-    {
-      "name": "inquireNumber",
-      "calls": [
-        "inquireNumber(text, ...)"
-      ],
-      "description": "Asks for a number in a dialog and returns it."
-    },
-    {
-      "name": "inquireParameterList",
-      "calls": [
-        "inquireParameterList(parameterName, comment, ...)"
-      ],
-      "description": "Lets the user enter several parameters in one list."
-    },
-    {
-      "name": "inquirePasswordText",
-      "calls": [
-        "inquirePasswordText(title)"
-      ],
-      "description": "Asks for text in a dialog that masks the input, and returns the text."
-    },
-    {
-      "name": "inquireText",
-      "calls": [
-        "inquireText(text, ...)"
-      ],
-      "description": "Asks for text in a dialog and returns it."
-    },
-    {
-      "name": "list",
-      "calls": [
-        "list(value, ...)"
-      ],
-      "description": "List of the given values."
-    },
-    {
-      "name": "message",
-      "calls": [
-        "message(value, ...)"
-      ],
-      "description": "Shows one or more values in a message on the screen."
-    },
-    {
-      "name": "print",
-      "calls": [
-        "print(value, ...)"
-      ],
-      "description": "Adds the given values to the printout."
-    },
-    {
-      "name": "redrawCAD",
-      "calls": [
-        "redrawCAD()"
-      ],
-      "description": "Computes the features again and refreshes the CAD window."
-    },
-    {
-      "name": "addToFile",
-      "calls": [
-        "addToFile(fileName, value, ...)"
-      ],
-      "description": "Adds the given values to a file as one line, creating the file if needed."
-    },
-    {
-      "name": "copyFile",
-      "calls": [
-        "copyFile(fileName, copyName)"
-      ],
-      "description": "Copies a file, and overwrites a file that already has the new name."
-    },
-    {
-      "name": "deleteFile",
-      "calls": [
-        "deleteFile(fileName)"
-      ],
-      "description": "Deletes a file."
-    },
-    {
-      "name": "directoryPath",
-      "calls": [
-        "directoryPath(directoryName)"
-      ],
-      "description": "Path of a CALYPSO directory, given its symbolic name."
-    },
-    {
-      "name": "exportCharacteristicsHierarchy",
-      "calls": [
-        "exportCharacteristicsHierarchy()"
-      ],
-      "description": "Writes all characteristics of the measurement plan to a text file, indented by group."
-    },
-    {
-      "name": "exportPoints",
-      "calls": [
-        "exportPoints(feature, fileName)"
-      ],
-      "description": "Exports the points of a feature to a file."
-    },
-    {
-      "name": "fileExists",
-      "calls": [
-        "fileExists(fileName)"
-      ],
-      "description": "Whether there is a file at a given path."
-    },
-    {
-      "name": "generateTableColumn",
-      "calls": [
-        "generateTableColumn(column, functionName)"
-      ],
-      "description": "Adds a column to the characteristics table file and fills it with the results of a PCM function."
-    },
-    {
-      "name": "getActualInspectionDir",
-      "calls": [
-        "getActualInspectionDir()"
-      ],
-      "description": "Directory where the current measurement plan is stored."
-    },
-    {
-      "name": "getRESULTS",
-      "calls": [
-        "getRESULTS()"
-      ],
-      "description": "Directory that holds the results of the measurement plan."
-    },
-    {
-      "name": "getWD",
-      "calls": [
-        "getWD()"
-      ],
-      "description": "Current directory."
-    },
-    {
-      "name": "readCTFile",
-      "calls": [
-        "readCTFile(fileName)"
-      ],
-      "description": "Loads a CT data set."
-    },
-    {
-      "name": "readListFile",
-      "calls": [
-        "readListFile(fileName)"
-      ],
-      "description": "List made from the lines of a text file."
-    },
-    {
-      "name": "readPCMFile",
-      "calls": [
-        "readPCMFile(fileName, ...)"
-      ],
-      "description": "Reads in a PCM file, whose parameters replace current ones of the same name."
-    },
-    {
-      "name": "readUserAttributes",
-      "calls": [
-        "readUserAttributes(fileName)"
-      ],
-      "description": "Reads characteristic attributes from a tab-separated text file."
-    },
-    {
-      "name": "renameFile",
-      "calls": [
-        "renameFile(oldName, newName)"
-      ],
-      "description": "Gives a file a new name."
-    },
-    {
-      "name": "runPCMFile",
-      "calls": [
-        "runPCMFile(fileName)"
-      ],
-      "description": "Runs the PCM commands in a text file and returns 0 on success or 9999 on an error."
-    },
-    {
-      "name": "saveViewToFile",
-      "calls": [
-        "saveViewToFile(viewName, fileName)"
-      ],
-      "description": "Saves a stored CAD view as a JPEG file."
-    },
-    {
-      "name": "selectFileDialog",
-      "calls": [
-        "selectFileDialog([directory], [filter], [title], [returnMode])"
-      ],
-      "description": "Lets the user choose a file in a dialog and returns its path or name."
+      "description": "Stops the measurement plan run for a number of seconds."
     },
     {
       "name": "waitForFile",
@@ -746,865 +1600,6 @@
         "writeUserAttributes([fileName], [attribute], ...)"
       ],
       "description": "Writes characteristic attributes with their values to a tab-separated text file."
-    },
-    {
-      "name": "addCF",
-      "calls": [
-        "addCF(characteristicName, ...)",
-        "addCF(list)"
-      ],
-      "description": "Includes further characteristics in the run."
-    },
-    {
-      "name": "addME",
-      "calls": [
-        "addME(featureName, ...)"
-      ],
-      "description": "Includes further features in the run."
-    },
-    {
-      "name": "baseSystem",
-      "calls": [
-        "baseSystem().attribute"
-      ],
-      "description": "One value of the base alignment, such as an origin coordinate or a rotation angle."
-    },
-    {
-      "name": "clearParameter",
-      "calls": [
-        "clearParameter([parameterName], ...)"
-      ],
-      "description": "Deletes the named variables, or all variables that were not entered directly."
-    },
-    {
-      "name": "compute",
-      "calls": [
-        "compute(expression)"
-      ],
-      "description": "Value of an expression or parameter name that is given as text."
-    },
-    {
-      "name": "defineFunctionEnd",
-      "calls": [
-        "defineFunctionEnd(returnValue)"
-      ],
-      "description": "Ends the definition of a function and sets the value it returns."
-    },
-    {
-      "name": "defineFunctionStart",
-      "calls": [
-        "defineFunctionStart(functionName)"
-      ],
-      "description": "Starts the definition of a function."
-    },
-    {
-      "name": "defineRecheckPartNumber",
-      "calls": [
-        "defineRecheckPartNumber(expression)"
-      ],
-      "description": "Sets the expression that identifies a part when it is measured again."
-    },
-    {
-      "name": "differenceSystem",
-      "calls": [
-        "differenceSystem().attribute"
-      ],
-      "description": "Change in one value of an iterative alignment between its last two iterations."
-    },
-    {
-      "name": "endInspection",
-      "calls": [
-        "endInspection()"
-      ],
-      "description": "Ends the measurement plan run after the current characteristic or feature and creates the reports."
-    },
-    {
-      "name": "executeFunctionNamed",
-      "calls": [
-        "executeFunctionNamed(functionName)"
-      ],
-      "description": "Runs a function that the script defined earlier and returns its value."
-    },
-    {
-      "name": "getActual",
-      "calls": [
-        "getActual()",
-        "getActual(featureName, [loopIndex], [stepNumber]).attribute"
-      ],
-      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
-    },
-    {
-      "name": "getActualCurvePoint",
-      "calls": [],
-      "description": "Returns 9999 when the given feature name does not exist."
-    },
-    {
-      "name": "getActualCurvePointCoord",
-      "calls": [
-        "getActualCurvePointCoord(curveName, coordinate, [loopIndex], pointNumber)"
-      ],
-      "description": "One actual coordinate of a curve point, Cartesian or polar."
-    },
-    {
-      "name": "getActualCurvePointDev",
-      "calls": [
-        "getActualCurvePointDev(curveName, [loopIndex], pointNumber)"
-      ],
-      "description": "Deviation of a curve at one point."
-    },
-    {
-      "name": "getActualCurvePointDevX",
-      "calls": [
-        "getActualCurvePointDevX(curveName, [loopIndex], pointNumber)"
-      ],
-      "description": "How far one curve point deviates along X."
-    },
-    {
-      "name": "getActualCurvePointDevY",
-      "calls": [
-        "getActualCurvePointDevY(curveName, [loopIndex], pointNumber)"
-      ],
-      "description": "How far one curve point deviates along Y."
-    },
-    {
-      "name": "getActualCurvePointDevZ",
-      "calls": [
-        "getActualCurvePointDevZ(curveName, [loopIndex], pointNumber)"
-      ],
-      "description": "How far one curve point deviates along Z."
-    },
-    {
-      "name": "getActualCurvePointLowTol",
-      "calls": [
-        "getActualCurvePointLowTol(curveName, [loopIndex], pointNumber)"
-      ],
-      "description": "Lower tolerance of a curve at one point."
-    },
-    {
-      "name": "getActualCurvePointUppTol",
-      "calls": [
-        "getActualCurvePointUppTol(curveName, [loopIndex], pointNumber)"
-      ],
-      "description": "Upper tolerance of a curve at one point."
-    },
-    {
-      "name": "getCFAttribute",
-      "calls": [
-        "getCFAttribute([characteristicName], attributeName)"
-      ],
-      "description": "Current value of an attribute of a characteristic."
-    },
-    {
-      "name": "getCFGroupname",
-      "calls": [
-        "getCFGroupname([characteristicName])"
-      ],
-      "description": "Name of the highest-level group that a characteristic belongs to."
-    },
-    {
-      "name": "getCFGroupname2",
-      "calls": [
-        "getCFGroupname2([characteristicName])"
-      ],
-      "description": "Name of the lowest-level group that a characteristic belongs to."
-    },
-    {
-      "name": "getCornerPointFromCAD",
-      "calls": [
-        "getCornerPointFromCAD(extremum)"
-      ],
-      "description": "Vector to the minimum or maximum corner of the CAD model, relative to the base alignment."
-    },
-    {
-      "name": "getFunctionObjectName",
-      "calls": [
-        "getFunctionObjectName()"
-      ],
-      "description": "Name of the current characteristic."
-    },
-    {
-      "name": "getMaxActual",
-      "calls": [
-        "getMaxActual(bestFitName).deviation",
-        "getMaxActual(characteristicName, [loopIndex]).actual",
-        "getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
-      ],
-      "description": "Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle."
-    },
-    {
-      "name": "getMinActual",
-      "calls": [
-        "getMinActual(characteristicName, [loopIndex]).actual",
-        "getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
-      ],
-      "description": "Minimum of a two-point diameter or width, or the angle of the minimum diameter."
-    },
-    {
-      "name": "getNominal",
-      "calls": [
-        "getNominal(featureName, [loopIndex], [stepNumber]).attribute"
-      ],
-      "description": "One of a feature’s nominal values."
-    },
-    {
-      "name": "getNominalCurvePointCoord",
-      "calls": [
-        "getNominalCurvePointCoord(curveName, coordinate, pointNumber)"
-      ],
-      "description": "One nominal coordinate of a curve point, Cartesian or polar."
-    },
-    {
-      "name": "getParameterNamed",
-      "calls": [
-        "getParameterNamed(parameterName, [index])"
-      ],
-      "description": "Value of a parameter that is looked up by its name."
-    },
-    {
-      "name": "getRecheckMode",
-      "calls": [
-        "getRecheckMode()"
-      ],
-      "description": "Whether repeat measurements are on: 1 for on, 0 for off."
-    },
-    {
-      "name": "getRunID",
-      "calls": [
-        "getRunID()"
-      ],
-      "description": "Mini-plan chosen for the CNC start, by name."
-    },
-    {
-      "name": "getStartSetting",
-      "calls": [
-        "getStartSetting(setting)"
-      ],
-      "description": "Value of one CNC start setting."
-    },
-    {
-      "name": "inspectionToleranceState",
-      "calls": [
-        "inspectionToleranceState([toleranceStatus])"
-      ],
-      "description": "Number of characteristics or alignments with a given status, or the tolerance status of the whole plan."
-    },
-    {
-      "name": "isParameterDefined",
-      "calls": [
-        "isParameterDefined(parameterName, [loopIndex])"
-      ],
-      "description": "Whether a variable, or one component of a list, is defined."
-    },
-    {
-      "name": "measure",
-      "calls": [
-        "measure()",
-        "measure(featureName, [loopIndex]).attribute"
-      ],
-      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
-    },
-    {
-      "name": "measuringForce",
-      "calls": [
-        "measuringForce([force], [featureName])"
-      ],
-      "description": "Sets or returns the measuring force of a feature or the measurement plan, in millinewtons."
-    },
-    {
-      "name": "numberOfPointDistanceExceed",
-      "calls": [
-        "numberOfPointDistanceExceed(curveFormName, referenceValue)"
-      ],
-      "description": "Number of curve points whose deviation is greater than a reference value."
-    },
-    {
-      "name": "numberOfPointDistanceLessThan",
-      "calls": [
-        "numberOfPointDistanceLessThan(curveFormName, referenceValue)"
-      ],
-      "description": "Number of curve points whose deviation is smaller than a reference value."
-    },
-    {
-      "name": "outputMultiQdas",
-      "calls": [
-        "outputMultiQdas(attributeName)"
-      ],
-      "description": "Evaluates the results in Q-DAS separately, based on a characteristic attribute."
-    },
-    {
-      "name": "setCF",
-      "calls": [
-        "setCF(characteristicName, ...)",
-        "setCF(list)"
-      ],
-      "description": "Replaces the scope of measurement with the given characteristics."
-    },
-    {
-      "name": "setCFAttribute",
-      "calls": [
-        "setCFAttribute(attributeName, value)"
-      ],
-      "description": "Sets an attribute of the current characteristic to a value."
-    },
-    {
-      "name": "setElementStrategy",
-      "calls": [
-        "setElementStrategy([featureName], strategyName)"
-      ],
-      "description": "Selects the strategy for a feature."
-    },
-    {
-      "name": "setFilter",
-      "calls": [
-        "setFilter(name, [subelement], filterMethod, [filterType], [criterion], [limit1], [limit2], [connectSegments])"
-      ],
-      "description": "Sets the filter for a feature, characteristic, or alignment."
-    },
-    {
-      "name": "setGeometryInnerOuter",
-      "calls": [
-        "setGeometryInnerOuter(featureId)"
-      ],
-      "description": "Defines a feature as an inner or outer element."
-    },
-    {
-      "name": "setInspectionStrategy",
-      "calls": [
-        "setInspectionStrategy(strategyName)"
-      ],
-      "description": "Selects the strategy for the whole measurement plan."
-    },
-    {
-      "name": "setMissingBore",
-      "calls": [
-        "setMissingBore([featureName], searchDistance)"
-      ],
-      "description": "Sets a search distance for the first probing and slows the travel up to that distance."
-    },
-    {
-      "name": "setOutlier",
-      "calls": [
-        "setOutlier(name, [subelement], innerFactor, [outerFactor], [dataReduction], [pointCount], [toFeature], [iterations], [criterion], [limit1], [limit2])"
-      ],
-      "description": "Sets the outlier elimination for a feature, characteristic, or alignment."
-    },
-    {
-      "name": "setParameterNamed",
-      "calls": [
-        "setParameterNamed(parameterName, value, [loopIndex])"
-      ],
-      "description": "Assigns a value to the variable whose name is given."
-    },
-    {
-      "name": "setRecheckMode",
-      "calls": [
-        "setRecheckMode(recheck, [reset], [maximum])"
-      ],
-      "description": "Turns repeat measurements on or off for the measurement plan."
-    },
-    {
-      "name": "setRoughnessValue",
-      "calls": [
-        "setRoughnessValue(characteristicName, roughnessParameter, nominal, upperValue, [lowerValue])"
-      ],
-      "description": "Sets the nominal value and the upper and lower values of one roughness parameter."
-    },
-    {
-      "name": "setRunID",
-      "calls": [
-        "setRunID(groupName, ...)"
-      ],
-      "description": "Selects the mini-plans for the CNC start and replaces the saved selection."
-    },
-    {
-      "name": "cmmCanUseNavigator",
-      "calls": [
-        "cmmCanUseNavigator()"
-      ],
-      "description": "Whether VAST navigator is usable on this CMM."
-    },
-    {
-      "name": "cncBreak",
-      "calls": [
-        "cncBreak()"
-      ],
-      "description": "Stops the CNC run."
-    },
-    {
-      "name": "displayPositionCMM",
-      "calls": [
-        "displayPositionCMM()"
-      ],
-      "description": "Opens the Position window and returns the machine coordinates it last showed."
-    },
-    {
-      "name": "getActualSide",
-      "calls": [
-        "getActualSide()"
-      ],
-      "description": "Current clearance plane."
-    },
-    {
-      "name": "getCNCMode",
-      "calls": [
-        "getCNCMode()"
-      ],
-      "description": "How the CMM travels: manually or under CNC control."
-    },
-    {
-      "name": "getNextStylusSystemName",
-      "calls": [
-        "getNextStylusSystemName()"
-      ],
-      "description": "Name of the stylus system needed for the next stylus system change."
-    },
-    {
-      "name": "getPositionCMM",
-      "calls": [
-        "getPositionCMM()"
-      ],
-      "description": "Where the probe is now, in machine coordinates."
-    },
-    {
-      "name": "getProbe",
-      "calls": [
-        "getProbe([stylus], [plate]).attribute"
-      ],
-      "description": "One property of a stylus."
-    },
-    {
-      "name": "getProbeRadiusFromActual",
-      "calls": [
-        "getProbeRadiusFromActual(feature, [pointIndex], [featureIndex])"
-      ],
-      "description": "Radius in mm of the stylus that measured a point of a feature."
-    },
-    {
-      "name": "getRTData",
-      "calls": [
-        "getRTData(property)"
-      ],
-      "description": "One property of the rotary table."
-    },
-    {
-      "name": "getRTOffset",
-      "calls": [
-        "getRTOffset()"
-      ],
-      "description": "Difference between the rotary table positions in the measurement plan and in machine coordinates."
-    },
-    {
-      "name": "getRTPosition",
-      "calls": [
-        "getRTPosition()"
-      ],
-      "description": "Last position of the rotary table, as a relative value."
-    },
-    {
-      "name": "getRTPositionCMM",
-      "calls": [
-        "getRTPositionCMM()"
-      ],
-      "description": "Where the rotary table is, in the absolute coordinates of the machine."
-    },
-    {
-      "name": "getRackAssignment",
-      "calls": [
-        "getRackAssignment()"
-      ],
-      "description": "Active rack assignment."
-    },
-    {
-      "name": "getRunMode",
-      "calls": [
-        "getRunMode(state)"
-      ],
-      "description": "Whether the CMM is in a given run state."
-    },
-    {
-      "name": "getTemperatureCorrection",
-      "calls": [
-        "getTemperatureCorrection().attribute"
-      ],
-      "description": "One property of the temperature correction."
-    },
-    {
-      "name": "isManProbeChange",
-      "calls": [
-        "isManProbeChange()"
-      ],
-      "description": "Whether the stylus system is changed manually."
-    },
-    {
-      "name": "lowerableRT",
-      "calls": [
-        "lowerableRT(action)"
-      ],
-      "description": "Raises or lowers the lowerable rotary table, or returns its status."
-    },
-    {
-      "name": "measVolumeIlluminationOff",
-      "calls": [
-        "measVolumeIlluminationOff()"
-      ],
-      "description": "Switches off the measuring area lighting of an O-INSPECT machine."
-    },
-    {
-      "name": "measVolumeIlluminationOn",
-      "calls": [
-        "measVolumeIlluminationOn()"
-      ],
-      "description": "Switches on the measuring area lighting of an O-INSPECT machine."
-    },
-    {
-      "name": "measureMTMValue",
-      "calls": [
-        "measureMTMValue()"
-      ],
-      "description": "Measures the rotary table’s mass moment of inertia, load included."
-    },
-    {
-      "name": "positionCMM",
-      "calls": [
-        "positionCMM(x, y, z, [axis1], [axis2], [axis3])"
-      ],
-      "description": "Moves the probe straight to a position in machine coordinates, ignoring the clearance planes."
-    },
-    {
-      "name": "positionRS",
-      "calls": [
-        "positionRS(x, y, z, [coordinateSystem], [stylus])"
-      ],
-      "description": "Moves the probe with a given stylus to a position in an alignment."
-    },
-    {
-      "name": "readActualWPTemperature",
-      "calls": [
-        "readActualWPTemperature([sensors])"
-      ],
-      "description": "Average current temperature of the chosen workpiece sensors, in degrees Celsius."
-    },
-    {
-      "name": "readWPTemperature",
-      "calls": [
-        "readWPTemperature()"
-      ],
-      "description": "Reads and applies the workpiece temperature now instead of just before the first feature."
-    },
-    {
-      "name": "rtAxisDefinition",
-      "calls": [
-        "rtAxisDefinition(mode)"
-      ],
-      "description": "Overrides whether the rotary table axis is loaded or qualified."
-    },
-    {
-      "name": "searchDistance",
-      "calls": [
-        "searchDistance(distance)"
-      ],
-      "description": "Sets how far before the nominal point the probe starts to search."
-    },
-    {
-      "name": "setCNCMode",
-      "calls": [
-        "setCNCMode(mode)"
-      ],
-      "description": "Switches the CMM between manual and CNC travel."
-    },
-    {
-      "name": "setInspectionDrivingSpeed",
-      "calls": [
-        "setInspectionDrivingSpeed(speed)"
-      ],
-      "description": "Sets the speed for travel between features."
-    },
-    {
-      "name": "setMTMValue",
-      "calls": [
-        "setMTMValue(inertia)"
-      ],
-      "description": "Gives CALYPSO the mass moment of inertia to use for the rotary table with its load."
-    },
-    {
-      "name": "setNavigationPath",
-      "calls": [
-        "setNavigationPath(direction, path)"
-      ],
-      "description": "Chooses the travel path to or from the stylus system changer."
-    },
-    {
-      "name": "setWPTemperature",
-      "calls": [
-        "setWPTemperature(temperature)"
-      ],
-      "description": "Replaces the workpiece temperature in use with a given value."
-    },
-    {
-      "name": "stepRS",
-      "calls": [
-        "stepRS(x, y, z, [coordinateSystem])"
-      ],
-      "description": "Moves the probe by a distance along each axis of an alignment, from its current position."
-    },
-    {
-      "name": "actCalypsoWindowName",
-      "calls": [
-        "actCalypsoWindowName()"
-      ],
-      "description": "Window name that CALYPSO has in Windows."
-    },
-    {
-      "name": "closeSocket",
-      "calls": [
-        "closeSocket()"
-      ],
-      "description": "Closes the channel through which another application reads CALYPSO data."
-    },
-    {
-      "name": "date",
-      "calls": [
-        "date()"
-      ],
-      "description": "Current date, written in the format of the country’s language."
-    },
-    {
-      "name": "dateAndTime",
-      "calls": [
-        "dateAndTime()"
-      ],
-      "description": "Current system date and time as text."
-    },
-    {
-      "name": "dateInNumbers",
-      "calls": [
-        "dateInNumbers()"
-      ],
-      "description": "Current date in figures."
-    },
-    {
-      "name": "expandCalypso",
-      "calls": [
-        "expandCalypso()"
-      ],
-      "description": "Maximizes the CALYPSO window again or brings it to the front."
-    },
-    {
-      "name": "facsIsActive",
-      "calls": [
-        "facsIsActive()"
-      ],
-      "description": "State of FACS: active or not."
-    },
-    {
-      "name": "language",
-      "calls": [
-        "language()"
-      ],
-      "description": "Short code of the user interface language, such as de for German."
-    },
-    {
-      "name": "millisecondClockValue",
-      "calls": [
-        "millisecondClockValue()"
-      ],
-      "description": "Current value of the CALYPSO millisecond counter."
-    },
-    {
-      "name": "openSocket",
-      "calls": [
-        "openSocket()"
-      ],
-      "description": "Opens the channel through which another application reads CALYPSO data."
-    },
-    {
-      "name": "systemCall",
-      "calls": [
-        "systemCall(fileName)"
-      ],
-      "description": "Runs an executable file while CALYPSO carries on."
-    },
-    {
-      "name": "systemCallForResultAccess",
-      "calls": [
-        "systemCallForResultAccess(command)"
-      ],
-      "description": "Runs a command and waits for it, while the started application can read CALYPSO data."
-    },
-    {
-      "name": "systemCallIcon",
-      "calls": [
-        "systemCallIcon(fileName)"
-      ],
-      "description": "Runs an executable file, minimized to an icon, and waits until it has finished."
-    },
-    {
-      "name": "systemCallWithWait",
-      "calls": [
-        "systemCallWithWait(fileName)"
-      ],
-      "description": "Runs an executable file in a program window and waits until it has finished."
-    },
-    {
-      "name": "time",
-      "calls": [
-        "time()"
-      ],
-      "description": "Time of day in hours, minutes, and seconds."
-    },
-    {
-      "name": "timeInSeconds",
-      "calls": [
-        "timeInSeconds()"
-      ],
-      "description": "Time of day, given in seconds."
-    },
-    {
-      "name": "wait",
-      "calls": [
-        "wait(seconds)"
-      ],
-      "description": "Stops the measurement plan run for a number of seconds."
-    },
-    {
-      "name": "defineProtocol",
-      "calls": [
-        "defineProtocol(parameter, value, ...)"
-      ],
-      "description": "Sets one output property of the printout."
-    },
-    {
-      "name": "getRecHdForFil",
-      "calls": [
-        "getRecHdForFil(variable)"
-      ],
-      "description": "Value of a printout header variable, with characters unsuitable for file names replaced."
-    },
-    {
-      "name": "getRecordHead",
-      "calls": [
-        "getRecordHead(variable)"
-      ],
-      "description": "Current content of a variable in the printout header."
-    },
-    {
-      "name": "getRecordHeadM",
-      "calls": [
-        "getRecordHeadM(variable)"
-      ],
-      "description": "Printout header value that belongs to the corresponding measurement."
-    },
-    {
-      "name": "presentationOff",
-      "calls": [
-        "presentationOff()"
-      ],
-      "description": "Turns the custom printout off."
-    },
-    {
-      "name": "presentationOn",
-      "calls": [
-        "presentationOn()"
-      ],
-      "description": "Turns the custom printout on."
-    },
-    {
-      "name": "setElementsForProtocol",
-      "calls": [
-        "setElementsForProtocol()"
-      ],
-      "description": "Sets which characteristics are printed."
-    },
-    {
-      "name": "setProtocolOutput",
-      "calls": [
-        "setProtocolOutput(printoutType, output)"
-      ],
-      "description": "Sets whether a type of printout is listed or printed, overriding the CNC start settings."
-    },
-    {
-      "name": "setProtocolSetting",
-      "calls": [
-        "setProtocolSetting(setting, value)"
-      ],
-      "description": "Sets the output format or an attached page of the custom printout."
-    },
-    {
-      "name": "setRecordHead",
-      "calls": [
-        "setRecordHead(variable, value)"
-      ],
-      "description": "Gives a variable in the printout header a new value."
-    },
-    {
-      "name": "setViewsForProtocol",
-      "calls": [
-        "setViewsForProtocol(viewName, ...)"
-      ],
-      "description": "Sets which CAD views appear in the printout."
-    },
-    {
-      "name": "clearCAD",
-      "calls": [
-        "clearCAD()"
-      ],
-      "description": "Clears the CAD window."
-    },
-    {
-      "name": "loadCADFile",
-      "calls": [
-        "loadCADFile(path)"
-      ],
-      "description": "Loads a CAD file of type SAB or SAT."
-    },
-    {
-      "name": "setShaded",
-      "calls": [
-        "setShaded()"
-      ],
-      "description": "Shows the CAD model shaded."
-    },
-    {
-      "name": "setWireframe",
-      "calls": [
-        "setWireframe()"
-      ],
-      "description": "Shows the CAD model as a wireframe."
-    },
-    {
-      "name": "bitAnd",
-      "calls": [
-        "bitAnd(number1, number2)"
-      ],
-      "description": "Bitwise AND of two integers."
-    },
-    {
-      "name": "bitOr",
-      "calls": [
-        "bitOr(number1, number2)"
-      ],
-      "description": "Bitwise OR of two integers."
-    },
-    {
-      "name": "bitXor",
-      "calls": [
-        "bitXor(number1, number2)"
-      ],
-      "description": "Bitwise exclusive OR of two integers."
-    },
-    {
-      "name": "inquire",
-      "calls": [
-        "inquire(prompt)"
-      ],
-      "description": "Asks the user for a number in a dialog."
-    },
-    {
-      "name": "rtPositionOffset",
-      "calls": [
-        "rtPositionOffset(angle)"
-      ],
-      "description": "Sets an offset angle for the rotary table, kept with the measurement plan."
     }
   ],
   "attributes": [

@@ -13,7 +13,7 @@ import (
 // meaning, so it can be in several.
 type Attribute struct {
 	Name        string
-	Functions   []string // names on the built-in functions page
+	Functions   []string // names of built-in functions
 	Description string
 	Citation    string
 	Status      Status
@@ -34,7 +34,7 @@ var (
 
 // ParseAttributes returns the rows of every table of the attributes page, in
 // page order, or an error that names the line of the first malformed one. It
-// cannot tell whether a function exists: the functions page says that.
+// cannot tell whether a function exists: ReadFunctionSet says that.
 func ParseAttributes(page string) ([]Attribute, error) {
 	tables, err := ParseTables(page)
 	if err != nil {

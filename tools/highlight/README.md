@@ -7,7 +7,7 @@ these files.
 ```
 tools/highlight/
 ├── classes.go             the token classes, the one list of them in Go
-├── functions.go           the class of each row of the built-in functions page
+├── functions.go           the class of each function
 ├── words.go               the class of each word and symbol of the keywords page
 ├── samples.go             the Go reader of the samples, strict about their form
 ├── palette.json           a light and a dark colour for each class
@@ -33,7 +33,7 @@ Each starts with the line `// highlighting sample: not a runnable PCM script.`
 | `conditions` | condition keywords |
 | `casing` | only the documented spelling has a class |
 | `functions` | a function name counts only directly before `(` |
-| `internal-functions` | internal functions, and the names that look like them |
+| `undocumented-functions` | undocumented functions, and the names that look like them |
 | `attributes` | names after a dot, listed or not |
 | `labels` | jump labels, which are optional, and lines that are none |
 | `plain` | brackets, commas, a misspelt word, an empty line |

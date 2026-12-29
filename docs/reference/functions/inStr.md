@@ -1,4 +1,17 @@
-# inStr
+---
+name: inStr
+group: String Handling
+description: "Position of the first match of one text in another."
+calls:
+  - inStr([startIndex], text, search)
+arguments:
+  - name: startIndex
+  - name: text
+  - name: search
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-65
+old_citation: "“Character string functions in PCM” (p. 1-65)"
+---
 
 ## Example
 

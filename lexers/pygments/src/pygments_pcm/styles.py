@@ -33,7 +33,7 @@ def _rules(colours: dict[str, str]) -> dict[_TokenType, str]:
         Operator: colours["operator"],
         Operator.Word: colours["word-operator"],
         Name.Builtin: colours["built-in-function"],
-        Name.Builtin.Internal: colours["internal-function"],
+        Name.Builtin.Undocumented: colours["undocumented-function"],
         Name.Variable: colours["parameter"],
         Name.Label: colours["jump-label"],
         Name.Attribute: colours["attribute"],
