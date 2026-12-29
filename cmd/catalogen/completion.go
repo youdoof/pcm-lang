@@ -39,7 +39,11 @@ type attributeUse struct {
 // offered reports whether completion offers the function: the manual or a run
 // must vouch for it.
 func offered(f vocabulary.Function) bool {
-	return f.Kind == vocabulary.BuiltInFunction && f.Status != vocabulary.NeitherLabel
+	switch f.Kind {
+	case vocabulary.BuiltInFunction, vocabulary.UndocumentedFunction:
+		return f.Status != vocabulary.NeitherLabel
+	}
+	return false
 }
 
 // renderCompletion returns the completion data of the VS Code extension.

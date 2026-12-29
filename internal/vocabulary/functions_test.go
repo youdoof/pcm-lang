@@ -22,8 +22,8 @@ func TestParseFunctions(t *testing.T) {
 	want := []Function{
 		{Line: 13, Section: "Strings", Name: "len", Kind: BuiltInFunction, Calls: []string{"len(text)"}, Description: "Counts characters.",
 			Category: "String", Citation: "“Strings” (p. 1-65)", Status: Documented},
-		{Line: 14, Section: "Strings", Name: "convert", Kind: BuiltInFunction, Category: "General math", Status: NeitherLabel},
-		{Line: 20, Section: "Plan", Name: "curvePoint", Kind: BuiltInFunction, Description: "Runs.", Category: "Plan", Status: Observed, Notes: "A note."},
+		{Line: 14, Section: "Strings", Name: "convert", Kind: UndocumentedFunction, Category: "General math", Status: NeitherLabel},
+		{Line: 20, Section: "Plan", Name: "curvePoint", Kind: UndocumentedFunction, Description: "Runs.", Category: "Plan", Status: Observed, Notes: "A note."},
 	}
 	// A page may order its columns as it likes, and a Windows checkout with
 	// line-ending conversion gives it CRLF.
@@ -131,8 +131,8 @@ func TestParseFunctionsRejects(t *testing.T) {
 	}
 }
 
-// The section and the name decide what a row is, never its category: a new
-// category must not change how a highlighter colours the name.
+// The section, the name and the citation decide what a row is, never its
+// category: a new category must not change how a highlighter colours the name.
 func TestParseFunctionsKind(t *testing.T) {
 	uncited := func(name, status string) string {
 		return "| `" + name + "` | — | — | A category | — | " + status + " | — |\n"
@@ -146,6 +146,7 @@ func TestParseFunctionsKind(t *testing.T) {
 		"## Not in the Editor’s List\n\nProse.\n\n" +
 		subsection("Private", uncited("setOffset", "Neither label")) +
 		subsection("Internal", uncited("runCode", "Neither label"), uncited("ranCode", "Observed in CALYPSO"), cited) +
+		subsection("DMIS", uncited("goHome", "Neither label")) +
 		section("Conditions / Loops", uncited("for_next", "Observed in CALYPSO")) +
 		subsection("DMIS Preprocessor", uncited("P1", "Neither label")) +
 		section("Operators", uncited("and", "Observed in CALYPSO"), uncited("not", "Observed in CALYPSO"), uncited("or", "Observed in CALYPSO")))
@@ -153,8 +154,9 @@ func TestParseFunctionsKind(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]FunctionKind{
-		"abs": BuiltInFunction, "setOffset": UndocumentedFunction, "runCode": UndocumentedFunction,
-		"ranCode": BuiltInFunction, "bitAnd": BuiltInFunction, // evidence: no undocumented function
+		"abs": UndocumentedFunction, "setOffset": UndocumentedFunction, "runCode": UndocumentedFunction,
+		"ranCode": UndocumentedFunction, // a run is not the manual
+		"bitAnd":  BuiltInFunction, "goHome": BuiltInFunction,
 		"for_next": BlockName, "P1": PreprocessorName,
 		"and": WordOperator, "or": WordOperator, "not": WordOperator,
 	}

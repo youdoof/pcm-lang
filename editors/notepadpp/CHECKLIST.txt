@@ -115,17 +115,18 @@ Known in every sample:
 
 7. samples\functions.para
    Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
-   Expect: blue: sin, max, abs, defineFunctionStart, defineFunctionEnd,
-   executeFunctionNamed, rotateCADModel and getActualCurvePoint. Green: mysin
-   and defineCFAttribute. One fold: lines 6 to 8 (the function pair).
+   Expect: blue: sin, max, abs, defineFunctionStart, defineFunctionEnd and
+   executeFunctionNamed. Red and underlined: rotateCADModel, getActualCurvePoint
+   and defineCFAttribute. Green: mysin. One fold: lines 6 to 8 (the function
+   pair).
    Known: sin is blue in lines 3 and 5 too.
    Notes:
 
 
 8. samples\undocumented-functions.para
    Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
-   Expect: executeCode and setProbeOffset are red and underlined. bitAnd,
-   bitOr, bitXor, inquire, rtPositionOffset and serviceHeader are blue.
+   Expect: executeCode, setProbeOffset and serviceHeader are red and
+   underlined. bitAnd, bitOr, bitXor, inquire and rtPositionOffset are blue.
    setProbe, sqared, error and P1 are green.
    Known: halt in line 14 is red and underlined, although it is a parameter
    there.

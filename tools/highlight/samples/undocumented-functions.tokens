@@ -26,8 +26,8 @@
 7	13	"Size"	string
 8	1	rtPositionOffset	built-in-function
 8	18	0	number
-# An undocumented name of another category is one too.
-9	1	serviceHeader	built-in-function
+# An undocumented name of another category has the same class.
+9	1	serviceHeader	undocumented-function
 # The DMIS preprocessor's own names are parameters.
 10	1	setProbe	parameter
 10	10	1	number
