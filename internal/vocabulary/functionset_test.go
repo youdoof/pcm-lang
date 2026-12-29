@@ -1,6 +1,7 @@
 package vocabulary
 
 import (
+	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -217,6 +218,54 @@ func TestReadFunctionSetRejects(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := readError(t, nil, tt.changes...); got != tt.want {
 				t.Errorf("err = %s\nwant  %s", got, tt.want)
+			}
+		})
+	}
+}
+
+// Every way to write a code block in Markdown counts as an example, and prose
+// does not.
+func TestExampleCalls(t *testing.T) {
+	const remove = "reference/functions/deleteFile.md"
+	block, _, _ := strings.Cut(docs[remove], "## Example")
+	above := strings.Count(block, "\n")
+	for _, tt := range []struct {
+		name string
+		body []string
+		line int // of the body, with the call that is refused; 0 for none
+	}{
+		{"a fence in a quotation", []string{"> ```pcm", "> deleteFile(foo)", "> ```"}, 2},
+		{"a block below a quotation that leaves its fence open", []string{"> ```pcm", "> bar = 1", "", "```", "deleteFile(foo)", "```"}, 5},
+		{"prose below a quotation that leaves its fence open", []string{"> ```pcm", "> bar = 1", "", "Use deleteFile(foo)."}, 0},
+		{"a block indented by four spaces", []string{"Foo:", "", "    bar = 1", "    deleteFile(foo)"}, 4},
+		{"a block indented by a tab", []string{"Foo:", "", "\tdeleteFile(foo)"}, 3},
+		{"an indented block below a heading", []string{"## Example", "    deleteFile(foo)"}, 2},
+		{"an indented block in a quotation", []string{"Foo:", ">     deleteFile(foo)"}, 2},
+		{"an indented comment", []string{"Foo:", "", "    // deleteFile(foo)"}, 0},
+		{"an indented line of a paragraph", []string{"Never use", "    deleteFile(foo) for fun."}, 0},
+		{"a longer fence that holds a shorter one", []string{"````", "```", "deleteFile(foo)", "```", "````"}, 3},
+		{"a block below such a fence", []string{"````", "```", "````", "", "```", "deleteFile(foo)", "```"}, 6},
+		{"a fence that holds an indented one", []string{"```", "    ```", "deleteFile(foo)", "```"}, 3},
+		{"a fence of tildes", []string{"~~~pcm", "deleteFile(foo)", "~~~"}, 2},
+		{"a fence of tildes that holds one of backticks", []string{"~~~", "```", "deleteFile(foo)", "~~~"}, 3},
+		{"a fence that holds one with a language", []string{"```", "```pcm", "deleteFile(foo)", "```"}, 3},
+		{"a fence in a list item", []string{"- ```pcm", "  deleteFile(foo)", "  ```"}, 2},
+		{"a fence in a numbered item", []string{"1. Foo:", "", "   ```pcm", "   deleteFile(foo)", "   ```"}, 4},
+		{"a block below a list item that leaves its fence open", []string{"1. ```pcm", "   bar = 1", "", "```", "deleteFile(foo)", "```"}, 5},
+		{"a fence in a quoted list item", []string{"> - ~~~", ">   deleteFile(foo)", ">   ~~~"}, 2},
+		{"prose between and below fences", []string{"```", "bar = 1", "```", "Use deleteFile(foo).", "~~~", "bar = 1", "~~~", "- deleteFile(foo) works."}, 0},
+		{"code in a line of prose", []string{"```deleteFile(foo)``` works.", "So deleteFile(foo) does."}, 0},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			want := ""
+			if tt.line != 0 {
+				want = fmt.Sprintf("%s: line %d: the example calls deleteFile: write // in front, because the function needs a warning", remove, above+tt.line)
+			}
+			for _, lineEnd := range []string{"\n", "\r\n"} {
+				content := strings.ReplaceAll(block+strings.Join(tt.body, "\n")+"\n", "\n", lineEnd)
+				if got := readError(t, nil, change{remove, "", content}); got != want {
+					t.Errorf("with %q: err = %s\nwant %s", lineEnd, got, want)
+				}
 			}
 		})
 	}

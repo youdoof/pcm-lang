@@ -7,9 +7,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"slices"
-	"strings"
 )
 
 // FunctionSet is what the function files, the page of groups and the page of
@@ -121,30 +119,6 @@ func (s FunctionSet) checkFile(f FunctionFile, keywords Keywords) error {
 
 func (s FunctionSet) noGroup(name string) string {
 	return fmt.Sprintf("%s has no group %q", filepath.Base(s.Groups.Path), name)
-}
-
-var (
-	exampleFenceRe = regexp.MustCompile("^\\s*(?:```|~~~)")
-	stringRe       = regexp.MustCompile(`"[^"]*"`)
-)
-
-// exampleCall returns the line of a function file on which a code block calls
-// the function, or 0. As in CALYPSO, a comment starts at the first //, even
-// inside quotes.
-func exampleCall(f FunctionFile) int {
-	call := regexp.MustCompile(`(?:^|[^A-Za-z0-9_])` + f.Name.Text + `\s*\(`)
-	inCode := false
-	for i, line := range strings.Split(f.Body, "\n") {
-		if exampleFenceRe.MatchString(line) {
-			inCode = !inCode
-			continue
-		}
-		code, _, _ := strings.Cut(line, "//")
-		if inCode && call.MatchString(stringRe.ReplaceAllString(code, `""`)) {
-			return f.BodyLine + i
-		}
-	}
-	return 0
 }
 
 // checkOthers checks the other names against the other pages. A word operator
