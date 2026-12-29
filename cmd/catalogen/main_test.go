@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"os"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -186,5 +188,66 @@ func TestReadPagesMissingPage(t *testing.T) {
 	}
 	if _, err := readPages(builtins, keywords, "no-such-page.md"); err == nil {
 		t.Error("readPages with no attributes page returned no error")
+	}
+}
+
+// The generated lists that take names from the functions page are sorted by
+// name, in byte order, wherever the rows stand on the page.
+func TestListsAreSortedByName(t *testing.T) {
+	page := "## String Handling\n\n" + header +
+		citedRow("val", "`val(text)`", "Number in a text.") +
+		citedRow("asc", "`asc(text)`", "Code of a character.") + "\n" +
+		"## Operators\n\n" + header +
+		row("or") + row("not") + row("and") + "\n" +
+		"## Measurement Functions\n\n" + header +
+		citedRow("measure", "`measure()`", "Measured value.") +
+		row("defineCFAttribute") +
+		citedRow("getactual", "`getactual()`", "One value.") +
+		citedRow("getActual", "`getActual()`", "Another value.")
+	attributesPage := "| Attribute | Functions | Description | Manual citation | Evidence status | Notes |\n| --- | --- | --- | --- | --- | --- |\n" +
+		"| `x` | `measure` | X value. | “A section” (p. 1-87) | Documented | — |\n"
+	dir := t.TempDir()
+	functions, attributes := filepath.Join(dir, "builtins.md"), filepath.Join(dir, "attributes.md")
+	for path, content := range map[string]string{functions: page, attributes: attributesPage} {
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p, err := readPages(functions, "../../docs/reference/keywords.md", attributes)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	render := func(render func(pages) ([]byte, error)) string {
+		t.Helper()
+		content, err := render(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(content)
+	}
+	names := func(content, pattern string) []string {
+		var names []string
+		for _, match := range regexp.MustCompile(pattern).FindAllStringSubmatch(content, -1) {
+			names = append(names, match[1])
+		}
+		return names
+	}
+	catalog, outside, _ := strings.Cut(render(renderCatalog), "var builtinOutsideTables")
+	_, completionFunctions, _ := strings.Cut(render(renderCompletion), `"functions": [`)
+	completionFunctions, _, _ = strings.Cut(completionFunctions, `"attributes": [`)
+	documented := []string{"asc", "getActual", "getactual", "measure", "val"}
+	for _, list := range []struct {
+		name      string
+		got, want []string
+	}{
+		{"the linter's catalog", names(catalog, `\{"(\w+)", `), []string{"asc", "getActual", "getactual", "measure", "not", "val"}},
+		{"the names outside the tables", names(outside, `"(\w+)"`), []string{"and", "defineCFAttribute", "or"}},
+		{"the completion data", names(completionFunctions, `"name": "(\w+)"`), documented},
+		{"the site's function data", names(render(renderSiteFunctions), `"name": "(\w+)"`), documented},
+	} {
+		if !slices.Equal(list.got, list.want) {
+			t.Errorf("%s: got %v, want %v", list.name, list.got, list.want)
+		}
 	}
 }
