@@ -42,6 +42,16 @@ The assignments leave `offsets[1]` at `8` and update `offsets[4]` to `14` (deriv
 
 Use whole-number indices as the manual shows. A fractional numeric index is rounded down to the next lower integer before a read or write — for example, `offsets[4.9]` refers to `offsets[4]`. **Observed in CALYPSO:** with `px[2]` set to `7` and `px[-1]` set to `4`, reads of `px[2.9]` and `px[02]` returned `7`, and a read of `px[-0.5]` returned `4`, with no dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). That a write rounds its index the same way is unverified (not verified on an installed 2021 build).
 
+## Which parameters a script or formula can see
+
+**Documented:** A formula belongs to the element or field where it is defined. Parameters entered for the whole measurement plan are available in that plan. Hooks can set temporary parameters; their assignments take effect when the hook runs. If a run reads an undefined parameter, the manual describes a warning. See “What are variables and parameters in PCM?” and “Value assignments and variable definitions” (pp. 1-10–1-11), “Entering parameters for measurement plans” (pp. 1-18–1-20), and “Input and output parameters in PCM” (p. 1-20).
+
+In an ordinary plan outside a macro, an assignment in a hook updates a temporary parameter for that plan. A later hook or formula in the same plan can read it, even on another element. Lookup checks definitions in the current context first. If lookup reaches the plan, a temporary value takes precedence over a stored plan definition with the same name. A hook that has not run, or was skipped, has not supplied a new value: a reader might find a stored definition, a retained value, or no value (not verified on an installed 2021 build).
+
+The manual says the next CNC run uses the plan's original start settings (“PCM functions: File commands,” `readPCMFile`, p. 1-74). Whether temporary values outlast the hook and carry over to the next run of the same loaded plan when **Clear existing results** is off is unverified (not verified on an installed 2021 build); a normal CNC start with **Clear existing results** selected can clear them without removing the stored plan definitions. For a value required on every run, store a plan parameter or initialize it in a hook that runs before its first use on every relevant run.
+
+A script can clear parameters; the page of [`clearParameter`](functions/clearParameter.md) says which ones.
+
 ## Common mistakes
 
 The 2021 PCM manual, “Testing a PCM expression” (p. 1-25), says that messages are issued when an error is encountered or a parameter has not been defined. It does not give the per-case diagnostics or fallback values below. The outcomes in the table apply to **Compute** in the same idle scratch-plan PCM editor after the assignments above, with no other definitions of these names; exact diagnostic wording is likewise unconfirmed.

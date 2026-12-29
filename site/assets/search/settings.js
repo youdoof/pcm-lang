@@ -19,7 +19,6 @@ export const index = {
     ".describes", // "Describes CALYPSO 2021"
     ".development-version", // on the tool guides
     ".notation", // how to read a call form, on the function pages
-    ".download", // on the example pages
     ".read-more", // on the function pages: headings of the pages they link to
   ],
 };

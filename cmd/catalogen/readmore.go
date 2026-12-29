@@ -17,13 +17,11 @@ import (
 // contents.
 var topicPages = []string{
 	"core-syntax.md",
+	"where-code-goes.md",
 	"parameters.md",
-	"expressions.md",
 	"control-flow.md",
-	"keywords.md",
 	"attributes.md",
-	"measurement-plan-context.md",
-	"pcm-files.md",
+	"keywords.md",
 }
 
 // notTopicPages are the other pages there: the contents, and the two that are

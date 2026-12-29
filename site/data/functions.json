@@ -62,16 +62,16 @@
       "notes": "",
       "read_more": [
         {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "create-copy-and-delete-files-from-pcm",
+          "title": "Where code goes and when it runs",
+          "section": "Create, copy, and delete files from PCM"
+        },
+        {
           "page": "docs/reference/control-flow.md",
           "anchor": "jump-with-goto",
           "title": "Control flow",
           "section": "Jump with `goto`"
-        },
-        {
-          "page": "docs/reference/pcm-files.md",
-          "anchor": "create-copy-and-delete-files-from-pcm",
-          "title": "PCM files in a measurement plan",
-          "section": "Create, copy, and delete files from PCM"
         }
       ]
     },
@@ -84,12 +84,12 @@
       "group": "Mathematical Functions",
       "citation": "“Mathematical functions in PCM” (p. 1-62)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](expressions.md#how-computed-values-display) used that form.",
+      "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](core-syntax.md#how-computed-values-display) used that form.",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "how-computed-values-display",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "How computed values display"
         }
       ]
@@ -329,9 +329,9 @@
       "notes": "",
       "read_more": [
         {
-          "page": "docs/reference/pcm-files.md",
+          "page": "docs/reference/where-code-goes.md",
           "anchor": "create-copy-and-delete-files-from-pcm",
-          "title": "PCM files in a measurement plan",
+          "title": "Where code goes and when it runs",
           "section": "Create, copy, and delete files from PCM"
         }
       ]
@@ -420,9 +420,9 @@
       "notes": "The manual’s example (p. 1-87) passes the name of a parameter in quotation marks: `defineFunctionEnd(\"C\")`.",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "defining-a-function-in-a-script",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "Defining a function in a script"
         }
       ]
@@ -439,9 +439,9 @@
       "notes": "",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "defining-a-function-in-a-script",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "Defining a function in a script"
         }
       ]
@@ -494,9 +494,9 @@
       "notes": "",
       "read_more": [
         {
-          "page": "docs/reference/pcm-files.md",
+          "page": "docs/reference/where-code-goes.md",
           "anchor": "create-copy-and-delete-files-from-pcm",
-          "title": "PCM files in a measurement plan",
+          "title": "Where code goes and when it runs",
           "section": "Create, copy, and delete files from PCM"
         }
       ]
@@ -580,9 +580,9 @@
       "notes": "",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "defining-a-function-in-a-script",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "Defining a function in a script"
         }
       ]
@@ -671,9 +671,9 @@
       "notes": "The manual’s example `format(3278,45)` (p. 1-66) writes a decimal comma, although its syntax rules make the point the decimal separator (p. 1-60).",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "how-computed-values-display",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "How computed values display"
         }
       ]
@@ -727,6 +727,12 @@
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** to pass `stepNumber` without `loopIndex`, keep the empty place between the commas: `getActual(\"StepCylinder1\",,4).diameter` (p. 1-87). `stepNumber` applies only to stepped and parallel cylinders.",
       "read_more": [
         {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "nominal-and-actual-values",
+          "title": "Where code goes and when it runs",
+          "section": "Nominal and actual values"
+        },
+        {
           "page": "docs/reference/attributes.md",
           "anchor": "",
           "title": "Attributes",
@@ -761,12 +767,6 @@
           "anchor": "qualification-with-rotos",
           "title": "Attributes",
           "section": "Qualification with ROTOS"
-        },
-        {
-          "page": "docs/reference/measurement-plan-context.md",
-          "anchor": "nominal-and-actual-values",
-          "title": "Scripts, formulas, and measurement-plan context",
-          "section": "Nominal and actual values"
         }
       ]
     },
@@ -1028,6 +1028,12 @@
       "notes": "The manual’s syntax line brackets `loopIndex` and `stepNumber` as it does for `getActual`, but no example here leaves one out. This page takes the empty place for a missing `loopIndex` from the `getActual` example (p. 1-87).",
       "read_more": [
         {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "nominal-and-actual-values",
+          "title": "Where code goes and when it runs",
+          "section": "Nominal and actual values"
+        },
+        {
           "page": "docs/reference/attributes.md",
           "anchor": "features-alignments-and-bore-patterns",
           "title": "Attributes",
@@ -1038,12 +1044,6 @@
           "anchor": "surface-measurement-with-rotos",
           "title": "Attributes",
           "section": "Surface measurement with ROTOS"
-        },
-        {
-          "page": "docs/reference/measurement-plan-context.md",
-          "anchor": "nominal-and-actual-values",
-          "title": "Scripts, formulas, and measurement-plan context",
-          "section": "Nominal and actual values"
         }
       ]
     },
@@ -1697,15 +1697,15 @@
       "notes": "",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "calling-a-function",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "Calling a function"
         },
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "how-computed-values-display",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "How computed values display"
         }
       ]
@@ -1879,9 +1879,9 @@
       "notes": "",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "how-computed-values-display",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "How computed values display"
         }
       ]
@@ -1982,28 +1982,28 @@
       "notes": "Several values are joined into one file name. The manual’s examples (p. 1-74) have blanks inside the quoted names, and the second and third have no backslash after `c:`.",
       "read_more": [
         {
-          "page": "docs/reference/measurement-plan-context.md",
-          "anchor": "which-parameters-a-script-or-formula-can-see",
-          "title": "Scripts, formulas, and measurement-plan context",
-          "section": "Which parameters a script or formula can see"
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "pcm-files-in-a-measurement-plan",
+          "title": "Where code goes and when it runs",
+          "section": "PCM files in a measurement plan"
         },
         {
-          "page": "docs/reference/pcm-files.md",
-          "anchor": "",
-          "title": "PCM files in a measurement plan",
-          "section": ""
-        },
-        {
-          "page": "docs/reference/pcm-files.md",
+          "page": "docs/reference/where-code-goes.md",
           "anchor": "paths-in-explicit-calls",
-          "title": "PCM files in a measurement plan",
+          "title": "Where code goes and when it runs",
           "section": "Paths in explicit calls"
         },
         {
-          "page": "docs/reference/pcm-files.md",
+          "page": "docs/reference/where-code-goes.md",
           "anchor": "diagnostics-and-return-values",
-          "title": "PCM files in a measurement plan",
+          "title": "Where code goes and when it runs",
           "section": "Diagnostics and return values"
+        },
+        {
+          "page": "docs/reference/parameters.md",
+          "anchor": "which-parameters-a-script-or-formula-can-see",
+          "title": "Parameters and indexed access",
+          "section": "Which parameters a script or formula can see"
         }
       ]
     },
@@ -2067,9 +2067,9 @@
       "notes": "Without `places`, the result has no decimal places.",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "how-computed-values-display",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "How computed values display"
         }
       ]
@@ -2110,28 +2110,28 @@
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual first says that a missing file stops the CNC run, then that the result is 9999 when the file does not exist (p. 1-76).",
       "read_more": [
         {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "pcm-files-in-a-measurement-plan",
+          "title": "Where code goes and when it runs",
+          "section": "PCM files in a measurement plan"
+        },
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "paths-in-explicit-calls",
+          "title": "Where code goes and when it runs",
+          "section": "Paths in explicit calls"
+        },
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "diagnostics-and-return-values",
+          "title": "Where code goes and when it runs",
+          "section": "Diagnostics and return values"
+        },
+        {
           "page": "docs/reference/control-flow.md",
           "anchor": "branch-with-if",
           "title": "Control flow",
           "section": "Branch with `if`"
-        },
-        {
-          "page": "docs/reference/pcm-files.md",
-          "anchor": "",
-          "title": "PCM files in a measurement plan",
-          "section": ""
-        },
-        {
-          "page": "docs/reference/pcm-files.md",
-          "anchor": "paths-in-explicit-calls",
-          "title": "PCM files in a measurement plan",
-          "section": "Paths in explicit calls"
-        },
-        {
-          "page": "docs/reference/pcm-files.md",
-          "anchor": "diagnostics-and-return-values",
-          "title": "PCM files in a measurement plan",
-          "section": "Diagnostics and return values"
         }
       ]
     },
@@ -2479,9 +2479,9 @@
       "notes": "Without `number`, 1 is used.",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "calling-a-function",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "Calling a function"
         }
       ]
@@ -2510,15 +2510,15 @@
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "calling-a-function",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "Calling a function"
         },
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "call-and-expression-mistakes",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "Call and expression mistakes"
         }
       ]
@@ -2535,9 +2535,9 @@
       "notes": "",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "calling-a-function",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "Calling a function"
         }
       ]
@@ -2686,9 +2686,9 @@
       "notes": "The manual brackets `value2` and `value3` together, as one optional group.",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "operator-precedence-and-parentheses",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "Operator precedence and parentheses"
         }
       ]
@@ -2729,9 +2729,9 @@
       "notes": "",
       "read_more": [
         {
-          "page": "docs/reference/expressions.md",
+          "page": "docs/reference/core-syntax.md",
           "anchor": "how-computed-values-display",
-          "title": "Expressions and function calls",
+          "title": "Core syntax",
           "section": "How computed values display"
         }
       ]
@@ -2891,24 +2891,24 @@
       "names": [
         {
           "name": "and",
-          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Operator precedence](expressions.md#operator-precedence-and-parentheses).",
+          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Operator precedence](core-syntax.md#operator-precedence-and-parentheses).",
           "description_from": "page",
           "status": "Observed in CALYPSO",
-          "page": "/reference/keywords#operators"
+          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
         },
         {
           "name": "not",
           "text": "The manual lists it as a logical operator (p. 1-63). The build’s math table lists it among its functions.",
           "description_from": "page",
           "status": "Observed in CALYPSO",
-          "page": "/reference/keywords#operators"
+          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
         },
         {
           "name": "or",
-          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Operator precedence](expressions.md#operator-precedence-and-parentheses).",
+          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Operator precedence](core-syntax.md#operator-precedence-and-parentheses).",
           "description_from": "page",
           "status": "Observed in CALYPSO",
-          "page": "/reference/keywords#operators"
+          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
         }
       ]
     },
