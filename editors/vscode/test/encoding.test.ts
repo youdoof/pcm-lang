@@ -57,8 +57,14 @@ test("a PCM file that was open before the extension started draws the warning", 
 
 const others: [name: string, document: TextDocument][] = [
   ["a file of another language", pcmFile(lost, { languageId: "plaintext" })],
-  ["a new file, which has no encoding to reopen with", pcmFile(lost, { uri: { scheme: "untitled", path: "Untitled-1" } as Uri })],
-  ["the old version in a Git comparison, which cannot be saved", pcmFile(lost, { uri: { scheme: "git", path: "/scripts/bore_pcm.txt" } as Uri })],
+  [
+    "a new file, which has no encoding to reopen with",
+    pcmFile(lost, { uri: { scheme: "untitled", path: "Untitled-1" } as Uri }),
+  ],
+  [
+    "the old version in a Git comparison, which cannot be saved",
+    pcmFile(lost, { uri: { scheme: "git", path: "/scripts/bore_pcm.txt" } as Uri }),
+  ],
 ];
 
 for (const [name, document] of others) {

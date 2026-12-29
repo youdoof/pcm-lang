@@ -25,7 +25,7 @@ export PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 
 # flit takes a licence only from the package's own folder.
 mkdir "$stage/package"
-cp -r LICENSE "$package/README.md" "$package/pyproject.toml" "$package/src" "$stage/package"
+cp -R LICENSE "$package/README.md" "$package/pyproject.toml" "$package/src" "$stage/package"
 sed -i "s/^version = \"0\.0\.0\"\$/version = \"$version\"/" "$stage/package/pyproject.toml"
 
 "$python" -m venv "$stage/build"

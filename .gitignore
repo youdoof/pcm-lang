@@ -10,3 +10,4 @@ node_modules/
 /site/.hugo_build.lock
 /site/public/
 /site/resources/
+/tools/lint/.bin/

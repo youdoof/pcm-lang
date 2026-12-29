@@ -23,7 +23,18 @@ test("the page shows a script without its endif, the finding, and the script wit
 
 test("a word in italics is a new word, explained where it first stands", () => {
   const words = newWords(main);
-  for (const word of ["script", "statement", "parameter", "text", "function", "condition", "block", "terminal", "expression", "formula"]) {
+  for (const word of [
+    "script",
+    "statement",
+    "parameter",
+    "text",
+    "function",
+    "condition",
+    "block",
+    "terminal",
+    "expression",
+    "formula",
+  ]) {
     assert.ok(words.includes(word), `${word} is not explained`);
   }
   assert.deepEqual(usedTooEarly(main), []);
@@ -40,7 +51,15 @@ test("what only we say about the traffic light is marked as not verified", () =>
 });
 
 test("the page leads to the install page and the Reference", () => {
-  for (const address of ["tools/pcm-lint/install/", "reference/", "reference/control-flow/#branch-with-if", "reference/measurement-plan-context/#scripts-formulas-and-compute"]) {
-    assert.ok(links.some((link) => link.startsWith(`/pcm-lang/${address}`)), address);
+  for (const address of [
+    "tools/pcm-lint/install/",
+    "reference/",
+    "reference/control-flow/#branch-with-if",
+    "reference/measurement-plan-context/#scripts-formulas-and-compute",
+  ]) {
+    assert.ok(
+      links.some((link) => link.startsWith(`/pcm-lang/${address}`)),
+      address,
+    );
   }
 });

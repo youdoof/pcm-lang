@@ -58,7 +58,10 @@ test("a program the system does not start", async () => {
   // Linux refuses it because it may not be executed, Windows because it is no program.
   const blocked = path.join(folder, "blocked.exe");
   writeFileSync(blocked, "This is not a program.", { mode: 0o644 });
-  assert.match(await reasonFor("", { "pcm.lint.path": blocked }), /^The system did not let pcm-lint start \([A-Z]+\)\.$/);
+  assert.match(
+    await reasonFor("", { "pcm.lint.path": blocked }),
+    /^The system did not let pcm-lint start \([A-Z]+\)\.$/,
+  );
 });
 
 test("a program too old for standard input", async () => {

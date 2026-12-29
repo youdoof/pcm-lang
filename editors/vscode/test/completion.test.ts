@@ -6,7 +6,8 @@ import { registeredProvider } from "./support/provider";
 import { textDocument } from "./support/vscode";
 
 /** Starts the feature and returns what it registers with VS Code. */
-const register = () => registeredProvider<vscode.CompletionItemProvider>("registerCompletionItemProvider", completeNames);
+const register = () =>
+  registeredProvider<vscode.CompletionItemProvider>("registerCompletionItemProvider", completeNames);
 
 /** Returns what is offered at the | in the text. */
 function offered(text: string): vscode.CompletionItem[] {
@@ -44,7 +45,18 @@ test("completion is for PCM files, and a dot asks for it", () => {
 test("the vocabulary is offered", () => {
   const got = labels("|");
   const words = "if then else endif for to step next repeat until selectCase case is caseElse endSelect goto";
-  for (const name of [...words.split(" "), "and", "or", "not", "true", "false", "pi", "sin", "getActual", "getActualCurvePoint"]) {
+  for (const name of [
+    ...words.split(" "),
+    "and",
+    "or",
+    "not",
+    "true",
+    "false",
+    "pi",
+    "sin",
+    "getActual",
+    "getActualCurvePoint",
+  ]) {
     assert.equal(got.filter((label) => label === name).length, 1, name);
   }
 });
@@ -103,7 +115,19 @@ test("an attribute shows the functions the manual lists it for", () => {
   assert.match(documentation(diameter), /^`getActual`, `getNominal`, `measure`: Diameter\./);
 });
 
-for (const text of ["2.|", "2.5|", "a = 12|", "5KM.x|", "= .|", '"a".|', "a..|", "a = 1 // b.|", "// b|", 'a = "b.|', 'a = "b|"']) {
+for (const text of [
+  "2.|",
+  "2.5|",
+  "a = 12|",
+  "5KM.x|",
+  "= .|",
+  '"a".|',
+  "a..|",
+  "a = 1 // b.|",
+  "// b|",
+  'a = "b.|',
+  'a = "b|"',
+]) {
   test(`nothing is offered at ${text}`, () => {
     assert.deepEqual(labels(text), []);
   });

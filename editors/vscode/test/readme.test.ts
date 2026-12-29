@@ -23,7 +23,9 @@ test("the README lists exactly the extension's settings, with their defaults", (
   const settings = Object.entries<{ default: unknown }>(manifest.contributes.configuration.properties);
   assert.deepEqual(
     valuesUnder("Settings"),
-    Object.fromEntries(settings.map(([name, setting]) => [name, setting.default === "" ? "empty" : `\`${setting.default}\``])),
+    Object.fromEntries(
+      settings.map(([name, setting]) => [name, setting.default === "" ? "empty" : `\`${setting.default}\``]),
+    ),
   );
 });
 
@@ -37,7 +39,7 @@ test("the README lists exactly the editor defaults that the extension changes, w
 });
 
 test("the README shows the setting that turns on formatting on save, for PCM files only", () => {
-  const blocks = [...readme.matchAll(/^ *```json\r?\n([^]*?)^ *```/gm)].map((match) => JSON.parse(`{${match[1]}}`));
+  const blocks = [...readme.matchAll(/^ *```json\r?\n([\s\S]*?)^ *```/gm)].map((match) => JSON.parse(`{${match[1]}}`));
   assert.ok(blocks.some((settings) => settings["[pcm]"]?.["editor.formatOnSave"] === true));
   assert.ok(blocks.every((settings) => !("editor.formatOnSave" in settings)));
 });

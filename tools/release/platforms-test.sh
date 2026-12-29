@@ -46,14 +46,14 @@ runner_faults() {
         /(windows|macos|ubuntu)-([0-9]|latest)/ {
             want = job == "pygments:" ? "ubuntu-24.04" : "ubuntu-latest"
             if ($0 != "    runs-on: " want) print FILENAME ":" job $0
-        }' *.yml)
+        }' ./*.yml | sed 's|^\./||')
 }
 workflows="$here/../../.github/workflows"
 check "no workflow lists runners itself" "" "$(runner_faults "$workflows")"
 # with_runner FILE JOB LABEL: the faults once JOB of the workflow FILE names LABEL.
 with_runner() {
     rm -rf "$tmp/workflows"
-    cp -r "$workflows" "$tmp/workflows"
+    cp -R "$workflows" "$tmp/workflows"
     sed -i "/^  $2:\$/,/^    runs-on:/s/^    runs-on:.*/    runs-on: $3/" "$tmp/workflows/$1"
     runner_faults "$tmp/workflows"
 }
@@ -92,7 +92,7 @@ check "the Python versions of the workflows match" "" "$(python_fault "$workflow
 # with_python FILE...: the fault once the matrix of each workflow FILE has 3.99 as its newest.
 with_python() {
     rm -rf "$tmp/workflows"
-    cp -r "$workflows" "$tmp/workflows"
+    cp -R "$workflows" "$tmp/workflows"
     for file in "$@"; do
         sed -i 's/^\(        python: \["3.9", \)".*"\]$/\1"3.99"]/' "$tmp/workflows/$file"
     done

@@ -39,7 +39,10 @@ function drawnCharacters(html) {
       characters.push(...Array.from(node.textContent, (character) => ({ character, style: inherited })));
       return;
     }
-    const own = (node.getAttribute("style") ?? "").split(";").filter(Boolean).map((rule) => rule.split(":"));
+    const own = (node.getAttribute("style") ?? "")
+      .split(";")
+      .filter(Boolean)
+      .map((rule) => rule.split(":"));
     const style = { ...inherited, ...Object.fromEntries(own) };
     node.childNodes.forEach((child) => walk(child, style));
   };
@@ -69,7 +72,9 @@ test("every character of the shared samples has the colour of its class, light a
         style["--shiki-dark-text-decoration"] ?? "none",
       ];
       if (got.join() !== want.join()) {
-        differences.push(`${sample.name}, character ${i + 1}, ${JSON.stringify(character)} (${classes[i]}): ${got}, want ${want}`);
+        differences.push(
+          `${sample.name}, character ${i + 1}, ${JSON.stringify(character)} (${classes[i]}): ${got}, want ${want}`,
+        );
       }
     });
   }
@@ -87,8 +92,14 @@ test("the script on a page keeps its text, however Hugo escapes it", (t) => {
   const folder = mkdtempSync(path.join(tmpdir(), "pages-"));
   t.after(() => rmSync(folder, { recursive: true }));
   const file = path.join(folder, "index.html");
-  writeFileSync(file, '<p>a</p><pre><code class="language-pcm">a = &quot;&lt;&#34; &#43; &#x27;&amp;lt;\r\nb\r\n</code></pre><pre><code>$&amp;</code></pre>');
+  writeFileSync(
+    file,
+    '<p>a</p><pre><code class="language-pcm">a = &quot;&lt;&#34; &#43; &#x27;&amp;lt;\r\nb\r\n</code></pre><pre><code>$&amp;</code></pre>',
+  );
   colourPages(folder);
   const blocks = [...parseHTML(readFileSync(file, "utf8")).document.querySelectorAll("pre")];
-  assert.deepEqual(blocks.map((block) => block.textContent), [`a = "<" + '&lt;\nb`, "$&"]);
+  assert.deepEqual(
+    blocks.map((block) => block.textContent),
+    [`a = "<" + '&lt;\nb`, "$&"],
+  );
 });

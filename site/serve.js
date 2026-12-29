@@ -20,7 +20,10 @@ const types = {
 /** Serves a folder and returns its address and a function that stops the server. Port 0 is any free one. */
 export async function serve(folder, port = 0) {
   const server = createServer(async (request, response) => {
-    const { status, headers, body } = await answer(folder, request.url).catch(() => ({ status: 404, body: "Not found" }));
+    const { status, headers, body } = await answer(folder, request.url).catch(() => ({
+      status: 404,
+      body: "Not found",
+    }));
     response.writeHead(status, headers).end(body);
   });
   await new Promise((resolve, reject) => server.once("error", reject).listen(port, "127.0.0.1", resolve));

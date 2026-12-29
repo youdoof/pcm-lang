@@ -24,6 +24,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # `make ratchet` compares with origin/master.
+          fetch-depth: 0
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
@@ -31,6 +34,21 @@ jobs:
 
       - name: Verify
         run: make verify
+
+  # The linters of every language, and the format of the ones gofmt does not cover.
+  lint:
+    name: check-lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+
+      - name: Lint
+        run: make check-lint
 
   # The VS Code extension: its types, its tests and the shared highlighting
   # samples. Always runs, because the extension reads the vocabulary pages and

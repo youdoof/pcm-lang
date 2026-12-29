@@ -3,6 +3,7 @@
 import unittest
 
 from pygments.styles import get_style_by_name
+
 from palette import PALETTE, STYLES
 from test_lexer import CLASS_OF_TYPE
 
@@ -30,9 +31,7 @@ class Palette(unittest.TestCase):
     def test_each_style_has_the_background_of_the_palette(self):
         for name, colours in STYLES.items():
             with self.subTest(name):
-                self.assertEqual(
-                    get_style_by_name(name).background_color.upper(), PALETTE["background"][colours]
-                )
+                self.assertEqual(get_style_by_name(name).background_color.upper(), PALETTE["background"][colours])
 
 
 if __name__ == "__main__":

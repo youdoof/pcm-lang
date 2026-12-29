@@ -24,7 +24,13 @@ test("a folder's address without its slash leads to the page", async () => {
 });
 
 test("everything else is not found", async () => {
-  for (const address of ["/", "/pcm-lang/none/", "/pcm-lang/%2e%2e/package.json", "/pcm-lang/..%2fpackage.json", "/pcm-lang/%"]) {
+  for (const address of [
+    "/",
+    "/pcm-lang/none/",
+    "/pcm-lang/%2e%2e/package.json",
+    "/pcm-lang/..%2fpackage.json",
+    "/pcm-lang/%",
+  ]) {
     assert.equal((await fetch(new URL(address, url))).status, 404, address);
   }
 });

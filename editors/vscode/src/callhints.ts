@@ -4,9 +4,7 @@ import { vocabulary } from "./vocabulary";
 
 /** Shows the documented call forms while the cursor is inside the brackets of a function call. */
 export function showCallHints(context: vscode.ExtensionContext): void {
-  context.subscriptions.push(
-    vscode.languages.registerSignatureHelpProvider("pcm", { provideSignatureHelp }, "(", ","),
-  );
+  context.subscriptions.push(vscode.languages.registerSignatureHelpProvider("pcm", { provideSignatureHelp }, "(", ","));
 }
 
 const functions = new Map(vocabulary.functions.map((builtIn) => [builtIn.name, builtIn]));

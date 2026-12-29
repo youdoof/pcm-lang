@@ -176,7 +176,10 @@ test("the underline covers the code, or the whole line when there is none", asyn
   showFindings(editor.context(extensionFolder));
   const text = `\t${says(1).trimEnd()} \t// comment // more\n  // only a comment\n\n`;
   const document = editor.open(untitled("underline"), text + says(2) + says(3) + says(99));
-  await editor.shows(document, [1, 2, 3, 7].map((line) => `${line} error zero-step`));
+  await editor.shows(
+    document,
+    [1, 2, 3, 7].map((line) => `${line} error zero-step`),
+  );
   assert.deepEqual(editor.problems(document), [
     "1:1-49 Made up.",
     "2:2-19 Made up.",

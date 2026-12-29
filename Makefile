@@ -1,9 +1,10 @@
-.PHONY: verify check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode check-pygments check-site serve-site vsix notepadpp-zip pygments-wheel premerge tag-ready
+.PHONY: verify ratchet check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-lint fix-lint check-vscode check-pygments check-site serve-site vsix notepadpp-zip pygments-wheel premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
 # It needs Go only; the VS Code extension, the Pygments lexer and the docs site
-# have checks of their own: check-vscode, check-pygments and check-site.
-verify: check-fmt check-docs check-scripts vet build test cover corpus release-smoke
+# have checks of their own: check-vscode, check-pygments and check-site. So do the
+# linters: check-lint.
+verify: check-fmt ratchet check-docs check-scripts vet build test cover corpus release-smoke
 
 # with-tools: shell text that builds pcm-lint and pcm-fmt into a fresh temp
 # directory, runs $(1) with $$pcm_lint and $$pcm_fmt set to their paths,
@@ -50,26 +51,26 @@ build:
 test:
 	go test -count=1 ./...
 
-# Statement-coverage floors for the in-package table tests of internal/lint
-# and internal/format. The CLI fixture suites in cmd/ stay the contract layer;
-# this gate catches drift in the unit suites (floors 99.7% and 100%, where the
-# suites are now: raise a floor as coverage grows, never lower it to make a
-# change pass).
+# Statement-coverage floors for the unit tests, one package a line in
+# tools/ratchet/coverage-floors.txt. The CLI fixture suites in cmd/ stay the
+# contract layer; this gate catches drift in the unit suites. Raise a floor as
+# coverage grows; `make ratchet` fails when one is lowered.
+floors = tools/ratchet/coverage-floors.txt
 cover:
-	@go test -count=1 -coverprofile=cover.out ./internal/lint || { rm -f cover.out; exit 1; }
-	@total=$$(go tool cover -func=cover.out | awk '/^total:/ {sub(/%/,"",$$3); print $$3}'); \
-	rm -f cover.out; \
-	echo "internal/lint statement coverage: $${total}%"; \
-	if awk -v t="$$total" 'BEGIN { exit !(t + 0 < 99.7) }'; then \
-		echo "FAIL: internal/lint coverage below the 99.7% floor."; \
-		exit 1; \
-	fi
-	@out=$$(go test -count=1 -cover ./internal/format) || { echo "$$out"; exit 1; }; \
-	echo "$$out"; \
-	case "$$out" in \
-	*"coverage: 100.0% of statements"*) ;; \
-	*) echo "FAIL: internal/format coverage below the 100% floor."; exit 1;; \
-	esac
+	@out=$$(go test -count=1 -cover $$(awk '!/^#/ && NF {print "./" $$1}' $(floors))) || { echo "$$out"; exit 1; }; \
+	echo "$$out" | awk ' \
+		NR == FNR { if ($$0 !~ /^#/ && NF) floor["pcm-lang/" $$1] = $$2; next } \
+		match($$0, /coverage: [0-9.]+%/) { got[$$2] = substr($$0, RSTART + 10, RLENGTH - 11) } \
+		END { for (p in floor) { \
+			if (!(p in got) || got[p] + 0 < floor[p] + 0) { bad = 1; printf "FAIL: %s has %s%% statement coverage, below its floor of %s%%. Add tests.\n", p, got[p], floor[p] } \
+			else printf "%s statement coverage: %s%% (floor %s%%)\n", p, got[p], floor[p] } \
+			exit bad }' $(floors) -
+
+# Fail when a gate is looser than on origin/master: a lower floor, a gate gone
+# from verify or CI, a strict option off, a new suppression or skipped test. The
+# comment at the top of cmd/ratchetcheck/main.go says how to loosen one on purpose.
+ratchet:
+	@go run ./cmd/ratchetcheck
 
 # Run the built binary over the committed lint-only fragments (tools/corpus/)
 # and fail on any unexpected or missing finding. Each fragment pins its own
@@ -134,6 +135,15 @@ check-pygments:
 	"$$python" -m pip install --quiet --force-reinstall --no-build-isolation --no-deps ./lexers/pygments && \
 	"$$python" -m pip check && \
 	"$$python" -m unittest discover -s lexers/pygments/tests
+
+# Lint Go, shell, Python, TypeScript, JavaScript and CSS, and check the format of
+# all but Go and shell. tools/lint/tool.sh downloads each pinned linter once. Needs
+# the network and Linux amd64, so it is not part of `make verify`. Run it after a
+# change to code in any of these languages; `make fix-lint` writes the safe fixes.
+check-lint:
+	@tools/lint/check.sh
+fix-lint:
+	@tools/lint/check.sh --fix
 
 # Build the docs site into site/public/ and test the result: Hugo, then the
 # colours of PCM code. site/hugo.sh downloads the pinned Hugo once, and the npm

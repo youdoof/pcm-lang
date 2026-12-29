@@ -23,7 +23,9 @@ async function find(text, count = 1) {
 }
 
 test("the exact name of each function finds its page first", async () => {
-  const names = vocabularyRows().filter(hasOwnPage).map((row) => row.Name);
+  const names = vocabularyRows()
+    .filter(hasOwnPage)
+    .map((row) => row.Name);
   assert.ok(names.length >= 209, `${names.length} names`);
   const wrong = [];
   for (const name of names) {
@@ -49,7 +51,9 @@ test("the text of every page is searched, but not what frames it or stands on ma
     pageAddresses().filter((address) => address !== ""), // the front page only leads to others
   );
   const fixed = [
-    ...["nav.menu", ".describes", ".notation"].map((part) => textOf(readPage("reference/functions/instr/").querySelector(part))),
+    ...["nav.menu", ".describes", ".notation"].map((part) =>
+      textOf(readPage("reference/functions/instr/").querySelector(part)),
+    ),
     textOf(readPage("tools/pcm-fmt/").querySelector(".development-version")),
     textOf(readPage("examples/if-missing-endif/").querySelector(".download")),
     textOf(readPage("about/").querySelector("nav.contents")),

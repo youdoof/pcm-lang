@@ -48,7 +48,8 @@ let grammar: Promise<textmate.IGrammar> | undefined;
 
 /** Returns the token class the grammar gives each character of each line. */
 export async function classesOf(lines: string[]): Promise<string[][]> {
-  const pcm = await (grammar ??= loadGrammar());
+  grammar ??= loadGrammar();
+  const pcm = await grammar;
   let state = textmate.INITIAL;
   return lines.map((line) => {
     const result = pcm.tokenizeLine(line, state);
@@ -57,7 +58,12 @@ export async function classesOf(lines: string[]): Promise<string[][]> {
     for (const token of result.tokens) {
       const scopes = token.scopes.slice(1).join(" ");
       const name = classOfScopes.get(scopes) ?? `unknown scopes "${scopes}"`;
-      classes.push(...line.slice(token.startIndex, token.endIndex).split("").map(() => name));
+      classes.push(
+        ...line
+          .slice(token.startIndex, token.endIndex)
+          .split("")
+          .map(() => name),
+      );
     }
     return classes;
   });

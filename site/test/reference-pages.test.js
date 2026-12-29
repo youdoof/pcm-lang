@@ -35,7 +35,11 @@ test("every file in docs/reference/ is a page, and stays plain GitHub Markdown",
   const own = pageAddresses().filter((address) => /^reference\/([^/]+\/)?$/.test(address));
   assert.deepEqual(own, Object.keys(headings).sort());
   for (const file of files) {
-    assert.match(readFileSync(path.join(folder, file), "utf8"), /^# /, `${file} starts with its title, not with front matter`);
+    assert.match(
+      readFileSync(path.join(folder, file), "utf8"),
+      /^# /,
+      `${file} starts with its title, not with front matter`,
+    );
   }
 });
 

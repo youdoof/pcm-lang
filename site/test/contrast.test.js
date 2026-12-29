@@ -5,7 +5,13 @@ import * as path from "node:path";
 import { test } from "node:test";
 import { publicDir } from "./support/site.js";
 
-const css = readFileSync(path.join(publicDir, readdirSync(publicDir).find((file) => /^site\..*\.css$/.test(file))), "utf8");
+const css = readFileSync(
+  path.join(
+    publicDir,
+    readdirSync(publicDir).find((file) => /^site\..*\.css$/.test(file)),
+  ),
+  "utf8",
+);
 
 /** Returns the light and the dark value of a colour variable. */
 function colour(name) {
@@ -16,7 +22,9 @@ function colour(name) {
 /** Returns the contrast of two colours as WCAG defines it. */
 function contrast(a, b) {
   const luminance = (hex) => {
-    const [r, g, bl] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    const [r, g, bl] = [1, 3, 5]
+      .map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
   };
   const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
@@ -36,6 +44,8 @@ test("text and links reach 4.5:1 on the page and on a panel, light and dark", ()
 });
 
 test("no other text colour is set outside the variables", () => {
-  const other = [...css.matchAll(/(?<![-\w])color:\s*([^;}]+)/g)].map(([, value]) => value.trim()).filter((value) => !/^var\(--(text|quiet|link)\)$|^inherit$|--shiki/.test(value));
+  const other = [...css.matchAll(/(?<![-\w])color:\s*([^;}]+)/g)]
+    .map(([, value]) => value.trim())
+    .filter((value) => !/^var\(--(text|quiet|link)\)$|^inherit$|--shiki/.test(value));
   assert.deepEqual(other, []);
 });

@@ -40,5 +40,7 @@ test("a listed shortfall passes, and only that one", () => {
 
 test("a listed shortfall that no longer happens fails", () => {
   const shortfall = { sample: "s", line: 1, column: 3, got: "operator" };
-  assert.deepEqual(compareClasses(sample, [label], [shortfall]), ["s:1:3: the listed shortfall to operator no longer happens"]);
+  assert.deepEqual(compareClasses(sample, [label], [shortfall]), [
+    "s:1:3: the listed shortfall to operator no longer happens",
+  ]);
 });

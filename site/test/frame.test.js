@@ -7,7 +7,8 @@ import { test } from "node:test";
 import { pageAddresses, publicDir, readPage, repoDir, textOf } from "./support/site.js";
 
 const pages = pageAddresses().map((address) => [address, readPage(address)]);
-const linkNamed = (page, name) => [...page.querySelectorAll("a")].find((link) => textOf(link) === name)?.getAttribute("href");
+const linkNamed = (page, name) =>
+  [...page.querySelectorAll("a")].find((link) => textOf(link) === name)?.getAttribute("href");
 
 test("every page names the site and says what it is for", () => {
   for (const [address, page] of pages) {
@@ -33,7 +34,10 @@ test("a mistake is reported in the form for the Reference or site, with the page
   for (const [address, page] of pages) {
     const link = new URL(linkNamed(page.querySelector(".site-footer"), "Report a mistake"));
     assert.equal(link.origin + link.pathname, "https://github.com/youdoof/pcm-lang/issues/new", address);
-    assert.deepEqual(Object.fromEntries(link.searchParams), { template: "mistake.yml", page: `https://youdoof.github.io/pcm-lang/${address}` });
+    assert.deepEqual(Object.fromEntries(link.searchParams), {
+      template: "mistake.yml",
+      page: `https://youdoof.github.io/pcm-lang/${address}`,
+    });
   }
 });
 
@@ -52,8 +56,13 @@ test("a page's source on GitHub is the file to change", () => {
 
 test("a link preview shows the page's own title and description, and the one image", () => {
   for (const [address, page] of pages) {
-    const meta = (name) => page.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.getAttribute("content");
-    assert.equal(meta("og:title"), textOf(page.querySelector("title")).replace(/ - PCM Language Reference$/, ""), address);
+    const meta = (name) =>
+      page.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.getAttribute("content");
+    assert.equal(
+      meta("og:title"),
+      textOf(page.querySelector("title")).replace(/ - PCM Language Reference$/, ""),
+      address,
+    );
     assert.equal(meta("og:url"), `https://youdoof.github.io/pcm-lang/${address}`);
     assert.equal(meta("og:site_name"), "PCM Language Reference");
     assert.equal(meta("twitter:card"), "summary_large_image");
@@ -88,7 +97,9 @@ test("a reader without a mouse can skip the menu", () => {
 test("on a narrow screen a button opens the menu, and one the contents list, without JavaScript", () => {
   for (const [address, page] of pages) {
     const opens = (name) => {
-      const button = [...page.querySelectorAll("button[popovertarget]")].find((candidate) => textOf(candidate) === name);
+      const button = [...page.querySelectorAll("button[popovertarget]")].find(
+        (candidate) => textOf(candidate) === name,
+      );
       return button && page.getElementById(button.getAttribute("popovertarget"));
     };
     assert.ok(opens("Menu").matches("nav.menu[popover]"), address);
@@ -116,6 +127,8 @@ test("a page loads nothing from another site and sets no cookie", () => {
 });
 
 test("an example is described by its purpose", () => {
-  const description = readPage("examples/if-missing-endif/").querySelector('meta[name="description"]').getAttribute("content");
+  const description = readPage("examples/if-missing-endif/")
+    .querySelector('meta[name="description"]')
+    .getAttribute("content");
   assert.match(description, /^Show what the companion records for a missing endif /);
 });
