@@ -25,7 +25,7 @@ class Palette(unittest.TestCase):
                     want = PALETTE["classes"][class_name]
                     got = style.style_for_token(token_type)
                     self.assertEqual("#" + str(got["color"]).upper(), want[colours])
-                    self.assertEqual(got["underline"], class_name == "internal-function")
+                    self.assertEqual(got["underline"], class_name == "undocumented-function")
                     self.assertFalse(got["bold"] or got["italic"] or got["bgcolor"] or got["border"])
 
     def test_each_style_has_the_background_of_the_palette(self) -> None:

@@ -26,20 +26,20 @@ func TestPaletteHoldsTheAgreedColours(t *testing.T) {
 		t.Errorf("background = %v, want %v", palette.Background, want)
 	}
 	want := map[Class]Style{
-		"plain":             {Colours: Colours{"#000000", "#D4D4D4"}},
-		"number":            {Colours: Colours{"#000000", "#D4D4D4"}},
-		"comment":           {Colours: Colours{"#5D5DFF", "#8080FF"}},
-		"string":            {Colours: Colours{"#CE00CE", "#FF70FF"}},
-		"loop-keyword":      {Colours: Colours{"#9F20DF", "#C77DF2"}},
-		"condition-keyword": {Colours: Colours{"#B65B00", "#FF9933"}},
-		"word-operator":     {Colours: Colours{"#B65B00", "#FF9933"}},
-		"built-in-value":    {Colours: Colours{"#B65B00", "#FF9933"}},
-		"operator":          {Colours: Colours{"#757575", "#A0A0A0"}},
-		"built-in-function": {Colours: Colours{"#0000FF", "#4DB8FF"}},
-		"internal-function": {Colours: Colours{"#D00000", "#FF6464"}, Underline: true},
-		"parameter":         {Colours: Colours{"#008000", "#5CC45C"}},
-		"jump-label":        {Colours: Colours{"#008000", "#5CC45C"}},
-		"attribute":         {Colours: Colours{"#806600", "#E2CF5A"}},
+		"plain":                 {Colours: Colours{"#000000", "#D4D4D4"}},
+		"number":                {Colours: Colours{"#000000", "#D4D4D4"}},
+		"comment":               {Colours: Colours{"#5D5DFF", "#8080FF"}},
+		"string":                {Colours: Colours{"#CE00CE", "#FF70FF"}},
+		"loop-keyword":          {Colours: Colours{"#9F20DF", "#C77DF2"}},
+		"condition-keyword":     {Colours: Colours{"#B65B00", "#FF9933"}},
+		"word-operator":         {Colours: Colours{"#B65B00", "#FF9933"}},
+		"built-in-value":        {Colours: Colours{"#B65B00", "#FF9933"}},
+		"operator":              {Colours: Colours{"#757575", "#A0A0A0"}},
+		"built-in-function":     {Colours: Colours{"#0000FF", "#4DB8FF"}},
+		"undocumented-function": {Colours: Colours{"#D00000", "#FF6464"}, Underline: true},
+		"parameter":             {Colours: Colours{"#008000", "#5CC45C"}},
+		"jump-label":            {Colours: Colours{"#008000", "#5CC45C"}},
+		"attribute":             {Colours: Colours{"#806600", "#E2CF5A"}},
 	}
 	for class, style := range want {
 		if got := palette.Classes[class]; got != style {

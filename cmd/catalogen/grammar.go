@@ -44,10 +44,10 @@ var scopes = map[highlight.Class]string{
 	highlight.BuiltInFunction:  "support.function.pcm",
 	// Two scopes: a theme that styles deprecated names marks these, and any
 	// other falls back to its function colour.
-	highlight.InternalFunction: "support.function.internal.pcm invalid.deprecated.pcm",
-	highlight.Attribute:        "variable.other.property.pcm",
-	highlight.Parameter:        "variable.other.readwrite.pcm",
-	highlight.JumpLabel:        "entity.name.label.pcm",
+	highlight.UndocumentedFunction: "support.function.undocumented.pcm invalid.deprecated.pcm",
+	highlight.Attribute:            "variable.other.property.pcm",
+	highlight.Parameter:            "variable.other.readwrite.pcm",
+	highlight.JumpLabel:            "entity.name.label.pcm",
 }
 
 // The characters of a name, as the linter's lexer reads them: every character
@@ -92,7 +92,7 @@ func renderGrammar(p pages) ([]byte, error) {
 			listed("Word operator", highlight.WordOperator, "", nameEnd),
 			listed("Built-in value", highlight.BuiltInValue, "", nameEnd),
 			listed("Built-in function, only directly before a parenthesis", highlight.BuiltInFunction, "", `(?=\()`),
-			listed("Internal function, only directly before a parenthesis", highlight.InternalFunction, "", `(?=\()`),
+			listed("Undocumented function, only directly before a parenthesis", highlight.UndocumentedFunction, "", `(?=\()`),
 			{Comment: "Parameter: every other name", Name: scopes[highlight.Parameter], Match: name},
 			listed("Operator", highlight.Operator, "", ""),
 		},

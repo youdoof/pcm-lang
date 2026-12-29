@@ -33,7 +33,7 @@ Each starts with the line `// highlighting sample: not a runnable PCM script.`
 | `conditions` | condition keywords |
 | `casing` | only the documented spelling has a class |
 | `functions` | a function name counts only directly before `(` |
-| `internal-functions` | internal functions, and the names that look like them |
+| `undocumented-functions` | undocumented functions, and the names that look like them |
 | `attributes` | names after a dot, listed or not |
 | `labels` | jump labels, which are optional, and lines that are none |
 | `plain` | brackets, commas, a misspelt word, an empty line |

@@ -24,7 +24,7 @@ var functionGroups = map[string]bool{
 	"CAD":                         true,
 	"Edit":                        true,
 	"Service":                     true,
-	"DMIS":                        true,
+	vocabulary.DMISSection:        true,
 	vocabulary.PrivateSection:     true,
 	vocabulary.InternalSection:    true,
 }

@@ -12,7 +12,7 @@
     "built-in-value": { "light": "#B65B00", "dark": "#FF9933" },
     "operator": { "light": "#757575", "dark": "#A0A0A0" },
     "built-in-function": { "light": "#0000FF", "dark": "#4DB8FF" },
-    "internal-function": { "light": "#D00000", "dark": "#FF6464", "underline": true },
+    "undocumented-function": { "light": "#D00000", "dark": "#FF6464", "underline": true },
     "parameter": { "light": "#008000", "dark": "#5CC45C" },
     "jump-label": { "light": "#008000", "dark": "#5CC45C" },
     "attribute": { "light": "#806600", "dark": "#E2CF5A" }
