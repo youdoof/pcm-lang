@@ -65,7 +65,7 @@ func TestParsePage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantEntries := []entry{{"abs", "familyMath"}, {"sin", "familyMath"}, {"for_next", "familyControlFlow"}, {"not", "familyOperator"}}
+	wantEntries := []entry{{name: "abs"}, {name: "sin"}, {name: "for_next", block: true}, {name: "not"}}
 	if len(entries) != len(wantEntries) {
 		t.Fatalf("entries = %v, want %v", entries, wantEntries)
 	}
@@ -125,11 +125,11 @@ func TestParsePageRejects(t *testing.T) {
 		want string
 	}{
 		{"an unknown section", cf + "\n## Quantum functions\n\n" + header + row("qbit"),
-			`name "qbit" sits in section "Quantum functions", which maps to no family`},
+			`name "qbit" sits in section "Quantum functions", which is no known group`},
 		{"a row before any section", header + row("abs") + "\n" + cf,
-			`name "abs" sits in section "", which maps to no family`},
+			`name "abs" sits in section "", which is no known group`},
 		{"a row in a prose section", "## Counts\n\n" + header + row("abs") + "\n" + cf,
-			`name "abs" sits in section "Counts", which maps to no family`},
+			`name "abs" sits in section "Counts", which is no known group`},
 		{"a name listed twice", cf + "\n" + math + row("abs") + row("abs"),
 			`name "abs" is listed twice`},
 		{"an outside-the-tables row the page lost", math + row("abs") + row("and") + row("or"),
@@ -241,7 +241,7 @@ func TestListsAreSortedByName(t *testing.T) {
 		name      string
 		got, want []string
 	}{
-		{"the linter's catalog", names(catalog, `\{"(\w+)", `), []string{"asc", "getActual", "getactual", "measure", "not", "val"}},
+		{"the linter's catalog", names(catalog, `\{name: "(\w+)"`), []string{"asc", "getActual", "getactual", "measure", "not", "val"}},
 		{"the names outside the tables", names(outside, `"(\w+)"`), []string{"and", "defineCFAttribute", "or"}},
 		{"the completion data", names(completionFunctions, `"name": "(\w+)"`), documented},
 		{"the site's function data", names(render(renderSiteFunctions), `"name": "(\w+)"`), documented},
