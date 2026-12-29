@@ -3,7 +3,7 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
-import { hasOwnPage, isStatementWord, vocabularyRows } from "./support/vocabulary.js";
+import { groupTexts, hasOwnPage, isStatementWord, plainText, vocabularyRows } from "./support/vocabulary.js";
 
 const rows = vocabularyRows();
 const list = readPage("reference/functions/").querySelector("main");
@@ -49,6 +49,34 @@ test("the manual's section name stands in smaller text below the name of its gro
   assert.equal(textOf(below.querySelector("sub")), "In the manual: “Character string functions in PCM”");
 });
 
+test("each group has the text of the functions page below its heading", () => {
+  const expected = groupTexts();
+  assert.equal(expected.length, 18);
+  const headings = [...list.querySelectorAll("h2, h3")].filter((heading) =>
+    expected.some(([group]) => group === textOf(heading)),
+  );
+  const texts = headings.map((heading) => {
+    const text = [];
+    for (let next = heading.nextElementSibling; next?.localName === "p"; next = next.nextElementSibling) {
+      text.push(textOf(next));
+    }
+    return [textOf(heading), text.join(" ")];
+  });
+  assert.deepEqual(texts, expected);
+});
+
+test("the page explains how to read the list, without the counts and what concerns the source tables alone", () => {
+  const explanations = [...list.querySelectorAll("h2")].map(textOf).filter((h2) => !listed.some((r) => r.group === h2));
+  assert.deepEqual(explanations, [
+    "How to read Call, Description, and Notes",
+    "The groups",
+    "Not in the Editor’s List",
+    "Provenance",
+    "Evidence statuses",
+  ]);
+  assert.doesNotMatch(textOf(list), /cmd\/catalogen|make generate|rows are unprobed\./);
+});
+
 test("each name leads to its own page, or to the page that describes it", () => {
   for (const [i, row] of rows.entries()) {
     const link = hasOwnPage(row) ? `/pcm-lang/reference/functions/${row.Name.toLowerCase()}/` : undefined;
@@ -84,6 +112,11 @@ test("each row has the badge of its evidence, with the explanation", () => {
 });
 
 test("a row describes its function, and a name without a page of its own keeps its notes", () => {
+  assert.equal(listed.length, 342);
+  for (const [i, row] of rows.entries()) {
+    const text = hasOwnPage(row) ? row.Description : row.Notes;
+    assert.equal(textOf(listed[i].description), text === "—" ? "" : plainText(text), row.Name);
+  }
   assert.equal(textOf(rowOf("inStr").description), "Position of the first match of one text in another.");
   assert.match(textOf(rowOf("sqared").description), /^The build has it only in the DMIS preprocessor’s tables\./);
   assert.match(

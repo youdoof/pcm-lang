@@ -13,21 +13,41 @@ import (
 	"pcm-lang/tools/highlight"
 )
 
-// siteFunctions is what the docs site shows of the functions page. The layouts
-// in site/layouts/function/ and site/layouts/reference/functions/ read it.
+// siteFunctions is what the docs site shows of the functions page. The layout
+// in site/layouts/function/ and the shortcode functions-list.html read it.
 type siteFunctions struct {
 	Comment   string         `json:"information_for_contributors"`
 	Functions []siteFunction `json:"functions"`
-	// Elsewhere leads each name that is no function to the page that describes
-	// it: a repo path, with an anchor if need be.
-	Elsewhere map[string]string `json:"described_elsewhere"`
+	Groups    []siteGroup    `json:"groups"` // the list of all functions, in its order
 }
 
-// describedElsewhere is the page that describes each kind of name that is no
-// function.
+// siteGroup is a group of the list of all functions. A group with smaller
+// groups below it has no names of its own.
+type siteGroup struct {
+	Name  string     `json:"name"`
+	Level int        `json:"level"` // of its heading
+	Text  string     `json:"text"`  // Markdown; its links are relative to docs/reference/
+	Names []siteName `json:"names"`
+}
+
+// siteName is one name in the list of all functions.
+type siteName struct {
+	Name string `json:"name"`
+	// The description of a function with a page of its own, the notes of any
+	// other name. Markdown; its links are relative to docs/reference/.
+	Text string `json:"text"`
+	// Where the description of a name that a page describes comes from: the
+	// "manual", the "run", or that "page" itself. The note of the badge says so.
+	From   string            `json:"description_from"`
+	Status vocabulary.Status `json:"status"`
+	Page   string            `json:"page"` // the site's path of the page the name leads to, with an anchor if need be
+}
+
+// describedElsewhere is the page of the site that describes each kind of name
+// that is no function.
 var describedElsewhere = map[vocabulary.FunctionKind]string{
-	vocabulary.WordOperator: "docs/reference/keywords.md#operators",
-	vocabulary.BlockName:    "docs/reference/control-flow.md",
+	vocabulary.WordOperator: "/reference/keywords#operators",
+	vocabulary.BlockName:    "/reference/control-flow",
 }
 
 // siteFunction is one function that has a page of its own on the site.
@@ -49,10 +69,25 @@ func hasSitePage(f vocabulary.Function) bool {
 	return describedElsewhere[f.Kind] == "" && f.Status != vocabulary.NeitherLabel
 }
 
-// renderSiteFunctions returns the data of the site's function pages,
-// sorted by name.
+// listedName returns what the list of all functions shows of a name.
+func listedName(f vocabulary.Function) siteName {
+	name := siteName{Name: f.Name, Text: f.Notes, Status: f.Status}
+	switch {
+	case describedElsewhere[f.Kind] != "":
+		name.From, name.Page = "page", describedElsewhere[f.Kind]
+	case hasSitePage(f):
+		name.Text, name.From, name.Page = f.Description, "manual", "/reference/functions/"+f.Name
+		if f.Citation == "" {
+			name.From = "run"
+		}
+	}
+	return name
+}
+
+// renderSiteFunctions returns the data of the site's function pages, sorted by
+// name, and of its list of all functions.
 func renderSiteFunctions(p pages) ([]byte, error) {
-	data := siteFunctions{Comment: generatedNote, Elsewhere: map[string]string{}}
+	data := siteFunctions{Comment: generatedNote}
 	var names []string
 	for _, f := range p.functions {
 		if hasSitePage(f) {
@@ -61,9 +96,6 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 	}
 	sections := readMore(p.topics, names, p.attributes)
 	for _, f := range p.functions {
-		if page := describedElsewhere[f.Kind]; page != "" {
-			data.Elsewhere[f.Name] = page
-		}
 		if hasSitePage(f) {
 			data.Functions = append(data.Functions, siteFunction{
 				Name:        f.Name,
@@ -76,6 +108,13 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 				ReadMore:    append([]siteSection{}, sections[f.Name]...),
 			})
 		}
+	}
+	for _, g := range p.groups {
+		names := []siteName{} // never nil, which JSON would write as null
+		for _, f := range g.functions {
+			names = append(names, listedName(f))
+		}
+		data.Groups = append(data.Groups, siteGroup{g.name, g.level, g.text, names})
 	}
 	return encodeJSON(data)
 }

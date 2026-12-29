@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -25,8 +24,7 @@ const functionsPage = "## Operators\n\n" + header +
 	"| `ran` | — | Did run. | Private | — | Observed in CALYPSO | — |\n"
 
 // The site gets every function with evidence, with what its row says. Names
-// without evidence, word operators and block names have no page; for the last
-// two it gets the page that describes them.
+// without evidence, word operators and block names have no page.
 func TestSiteFunctions(t *testing.T) {
 	functions, err := vocabulary.ParseFunctions(functionsPage)
 	if err != nil {
@@ -36,10 +34,7 @@ func TestSiteFunctions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var got struct {
-		Functions []map[string]any
-		Elsewhere map[string]string `json:"described_elsewhere"`
-	}
+	var got struct{ Functions []map[string]any }
 	if err := json.Unmarshal(content, &got); err != nil {
 		t.Fatal(err)
 	}
@@ -65,12 +60,68 @@ func TestSiteFunctions(t *testing.T) {
 	if calls, ok := got.Functions[1]["calls"].([]any); !ok || len(calls) != 0 {
 		t.Errorf("calls of a row without one = %v, want an empty list", got.Functions[1]["calls"])
 	}
-	elsewhere := map[string]string{
-		"not":      "docs/reference/keywords.md#operators",
-		"for_next": "docs/reference/control-flow.md",
+}
+
+// The list of all functions gets every name of the page in the page's order,
+// below its group: a name with a page of its own with its description, any
+// other with its notes. A heading above smaller groups is a group without names.
+func TestSiteGroups(t *testing.T) {
+	page := "# Built-in functions\n\nAn introduction.\n\n## How to read\n\nText.\n\n" +
+		"## Operators\n\n<sub>In the manual: “Logical operators”</sub>\n\nSee the [keywords](keywords.md).\n\n" + header +
+		"| `not` | — | — | Logical operator | “Logical operators” (p. 1-63) | Observed in CALYPSO | A note. |\n" +
+		"\n## String Handling\n\n" + header +
+		"| [`val`](functions/val.md) | `val(text)` | Number in a text. | String | “A section” (p. 1-65) | Documented | Not in the list. |\n" +
+		"| `asc` | — | — | String | — | Neither label | See `val`. |\n" +
+		"\n## Conditions / Loops\n\n" + header +
+		"| `for_next` | — | — | Loop | “A section” (p. 1-70) | Documented | — |\n" +
+		"\n## Not in the List\n\nNo group.\n\n### Private\n\n" + header +
+		"| `ran` | — | Did run. | Private | — | Observed in CALYPSO | — |\n" +
+		"\n## Counts\n\n| Group | Names |\n| --- | --- |\n| Operators | 1 |\n"
+	path := filepath.Join(t.TempDir(), "functions.md")
+	if err := os.WriteFile(path, []byte(strings.ReplaceAll(page, "\n", "\r\n")), 0o644); err != nil {
+		t.Fatal(err)
 	}
-	if !maps.Equal(got.Elsewhere, elsewhere) {
-		t.Errorf("described_elsewhere = %v, want %v", got.Elsewhere, elsewhere)
+	groups, err := readGroups(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	content, err := renderSiteFunctions(pages{groups: groups})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct{ Groups []siteGroup }
+	if err := json.Unmarshal(content, &got); err != nil {
+		t.Fatal(err)
+	}
+	want := []siteGroup{
+		{"Operators", 2, "<sub>In the manual: “Logical operators”</sub>\n\nSee the [keywords](keywords.md).", []siteName{
+			{"not", "A note.", "page", "Observed in CALYPSO", "/reference/keywords#operators"},
+		}},
+		{"String Handling", 2, "", []siteName{
+			{"val", "Number in a text.", "manual", "Documented", "/reference/functions/val"},
+			{"asc", "See `val`.", "", "Neither label", ""},
+		}},
+		{"Conditions / Loops", 2, "", []siteName{
+			{"for_next", "", "page", "Documented", "/reference/control-flow"},
+		}},
+		{"Not in the List", 2, "No group.", []siteName{}},
+		{"Private", 3, "", []siteName{
+			{"ran", "Did run.", "run", "Observed in CALYPSO", "/reference/functions/ran"},
+		}},
+	}
+	if !reflect.DeepEqual(got.Groups, want) {
+		t.Errorf("groups = %+v\nwant %+v", got.Groups, want)
+	}
+}
+
+// Text below the names of a group would be missing from the site.
+func TestReadGroupsTextBelowTheNames(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "functions.md")
+	if err := os.WriteFile(path, []byte("## String Handling\n\n"+header+row("asc")+"\nMore text.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readGroups(path); err == nil || !strings.Contains(err.Error(), `"String Handling" has text below its names: "More text."`) {
+		t.Errorf("err = %v, want it to name the group and the text", err)
 	}
 }
 
