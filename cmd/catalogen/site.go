@@ -49,8 +49,8 @@ func hasSitePage(f vocabulary.Function) bool {
 	return describedElsewhere[f.Kind] == "" && f.Status != vocabulary.NeitherLabel
 }
 
-// renderSiteFunctions returns the data of the site's function pages, in the
-// order of the functions page.
+// renderSiteFunctions returns the data of the site's function pages,
+// sorted by name.
 func renderSiteFunctions(p pages) ([]byte, error) {
 	data := siteFunctions{Comment: generatedNote, Elsewhere: map[string]string{}}
 	var names []string
@@ -203,7 +203,7 @@ func renderSiteThemes(p pages) ([]byte, error) {
 			if !ok {
 				continue // plain text has no scope
 			}
-			// The second scope of an internal function is for the themes of VS Code.
+			// The second scope of an undocumented function is for the themes of VS Code.
 			scope, _, _ = strings.Cut(scope, " ")
 			style := siteThemeStyle{Foreground: colour(p.palette.Classes[class].Colours)}
 			if p.palette.Classes[class].Underline {

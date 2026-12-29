@@ -27,7 +27,7 @@ export function colourPCM(script) {
     lang: "pcm",
     themes: { light, dark },
     defaultColor: false,
-    // Otherwise the space before an internal function is underlined with it.
+    // Otherwise the space before an undocumented function is underlined with it.
     mergeWhitespaces: "never",
   });
 }

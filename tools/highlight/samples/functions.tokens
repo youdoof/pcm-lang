@@ -31,18 +31,17 @@
 9	3	=	operator
 9	5	executeFunctionNamed	built-in-function
 9	26	"Twice"	string
-# A name the manual does not document is still a built-in function,
-# unless its category is Internal or Private.
-10	1	rotateCADModel	built-in-function
+# The manual does not document these two.
+10	1	rotateCADModel	undocumented-function
 10	16	90	number
 11	1	e	parameter
 11	3	=	operator
-11	5	getActualCurvePoint	built-in-function
+11	5	getActualCurvePoint	undocumented-function
 11	25	"Bore"	string
 11	33	1	number
 # An unknown name is a parameter, even when it is called.
 12	1	mysin	parameter
 12	7	3	number
-# A name listed outside the function tables is no function.
-13	1	defineCFAttribute	parameter
+# Nor this one, which the build lists outside its function tables.
+13	1	defineCFAttribute	undocumented-function
 13	19	4	number

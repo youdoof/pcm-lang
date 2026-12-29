@@ -1,8 +1,8 @@
 1	1	// highlighting sample: not a runnable PCM script.	comment
 # One name from the Internal category, one from Private.
-2	1	executeCode	internal-function
+2	1	executeCode	undocumented-function
 2	13	"x"	string
-3	1	setProbeOffset	internal-function
+3	1	setProbeOffset	undocumented-function
 3	16	1	number
 # The five names the manual documents are ordinary built-in functions.
 4	1	a	parameter
@@ -26,8 +26,8 @@
 7	13	"Size"	string
 8	1	rtPositionOffset	built-in-function
 8	18	0	number
-# An undocumented name of another category is one too.
-9	1	serviceHeader	built-in-function
+# An undocumented name of another category has the same class.
+9	1	serviceHeader	undocumented-function
 # The DMIS preprocessor's own names are parameters.
 10	1	setProbe	parameter
 10	10	1	number

@@ -19,7 +19,7 @@ func TestRenderPygmentsWords(t *testing.T) {
 		},
 		functions: []vocabulary.Function{
 			{Name: "sin", Kind: vocabulary.BuiltInFunction},
-			{Name: "halt", Kind: vocabulary.InternalFunction},
+			{Name: "halt", Kind: vocabulary.UndocumentedFunction},
 			{Name: "for_next", Kind: vocabulary.BlockName},
 		},
 		attributes: []vocabulary.Attribute{{Name: "x"}, {Name: "radius"}, {Name: "x"}},
@@ -55,7 +55,7 @@ BUILT_IN_FUNCTIONS = (
     "sin",
 )
 
-INTERNAL_FUNCTIONS = (
+UNDOCUMENTED_FUNCTIONS = (
     "halt",
 )
 
@@ -82,7 +82,7 @@ func TestRenderPygmentsColours(t *testing.T) {
 	for _, class := range highlight.Classes() {
 		p.palette.Classes[class] = highlight.Style{Colours: highlight.Colours{Light: "#000000", Dark: "#EEEEEE"}}
 	}
-	p.palette.Classes[highlight.InternalFunction] = highlight.Style{
+	p.palette.Classes[highlight.UndocumentedFunction] = highlight.Style{
 		Colours: highlight.Colours{Light: "#D00000", Dark: "#FF6464"}, Underline: true,
 	}
 	content, err := renderPygmentsColours(p)
@@ -102,9 +102,9 @@ LIGHT = {
 	}
 	light, dark, _ := strings.Cut(got, "\nDARK_BACKGROUND = \"#111111\"\n\nDARK = {\n")
 	for _, tt := range []struct{ name, part, want string }{
-		{"light", light, `    "internal-function": "#D00000 underline",`},
+		{"light", light, `    "undocumented-function": "#D00000 underline",`},
 		{"light", light, `    "loop-keyword": "#000000",`},
-		{"dark", dark, `    "internal-function": "#FF6464 underline",`},
+		{"dark", dark, `    "undocumented-function": "#FF6464 underline",`},
 		{"dark", dark, `    "loop-keyword": "#EEEEEE",`},
 	} {
 		if !strings.Contains(tt.part, tt.want+"\n") {

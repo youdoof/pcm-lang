@@ -26,6 +26,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 
 	"pcm-lang/internal/vocabulary"
 	"pcm-lang/tools/highlight"
@@ -56,7 +58,7 @@ var outputs = []output{
 // pages is what the vocabulary pages, the linter guide and the palette say, read
 // and checked.
 type pages struct {
-	functions  []vocabulary.Function
+	functions  []vocabulary.Function // sorted by name
 	keywords   vocabulary.Keywords
 	attributes []vocabulary.Attribute
 	entries    []entry   // the rows of the linter's catalog
@@ -105,13 +107,16 @@ func checkOverlap(keywords vocabulary.Keywords, functions []vocabulary.Function)
 	return nil
 }
 
-// readPages reads the three pages and checks them, alone and together.
+// readPages reads the three pages and checks them, alone and together. It sorts
+// the functions by name, so that no generated file depends on where a row
+// stands on the functions page.
 func readPages(functionsPath, keywordsPath, attributesPath string) (pages, error) {
 	var p pages
 	var err error
 	if p.functions, err = vocabulary.ReadFunctions(functionsPath); err != nil {
 		return pages{}, err
 	}
+	slices.SortStableFunc(p.functions, func(a, b vocabulary.Function) int { return strings.Compare(a.Name, b.Name) })
 	if p.entries, p.outside, err = catalogRows(p.functions); err != nil {
 		return pages{}, fmt.Errorf("%s: %w", functionsPath, err)
 	}

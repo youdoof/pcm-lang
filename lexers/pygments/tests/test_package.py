@@ -138,24 +138,26 @@ class CommandLine(unittest.TestCase):
                 with self.subTest(style):
                     options = f"style={style},noclasses=True"
                     got = pygmentize("-l", "pcm", "-f", "html", "-O", options, str(path)).upper()
-                    comment, internal = (PALETTE["classes"][name][colours] for name in ("comment", "internal-function"))
+                    comment, undocumented = (
+                        PALETTE["classes"][name][colours] for name in ("comment", "undocumented-function")
+                    )
                     self.assertIn(f'<SPAN STYLE="COLOR: {comment}">// SETUP</SPAN>', got)
                     self.assertIn(
-                        f'<SPAN STYLE="COLOR: {internal}; TEXT-DECORATION: UNDERLINE">EXECUTECODE</SPAN>', got
+                        f'<SPAN STYLE="COLOR: {undocumented}; TEXT-DECORATION: UNDERLINE">EXECUTECODE</SPAN>', got
                     )
 
 
 class OtherStyles(unittest.TestCase):
-    def test_a_style_without_a_rule_shows_an_internal_function_as_a_function(self) -> None:
-        # Only the styles of this package have a rule for internal functions.
+    def test_a_style_without_a_rule_shows_an_undocumented_function_as_a_function(self) -> None:
+        # Only the styles of this package have a rule for undocumented functions.
         for name in set(get_all_styles()) - set(STYLES):
             formatter = HtmlFormatter(style=get_style_by_name(name), noclasses=True, nowrap=True)
-            internal, ordinary = (
+            undocumented, ordinary = (
                 highlight(f"{function}(1)", get_lexer_by_name("pcm"), formatter)
                 for function in ("executeCode", "message")
             )
             with self.subTest(name):
-                self.assertEqual(internal.replace("executeCode", "message"), ordinary)
+                self.assertEqual(undocumented.replace("executeCode", "message"), ordinary)
 
 
 if __name__ == "__main__":
