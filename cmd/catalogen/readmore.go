@@ -82,12 +82,14 @@ var (
 // order. A section uses a function when its code calls it or when a code span
 // is the name alone. A link from the name to the function's own file does not
 // count: it would only lead the reader back. Nor does the name alone when an
-// attribute has it too, such as len.
+// attribute of the manual has it too, such as len.
 func readMore(pages []topicPage, names []string, attributes []vocabulary.Attribute) map[string][]siteSection {
 	uses := map[string][]siteSection{}
 	isAttribute := map[string]bool{}
 	for _, a := range attributes {
-		isAttribute[a.Name] = true
+		if a.Values == "" { // the others stand with their dot
+			isAttribute[a.Name] = true
+		}
 	}
 	for _, page := range pages {
 		title := ""
