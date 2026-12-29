@@ -1,0 +1,6 @@
+# Gates loosened on purpose, with the maintainer's approval, one a line:
+#
+#   KEY: the reason
+#
+# KEY is what `make ratchet` prints after FAIL. A line counts only until it is on
+# master, so it never covers a later change.

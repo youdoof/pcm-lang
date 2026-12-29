@@ -1,0 +1,325 @@
+// Command ratchetcheck fails when a gate is looser than on the base branch.
+//
+// Usage:
+//
+//	ratchetcheck [--root DIR] [--base REF]
+//
+// It compares the working tree, untracked files included, with the commit where
+// the branch left REF, origin/master by default. Looser means:
+//
+//   - a floor in tools/ratchet/coverage-floors.txt is lower or gone
+//   - a gate is gone from the target verify in the Makefile
+//   - an option in editors/vscode/tsconfig.json that was on is off, skipLibCheck
+//     is on, or a folder is no longer included
+//   - a workflow no longer runs a make target or a Go check that it ran
+//   - there are more suppressions of one kind, such as skipped tests
+//
+// It does not see a loosening inside a gate, such as a case deleted from a test.
+//
+// Each failure names a key. To loosen a gate on purpose, with the maintainer's
+// approval, add the line "KEY: the reason" to tools/ratchet/allowed.txt. A line
+// counts only until it is on the base branch, so it never covers a later change.
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"maps"
+	"os"
+	"os/exec"
+	"path"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+const (
+	floorsFile   = "tools/ratchet/coverage-floors.txt"
+	allowedFile  = "tools/ratchet/allowed.txt"
+	tsconfigFile = "editors/vscode/tsconfig.json"
+)
+
+var workflowFiles = []string{".github/workflows/ci.yml", ".github/workflows/release.yml"}
+
+// suppressions are the ways to silence a gate. Each pattern is a POSIX extended
+// expression for git grep, and matches only its own kind.
+var suppressions = []struct{ name, pattern string }{
+	{"skip", `\.(Skip|Skipf|SkipNow|skip|todo|skipIf|skipUnless|skipTest)\(|[{,] *(skip|todo):`},
+	{"nolint", `nolint|lint:ignore`},
+	{"@ts-ignore", `@ts-(ignore|expect-error|nocheck)`},
+	{"as any", `as any[^a-z ]`},
+	{"eslint-disable", `eslint-disable`},
+	{"python", `type: ignore|noqa`},
+	{"shellcheck", `shellcheck disable`},
+	{"continue-on-error", `continue-on-error: *[^f ]`},
+}
+
+// sources are the files searched for suppressions. This command names them all.
+var sources = []string{"*.go", "*.ts", "*.js", "*.py", "*.sh", "*.yml", ":!cmd/ratchetcheck"}
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+// fault is one loosened gate.
+type fault struct{ key, message string }
+
+func run(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("ratchetcheck", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	root := flags.String("root", ".", "the repository")
+	ref := flags.String("base", "origin/master", "the branch to compare with")
+	if err := flags.Parse(args); err != nil {
+		return 2
+	}
+	t := tree{root: *root}
+	base, err := t.git("merge-base", "HEAD", *ref)
+	if err != nil {
+		fmt.Fprintf(stderr, "ratchetcheck: no common commit with %s to compare with. Run `git fetch origin master`; in CI, check out with fetch-depth: 0.\n%v\n", *ref, err)
+		return 2
+	}
+	t.base = strings.TrimSpace(base)
+
+	faults, err := t.faults()
+	if err != nil {
+		fmt.Fprintf(stderr, "ratchetcheck: %v\n", err)
+		return 2
+	}
+	before, after, err := t.both(allowedFile)
+	if err != nil {
+		fmt.Fprintf(stderr, "ratchetcheck: %v\n", err)
+		return 2
+	}
+	spent, allowed := allowances(before), allowances(after)
+	failed := 0
+	for _, f := range faults {
+		if allowed[f.key] > spent[f.key] {
+			fmt.Fprintf(stdout, "allowed %s: %s\n", f.key, f.message)
+			continue
+		}
+		fmt.Fprintf(stderr, "FAIL %s: %s\n", f.key, f.message)
+		failed++
+	}
+	if failed > 0 {
+		fmt.Fprintf(stderr, "Fix the code and restore the gate. Only with the maintainer's approval, add \"KEY: the reason\" to %s.\n", allowedFile)
+		return 1
+	}
+	fmt.Fprintf(stdout, "ratchet: no gate is looser than at %.7s.\n", t.base)
+	return 0
+}
+
+// tree reads files from the working tree and from the base commit.
+type tree struct{ root, base string }
+
+func (t tree) git(args ...string) (string, error) {
+	cmd := exec.Command("git", args...)
+	cmd.Dir = t.root
+	out, err := cmd.Output()
+	if exit, ok := err.(*exec.ExitError); ok {
+		return string(out), fmt.Errorf("git %s: %w: %s", args[0], err, exit.Stderr)
+	}
+	return string(out), err
+}
+
+// both returns a file at the base and in the working tree, empty where missing.
+func (t tree) both(name string) (before, after string, err error) {
+	listed, err := t.git("ls-tree", "--name-only", t.base, "--", name)
+	if err != nil {
+		return "", "", err
+	}
+	if strings.TrimSpace(listed) != "" {
+		if before, err = t.git("show", t.base+":"+name); err != nil {
+			return "", "", err
+		}
+	}
+	data, err := os.ReadFile(filepath.Join(t.root, filepath.FromSlash(name)))
+	if err != nil && !os.IsNotExist(err) {
+		return "", "", err
+	}
+	return before, string(data), nil
+}
+
+func (t tree) faults() ([]fault, error) {
+	var faults []fault
+	add := func(key, format string, args ...any) {
+		faults = append(faults, fault{key, fmt.Sprintf(format, args...)})
+	}
+
+	before, after, err := t.both(floorsFile)
+	if err != nil {
+		return nil, err
+	}
+	old, err := floors(before)
+	if err != nil {
+		return nil, fmt.Errorf("%s at the base: %w", floorsFile, err)
+	}
+	now, err := floors(after)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", floorsFile, err)
+	}
+	for _, pkg := range slices.Sorted(maps.Keys(old)) {
+		if floor, ok := now[pkg]; !ok {
+			add("coverage "+pkg, "its floor of %v%% is gone from %s.", old[pkg], floorsFile)
+		} else if floor < old[pkg] {
+			add("coverage "+pkg, "its floor fell from %v%% to %v%%.", old[pkg], floor)
+		}
+	}
+
+	if before, after, err = t.both("Makefile"); err != nil {
+		return nil, err
+	}
+	gates := verifyGates(after)
+	for _, gate := range verifyGates(before) {
+		if !slices.Contains(gates, gate) {
+			add("verify "+gate, "`make verify` no longer runs it.")
+		}
+	}
+
+	if before, after, err = t.both(tsconfigFile); err != nil {
+		return nil, err
+	}
+	oldConfig, err := readTSConfig(before)
+	if err != nil {
+		return nil, fmt.Errorf("%s at the base: %w", tsconfigFile, err)
+	}
+	newConfig, err := readTSConfig(after)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", tsconfigFile, err)
+	}
+	const skipLib = "skipLibCheck" // the one option that loosens when it is on
+	for _, option := range slices.Sorted(maps.Keys(oldConfig.Options)) {
+		if option != skipLib && oldConfig.Options[option] == true && newConfig.Options[option] != true {
+			add("tsconfig "+option, "it was on in %s.", tsconfigFile)
+		}
+	}
+	if before != "" && oldConfig.Options[skipLib] != true && newConfig.Options[skipLib] == true {
+		add("tsconfig "+skipLib, "it was off in %s.", tsconfigFile)
+	}
+	for _, folder := range oldConfig.Include {
+		if !slices.Contains(newConfig.Include, folder) {
+			add("tsconfig include "+folder, "%s no longer covers it.", tsconfigFile)
+		}
+	}
+
+	for _, name := range workflowFiles {
+		if before, after, err = t.both(name); err != nil {
+			return nil, err
+		}
+		commands := workflowChecks(after)
+		for _, command := range workflowChecks(before) {
+			if !slices.Contains(commands, command) {
+				add("ci "+path.Base(name)+" "+command, "%s no longer runs it.", name)
+			}
+		}
+	}
+
+	for _, s := range suppressions {
+		was, err := t.count(s.pattern, true)
+		if err != nil {
+			return nil, err
+		}
+		is, err := t.count(s.pattern, false)
+		if err != nil {
+			return nil, err
+		}
+		if is > was {
+			add("suppression "+s.name, "there are %d, and there were %d. Find them with: git grep --untracked -nE '%s'", is, was, s.pattern)
+		}
+	}
+	return faults, nil
+}
+
+// count returns how often pattern occurs in sources.
+func (t tree) count(pattern string, atBase bool) (int, error) {
+	args := []string{"grep", "-I", "-h", "-o", "-E", "-e", pattern}
+	if atBase {
+		args = append(args, t.base)
+	} else {
+		args = append(args, "--untracked")
+	}
+	out, err := t.git(append(append(args, "--"), sources...)...)
+	var exit *exec.ExitError
+	if err != nil && !(errors.As(err, &exit) && exit.ExitCode() == 1) { // 1: no match
+		return 0, err
+	}
+	return strings.Count(out, "\n"), nil
+}
+
+// floors reads lines of the form "PACKAGE PERCENT"; # starts a comment line.
+func floors(text string) (map[string]float64, error) {
+	floors := map[string]float64{}
+	for i, line := range strings.Split(text, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 0 || strings.HasPrefix(fields[0], "#") {
+			continue
+		}
+		if len(fields) != 2 {
+			return nil, fmt.Errorf("line %d: want PACKAGE PERCENT", i+1)
+		}
+		floor, err := strconv.ParseFloat(fields[1], 64)
+		if err != nil {
+			return nil, fmt.Errorf("line %d: %w", i+1, err)
+		}
+		floors[fields[0]] = floor
+	}
+	return floors, nil
+}
+
+var verifyRe = regexp.MustCompile(`(?m)^verify:(.*)$`)
+
+// verifyGates returns the prerequisites of the target verify.
+func verifyGates(makefile string) []string {
+	if m := verifyRe.FindStringSubmatch(makefile); m != nil {
+		return strings.Fields(m[1])
+	}
+	return nil
+}
+
+type tsconfig struct {
+	Options map[string]any `json:"compilerOptions"`
+	Include []string       `json:"include"`
+}
+
+func readTSConfig(text string) (tsconfig, error) {
+	var config tsconfig
+	if text == "" {
+		return config, nil
+	}
+	return config, json.Unmarshal([]byte(text), &config)
+}
+
+var checkRe = regexp.MustCompile(`make [a-z][a-z-]*|go test|go run \./cmd/[a-z]+`)
+
+// workflowChecks returns the make targets and Go checks a workflow runs.
+func workflowChecks(text string) []string {
+	var checks []string
+	for _, line := range strings.Split(text, "\n") {
+		if strings.HasPrefix(strings.TrimSpace(line), "#") {
+			continue
+		}
+		for _, check := range checkRe.FindAllString(line, -1) {
+			if !slices.Contains(checks, check) {
+				checks = append(checks, check)
+			}
+		}
+	}
+	return checks
+}
+
+// allowances counts the lines "KEY: reason" for each key. A line without a
+// reason does not count.
+func allowances(text string) map[string]int {
+	counts := map[string]int{}
+	for _, line := range strings.Split(text, "\n") {
+		key, reason, _ := strings.Cut(line, ": ")
+		if !strings.HasPrefix(line, "#") && strings.TrimSpace(reason) != "" {
+			counts[key]++
+		}
+	}
+	return counts
+}

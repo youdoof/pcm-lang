@@ -37,7 +37,7 @@ func TestIndexShapeFindings(t *testing.T) {
 		{"the target comes before the value", "m[1][2] = n[3][4]", []Finding{secondBracketPairAt(1, "m")}},
 		{"a target's second index is read like any slot", "m[1][a and not b] = 5", []Finding{notAfterOperatorAt(1, "and", "a and (not b)"), secondBracketPairAt(1, "m")}},
 		// A target index that does not parse is a recorded limitation
-		// (AGENTS.md, Known debts), so the pair is the line's one finding.
+		// (docs/agents/known-debts.md), so the pair is the line's one finding.
 		{"a second target index that does not parse still names the pair", "m[1][3 +] = 5", []Finding{secondBracketPairAt(1, "m")}},
 		{"a target with an empty value keeps quirk 37 alone", "m[1][2] =", []Finding{{1, Error, valueMissingMessage, CheckMalformedValue}}},
 		{"a comparison split keeps quirk 42 alone", "m[1][2] == 3", []Finding{{1, Error, "The linter splits this line at its first =, inside ==, so the assignment target is m[1][2], which is not a parameter name. Use == only in a condition.", CheckFirstEqualsSplit}}},
