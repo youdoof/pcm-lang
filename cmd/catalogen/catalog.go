@@ -24,7 +24,7 @@ var sectionFamilies = map[string]string{
 	"CAD":                         "familyCAD",
 	"Edit":                        "familyTestPlanEdit",
 	"Service":                     "familyService",
-	"DMIS":                        "familyDMIS",
+	vocabulary.DMISSection:        "familyDMIS",
 	vocabulary.PrivateSection:     "familyPrivate",
 	vocabulary.InternalSection:    "familyInternal",
 }
