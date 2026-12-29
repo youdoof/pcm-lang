@@ -204,7 +204,7 @@ func (s FunctionSet) Functions() []Function {
 }
 
 // function returns the facts for the generated files. The status is the stronger
-// of the two labels that they show, and the citation has the
+// of the labels: a run, then use, then the manual, and the citation has the
 // section's title as long as the file has an old_citation.
 func (f FunctionFile) function() Function {
 	function := Function{
@@ -229,6 +229,8 @@ func (f FunctionFile) function() Function {
 	switch {
 	case slices.Contains(f.Labels, LabelObserved):
 		function.Status = Observed
+	case slices.Contains(f.Labels, LabelKnownFromUse):
+		function.Status = KnownFromUse
 	case slices.Contains(f.Labels, LabelDocumented):
 		function.Status = Documented
 	}

@@ -32,8 +32,9 @@ type siteName struct {
 	// The description of a function with a page of its own, the notes of any
 	// other name. Markdown; its links are relative to docs/reference/.
 	Text string `json:"text"`
-	// Where Text comes from when the name has a page, or a run behind it: the
-	// "manual", the "run", or the "page" itself. The note of the badge says so.
+	// Where Text comes from when the name has a page, or a run or use behind it:
+	// the "manual", the "run", the "use", or the "page" itself. The note of the
+	// badge says so.
 	From   string            `json:"description_from"`
 	Status vocabulary.Status `json:"status"`
 	Page   string            `json:"page"` // the site's path of the page the name leads to, with an anchor if need be
@@ -67,12 +68,20 @@ func listedName(f vocabulary.Function) siteName {
 	case f.OwnFile:
 		name.Text, name.From, name.Page = f.Description, "manual", "/reference/functions/"+f.Name
 		if f.Citation == "" {
-			name.From = "run"
+			name.From = withoutManual(f.Status)
 		}
-	case f.Status != vocabulary.NeitherLabel:
-		name.From = "run"
+	case !f.Status.Untested():
+		name.From = withoutManual(f.Status)
 	}
 	return name
+}
+
+// withoutManual returns where a text comes from that the manual does not have.
+func withoutManual(status vocabulary.Status) string {
+	if status == vocabulary.KnownFromUse {
+		return "use"
+	}
+	return "run"
 }
 
 // renderSiteFunctions returns the data of the site's function pages, sorted by

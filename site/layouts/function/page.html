@@ -7,8 +7,10 @@
 {{ define "main" }}
 {{- $function := .Params.function }}
 {{- $list := .Parent.RelPermalink }}
+{{- $from := "manual" }}
+{{- if eq $function.citation "" }}{{ $from = cond (eq $function.status "Known from use") "use" "run" }}{{ end }}
 <h1>{{ .Title }}</h1>
-<p class="evidence">{{ partial "status-badge.html" (dict "status" $function.status "description" (cond (ne $function.citation "") "manual" "run")) }} {{ partial "describes.html" . }}</p>
+<p class="evidence">{{ partial "status-badge.html" (dict "status" $function.status "description" $from) }} {{ partial "describes.html" . }}</p>
 {{- with $function.description }}
 <p class="description">{{ partial "vocabulary-text.html" (dict "text" . "page" $) }}</p>
 {{- end }}

@@ -131,10 +131,12 @@ func parseOtherName(table Table, row Row) (OtherName, error) {
 		Status:      Status(optional("Evidence status", None)),
 		Notes:       textOf(row.Cell("Notes")),
 	}
-	if name.Status == None {
+	switch name.Status {
+	case None:
 		name.Status = NeitherLabel
-	} else if name.Status != Documented && name.Status != Observed {
-		return OtherName{}, row.errorf("Evidence status: want %s, %s or %s, got %q", Documented, Observed, None, name.Status)
+	case Documented, Observed, KnownFromUse, NotTested:
+	default:
+		return OtherName{}, row.errorf("Evidence status: want %s, %s, %s, %s or %s, got %q", Documented, Observed, KnownFromUse, NotTested, None, name.Status)
 	}
 	callable := optional("Callable", None)
 	name.Outside = callable != None
@@ -163,10 +165,14 @@ func parseOtherName(table Table, row Row) (OtherName, error) {
 		return OtherName{}, row.errorf("Description: want one sentence or %s, got %q", None, description)
 	case description != None && name.Status == NeitherLabel:
 		return OtherName{}, row.errorf("Description: a name without an evidence status has none")
+	case description != None && name.Status == NotTested:
+		return OtherName{}, row.errorf("Description: a name that is not tested has none")
 	case function && name.Status == Documented:
 		return OtherName{}, row.errorf("the manual documents %q, so it needs a file of its own", text)
 	case !function && name.Status == NeitherLabel:
 		return OtherName{}, row.errorf("%q needs an evidence status", text)
+	case !function && name.Status == NotTested:
+		return OtherName{}, row.errorf("%q is no function, so it cannot be %q", text, NotTested)
 	case callable != None && callable != notCallable && callable != preprocessorOnly:
 		return OtherName{}, row.errorf("Callable: want %s, %s or %s, got %q", notCallable, preprocessorOnly, None, callable)
 	case callable == preprocessorOnly && table.Section != dmisNamesSection:

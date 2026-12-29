@@ -83,6 +83,28 @@ func TestClauseBesideBoldLabelIsNotASecondLabel(t *testing.T) {
 	}
 }
 
+func TestNewLabelAndNewMarkerPass(t *testing.T) {
+	const marker = "**Not verified:** the loop may run once.\n"
+	tests := []struct {
+		name, body string
+		want       int
+	}{
+		{"Known from use", "**Known from use:** the loop ends.\n", 0},
+		{"Known from use beside another label", "**Known from use:** the loop ends.\n\n**Documented:** so says the manual.\n", 1},
+		{"a paragraph that is not verified", marker, 0},
+		{"a bullet that is not verified", "- " + marker, 0},
+		{"a statement that is not verified beside a label", "**Known from use:** the loop ends.\n\n- " + marker, 0},
+		{"the marker inside a sentence", "What **Not verified:** means.\n", 1},
+		{"the marker without its colon", "**Not verified** here.\n", 1},
+	}
+	for _, test := range tests {
+		failures := checkDocs("test.md", "### Example rule (error)\n\n"+test.body)
+		if len(failures) != test.want {
+			t.Errorf("%s: checkDocs() = %v, want %d failures", test.name, failures, test.want)
+		}
+	}
+}
+
 func TestRealGuidePasses(t *testing.T) {
 	guide := filepath.Join("..", "..", "docs", "lint.md")
 	failures := checkDocs(guide, string(mustRead(t, guide)))

@@ -121,14 +121,14 @@ test("a name is one link, also when it links to the function's own file", () => 
 });
 
 test("each row has the badge of its evidence, with the explanation", () => {
-  const undocumented = listed.filter((row) => textOf(row.evidence) === "Undocumented, not tested");
+  const undocumented = listed.filter((row) => textOf(row.evidence) === "Not tested");
   assert.deepEqual(
     undocumented.map((row) => row.name),
-    rows.filter((row) => row["Evidence status"] === "Neither label").map((row) => row.Name),
+    rows.filter((row) => ["Neither label", "Not tested"].includes(row["Evidence status"])).map((row) => row.Name),
   );
   assert.match(
     undocumented[0].evidence.querySelector(".badge-note").textContent,
-    /The manual doesn't mention it and we haven't run it\./,
+    /We don't know how to call it or what it does\./,
   );
   assert.equal(textOf(rowOf("inStr").evidence), "Observed in CALYPSO");
   assert.equal(textOf(rowOf("arccos").evidence), "Documented");

@@ -84,17 +84,9 @@ A minor release can therefore make a script that exited `0` exit `1`, with no ch
 
 ## Evidence labels
 
-A supported claim about what happens in CALYPSO carries one of two labels, used the same way as in the [PCM Language Reference](reference/README.md):
+Each check carries one label, with the meaning the [Reference](reference/README.md#evidence-labels) gives it. The records are in [the evidence file](evidence/lint.md).
 
-- **Documented** — the CALYPSO 2021 PCM manual describes the behavior; the citation names the manual section and printed page. A claim derived from several documented facts is also Documented when the derivation is shown and every input is Documented.
-- **Observed in CALYPSO** — the behavior was checked on a 2021 build, with the stated entry point and setup. Every claim carrying this label states its check: the build (CALYPSO 2021) and the entry point and plan setup (**Compute** on an idle scratch plan) it was verified on.
-
-Two states carry no label:
-
-- **Unverified** — neither the manual nor a build supports the behavior. It is stated plainly and ends with the inline clause `(not verified on an installed 2021 build)`; it never cites the manual as support.
-- **Linter-only** — a statement about `pcm-lint` that is checkable in this repository. Linter prose must not assert CALYPSO runtime behavior unless it also carries one of the CALYPSO states above.
-
-Guide prose may state an outcome at any of the states above, and an unverified outcome stays guide prose: it ends with the inline clause and is never put in a finding message. A message may state a runtime consequence only when that consequence is Documented or Observed in CALYPSO; where the guide can say an outcome only as unverified, the message states the defect and the fix, and the guide carries the outcome.
+A message states what happens in CALYPSO only when that is Documented or Observed in CALYPSO. Known from use is not enough. Otherwise the message names the defect and the fix, and this guide says what is not verified.
 
 ## Line ends
 

@@ -12,27 +12,27 @@ A label says where a statement comes from, so that you can judge how far to trus
 
 ### Documented
 
-The CALYPSO 2021 manual says this, on the page given. The manual is ZEISS's *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (document 61212-2721902). Page numbers are the printed ones. A statement that follows from several documented facts has this label too, when the page shows how it follows.
-
-The label does not mean that anyone ran it. Where a run showed something else, the page says so.
+The CALYPSO 2021 manual says this, on the page given. The label does not mean that anyone ran it. The manual is ZEISS's *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (document 61212-2721902). Page numbers are the printed ones.
 
 ### Observed in CALYPSO
 
-We ran this in CALYPSO 2021 and saw this result. The page says how it was run, for example with **Compute** in a measurement plan made for testing. The result holds for that version and that setup. Your plan or version may behave differently.
+Someone ran this in CALYPSO 2021 and saw this result. The label links to the record: the script, how it was run, and what happened. Your plan or version may behave differently. If a reader sent the proof, the record says so and links to the report.
 
-A reader can send the proof too. The statement then also says "reported by a reader" and links to the report.
+### Known from use
+
+The maintainer has used this in CALYPSO 2021 and it worked as described. There is no record of a run to show you.
+
+### Not tested
+
+CALYPSO 2021 has a function with this name. The manual doesn't mention it and we haven't tried it. We don't know how to call it or what it does.
+
+### Not verified
+
+Nothing backs a statement that starts with "Not verified:". Try it in a measurement plan made for testing before you rely on it.
 
 ### Linter-only
 
-This describes `pcm-lint`, the program of this project that checks scripts. It says nothing about what CALYPSO does. Anyone can check it by running `pcm-lint`.
-
-### Undocumented, not tested
-
-CALYPSO 2021 has a function with this name. The manual doesn't mention it and we haven't run it. We don't know how to call it or what it does.
-
-### No label
-
-A statement that ends with "(not verified on an installed 2021 build)" has no support from the manual or from a run. Try it in a measurement plan made for testing before you rely on it.
+This describes `pcm-lint`, not CALYPSO. Run `pcm-lint` to check it.
 
 ## Report a mistake
 

@@ -378,7 +378,7 @@ func TestFunctionSetFunctions(t *testing.T) {
 		{Group: "Files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
 			Citation: "“Files” (p. 1-71)", Status: Documented, Notes: "A note.", OwnFile: true},
 		{Group: "Files", Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
-			Status: NeitherLabel, OwnFile: true},
+			Status: KnownFromUse, OwnFile: true},
 		{Group: "Files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
 			Citation: "p. 1-72", Status: Observed, OwnFile: true},
 		{Group: "Files", Name: "zipFile", Kind: UndocumentedFunction, Status: NeitherLabel},
