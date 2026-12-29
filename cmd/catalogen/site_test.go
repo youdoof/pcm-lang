@@ -134,7 +134,8 @@ func TestCheckParts(t *testing.T) {
 
 // Each function gets the sections of the Reference that call it or name it.
 // The pointer from a topic page to the function's own file is no use of it, and
-// neither is an attribute of the same name.
+// neither is an attribute of the same name. The attributes that the manual lacks
+// stand with their dot, so they hide no function.
 func TestReadMore(t *testing.T) {
 	page := topicPage{path: "docs/reference/topics.md", content: strings.ReplaceAll(strings.Join([]string{
 		"# Topics", "", "Text about `inStr`.", "",
@@ -147,7 +148,7 @@ func TestReadMore(t *testing.T) {
 		"## Attributes", "", "| `len` | `ran` |", "",
 		"## A call with an attribute's name", "", "`len(1)`",
 	}, "\n"), "\n", "\r\n")}
-	got := readMore([]topicPage{page}, []string{"inStr", "ran", "len", "unused"}, []vocabulary.Attribute{{Name: "len"}})
+	got := readMore([]topicPage{page}, []string{"inStr", "ran", "len", "unused"}, []vocabulary.Attribute{{Name: "len"}, {Name: "ran", Values: "Strings"}})
 	link := func(anchor, section string) siteSection {
 		return siteSection{Page: "docs/reference/topics.md", Anchor: anchor, Title: "Topics", Section: section}
 	}
