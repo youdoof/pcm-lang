@@ -1,17 +1,11 @@
 {{- /*
-  Returns the pages of the site by the repo path of their source. A page made
-  from data counts only when no page is made from that whole file: the page of a
-  function without a file of its own names the source of the list of all
-  functions, and so does the list. Cached: use partialCached.
+  Returns the pages of the site by the repo path of their source, without the
+  slash at the end of a folder. Cached: use partialCached.
 */ -}}
-{{- $made := dict -}}
-{{- $whole := dict -}}
-{{- range site.Pages -}}
-  {{- $source := partial "source.html" . -}}
-  {{- if and .Params.source (not .IsSection) -}}
-    {{- $made = merge $made (dict $source .) -}}
-  {{- else if $source -}}
-    {{- $whole = merge $whole (dict $source .) -}}
+{{- $pages := dict -}}
+{{- range $page := site.Pages -}}
+  {{- with partial "source.html" . -}}
+    {{- $pages = merge $pages (dict (path.Join .) $page) -}}
   {{- end -}}
 {{- end -}}
-{{- return (merge $made $whole) -}}
+{{- return $pages -}}

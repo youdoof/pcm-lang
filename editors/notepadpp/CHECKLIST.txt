@@ -404,8 +404,9 @@ each time. Ctrl+Space asks for completion.
 
 
 37. Type getActualCurvePoint(
-   Expect: the name is offered while you type, but there is no tip after the
-   bracket.
+   Expect: longer names such as getActualCurvePointCoord are offered while you
+   type, but not this one, and there is no tip after the bracket.
+   getActualCurvePoint is an undocumented function.
    [ ] pass   [ ] fail   [ ] skipped   Notes:
 
 

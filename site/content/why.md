@@ -8,7 +8,7 @@ The reason to do so is simple: other programs can check the script before CALYPS
 
 ## What the PCM editor does
 
-The PCM editor works inside your measurement plan. Select some lines and choose **Compute**, and CALYPSO [runs them at once](/docs/reference/measurement-plan-context.md#scripts-formulas-and-compute), with the values that the plan has at that moment. No tool on this site can do that. Its window **Edit > Function** also offers the *functions* of PCM, which are ready-made commands, [in groups](/docs/reference/builtins.md#the-groups).
+The PCM editor works inside your measurement plan. Select some lines and choose **Compute**, and CALYPSO [runs them at once](/docs/reference/measurement-plan-context.md#scripts-formulas-and-compute), with the values that the plan has at that moment. No tool on this site can do that. Its window **Edit > Function** also offers the *functions* of PCM, which are ready-made commands, [in groups](/docs/reference/functions/#the-groups).
 
 ## Some mistakes are hard to see
 

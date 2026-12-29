@@ -1,6 +1,6 @@
 # Statement words, operators, and built-in values
 
-This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart from the [built-in functions](builtins.md). Names a script author chooses, such as parameter names, are not here.
+This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart from the [built-in functions](functions/). Names a script author chooses, such as parameter names, are not here.
 
 **Documented:** write every word exactly as listed. PCM is case-sensitive (“PCM syntax,” p. 1-60). Exact case is not the same as lower case: `selectCase`, `caseElse` and `endSelect` each hold a capital letter. **Observed in CALYPSO:** an `IF … ENDIF` block did not close and stopped the run, and `SELECTCASE` and `ENDSELECT` each warned and named the listed spelling (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The build tolerates some other spellings, which are not part of the vocabulary; [Control flow](control-flow.md) and [Looking up a parameter](parameters.md#looking-up-a-parameter) record them.
 
@@ -62,7 +62,7 @@ This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart 
 | `or` | Logical | True when at least one side is true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
 | `not` | Logical | Turns true into false and false into true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
 
-`and`, `or` and `not` also have rows on the [built-in functions page](builtins.md), which records what the build's function tables hold. They are operators, not functions.
+`and`, `or` and `not` also have rows on the [built-in functions page](functions/), which records what the build's function tables hold. They are operators, not functions.
 
 ## Built-in values
 

@@ -25,11 +25,11 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `assets/images/` | the icon of the tab and the image of link previews |
 | `social-preview.svg` | the source of `assets/images/social-preview.png`. After a change, export it at 1280×640, for example with `firefox --headless --window-size=1280,640 --screenshot` |
 | `assets/search/` | the search. `settings.js` holds every setting, for the index and for the results; `box.js` is the search box, and `main.js` starts it. `layouts/_partials/search.html` prints it: in the header, and on the front page in the text |
-| `content/reference/functions/_index.md` | the list of all functions, `/reference/functions/`: how to read it, its groups and the evidence statuses. The groups themselves come from `functions.json`. Hugo does not render `builtins.md`, which holds the tables that `make generate` reads and its own copy of the text for GitHub: change both |
+| `content/reference/functions/_index.md` | the list of all functions, `/reference/functions/`: how to read it, its groups and the evidence statuses. The groups themselves come from `functions.json`. Hugo does not render `docs/reference/function-groups.md` and `other-names.md`, which `make generate` reads |
 | `content/_index.md` | the front page. `layouts/home.html` adds the search box above its first section |
 | `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. `90-search-index.js` must stay last: Pagefind reads the finished pages and writes `pagefind/` |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
-| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `openIndex` the search with the built index, `vocabularyRows` the rows of `builtins.md` and `groupTexts` the text above its tables, both read without the generator |
+| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `openIndex` the search with the built index, `vocabularyRows` a row for each name in the function files and `other-names.md`, and `groupTexts` the texts of `function-groups.md`, both read without the generator |
 | `pcm-colours.js` | colours one PCM script, with the VS Code grammar and `data/themes.json` |
 | `build.js`, `serve.js`, `hugo.sh` | the build, the local server, and the download of the pinned Hugo |
 
@@ -39,7 +39,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 2. The menu lists it by itself when `data/menu.toml` names its address, as it does for every page of the site plan. Entries whose page does not exist yet do not show. `test/menu.test.js` fails for a page that is not in the menu, except below `/reference/functions/` and `/examples/`, and `/why/`. Those must stand in the list of all functions, in the list of examples, and on the front page. A page of the site plan that is missing fails too: add a new page to `plan` there.
 3. `make check-docs` runs the scripts of a page in `content/` through both tools, and compares the output it shows. Mark each block that is not a script, as the comment at the top of `cmd/docscheck/published.go` describes, and start every block at column 0.
 4. Links need no work. Write them as links between files of the repository, so that they work on GitHub too. `layouts/_markup/render-link.html` leads each to the page made from that file, or to the file on GitHub when the site has no such page. So a link moves onto the site once its page is mounted. The full address of a file on this repository's `master` works the same way, for a page that is also read outside GitHub. In `content/`, start the path at the root of the repository: `/docs/reference/keywords.md`.
-5. A page made from data (a content adapter) must name the file it comes from in the parameter `source`. A link to a function's own file then leads to the function's page. The list of all functions does the same in its front matter, so links to `builtins.md` lead to the list.
+5. A page made from data (a content adapter) must name the file it comes from in the parameter `source`. A link to a function's own file then leads to the function's page. The list of all functions names their folder in its front matter, with a slash at the end, so links to `docs/reference/functions/` lead to the list.
 
 **Move a page.** A link from another site to the old address must still work. A page made from a file of the Reference or a guide has no front matter, so Hugo's `aliases` cannot stand in that file. Give them from `hugo.toml` instead, with the page's new path:
 
@@ -62,7 +62,7 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | --- | --- |
 | `title.html` | the title as plain text. `.Title` is empty for a page without front matter |
 | `article.html` | the text of the page, title included, with badges and without comments for maintainers. Use it instead of `.Content` |
-| `vocabulary-text.html` | a cell of `builtins.md`, such as a function's notes, with its links made right for any page. `"display" "block"` keeps its paragraphs |
+| `vocabulary-text.html` | a text of `functions.json`, such as a function's notes, with its links made right for any page. `"display" "block"` keeps its paragraphs |
 | `badge.html` | the badge of an evidence label, on a claim |
 | `status-badge.html` | the badge of a status in the vocabulary, which covers the name and not its description: `Neither label` becomes "Undocumented, not tested" |
 | `below-title.html` | the text of a page with something added right below its title |

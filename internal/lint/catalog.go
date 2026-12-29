@@ -3,7 +3,7 @@ package lint
 import "strings"
 
 // builtin is one name in the catalog, which is generated from
-// docs/reference/builtins.md.
+// the function files and other-names.md in docs/reference/.
 type builtin struct {
 	name  string
 	block bool // a block name, such as for_next, and not a function
@@ -87,8 +87,8 @@ type nearMiss struct {
 	suggestion string
 }
 
-// builtinNearMisses holds the names docs/reference/builtins.md records
-// outside the function tables or under a spelling the build does not use.
+// builtinNearMisses holds the names that docs/reference/ records outside the
+// function tables or under a spelling the build does not use.
 var builtinNearMisses = map[string]nearMiss{
 	"calculatePointOnHelx": {nearMissManualSpelling, "calculatePointOnHelix"},
 	"error":                {nearMissPreprocessorOnly, ""},

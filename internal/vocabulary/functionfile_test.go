@@ -246,6 +246,11 @@ func TestParseFunctionFileRejectsRules(t *testing.T) {
 		{"a call form in another notation", secondForm, "  - foo(list[, size])\n", `line 8: calls: "list[" is not a parameter: want name or [name], in camelCase, separated by a comma and a space`},
 		{"a call form that repeats nothing", secondForm, "  - foo(...)\n", "line 8: calls: `foo(...)`: ... repeats the parameter before it and comes last"},
 		{"a call form with more behind it", secondForm, "  - foo(list)+1\n", "line 8: calls: `foo(list)+1` ends with \"+1\"; only an .attribute may follow the call"},
+		{"a repeat before the last argument", secondForm, "  - foo(list, ..., last)\n", "line 8: calls: `foo(list, ..., last)`: ... repeats the parameter before it and comes last"},
+		{"a call form without a space after a comma", secondForm, "  - foo(list,size)\n", `line 8: calls: "list,size" is not a parameter: want name or [name], in camelCase, separated by a comma and a space`},
+		{"a call form with an empty place", secondForm, "  - foo(list, , size)\n", `line 8: calls: "" is not a parameter: want name or [name], in camelCase, separated by a comma and a space`},
+		{"a call form with a capitalized argument", secondForm, "  - foo(List)\n", `line 8: calls: "List" is not a parameter: want name or [name], in camelCase, separated by a comma and a space`},
+		{"a call form that names an argument twice", secondForm, "  - foo(list, [list])\n", "line 8: calls: \"list\" is named twice in `foo(list, [list])`"},
 		{"a call form given twice", secondForm, secondForm + secondForm, "line 9: calls: `foo(list).size` is there twice"},
 
 		{"an argument without a name", "  - name: second\n    type: Number", "  - type: Number", "line 13: the argument has no name"},

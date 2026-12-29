@@ -159,7 +159,7 @@ func readNotepadppFolds(p pages) (notepadppFolds, error) {
 			class, ok := highlight.FunctionClass(f)
 			return f.Name == name && ok && class == highlight.BuiltInFunction
 		}) {
-			return notepadppFolds{}, fmt.Errorf("%q folds, but the functions page does not list it as a function", name)
+			return notepadppFolds{}, fmt.Errorf("%q folds, but docs/reference/ does not list it as a function", name)
 		}
 	}
 	return folds, nil

@@ -1,4 +1,15 @@
-# int
+---
+name: int
+group: Mathematical Functions
+description: "Whole-number part of a number."
+calls:
+  - int(value)
+arguments:
+  - name: value
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-64
+old_citation: "“Other functions” (p. 1-64)"
+---
 
 ## Behavior
 

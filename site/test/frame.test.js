@@ -43,11 +43,13 @@ test("a mistake is reported in the form for the Reference or site, with the page
 
 test("a page's source on GitHub is the file to change", () => {
   const source = (address) => linkNamed(readPage(address).querySelector(".site-footer"), "View on GitHub");
-  const files = "https://github.com/youdoof/pcm-lang/blob/master/";
+  const repo = "https://github.com/youdoof/pcm-lang";
+  const files = `${repo}/blob/master/`;
   assert.equal(source("reference/keywords/"), `${files}docs/reference/keywords.md`);
   assert.equal(source("reference/"), `${files}docs/reference/README.md`);
-  assert.equal(source("reference/functions/"), `${files}docs/reference/builtins.md`);
+  assert.equal(source("reference/functions/"), `${repo}/tree/master/docs/reference/functions/`);
   assert.equal(source("reference/functions/instr/"), `${files}docs/reference/functions/inStr.md`);
+  assert.equal(source("reference/functions/abs/"), `${files}docs/reference/functions/abs.md`);
   assert.equal(source("about/"), `${files}site/content/about.md`);
   for (const [address, page] of pages) {
     assert.ok(linkNamed(page.querySelector(".site-footer"), "View on GitHub"), address);

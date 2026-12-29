@@ -1,4 +1,16 @@
-# readPCMFile
+---
+name: readPCMFile
+group: File Handling
+description: "Reads in a PCM file, whose parameters replace current ones of the same name."
+calls:
+  - readPCMFile(fileName, ...)
+arguments:
+  - name: fileName
+labels: [Documented]
+manual: p. 1-74
+old_notes: "Several values are joined into one file name. The manual’s examples (p. 1-74) have blanks inside the quoted names, and the second and third have no backslash after `c:`."
+old_citation: "“PCM functions: File commands” (p. 1-74)"
+---
 
 ## Behavior
 

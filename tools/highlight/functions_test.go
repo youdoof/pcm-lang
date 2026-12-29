@@ -45,12 +45,16 @@ const undocumentedNames = `
 
 func functionClasses(t *testing.T) map[string]Class {
 	t.Helper()
-	functions, err := vocabulary.ReadFunctions("../../docs/reference/builtins.md")
+	keywords, err := vocabulary.ReadKeywords("../../docs/reference/keywords.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := vocabulary.ReadFunctionSet("../../docs", keywords, vocabulary.UntilTheRewriteEnds)
 	if err != nil {
 		t.Fatal(err)
 	}
 	classes := map[string]Class{}
-	for _, function := range functions {
+	for _, function := range set.Functions() {
 		if class, ok := FunctionClass(function); ok {
 			classes[function.Name] = class
 		}
@@ -81,7 +85,7 @@ func TestUndocumentedFunctionsAreExactlyThese(t *testing.T) {
 	}
 }
 
-func TestOtherNamesOfTheFunctionsPage(t *testing.T) {
+func TestFunctionClassOfOtherNames(t *testing.T) {
 	classes := functionClasses(t)
 	// The 330 names of the build's tables, getActualCurvePoint and
 	// defineCFAttribute, less not, which is a word operator.

@@ -9,7 +9,7 @@ export interface Word {
 
 export interface BuiltInFunction {
   name: string;
-  /** The documented call forms, in the notation docs/reference/builtins.md explains; empty when there is none. */
+  /** The call forms, one or more, in the notation that site/content/reference/functions/_index.md explains. */
   calls: string[];
   /** One sentence, in Markdown. */
   description: string;
@@ -22,8 +22,8 @@ export interface Attribute {
 }
 
 /**
- * The vocabulary that docs/reference/ lists, without the functions that neither
- * the manual nor a run on CALYPSO vouches for. cmd/catalogen generates it.
+ * The vocabulary that docs/reference/ lists, without the functions that the
+ * manual does not document. cmd/catalogen generates it.
  */
 export const vocabulary: { words: Word[]; values: Word[]; functions: BuiltInFunction[]; attributes: Attribute[] } =
   data;

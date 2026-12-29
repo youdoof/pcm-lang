@@ -1,7 +1,7 @@
 {{- /*
   Returns the repo path of the file a page is made from, such as
   "docs/reference/keywords.md". A page made from data names its file in the
-  parameter "source".
+  parameter "source"; a slash at the end marks a folder.
 */ -}}
 {{- $source := .Params.source | default "" -}}
 {{- if not $source -}}

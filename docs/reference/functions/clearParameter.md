@@ -1,4 +1,15 @@
-# clearParameter
+---
+name: clearParameter
+group: Measurement Functions
+description: "Deletes the named variables, or all variables that were not entered directly."
+calls:
+  - clearParameter([parameterName], ...)
+arguments:
+  - name: parameterName
+labels: [Documented]
+manual: p. 1-84
+old_citation: "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84)"
+---
 
 ## Behavior
 

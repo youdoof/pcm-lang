@@ -1,4 +1,4 @@
-// The functions the site holds: a page for each one with evidence, and all
+// The functions the site holds: a page for each one with a file, and all
 // names in the list /reference/functions/.
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
@@ -27,14 +27,14 @@ for (const element of list.querySelectorAll("h2, h3, table.functions tbody tr"))
 }
 const rowOf = (name) => listed.find((row) => row.name === name);
 
-test("exactly the functions with evidence have a page", () => {
+test("exactly the functions with a file have a page", () => {
   const expected = rows.filter(hasOwnPage).map((row) => `reference/functions/${row.Name.toLowerCase()}/`);
-  assert.ok(expected.length >= 209, `${expected.length} functions`); // evidence is never taken back
+  assert.ok(expected.length >= 208, `${expected.length} functions`); // the manual documents them
   const pages = pageAddresses().filter((address) => /^reference\/functions\/./.test(address));
   assert.deepEqual(pages, expected.sort());
 });
 
-test("the list holds all names, in the groups and the order of the functions page", () => {
+test("the list holds all names, in the groups and the order of the files", () => {
   assert.deepEqual(
     listed.map(({ group, name }) => `${group}: ${name}`),
     rows.map((row) => `${row.group}: ${row.Name}`),
@@ -49,7 +49,7 @@ test("the manual's section name stands in smaller text below the name of its gro
   assert.equal(textOf(below.querySelector("sub")), "In the manual: “Character string functions in PCM”");
 });
 
-test("each group has the text of the functions page below its heading", () => {
+test("each group has its text below its heading", () => {
   const expected = groupTexts();
   assert.equal(expected.length, 18);
   const headings = [...list.querySelectorAll("h2, h3")].filter((heading) =>
@@ -124,9 +124,13 @@ test("a row describes its function, and a name without a page of its own keeps i
     /href="\/pcm-lang\/reference\/expressions\/#operator-precedence-and-parentheses"/,
   );
   assert.equal(textOf(rowOf("convert").description), "");
+  assert.match(
+    textOf(rowOf("getActualCurvePoint").description),
+    /What the function returns for an existing feature is not/,
+  );
 });
 
-test("links from the other Reference pages to the functions page lead to the list", () => {
+test("links from the other Reference pages to the folder of the function files lead to the list", () => {
   for (const address of ["reference/", "reference/keywords/", "reference/attributes/"]) {
     const links = [...readPage(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
     assert.ok(links.includes("/pcm-lang/reference/functions/"), address);

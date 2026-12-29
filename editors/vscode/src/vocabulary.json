@@ -519,11 +519,6 @@
       "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
     },
     {
-      "name": "getActualCurvePoint",
-      "calls": [],
-      "description": "Returns 9999 when the given feature name does not exist."
-    },
-    {
       "name": "getActualCurvePointCoord",
       "calls": [
         "getActualCurvePointCoord(curveName, coordinate, [loopIndex], pointNumber)"

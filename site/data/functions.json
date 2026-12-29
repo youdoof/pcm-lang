@@ -771,16 +771,6 @@
       ]
     },
     {
-      "name": "getActualCurvePoint",
-      "calls": [],
-      "description": "Returns 9999 when the given feature name does not exist.",
-      "group": "Measurement Functions",
-      "citation": "",
-      "status": "Observed in CALYPSO",
-      "notes": "The build has no function-table row for it. Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** the call ran without the `Function: … not defined` dialog. The description comes from that run too: the call named a feature that does not exist, warned that a parameter is not defined, and returned `9999`. What the function returns for an existing feature is not known.",
-      "read_more": []
-    },
-    {
       "name": "getActualCurvePointCoord",
       "calls": [
         "getActualCurvePointCoord(curveName, coordinate, [loopIndex], pointNumber)"
@@ -3677,10 +3667,10 @@
         },
         {
           "name": "getActualCurvePoint",
-          "text": "Returns 9999 when the given feature name does not exist.",
+          "text": "The build has no function-table row for it. Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** the call ran without the `Function: … not defined` dialog. The description comes from that run too: the call named a feature that does not exist, warned that a parameter is not defined, and returned `9999`. What the function returns for an existing feature is not known.",
           "description_from": "run",
           "status": "Observed in CALYPSO",
-          "page": "/reference/functions/getActualCurvePoint"
+          "page": ""
         },
         {
           "name": "getActualCurvePointCoord",
