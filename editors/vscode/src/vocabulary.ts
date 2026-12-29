@@ -17,8 +17,8 @@ export interface BuiltInFunction {
 
 export interface Attribute {
   name: string;
-  /** One for each meaning, with the functions that have it. */
-  uses: { functions: string[]; description: string }[];
+  /** One for each meaning, with the functions that have it, or the kind of values when the manual lacks it. */
+  uses: { functions: string[]; values?: string; description: string }[];
 }
 
 /**

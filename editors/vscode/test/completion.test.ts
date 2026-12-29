@@ -1,7 +1,7 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import type * as vscode from "vscode";
-import { completeNames } from "../src/completion";
+import { attributeItem, completeNames } from "../src/completion";
 import { registeredProvider } from "./support/provider";
 import { textDocument } from "./support/vscode";
 
@@ -101,6 +101,21 @@ test("an attribute shows the functions the manual lists it for", () => {
   const diameter = item("a.|", "diameter");
   assert.match((diameter.label as vscode.CompletionItemLabel).description!, /^getActual, getNominal, measure\b/);
   assert.match(documentation(diameter), /^`getActual`, `getNominal`, `measure`: Diameter\./);
+});
+
+test("an attribute that the manual lacks says so first, and shows the values that have it", () => {
+  const asString = attributeItem({
+    name: "asString",
+    uses: [
+      { functions: [], values: "Strings", description: "The *String* as it is." },
+      { functions: ["selectFileDialog"], description: "The path." },
+    ],
+  });
+  assert.equal((asString.label as vscode.CompletionItemLabel).description, "Strings, selectFileDialog");
+  assert.equal(
+    documentation(asString),
+    "Not in the manual. Strings: The *String* as it is.\n\n`selectFileDialog`: The path.",
+  );
 });
 
 for (const text of [

@@ -1,6 +1,10 @@
 package main
 
-import "pcm-lang/internal/vocabulary"
+import (
+	"regexp"
+
+	"pcm-lang/internal/vocabulary"
+)
 
 // completion is what an editor offers while the user types and shows about it.
 // A name the pages list more than once is there once. It is the VS Code
@@ -30,9 +34,11 @@ type completionAttribute struct {
 	Uses []attributeUse `json:"uses"`
 }
 
-// attributeUse is one meaning of an attribute and the functions that have it.
+// attributeUse is one meaning of an attribute, and the functions or the kind of
+// values that have it.
 type attributeUse struct {
-	Functions   []string `json:"functions"`
+	Functions   []string `json:"functions"`        // empty when the manual lacks it
+	Values      string   `json:"values,omitempty"` // such as Strings, when the manual lacks it
 	Description string   `json:"description"`
 }
 
@@ -44,6 +50,10 @@ func offered(f vocabulary.Function) bool {
 
 // renderCompletion returns the completion data of the VS Code extension.
 func renderCompletion(p pages) ([]byte, error) { return encodeJSON(readCompletion(p)) }
+
+// linkRe finds a Markdown link. A link of a page leads nowhere in an editor, so
+// only its text stays.
+var linkRe = regexp.MustCompile(`\[([^\]]+)\]\([^()\s]+\)`)
 
 // readCompletion returns what completion offers of the pages.
 func readCompletion(p pages) completion {
@@ -75,13 +85,20 @@ func readCompletion(p pages) completion {
 	}
 	at := map[string]int{}
 	for _, a := range p.attributes {
+		if a.Unsure {
+			continue
+		}
 		i, ok := at[a.Name]
 		if !ok {
 			i = len(c.Attributes)
 			at[a.Name] = i
 			c.Attributes = append(c.Attributes, completionAttribute{Name: a.Name})
 		}
-		c.Attributes[i].Uses = append(c.Attributes[i].Uses, attributeUse{a.Functions, a.Description})
+		c.Attributes[i].Uses = append(c.Attributes[i].Uses, attributeUse{
+			Functions:   append([]string{}, a.Functions...), // never null in the JSON
+			Values:      a.Values,
+			Description: linkRe.ReplaceAllString(a.Description, "$1"),
+		})
 	}
 	return c
 }
