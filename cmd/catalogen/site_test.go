@@ -17,7 +17,7 @@ import (
 // other name has no page, a function that ran included.
 func TestSiteFunctions(t *testing.T) {
 	functions := []vocabulary.Function{
-		{Name: "inStr", Section: "String Handling", Kind: vocabulary.BuiltInFunction, OwnFile: true,
+		{Name: "inStr", Group: "String Handling", Kind: vocabulary.BuiltInFunction, OwnFile: true,
 			Calls: []string{"inStr([startIndex], text, search)", "inStr(text, search)"}, Description: "Position of a match.",
 			Citation: "“A section” (p. 1-65)", Status: vocabulary.Observed, Notes: "A [note](expressions.md#x)."},
 		{Name: "not", Kind: vocabulary.WordOperator, Status: vocabulary.Observed},

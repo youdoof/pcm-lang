@@ -208,7 +208,7 @@ func (s FunctionSet) Functions() []Function {
 // section's title as long as the file has an old_citation.
 func (f FunctionFile) function() Function {
 	function := Function{
-		Section:     f.Group.Text,
+		Group:       f.Group.Text,
 		Name:        f.Name.Text,
 		Kind:        BuiltInFunction,
 		Description: f.Description.Text,
@@ -237,7 +237,7 @@ func (f FunctionFile) function() Function {
 
 func (o OtherName) function() Function {
 	return Function{
-		Section:     o.Group,
+		Group:       o.Group,
 		Name:        o.Name.Text,
 		Kind:        o.Kind,
 		Description: o.Description,

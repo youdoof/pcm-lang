@@ -10,7 +10,7 @@ import (
 // function file or its row in other-names.md says about it. A field is empty when
 // nothing is recorded.
 type Function struct {
-	Section     string // the group
+	Group       string
 	Name        string // a function, or another name Kind tells apart
 	Kind        FunctionKind
 	Calls       []string // the call forms, in the notation checkCall describes

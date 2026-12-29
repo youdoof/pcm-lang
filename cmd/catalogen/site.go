@@ -91,7 +91,7 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 				Name:        f.Name,
 				Calls:       f.Calls,
 				Description: f.Description,
-				Group:       f.Section,
+				Group:       f.Group,
 				Citation:    f.Citation,
 				Status:      f.Status,
 				Notes:       f.Notes,

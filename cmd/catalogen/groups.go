@@ -15,7 +15,7 @@ func listGroups(groups vocabulary.FunctionGroups, functions []vocabulary.Functio
 	for _, g := range groups.Groups {
 		group := functionGroup{FunctionGroup: g}
 		for _, f := range functions {
-			if f.Section == g.Name.Text {
+			if f.Group == g.Name.Text {
 				group.functions = append(group.functions, f)
 			}
 		}
