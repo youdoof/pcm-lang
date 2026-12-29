@@ -203,7 +203,7 @@ func renderSiteThemes(p pages) ([]byte, error) {
 			if !ok {
 				continue // plain text has no scope
 			}
-			// The second scope of an internal function is for the themes of VS Code.
+			// The second scope of an undocumented function is for the themes of VS Code.
 			scope, _, _ = strings.Cut(scope, " ")
 			style := siteThemeStyle{Foreground: colour(p.palette.Classes[class].Colours)}
 			if p.palette.Classes[class].Underline {

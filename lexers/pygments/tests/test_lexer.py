@@ -30,7 +30,7 @@ CLASS_OF_TYPE = {
     Operator.Word: "word-operator",
     Operator: "operator",
     Name.Builtin: "built-in-function",
-    Name.Builtin.Internal: "internal-function",
+    Name.Builtin.Undocumented: "undocumented-function",
     Name.Variable: "parameter",
     Name.Label: "jump-label",
     Name.Attribute: "attribute",

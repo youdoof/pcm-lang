@@ -153,8 +153,8 @@ func TestParseFunctionsKind(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]FunctionKind{
-		"abs": BuiltInFunction, "setOffset": InternalFunction, "runCode": InternalFunction,
-		"ranCode": BuiltInFunction, "bitAnd": BuiltInFunction, // evidence: no internal function
+		"abs": BuiltInFunction, "setOffset": UndocumentedFunction, "runCode": UndocumentedFunction,
+		"ranCode": BuiltInFunction, "bitAnd": BuiltInFunction, // evidence: no undocumented function
 		"for_next": BlockName, "P1": PreprocessorName,
 		"and": WordOperator, "or": WordOperator, "not": WordOperator,
 	}

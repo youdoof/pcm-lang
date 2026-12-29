@@ -21,13 +21,13 @@ func TestFunctionClass(t *testing.T) {
 	}
 	// The 330 names of the build's tables and getActualCurvePoint, less not,
 	// which is a word operator, and defineCFAttribute, which no call can reach.
-	if counts[InternalFunction] != 65 || counts[BuiltInFunction] != 264 || len(counts) != 2 || len(classes) != 329 {
+	if counts[UndocumentedFunction] != 65 || counts[BuiltInFunction] != 264 || len(counts) != 2 || len(classes) != 329 {
 		t.Errorf("counts = %v over %d names, want 65 internal and 264 built-in functions", counts, len(classes))
 	}
 	for name, want := range map[string]Class{
-		"executeCode":          InternalFunction,
-		"setProbeOffset":       InternalFunction, // category Private
-		"bitAnd":               BuiltInFunction,  // the manual documents these five
+		"executeCode":          UndocumentedFunction,
+		"setProbeOffset":       UndocumentedFunction, // category Private
+		"bitAnd":               BuiltInFunction,      // the manual documents these five
 		"bitOr":                BuiltInFunction,
 		"bitXor":               BuiltInFunction,
 		"inquire":              BuiltInFunction,

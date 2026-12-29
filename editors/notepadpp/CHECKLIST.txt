@@ -23,7 +23,8 @@ The colours
                                    Light mode       Dark mode
 Parameters and jump labels         green            light green
 Functions                          blue             light blue
-Internal functions, underlined     red              light red
+Undocumented functions,
+  underlined                       red              light red
 for to step next repeat until      purple           light purple
 Other keywords, and or not,
   true false pi                    brown orange     bright orange
@@ -35,8 +36,8 @@ Numbers                            black            nearly white
 
 The items below use the short names: green, blue, red, purple, orange, yellow,
 magenta, violet, grey and black. In dark mode, read "black" as nearly white and
-"magenta" as pink. Nothing is bold or italic, and only internal functions are
-underlined.
+"magenta" as pink. Nothing is bold or italic, and only undocumented functions
+are underlined.
 
 
 Part 1: Install, light mode
@@ -121,7 +122,7 @@ Known in every sample:
    Notes:
 
 
-8. samples\internal-functions.para
+8. samples\undocumented-functions.para
    Light: [ ] pass [ ] fail   Dark: [ ] pass [ ] fail
    Expect: executeCode and setProbeOffset are red and underlined. bitAnd,
    bitOr, bitXor, inquire, rtPositionOffset and serviceHeader are blue.
@@ -298,7 +299,7 @@ remember the language of an open file.
 
 25. Still in dark mode, with the dark theme that Notepad++ comes with, check how
    easy the text is to read. Look most at the comments (comments.para), the red
-   names (internal-functions.para), the purple words (loops.para) and the grey
+   names (undocumented-functions.para), the purple words (loops.para) and the grey
    operators (operators.para).
    Expect: you can read all of it, and no word has a box of another background
    colour behind it.
@@ -383,7 +384,7 @@ each time. Ctrl+Space asks for completion.
 
 
 34. In a new file, type setProbeO and press Ctrl+Space.
-   Expect: nothing is offered. setProbeOffset is an internal function.
+   Expect: nothing is offered. setProbeOffset is an undocumented function.
    [ ] pass   [ ] fail   [ ] skipped   Notes:
 
 

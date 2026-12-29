@@ -1,8 +1,8 @@
 1	1	// highlighting sample: not a runnable PCM script.	comment
 # One name from the Internal category, one from Private.
-2	1	executeCode	internal-function
+2	1	executeCode	undocumented-function
 2	13	"x"	string
-3	1	setProbeOffset	internal-function
+3	1	setProbeOffset	undocumented-function
 3	16	1	number
 # The five names the manual documents are ordinary built-in functions.
 4	1	a	parameter

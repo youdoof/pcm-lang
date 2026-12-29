@@ -317,7 +317,7 @@ BUILT_IN_FUNCTIONS = (
     "writeUserAttributes",
 )
 
-INTERNAL_FUNCTIONS = (
+UNDOCUMENTED_FUNCTIONS = (
     "activateProtocolling",
     "activateRTsquareCaaCorr",
     "activateTracing",

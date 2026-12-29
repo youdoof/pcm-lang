@@ -204,7 +204,7 @@ func TestSiteThemes(t *testing.T) {
 	for _, class := range highlight.Classes() {
 		palette.Classes[class] = highlight.Style{Colours: highlight.Colours{Light: "#000000", Dark: "#D4D4D4"}}
 	}
-	palette.Classes[highlight.InternalFunction] = highlight.Style{
+	palette.Classes[highlight.UndocumentedFunction] = highlight.Style{
 		Colours: highlight.Colours{Light: "#D00000", Dark: "#FF6464"}, Underline: true}
 	content, err := renderSiteThemes(pages{palette: palette})
 	if err != nil {
@@ -226,8 +226,8 @@ func TestSiteThemes(t *testing.T) {
 			t.Errorf("theme %d = %+v, want %+v", i, theme, want)
 		}
 		colour := []string{"#D00000", "#FF6464"}[i]
-		if !slices.Contains(theme.Settings, siteThemeRule{"support.function.internal.pcm", siteThemeStyle{colour, "underline"}}) {
-			t.Errorf("%s: no rule gives internal functions %s, underlined", theme.Name, colour)
+		if !slices.Contains(theme.Settings, siteThemeRule{"support.function.undocumented.pcm", siteThemeStyle{colour, "underline"}}) {
+			t.Errorf("%s: no rule gives undocumented functions %s, underlined", theme.Name, colour)
 		}
 	}
 }

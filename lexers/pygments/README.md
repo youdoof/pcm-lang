@@ -53,7 +53,7 @@ pygmentize -l pcm -f 16m -O style=pcm-dark setup.para
 
 `-f 16m` is for a terminal that shows 24-bit colour. In a terminal with fewer colours, use `-f 256`, which takes the nearest ones. Without `-f`, `pygmentize` ignores the style in some terminals.
 
-Every other Pygments style works too. Only `pcm-light` and `pcm-dark` mark CALYPSO's internal functions, which its manual does not document: they underline them and give them a colour of their own. Any other style shows them as ordinary built-in functions.
+Every other Pygments style works too. Only `pcm-light` and `pcm-dark` mark undocumented functions, which CALYPSO knows but its manual does not document: they underline them and give them a colour of their own. Any other style shows them as ordinary built-in functions.
 
 Colours do not check a script. [`pcm-lint`](https://github.com/youdoof/pcm-lang/blob/master/docs/lint.md) does.
 

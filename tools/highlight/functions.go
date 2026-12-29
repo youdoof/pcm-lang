@@ -13,8 +13,8 @@ func FunctionClass(f vocabulary.Function) (class Class, ok bool) {
 	switch f.Kind {
 	case vocabulary.BuiltInFunction:
 		return BuiltInFunction, true
-	case vocabulary.InternalFunction:
-		return InternalFunction, true
+	case vocabulary.UndocumentedFunction:
+		return UndocumentedFunction, true
 	}
 	return "", false
 }

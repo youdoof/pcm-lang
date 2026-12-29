@@ -28,11 +28,11 @@ type Function struct {
 type FunctionKind string
 
 const (
-	BuiltInFunction  FunctionKind = "built-in function"
-	InternalFunction FunctionKind = "internal function" // GLOSSARY.md defines it
-	BlockName        FunctionKind = "block name"        // such as for_next
-	WordOperator     FunctionKind = "word operator"
-	PreprocessorName FunctionKind = "DMIS preprocessor name"
+	BuiltInFunction      FunctionKind = "built-in function"
+	UndocumentedFunction FunctionKind = "undocumented function" // GLOSSARY.md defines it
+	BlockName            FunctionKind = "block name"            // such as for_next
+	WordOperator         FunctionKind = "word operator"
+	PreprocessorName     FunctionKind = "DMIS preprocessor name"
 )
 
 // The sections of the functions page that decide the kind of their rows.
@@ -57,7 +57,7 @@ func functionKind(section, name string, status Status) FunctionKind {
 	case section == PreprocessorSection:
 		return PreprocessorName
 	case (section == PrivateSection || section == InternalSection) && status == NeitherLabel:
-		return InternalFunction
+		return UndocumentedFunction
 	}
 	return BuiltInFunction
 }
