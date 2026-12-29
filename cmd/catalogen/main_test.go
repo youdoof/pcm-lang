@@ -93,12 +93,26 @@ No group.
 `,
 }
 
+// readFile returns the content of a file, with LF line ends on every system.
 func readFile(path string) string {
 	content, err := os.ReadFile(path)
 	if err != nil {
 		panic(err)
 	}
-	return string(content)
+	return string(normalizeEOL(content))
+}
+
+// A page of the repository joins the made-up docs with LF line ends, also in a
+// checkout where Git writes CR LF: a test that turns the docs into CR LF would
+// otherwise end the lines of that page in CR CR LF.
+func TestReadFileOfAWindowsCheckout(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "page.md")
+	if err := os.WriteFile(path, []byte("# Keywords\r\n\r\nText.\r\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := readFile(path), "# Keywords\n\nText.\n"; got != want {
+		t.Errorf("readFile = %q, want %q", got, want)
+	}
 }
 
 // functionFile returns the file of a function that the manual documents.
