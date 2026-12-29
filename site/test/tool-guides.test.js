@@ -125,7 +125,7 @@ test("a guide's links to the Reference and to other guides stay on the site", ()
     [...readPage(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
   assert.ok(linksOf("tools/vscode/").includes("/pcm-lang/tools/pcm-lint/#bare-line-feed-error"));
   assert.ok(linksOf("tools/install/").includes("/pcm-lang/tools/notepadpp/"));
-  assert.ok(linksOf("tools/pcm-lint/").includes("/pcm-lang/reference/"));
+  assert.ok(linksOf("tools/pcm-lint/").includes("/pcm-lang/reference/core-syntax/#call-and-expression-mistakes"));
   const blob = "https://github.com/youdoof/pcm-lang/blob/master/";
   const published = [...Object.values(guides).map(([, file]) => file), "docs/reference/"];
   // The README's rules and the keywords are on GitHub alone.

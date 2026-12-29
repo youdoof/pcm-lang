@@ -104,6 +104,37 @@ func TestSiteGroups(t *testing.T) {
 	}
 }
 
+// The list says where a text comes from. A name that nobody tested has nothing
+// behind it, under the new label and the old one.
+func TestSiteDescriptionFrom(t *testing.T) {
+	undocumented := func(status vocabulary.Status, ownFile bool) vocabulary.Function {
+		return vocabulary.Function{Name: "foo", Kind: vocabulary.UndocumentedFunction, Status: status, OwnFile: ownFile}
+	}
+	for _, tt := range []struct {
+		function vocabulary.Function
+		want     string
+	}{
+		{undocumented(vocabulary.Observed, true), "run"},
+		{undocumented(vocabulary.KnownFromUse, true), "use"},
+		{undocumented(vocabulary.Observed, false), "run"},
+		{undocumented(vocabulary.KnownFromUse, false), "use"},
+		{undocumented(vocabulary.NotTested, false), ""},
+		{undocumented(vocabulary.NeitherLabel, false), ""},
+	} {
+		content, err := renderSiteFunctions(pages{groups: []functionGroup{{functions: []vocabulary.Function{tt.function}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got struct{ Groups []siteGroup }
+		if err := json.Unmarshal(content, &got); err != nil {
+			t.Fatal(err)
+		}
+		if name := got.Groups[0].Names[0]; name.From != tt.want || name.Status != tt.function.Status {
+			t.Errorf("%q, own file %t: %+v, want from %q", tt.function.Status, tt.function.OwnFile, name, tt.want)
+		}
+	}
+}
+
 // The site shows the text below the block of a function file, so only the parts
 // it knows may stand there.
 func TestCheckParts(t *testing.T) {

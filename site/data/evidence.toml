@@ -1,11 +1,11 @@
 # The evidence badges: the label, and what it means in one sentence. Each label
 # is a heading on /about/ (content/about.md), where a badge leads.
 # "in_vocabulary" is the status that site/data/functions.json has for it,
-# where the words differ.
+# where the words differ: the old form of the label.
 #
 # As the status of a name there, a label covers the name alone. "status" says so,
-# and where the text beside it comes from: the "manual", the "run" for a name that
-# the manual does not have, or, for a name that is no function, another
+# and where the text beside it comes from: the "manual", the "run" or the "use" for a name
+# that the manual does not have, or, for a name that is no function, another
 # "page". A status without this wording has the meaning of its label.
 [[labels]]
 label = "Documented"
@@ -15,17 +15,25 @@ manual = "The CALYPSO 2021 manual describes this function. We haven't run it."
 
 [[labels]]
 label = "Observed in CALYPSO"
-means = "We ran this in CALYPSO 2021 and saw this result."
+means = "Someone ran this in CALYPSO 2021 and saw this result."
 [labels.status]
 manual = "This function ran in CALYPSO 2021. The description comes from the manual."
 run = "This function ran in CALYPSO 2021. The description comes from that run."
 page = "This ran in CALYPSO 2021. The linked page describes it."
 
 [[labels]]
-label = "Linter-only"
-means = "This describes `pcm-lint`, not CALYPSO."
+label = "Known from use"
+means = "The maintainer has used this in CALYPSO 2021 and it worked as described. There is no record of a run."
+[labels.status]
+manual = "The maintainer has used this function in CALYPSO 2021. The description comes from the manual."
+use = "The maintainer has used this function in CALYPSO 2021. The description comes from that use."
+page = "The maintainer has used this in CALYPSO 2021. The linked page describes it."
 
 [[labels]]
-label = "Undocumented, not tested"
+label = "Not tested"
 in_vocabulary = "Neither label"
-means = "CALYPSO 2021 has a function with this name. The manual doesn't mention it and we haven't run it."
+means = "CALYPSO 2021 has a function with this name. We don't know how to call it or what it does."
+
+[[labels]]
+label = "Linter-only"
+means = "This describes `pcm-lint`, not CALYPSO."

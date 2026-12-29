@@ -16,14 +16,19 @@ Open a pull request directly for a typo, a broken link or clearer wording.
 
 Open an issue first for everything else: what CALYPSO does, the lists of PCM words and functions, a linter check, or code.
 
-## What a claim about CALYPSO needs
+## Write or edit a page
 
-A labelled claim about CALYPSO, or a change to the lists of PCM words and functions, needs one of these:
+Read [the voice guide](VOICE.md) before you write or edit a page. It says who the readers are and how the pages sound. The [glossary](GLOSSARY.md) has the words we use for things.
+
+## What proof a statement needs
+
+A labelled statement about CALYPSO, or a change to the lists of PCM words and functions, needs one of these:
 
 - **Documented:** you name the section and printed page of the 2021 manual, and the maintainer checks that page.
-- **Observed in CALYPSO:** the maintainer reproduces the behavior on CALYPSO 2021, or you send complete proof from CALYPSO 2021. Complete proof is a screenshot or recording that shows the CALYPSO version, the exact snippet, how it was run, and the result. A claim that rests on your proof says "reported by a reader" and links the issue.
+- **Observed in CALYPSO:** the maintainer reproduces the behavior on CALYPSO 2021, or you send complete proof from CALYPSO 2021. Complete proof is a screenshot or recording that shows the CALYPSO version, the exact snippet, how it was run, and the result. The run also needs a record in the page's [evidence file](docs/evidence/README.md). If the proof is yours, the record says so and links to the issue.
+- **Known from use** is for the maintainer's own experience. A reader's report without complete proof does not earn it.
 
-A credible report with less than this can still help: it can change a labelled claim to `(not verified on an installed 2021 build)`. It cannot add a labelled claim.
+A credible report with less than this can still help: it can change a labelled statement to one that starts with "Not verified:". It cannot add a labelled statement.
 
 The [evidence labels](docs/reference/README.md#evidence-labels) are defined in the Reference.
 
@@ -51,21 +56,23 @@ The public reference and examples are self-contained. If you have local evidence
 ## Check a claim
 
 1. **Consult the 2021 manual.** In *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (61212-2721902), start with “PCM syntax” and “Variables in PCM” on printed p. 1-60 for basic syntax. Cite the edition, section, and printed page where available. A manual citation establishes what ZEISS documents.
-2. **Check the claim on an installed build.** If you have an installed CALYPSO 2021 build, confirm the behavior with the smallest non-measuring snippet that distinguishes the outcomes in question, and record it as an observation as described below. When no build is available, state the behavior plainly and end the claim with `(not verified on an installed 2021 build)`; cite no manual page as support for it.
+2. **Check the claim on an installed build.** If you have an installed CALYPSO 2021 build, confirm the behavior with the smallest non-measuring snippet that distinguishes the outcomes in question, and record it as an observation as described below. When no build is available, write a statement that starts with `**Not verified:**`, as the last thing in its section, and cite no manual page as support for it.
 
 ## Record an observation
 
-If you have an installed CALYPSO 2021 build, use the smallest non-measuring snippet that distinguishes the outcomes in question. For language checks, use a scratch measurement plan and an entry point such as PCM editor **Compute**. In local notes, retain:
+If you have an installed CALYPSO 2021 build, use the smallest non-measuring snippet that distinguishes the outcomes in question. For language checks, use a scratch measurement plan and an entry point such as PCM editor **Compute**. The record goes into the page's evidence file, in the form that [its README](docs/evidence/README.md) describes. It needs:
 
 - The exact snippet and the installed 2021 build identifier.
 - The entry point, including what was selected for **Compute**, and any measurement-plan context needed to repeat the check.
 - The observed behavior, any diagnostic as shown, and any returned or displayed value. State when there was no diagnostic or numeric result.
 
-Label an observation with its build and context. Use the reference's [evidence rules](docs/reference/README.md#evidence-labels) to resolve disagreements and explain what remains unverified.
+The page itself carries no build and no date: only the label, with a link to the record. Use the Reference's [evidence rules](docs/reference/README.md#evidence-labels) when a run, the manual and experience disagree.
 
 ## Write a rule's evidence once
 
-A rule's evidence is written once, in its `docs/lint.md` section: exactly one bold label (`**Documented:**`, `**Observed in CALYPSO:**`, or `**Linter-only:**`), or — only when no bold label applies — the claim ends with the inline clause `(not verified on an installed 2021 build)`. A decision ticket cites the section heading and does not restate the label; the guide section stays the single home for the evidence.
+A rule's evidence is written once, in its `docs/lint.md` section: exactly one of four bold labels, `**Documented:**`, `**Observed in CALYPSO:**`, `**Known from use:**` or `**Linter-only:**`, or a `**Not verified:**` bullet when none applies. The proof is in [`docs/evidence/lint.md`](docs/evidence/lint.md). A decision ticket cites the section heading and does not restate the label; the guide section stays the single home for the label.
+
+Until every section of the guide is rewritten, a statement that ends with the old clause `(not verified on an installed 2021 build)` counts like a "Not verified:" bullet. Don't write a new one.
 
 `make check-docs` (part of `make verify`) checks this shape. Whether a label is *adequate* for the claim it supports stays a review judgement, checked by people, not by the gate.
 
@@ -121,7 +128,7 @@ manual: p. 1-64
 | `arguments` | Every name in the call forms, without brackets, in the order in which they first appear. Each has a `name`, a `type` and a `text`. Leave the field out when no call form has an argument. |
 | `repeats` | Only for `inquireParameterList`, with the value 2: its last two arguments repeat together. |
 | `returns` | A `type` and a `text`. Leave the field out when the function returns nothing or nobody knows what. |
-| `labels` | One or two [evidence labels](docs/reference/README.md#evidence-labels), in brackets. They describe the name, not the other fields. The generator also takes `Known from use`, but the Reference does not define that label yet, so don't use it. |
+| `labels` | One or two [evidence labels](docs/reference/README.md#evidence-labels), in brackets. They cover the call forms, the arguments and the return value. In a file that is [not complete yet](#what-is-temporary), they describe the name only. |
 | `manual` | The printed pages alone, as `p. 1-64` or `pp. 1-67–1-68`. It goes with the label `Documented`: a file has both or neither. |
 | `warning` | What can go wrong, without "Warning:" in front. Only the functions listed as `Warned` in `internal/vocabulary/functionset.go` have one. |
 

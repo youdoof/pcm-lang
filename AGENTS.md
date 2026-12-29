@@ -5,6 +5,7 @@
 - **Domain docs:** single-context repo. Read `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
 - **Release:** before tagging or publishing, follow `docs/agents/release.md`.
 - **Gates:** when a gate fails and its message doesn't say why, or before you change a gate, a CI workflow or a packaging script, read `docs/agents/gates.md`. It also lists what is still loose.
+- **Pages:** before you write or edit a page of the Reference, a guide or the docs site, read `VOICE.md`, and `docs/reference/README.md` for the evidence labels. The runs behind a page go in its evidence file: `docs/evidence/README.md`.
 - **Known debts:** before changing how `internal/lint` or `internal/syntax` reads a statement's text, read `docs/agents/known-debts.md`. Each debt gets its own ticket; leave it as it is in other work.
 
 ## Gates

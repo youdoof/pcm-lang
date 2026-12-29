@@ -28,7 +28,9 @@ function functionFiles() {
       group: fields.group,
       Description: fields.description,
       Notes: fields.old_notes ?? "—",
-      "Evidence status": labels.includes("Observed in CALYPSO") ? "Observed in CALYPSO" : "Documented",
+      "Evidence status": ["Observed in CALYPSO", "Known from use", "Documented"].find((label) =>
+        labels.includes(label),
+      ),
       labels,
       ownPage: true,
     };

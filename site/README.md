@@ -34,7 +34,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `content/_index.md` | the front page. `layouts/home.html` adds the search box above its first section |
 | `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. `90-search-index.js` must stay last: Pagefind reads the finished pages and writes `pagefind/` |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
-| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `openIndex` the search with the built index, `vocabularyRows` a row for each name in the function files and `other-names.md`, `groupTexts` the text of each group in `function-groups.md`, and `groupsIntro` its text about all of them, all read without the generator. `readLinks` checks the links of a built site, and `liveGuides` holds the guides that no mark takes off |
+| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `openIndex` the search with the built index, `vocabularyRows` a row for each name in the function files and `other-names.md`, `groupTexts` the text of each group in `function-groups.md`, and `groupsIntro` its text about all of them, all read without the generator. `readLinks` checks the links of a built site, `buildVariant` builds a changed copy of the site, and `liveGuides` holds the guides that no mark takes off |
 | `pcm-colours.js` | colours one PCM script, with the VS Code grammar and `data/themes.json` |
 | `build.js`, `serve.js` | the build and the local server |
 | `hugo.js`, `hugo.sh` | `runHugo` runs Hugo on a site folder, and `hugo.sh` downloads the pinned one |
@@ -82,7 +82,7 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | `vocabulary-text.html` | a text of `functions.json`, such as a function's notes, with its links made right for any page. `"display" "block"` keeps its paragraphs |
 | `reference-links.html` | Markdown from `functions.json` whose links start at the root of the repository. `vocabulary-text.html` uses it |
 | `badge.html` | the badge of an evidence label, on a claim |
-| `status-badge.html` | the badge of a status in the vocabulary, which covers the name and not its description: `Neither label` becomes "Undocumented, not tested" |
+| `status-badge.html` | the badge of a status in the vocabulary, which covers the name and not its description: `Neither label`, the old form, becomes "Not tested" |
 | `below-title.html` | the text of a page with something added right below its title |
 | `without-comments.html` | HTML without the comments for maintainers |
 | `describes.html` | "Describes CALYPSO 2021", for every page below `/reference/`. `all.html` adds it there |
