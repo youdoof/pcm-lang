@@ -23,7 +23,9 @@ test("the README lists exactly the extension's settings, with their defaults", (
   const settings = Object.entries<{ default: unknown }>(manifest.contributes.configuration.properties);
   assert.deepEqual(
     valuesUnder("Settings"),
-    Object.fromEntries(settings.map(([name, setting]) => [name, setting.default === "" ? "empty" : `\`${setting.default}\``])),
+    Object.fromEntries(
+      settings.map(([name, setting]) => [name, setting.default === "" ? "empty" : `\`${setting.default}\``]),
+    ),
   );
 });
 

@@ -35,7 +35,9 @@ function provideCompletionItems(document: vscode.TextDocument, position: vscode.
     ...vocabulary.words.map((word) => wordItem(word, vscode.CompletionItemKind.Keyword)),
     ...vocabulary.values.map((value) => wordItem(value, vscode.CompletionItemKind.Value)),
     ...vocabulary.functions.map((builtIn) => functionItem(builtIn, hasBrackets)),
-    ...parameterNames(lines, position).map((name) => new vscode.CompletionItem(name, vscode.CompletionItemKind.Variable)),
+    ...parameterNames(lines, position).map(
+      (name) => new vscode.CompletionItem(name, vscode.CompletionItemKind.Variable),
+    ),
   ];
 }
 

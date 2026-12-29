@@ -22,7 +22,12 @@ class Range {
   readonly start: Position;
   readonly end: Position;
 
-  constructor(startLine: number | Position, startCharacter: number | Position, endLine?: number, endCharacter?: number) {
+  constructor(
+    startLine: number | Position,
+    startCharacter: number | Position,
+    endLine?: number,
+    endCharacter?: number,
+  ) {
     this.start = startLine instanceof Position ? startLine : new Position(startLine, startCharacter as number);
     this.end = startCharacter instanceof Position ? startCharacter : new Position(endLine!, endCharacter!);
   }

@@ -9,7 +9,11 @@ function scanned(line: string): string[] {
 }
 
 const lines: [name: string, line: string, want: string[]][] = [
-  ["commas and brackets in a string are the string's", 'f("a,(b", c)', ["name f", "symbol (", 'string "a,(b"', "symbol ,", "name c", "symbol )"]],
+  [
+    "commas and brackets in a string are the string's",
+    'f("a,(b", c)',
+    ["name f", "symbol (", 'string "a,(b"', "symbol ,", "name c", "symbol )"],
+  ],
   ["a doubled quote stays in the string", '"a""b" c', ['string "a""b"', "name c"]],
   ["a string left open runs to the line end", 'f("a, 1)', ["name f", "symbol (", 'string "a, 1)']],
   ["a comment starts even inside a string", '"a//b" + 1', ['string "a', 'comment //b" + 1']],

@@ -9,7 +9,8 @@ const explanations = {
   Documented: "The CALYPSO 2021 manual says this, on the page given.",
   "Observed in CALYPSO": "We ran this in CALYPSO 2021 and saw this result.",
   "Linter-only": "This describes pcm-lint, not CALYPSO.",
-  "Undocumented, not tested": "CALYPSO 2021 has a function with this name. The manual doesn't mention it and we haven't run it.",
+  "Undocumented, not tested":
+    "CALYPSO 2021 has a function with this name. The manual doesn't mention it and we haven't run it.",
 };
 
 // The status of a function describes its name, not the text beside it: "Evidence
@@ -34,7 +35,9 @@ test("every bold evidence label of a page is a badge", () => {
 });
 
 test("a label at the start of a paragraph loses its colon, and its claim keeps its text", () => {
-  const paragraph = [...readPage("reference/core-syntax/").querySelectorAll("p")].find((p) => textOf(p).includes("Start a comment with"));
+  const paragraph = [...readPage("reference/core-syntax/").querySelectorAll("p")].find((p) =>
+    textOf(p).includes("Start a comment with"),
+  );
   assert.equal(textOf(paragraph.querySelector(".badge")), "Documented");
   assert.match(textOf(paragraph), /^Documented Start a comment with \/\/\./);
 });
@@ -50,7 +53,10 @@ test("each badge can take the focus, and holds its explanation and a link to Abo
       assert.equal(badge.nextElementSibling, note);
       assert.ok(textOf(note).startsWith(explanations[label]), label);
       assert.equal(badge.getAttribute("aria-description"), explanations[label]);
-      const [, anchor] = note.querySelector("a").getAttribute("href").match(/^\/pcm-lang\/about\/#(.+)$/);
+      const [, anchor] = note
+        .querySelector("a")
+        .getAttribute("href")
+        .match(/^\/pcm-lang\/about\/#(.+)$/);
       assert.equal(textOf(about.getElementById(anchor)), label);
     }
   }
@@ -60,29 +66,50 @@ test("each badge can take the focus, and holds its explanation and a link to Abo
 function checkStatus(box, means, name) {
   assert.equal(box.querySelector(".badge").getAttribute("aria-description"), means, name);
   assert.ok(textOf(box.querySelector(".badge-note")).startsWith(means), name);
-  assert.equal(box.querySelector(".badge-note a").getAttribute("href"), "/pcm-lang/reference/functions/#evidence-statuses", name);
+  assert.equal(
+    box.querySelector(".badge-note a").getAttribute("href"),
+    "/pcm-lang/reference/functions/#evidence-statuses",
+    name,
+  );
 }
 
 test("the badge of a function says what its status covers, on its page and in the list", () => {
   const list = readPage("reference/functions/");
   assert.ok(list.getElementById("evidence-statuses"));
-  const listed = new Map([...list.querySelectorAll("table.functions tbody tr")].map((row) => [textOf(row.querySelector("td")), row]));
-  const status = (row) => (row["Evidence status"] === "Documented" ? manualAlone : row.Name === "getActualCurvePoint" ? ranAlone : ranAndManual);
+  const listed = new Map(
+    [...list.querySelectorAll("table.functions tbody tr")].map((row) => [textOf(row.querySelector("td")), row]),
+  );
+  const status = (row) =>
+    row["Evidence status"] === "Documented"
+      ? manualAlone
+      : row.Name === "getActualCurvePoint"
+        ? ranAlone
+        : ranAndManual;
   for (const row of vocabularyRows()) {
     const inList = listed.get(row.Name).querySelector("td:last-child .badge-box");
     if (hasOwnPage(row)) {
       checkStatus(inList, status(row), row.Name);
-      checkStatus(readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelector(".evidence .badge-box"), status(row), row.Name);
+      checkStatus(
+        readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelector(".evidence .badge-box"),
+        status(row),
+        row.Name,
+      );
     } else if (isStatementWord(row)) {
       checkStatus(inList, ranElsewhere, row.Name);
     } else {
-      assert.equal(inList.querySelector(".badge").getAttribute("aria-description"), explanations["Undocumented, not tested"], row.Name);
+      assert.equal(
+        inList.querySelector(".badge").getAttribute("aria-description"),
+        explanations["Undocumented, not tested"],
+        row.Name,
+      );
     }
   }
 });
 
 test("a claim that is not verified stays plain words", () => {
-  const claims = [...readPage("reference/expressions/").querySelectorAll("p")].filter((p) => textOf(p).includes("(not verified on an installed 2021 build)"));
+  const claims = [...readPage("reference/expressions/").querySelectorAll("p")].filter((p) =>
+    textOf(p).includes("(not verified on an installed 2021 build)"),
+  );
   assert.ok(claims.length > 0);
   for (const element of claims.flatMap((claim) => [...claim.querySelectorAll("strong, button, a")])) {
     assert.doesNotMatch(textOf(element), /not verified/i);

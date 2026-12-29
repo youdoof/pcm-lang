@@ -6,7 +6,9 @@ import { test } from "node:test";
 import { pageAddresses, publicDir, readPage, repoDir, textOf } from "./support/site.js";
 
 const folder = path.join(repoDir, "examples");
-const examples = readdirSync(folder).filter((file) => file.endsWith(".para")).map((file) => path.basename(file, ".para"));
+const examples = readdirSync(folder)
+  .filter((file) => file.endsWith(".para"))
+  .map((file) => path.basename(file, ".para"));
 
 test("every example has a page, and the list leads to it", () => {
   assert.ok(examples.includes("core-syntax") && examples.includes("if-missing-endif"));
@@ -27,7 +29,10 @@ test("the page shows the script of the .para file, coloured, below the title", (
     const file = readFileSync(path.join(folder, `${name}.para`), "utf8");
     assert.equal(script.textContent, file.replace(/\r\n/g, "\n").replace(/\n$/, ""), name);
   }
-  assert.match(readPage("examples/if-missing-endif/").querySelector("pre.shiki").textContent, /^slotsPacked = 5\nif slotsPacked >= 4 then\n/);
+  assert.match(
+    readPage("examples/if-missing-endif/").querySelector("pre.shiki").textContent,
+    /^slotsPacked = 5\nif slotsPacked >= 4 then\n/,
+  );
 });
 
 test("the download is the file of the repository, byte for byte, with CR LF line ends", () => {
@@ -47,7 +52,10 @@ test("the page says that the line ends of the file matter", () => {
   for (const name of examples) {
     const note = readPage(`examples/${name}/`).querySelector("main .download");
     assert.match(textOf(note), /CR LF/, name);
-    assert.ok([...note.querySelectorAll("a")].some((link) => link.getAttribute("href").endsWith("#line-ends")), name);
+    assert.ok(
+      [...note.querySelectorAll("a")].some((link) => link.getAttribute("href").endsWith("#line-ends")),
+      name,
+    );
   }
 });
 

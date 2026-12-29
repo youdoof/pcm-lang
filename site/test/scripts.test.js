@@ -15,7 +15,10 @@ function open(address, { dark = false, stored = new Map(), clipboard } = {}) {
   const windowListeners = {};
   const globals = {
     document,
-    localStorage: { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)) },
+    localStorage: {
+      getItem: (key) => stored.get(key) ?? null,
+      setItem: (key, value) => stored.set(key, String(value)),
+    },
     matchMedia: () => system,
     navigator: { clipboard },
     addEventListener: (name, listener) => (windowListeners[name] = listener),
@@ -74,7 +77,9 @@ test("without JavaScript there is no dead switch", () => {
 
 test("each code block has a button that copies the script exactly", async () => {
   const copied = [];
-  const { document } = open("reference/control-flow/", { clipboard: { writeText: async (text) => void copied.push(text) } });
+  const { document } = open("reference/control-flow/", {
+    clipboard: { writeText: async (text) => void copied.push(text) },
+  });
   const blocks = [...document.querySelectorAll("main pre")];
   const buttons = [...document.querySelectorAll("main button.copy")];
   assert.ok(blocks.length > 3);
@@ -84,10 +89,19 @@ test("each code block has a button that copies the script exactly", async () => 
     button.click();
     await Promise.resolve();
   }
-  assert.deepEqual(copied, blocks.map((block) => block.textContent));
-  const source = readFileSync(path.join(publicDir, "../../docs/reference/control-flow.md"), "utf8").replace(/\r\n/g, "\n");
+  assert.deepEqual(
+    copied,
+    blocks.map((block) => block.textContent),
+  );
+  const source = readFileSync(path.join(publicDir, "../../docs/reference/control-flow.md"), "utf8").replace(
+    /\r\n/g,
+    "\n",
+  );
   const scripts = [...source.matchAll(/^```pcm\n([\s\S]*?)\n```$/gm)].map(([, script]) => script);
-  assert.deepEqual(copied.filter((text) => scripts.includes(text)), scripts);
+  assert.deepEqual(
+    copied.filter((text) => scripts.includes(text)),
+    scripts,
+  );
 });
 
 test("a copy that worked says so, and one that failed selects the script", async () => {

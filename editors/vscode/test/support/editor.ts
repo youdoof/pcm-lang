@@ -240,7 +240,8 @@ export function fakeEditor(initialSettings: Record<string, unknown> = {}) {
         const { range, newText } = edits[0]!;
         const text = document.getText();
         const { uri, languageId } = document;
-        const formatted = text.slice(0, document.offsetAt(range.start)) + newText + text.slice(document.offsetAt(range.end));
+        const formatted =
+          text.slice(0, document.offsetAt(range.start)) + newText + text.slice(document.offsetAt(range.end));
         contents.set(document, textDocument(formatted, { uri, languageId, isDirty: true }));
         changed.fire({ document, contentChanges: [], reason: undefined });
       }

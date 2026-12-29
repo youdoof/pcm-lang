@@ -18,12 +18,19 @@ const guides = {
 const readSource = (file) => readFileSync(path.join(repoDir, file), "utf8");
 
 test("each released tool has its guide, titled by its first heading", () => {
-  assert.deepEqual(pageAddresses().filter((address) => address.startsWith("tools/")), Object.keys(guides).sort());
+  assert.deepEqual(
+    pageAddresses().filter((address) => address.startsWith("tools/")),
+    Object.keys(guides).sort(),
+  );
   for (const [address, [title, file]] of Object.entries(guides)) {
     const page = readPage(address);
     assert.deepEqual([...page.querySelectorAll("h1")].map(textOf), [title], address);
     assert.equal(page.title, `${title} - PCM Language Reference`, address);
-    assert.match(readSource(file), file.endsWith(".md") ? /^# / : /^PCM /, `${file} starts with its title, not with front matter`);
+    assert.match(
+      readSource(file),
+      file.endsWith(".md") ? /^# / : /^PCM /,
+      `${file} starts with its title, not with front matter`,
+    );
   }
 });
 
@@ -34,7 +41,9 @@ test("the Notepad++ guide holds the install notes of the zip, word for word but 
     .replace(/^[=-]{3,}$/gm, "") // the lines under the titles
     .replace(/^(\d+\.|-) /gm, "") // the browser numbers the steps
     .replace(/^(\S+) {2,}/gm, "$1: "); // the list of files
-  const text = [...readPage("tools/notepadpp/").querySelectorAll("main > :not(.development-version)")].map(textOf).join(" ");
+  const text = [...readPage("tools/notepadpp/").querySelectorAll("main > :not(.development-version)")]
+    .map(textOf)
+    .join(" ");
   assert.equal(words(text), words(notes));
 });
 
@@ -51,12 +60,15 @@ test("the steps and lists of the install notes are lists on the page", () => {
   };
   assert.equal(items("install").length, 6);
   assert.equal(items("update").length, 3);
-  assert.ok(items("what-is-in-the-zip").includes("autoCompletion\\: two optional completion files, with the same names"));
+  assert.ok(
+    items("what-is-in-the-zip").includes("autoCompletion\\: two optional completion files, with the same names"),
+  );
   assert.ok(items("what-to-expect").includes("Only the documented spelling is coloured: for, not FOR."));
 });
 
 test("every guide, and no other page, says that it follows the development version", () => {
-  const line = "This page follows the latest development version. For the guide that matches your download, open it at your release's tag on GitHub.";
+  const line =
+    "This page follows the latest development version. For the guide that matches your download, open it at your release's tag on GitHub.";
   for (const address of pageAddresses()) {
     const lines = [...readPage(address).querySelectorAll(".development-version")];
     assert.deepEqual(lines.map(textOf), address in guides ? [line] : [], address);
@@ -67,7 +79,11 @@ test("every guide, and no other page, says that it follows the development versi
 });
 
 // Which section explains each check, as the VS Code extension links to it.
-const guideAnchors = new Map([...readSource("editors/vscode/src/guide-anchors.ts").matchAll(/^ {2}"(.+)": "(.+)",$/gm)].map(([, check, anchor]) => [check, anchor]));
+const guideAnchors = new Map(
+  [...readSource("editors/vscode/src/guide-anchors.ts").matchAll(/^ {2}"(.+)": "(.+)",$/gm)].map(
+    ([, check, anchor]) => [check, anchor],
+  ),
+);
 
 test("the linter guide has each check at the anchor that the VS Code extension uses", () => {
   assert.ok(guideAnchors.size > 60);
@@ -82,21 +98,30 @@ test("the linter guide has each check at the anchor that the VS Code extension u
 test("the linter guide starts with an index of every check name", () => {
   const index = readPage("tools/pcm-lint/").querySelector("main .check-index");
   const links = [...index.querySelectorAll("a")].map((link) => [textOf(link), link.getAttribute("href")]);
-  assert.deepEqual(links, [...guideAnchors].map(([check, anchor]) => [check, `#${anchor}`]));
+  assert.deepEqual(
+    links,
+    [...guideAnchors].map(([check, anchor]) => [check, `#${anchor}`]),
+  );
   const named = [...readSource("docs/lint.md").matchAll(/^Check name: `(.+)`\r?$/gm)].map(([, check]) => check);
-  assert.deepEqual(links.map(([check]) => check), named);
+  assert.deepEqual(
+    links.map(([check]) => check),
+    named,
+  );
   assert.equal(index.nextElementSibling.id, "how-to-read-a-finding");
   assert.equal(readPage("tools/pcm-fmt/").querySelector(".check-index"), null);
 });
 
 test("a guide's links to the Reference and to other guides stay on the site", () => {
-  const linksOf = (address) => [...readPage(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
+  const linksOf = (address) =>
+    [...readPage(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
   assert.ok(linksOf("tools/vscode/").includes("/pcm-lang/tools/pcm-lint/#bare-line-feed-error"));
   assert.ok(linksOf("tools/pcm-lint/install/").includes("/pcm-lang/tools/notepadpp/"));
   assert.ok(linksOf("tools/pcm-lint/").includes("/pcm-lang/reference/"));
   const published = [...Object.values(guides).map(([, file]) => file), "docs/reference/"];
   for (const address of pageAddresses()) {
-    const away = linksOf(address).filter((link) => published.some((file) => link.startsWith(`https://github.com/youdoof/pcm-lang/blob/master/${file}`)));
+    const away = linksOf(address).filter((link) =>
+      published.some((file) => link.startsWith(`https://github.com/youdoof/pcm-lang/blob/master/${file}`)),
+    );
     assert.deepEqual(away, [], address);
   }
 });

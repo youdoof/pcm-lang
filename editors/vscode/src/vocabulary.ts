@@ -25,4 +25,5 @@ export interface Attribute {
  * The vocabulary that docs/reference/ lists, without the functions that neither
  * the manual nor a run on CALYPSO vouches for. cmd/catalogen generates it.
  */
-export const vocabulary: { words: Word[]; values: Word[]; functions: BuiltInFunction[]; attributes: Attribute[] } = data;
+export const vocabulary: { words: Word[]; values: Word[]; functions: BuiltInFunction[]; attributes: Attribute[] } =
+  data;

@@ -14,7 +14,13 @@ let heading;
 for (const element of list.querySelectorAll("h2, h3, table.functions tbody tr")) {
   if (element.localName === "tr") {
     const [name, description, evidence] = element.children;
-    listed.push({ group: textOf(heading), name: textOf(name), link: name.querySelector("a")?.getAttribute("href"), description, evidence });
+    listed.push({
+      group: textOf(heading),
+      name: textOf(name),
+      link: name.querySelector("a")?.getAttribute("href"),
+      description,
+      evidence,
+    });
   } else {
     heading = element;
   }
@@ -65,8 +71,14 @@ test("a name is one link, also when it links to the function's own file", () => 
 
 test("each row has the badge of its evidence, with the explanation", () => {
   const undocumented = listed.filter((row) => textOf(row.evidence) === "Undocumented, not tested");
-  assert.deepEqual(undocumented.map((row) => row.name), rows.filter((row) => row["Evidence status"] === "Neither label").map((row) => row.Name));
-  assert.match(undocumented[0].evidence.querySelector(".badge-note").textContent, /The manual doesn't mention it and we haven't run it\./);
+  assert.deepEqual(
+    undocumented.map((row) => row.name),
+    rows.filter((row) => row["Evidence status"] === "Neither label").map((row) => row.Name),
+  );
+  assert.match(
+    undocumented[0].evidence.querySelector(".badge-note").textContent,
+    /The manual doesn't mention it and we haven't run it\./,
+  );
   assert.equal(textOf(rowOf("inStr").evidence), "Observed in CALYPSO");
   assert.equal(textOf(rowOf("arccos").evidence), "Documented");
 });
@@ -74,7 +86,10 @@ test("each row has the badge of its evidence, with the explanation", () => {
 test("a row describes its function, and a name without a page of its own keeps its notes", () => {
   assert.equal(textOf(rowOf("inStr").description), "Position of the first match of one text in another.");
   assert.match(textOf(rowOf("sqared").description), /^The build has it only in the DMIS preprocessor’s tables\./);
-  assert.match(rowOf("and").description.innerHTML, /href="\/pcm-lang\/reference\/expressions\/#operator-precedence-and-parentheses"/);
+  assert.match(
+    rowOf("and").description.innerHTML,
+    /href="\/pcm-lang\/reference\/expressions\/#operator-precedence-and-parentheses"/,
+  );
   assert.equal(textOf(rowOf("convert").description), "");
 });
 

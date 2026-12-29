@@ -16,13 +16,22 @@ const repoFiles = new Set(
     .split("\n")
     .filter((file) => file && existsSync(path.join(repoDir, file))),
 );
-const repoFolders = new Set([...repoFiles].flatMap((file) => file.split("/").slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join("/"))));
+const repoFolders = new Set(
+  [...repoFiles].flatMap((file) =>
+    file
+      .split("/")
+      .slice(0, -1)
+      .map((_, i, parts) => parts.slice(0, i + 1).join("/")),
+  ),
+);
 
 /** Returns the anchors GitHub gives the headings of a Markdown file. */
 function anchorsOnGitHub(file) {
   const slugger = new GitHubSlugger();
   const text = readFileSync(path.join(repoDir, file), "utf8").replace(/^( *)(```|~~~)[\s\S]*?^\1\2/gm, "");
-  return [...text.matchAll(/^#{1,6} +(.*?)\r?$/gm)].map(([, heading]) => slugger.slug(heading.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")));
+  return [...text.matchAll(/^#{1,6} +(.*?)\r?$/gm)].map(([, heading]) =>
+    slugger.slug(heading.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")),
+  );
 }
 
 /** Returns what is wrong with an address on a page, or nothing. */
@@ -34,12 +43,15 @@ function problem(address, link) {
     if (pages.has(target)) {
       return anchor && !pages.get(target).getElementById(anchor) ? "the page has no such anchor" : undefined;
     }
-    return target !== "" && !target.endsWith("/") && existsSync(path.join(publicDir, target)) ? undefined : "the site has no such page";
+    return target !== "" && !target.endsWith("/") && existsSync(path.join(publicDir, target))
+      ? undefined
+      : "the site has no such page";
   }
   if (url.origin === new URL(site).origin) {
     return "it leaves /pcm-lang/";
   }
-  const [, view, target] = url.href.match(/^https:\/\/github\.com\/youdoof\/pcm-lang\/(blob|tree)\/master\/([^#?]*)/) ?? [];
+  const [, view, target] =
+    url.href.match(/^https:\/\/github\.com\/youdoof\/pcm-lang\/(blob|tree)\/master\/([^#?]*)/) ?? [];
   if (view === "tree") {
     return repoFolders.has(target.replace(/\/$/, "")) ? undefined : "the repository has no such folder";
   }
@@ -47,7 +59,9 @@ function problem(address, link) {
     if (!repoFiles.has(target)) {
       return "the repository has no such file";
     }
-    return anchor && target.endsWith(".md") && !anchorsOnGitHub(target).includes(anchor) ? "the file has no such heading" : undefined;
+    return anchor && target.endsWith(".md") && !anchorsOnGitHub(target).includes(anchor)
+      ? "the file has no such heading"
+      : undefined;
   }
   return undefined;
 }
@@ -91,9 +105,12 @@ test("the check finds each kind of broken link", () => {
 });
 
 test("a link to a page of the site stays on it, and any other goes to GitHub", () => {
-  const linksOf = (address) => [...pages.get(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
+  const linksOf = (address) =>
+    [...pages.get(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
   assert.ok(linksOf("reference/control-flow/").includes("#branch-with-if"));
-  assert.ok(linksOf("reference/keywords/").includes("/pcm-lang/reference/expressions/#operator-precedence-and-parentheses"));
+  assert.ok(
+    linksOf("reference/keywords/").includes("/pcm-lang/reference/expressions/#operator-precedence-and-parentheses"),
+  );
   assert.ok(linksOf("reference/keywords/").includes("/pcm-lang/reference/#evidence-labels"));
   assert.ok(linksOf("reference/functions/").includes("https://github.com/youdoof/pcm-lang/blob/master/GLOSSARY.md"));
 });

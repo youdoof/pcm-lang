@@ -26,9 +26,7 @@ _NAME = _NAME_START + _NAME_CHAR + "*"
 _NAME_END = f"(?!{_NAME_CHAR})"
 
 # Words that keep their class where a jump label could stand.
-_RESERVED = "|".join(
-    _words.LOOP_KEYWORDS + _words.CONDITION_KEYWORDS + _words.WORD_OPERATORS + _words.BUILT_IN_VALUES
-)
+_RESERVED = "|".join(_words.LOOP_KEYWORDS + _words.CONDITION_KEYWORDS + _words.WORD_OPERATORS + _words.BUILT_IN_VALUES)
 _LABEL = f"(?!(?:{_RESERVED}){_NAME_END})({_NAME})"
 
 # A line that could be PCM: a comment, an assignment, a call or a label, or a

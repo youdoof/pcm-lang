@@ -44,7 +44,13 @@ export function parseTokens(list: string): Token[] {
     .filter((row) => row !== "" && !row.startsWith("#"))
     .map((row) => {
       const [line, column, text, className, optional] = row.split("\t");
-      return { line: Number(line), column: Number(column), text: text!, class: className!, optional: optional === "optional" };
+      return {
+        line: Number(line),
+        column: Number(column),
+        text: text!,
+        class: className!,
+        optional: optional === "optional",
+      };
     });
 }
 
@@ -74,7 +80,9 @@ export function compareClasses(sample: Sample, classes: string[][], shortfalls: 
         open.splice(at, 1);
         return;
       }
-      differences.push(`${sample.name}:${i + 1}:${j + 1}: ${JSON.stringify(character)} is ${got}, want ${want.join(" or ")}`);
+      differences.push(
+        `${sample.name}:${i + 1}:${j + 1}: ${JSON.stringify(character)} is ${got}, want ${want.join(" or ")}`,
+      );
     });
   });
   for (const s of open) {

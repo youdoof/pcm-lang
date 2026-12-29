@@ -8,7 +8,10 @@ import * as path from "node:path";
 const siteDir = import.meta.dirname;
 const publicDir = path.join(siteDir, "public");
 
-const hugo = execFileSync("bash", [path.join(siteDir, "hugo.sh")], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim();
+const hugo = execFileSync("bash", [path.join(siteDir, "hugo.sh")], {
+  encoding: "utf8",
+  stdio: ["ignore", "pipe", "inherit"],
+}).trim();
 rmSync(publicDir, { recursive: true, force: true }); // Hugo leaves old pages there
 execFileSync(hugo, ["--source", siteDir, "--destination", publicDir, "--panicOnWarning"], { stdio: "inherit" });
 

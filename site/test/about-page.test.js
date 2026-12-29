@@ -12,7 +12,11 @@ test("the tab names the page", () => {
 });
 
 test("the disclaimer stands in its fixed words", () => {
-  assert.ok(text.includes("This is an independent project. It is not made, endorsed or supported by ZEISS. ZEISS and CALYPSO are trademarks of their respective owners."));
+  assert.ok(
+    text.includes(
+      "This is an independent project. It is not made, endorsed or supported by ZEISS. ZEISS and CALYPSO are trademarks of their respective owners.",
+    ),
+  );
 });
 
 test("a mistake can be reported with the GitHub form, or without an account on the ZEISS Quality Forum", () => {

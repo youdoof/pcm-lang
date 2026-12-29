@@ -21,7 +21,9 @@ body {
   padding: 0 1rem 3rem;
   background: var(--page);
   color: var(--text);
-  font: 1rem/1.6 system-ui, sans-serif;
+  font:
+    1rem / 1.6 system-ui,
+    sans-serif;
 }
 
 a {

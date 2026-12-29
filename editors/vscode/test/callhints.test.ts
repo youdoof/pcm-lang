@@ -89,7 +89,10 @@ const optional: [text: string, want: string][] = [
   ['getActualCurvePointDev("c", 1|)', "getActualCurvePointDev(curveName, [loopIndex], *pointNumber*)"],
   ['getActualCurvePointDev("c", 1|, 2)', "getActualCurvePointDev(curveName, *[loopIndex]*, pointNumber)"],
   ['writeActualsToFile("c", "f"|)', "writeActualsToFile([characteristic], [surfacePoints], [alignment], *fileName*)"],
-  ['writeActualsToFile("c", true|, "f")', "writeActualsToFile([characteristic], *[surfacePoints]*, [alignment], fileName)"],
+  [
+    'writeActualsToFile("c", true|, "f")',
+    "writeActualsToFile([characteristic], *[surfacePoints]*, [alignment], fileName)",
+  ],
   // The empty place of an argument that is left out counts.
   ['getActual("c",,4|).diameter', "getActual(featureName, [loopIndex], *[stepNumber]*).attribute"],
   // More arguments than the form has.

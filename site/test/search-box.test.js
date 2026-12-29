@@ -21,7 +21,8 @@ function open({ load = async () => pagefind } = {}) {
     focused.push(this);
   };
   const input = form.querySelector("input");
-  const send = (target, name, more = {}) => target.dispatchEvent(Object.assign(new Event(name, { bubbles: true, cancelable: true }), more));
+  const send = (target, name, more = {}) =>
+    target.dispatchEvent(Object.assign(new Event(name, { bubbles: true, cancelable: true }), more));
   return {
     form,
     input,
@@ -79,7 +80,13 @@ test("a match in a long page leads to its section", async () => {
   const links = box.links().map((link) => link.getAttribute("href"));
   assert.ok(links.includes("/pcm-lang/tools/pcm-lint/#bare-line-feed-error"), links.join(" "));
   await box.type("omit endif"); // the title of a page is no section of it
-  assert.deepEqual(box.links().map(textOf).filter((title) => title === "Omit the closing endif").length, 1);
+  assert.deepEqual(
+    box
+      .links()
+      .map(textOf)
+      .filter((title) => title === "Omit the closing endif").length,
+    1,
+  );
 });
 
 test("Enter opens the first page, also before the list is there", async () => {

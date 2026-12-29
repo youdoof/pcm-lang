@@ -59,9 +59,7 @@ def parse_tokens(rows: str) -> list[Token]:
     return tokens
 
 
-def compare_classes(
-    sample: Sample, classes: list[list[str]], shortfalls: list[Shortfall]
-) -> list[str]:
+def compare_classes(sample: Sample, classes: list[list[str]], shortfalls: list[Shortfall]) -> list[str]:
     """Returns one message for each difference between a highlighter and a list.
 
     `classes` holds the class of each character of each line. White space that

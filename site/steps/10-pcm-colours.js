@@ -12,7 +12,9 @@ export default function colourPages(publicDir) {
     }
     const file = path.join(publicDir, name);
     const page = readFileSync(file, "utf8");
-    const coloured = page.replace(block, (_, code) => colourPCM(textOfHTML(code).replace(/\r\n/g, "\n").replace(/\n$/, "")));
+    const coloured = page.replace(block, (_, code) =>
+      colourPCM(textOfHTML(code).replace(/\r\n/g, "\n").replace(/\n$/, "")),
+    );
     if (coloured.includes("language-pcm")) {
       throw new Error(`${name}: a PCM code block was not coloured`);
     }
