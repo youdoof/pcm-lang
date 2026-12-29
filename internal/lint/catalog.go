@@ -2,40 +2,17 @@ package lint
 
 import "strings"
 
-// builtinFamily is the group a catalog name belongs to. Each family
-// is one group of docs/reference/builtins.md, the page the catalog is
-// generated from.
-type builtinFamily uint8
-
-const (
-	familyOperator builtinFamily = iota + 1
-	familyMath
-	familyString
-	familyInputOutput
-	familyFile
-	familyMeasurement
-	familyCMM
-	familyDMIS
-	familySystem
-	familyProtocol
-	familyCAD
-	familyTestPlanEdit
-	familyService
-	familyPrivate
-	familyInternal
-	familyControlFlow
-)
-
-// builtin is one name in the catalog.
+// builtin is one name in the catalog, which is generated from
+// docs/reference/builtins.md.
 type builtin struct {
-	name   string
-	family builtinFamily
+	name  string
+	block bool // a block name, such as for_next, and not a function
 }
 
-// callable reports whether the name can be written as a call. The
-// control-flow names are block names, never calls.
+// callable reports whether the name can be written as a call. A block name
+// never can.
 func (b builtin) callable() bool {
-	return b.family != familyControlFlow
+	return !b.block
 }
 
 // listedWithoutHandler holds the callable names the function tables list
