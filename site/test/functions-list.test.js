@@ -3,7 +3,14 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
-import { groupsIntro, groupTexts, hasOwnPage, isStatementWord, plainText, vocabularyRows } from "./support/vocabulary.js";
+import {
+  groupsIntro,
+  groupTexts,
+  hasOwnPage,
+  isStatementWord,
+  plainText,
+  vocabularyRows,
+} from "./support/vocabulary.js";
 
 const rows = vocabularyRows();
 const list = readPage("reference/functions/").querySelector("main");
