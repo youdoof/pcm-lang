@@ -37,14 +37,14 @@ This page catalogs every PCM name that ZEISS CALYPSO 2021 recognizes as a built-
 
 - **Manual citations lead.** Each citation gives the section title and printed page in ZEISS’s *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (document 61212-2721902), the same citation format the rest of this reference uses. Where a name’s group and the manual’s section differ, the citation names the manual’s section. A dash in the citation column means a text search across the manual’s PCM chapter found no documentation of the name.
 - **Presence cross-check.** Every name was also cross-checked for presence against the 2021 build’s function tables. Names found only there are recorded as identifiers — runtime-observable names any PCM user can see — never as verbatim vendor source text, decompiled bodies, or quoted predictions.
-- **Evidence statuses.** Every row reuses the [evidence labels](/docs/reference/README.md#evidence-labels) defined for this reference; a row that carries neither label says so plainly.
+- **Evidence statuses.** Every row reuses the [evidence labels](/docs/reference/README.md#evidence-labels) defined for this reference; a row that carries no label says so plainly.
 
 ## Evidence statuses
 
-Every row carries one of the two [evidence labels](/docs/reference/README.md#evidence-labels), or states plainly that it carries neither. As that definition allows for a catalog page, the observed check is stated once here for all rows: the **Observed in CALYPSO** rows were exercised by the combined [test coupon](/GLOSSARY.md) run on an installed CALYPSO 2021 build, **Compute** on an idle scratch plan, 2026-12-08, or, where a row's notes say so, by coupon bundle 1 or coupon bundle 2 on CALYPSO 2021 build 7.2.20, **Compute** on an idle scratch plan, 2026-12-17.
+Every row carries one of the [evidence labels](/docs/reference/README.md#evidence-labels), or states plainly that it carries none. The observed check is stated once here for all rows: the **Observed in CALYPSO** rows were exercised by the combined [test coupon](/GLOSSARY.md) run on an installed CALYPSO 2021 build, **Compute** on an idle scratch plan, 2026-12-08, or, where a row's notes say so, by coupon bundle 1 or coupon bundle 2 on CALYPSO 2021 build 7.2.20, **Compute** on an idle scratch plan, 2026-12-17.
 
 The status describes the name, not the Call, Description, and Notes cells.
 
 - **Observed in CALYPSO.** The name ran in one of those sessions; the row records that fact, and the observed behavior claims live on the function’s own page or on the other reference pages.
 - **Documented.** The manual documents the name — the citation column gives the page — and catalog rows are unprobed unless a row states otherwise. This status is itself a discrepancy flag: every such row is manual-documented surface that no coupon run has covered yet.
-- **Neither label.** The name carries no manual citation and no coupon run has exercised it. Its presence in the 2021 build’s function tables is the identifier-level fact the row records; the status is itself a discrepancy flag for documentation gaps and tooling targets.
+- **Not tested.** The name carries no manual citation and no coupon run has exercised it. Its presence in the 2021 build’s function tables is the identifier-level fact the row records; the status is itself a discrepancy flag for documentation gaps and tooling targets.

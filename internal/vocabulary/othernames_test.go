@@ -58,6 +58,23 @@ func TestParseOtherNames(t *testing.T) {
 	}
 }
 
+// A row takes the new labels too. A dash still means that no label fits.
+func TestParseOtherNamesTakesTheNewLabels(t *testing.T) {
+	page := strings.NewReplacer(
+		"| — | — | — | — |", "| — | Not tested | — | — |",
+		"| Returns 1. | Observed in CALYPSO |", "| Returns 1. | Known from use |",
+	).Replace(otherPage)
+	got, err := ParseOtherNames("other-names.md", page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []Status{NotTested, KnownFromUse, NeitherLabel} {
+		if got.Names[i].Status != want {
+			t.Errorf("status of %s = %q, want %q", got.Names[i].Name.Text, got.Names[i].Status, want)
+		}
+	}
+}
+
 func TestParseOtherNamesRejects(t *testing.T) {
 	const (
 		foo  = "| `foo` | Foo Functions | — | — | — | — |"
@@ -77,7 +94,9 @@ func TestParseOtherNamesRejects(t *testing.T) {
 		{"empty notes", baz, "| `baz` | DMIS | — |  |", "line 16: Notes: the cell is empty"},
 		{"a description without a full stop", "Returns 1.", "Returns 1", `line 10: Description: want one sentence or —, got "Returns 1"`},
 		{"a description that nothing backs", foo, "| `foo` | Foo Functions | Foos. | — | — | — |", "line 9: Description: a name without an evidence status has none"},
-		{"an unknown status", "| Observed in CALYPSO | no |", "| Observed | no |", `line 10: Evidence status: want Documented, Observed in CALYPSO or —, got "Observed"`},
+		{"a description of a function that is not tested", foo, "| `foo` | Foo Functions | Foos. | Not tested | — | — |", "line 9: Description: a name that is not tested has none"},
+		{"a word operator that is not tested", "| Documented | no |", "| Not tested | no |", `line 23: "and" is no function, so it cannot be "Not tested"`},
+		{"an unknown status", "| Observed in CALYPSO | no |", "| Observed | no |", `line 10: Evidence status: want Documented, Observed in CALYPSO, Known from use, Not tested or —, got "Observed"`},
 		{"a documented function", foo, "| `foo` | Foo Functions | — | Documented | — | — |", "line 9: the manual documents \"foo\", so it needs a file of its own"},
 		{"a word operator without a status", "| Documented | no |", "| — | no |", `line 23: "and" needs an evidence status`},
 		{"a block name without a status", loop, "| `for_next` | Loops | — | — |", `line 29: "for_next" needs an evidence status`},

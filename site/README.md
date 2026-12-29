@@ -65,7 +65,7 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | `vocabulary-text.html` | a text of `functions.json`, such as a function's notes, with its links made right for any page. `"display" "block"` keeps its paragraphs |
 | `reference-links.html` | Markdown from `functions.json` whose links start at the root of the repository. `vocabulary-text.html` uses it |
 | `badge.html` | the badge of an evidence label, on a claim |
-| `status-badge.html` | the badge of a status in the vocabulary, which covers the name and not its description: `Neither label` becomes "Undocumented, not tested" |
+| `status-badge.html` | the badge of a status in the vocabulary, which covers the name and not its description: `Neither label`, the old form, becomes "Not tested" |
 | `below-title.html` | the text of a page with something added right below its title |
 | `without-comments.html` | HTML without the comments for maintainers |
 | `describes.html` | "Describes CALYPSO 2021", for every page below `/reference/`. `all.html` adds it there |

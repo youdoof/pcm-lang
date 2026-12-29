@@ -32,13 +32,17 @@ import (
 	"pcm-lang/internal/lint"
 )
 
+// unverifiedClause ends a statement that nothing backs, in the form that the
+// rewritten sections replace with the marker of notVerifiedRe.
 const unverifiedClause = "(not verified on an installed 2021 build)"
 
 var (
 	headingRe  = regexp.MustCompile(`^### (.+)$`)
 	trailingRe = regexp.MustCompile(`\(([^()]*)\)\s*$`)
 	kindRe     = regexp.MustCompile(`^[a-z]+$`)
-	evidenceRe = regexp.MustCompile(`\*\*(?:Documented|Observed in CALYPSO|Linter-only):\*\*`)
+	evidenceRe = regexp.MustCompile(`\*\*(?:Documented|Observed in CALYPSO|Known from use|Linter-only):\*\*`)
+	// notVerifiedRe finds the marker at the start of a paragraph or a bullet.
+	notVerifiedRe = regexp.MustCompile(`(?m)^ *(?:- )?\*\*Not verified:\*\*`)
 )
 
 // checkDocs parses a Markdown document and returns one failure per rule
@@ -81,8 +85,8 @@ func checkSection(filename string, line int, title, kind, body string) []string 
 	case len(labels) > 1:
 		return []string{fmt.Sprintf("%s:%d: rule section %q declares %d evidence labels; at most one is allowed",
 			filename, line, title, len(labels))}
-	case len(labels) == 0 && !strings.Contains(body, unverifiedClause):
-		return []string{fmt.Sprintf("%s:%d: rule section %q declares no evidence (expected a **Documented:**, **Observed in CALYPSO:**, or **Linter-only:** label, or, without any such label, the clause %q)",
+	case len(labels) == 0 && !notVerifiedRe.MatchString(body) && !strings.Contains(body, unverifiedClause):
+		return []string{fmt.Sprintf("%s:%d: rule section %q declares no evidence (expected a **Documented:**, **Observed in CALYPSO:**, **Known from use:**, or **Linter-only:** label, or, without any such label, a statement that starts with **Not verified:** or the clause %q)",
 			filename, line, title, unverifiedClause)}
 	}
 	return nil

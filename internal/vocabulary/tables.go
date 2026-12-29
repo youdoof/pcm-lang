@@ -136,8 +136,13 @@ type Status string
 const (
 	Documented   Status = "Documented"
 	Observed     Status = "Observed in CALYPSO"
-	NeitherLabel Status = "Neither label"
+	KnownFromUse Status = "Known from use"
+	NotTested    Status = "Not tested"
+	NeitherLabel Status = "Neither label" // the old form of NotTested
 )
+
+// Untested reports whether nothing is known of the name but that it exists.
+func (s Status) Untested() bool { return s == NotTested || s == NeitherLabel }
 
 // entryColumns are the columns Entry reads, in page order.
 var entryColumns = []string{"Description", "Manual citation", "Evidence status", "See"}
@@ -167,7 +172,7 @@ func (r Row) Entry() (Entry, error) {
 }
 
 // Evidence reads and checks a row's citation and status, which go together: a
-// Documented row has a citation, and a row with neither label has none. The
+// Documented row has a citation, and an untested row has none. The
 // citation is "" when the cell holds a dash.
 func (r Row) Evidence() (citation string, status Status, err error) {
 	if cell := r.Cell("Manual citation"); cell != None {
@@ -178,12 +183,12 @@ func (r Row) Evidence() (citation string, status Status, err error) {
 	}
 	status = Status(r.Cell("Evidence status"))
 	switch {
-	case status != Documented && status != Observed && status != NeitherLabel:
+	case status != Documented && status != Observed && status != KnownFromUse && !status.Untested():
 		return "", "", r.errorf("unknown evidence status %q", status)
 	case status == Documented && citation == "":
 		return "", "", r.errorf("a Documented row needs a manual citation")
-	case status == NeitherLabel && citation != "":
-		return "", "", r.errorf("a row with a manual citation is not %q", NeitherLabel)
+	case status.Untested() && citation != "":
+		return "", "", r.errorf("a row with a manual citation is not %q", status)
 	}
 	return citation, status, nil
 }

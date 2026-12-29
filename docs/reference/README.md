@@ -6,25 +6,26 @@ This is a tool-independent reference for Parameter Coded Measurement (PCM) in **
 
 ### Evidence labels
 
-A supported claim about CALYPSO behavior carries one of two labels:
+A label says where a statement about CALYPSO comes from. This site means CALYPSO 2021 everywhere.
 
-- **Documented:** The cited printed page states this behavior. Citations use the section title and printed page number in ZEISS's *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (document 61212-2721902). A claim derived from several documented facts is also Documented when the derivation is shown and every input is Documented.
-- **Observed in CALYPSO:** The behavior was checked on the stated 2021 build, with the stated entry point and measurement-plan setup. The observation applies to that build and context. Every claim carrying this label states its check: the build (CALYPSO 2021) and the entry point and plan setup (**Compute** on an idle scratch plan) it was verified on (2026-12-08). Build attribution is recorded once here: the install used for the observed checks reports its working directory under a `CALYPSO 7.2` path, and the maintainer confirmed on 2026-12-08 that this path is the CALYPSO 2021 release — future observations need not re-open that attribution. A catalog page may state this check once for all its rows — the build, entry point, and plan setup, with the run’s date — and carry the status alone in each row. For the built-in functions, it is stated [below](#evidence-for-the-built-in-functions).
+- **Documented:** ZEISS's manual says this, on the printed page given as "2021 manual, p. 1-64". The manual is *CALYPSO, Option 02: CALYPSO pcm — Operating Instructions*, version 2021 (document 61212-2721902). A statement that follows from several documented facts is Documented too, when the page shows how it follows.
+- **Observed in CALYPSO:** Someone ran this in CALYPSO 2021 and recorded the result. The label links to the evidence file with the script, the setup and the result. The result holds for that setup.
+- **Known from use:** The maintainer has used this in CALYPSO 2021 and it worked as described. There is no recorded run.
+- **Not tested:** CALYPSO 2021 has a function with this name. We don't know how to call it or what it does.
 
-  The check may also be a reader's, when they send complete proof: a screenshot or recording that shows CALYPSO 2021 as the version, the exact snippet, how it was run, and the result. A claim that rests on a reader's proof also says "reported by a reader" and links the issue.
+A statement that starts with **Not verified:** has none of these behind it. Try it in a measurement plan made for testing before you rely on it.
 
-Two states carry no label:
+**Linter-only** marks a statement about `pcm-lint`. It says nothing about CALYPSO.
 
-- **Unverified:** neither the manual nor a build supports the behavior. It is stated plainly and ends with the inline clause `(not verified on an installed 2021 build)`. It never cites the manual as support; a citation in the same sentence may cover only what the page states.
-- **Linter-only:** a statement about `pcm-lint` that is checkable in this repository. It asserts nothing about CALYPSO's runtime behavior.
+A function's labels cover its card: the call forms, the arguments and the return value. A card can show Documented together with Observed in CALYPSO or Known from use. A statement elsewhere on the page with different support says so itself.
 
-When sources disagree, the reference leads with the manual's statement and keeps the differing behavior only as unverified prose naming the contrary page. An unverified diagnostic, for example, does not make a documented spelling uncertain.
+When a recorded run contradicts the manual, the page describes what the run showed and notes what the manual says. When the maintainer's experience contradicts the manual, the manual leads.
 
 ### Evidence for the built-in functions
 
 Each function that the manual documents has a [file of its own](functions/). All of them are also in the function tables of the 2021 build. The other names that CALYPSO 2021 recognizes are in `docs/reference/other-names.md`, which states its own checks.
 
-- The labels of a function describe its name. Observed in CALYPSO means that the function ran on an installed CALYPSO 2021 build, with **Compute** on an idle scratch plan: in the combined [test coupon](../../GLOSSARY.md) run of 2026-12-08, unless its notes name coupon bundle 1 or 2, which ran on build 7.2.20 on 2026-12-17. A function with Documented alone has no such run.
+- Until a function has an [evidence file](../evidence/README.md), its labels describe its name only. Observed in CALYPSO means that the function ran on an installed CALYPSO 2021 build, with **Compute** on an idle scratch plan: in the combined [test coupon](../../GLOSSARY.md) run of 2026-12-08, unless its notes name coupon bundle 1 or 2, which ran on build 7.2.20 on 2026-12-17. A function with Documented alone has no such run.
 - The call forms, the description and the notes are Documented from the pages cited for the function, unless a note says otherwise. A note that starts with "The build" says what the function tables hold, and nothing about behavior. "This page" marks our own reading where the manual is unclear, contradicts itself or has a misprint; no run has checked it. "Exercised by coupon bundle" says only that the function ran.
 
 ### Using the examples
