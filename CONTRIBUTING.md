@@ -79,7 +79,7 @@ The facts about functions stand in three places in `docs/reference/`:
 
 - **`functions/<name>.md`** holds everything about one function that the manual documents: the facts in a YAML block, and an example and its behavior below.
 - **`other-names.md`** holds a row for every other name that CALYPSO recognizes: undocumented functions, DMIS names, `and`, `or` and `not`, and block names such as `for_next`. The top of the page explains the columns.
-- **`function-groups.md`** holds the groups, in the order in which the docs site lists them. Each `##` or `###` heading is a group, with its text below. A group can end with a list of tasks, one on each line that starts with `- `. So its text cannot hold such a list, and nothing may stand below the tasks. Each task needs a function that names it.
+- **`function-groups.md`** holds the groups, in the order in which the docs site lists them. The text about all groups stands above them. The docs site shows it from the comment there on. Each `##` or `###` heading is a group, with its text below. A group can end with a list of tasks, one on each line that starts with `- `. So its text cannot hold such a list, and nothing may stand below the tasks. Each task needs a function that names it.
 
 A name stands in only one of the first two. Behavior that several functions share stays on a topic page, such as `docs/reference/expressions.md`, and links to the functions.
 
@@ -123,7 +123,7 @@ manual: p. 1-64
 | `returns` | A `type` and a `text`. Leave the field out when the function returns nothing or nobody knows what. |
 | `labels` | One or two [evidence labels](docs/reference/README.md#evidence-labels), in brackets. They describe the name, not the other fields. The generator also takes `Known from use`, but the Reference does not define that label yet, so don't use it. |
 | `manual` | The printed pages alone, as `p. 1-64` or `pp. 1-67–1-68`. It goes with the label `Documented`: a file has both or neither. |
-| `warning` | What can go wrong, without "Warning:" in front. Only the functions listed as `warned` in `internal/vocabulary/functionset.go` have one. |
+| `warning` | What can go wrong, without "Warning:" in front. Only the functions listed as `Warned` in `internal/vocabulary/functionset.go` have one. |
 
 A type is `String`, `Number`, `Boolean`, `List`, `Point` or `Any`. Join several with "or", as in `String or Number`. Write `unknown` when nobody knows.
 
@@ -156,7 +156,9 @@ The facts came from a table that did not have all of these fields, so most files
 - `old_notes`, the notes from the table. The docs site shows them as the function's notes. Correct a mistake there, but put new behavior under `## Behavior`
 - `old_citation`, the section title and pages from the table. The docs site shows it as the citation. Its pages must be those of `manual`, so change both
 
-Give a new file neither of the last two. The docs site and the editors do not show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet. `internal/vocabulary/exemptions.go` lists what is accepted, and switches each check on for one function or for all.
+It also still refuses two parts that the format will have below the block, `## Common mistake` and `## Notes`.
+
+Give a new file neither `old_notes` nor `old_citation`. The docs site and the editors do not show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet. `internal/vocabulary/exemptions.go` lists what is accepted, and switches each check on for one function or for all.
 
 ## Add a page
 

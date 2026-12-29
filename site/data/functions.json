@@ -2882,6 +2882,7 @@
       "read_more": []
     }
   ],
+  "groups_intro": "The groups have the names and the order of the PCM editor’s own function window, **Edit > Function**. The maintainer confirmed both on CALYPSO 2021 on 2026-12-28. The names for which the window has no group are under [Not in the Editor’s List](#not-in-the-editors-list). The smaller text under a heading gives the manual’s section names.\n\nWhich group a name is in follows the build’s function tables, with these exceptions:\n\n- `and`, `or`, and `not` stand together under Operators. The build has `not` in its math table and has no function-table row for the other two.\n- `getActualCurvePoint` and `defineCFAttribute` are under Measurement Functions, although neither is in those tables. Their notes say more.\n\nThe window was not compared name by name, so it may list a name in another group.",
   "groups": [
     {
       "name": "Operators",

@@ -229,7 +229,7 @@ func TestParseFunctionFileRejectsRules(t *testing.T) {
 		labels     = "labels: [Documented, Known from use]"
 		manual     = "manual: pp. 1-67–1-68\n"
 		types      = "; want String, Number, Boolean, List, Point or Any, several joined as \"String or Number\", or unknown alone"
-		oneOrTwo   = "line 22: labels: want one or two labels on this line, as [Documented] or [Documented, Known from use]"
+		oneOrTwo   = "line 22: labels: want one or two labels on this line, as [Documented] or [Documented, Observed in CALYPSO]"
 	)
 	checkRejections(t, []rejection{
 		{"another name than the file's", "name: foo", "name: bar", `line 2: the name "bar" is not the file's name, "foo"`},

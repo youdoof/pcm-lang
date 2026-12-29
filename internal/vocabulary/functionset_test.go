@@ -1,6 +1,7 @@
 package vocabulary
 
 import (
+	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -99,6 +100,9 @@ var docsKeywords = Keywords{
 	Values:    []Value{{Text: "pi"}},
 }
 
+// docsWarned are the functions of docs that need a warning.
+var docsWarned = []string{"deleteFile"}
+
 // change is the replacement of old by new in one file of docs. Without old, new
 // is the whole file; without either, the file goes.
 type change struct{ file, old, new string }
@@ -138,7 +142,7 @@ func writeDocs(t *testing.T, changes ...change) string {
 func readError(t *testing.T, exemptions Exemptions, changes ...change) string {
 	t.Helper()
 	root := writeDocs(t, changes...)
-	_, err := ReadFunctionSet(root, docsKeywords, exemptions)
+	_, err := ReadFunctionSet(root, docsKeywords, docsWarned, exemptions)
 	if err == nil {
 		return ""
 	}
@@ -146,7 +150,7 @@ func readError(t *testing.T, exemptions Exemptions, changes ...change) string {
 }
 
 func TestReadFunctionSet(t *testing.T) {
-	set, err := ReadFunctionSet(writeDocs(t), docsKeywords, nil)
+	set, err := ReadFunctionSet(writeDocs(t), docsKeywords, docsWarned, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,9 +226,57 @@ func TestReadFunctionSetRejects(t *testing.T) {
 	}
 }
 
+// Every way to write a code block in Markdown counts as an example, and prose
+// does not.
+func TestExampleCalls(t *testing.T) {
+	const remove = "reference/functions/deleteFile.md"
+	block, _, _ := strings.Cut(docs[remove], "## Example")
+	above := strings.Count(block, "\n")
+	for _, tt := range []struct {
+		name string
+		body []string
+		line int // of the body, with the call that is refused; 0 for none
+	}{
+		{"a fence in a quotation", []string{"> ```pcm", "> deleteFile(foo)", "> ```"}, 2},
+		{"a block below a quotation that leaves its fence open", []string{"> ```pcm", "> bar = 1", "", "```", "deleteFile(foo)", "```"}, 5},
+		{"prose below a quotation that leaves its fence open", []string{"> ```pcm", "> bar = 1", "", "Use deleteFile(foo)."}, 0},
+		{"a block indented by four spaces", []string{"Foo:", "", "    bar = 1", "    deleteFile(foo)"}, 4},
+		{"a block indented by a tab", []string{"Foo:", "", "\tdeleteFile(foo)"}, 3},
+		{"an indented block below a heading", []string{"## Example", "    deleteFile(foo)"}, 2},
+		{"an indented block in a quotation", []string{"Foo:", ">     deleteFile(foo)"}, 2},
+		{"an indented comment", []string{"Foo:", "", "    // deleteFile(foo)"}, 0},
+		{"an indented line of a paragraph", []string{"Never use", "    deleteFile(foo) for fun."}, 0},
+		{"a longer fence that holds a shorter one", []string{"````", "```", "deleteFile(foo)", "```", "````"}, 3},
+		{"a block below such a fence", []string{"````", "```", "````", "", "```", "deleteFile(foo)", "```"}, 6},
+		{"a fence that holds an indented one", []string{"```", "    ```", "deleteFile(foo)", "```"}, 3},
+		{"a fence of tildes", []string{"~~~pcm", "deleteFile(foo)", "~~~"}, 2},
+		{"a fence of tildes that holds one of backticks", []string{"~~~", "```", "deleteFile(foo)", "~~~"}, 3},
+		{"a fence that holds one with a language", []string{"```", "```pcm", "deleteFile(foo)", "```"}, 3},
+		{"a fence in a list item", []string{"- ```pcm", "  deleteFile(foo)", "  ```"}, 2},
+		{"a fence in a numbered item", []string{"1. Foo:", "", "   ```pcm", "   deleteFile(foo)", "   ```"}, 4},
+		{"a block below a list item that leaves its fence open", []string{"1. ```pcm", "   bar = 1", "", "```", "deleteFile(foo)", "```"}, 5},
+		{"a fence in a quoted list item", []string{"> - ~~~", ">   deleteFile(foo)", ">   ~~~"}, 2},
+		{"prose between and below fences", []string{"```", "bar = 1", "```", "Use deleteFile(foo).", "~~~", "bar = 1", "~~~", "- deleteFile(foo) works."}, 0},
+		{"code in a line of prose", []string{"```deleteFile(foo)``` works.", "So deleteFile(foo) does."}, 0},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			want := ""
+			if tt.line != 0 {
+				want = fmt.Sprintf("%s: line %d: the example calls deleteFile: write // in front, because the function needs a warning", remove, above+tt.line)
+			}
+			for _, lineEnd := range []string{"\n", "\r\n"} {
+				content := strings.ReplaceAll(block+strings.Join(tt.body, "\n")+"\n", "\n", lineEnd)
+				if got := readError(t, nil, change{remove, "", content}); got != want {
+					t.Errorf("with %q: err = %s\nwant %s", lineEnd, got, want)
+				}
+			}
+		})
+	}
+}
+
 func TestReadFunctionSetMissingFiles(t *testing.T) {
 	for _, file := range []string{"reference/function-groups.md", "reference/other-names.md"} {
-		_, err := ReadFunctionSet(writeDocs(t, change{file: file}), docsKeywords, nil)
+		_, err := ReadFunctionSet(writeDocs(t, change{file: file}), docsKeywords, docsWarned, nil)
 		if !os.IsNotExist(err) {
 			t.Errorf("without %s: err = %v", file, err)
 		}
@@ -233,7 +285,7 @@ func TestReadFunctionSetMissingFiles(t *testing.T) {
 	if err := os.RemoveAll(filepath.Join(root, "reference", "functions")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ReadFunctionSet(root, docsKeywords, nil); !os.IsNotExist(err) {
+	if _, err := ReadFunctionSet(root, docsKeywords, docsWarned, nil); !os.IsNotExist(err) {
 		t.Errorf("without function files: err = %v, want %v", err, fs.ErrNotExist)
 	}
 }
@@ -297,6 +349,19 @@ func TestExemptions(t *testing.T) {
 	}
 }
 
+// A misspelled name among the functions with a warning would leave a risky one
+// without it. A name without a page is no mistake: it gets its page later.
+func TestReadFunctionSetWarned(t *testing.T) {
+	root := writeDocs(t)
+	if _, err := ReadFunctionSet(root, docsKeywords, []string{"deleteFile", "zipFile"}, nil); err != nil {
+		t.Error(err)
+	}
+	_, err := ReadFunctionSet(root, docsKeywords, []string{"deleteFile", "zipfile"}, nil)
+	if want := `the list of functions with a warning names "zipfile", which has no function file and is not in other-names.md`; err == nil || err.Error() != want {
+		t.Errorf("err = %v\nwant  %s", err, want)
+	}
+}
+
 // Functions gives the generator the names in the order of the groups. Within a
 // group the functions with a file stand in their place by name, and the other
 // names keep the order of their page.
@@ -304,22 +369,22 @@ func TestFunctionSetFunctions(t *testing.T) {
 	root := writeDocs(t,
 		change{"reference/functions/deleteFile.md", "manual: p. 1-71", "manual: p. 1-71\nold_notes: A note.\nold_citation: “Files” (p. 1-71)"},
 		change{"reference/functions/moveFile.md", "", strings.NewReplacer("readFile", "moveFile", "manual: p. 1-72\n", "", "[Observed in CALYPSO, Documented]", "[Known from use]").Replace(docs["reference/functions/readFile.md"])})
-	set, err := ReadFunctionSet(root, docsKeywords, UntilTheRewriteEnds)
+	set, err := ReadFunctionSet(root, docsKeywords, docsWarned, UntilTheRewriteEnds)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []Function{
-		{Section: "Files", Name: "cutFile", Kind: UndocumentedFunction, Description: "Cuts.", Status: Observed, Notes: "It ran."},
-		{Section: "Files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
+		{Group: "Files", Name: "cutFile", Kind: UndocumentedFunction, Description: "Cuts.", Status: Observed, Notes: "It ran."},
+		{Group: "Files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
 			Citation: "“Files” (p. 1-71)", Status: Documented, Notes: "A note.", OwnFile: true},
-		{Section: "Files", Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
+		{Group: "Files", Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
 			Status: NeitherLabel, OwnFile: true},
-		{Section: "Files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
+		{Group: "Files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
 			Citation: "p. 1-72", Status: Observed, OwnFile: true},
-		{Section: "Files", Name: "zipFile", Kind: UndocumentedFunction, Status: NeitherLabel},
-		{Section: "Operators", Name: "and", Kind: WordOperator, Status: Observed, Outside: true},
-		{Section: "DMIS", Name: "error", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
-		{Section: "DMIS", Name: "P1", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
+		{Group: "Files", Name: "zipFile", Kind: UndocumentedFunction, Status: NeitherLabel},
+		{Group: "Operators", Name: "and", Kind: WordOperator, Status: Observed, Outside: true},
+		{Group: "DMIS", Name: "error", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
+		{Group: "DMIS", Name: "P1", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
 	}
 	if got := set.Functions(); !reflect.DeepEqual(got, want) {
 		t.Errorf("Functions = %+v\nwant %+v", got, want)

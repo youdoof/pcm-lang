@@ -17,7 +17,7 @@ import (
 // other name has no page, a function that ran included.
 func TestSiteFunctions(t *testing.T) {
 	functions := []vocabulary.Function{
-		{Name: "inStr", Section: "String Handling", Kind: vocabulary.BuiltInFunction, OwnFile: true,
+		{Name: "inStr", Group: "String Handling", Kind: vocabulary.BuiltInFunction, OwnFile: true,
 			Calls: []string{"inStr([startIndex], text, search)", "inStr(text, search)"}, Description: "Position of a match.",
 			Citation: "“A section” (p. 1-65)", Status: vocabulary.Observed, Notes: "A [note](expressions.md#x)."},
 		{Name: "not", Kind: vocabulary.WordOperator, Status: vocabulary.Observed},
@@ -61,7 +61,7 @@ func TestSiteGroups(t *testing.T) {
 	for name, content := range docs {
 		windows[name] = strings.ReplaceAll(content, "\n", "\r\n")
 	}
-	p, err := readPages(writeDocs(t, windows))
+	p, err := readPages(writeDocs(t, windows), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,10 @@ func TestSiteGroups(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var got struct{ Groups []siteGroup }
+	var got struct {
+		Intro  string `json:"groups_intro"`
+		Groups []siteGroup
+	}
 	if err := json.Unmarshal(content, &got); err != nil {
 		t.Fatal(err)
 	}
@@ -92,6 +95,9 @@ func TestSiteGroups(t *testing.T) {
 			{"lost", "", "", "Neither label", ""},
 			{"ran", "It ran once.", "run", "Observed in CALYPSO", ""},
 		}},
+	}
+	if got.Intro != "An introduction." {
+		t.Errorf("groups_intro = %q", got.Intro)
 	}
 	if !reflect.DeepEqual(got.Groups, want) {
 		t.Errorf("groups = %+v\nwant %+v", got.Groups, want)
@@ -119,7 +125,7 @@ func TestCheckParts(t *testing.T) {
 	}
 	for _, tt := range tests {
 		const file = "reference/functions/asc.md"
-		_, err := readPages(writeDocs(t, map[string]string{file: docs[file] + tt.body}))
+		_, err := readPages(writeDocs(t, map[string]string{file: docs[file] + tt.body}), nil)
 		if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(filepath.ToSlash(err.Error()), file+": "+tt.want)) {
 			t.Errorf("%s: err = %v, want %q", tt.name, err, tt.want)
 		}

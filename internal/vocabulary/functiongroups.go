@@ -12,6 +12,7 @@ import (
 // the functions, in the order in which a reader sees them.
 type FunctionGroups struct {
 	Path   string
+	Intro  string // about all groups, Markdown; its links are relative to docs/reference/
 	Groups []FunctionGroup
 }
 
@@ -58,15 +59,19 @@ func ReadFunctionGroups(path string) (FunctionGroups, error) {
 
 var groupHeadingRe = regexp.MustCompile(`^(#+) +(.+)$`)
 
+// introMark stands above the part of the text over the first group that the docs
+// site shows too. What stands above the mark is for the readers of the page alone.
+const introMark = "<!-- The docs site shows the text from here to the first group. -->"
+
 // ParseFunctionGroups reads and checks the content of the page of groups at
 // path. Each ## or ### heading is a group, and each line below it that starts
-// with "- " a task. What stands above the first group is for the readers of the
-// page alone.
+// with "- " a task. The text below introMark is the Intro.
 func ParseFunctionGroups(path, content string) (FunctionGroups, error) {
 	page := FunctionGroups{Path: path}
 	fail := func(line int, format string, args ...any) (FunctionGroups, error) {
 		return FunctionGroups{}, pageErrorf(path, line, format, args...)
 	}
+	inIntro := false
 	for i, text := range strings.Split(strings.ReplaceAll(content, "\r\n", "\n"), "\n") {
 		line := i + 1
 		if m := groupHeadingRe.FindStringSubmatch(text); m != nil {
@@ -85,6 +90,10 @@ func ParseFunctionGroups(path, content string) (FunctionGroups, error) {
 			continue
 		}
 		if len(page.Groups) == 0 {
+			if inIntro {
+				page.Intro += text + "\n"
+			}
+			inIntro = inIntro || text == introMark
 			continue
 		}
 		group := &page.Groups[len(page.Groups)-1]
@@ -106,6 +115,7 @@ func ParseFunctionGroups(path, content string) (FunctionGroups, error) {
 	if len(page.Groups) == 0 {
 		return fail(1, "the page has no group, a heading that starts with ##")
 	}
+	page.Intro = strings.TrimSpace(page.Intro)
 	for i := range page.Groups {
 		page.Groups[i].Text = strings.TrimSpace(page.Groups[i].Text)
 	}

@@ -22,7 +22,7 @@ A named part of a value, written after a dot, such as `.diameter` in `getActual(
 _Avoid_: instance variable, property
 
 **Token class**:
-What a highlighter takes a piece of **PCM** text to be, such as a comment, a parameter or an **undocumented function**. Every highlighter uses the same classes, and each class has one colour in the shared palette.
+What a highlighter takes a piece of **PCM** text to be, such as a comment, a parameter or an **undocumented function**. Every highlighter uses the same classes, and each class has one colour in the shared palette. The DMIS names are never classed as **undocumented functions**: those that only the DMIS preprocessor has get no class, and the others count as built-in functions.
 _Avoid_: scope, style, token type
 
 **PCM script**:

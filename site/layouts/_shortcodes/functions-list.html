@@ -1,14 +1,17 @@
 {{- /*
-  The groups of all functions, from site/data/functions.json: the heading of
-  each group, its text, and a table with the name, the description and the
-  evidence badge. The rest of what we know of a function stands on its own page.
-  A name without such a page has its notes here, and a link to the page that
-  describes it, if there is one.
+  The groups of all functions, from site/data/functions.json: a text about all
+  of them, then the heading of each group, its text, and a table with the name,
+  the description and the evidence badge. The rest of what we know of a function
+  stands on its own page. A name without such a page has its notes here, and a
+  link to the page that describes it, if there is one.
 
   Call it with the percent signs, so that the headings are Markdown and stand in
   the contents list. A blank line would end the HTML of a table.
 */ -}}
 {{- $page := .Page -}}
+{{- with hugo.Data.functions.groups_intro }}
+{{ partial "reference-links.html" . }}
+{{ else }}{{ errorf "functions-list.html: docs/reference/function-groups.md has no text about the groups" }}{{ end -}}
 {{- range hugo.Data.functions.groups }}
 {{ strings.Repeat .level "#" }} {{ .name }}
 

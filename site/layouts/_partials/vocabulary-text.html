@@ -6,5 +6,5 @@
 */ -}}
 {{- $text := .text -}}
 {{- $text = replaceRE `\]\(#` "](/docs/reference/functions/#" $text -}}
-{{- $text = replaceRE `\]\(([\w.][\w./-]*(?:#[^)]*)?)\)` "](/docs/reference/$1)" $text -}}
+{{- $text = partial "reference-links.html" $text -}}
 {{- partial "badges.html" ($text | .page.RenderString (dict "display" (.display | default "inline"))) -}}

@@ -20,7 +20,7 @@ const (
 	MissingTypes    Exemption = "missing types"         // of an argument or the result
 	MissingTexts    Exemption = "missing texts"         // of an argument
 	MissingTask     Exemption = "missing task"          //
-	MissingWarning  Exemption = "missing warning"       // of a function in warned
+	MissingWarning  Exemption = "missing warning"       // of a function in Warned
 	MissingEvidence Exemption = "missing evidence file" // behind the label Observed in CALYPSO
 	OldNotes        Exemption = "old_notes"             // the notes of the function's row in the old table
 	OldCitation     Exemption = "old_citation"          // the row's citation, with the section's title
@@ -64,9 +64,9 @@ func (e Exemptions) check(files []FunctionFile) error {
 }
 
 // checkComplete refuses what an exemption allows in a function file, unless the
-// exemption covers the function. hasEvidence says whether there is an evidence
-// file for it.
-func (e Exemptions) checkComplete(f FunctionFile, hasEvidence bool) error {
+// exemption covers the function. The functions in warned need a warning, and
+// hasEvidence says whether there is an evidence file for this one.
+func (e Exemptions) checkComplete(f FunctionFile, warned []string, hasEvidence bool) error {
 	name := f.Name.Text
 	if !e.covers(MissingTask, name) && f.Task.Missing() {
 		return f.Errorf(f.Name.Line, "the field task is missing")

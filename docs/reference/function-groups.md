@@ -2,6 +2,8 @@
 
 The groups of the built-in functions, and what is known about each. A [function file](functions/) names its group, and so does a row of the [names without a page](other-names.md).
 
+<!-- The docs site shows the text from here to the first group. -->
+
 The groups have the names and the order of the PCM editor’s own function window, **Edit > Function**. The maintainer confirmed both on CALYPSO 2021 on 2026-12-28. The names for which the window has no group are under [Not in the Editor’s List](#not-in-the-editors-list). The smaller text under a heading gives the manual’s section names.
 
 Which group a name is in follows the build’s function tables, with these exceptions:

@@ -36,6 +36,10 @@ func TestCommittedOutputsMatchThePages(t *testing.T) {
 var docs = map[string]string{
 	"reference/function-groups.md": `# Function groups
 
+For GitHub.
+
+<!-- The docs site shows the text from here to the first group. -->
+
 An introduction.
 
 ## Operators
@@ -145,7 +149,7 @@ func TestCatalogRows(t *testing.T) {
 
 func TestReadPagesMissingPage(t *testing.T) {
 	for _, page := range []string{"function-groups.md", "other-names.md", "keywords.md", "attributes.md"} {
-		_, err := readPages(writeDocs(t, map[string]string{"reference/" + page: ""}))
+		_, err := readPages(writeDocs(t, map[string]string{"reference/" + page: ""}), nil)
 		if !errors.Is(err, fs.ErrNotExist) || !strings.Contains(err.Error(), page) {
 			t.Errorf("without %s: err = %v", page, err)
 		}
@@ -155,7 +159,7 @@ func TestReadPagesMissingPage(t *testing.T) {
 // The generated lists that take names from the files about functions are sorted
 // by name, in byte order, wherever the names stand.
 func TestListsAreSortedByName(t *testing.T) {
-	p, err := readPages(writeDocs(t, nil))
+	p, err := readPages(writeDocs(t, nil), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -13,7 +13,8 @@ import (
 type siteFunctions struct {
 	Comment   string         `json:"information_for_contributors"`
 	Functions []siteFunction `json:"functions"`
-	Groups    []siteGroup    `json:"groups"` // the list of all functions, in its order
+	Intro     string         `json:"groups_intro"` // about the groups; Markdown, with links relative to docs/reference/
+	Groups    []siteGroup    `json:"groups"`       // the list of all functions, in its order
 }
 
 // siteGroup is a group of the list of all functions. A group with smaller
@@ -77,7 +78,7 @@ func listedName(f vocabulary.Function) siteName {
 // renderSiteFunctions returns the data of the site's function pages, sorted by
 // name, and of its list of all functions.
 func renderSiteFunctions(p pages) ([]byte, error) {
-	data := siteFunctions{Comment: generatedNote}
+	data := siteFunctions{Comment: generatedNote, Intro: p.groupsIntro}
 	var names []string
 	for _, f := range p.functions {
 		if f.OwnFile {
@@ -91,7 +92,7 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 				Name:        f.Name,
 				Calls:       f.Calls,
 				Description: f.Description,
-				Group:       f.Section,
+				Group:       f.Group,
 				Citation:    f.Citation,
 				Status:      f.Status,
 				Notes:       f.Notes,
@@ -110,7 +111,8 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 }
 
 // functionFileParts are the parts a function file may hold below its block, in
-// the order the site shows them.
+// the order the site shows them. The parts "## Common mistake" and "## Notes" are
+// still to come.
 var functionFileParts = []string{"## Example", "## Behavior"}
 
 // checkParts checks the text below the block of a function file. It holds
