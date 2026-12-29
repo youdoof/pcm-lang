@@ -14,6 +14,7 @@ Run `make verify` before calling any change done. It needs only Go and Bash. The
 | You changed | Also run |
 | --- | --- |
 | `docs/reference/`, a heading in `docs/lint.md`, `tools/highlight/palette.json` | `make generate`, before `make verify` |
+| Go, shell, Python, TypeScript, JavaScript or CSS, or the settings of a linter | `make check-lint`, on Linux amd64; `make fix-lint` writes the safe fixes |
 | `editors/vscode/`, `builtins.md`, `keywords.md` or `attributes.md` in `docs/reference/`, a heading in `docs/lint.md`, `tools/highlight/samples/`, `tools/release/platforms.sh`, the output of `pcm-lint` or `pcm-fmt` | `make check-vscode` |
 | what the extension's package holds, or how it is built | `make vsix`, on Linux |
 | `lexers/pygments/`, one of those three vocabulary pages, `tools/highlight/samples/`, `tools/highlight/palette.json` | `make check-pygments` |

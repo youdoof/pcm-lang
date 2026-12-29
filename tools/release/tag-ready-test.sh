@@ -6,7 +6,8 @@
 set -euo pipefail
 # Under a Git hook, GIT_DIR, GIT_INDEX_FILE and friends point at the real
 # repo; clear them so the fixture's git calls stay in the fixture.
-unset $(git rev-parse --local-env-vars)
+mapfile -t git_vars < <(git rev-parse --local-env-vars)
+unset "${git_vars[@]}"
 script="$(cd "$(dirname "$0")" && pwd)/tag-ready.sh"
 work="$(mktemp -d)"
 stub="$(mktemp -d)"
@@ -20,7 +21,7 @@ fails=0
 
 # fixture builds a fresh repo on master, pushed to both remotes.
 fixture() {
-    rm -rf "$work"/*
+    rm -rf "${work:?}"/*
     git init --quiet --bare "$work/origin.git"
     git init --quiet --bare "$work/mirror.git"
     git init --quiet -b master "$work/repo"

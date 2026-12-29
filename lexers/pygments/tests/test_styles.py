@@ -3,6 +3,7 @@
 import unittest
 
 from pygments.styles import get_style_by_name
+
 from palette import PALETTE, STYLES
 from test_lexer import CLASS_OF_TYPE
 

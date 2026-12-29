@@ -14,6 +14,7 @@ from pygments.token import (
     Text,
     Whitespace,
 )
+
 from samples import compare_classes, read_samples
 
 # The Pygments token type of each class of the shared highlighting model.

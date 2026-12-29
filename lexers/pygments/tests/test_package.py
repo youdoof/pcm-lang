@@ -9,11 +9,12 @@ import unittest
 from importlib.metadata import version
 from pathlib import Path
 
-from palette import PALETTE, STYLES
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import find_lexer_class_for_filename, guess_lexer
 from pygments.styles import get_all_styles, get_style_by_name
+
+from palette import PALETTE, STYLES
 from samples import read_samples
 
 # The version the installed package must have: the placeholder that is committed,

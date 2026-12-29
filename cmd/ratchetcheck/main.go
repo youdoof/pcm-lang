@@ -12,6 +12,8 @@
 //   - an option in editors/vscode/tsconfig.json that was on is off, skipLibCheck
 //     is on, or a folder is no longer included
 //   - a workflow no longer runs a make target or a Go check that it ran
+//   - the settings of a linter turn off a rule, or leave out a file, that they did
+//     not before, or no longer turn on a set of rules
 //   - there are more suppressions of one kind, such as skipped tests
 //
 // It does not see a loosening inside a gate, such as a case deleted from a test.
@@ -52,11 +54,29 @@ var suppressions = []struct{ name, pattern string }{
 	{"skip", `\.(Skip|Skipf|SkipNow|skip|todo|skipIf|skipUnless|skipTest)\(|[{,] *(skip|todo):`},
 	{"nolint", `nolint|lint:ignore`},
 	{"@ts-ignore", `@ts-(ignore|expect-error|nocheck)`},
+	{"biome-ignore", `biome-ignore`},
 	{"as any", `as any[^a-z ]`},
 	{"eslint-disable", `eslint-disable`},
 	{"python", `type: ignore|noqa`},
 	{"shellcheck", `shellcheck disable`},
 	{"continue-on-error", `continue-on-error: *[^f ]`},
+}
+
+// linters are the settings of the linters. The first group of off matches what a
+// file turns off, and that of on what it turns on.
+var linters = []struct {
+	file    string
+	off, on *regexp.Regexp
+}{
+	{"staticcheck.conf", regexp.MustCompile(`"(-[A-Z]+[0-9*]*)"`), regexp.MustCompile(`"([a-zA-Z][A-Z0-9a-z*]*)"`)},
+	{".shellcheckrc", regexp.MustCompile(`(SC[0-9]+|disable=all)`), nil},
+	{"lexers/pygments/ruff.toml", listRe("(?:extend-)?(?:ignore|exclude)|per-file-ignores"), listRe("(?:extend-)?select")},
+	{"biome.json", regexp.MustCompile(`"(\w+)": *(?:"off"|\{ *"(?:enabled": *false|level": *"off"))|"(![^"]+)"`), regexp.MustCompile(`"preset": *"(\w+)"`)},
+}
+
+// listRe matches the TOML lists whose key matches key.
+func listRe(key string) *regexp.Regexp {
+	return regexp.MustCompile(`(?m)^(?:` + key + `) *= *\[([^\]]*)\]`)
 }
 
 // sources are the files searched for suppressions. This command names them all.
@@ -218,6 +238,26 @@ func (t tree) faults() ([]fault, error) {
 		}
 	}
 
+	for _, l := range linters {
+		if before, after, err = t.both(l.file); err != nil {
+			return nil, err
+		}
+		if before == "" {
+			continue // a new linter
+		}
+		name := path.Base(l.file)
+		for _, setting := range settings(l.off, after) {
+			if !slices.Contains(settings(l.off, before), setting) {
+				add("lint "+name+" "+setting, "%s turns it off, and did not before.", l.file)
+			}
+		}
+		for _, setting := range settings(l.on, before) {
+			if !slices.Contains(settings(l.on, after), setting) {
+				add("lint "+name+" "+setting, "%s no longer turns it on.", l.file)
+			}
+		}
+	}
+
 	for _, s := range suppressions {
 		was, err := t.count(s.pattern, true)
 		if err != nil {
@@ -233,6 +273,26 @@ func (t tree) faults() ([]fault, error) {
 	}
 	return faults, nil
 }
+
+// settings returns what the groups of re match in text, comments left out. A
+// group that holds a list counts as its items.
+func settings(re *regexp.Regexp, text string) []string {
+	if re == nil {
+		return nil
+	}
+	text = commentRe.ReplaceAllString(text, "")
+	var found []string
+	for _, match := range re.FindAllStringSubmatch(text, -1) {
+		for _, item := range strings.Split(strings.Join(match[1:], ""), ",") {
+			if item = strings.Trim(item, " \t\r\n\""); item != "" {
+				found = append(found, item)
+			}
+		}
+	}
+	return found
+}
+
+var commentRe = regexp.MustCompile(`(?m)^\s*#.*$`)
 
 // count returns how often pattern occurs in sources.
 func (t tree) count(pattern string, atBase bool) (int, error) {

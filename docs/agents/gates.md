@@ -22,8 +22,13 @@ No gate here may need a dependency beyond Go and Bash.
 
 `make corpus-real` only reports drift against the local corpus. It gates nothing.
 
-## The surfaces
+## The other checks
 
+- **`check-lint`:** the linters and their checksums are pinned in `tools/lint/tool.sh`. Their settings are `staticcheck.conf`, `.shellcheckrc`, `biome.json` and `lexers/pygments/ruff.toml`, and `ratchet` guards all four. JSON allows no comments, so the reasons for the rules that `biome.json` turns off are here:
+  - `noNonNullAssertion`: the strict option `noUncheckedIndexedAccess` makes `!` the way to say that an index is in range.
+  - `noUselessStringRaw`: the patterns of a list all use `String.raw`, also those that need no escape.
+  - `noDescendingSpecificity`: it compares selectors that never match the same element.
+  - `useIterableCallbackReturn` skips `forEach`, whose callbacks here are often one short call.
 - **`check-vscode`:** the settings and editor defaults in `editors/vscode/package.json` must match the tables in `editors/vscode/README.md`. The tests use a stand-in for the VS Code API, so they do not show how the extension behaves in a running editor.
 - **`vsix`:** a new kind of `contributes` file needs a line in `cmd/vsixcheck` and in `tools/release/vsix.sh`.
 - **`check-pygments` and `pygments-wheel`:** the package's version stays the placeholder `0.0.0`; the release stamps the tag. A new module needs a line in `modules` in `cmd/wheelcheck/main.go`. When a newer stable Python comes out, change the version in both workflows, in the condition of the upload step too.
@@ -34,15 +39,14 @@ No gate here may need a dependency beyond Go and Bash.
 
 Branch runs cover Linux and Windows amd64. `make tag-ready` adds both ARM platforms, for the acceptance of both tools; the VS Code extension is checked on amd64 only.
 
-The release run repeats every check on the tagged commit, except `check-site`, and a failure stops the release. Its archive check also compares each `pcm-lint` and `pcm-fmt` in the `.vsix` with the program that passed acceptance, byte for byte but for Go's build ID. `docs/agents/release.md` has the steps.
+The release run repeats every check on the tagged commit, except `check-lint` and `check-site`, and a failure stops the release. Its archive check also compares each `pcm-lint` and `pcm-fmt` in the `.vsix` with the program that passed acceptance, byte for byte but for Go's build ID. `docs/agents/release.md` has the steps.
 
 ## Ratchet ledger
 
 What is still loose. **Green** means observed on a real run: CI, a release run, or a local gate. A path that is wired but has never completed a real run goes here as *wired, unexercised*. Remove the entry once you have observed the run, and cite the run id in the commit message.
 
-- **ratchet in CI:** `fetch-depth: 0` in the `verify` jobs of `ci.yml` and `release.yml` is *wired, unexercised* (route: one green `make premerge`, then the next release run).
-- **Go lint:** only `go vet` (route: `staticcheck`, once the user approves the dependency; fix its findings, then add it to `make verify` or as a check of its own).
-- **TypeScript and JavaScript:** the extension has strict types but no linter. `site/` has neither types nor a linter. No format check for either (route: one tool for lint and format in both folders, then `checkJs` for `site/`, once the user approves the dependencies).
-- **Python:** no linter, format check or type check for `lexers/pygments/` (route: `ruff`, pinned in `requirements-check.txt` and run by `make check-pygments`, once the user approves it).
-- **Shell:** no linter for `tools/`, `site/hugo.sh` and `.githooks/` (route: `shellcheck`, once the user approves it).
+- **ratchet in the release run:** `fetch-depth: 0` in the `verify` job of `release.yml` is *wired, unexercised* (route: the next release run).
+- **Types in `site/`:** plain JavaScript, not type-checked (route: `checkJs` with the TypeScript version of `editors/vscode/`, once the user approves it as a dependency of `site/`).
+- **Types in `lexers/pygments/`:** no type check (route: annotate the package, then add a type checker, once the user approves one).
+- **Shell format:** not checked (route: `shfmt` in `tools/lint/`, once the user approves it).
 - **Coverage of `cmd/` and `tools/highlight/`:** no floors. `cmd/pcm-lint` shows 0% because its tests run the built program (route: a floor for each other package, in `tools/ratchet/coverage-floors.txt`).

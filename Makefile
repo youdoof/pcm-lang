@@ -1,8 +1,9 @@
-.PHONY: verify ratchet check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-vscode check-pygments check-site serve-site vsix notepadpp-zip pygments-wheel premerge tag-ready
+.PHONY: verify ratchet check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-lint fix-lint check-vscode check-pygments check-site serve-site vsix notepadpp-zip pygments-wheel premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
 # It needs Go only; the VS Code extension, the Pygments lexer and the docs site
-# have checks of their own: check-vscode, check-pygments and check-site.
+# have checks of their own: check-vscode, check-pygments and check-site. So do the
+# linters: check-lint.
 verify: check-fmt ratchet check-docs check-scripts vet build test cover corpus release-smoke
 
 # with-tools: shell text that builds pcm-lint and pcm-fmt into a fresh temp
@@ -134,6 +135,15 @@ check-pygments:
 	"$$python" -m pip install --quiet --force-reinstall --no-build-isolation --no-deps ./lexers/pygments && \
 	"$$python" -m pip check && \
 	"$$python" -m unittest discover -s lexers/pygments/tests
+
+# Lint Go, shell, Python, TypeScript, JavaScript and CSS, and check the format of
+# all but Go and shell. tools/lint/tool.sh downloads each pinned linter once. Needs
+# the network and Linux amd64, so it is not part of `make verify`. Run it after a
+# change to code in any of these languages; `make fix-lint` writes the safe fixes.
+check-lint:
+	@tools/lint/check.sh
+fix-lint:
+	@tools/lint/check.sh --fix
 
 # Build the docs site into site/public/ and test the result: Hugo, then the
 # colours of PCM code. site/hugo.sh downloads the pinned Hugo once, and the npm

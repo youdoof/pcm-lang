@@ -57,12 +57,16 @@ func write(t *testing.T, dir string, files map[string]string) {
 
 func base() map[string]string {
 	return map[string]string{
-		floorsFile:                 "# floors\ninternal/lint 99.7\ninternal/format 100\n",
-		allowedFile:                "# allowed\n",
-		"Makefile":                 ".PHONY: verify\nverify: vet test cover\n",
-		tsconfigFile:               `{"compilerOptions": {"strict": true, "skipLibCheck": false, "target": "ES2023"}, "include": ["src", "test"]}`,
-		".github/workflows/ci.yml": "jobs:\n  a:\n    steps:\n      # make old\n      - run: make verify\n      - run: go test -count=1 ./...\n",
-		"a_test.go":                "package a\n\nfunc f() { t.Skip(\"why\") }\n",
+		floorsFile:                  "# floors\ninternal/lint 99.7\ninternal/format 100\n",
+		allowedFile:                 "# allowed\n",
+		"Makefile":                  ".PHONY: verify\nverify: vet test cover\n",
+		tsconfigFile:                `{"compilerOptions": {"strict": true, "skipLibCheck": false, "target": "ES2023"}, "include": ["src", "test"]}`,
+		".github/workflows/ci.yml":  "jobs:\n  a:\n    steps:\n      # make old\n      - run: make verify\n      - run: go test -count=1 ./...\n",
+		"staticcheck.conf":          "checks = [\"all\", \"-ST1000\"]\n",
+		".shellcheckrc":             "external-sources=true\n",
+		"lexers/pygments/ruff.toml": "[lint]\nselect = [\"E\", \"F\"]\nignore = [\"RUF012\"]\n",
+		"biome.json":                `{"formatter": {}, "linter": {"rules": {"preset": "recommended", "style": {"useConst": "off"}}}}`,
+		"a_test.go":                 "package a\n\nfunc f() { t.Skip(\"why\") }\n",
 	}
 }
 
@@ -90,6 +94,15 @@ func TestLoosening(t *testing.T) {
 		{"a CI failure ignored", map[string]string{".github/workflows/ci.yml": base()[".github/workflows/ci.yml"] + "        continue-on-error: true\n"}, []string{"suppression continue-on-error"}},
 		{"a new skip in an untracked file", map[string]string{"b_test.go": "package a\n\nfunc g() { t.SkipNow() }\n"}, []string{"suppression skip"}},
 		{"a TypeScript suppression", map[string]string{"x.ts": "// @ts-ignore\nconst a = b as any;\n"}, []string{"suppression @ts-ignore", "suppression as any"}},
+		{"a Go check off", map[string]string{"staticcheck.conf": "checks = [\"all\", \"-ST1000\", \"-SA4006\"]\n"}, []string{"lint staticcheck.conf -SA4006"}},
+		{"Go checks no longer all", map[string]string{"staticcheck.conf": "checks = [\"inherit\"]\n"}, []string{"lint staticcheck.conf all"}},
+		{"a shell check off", map[string]string{".shellcheckrc": "disable=SC2086\n"}, []string{"lint .shellcheckrc SC2086"}},
+		{"Python rules swapped", map[string]string{"lexers/pygments/ruff.toml": "[lint]\nselect = [\"E\"]\nignore = [\"RUF012\", \"E501\"]\n"}, []string{"lint ruff.toml E501", "lint ruff.toml F"}},
+		{"a Biome rule off, and the preset gone", map[string]string{"biome.json": `{"linter": {"rules": {"style": {"useConst": "off", "noVar": {"level": "off"}}}}}`}, []string{"lint biome.json noVar", "lint biome.json recommended"}},
+		{"the Biome linter off", map[string]string{"biome.json": `{"linter": {"enabled": false, "rules": {"preset": "recommended"}}}`}, []string{"lint biome.json linter"}},
+		{"a file left out of Biome", map[string]string{"biome.json": `{"files": {"includes": ["!site"]}, "linter": {"rules": {"preset": "recommended"}}}`}, []string{"lint biome.json !site"}},
+		{"a linter config deleted", map[string]string{"staticcheck.conf": ""}, []string{"lint staticcheck.conf all"}},
+		{"a Biome suppression", map[string]string{"x.ts": "// biome-ignore lint: no\n"}, []string{"suppression biome-ignore"}},
 		{"a loosening with a reason", map[string]string{
 			floorsFile:  "internal/lint 99.6\ninternal/format 100\n",
 			allowedFile: "coverage internal/lint: dead branch kept for the next release\n",

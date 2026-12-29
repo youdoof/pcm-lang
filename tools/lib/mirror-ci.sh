@@ -1,10 +1,11 @@
+# shellcheck shell=bash
 # Shared by tools/premerge/premerge.sh and tools/release/tag-ready.sh, which
 # both run ci.yml on the private `mirror` remote and watch the run. Source it
 # after setting `name`, the prefix for the caller's messages.
 
 # refuse MSG...: print MSG on stderr under the caller's name and exit 1.
 refuse() {
-    echo "$name: $*" >&2
+    echo "${name:?}: $*" >&2
     exit 1
 }
 
