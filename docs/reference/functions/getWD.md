@@ -1,4 +1,13 @@
-# getWD
+---
+name: getWD
+group: File Handling
+description: "Current directory."
+calls:
+  - getWD()
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-73
+old_citation: "“PCM functions: File commands” (p. 1-73)"
+---
 
 ## Behavior
 

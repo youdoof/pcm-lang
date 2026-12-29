@@ -51,10 +51,12 @@ type pageSection struct {
 	level   int    // 0 for the lines above the first heading
 	heading string // Markdown
 	anchor  string // the fragment GitHub gives the heading
+	line    int    // its line on the page, from 1
 	lines   []pageLine
 }
 
 type pageLine struct {
+	number int // from 1
 	text   string
 	inCode bool // the line is in a code block, or opens one
 }
@@ -64,7 +66,7 @@ func pageSections(page string) []pageSection {
 	sections := []pageSection{{}}
 	uses := map[string]int{}
 	inCode := false
-	for _, line := range strings.Split(strings.ReplaceAll(page, "\r\n", "\n"), "\n") {
+	for i, line := range strings.Split(strings.ReplaceAll(page, "\r\n", "\n"), "\n") {
 		if guideFenceRe.MatchString(line) {
 			inCode = !inCode
 		}
@@ -75,11 +77,11 @@ func pageSections(page string) []pageSection {
 				anchor = fmt.Sprintf("%s-%d", anchor, n-1)
 			}
 			level := strings.IndexByte(line, ' ')
-			sections = append(sections, pageSection{level: level, heading: heading[1], anchor: anchor})
+			sections = append(sections, pageSection{level: level, heading: heading[1], anchor: anchor, line: i + 1})
 			continue
 		}
 		last := &sections[len(sections)-1]
-		last.lines = append(last.lines, pageLine{line, inCode})
+		last.lines = append(last.lines, pageLine{i + 1, line, inCode})
 	}
 	return sections
 }

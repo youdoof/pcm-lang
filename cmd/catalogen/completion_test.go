@@ -22,25 +22,20 @@ func renderedCompletion(t *testing.T, p pages) completion {
 	return got
 }
 
-func TestCompletionOffersTheFunctionsWithALabel(t *testing.T) {
-	functions, err := vocabulary.ParseFunctions("## Measurement plan\n\n" + header +
-		citedRow("measure", "`measure()`<br>`measure(featureName, [loopIndex]).attribute`", "Returns a measured value.") +
-		row("unlabelled") +
-		"| `observed` | — | Returns 9999. | A category | — | Observed in CALYPSO | — |\n" +
-		"\n## Private\n\n" + header +
-		row("internal") +
-		citedRow("documentedPrivate", "`documentedPrivate(name)`", "Does it.") +
-		"\n## Conditions / Loops\n\n" + header +
-		citedRow("for_next", "—", "—") +
-		"\n## Operators\n\n" + header +
-		citedRow("and", "—", "—"))
-	if err != nil {
-		t.Fatal(err)
+// Completion offers what the manual documents. A run alone does not vouch for a
+// function.
+func TestCompletionOffersTheDocumentedFunctions(t *testing.T) {
+	functions := []vocabulary.Function{
+		{Name: "and", Kind: vocabulary.WordOperator, Status: vocabulary.Observed},
+		{Name: "for_next", Kind: vocabulary.BlockName, Status: vocabulary.Documented},
+		{Name: "goHome", Kind: vocabulary.BuiltInFunction, Status: vocabulary.NeitherLabel},
+		{Name: "measure", Kind: vocabulary.BuiltInFunction, Status: vocabulary.Documented, OwnFile: true,
+			Calls: []string{"measure()", "measure(featureName, [loopIndex]).attribute"}, Description: "Returns a measured value."},
+		{Name: "observed", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.Observed, Description: "Returns 9999."},
+		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.NeitherLabel},
 	}
 	want := []completionFunction{
 		{"measure", []string{"measure()", "measure(featureName, [loopIndex]).attribute"}, "Returns a measured value."},
-		{"observed", []string{}, "Returns 9999."},
-		{"documentedPrivate", []string{"documentedPrivate(name)"}, "Does it."},
 	}
 	if got := renderedCompletion(t, pages{functions: functions}).Functions; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v\nwant %+v", got, want)

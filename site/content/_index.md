@@ -2,7 +2,7 @@
 
 <!--
 Maintainers: layouts/home.html puts the search box above the first "##". The
-groups below are those of docs/reference/builtins.md, in its order, and
+groups below are those of docs/reference/function-groups.md, in its order, and
 test/home.test.js compares the two.
 -->
 
@@ -12,22 +12,22 @@ Checked against CALYPSO 2021. Other versions may differ.
 
 ## Functions
 
-A *function* is a ready-made command that you use by its name. For example, `inStr` finds one text in another. See [all functions](/docs/reference/builtins.md), or go to a group from the PCM editor's window **Edit > Function**:
+A *function* is a ready-made command that you use by its name. For example, `inStr` finds one text in another. See [all functions](/docs/reference/functions/), or go to a group from the PCM editor's window **Edit > Function**:
 
-- [Operators](/docs/reference/builtins.md#operators)
-- [Mathematical Functions](/docs/reference/builtins.md#mathematical-functions)
-- [String Handling](/docs/reference/builtins.md#string-handling)
-- [Input / Output](/docs/reference/builtins.md#input--output)
-- [File Handling](/docs/reference/builtins.md#file-handling)
-- [Measurement Functions](/docs/reference/builtins.md#measurement-functions)
-- [CMM Access](/docs/reference/builtins.md#cmm-access)
-- [System Access](/docs/reference/builtins.md#system-access)
-- [Protocol Access](/docs/reference/builtins.md#protocol-access)
-- [Conditions / Loops](/docs/reference/builtins.md#conditions--loops)
-- [CAD](/docs/reference/builtins.md#cad)
-- [Edit](/docs/reference/builtins.md#edit)
-- [Service](/docs/reference/builtins.md#service)
-- [Not in the Editor’s List](/docs/reference/builtins.md#not-in-the-editors-list)
+- [Operators](/docs/reference/functions/#operators)
+- [Mathematical Functions](/docs/reference/functions/#mathematical-functions)
+- [String Handling](/docs/reference/functions/#string-handling)
+- [Input / Output](/docs/reference/functions/#input--output)
+- [File Handling](/docs/reference/functions/#file-handling)
+- [Measurement Functions](/docs/reference/functions/#measurement-functions)
+- [CMM Access](/docs/reference/functions/#cmm-access)
+- [System Access](/docs/reference/functions/#system-access)
+- [Protocol Access](/docs/reference/functions/#protocol-access)
+- [Conditions / Loops](/docs/reference/functions/#conditions--loops)
+- [CAD](/docs/reference/functions/#cad)
+- [Edit](/docs/reference/functions/#edit)
+- [Service](/docs/reference/functions/#service)
+- [Not in the Editor’s List](/docs/reference/functions/#not-in-the-editors-list)
 
 ## The language
 

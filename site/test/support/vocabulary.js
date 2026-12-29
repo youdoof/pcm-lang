@@ -1,53 +1,90 @@
-// The functions page of the repository, as the tests read it: by itself, not
-// through the generator, so that both must agree.
-import { readFileSync } from "node:fs";
+// The files about functions in docs/reference/, as the tests read them: by
+// themselves, not through the generator, so that both must agree.
+import { readdirSync, readFileSync } from "node:fs";
 import * as path from "node:path";
 import { repoDir } from "./site.js";
 
+const reference = path.join(repoDir, "docs/reference");
+const linesOf = (file) => readFileSync(path.join(reference, file), "utf8").split(/\r?\n/);
+
 /**
- * Returns the rows of docs/reference/builtins.md that hold a name, in page
- * order. Each has the heading above its table as "group", and its cells by
- * column, such as row["Evidence status"]. "Name" is without its backticks and
- * the link to the function's own file.
+ * Returns the names of docs/reference/functions/, one row for each file: "Name",
+ * "group", "Description", "Notes" and "Evidence status" as in other-names.md, and
+ * "ownPage".
  */
-export function vocabularyRows() {
+function functionFiles() {
+  return readdirSync(path.join(reference, "functions")).map((file) => {
+    const [, ...lines] = linesOf(`functions/${file}`);
+    const fields = {};
+    for (const line of lines.slice(0, lines.indexOf("---"))) {
+      const [, field, value] = line.match(/^(\w+): (.*)/) ?? [];
+      if (field) {
+        fields[field] = value.startsWith('"') ? JSON.parse(value) : value;
+      }
+    }
+    return {
+      Name: fields.name,
+      group: fields.group,
+      Description: fields.description,
+      Notes: fields.old_notes ?? "—",
+      "Evidence status": fields.labels.includes("Observed in CALYPSO") ? "Observed in CALYPSO" : "Documented",
+      ownPage: true,
+    };
+  });
+}
+
+/** Returns the rows of docs/reference/other-names.md, in page order. */
+function otherNames() {
   const rows = [];
-  let group;
   let columns;
-  for (const line of readFileSync(path.join(repoDir, "docs/reference/builtins.md"), "utf8").split(/\r?\n/)) {
+  for (const line of linesOf("other-names.md")) {
     if (!line.startsWith("|")) {
-      group = line.match(/^#+ (.*)/)?.[1] ?? group;
       columns = undefined;
       continue;
     }
     const cells = line.replace(/^\| | \|$/g, "").split(" | ");
     if (!columns) {
       columns = cells;
-    } else if (columns.includes("Name") && !cells[0].startsWith("---")) {
-      const row = Object.fromEntries(columns.map((column, i) => [column, cells[i]]));
-      rows.push({ ...row, group, Name: row.Name.match(/`(\w+)`/)[1] });
+    } else if (!cells[0].startsWith("---")) {
+      const { Group, ...row } = Object.fromEntries(columns.map((column, i) => [column, cells[i]]));
+      rows.push({
+        ...row,
+        group: Group,
+        Name: row.Name.replaceAll("`", ""),
+        "Evidence status": (row["Evidence status"] ?? "—").replace("—", "Neither label"),
+        ownPage: false,
+      });
     }
   }
   return rows;
 }
 
 /**
- * Returns the text between the heading of each group and its table, in page
- * order: [group, text]. A group without a table is one with smaller groups.
+ * Returns a row for every name, in the order of the list on the site: the groups
+ * as in function-groups.md, and the names of each from A to Z, capitals first. The
+ * DMIS preprocessor's names keep the order of other-names.md.
  */
-export function groupTexts() {
-  const page = readFileSync(path.join(repoDir, "docs/reference/builtins.md"), "utf8").replaceAll("\r\n", "\n");
-  const [, groups] = page.match(/\n(## Operators\n[\s\S]*?)\n## Provenance\n/);
-  return groups
-    .split(/^#+ /m)
-    .slice(1)
-    .map((group) => {
-      const [heading, ...lines] = group.split("\n");
-      return [heading, plainText(lines.filter((line) => !line.startsWith("|")).join("\n"))];
-    });
+export function vocabularyRows() {
+  const rows = [...functionFiles(), ...otherNames()];
+  return groupTexts().flatMap(([group]) => {
+    const names = rows.filter((row) => row.group === group);
+    return group === "DMIS Preprocessor" ? names : names.sort((a, b) => (a.Name < b.Name ? -1 : 1));
+  });
 }
 
-/** Returns what a reader sees of a piece of Markdown from the functions page. */
+/**
+ * Returns the text of each group in docs/reference/function-groups.md, in page
+ * order: [group, text]. A group without names is one with smaller groups.
+ */
+export function groupTexts() {
+  const [, ...groups] = linesOf("function-groups.md").join("\n").split(/^##+ /m);
+  return groups.map((group) => {
+    const [heading, ...lines] = group.split("\n");
+    return [heading, plainText(lines.join("\n"))];
+  });
+}
+
+/** Returns what a reader sees of a piece of Markdown from these files. */
 export function plainText(markdown) {
   return markdown
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
@@ -62,7 +99,7 @@ export function isStatementWord(row) {
   return ["and", "or", "not"].includes(row.Name) || row.group === "Conditions / Loops";
 }
 
-/** Whether the manual or a run vouches for a function, so that it has a page of its own. */
+/** Whether a name has a page of its own: a function with a file. */
 export function hasOwnPage(row) {
-  return row["Evidence status"] !== "Neither label" && !isStatementWord(row);
+  return row.ownPage;
 }

@@ -1,16 +1,15 @@
 // Command catalogen generates every file this repository derives from the
-// vocabulary pages in docs/reference/ (builtins.md, keywords.md and
-// attributes.md), from the headings of the linter guide, docs/lint.md, from
-// the other pages in docs/reference/, which say where each function is used, and
-// from the shared colours in tools/highlight/palette.json. The variable outputs
-// lists the files, one renderer each.
+// vocabulary pages in docs/reference/ (the function files, function-groups.md,
+// other-names.md, keywords.md and attributes.md), from the headings of the linter
+// guide, docs/lint.md, from the other pages in docs/reference/, which say where
+// each function is used, and from the shared colours in
+// tools/highlight/palette.json. The variable outputs lists the files, one renderer
+// each.
 //
-// It refuses to generate anything from a bad page: a malformed row, a call form
-// in another notation, a function with a manual citation but no Call or no
-// Description, a name on both the functions page and the keywords page, or an
-// attribute of a function the functions page does not list. It also refuses a
-// file in docs/reference/functions/ that belongs to no function with a page on
-// the docs site, or that the functions page does not link to.
+// It refuses to generate anything from a bad page: whatever
+// vocabulary.ReadFunctionSet refuses, a malformed row, text in a function file
+// that the docs site has no place for, or an attribute of a function that is not
+// listed.
 //
 // Usage, from the repository root:
 //
@@ -59,82 +58,45 @@ var outputs = []output{
 // and checked.
 type pages struct {
 	functions  []vocabulary.Function // sorted by name
-	groups     []functionGroup       // in page order
+	groups     []functionGroup       // in the order of function-groups.md
 	keywords   vocabulary.Keywords
 	attributes []vocabulary.Attribute
 	entries    []entry   // the rows of the linter's catalog
-	outside    []string  // the names listed outside the function tables
+	outside    []string  // the names that no call reaches
 	sections   []section // where the linter guide explains each check
 	topics     []topicPage
 	palette    highlight.Palette
 }
 
-// checkFilled returns an error when a function the manual documents has no
-// Call or no Description. The word operators and the block names are exempt:
-// the keywords page describes them, or the words they are made of.
-func checkFilled(f vocabulary.Function) error {
-	if f.Citation == "" || f.Kind == vocabulary.BlockName || f.Kind == vocabulary.WordOperator {
-		return nil
-	}
-	if f.Calls == nil {
-		return fmt.Errorf("line %d: %q has a manual citation, so it needs a Call", f.Line, f.Name)
-	}
-	if f.Description == "" {
-		return fmt.Errorf("line %d: %q has a manual citation, so it needs a Description", f.Line, f.Name)
-	}
-	return nil
-}
-
-// checkOverlap returns an error when the keywords page lists a name the
-// functions page lists too. Only the word operators may be on both. Block
-// names such as for_next never collide: the keywords page lists the words they
-// are made of.
-func checkOverlap(keywords vocabulary.Keywords, functions []vocabulary.Function) error {
-	onKeywords := map[string]bool{}
-	for _, word := range keywords.Words {
-		onKeywords[word.Text] = true
-	}
-	for _, operator := range keywords.Operators {
-		onKeywords[operator.Text] = true
-	}
-	for _, value := range keywords.Values {
-		onKeywords[value.Text] = true
-	}
-	for _, f := range functions {
-		if onKeywords[f.Name] && f.Kind != vocabulary.WordOperator {
-			return fmt.Errorf("name %q is on both pages: list it on the keywords page or the functions page", f.Name)
-		}
-	}
-	return nil
-}
-
-// readPages reads the three pages and checks them, alone and together. It sorts
-// the functions by name, so that only the groups depend on where a row stands
-// on the functions page.
-func readPages(functionsPath, keywordsPath, attributesPath string) (pages, error) {
+// readPages reads the vocabulary pages in the folder docs and checks them, alone
+// and together. It sorts the functions by name, so that only the groups depend on
+// where a name stands.
+func readPages(docs string) (pages, error) {
+	reference := filepath.Join(docs, "reference")
 	var p pages
 	var err error
-	if p.functions, err = vocabulary.ReadFunctions(functionsPath); err != nil {
+	if p.keywords, err = vocabulary.ReadKeywords(filepath.Join(reference, "keywords.md")); err != nil {
 		return pages{}, err
 	}
-	if p.groups, err = readGroups(functionsPath); err != nil {
+	set, err := vocabulary.ReadFunctionSet(docs, p.keywords, vocabulary.UntilTheRewriteEnds)
+	if err != nil {
 		return pages{}, err
 	}
-	slices.SortStableFunc(p.functions, func(a, b vocabulary.Function) int { return strings.Compare(a.Name, b.Name) })
-	if p.entries, p.outside, err = catalogRows(p.functions); err != nil {
-		return pages{}, fmt.Errorf("%s: %w", functionsPath, err)
+	for _, f := range set.Files {
+		if err := checkParts(f); err != nil {
+			return pages{}, err
+		}
 	}
-	if p.keywords, err = vocabulary.ReadKeywords(keywordsPath); err != nil {
-		return pages{}, err
-	}
-	if err := checkOverlap(p.keywords, p.functions); err != nil {
-		return pages{}, err
-	}
-	if p.attributes, err = vocabulary.ReadAttributes(attributesPath); err != nil {
+	p.functions = set.Functions()
+	p.groups = listGroups(set.Groups, p.functions)
+	slices.SortFunc(p.functions, func(a, b vocabulary.Function) int { return strings.Compare(a.Name, b.Name) })
+	p.entries, p.outside = catalogRows(p.functions)
+	attributes := filepath.Join(reference, "attributes.md")
+	if p.attributes, err = vocabulary.ReadAttributes(attributes); err != nil {
 		return pages{}, err
 	}
 	if err := checkAttributes(p.attributes, p.entries); err != nil {
-		return pages{}, fmt.Errorf("%s: %w", attributesPath, err)
+		return pages{}, fmt.Errorf("%s: %w", attributes, err)
 	}
 	return p, nil
 }
@@ -142,18 +104,15 @@ func readPages(functionsPath, keywordsPath, attributesPath string) (pages, error
 // generate returns the content of every output, by its path, from the pages
 // of the repository at root.
 func generate(root string) (map[string][]byte, error) {
-	reference := filepath.Join(root, "docs", "reference")
-	p, err := readPages(filepath.Join(reference, "builtins.md"), filepath.Join(reference, "keywords.md"), filepath.Join(reference, "attributes.md"))
+	docs := filepath.Join(root, "docs")
+	p, err := readPages(docs)
 	if err != nil {
 		return nil, err
 	}
-	if err := checkFunctionFiles(filepath.Join(reference, "functions"), p.functions); err != nil {
+	if p.topics, err = readTopicPages(filepath.Join(docs, "reference")); err != nil {
 		return nil, err
 	}
-	if p.topics, err = readTopicPages(reference); err != nil {
-		return nil, err
-	}
-	if p.sections, err = readGuide(filepath.Join(root, "docs", "lint.md")); err != nil {
+	if p.sections, err = readGuide(filepath.Join(docs, "lint.md")); err != nil {
 		return nil, err
 	}
 	colours, err := os.ReadFile(filepath.Join(root, "tools", "highlight", "palette.json"))

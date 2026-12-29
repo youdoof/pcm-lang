@@ -1,4 +1,16 @@
-# mod
+---
+name: mod
+group: Mathematical Functions
+description: "Remainder after dividing one number by another."
+calls:
+  - mod(dividend, divisor)
+arguments:
+  - name: dividend
+  - name: divisor
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-64
+old_citation: "“Other functions” (p. 1-64)"
+---
 
 ## Behavior
 

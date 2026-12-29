@@ -125,13 +125,13 @@ func TestCatalogNearMissesStayOutsideTheCatalog(t *testing.T) {
 	}
 }
 
-func TestCatalogPageNamesOutsideTheTablesAreNearMisses(t *testing.T) {
+func TestCatalogNamesOutsideTheTablesAreNearMisses(t *testing.T) {
 	if len(builtinOutsideTables) != 7 {
-		t.Errorf("the page lists %d names outside the function tables, want 7", len(builtinOutsideTables))
+		t.Errorf("other-names.md lists %d names outside the function tables, want 7", len(builtinOutsideTables))
 	}
 	for _, name := range builtinOutsideTables {
 		if _, ok := lookupNearMiss(name); !ok {
-			t.Errorf("the page lists %q outside the function tables, but it has no near-miss entry", name)
+			t.Errorf("other-names.md lists %q outside the function tables, but it has no near-miss entry", name)
 		}
 	}
 }

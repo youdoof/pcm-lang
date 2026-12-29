@@ -6,7 +6,7 @@ An attribute is a named part of a value, written after a dot: `getActual("CheckB
 
 ## How to read the tables
 
-- **Functions** names the [built-in functions](builtins.md) whose result has the attribute. A name with a different meaning for another function has a row for each meaning.
+- **Functions** names the [built-in functions](functions/) whose result has the attribute. A name with a different meaning for another function has a row for each meaning.
 - **Evidence status** uses the [evidence labels](README.md#evidence-labels). Every row is **Documented**: the manual gives the name, and no run on an installed build is recorded here.
 - **Manual citation** names the section and printed page of the CALYPSO 2021 PCM manual.
 - **Notes** records what the manual leaves unclear. A dash means there is nothing to add.

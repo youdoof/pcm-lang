@@ -31,7 +31,7 @@ Each [example](../../examples/README.md) pairs a plain-text `.para` snippet with
 3. [Expressions and function calls](expressions.md)
 4. [Control flow](control-flow.md)
 5. [Statement words, operators, and built-in values](keywords.md)
-6. [Built-in functions: the name catalog](builtins.md)
+6. [Built-in functions: the name catalog](functions/)
 7. [Attributes: the names written after a dot](attributes.md)
 8. Scripts, formulas, and measurement-plan context
    - [Scripts, formulas, and measurement-plan context](measurement-plan-context.md)

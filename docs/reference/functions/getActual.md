@@ -1,4 +1,19 @@
-# getActual
+---
+name: getActual
+group: Measurement Functions
+description: "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
+calls:
+  - getActual()
+  - getActual(featureName, [loopIndex], [stepNumber]).attribute
+arguments:
+  - name: featureName
+  - name: loopIndex
+  - name: stepNumber
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-87
+old_notes: "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** to pass `stepNumber` without `loopIndex`, keep the empty place between the commas: `getActual(\"StepCylinder1\",,4).diameter` (p. 1-87). `stepNumber` applies only to stepped and parallel cylinders."
+old_citation: "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-87)"
+---
 
 ## Behavior
 

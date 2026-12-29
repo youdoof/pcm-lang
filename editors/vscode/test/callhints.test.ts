@@ -156,7 +156,7 @@ test("the call form the user picked stays while it fits", () => {
 });
 
 for (const name of ["getActualCurvePoint", "rotateCADModel", "defineFunction", "myFunction"]) {
-  test(`${name}, without a documented call form, shows no hint`, () => {
+  test(`${name}, which the manual does not document, shows no hint`, () => {
     assert.equal(help(`a = ${name}(|)`), undefined);
     assert.equal(help(`a = sin(${name}(|))`), undefined);
   });

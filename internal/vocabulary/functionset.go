@@ -212,12 +212,11 @@ func (s FunctionSet) Functions() []Function {
 	return functions
 }
 
-// function returns the facts in the form of the old table. The status is the
-// stronger of the two labels that the table knew, and the citation has the
+// function returns the facts for the generated files. The status is the stronger
+// of the two labels that they show, and the citation has the
 // section's title as long as the file has an old_citation.
 func (f FunctionFile) function() Function {
 	function := Function{
-		Line:        f.Name.Line,
 		Section:     f.Group.Text,
 		Name:        f.Name.Text,
 		Kind:        BuiltInFunction,
@@ -247,7 +246,6 @@ func (f FunctionFile) function() Function {
 
 func (o OtherName) function() Function {
 	return Function{
-		Line:        o.Name.Line,
 		Section:     o.Group,
 		Name:        o.Name.Text,
 		Kind:        o.Kind,

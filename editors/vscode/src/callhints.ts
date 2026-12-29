@@ -17,7 +17,7 @@ function provideSignatureHelp(
 ): vscode.SignatureHelp | undefined {
   const call = callAround(scanLine(document.lineAt(position.line).text), position.character);
   const builtIn = call && functions.get(call.name);
-  if (!builtIn || builtIn.calls.length === 0) {
+  if (!builtIn) {
     return undefined;
   }
   const forms = builtIn.calls.map((form) => readForm(form, builtIn.name));
@@ -50,7 +50,7 @@ interface Form {
   repeated: number;
 }
 
-/** Reads the notation that docs/reference/builtins.md explains. */
+/** Reads the notation that site/content/reference/functions/_index.md explains. */
 function readForm(label: string, name: string): Form {
   const first = name.length + 1;
   const parts = Array.from(label.slice(first, label.indexOf(")")).matchAll(/[^, ]+/g), (match) => ({
@@ -61,7 +61,7 @@ function readForm(label: string, name: string): Form {
   const parameters = parts
     .filter((part) => part.text !== "...")
     .map(({ text, start, end }) => ({ start, end, optional: text.startsWith("[") }));
-  // Only the Notes of the page say that this function repeats two together.
+  // The field repeats of its function file says that this one repeats two together.
   const repeated = name === "inquireParameterList" ? 2 : 1;
   return { label, parameters, repeated: parts.at(-1)?.text === "..." ? repeated : 0 };
 }

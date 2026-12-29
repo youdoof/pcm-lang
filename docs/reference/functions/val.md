@@ -1,4 +1,15 @@
-# val
+---
+name: val
+group: String Handling
+description: "Number that a text represents."
+calls:
+  - val(text)
+arguments:
+  - name: text
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-66
+old_citation: "“Character string functions in PCM” (p. 1-66)"
+---
 
 ## Behavior
 

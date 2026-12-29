@@ -309,17 +309,17 @@ func TestFunctionSetFunctions(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []Function{
-		{Line: 7, Section: "Files", Name: "cutFile", Kind: UndocumentedFunction, Description: "Cuts.", Status: Observed, Notes: "It ran."},
-		{Line: 2, Section: "Files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
+		{Section: "Files", Name: "cutFile", Kind: UndocumentedFunction, Description: "Cuts.", Status: Observed, Notes: "It ran."},
+		{Section: "Files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
 			Citation: "“Files” (p. 1-71)", Status: Documented, Notes: "A note.", OwnFile: true},
-		{Line: 2, Section: "Files", Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
+		{Section: "Files", Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
 			Status: NeitherLabel, OwnFile: true},
-		{Line: 2, Section: "Files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
+		{Section: "Files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
 			Citation: "p. 1-72", Status: Observed, OwnFile: true},
-		{Line: 8, Section: "Files", Name: "zipFile", Kind: UndocumentedFunction, Status: NeitherLabel},
-		{Line: 21, Section: "Operators", Name: "and", Kind: WordOperator, Status: Observed, Outside: true},
-		{Line: 14, Section: "DMIS", Name: "error", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
-		{Line: 15, Section: "DMIS", Name: "P1", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
+		{Section: "Files", Name: "zipFile", Kind: UndocumentedFunction, Status: NeitherLabel},
+		{Section: "Operators", Name: "and", Kind: WordOperator, Status: Observed, Outside: true},
+		{Section: "DMIS", Name: "error", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
+		{Section: "DMIS", Name: "P1", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
 	}
 	if got := set.Functions(); !reflect.DeepEqual(got, want) {
 		t.Errorf("Functions = %+v\nwant %+v", got, want)
