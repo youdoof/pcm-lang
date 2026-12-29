@@ -15,9 +15,9 @@ Run `make verify` before calling any change done. It needs only Go and Bash. The
 | --- | --- |
 | `docs/reference/`, a heading in `docs/lint.md`, `tools/highlight/palette.json` | `make generate`, before `make verify` |
 | Go, shell, Python, TypeScript, JavaScript or CSS, or the settings of a linter | `make check-lint`, on Linux amd64; `make fix-lint` writes the safe fixes |
-| `editors/vscode/`, `builtins.md`, `keywords.md` or `attributes.md` in `docs/reference/`, a heading in `docs/lint.md`, `tools/highlight/samples/`, `tools/release/platforms.sh`, the output of `pcm-lint` or `pcm-fmt` | `make check-vscode` |
+| `editors/vscode/`, `functions/`, `other-names.md`, `keywords.md` or `attributes.md` in `docs/reference/`, a heading in `docs/lint.md`, `tools/highlight/samples/`, `tools/release/platforms.sh`, the output of `pcm-lint` or `pcm-fmt` | `make check-vscode` |
 | what the extension's package holds, or how it is built | `make vsix`, on Linux |
-| `lexers/pygments/`, one of those three vocabulary pages, `tools/highlight/samples/`, `tools/highlight/palette.json` | `make check-pygments` |
+| `lexers/pygments/`, one of those four in `docs/reference/`, `tools/highlight/samples/`, `tools/highlight/palette.json` | `make check-pygments` |
 | `lexers/pygments/`, or how the wheel is built | `make pygments-wheel` |
 | `site/`, `docs/reference/`, `docs/lint.md`, `docs/install.md`, `docs/grammar.md`, `docs/fmt.md`, `examples/`, `editors/vscode/README.md`, `editors/vscode/syntaxes/`, `editors/vscode/src/guide-anchors.ts`, `editors/notepadpp/INSTALL.txt`, `lexers/pygments/README.md`, `tools/highlight/samples/`, `tools/highlight/palette.json`, `.github/ISSUE_TEMPLATE/mistake.yml`, the name or a heading of any file a site page links to | `make check-site`, on Linux amd64 |
 | `editors/notepadpp/`, `tools/highlight/samples/` | `make notepadpp-zip` |

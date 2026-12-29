@@ -40,7 +40,7 @@ Check screenshots and recordings for these too.
 
 ## How pull requests are checked
 
-1. Run `make verify` before you open the pull request. It needs Bash and Go 1.24.0 or later. If you changed code, also run `make check-lint`, which needs Linux amd64; `make fix-lint` fixes what it safely can. If you changed `editors/vscode/` or something it reads, also run `make check-vscode`, which needs Node 22.15 or later. The extension reads the word, function and attribute pages in `docs/reference/`, the headings of `docs/lint.md`, `tools/highlight/samples/` and the output of `pcm-lint` and `pcm-fmt`. If you changed `lexers/pygments/`, one of those word, function and attribute pages, `tools/highlight/samples/` or `tools/highlight/palette.json`, also run `make check-pygments`, which needs Python 3.9 or later. If you changed `lexers/pygments/`, run `make pygments-wheel` too. If you changed `site/`, a page in `docs/` or `examples/`, `editors/vscode/README.md`, `editors/vscode/syntaxes/`, `editors/notepadpp/INSTALL.txt`, `lexers/pygments/README.md`, `tools/highlight/samples/`, `tools/highlight/palette.json` or `.github/ISSUE_TEMPLATE/mistake.yml`, also run `make check-site`, which needs Node 22.15 or later on Linux amd64.
+1. Run `make verify` before you open the pull request. It needs Bash and Go 1.24.0 or later. If you changed code, also run `make check-lint`, which needs Linux amd64; `make fix-lint` fixes what it safely can. If you changed `editors/vscode/` or something it reads, also run `make check-vscode`, which needs Node 22.15 or later. The extension reads the function files, `other-names.md`, `keywords.md` and `attributes.md` in `docs/reference/`, the headings of `docs/lint.md`, `tools/highlight/samples/` and the output of `pcm-lint` and `pcm-fmt`. If you changed `lexers/pygments/`, one of those files in `docs/reference/`, `tools/highlight/samples/` or `tools/highlight/palette.json`, also run `make check-pygments`, which needs Python 3.9 or later. If you changed `lexers/pygments/`, run `make pygments-wheel` too. If you changed `site/`, a page in `docs/` or `examples/`, `editors/vscode/README.md`, `editors/vscode/syntaxes/`, `editors/notepadpp/INSTALL.txt`, `lexers/pygments/README.md`, `tools/highlight/samples/`, `tools/highlight/palette.json` or `.github/ISSUE_TEMPLATE/mistake.yml`, also run `make check-site`, which needs Node 22.15 or later on Linux amd64.
 2. The maintainer reads the change.
 3. The maintainer then runs it on Linux and Windows in a private copy of this repository. The pull request itself shows no check results.
 
@@ -75,7 +75,88 @@ Tag a PCM script ` ```pcm `, the output of a tool ` ```text `, and a command ` `
 
 ## Say more about one function
 
-A function's row in `docs/reference/builtins.md` holds its call forms, description and notes. An example, or behavior that only this function has, goes in `docs/reference/functions/<name>.md`. The file is optional. It starts with `# <name>` and holds `## Example`, `## Behavior`, or both in that order. Link the function's name in `builtins.md` to the file. The docs site shows it on the function's page. Behavior that several functions share stays on a topic page, such as `docs/reference/expressions.md`, and links to the functions. `make verify` checks the form of these files and runs their scripts through both tools.
+The facts about functions stand in three places in `docs/reference/`:
+
+- **`functions/<name>.md`** holds everything about one function that the manual documents: the facts in a YAML block, and an example and its behavior below.
+- **`other-names.md`** holds a row for every other name that CALYPSO recognizes: undocumented functions, DMIS names, `and`, `or` and `not`, and block names such as `for_next`. The top of the page explains the columns.
+- **`function-groups.md`** holds the groups, in the order in which the docs site lists them. Each `##` or `###` heading is a group, with its text below. A group can end with a list of tasks, one on each line that starts with `- `. So its text cannot hold such a list, and nothing may stand below the tasks. Each task needs a function that names it.
+
+A name stands in only one of the first two. Behavior that several functions share stays on a topic page, such as `docs/reference/expressions.md`, and links to the functions.
+
+After a change, run `make generate` and commit the files it writes. It names the file and line of anything it refuses. `make verify` also runs the scripts in these files through both tools.
+
+### The YAML block
+
+A complete file starts like this:
+
+```markdown
+---
+name: round
+group: Mathematical Functions
+description: Number rounded to a set number of decimal places.
+calls:
+  - round(value, [places])
+arguments:
+  - name: value
+    type: Number
+    text: The number to round.
+  - name: places
+    type: Number
+    text: "How many decimal places to keep. Default: 0."
+returns:
+  type: Number
+  text: The rounded number.
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-64
+---
+```
+
+| Field | Rule |
+| --- | --- |
+| `name` | The same as the file name. |
+| `group` | A heading of `function-groups.md`. |
+| `task` | One of that group's tasks. No group has tasks yet. |
+| `description` | One sentence with a full stop. |
+| `calls` | One or more call forms, as described below. |
+| `arguments` | Every name in the call forms, without brackets, in the order in which they first appear. Each has a `name`, a `type` and a `text`. Leave the field out when no call form has an argument. |
+| `repeats` | Only for `inquireParameterList`, with the value 2: its last two arguments repeat together. |
+| `returns` | A `type` and a `text`. Leave the field out when the function returns nothing or nobody knows what. |
+| `labels` | One or two [evidence labels](docs/reference/README.md#evidence-labels), in brackets. They describe the name, not the other fields. The generator also takes `Known from use`, but the Reference does not define that label yet, so don't use it. |
+| `manual` | The printed pages alone, as `p. 1-64` or `pp. 1-67–1-68`. It goes with the label `Documented`: a file has both or neither. |
+| `warning` | What can go wrong, without "Warning:" in front. Only the functions listed as `warned` in `internal/vocabulary/functionset.go` have one. |
+
+A type is `String`, `Number`, `Boolean`, `List`, `Point` or `Any`. Join several with "or", as in `String or Number`. Write `unknown` when nobody knows.
+
+In a call form:
+
+- `[name]` is an optional argument. The commas stay outside the brackets, with a space after each.
+- `...` comes last and repeats the argument before it.
+- `.attribute` after the call stands for the attribute to read from the result.
+
+Each value stands on one line, and the block has no empty lines or comments. Put a value in double quotes when it:
+
+- holds `: ` or ` #`, or ends with a colon
+- starts with a character that means something in YAML, such as a backtick, `[`, `*`, `-` or `"`
+- would be read as something other than text, such as `12`, `true`, `no` or a date
+
+Quotes never hurt around a value that is text. Inside them, write `\"` for a double quote and `\\` for a backslash.
+
+### Below the block
+
+The text below the block has no title. It holds `## Example`, `## Behavior`, both in that order, or nothing. The docs site shows it on the function's page. The example of a function that needs a warning must not call that function: write `//` in front of the call.
+
+Links here are relative to `docs/reference/functions/`. Links in the block, in `function-groups.md` and in `other-names.md` are relative to `docs/reference/`.
+
+### What is temporary
+
+The facts came from a table that did not have all of these fields, so most files are not complete yet. Until they are, `make generate` accepts:
+
+- a missing `task`, `warning` or `type`, and an argument without a `text`
+- `Observed in CALYPSO` without an evidence file, `docs/evidence/functions/<name>.md`
+- `old_notes`, the notes from the table. The docs site shows them as the function's notes. Correct a mistake there, but put new behavior under `## Behavior`
+- `old_citation`, the section title and pages from the table. The docs site shows it as the citation. Its pages must be those of `manual`, so change both
+
+Give a new file neither of the last two. The docs site and the editors do not show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet. `internal/vocabulary/exemptions.go` lists what is accepted, and switches each check on for one function or for all.
 
 ## Add a page
 
