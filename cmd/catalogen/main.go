@@ -70,15 +70,15 @@ type pages struct {
 
 // readPages reads the vocabulary pages in the folder docs and checks them, alone
 // and together. It sorts the functions by name, so that only the groups depend on
-// where a name stands.
-func readPages(docs string) (pages, error) {
+// where a name stands. The functions in warned need a warning.
+func readPages(docs string, warned []string) (pages, error) {
 	reference := filepath.Join(docs, "reference")
 	var p pages
 	var err error
 	if p.keywords, err = vocabulary.ReadKeywords(filepath.Join(reference, "keywords.md")); err != nil {
 		return pages{}, err
 	}
-	set, err := vocabulary.ReadFunctionSet(docs, p.keywords, vocabulary.UntilTheRewriteEnds)
+	set, err := vocabulary.ReadFunctionSet(docs, p.keywords, warned, vocabulary.UntilTheRewriteEnds)
 	if err != nil {
 		return pages{}, err
 	}
@@ -105,7 +105,7 @@ func readPages(docs string) (pages, error) {
 // of the repository at root.
 func generate(root string) (map[string][]byte, error) {
 	docs := filepath.Join(root, "docs")
-	p, err := readPages(docs)
+	p, err := readPages(docs, vocabulary.Warned)
 	if err != nil {
 		return nil, err
 	}

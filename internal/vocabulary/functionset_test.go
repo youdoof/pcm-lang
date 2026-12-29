@@ -100,6 +100,9 @@ var docsKeywords = Keywords{
 	Values:    []Value{{Text: "pi"}},
 }
 
+// docsWarned are the functions of docs that need a warning.
+var docsWarned = []string{"deleteFile"}
+
 // change is the replacement of old by new in one file of docs. Without old, new
 // is the whole file; without either, the file goes.
 type change struct{ file, old, new string }
@@ -139,7 +142,7 @@ func writeDocs(t *testing.T, changes ...change) string {
 func readError(t *testing.T, exemptions Exemptions, changes ...change) string {
 	t.Helper()
 	root := writeDocs(t, changes...)
-	_, err := ReadFunctionSet(root, docsKeywords, exemptions)
+	_, err := ReadFunctionSet(root, docsKeywords, docsWarned, exemptions)
 	if err == nil {
 		return ""
 	}
@@ -147,7 +150,7 @@ func readError(t *testing.T, exemptions Exemptions, changes ...change) string {
 }
 
 func TestReadFunctionSet(t *testing.T) {
-	set, err := ReadFunctionSet(writeDocs(t), docsKeywords, nil)
+	set, err := ReadFunctionSet(writeDocs(t), docsKeywords, docsWarned, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -273,7 +276,7 @@ func TestExampleCalls(t *testing.T) {
 
 func TestReadFunctionSetMissingFiles(t *testing.T) {
 	for _, file := range []string{"reference/function-groups.md", "reference/other-names.md"} {
-		_, err := ReadFunctionSet(writeDocs(t, change{file: file}), docsKeywords, nil)
+		_, err := ReadFunctionSet(writeDocs(t, change{file: file}), docsKeywords, docsWarned, nil)
 		if !os.IsNotExist(err) {
 			t.Errorf("without %s: err = %v", file, err)
 		}
@@ -282,7 +285,7 @@ func TestReadFunctionSetMissingFiles(t *testing.T) {
 	if err := os.RemoveAll(filepath.Join(root, "reference", "functions")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ReadFunctionSet(root, docsKeywords, nil); !os.IsNotExist(err) {
+	if _, err := ReadFunctionSet(root, docsKeywords, docsWarned, nil); !os.IsNotExist(err) {
 		t.Errorf("without function files: err = %v, want %v", err, fs.ErrNotExist)
 	}
 }
@@ -346,6 +349,19 @@ func TestExemptions(t *testing.T) {
 	}
 }
 
+// A misspelled name among the functions with a warning would leave a risky one
+// without it. A name without a page is no mistake: it gets its page later.
+func TestReadFunctionSetWarned(t *testing.T) {
+	root := writeDocs(t)
+	if _, err := ReadFunctionSet(root, docsKeywords, []string{"deleteFile", "zipFile"}, nil); err != nil {
+		t.Error(err)
+	}
+	_, err := ReadFunctionSet(root, docsKeywords, []string{"deleteFile", "zipfile"}, nil)
+	if want := `the list of functions with a warning names "zipfile", which has no function file and is not in other-names.md`; err == nil || err.Error() != want {
+		t.Errorf("err = %v\nwant  %s", err, want)
+	}
+}
+
 // Functions gives the generator the names in the order of the groups. Within a
 // group the functions with a file stand in their place by name, and the other
 // names keep the order of their page.
@@ -353,7 +369,7 @@ func TestFunctionSetFunctions(t *testing.T) {
 	root := writeDocs(t,
 		change{"reference/functions/deleteFile.md", "manual: p. 1-71", "manual: p. 1-71\nold_notes: A note.\nold_citation: “Files” (p. 1-71)"},
 		change{"reference/functions/moveFile.md", "", strings.NewReplacer("readFile", "moveFile", "manual: p. 1-72\n", "", "[Observed in CALYPSO, Documented]", "[Known from use]").Replace(docs["reference/functions/readFile.md"])})
-	set, err := ReadFunctionSet(root, docsKeywords, UntilTheRewriteEnds)
+	set, err := ReadFunctionSet(root, docsKeywords, docsWarned, UntilTheRewriteEnds)
 	if err != nil {
 		t.Fatal(err)
 	}

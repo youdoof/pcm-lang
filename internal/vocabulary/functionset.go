@@ -18,9 +18,9 @@ type FunctionSet struct {
 	Others OtherNames
 }
 
-// warned are the functions that must carry a warning. An example on the page of
+// Warned are the functions that must carry a warning. An example on the page of
 // such a function never calls it, except in a comment.
-var warned = []string{
+var Warned = []string{
 	"changeStylusNo", "changeStylusSystem", "cmmosCommand", "copyFile", "deleteFile", "executeCode", "executeWS",
 	"lowerableRT", "measureMTMValue", "positionCMM", "positionRS", "rotateAbsolute", "rotateReference",
 	"rotateWithDriveFree", "setNewGeoStatToActualProbe", "setNewRadiusToActualProbe", "setRecheckMode", "stepRS",
@@ -35,8 +35,10 @@ func evidencePath(function string) string {
 // reference/functions/<name>.md, reference/function-groups.md and
 // reference/other-names.md. It checks them alone and together, and against the
 // keywords and the evidence files. The error names the file and the line of the
-// first fault. The exemptions say which checks are off, and for which functions.
-func ReadFunctionSet(docs string, keywords Keywords, exemptions Exemptions) (FunctionSet, error) {
+// first fault. The functions in warned need a warning, and no other has one: the
+// generator gives Warned. The exemptions say which checks are off, and for which
+// functions.
+func ReadFunctionSet(docs string, keywords Keywords, warned []string, exemptions Exemptions) (FunctionSet, error) {
 	reference := filepath.Join(docs, "reference")
 	var set FunctionSet
 	var err error
@@ -52,15 +54,18 @@ func ReadFunctionSet(docs string, keywords Keywords, exemptions Exemptions) (Fun
 	if err := exemptions.check(set.Files); err != nil {
 		return FunctionSet{}, err
 	}
+	if err := set.checkWarned(warned); err != nil {
+		return FunctionSet{}, err
+	}
 	for _, f := range set.Files {
 		_, evidence := os.Stat(filepath.Join(docs, filepath.FromSlash(evidencePath(f.Name.Text))))
 		if evidence != nil && !errors.Is(evidence, fs.ErrNotExist) {
 			return FunctionSet{}, evidence
 		}
-		if err := set.checkFile(f, keywords); err != nil {
+		if err := set.checkFile(f, keywords, warned); err != nil {
 			return FunctionSet{}, err
 		}
-		if err := exemptions.checkComplete(f, evidence == nil); err != nil {
+		if err := exemptions.checkComplete(f, warned, evidence == nil); err != nil {
 			return FunctionSet{}, err
 		}
 	}
@@ -94,8 +99,20 @@ func readFunctionFiles(dir string) ([]FunctionFile, error) {
 	return files, nil
 }
 
+// checkWarned refuses a name that is on neither kind of page: a misspelled one
+// would leave a risky function without its warning.
+func (s FunctionSet) checkWarned(warned []string) error {
+	for _, name := range warned {
+		if !slices.ContainsFunc(s.Files, func(f FunctionFile) bool { return f.Name.Text == name }) &&
+			!slices.ContainsFunc(s.Others.Names, func(o OtherName) bool { return o.Name.Text == name }) {
+			return fmt.Errorf("the list of functions with a warning names %q, which has no function file and is not in other-names.md", name)
+		}
+	}
+	return nil
+}
+
 // checkFile checks a function file against the other pages.
-func (s FunctionSet) checkFile(f FunctionFile, keywords Keywords) error {
+func (s FunctionSet) checkFile(f FunctionFile, keywords Keywords, warned []string) error {
 	name := f.Name.Text
 	group := s.Groups.find(f.Group.Text)
 	switch {

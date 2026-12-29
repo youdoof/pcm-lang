@@ -174,7 +174,7 @@ func readClassedWords(t *testing.T) classedWords {
 	t.Helper()
 	keywords := readKeywords(t)
 	words := classedWords{highlight.WordClasses(keywords), map[string]highlight.Class{}, map[string]bool{}}
-	set, err := vocabulary.ReadFunctionSet("../../docs", keywords, vocabulary.UntilTheRewriteEnds)
+	set, err := vocabulary.ReadFunctionSet("../../docs", keywords, vocabulary.Warned, vocabulary.UntilTheRewriteEnds)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -123,7 +123,7 @@ manual: p. 1-64
 | `returns` | A `type` and a `text`. Leave the field out when the function returns nothing or nobody knows what. |
 | `labels` | One or two [evidence labels](docs/reference/README.md#evidence-labels), in brackets. They describe the name, not the other fields. The generator also takes `Known from use`, but the Reference does not define that label yet, so don't use it. |
 | `manual` | The printed pages alone, as `p. 1-64` or `pp. 1-67–1-68`. It goes with the label `Documented`: a file has both or neither. |
-| `warning` | What can go wrong, without "Warning:" in front. Only the functions listed as `warned` in `internal/vocabulary/functionset.go` have one. |
+| `warning` | What can go wrong, without "Warning:" in front. Only the functions listed as `Warned` in `internal/vocabulary/functionset.go` have one. |
 
 A type is `String`, `Number`, `Boolean`, `List`, `Point` or `Any`. Join several with "or", as in `String or Number`. Write `unknown` when nobody knows.
 
