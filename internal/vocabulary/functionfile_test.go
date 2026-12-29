@@ -34,6 +34,7 @@ labels: [Documented, Known from use]
 manual: pp. 1-67–1-68
 warning: This makes a mess.
 old_notes: See [Bar](bar.md#baz) (p. 1-68).
+old_citation: “Foo” (pp. 1-67–1-68)
 ---
 
 ## Example
@@ -54,13 +55,14 @@ var fooWant = FunctionFile{
 		{Name: Field{"second", 13}, Type: Field{"Number or String", 14}, Text: Field{"The value to add.", 15}},
 		{Name: Field{"list", 16}, Type: Field{"unknown", 17}, Text: Field{"All values at once.", 18}},
 	},
-	Returns:  &Returns{Line: 19, Type: Field{"String", 20}, Text: Field{"`\"\"` or a path such as C:\\foo.", 21}},
-	Labels:   []Label{LabelDocumented, LabelKnownFromUse},
-	Manual:   Field{"pp. 1-67–1-68", 23},
-	Warning:  Field{"This makes a mess.", 24},
-	OldNotes: Field{"See [Bar](bar.md#baz) (p. 1-68).", 25},
-	Body:     "\n## Example\n\nText: with # anything, and a line of\n---\n",
-	BodyLine: 27,
+	Returns:     &Returns{Line: 19, Type: Field{"String", 20}, Text: Field{"`\"\"` or a path such as C:\\foo.", 21}},
+	Labels:      []Label{LabelDocumented, LabelKnownFromUse},
+	Manual:      Field{"pp. 1-67–1-68", 23},
+	Warning:     Field{"This makes a mess.", 24},
+	OldNotes:    Field{"See [Bar](bar.md#baz) (p. 1-68).", 25},
+	OldCitation: Field{"“Foo” (pp. 1-67–1-68)", 26},
+	Body:        "\n## Example\n\nText: with # anything, and a line of\n---\n",
+	BodyLine:    28,
 
 	ArgumentsLine: 9,
 	LabelsLine:    22,
@@ -124,7 +126,7 @@ func TestParseFunctionFileRejectsShapes(t *testing.T) {
 		{"a comment", "group:", "# foo\ngroup:", `line 3: want "field: value", got "# foo"`},
 		{"no space behind the colon", "group: M", "group:M", `line 3: want "field: value", got "group:Made-up Functions"`},
 		{"an indented first field", "name: foo", " name: foo", `line 2: want "field: value", got " name: foo"`},
-		{"an unknown field", "group:", "grp:", `line 3: unknown field "grp"; want one of name, group, task, description, calls, arguments, repeats, returns, labels, manual, warning, old_notes`},
+		{"an unknown field", "group:", "grp:", `line 3: unknown field "grp"; want one of name, group, task, description, calls, arguments, repeats, returns, labels, manual, warning, old_notes, old_citation`},
 		{"a repeated field", "task: Try", "group: Try", `line 4: the field group is there twice`},
 		{"an unknown field of an argument", "    type: unknown", "    kind: unknown", `line 17: unknown field "kind"; want one of name, type, text`},
 		{"a repeated field of an argument", "    type: unknown", "    name: unknown", "line 17: the field name is there twice"},
@@ -231,11 +233,11 @@ func TestParseFunctionFileRejectsRules(t *testing.T) {
 	)
 	checkRejections(t, []rejection{
 		{"another name than the file's", "name: foo", "name: bar", `line 2: the name "bar" is not the file's name, "foo"`},
-		{"no name", "name: foo\n", "", "line 25: the field name is missing"},
-		{"no group", "group: Made-up Functions\n", "", "line 25: the field group is missing"},
-		{"no description", "description: Joins two values.\n", "", "line 25: the field description is missing"},
-		{"no call forms", "calls:\n  - foo(first, [second], ...)\n" + secondForm, "", "line 23: the field calls is missing"},
-		{"no labels", labels + "\n", "", "line 25: the field labels is missing"},
+		{"no name", "name: foo\n", "", "line 26: the field name is missing"},
+		{"no group", "group: Made-up Functions\n", "", "line 26: the field group is missing"},
+		{"no description", "description: Joins two values.\n", "", "line 26: the field description is missing"},
+		{"no call forms", "calls:\n  - foo(first, [second], ...)\n" + secondForm, "", "line 24: the field calls is missing"},
+		{"no labels", labels + "\n", "", "line 26: the field labels is missing"},
 		{"a description without a full stop", "two values.", "two values", "line 5: description: want a full stop at the end"},
 		{"a warning that says so twice", "This makes a mess.", `"Warning: This makes a mess."`, "line 24: warning: leave out \"Warning:\", which the page adds"},
 
@@ -274,6 +276,10 @@ func TestParseFunctionFileRejectsRules(t *testing.T) {
 		{"a page without Documented", labels, "labels: [Known from use]", "line 23: manual goes only with the label Documented"},
 		{"a manual page in another form", manual, "manual: page 67\n", `line 23: manual: want p. 1-N or pp. 1-N–1-M, got "page 67"`},
 		{"a manual page with its section", manual, "manual: “Foo” (p. 1-67)\n", `line 23: manual: want p. 1-N or pp. 1-N–1-M, got "“Foo” (p. 1-67)"`},
+
+		{"an old citation of another page", "old_citation: “Foo” (pp. 1-67–1-68)", "old_citation: “Foo” (p. 1-67)", `line 26: old_citation: want “Section” (pp. 1-67–1-68), with the pages of manual, got "“Foo” (p. 1-67)"`},
+		{"an old citation without a section", "old_citation: “Foo” (pp. 1-67–1-68)", "old_citation: pp. 1-67–1-68", `line 26: old_citation: want “Section” (pp. 1-67–1-68), with the pages of manual, got "pp. 1-67–1-68"`},
+		{"an old citation without manual", labels + "\n" + manual, "labels: [Known from use]\n", "line 25: old_citation goes only with the field manual"},
 
 		{"repeats on another function", labels, "repeats: 2\n" + labels, "line 22: repeats goes only with inquireParameterList"},
 	})
@@ -317,7 +323,7 @@ func TestParseFunctionFileMissingFields(t *testing.T) {
 	}
 	argument := got.Arguments[1]
 	for name, field := range map[string]Field{
-		"task": got.Task, "manual": got.Manual, "warning": got.Warning, "old_notes": got.OldNotes,
+		"task": got.Task, "manual": got.Manual, "warning": got.Warning, "old_notes": got.OldNotes, "old_citation": got.OldCitation,
 		"an argument's type": argument.Type, "an argument's text": argument.Text,
 	} {
 		if !field.Missing() {
