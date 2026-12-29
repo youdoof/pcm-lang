@@ -77,11 +77,29 @@ func TestCompletionListsEachAttributeOnce(t *testing.T) {
 	}}).Attributes
 	want := []completionAttribute{
 		{"x", []attributeUse{
-			{[]string{"getActual", "measure"}, "X value."},
-			{[]string{"getProbe"}, "X offset."},
+			{Functions: []string{"getActual", "measure"}, Description: "X value."},
+			{Functions: []string{"getProbe"}, Description: "X offset."},
 		}},
-		{"a1", []attributeUse{{[]string{"getActual"}, "First angle."}}},
+		{"a1", []attributeUse{{Functions: []string{"getActual"}, Description: "First angle."}}},
 	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %+v\nwant %+v", got, want)
+	}
+}
+
+// Completion offers what the manual lacks only when it is known from use. The
+// links of the page lead nowhere in an editor.
+func TestCompletionOfAttributesNotInTheManual(t *testing.T) {
+	got := renderedCompletion(t, pages{attributes: []vocabulary.Attribute{
+		{Name: "asString", Values: "Strings", Description: "Shorter than [`qm()`](/docs/reference/functions/qm.md)."},
+		{Name: "asString", Values: "Numbers", Description: "A *String*. **Not verified:** The `d`.", Unsure: true},
+		{Name: "even", Values: "Numbers", Description: "**Not tested**", Unsure: true},
+		{Name: "asString", Functions: []string{"selectFileDialog"}, Description: "The path."},
+	}}).Attributes
+	want := []completionAttribute{{"asString", []attributeUse{
+		{Functions: []string{}, Values: "Strings", Description: "Shorter than `qm()`."},
+		{Functions: []string{"selectFileDialog"}, Description: "The path."},
+	}}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v\nwant %+v", got, want)
 	}

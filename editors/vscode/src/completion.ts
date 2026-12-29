@@ -62,13 +62,16 @@ function functionItem({ name, calls, description }: BuiltInFunction, hasBrackets
   return item;
 }
 
-function attributeItem({ name, uses }: Attribute): vscode.CompletionItem {
-  const functions = [...new Set(uses.flatMap((use) => use.functions))];
+export function attributeItem({ name, uses }: Attribute): vscode.CompletionItem {
+  const owners = [...new Set(uses.flatMap((use) => use.values ?? use.functions))];
   const item = new vscode.CompletionItem(
-    { label: name, description: functions.join(", ") },
+    { label: name, description: owners.join(", ") },
     vscode.CompletionItemKind.Property,
   );
-  const meanings = uses.map((use) => `${use.functions.map((name) => `\`${name}\``).join(", ")}: ${use.description}`);
+  const meanings = uses.map(({ functions, values, description }) => {
+    const owner = values ? `Not in the manual. ${values}` : functions.map((name) => `\`${name}\``).join(", ");
+    return `${owner}: ${description}`;
+  });
   item.documentation = new vscode.MarkdownString(meanings.join("\n\n"));
   return item;
 }
