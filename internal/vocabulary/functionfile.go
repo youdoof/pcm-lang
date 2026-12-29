@@ -34,7 +34,8 @@ type FunctionFile struct {
 	LabelsLine  int
 	Manual      Field  // the pages; missing exactly when LabelDocumented is
 	Warning     Field  // may be missing
-	OldNotes    Field  // may be missing
+	OldNotes    Field  // may be missing; the exemption OldNotes says why it is there
+	OldCitation Field  // may be missing; the manual's section and the pages of Manual
 	Body        string // everything below the block, unchanged, line ends included
 	BodyLine    int    // the line of the file on which Body starts
 }
@@ -160,10 +161,20 @@ func (f *FunctionFile) check() error {
 		return lineErrorf(f.Manual.Line, "manual goes only with the label %s", LabelDocumented)
 	case documented && !manualRe.MatchString(f.Manual.Text):
 		return lineErrorf(f.Manual.Line, "manual: want p. 1-N or pp. 1-N–1-M, got %q", f.Manual.Text)
+	case !f.OldCitation.Missing() && f.Manual.Missing():
+		return lineErrorf(f.OldCitation.Line, "old_citation goes only with the field manual")
+	case !f.OldCitation.Missing() && !f.oldCitationFits():
+		return lineErrorf(f.OldCitation.Line, "old_citation: want “Section” (%s), with the pages of manual, got %q", f.Manual.Text, f.OldCitation.Text)
 	case strings.HasPrefix(f.Warning.Text, "Warning:"):
 		return lineErrorf(f.Warning.Line, `warning: leave out "Warning:", which the page adds`)
 	}
 	return nil
+}
+
+// oldCitationFits reports whether the old citation gives the pages of Manual.
+func (f *FunctionFile) oldCitationFits() bool {
+	m := citationRe.FindStringSubmatch(f.OldCitation.Text)
+	return m != nil && m[1] == f.Manual.Text
 }
 
 // repeatsFunction is the one function whose last ... repeats more than one
@@ -326,7 +337,7 @@ var blockFieldRe = regexp.MustCompile(`^([A-Za-z0-9_-]+):(?: (.*))?$`)
 // The fields that the block, an argument and returns may hold.
 var (
 	blockFields = []string{"name", "group", "task", "description", "calls", "arguments", "repeats", "returns",
-		"labels", "manual", "warning", "old_notes"}
+		"labels", "manual", "warning", "old_notes", "old_citation"}
 	argumentFields = []string{"name", "type", "text"}
 	returnsFields  = []string{"type", "text"}
 )
@@ -395,6 +406,8 @@ func (f *FunctionFile) set(field blockField) error {
 		f.Warning, err = field.value()
 	case "old_notes":
 		f.OldNotes, err = field.value()
+	case "old_citation":
+		f.OldCitation, err = field.value()
 	}
 	return err
 }
