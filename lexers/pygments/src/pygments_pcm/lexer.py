@@ -1,6 +1,7 @@
 """The PCM lexer. It follows the shared model in tools/highlight/README.md."""
 
 import re
+from typing import Any
 
 from pygments.lexer import RegexLexer, bygroups, words
 from pygments.token import (
@@ -43,6 +44,22 @@ _STATEMENT = re.compile(
     rf"|for[ \t]+{_NAME}[ \t]*=.*[ \t)]to[ \t(])"
 )
 
+# Pygments' plain text lexer also claims a name ending in _pcm.txt, with a
+# priority of 0.01, so ours must be higher.
+_PRIORITY = 0.02
+
+
+def _analyse_text(text: str) -> float:
+    """Beats the plain text lexer when a quarter of the lines could be PCM.
+
+    Pygments asks this for a file name that both lexers claim, but also when
+    it guesses the language of any text. So the answer stays below that of a
+    lexer that knows its language, and is 0 for prose.
+    """
+    lines = [line for line in text.splitlines() if line.strip()]
+    statements = sum(1 for line in lines if _STATEMENT.match(line))
+    return _PRIORITY if lines and 4 * statements >= len(lines) else 0
+
 
 class PcmLexer(RegexLexer):
     """For PCM, the scripting language of ZEISS CALYPSO measurement plans.
@@ -58,9 +75,7 @@ class PcmLexer(RegexLexer):
     aliases = ["pcm"]
     filenames = ["*.para", "*_pcm.txt"]
 
-    # Pygments' plain text lexer also claims a name ending in _pcm.txt, with a
-    # priority of 0.01, so ours must be higher.
-    priority = 0.02
+    priority = _PRIORITY
 
     flags = re.MULTILINE
 
@@ -92,13 +107,7 @@ class PcmLexer(RegexLexer):
         ],
     }
 
-    def analyse_text(text):
-        """Beats the plain text lexer when a quarter of the lines could be PCM.
-
-        Pygments asks this for a file name that both lexers claim, but also when
-        it guesses the language of any text. So the answer stays below that of a
-        lexer that knows its language, and is 0 for prose.
-        """
-        lines = [line for line in text.splitlines() if line.strip()]
-        statements = sum(1 for line in lines if _STATEMENT.match(line))
-        return PcmLexer.priority if lines and 4 * statements >= len(lines) else 0
+    # Pygments calls this without a lexer. On Python 3.9 it cannot call a
+    # staticmethod from a class body, and would hide the error, so this is a
+    # plain function. Any, because a type checker takes it for a method.
+    analyse_text: Any = _analyse_text

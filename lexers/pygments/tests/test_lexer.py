@@ -15,7 +15,7 @@ from pygments.token import (
     Whitespace,
 )
 
-from samples import compare_classes, read_samples
+from samples import Shortfall, compare_classes, read_samples
 
 # The Pygments token type of each class of the shared highlighting model.
 CLASS_OF_TYPE = {
@@ -37,7 +37,7 @@ CLASS_OF_TYPE = {
 }
 
 # The places where the lexer cannot follow the shared samples.
-SHORTFALLS = []
+SHORTFALLS: list[Shortfall] = []
 
 
 # Rules the shared samples leave to each highlighter.
@@ -53,9 +53,9 @@ LINES = [
 ]
 
 
-def classes_of(text):
+def classes_of(text: str) -> list[list[str]]:
     """Returns the class of each character of each line."""
-    lines = [[]]
+    lines: list[list[str]] = [[]]
     for _, token_type, value in get_lexer_by_name("pcm").get_tokens_unprocessed(text):
         for character in value:
             if character == "\n":
@@ -65,9 +65,9 @@ def classes_of(text):
     return lines
 
 
-def coloured(line):
+def coloured(line: str) -> list[str]:
     """Returns the text and class of each stretch of one class, plain text left out."""
-    runs = []
+    runs: list[list[str]] = []
     for character, name in zip(line, classes_of(line)[0]):
         if runs and runs[-1][1] == name:
             runs[-1][0] += character
@@ -77,19 +77,19 @@ def coloured(line):
 
 
 class Samples(unittest.TestCase):
-    def test_the_lexer_follows_every_sample(self):
+    def test_the_lexer_follows_every_sample(self) -> None:
         for sample in read_samples():
             with self.subTest(sample.name):
                 self.assertEqual(compare_classes(sample, classes_of(sample.text), SHORTFALLS), [])
 
-    def test_the_tokens_joined_equal_the_input(self):
+    def test_the_tokens_joined_equal_the_input(self) -> None:
         lexer = get_lexer_by_name("pcm")
         for sample in read_samples():
             with self.subTest(sample.name):
                 tokens = lexer.get_tokens_unprocessed(sample.text)
                 self.assertEqual("".join(value for _, _, value in tokens), sample.text)
 
-    def test_no_sample_gives_an_error_token(self):
+    def test_no_sample_gives_an_error_token(self) -> None:
         lexer = get_lexer_by_name("pcm")
         for sample in read_samples():
             with self.subTest(sample.name):
@@ -97,12 +97,12 @@ class Samples(unittest.TestCase):
 
 
 class Lines(unittest.TestCase):
-    def test_rules_the_samples_leave_open(self):
+    def test_rules_the_samples_leave_open(self) -> None:
         for name, line, want in LINES:
             with self.subTest(name):
                 self.assertEqual(coloured(line), want)
 
-    def test_an_open_string_does_not_reach_the_next_line(self):
+    def test_an_open_string_does_not_reach_the_next_line(self) -> None:
         self.assertEqual(classes_of('a = "open\nb')[1], ["parameter"])
 
 

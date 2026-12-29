@@ -4,10 +4,12 @@ import { readFileSync } from "node:fs";
 import * as path from "node:path";
 import { createHighlighter } from "shiki";
 
+/** @param {string} file */
 const readJSON = (file) => JSON.parse(readFileSync(path.resolve(import.meta.dirname, file), "utf8"));
 
+/** @type {{ themes: import("shiki").ThemeRegistrationRaw[] }} */
 const { themes } = readJSON("data/themes.json");
-const [light, dark] = themes.map((theme) => theme.name);
+const [light, dark] = themes.map((theme) => theme.name ?? "");
 
 const shiki = await createHighlighter({
   themes,
@@ -18,6 +20,7 @@ const shiki = await createHighlighter({
 /**
  * Returns a script as an HTML <pre>. Each token carries its colours as the
  * variables --shiki-light and --shiki-dark, and assets/css/code.css picks one.
+ * @param {string} script
  */
 export function colourPCM(script) {
   return shiki.codeToHtml(script, {

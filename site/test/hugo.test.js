@@ -25,7 +25,7 @@ test("a download with a wrong checksum is refused, and leaves no program", (t) =
   assert.match(run.stderr, /checksum .* is wrong/);
   assert.equal(run.stdout, "");
   assert.deepEqual(
-    readdirSync(path.join(folder, ".hugo"), { recursive: true }).filter((name) => /hugo/.test(name)),
+    readdirSync(path.join(folder, ".hugo"), { recursive: true, encoding: "utf8" }).filter((name) => /hugo/.test(name)),
     [],
   );
 });

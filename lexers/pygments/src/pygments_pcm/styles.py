@@ -9,6 +9,7 @@ from pygments.token import (
     Operator,
     String,
     Token,
+    _TokenType,
 )
 
 from pygments_pcm import _colours
@@ -16,7 +17,7 @@ from pygments_pcm import _colours
 __all__ = ["PcmDarkStyle", "PcmLightStyle"]
 
 
-def _rules(colours):
+def _rules(colours: dict[str, str]) -> dict[_TokenType, str]:
     """Returns the rule of each token type the lexer gives, from those of the classes.
 
     A type without a rule takes that of its parent, so each one has its own.

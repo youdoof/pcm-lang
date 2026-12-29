@@ -10,12 +10,15 @@
   "scripts": {
     "build": "node build.js",
     "serve": "node build.js && node serve.js",
-    "test": "node build.js && node --test \"test/**/*.test.js\""
+    "types": "tsc -p . && tsc -p test",
+    "test": "npm run types && node build.js && node --test \"test/**/*.test.js\""
   },
   "devDependencies": {
+    "@types/node": "22.20.8",
     "github-slugger": "2.0.0",
     "linkedom": "0.18.15",
     "pagefind": "1.6.0",
-    "shiki": "4.8.2"
+    "shiki": "4.8.2",
+    "typescript": "7.1.2"
   }
 }

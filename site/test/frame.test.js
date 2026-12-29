@@ -118,7 +118,9 @@ test("a page loads nothing from another site and sets no cookie", () => {
       assert.ok(!element.hasAttribute("srcset"), address);
     }
   }
-  const files = readdirSync(publicDir, { recursive: true }).filter((file) => /\.(css|js)$/.test(file));
+  const files = readdirSync(publicDir, { recursive: true, encoding: "utf8" }).filter((file) =>
+    /\.(css|js)$/.test(file),
+  );
   assert.ok(files.some((file) => file.endsWith(".css")));
   for (const file of files) {
     const code = readFileSync(path.join(publicDir, file), "utf8");

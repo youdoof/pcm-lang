@@ -9,10 +9,10 @@
 //
 //   - a floor in tools/ratchet/coverage-floors.txt is lower or gone
 //   - a gate is gone from the target verify in the Makefile
-//   - an option in editors/vscode/tsconfig.json that was on is off, skipLibCheck
-//     is on, or a folder is no longer included
+//   - an option in a tsconfig.json that was on is off, skipLibCheck is on, or a
+//     folder is no longer included
 //   - a workflow no longer runs a make target or a Go check that it ran
-//   - the settings of a linter turn off a rule, or leave out a file, that they did
+//   - the settings of a linter or of mypy turn off a rule, or leave out a file, that they did
 //     not before, or no longer turn on a set of rules
 //   - there are more suppressions of one kind, such as skipped tests
 //
@@ -41,10 +41,11 @@ import (
 )
 
 const (
-	floorsFile   = "tools/ratchet/coverage-floors.txt"
-	allowedFile  = "tools/ratchet/allowed.txt"
-	tsconfigFile = "editors/vscode/tsconfig.json"
+	floorsFile  = "tools/ratchet/coverage-floors.txt"
+	allowedFile = "tools/ratchet/allowed.txt"
 )
+
+var tsconfigFiles = []string{"editors/vscode/tsconfig.json", "site/tsconfig.json", "site/test/tsconfig.json"}
 
 var workflowFiles = []string{".github/workflows/ci.yml", ".github/workflows/release.yml"}
 
@@ -71,6 +72,7 @@ var linters = []struct {
 	{"staticcheck.conf", regexp.MustCompile(`"(-[A-Z]+[0-9*]*)"`), regexp.MustCompile(`"([a-zA-Z][A-Z0-9a-z*]*)"`)},
 	{".shellcheckrc", regexp.MustCompile(`(SC[0-9]+|disable=all)`), nil},
 	{"lexers/pygments/ruff.toml", listRe("(?:extend-)?(?:ignore|exclude)|per-file-ignores"), listRe("(?:extend-)?select")},
+	{"lexers/pygments/mypy.ini", regexp.MustCompile(`(?m)^(ignore_\w+|allow_\w+|disable_error_code|exclude|follow_imports)\b`), regexp.MustCompile(`(?m)^(strict) *= *true`)},
 	{"biome.json", regexp.MustCompile(`"(\w+)": *(?:"off"|\{ *"(?:enabled": *false|level": *"off"))|"(![^"]+)"`), regexp.MustCompile(`"preset": *"(\w+)"`)},
 }
 
@@ -200,29 +202,32 @@ func (t tree) faults() ([]fault, error) {
 		}
 	}
 
-	if before, after, err = t.both(tsconfigFile); err != nil {
-		return nil, err
-	}
-	oldConfig, err := readTSConfig(before)
-	if err != nil {
-		return nil, fmt.Errorf("%s at the base: %w", tsconfigFile, err)
-	}
-	newConfig, err := readTSConfig(after)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", tsconfigFile, err)
-	}
-	const skipLib = "skipLibCheck" // the one option that loosens when it is on
-	for _, option := range slices.Sorted(maps.Keys(oldConfig.Options)) {
-		if option != skipLib && oldConfig.Options[option] == true && newConfig.Options[option] != true {
-			add("tsconfig "+option, "it was on in %s.", tsconfigFile)
+	for _, name := range tsconfigFiles {
+		if before, after, err = t.both(name); err != nil {
+			return nil, err
 		}
-	}
-	if before != "" && oldConfig.Options[skipLib] != true && newConfig.Options[skipLib] == true {
-		add("tsconfig "+skipLib, "it was off in %s.", tsconfigFile)
-	}
-	for _, folder := range oldConfig.Include {
-		if !slices.Contains(newConfig.Include, folder) {
-			add("tsconfig include "+folder, "%s no longer covers it.", tsconfigFile)
+		was, err := readTSConfig(before)
+		if err != nil {
+			return nil, fmt.Errorf("%s at the base: %w", name, err)
+		}
+		is, err := readTSConfig(after)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+		key := "tsconfig " + path.Dir(name) + " "
+		const skipLib = "skipLibCheck" // the one option that loosens when it is on
+		for _, option := range slices.Sorted(maps.Keys(was.Options)) {
+			if option != skipLib && was.Options[option] == true && is.Options[option] != true {
+				add(key+option, "it was on in %s.", name)
+			}
+		}
+		if before != "" && was.Options[skipLib] != true && is.Options[skipLib] == true {
+			add(key+skipLib, "it was off in %s.", name)
+		}
+		for _, folder := range was.Include {
+			if !slices.Contains(is.Include, folder) {
+				add(key+"include "+folder, "%s no longer covers it.", name)
+			}
 		}
 	}
 

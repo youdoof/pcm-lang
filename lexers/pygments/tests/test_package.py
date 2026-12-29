@@ -1,5 +1,7 @@
 """Checks that Pygments finds the installed lexer and styles, and what it does with them."""
 
+from __future__ import annotations
+
 import os
 import shutil
 import subprocess
@@ -11,7 +13,7 @@ from pathlib import Path
 
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
-from pygments.lexers import find_lexer_class_for_filename, guess_lexer
+from pygments.lexers import find_lexer_class_for_filename, get_lexer_by_name, guess_lexer
 from pygments.styles import get_all_styles, get_style_by_name
 
 from palette import PALETTE, STYLES
@@ -60,15 +62,22 @@ PROSE_LINES = [
 ]
 
 
-def pygmentize(*arguments):
+def lexer_name(file_name: str, text: str | None = None) -> str | None:
+    """Returns the name of the lexer Pygments picks for a file, or None."""
+    found = find_lexer_class_for_filename(file_name, text)
+    return found.name if found else None
+
+
+def pygmentize(*arguments: str) -> str:
     """Runs the pygmentize command of the environment the tests run in."""
     command = shutil.which("pygmentize", path=str(Path(sys.executable).parent))
+    assert command, "pygmentize is not installed"
     result = subprocess.run([command, *arguments], stdout=subprocess.PIPE, check=True)
     return result.stdout.decode("utf-8")
 
 
 class Lookup(unittest.TestCase):
-    def test_the_command_line_finds_the_alias_and_both_file_names(self):
+    def test_the_command_line_finds_the_alias_and_both_file_names(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             for file_name in FILE_NAMES:
                 path = Path(folder, file_name)
@@ -78,51 +87,50 @@ class Lookup(unittest.TestCase):
                 with self.subTest(file_name):
                     self.assertEqual(pygmentize("-f", "html", str(path)), want)
 
-    def test_a_file_name_is_enough_without_the_text(self):
+    def test_a_file_name_is_enough_without_the_text(self) -> None:
         for file_name in FILE_NAMES:
             with self.subTest(file_name):
-                self.assertEqual(find_lexer_class_for_filename(file_name).name, "PCM")
+                self.assertEqual(lexer_name(file_name), "PCM")
 
-    def test_a_file_name_is_found_with_the_text_of_any_sample(self):
+    def test_a_file_name_is_found_with_the_text_of_any_sample(self) -> None:
         for sample in read_samples():
             for file_name in FILE_NAMES:
                 with self.subTest(sample=sample.name, file_name=file_name):
-                    self.assertEqual(find_lexer_class_for_filename(file_name, sample.text).name, "PCM")
+                    self.assertEqual(lexer_name(file_name, sample.text), "PCM")
 
-    def test_a_script_of_mostly_keyword_lines_is_found(self):
+    def test_a_script_of_mostly_keyword_lines_is_found(self) -> None:
         script = "if ready then\r\n  repeat\r\n    if a then\r\n    endif\r\n  until done\r\nendif\r\n"
-        self.assertEqual(find_lexer_class_for_filename("setup_pcm.txt", script).name, "PCM")
+        self.assertEqual(lexer_name("setup_pcm.txt", script), "PCM")
 
-    def test_one_keyword_line_in_four_is_enough(self):
+    def test_one_keyword_line_in_four_is_enough(self) -> None:
         for line in KEYWORD_LINES:
             with self.subTest(line):
                 text = f"{line}\n\nDear colleague,\nthe plan is ready.\nGoodbye\n"
-                self.assertEqual(find_lexer_class_for_filename("setup_pcm.txt", text).name, "PCM")
-                self.assertEqual(find_lexer_class_for_filename("setup_pcm.txt", text + "Ann\n").name, "Text only")
+                self.assertEqual(lexer_name("setup_pcm.txt", text), "PCM")
+                self.assertEqual(lexer_name("setup_pcm.txt", text + "Ann\n"), "Text only")
 
-    def test_prose_with_the_words_of_a_statement_stays_plain(self):
+    def test_prose_with_the_words_of_a_statement_stays_plain(self) -> None:
         for line in PROSE_LINES:
             with self.subTest(line):
-                self.assertEqual(find_lexer_class_for_filename("setup_pcm.txt", line + "\n").name, "Text only")
+                self.assertEqual(lexer_name("setup_pcm.txt", line + "\n"), "Text only")
 
-    def test_file_names_are_matched_as_written(self):
+    def test_file_names_are_matched_as_written(self) -> None:
         for file_name, want in (("SETUP.PARA", None), ("setup_PCM.txt", "Text only"), ("setup_pcm.TXT", None)):
             with self.subTest(file_name):
-                found = find_lexer_class_for_filename(file_name, "width = 5\n")
-                self.assertEqual(found and found.name, want)
+                self.assertEqual(lexer_name(file_name, "width = 5\n"), want)
 
-    def test_other_text_files_and_prose_are_not_taken_for_pcm(self):
-        self.assertEqual(find_lexer_class_for_filename("notes.txt", "width = 5\n").name, "Text only")
+    def test_other_text_files_and_prose_are_not_taken_for_pcm(self) -> None:
+        self.assertEqual(lexer_name("notes.txt", "width = 5\n"), "Text only")
         for text in PROSE:
             with self.subTest(text):
                 self.assertNotEqual(guess_lexer(text).name, "PCM")
 
-    def test_the_package_has_the_expected_version(self):
+    def test_the_package_has_the_expected_version(self) -> None:
         self.assertEqual(version("pygments-pcm"), VERSION)
 
 
 class CommandLine(unittest.TestCase):
-    def test_each_style_colours_a_script(self):
+    def test_each_style_colours_a_script(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "setup.para")
             path.write_bytes(b"// setup\r\nexecuteCode(1)\r\n")
@@ -138,12 +146,12 @@ class CommandLine(unittest.TestCase):
 
 
 class OtherStyles(unittest.TestCase):
-    def test_a_style_without_a_rule_shows_an_internal_function_as_a_function(self):
+    def test_a_style_without_a_rule_shows_an_internal_function_as_a_function(self) -> None:
         # Only the styles of this package have a rule for internal functions.
         for name in set(get_all_styles()) - set(STYLES):
             formatter = HtmlFormatter(style=get_style_by_name(name), noclasses=True, nowrap=True)
             internal, ordinary = (
-                highlight(f"{function}(1)", find_lexer_class_for_filename("a.para")(), formatter)
+                highlight(f"{function}(1)", get_lexer_by_name("pcm"), formatter)
                 for function in ("executeCode", "message")
             )
             with self.subTest(name):

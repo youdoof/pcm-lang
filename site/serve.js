@@ -7,6 +7,7 @@ import * as path from "node:path";
 
 const base = "/pcm-lang/";
 
+/** @type {Record<string, string>} */
 const types = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -17,18 +18,27 @@ const types = {
   ".wasm": "application/wasm",
 };
 
-/** Serves a folder and returns its address and a function that stops the server. Port 0 is any free one. */
+/**
+ * @typedef {{ status: number, headers?: Record<string, string>, body?: string | Buffer }} Answer
+ */
+
+/**
+ * Serves a folder and returns its address and a function that stops the server. Port 0 is any free one.
+ * @param {string} folder
+ */
 export async function serve(folder, port = 0) {
   const server = createServer(async (request, response) => {
-    const { status, headers, body } = await answer(folder, request.url).catch(() => ({
-      status: 404,
-      body: "Not found",
-    }));
+    /** @type {Answer} */
+    const missing = { status: 404, body: "Not found" };
+    const { status, headers, body } = await answer(folder, request.url ?? "").catch(() => missing);
     response.writeHead(status, headers).end(body);
   });
-  await new Promise((resolve, reject) => server.once("error", reject).listen(port, "127.0.0.1", resolve));
+  await /** @type {Promise<void>} */ (
+    new Promise((resolve, reject) => server.once("error", reject).listen(port, "127.0.0.1", () => resolve()))
+  );
+  const { port: used } = /** @type {import("node:net").AddressInfo} */ (server.address());
   return {
-    url: `http://127.0.0.1:${server.address().port}${base}`,
+    url: `http://127.0.0.1:${used}${base}`,
     close() {
       server.close();
       server.closeAllConnections();
@@ -36,7 +46,12 @@ export async function serve(folder, port = 0) {
   };
 }
 
-/** Returns the answer to a request, and throws when the site has no such file. */
+/**
+ * Returns the answer to a request, and throws when the site has no such file.
+ * @param {string} folder
+ * @param {string} address
+ * @returns {Promise<Answer>}
+ */
 async function answer(folder, address) {
   const { pathname } = new URL(address, "http://localhost");
   if (!pathname.startsWith(base)) {

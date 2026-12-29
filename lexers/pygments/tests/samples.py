@@ -66,9 +66,9 @@ def compare_classes(sample: Sample, classes: list[list[str]], shortfalls: list[S
     no token covers may have any class. A listed shortfall passes, and one that
     no longer happens is a difference too.
     """
-    expected = [[("plain",)] * len(line) for line in sample.lines]
+    expected: list[list[tuple[str, ...]]] = [[("plain",)] * len(line) for line in sample.lines]
     for token in sample.tokens:
-        want = (token.class_name, "parameter") if token.optional else (token.class_name,)
+        want: tuple[str, ...] = (token.class_name, "parameter") if token.optional else (token.class_name,)
         start = token.column - 1
         expected[token.line - 1][start : start + len(token.text)] = [want] * len(token.text)
     unseen = [s for s in shortfalls if s.sample == sample.name]

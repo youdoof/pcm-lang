@@ -12,6 +12,7 @@ const pagefind = await openIndex();
 /** Opens a page with a working search box. "opened" lists the addresses it leads to, "focused" what got the focus. */
 function open({ load = async () => pagefind } = {}) {
   const document = readPage("about/");
+  /** @type {HTMLFormElement} */
   const form = document.querySelector("form.site-search");
   const opened = [];
   const box = searchBox(form, { load, go: (address) => opened.push(address) });
@@ -28,10 +29,10 @@ function open({ load = async () => pagefind } = {}) {
     input,
     opened,
     focused,
-    panel: form.querySelector(".search-panel"),
+    panel: /** @type {HTMLElement} */ (form.querySelector(".search-panel")),
     status: form.querySelector("[role=status]"),
-    links: () => [...form.querySelectorAll(".search-panel a")],
-    press: (key, target = input) => send(target, "keydown", { key }),
+    links: () => /** @type {HTMLElement[]} */ ([...form.querySelectorAll(".search-panel a")]),
+    press: (key, /** @type {HTMLElement} */ target = input) => send(target, "keydown", { key }),
     async type(text) {
       input.value = text;
       send(input, "input");
