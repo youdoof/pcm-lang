@@ -14,7 +14,7 @@ No gate here may need a dependency beyond Go and Bash.
 - **`test`** also compares files with each other, so an edit to a page can fail it without a code change:
   - Word lists: those of `internal/syntax` and `internal/lint` must match `docs/reference/keywords.md`, and every sample in `tools/highlight/` must match the lexer and the vocabulary pages.
   - Generated files: a stale one fails, and `make generate` writes them all. `outputs` in `cmd/catalogen/main.go` lists them. The generator refuses a malformed vocabulary page and names the line.
-  - `docs/reference/functions/<name>.md`: the form is in `CONTRIBUTING.md`, "Say more about one function".
+  - `functions/<name>.md`, `other-names.md` and `function-groups.md` in `docs/reference/`: the form is in `CONTRIBUTING.md`, "Say more about one function". `internal/vocabulary/exemptions.go` holds the checks that are still off, and is the one place to switch them on, for one function or for all.
   - VS Code snippets, which are written by hand: every block in `keywords.md` needs one, `pcm-lint --extra-warnings` must find nothing in its default text, and `pcm-fmt` may only empty its blank lines.
 - **`check-scripts`** tests `make tag-ready` and the scripts that CI and the release workflow share. `tools/release/platforms.sh` is the only list of platforms and runner labels, and `tools/release/build.sh` holds the build flags. A job that needs no particular platform names `ubuntu-latest` itself. Only the `pygments` jobs name another label; a comment in `ci.yml` says why.
 - **`corpus`** pins the findings of each fragment exactly, then checks `pcm-fmt`. See `tools/corpus/README.md` and `tools/fmt-corpus/README.md`.
@@ -47,5 +47,6 @@ What is still loose. **Green** means observed on a real run: CI, a release run, 
 
 - **ratchet in the release run:** `fetch-depth: 0` in the `verify` job of `release.yml` is *wired, unexercised* (route: the next release run).
 - **Types in the site's tests:** checked, but not `strict` (route: `strict` in `site/test/tsconfig.json`, about 250 errors, mostly elements that might be missing).
+- **Function files:** missing types, argument texts, tasks, warnings and evidence files are accepted, and so are `old_notes` and `old_citation` (route: `internal/vocabulary/exemptions.go`, which goes once every file is complete).
 - **Shell format:** not checked (route: `shfmt` in `tools/lint/`, once the user approves it).
 - **Coverage of `cmd/` and `tools/highlight/`:** no floors. `cmd/pcm-lint` shows 0% because its tests run the built program (route: a floor for each other package, in `tools/ratchet/coverage-floors.txt`).

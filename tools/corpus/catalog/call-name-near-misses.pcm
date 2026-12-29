@@ -1,5 +1,5 @@
 // lint-only fragment: pcm-lint fixture, not a runnable PCM script.
-// Names the catalog page records as easily taken for functions: the
+// Names outside the catalog that are easily taken for functions: the
 // manual's spelling, a DMIS preprocessor name, a logical operator written
 // as a call, and a direct call to a function the script defines. The
 // documented executeFunctionNamed call, an operator before a group, and a

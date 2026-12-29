@@ -109,7 +109,7 @@ const repeated: [text: string, want: string][] = [
   ["clearParameter(a, b|)", "clearParameter(*[parameterName]*, ...)"],
   ['writeUserAttributes("f"|)', "writeUserAttributes(*[fileName]*, [attribute], ...)"],
   ['writeUserAttributes("f", "a", "b"|)', "writeUserAttributes([fileName], *[attribute]*, ...)"],
-  // The page's notes: the name and the comment repeat together.
+  // The function's file says so: the name and the comment repeat together.
   ['inquireParameterList("a", "b"|, "c", "d")', "inquireParameterList(parameterName, *comment*, ...)"],
   ['inquireParameterList("a", "b", "c"|, "d")', "inquireParameterList(*parameterName*, comment, ...)"],
   ['inquireParameterList("a", "b", "c", "d"|)', "inquireParameterList(parameterName, *comment*, ...)"],
