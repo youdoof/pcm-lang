@@ -21,6 +21,7 @@ type Function struct {
 	Status      Status
 	Notes       string
 	OwnFile     bool // the name links to the function's own file, functions/<name>.md
+	Outside     bool // no call reaches the name; see OutsideTables
 }
 
 // FunctionKind says what a row of the functions page names. Most rows name a
@@ -112,6 +113,7 @@ func ParseFunctions(page string) ([]Function, error) {
 			}
 			function.Section = table.Section
 			function.Kind = functionKind(table.Section, function.Name, function.Citation)
+			function.Outside = OutsideTables[function.Name] || function.Kind == PreprocessorName
 			functions = append(functions, function)
 		}
 	}
