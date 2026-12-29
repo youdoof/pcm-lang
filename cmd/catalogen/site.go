@@ -49,8 +49,8 @@ func hasSitePage(f vocabulary.Function) bool {
 	return describedElsewhere[f.Kind] == "" && f.Status != vocabulary.NeitherLabel
 }
 
-// renderSiteFunctions returns the data of the site's function pages, in the
-// order of the functions page.
+// renderSiteFunctions returns the data of the site's function pages,
+// sorted by name.
 func renderSiteFunctions(p pages) ([]byte, error) {
 	data := siteFunctions{Comment: generatedNote, Elsewhere: map[string]string{}}
 	var names []string
