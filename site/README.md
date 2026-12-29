@@ -12,7 +12,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 | --- | --- |
 | `hugo.toml` | settings and mounts |
 | `content/` * | pages that only the site has, and `_content.gotmpl` files that make pages from data, such as the page of each function |
-| `data/` * | data for the layouts. `functions.json` and `themes.json` are written by `make generate`. `functions.json` holds the facts of each function's page, with its "Read more" links, which come from the headings and the code of the Reference pages, and the groups of the list of all functions, with every name. `menu.toml` is the menu, `evidence.toml` the wording of the badges |
+| `data/` * | data for the layouts. `functions.json` and `themes.json` are written by `make generate`. `functions.json` holds the facts of each function's page, with its "Read more" links, which come from the headings and the code of the Reference pages, and the groups of the list of all functions, with the text about them and every name. `menu.toml` is the menu, `evidence.toml` the wording of the badges |
 | `layouts/baseof.html` | the frame of every page |
 | `layouts/all.html` | a page made from one Markdown file, when its type has no layout |
 | `layouts/<type>/` | the layout of one page type, such as `function/`. For the pages below one address, use its path: `layouts/reference/functions/section.html` |
@@ -25,11 +25,11 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `assets/images/` | the icon of the tab and the image of link previews |
 | `social-preview.svg` | the source of `assets/images/social-preview.png`. After a change, export it at 1280×640, for example with `firefox --headless --window-size=1280,640 --screenshot` |
 | `assets/search/` | the search. `settings.js` holds every setting, for the index and for the results; `box.js` is the search box, and `main.js` starts it. `layouts/_partials/search.html` prints it: in the header, and on the front page in the text |
-| `content/reference/functions/_index.md` | the list of all functions, `/reference/functions/`: how to read it, its groups and the evidence statuses. The groups themselves come from `functions.json`. Hugo does not render `docs/reference/function-groups.md` and `other-names.md`, which `make generate` reads |
+| `content/reference/functions/_index.md` | the list of all functions, `/reference/functions/`: how to read it and the evidence statuses. Its groups, and the text about them, come from `functions.json`. Hugo does not render `docs/reference/function-groups.md` and `other-names.md`, which `make generate` reads |
 | `content/_index.md` | the front page. `layouts/home.html` adds the search box above its first section |
 | `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. `90-search-index.js` must stay last: Pagefind reads the finished pages and writes `pagefind/` |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
-| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `openIndex` the search with the built index, `vocabularyRows` a row for each name in the function files and `other-names.md`, and `groupTexts` the texts of `function-groups.md`, both read without the generator |
+| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `openIndex` the search with the built index, `vocabularyRows` a row for each name in the function files and `other-names.md`, `groupTexts` the text of each group in `function-groups.md`, and `groupsIntro` its text about all of them, all read without the generator |
 | `pcm-colours.js` | colours one PCM script, with the VS Code grammar and `data/themes.json` |
 | `build.js`, `serve.js`, `hugo.sh` | the build, the local server, and the download of the pinned Hugo |
 
@@ -63,6 +63,7 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | `title.html` | the title as plain text. `.Title` is empty for a page without front matter |
 | `article.html` | the text of the page, title included, with badges and without comments for maintainers. Use it instead of `.Content` |
 | `vocabulary-text.html` | a text of `functions.json`, such as a function's notes, with its links made right for any page. `"display" "block"` keeps its paragraphs |
+| `reference-links.html` | Markdown from `functions.json` whose links start at the root of the repository. `vocabulary-text.html` uses it |
 | `badge.html` | the badge of an evidence label, on a claim |
 | `status-badge.html` | the badge of a status in the vocabulary, which covers the name and not its description: `Neither label` becomes "Undocumented, not tested" |
 | `below-title.html` | the text of a page with something added right below its title |

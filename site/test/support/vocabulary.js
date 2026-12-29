@@ -9,8 +9,8 @@ const linesOf = (file) => readFileSync(path.join(reference, file), "utf8").split
 
 /**
  * Returns the names of docs/reference/functions/, one row for each file: "Name",
- * "group", "Description", "Notes" and "Evidence status" as in other-names.md, and
- * "ownPage".
+ * "group", "Description", "Notes" and "Evidence status" as in other-names.md,
+ * "labels", the evidence labels, and "ownPage".
  */
 function functionFiles() {
   return readdirSync(path.join(reference, "functions")).map((file) => {
@@ -22,12 +22,14 @@ function functionFiles() {
         fields[field] = value.startsWith('"') ? JSON.parse(value) : value;
       }
     }
+    const labels = fields.labels.replace(/^\[|\]$/g, "").split(", ");
     return {
       Name: fields.name,
       group: fields.group,
       Description: fields.description,
       Notes: fields.old_notes ?? "—",
-      "Evidence status": fields.labels.includes("Observed in CALYPSO") ? "Observed in CALYPSO" : "Documented",
+      "Evidence status": labels.includes("Observed in CALYPSO") ? "Observed in CALYPSO" : "Documented",
+      labels,
       ownPage: true,
     };
   });
@@ -47,11 +49,13 @@ function otherNames() {
       columns = cells;
     } else if (!cells[0].startsWith("---")) {
       const { Group, ...row } = Object.fromEntries(columns.map((column, i) => [column, cells[i]]));
+      const status = row["Evidence status"] ?? "—";
       rows.push({
         ...row,
         group: Group,
         Name: row.Name.replaceAll("`", ""),
-        "Evidence status": (row["Evidence status"] ?? "—").replace("—", "Neither label"),
+        "Evidence status": status.replace("—", "Neither label"),
+        labels: status === "—" ? [] : [status],
         ownPage: false,
       });
     }
@@ -82,6 +86,20 @@ export function groupTexts() {
     const [heading, ...lines] = group.split("\n");
     return [heading, plainText(lines.join("\n"))];
   });
+}
+
+/**
+ * Returns the pieces of the text about all groups that the site shows, a
+ * paragraph or an item of a list each: in function-groups.md, what stands between
+ * the comment for the site and the first group.
+ */
+export function groupsIntro() {
+  const [above] = linesOf("function-groups.md").join("\n").split(/^## /m);
+  const [, text] = above.split(/^<!-- The docs site shows .* -->$/m);
+  return text
+    .split(/\n+/)
+    .filter((line) => line)
+    .map((line) => plainText(line.replace(/^- /, "")));
 }
 
 /** Returns what a reader sees of a piece of Markdown from these files. */

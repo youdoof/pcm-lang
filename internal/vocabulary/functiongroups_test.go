@@ -50,6 +50,25 @@ func TestParseFunctionGroups(t *testing.T) {
 	}
 }
 
+// The page can mark the end of its text above the groups as one that the docs
+// site shows too.
+func TestParseFunctionGroupsIntro(t *testing.T) {
+	const above = "What this page is for.\n"
+	page := strings.Replace(groupsPage, above, above+"\n<!-- The docs site shows the text from here to the first group. -->\n\nAbout [foo](foo.md).\n\n- One foo.\n- Two foos.\n", 1)
+	for _, page := range []string{page, strings.ReplaceAll(page, "\n", "\r\n")} {
+		got, err := ParseFunctionGroups("function-groups.md", page)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := "About [foo](foo.md).\n\n- One foo.\n- Two foos."; got.Intro != want {
+			t.Errorf("Intro = %q, want %q", got.Intro, want)
+		}
+		if len(got.Groups) != len(groupsWant.Groups) {
+			t.Errorf("Groups = %+v", got.Groups)
+		}
+	}
+}
+
 func TestParseFunctionGroupsRejects(t *testing.T) {
 	for _, tt := range []struct{ name, old, new, want string }{
 		{"no group", groupsPage, "# Function groups\n", "line 1: the page has no group, a heading that starts with ##"},

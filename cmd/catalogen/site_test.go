@@ -69,7 +69,10 @@ func TestSiteGroups(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var got struct{ Groups []siteGroup }
+	var got struct {
+		Intro  string `json:"groups_intro"`
+		Groups []siteGroup
+	}
 	if err := json.Unmarshal(content, &got); err != nil {
 		t.Fatal(err)
 	}
@@ -92,6 +95,9 @@ func TestSiteGroups(t *testing.T) {
 			{"lost", "", "", "Neither label", ""},
 			{"ran", "It ran once.", "run", "Observed in CALYPSO", ""},
 		}},
+	}
+	if got.Intro != "An introduction." {
+		t.Errorf("groups_intro = %q", got.Intro)
 	}
 	if !reflect.DeepEqual(got.Groups, want) {
 		t.Errorf("groups = %+v\nwant %+v", got.Groups, want)

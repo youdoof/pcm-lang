@@ -36,6 +36,10 @@ func TestCommittedOutputsMatchThePages(t *testing.T) {
 var docs = map[string]string{
 	"reference/function-groups.md": `# Function groups
 
+For GitHub.
+
+<!-- The docs site shows the text from here to the first group. -->
+
 An introduction.
 
 ## Operators

@@ -3,7 +3,7 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
-import { groupTexts, hasOwnPage, isStatementWord, plainText, vocabularyRows } from "./support/vocabulary.js";
+import { groupsIntro, groupTexts, hasOwnPage, isStatementWord, plainText, vocabularyRows } from "./support/vocabulary.js";
 
 const rows = vocabularyRows();
 const list = readPage("reference/functions/").querySelector("main");
@@ -28,8 +28,14 @@ for (const element of list.querySelectorAll("h2, h3, table.functions tbody tr"))
 const rowOf = (name) => listed.find((row) => row.name === name);
 
 test("exactly the functions with a file have a page", () => {
-  const expected = rows.filter(hasOwnPage).map((row) => `reference/functions/${row.Name.toLowerCase()}/`);
-  assert.ok(expected.length >= 208, `${expected.length} functions`); // the manual documents them
+  const files = rows.filter(hasOwnPage).map((row) => row.Name);
+  const documented = rows.filter((row) => row.labels.includes("Documented") && !isStatementWord(row));
+  assert.equal(documented.length, 208); // the functions in the manual, which does not change
+  assert.deepEqual(
+    files,
+    documented.map((row) => row.Name),
+  );
+  const expected = files.map((name) => `reference/functions/${name.toLowerCase()}/`);
   const pages = pageAddresses().filter((address) => /^reference\/functions\/./.test(address));
   assert.deepEqual(pages, expected.sort());
 });
@@ -63,6 +69,16 @@ test("each group has its text below its heading", () => {
     return [textOf(heading), text.join(" ")];
   });
   assert.deepEqual(texts, expected);
+});
+
+test("the text about all groups stands above the first one", () => {
+  const text = [];
+  let next = [...list.querySelectorAll("h2")].find((h2) => textOf(h2) === "The groups").nextElementSibling;
+  for (; next.localName !== "h2"; next = next.nextElementSibling) {
+    text.push(...(next.localName === "ul" ? [...next.children] : [next]).map(textOf));
+  }
+  assert.equal(text.length, 5);
+  assert.deepEqual(text, groupsIntro());
 });
 
 test("the page explains how to read the list, without the counts and what concerns the source tables alone", () => {

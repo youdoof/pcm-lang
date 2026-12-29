@@ -57,15 +57,16 @@ var outputs = []output{
 // pages is what the vocabulary pages, the linter guide and the palette say, read
 // and checked.
 type pages struct {
-	functions  []vocabulary.Function // sorted by name
-	groups     []functionGroup       // in the order of function-groups.md
-	keywords   vocabulary.Keywords
-	attributes []vocabulary.Attribute
-	entries    []entry   // the rows of the linter's catalog
-	outside    []string  // the names that no call reaches
-	sections   []section // where the linter guide explains each check
-	topics     []topicPage
-	palette    highlight.Palette
+	functions   []vocabulary.Function // sorted by name
+	groupsIntro string                // what function-groups.md says about all groups
+	groups      []functionGroup       // in the order of function-groups.md
+	keywords    vocabulary.Keywords
+	attributes  []vocabulary.Attribute
+	entries     []entry   // the rows of the linter's catalog
+	outside     []string  // the names that no call reaches
+	sections    []section // where the linter guide explains each check
+	topics      []topicPage
+	palette     highlight.Palette
 }
 
 // readPages reads the vocabulary pages in the folder docs and checks them, alone
@@ -88,6 +89,7 @@ func readPages(docs string, warned []string) (pages, error) {
 		}
 	}
 	p.functions = set.Functions()
+	p.groupsIntro = set.Groups.Intro
 	p.groups = listGroups(set.Groups, p.functions)
 	slices.SortFunc(p.functions, func(a, b vocabulary.Function) int { return strings.Compare(a.Name, b.Name) })
 	p.entries, p.outside = catalogRows(p.functions)

@@ -5,9 +5,10 @@ source: docs/reference/functions/
 # Built-in functions
 
 <!--
-Maintainers: the groups and their tables come from site/data/functions.json, by
-layouts/_shortcodes/functions-list.html. "source" above is the folder most of
-those facts stand in. "View on GitHub" and links to that folder lead by it.
+Maintainers: the text about the groups, the groups and their tables come from
+site/data/functions.json, by layouts/_shortcodes/functions-list.html. "source"
+above is the folder most of those facts stand in. "View on GitHub" and links to
+that folder lead by it.
 -->
 
 This page catalogs every PCM name that ZEISS CALYPSO 2021 recognizes as a built-in function or control-flow keyword. The groups are described [below](#the-groups); the Category column carries the finer grouping the manual or the build uses within a group. Each row gives the name, how to call it, what it does in one line, its category, its manual citation, its [evidence status](#evidence-statuses), and discrepancy notes. **Call, Description, and Notes are Documented from the row’s citation unless the note says otherwise**; [the next section](#how-to-read-call-description-and-notes) says how a note marks an exception. A name that is a link leads to a page with an example or fuller behavior claims for that function. Behavior that several functions share is on the other reference pages. The statement words, operators, and built-in values have [their own page](/docs/reference/keywords.md).
@@ -26,15 +27,6 @@ This page catalogs every PCM name that ZEISS CALYPSO 2021 recognizes as a built-
   - “The build …” states what the 2021 build’s function tables hold, and nothing about behavior.
 
 ## The groups
-
-The groups have the names and the order of the PCM editor’s own function window, **Edit > Function**. The maintainer confirmed both on CALYPSO 2021 on 2026-12-28. The names for which the window has no group are under [Not in the Editor’s List](#not-in-the-editors-list). The smaller text under a heading gives the manual’s section names.
-
-Which group a name is in follows the build’s function tables, with these exceptions:
-
-- `and`, `or`, and `not` stand together under Operators. The build has `not` in its math table and has no function-table row for the other two.
-- `getActualCurvePoint` and `defineCFAttribute` are under Measurement Functions, although neither is in those tables. Their notes say more.
-
-The window was not compared name by name, so it may list a name in another group.
 
 {{% functions-list %}}
 
