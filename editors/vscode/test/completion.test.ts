@@ -61,7 +61,7 @@ test("the vocabulary is offered", () => {
   }
 });
 
-test("internal functions, block names and attributes are not offered", () => {
+test("undocumented functions, block names and attributes are not offered", () => {
   const got = labels("|");
   for (const name of ["rotateCADModel", "defineFunction", "changeStylusSystem", "for_next", "diameter"]) {
     assert.ok(!got.includes(name), name);

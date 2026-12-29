@@ -19,7 +19,7 @@ const classOfScopes = new Map([
   ["support.function.pcm", "built-in-function"],
   // A theme that styles deprecated names marks these; any other gives them
   // its function colour.
-  ["support.function.internal.pcm invalid.deprecated.pcm", "internal-function"],
+  ["support.function.undocumented.pcm invalid.deprecated.pcm", "undocumented-function"],
   ["variable.other.property.pcm", "attribute"],
   ["variable.other.readwrite.pcm", "parameter"],
   ["entity.name.label.pcm", "jump-label"],

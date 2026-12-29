@@ -8,7 +8,7 @@ This is an independent project. It is not made, endorsed or supported by ZEISS. 
 
 ## What it does
 
-- **Highlighting** in the colours of your own theme. CALYPSO's internal functions carry the mark that themes use for deprecated names.
+- **Highlighting** in the colours of your own theme. CALYPSO's undocumented functions carry the mark that themes use for deprecated names.
 - **Completion** of keywords, the built-in functions that ZEISS's manual documents or that ran in a test on CALYPSO 2021, and the parameter names already used in the file. After a dot, as in `getActual("Circle1").`, it lists attributes.
 - **Call hints** inside the brackets of a function call: the call form, the current argument in bold, and a short description. A function with several call forms lets you switch with the up and down arrow keys.
 - **Snippets** for the PCM blocks: `if`, `ifelse`, `for`, `forstep`, `repeat`, `selectCase` and `function`. Type the word, choose the snippet from the list, and press Tab to move between the parts to fill in.

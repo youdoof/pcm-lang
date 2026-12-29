@@ -62,7 +62,7 @@
           }
         },
         {
-          "scope": "support.function.internal.pcm",
+          "scope": "support.function.undocumented.pcm",
           "settings": {
             "foreground": "#D00000",
             "fontStyle": "underline"
@@ -149,7 +149,7 @@
           }
         },
         {
-          "scope": "support.function.internal.pcm",
+          "scope": "support.function.undocumented.pcm",
           "settings": {
             "foreground": "#FF6464",
             "fontStyle": "underline"

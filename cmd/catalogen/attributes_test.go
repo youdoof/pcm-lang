@@ -12,7 +12,7 @@ import (
 // The attributes page says which functions a name belongs to, so each must be
 // a function the functions page lists.
 func TestCheckAttributes(t *testing.T) {
-	entries := []entry{{"getActual", "familyMeasurement"}, {"getProbe", "familyCMM"}}
+	entries := []entry{{name: "getActual"}, {name: "getProbe"}}
 	diameter := vocabulary.Attribute{Name: "diameter", Functions: []string{"getActual", "getProbe"}}
 	if err := checkAttributes([]vocabulary.Attribute{diameter}, entries); err != nil {
 		t.Errorf("listed functions: %v", err)

@@ -65,9 +65,9 @@ class PcmLexer(RegexLexer):
     """For PCM, the scripting language of ZEISS CALYPSO measurement plans.
 
     Words count only in their documented spelling, and a function name only
-    directly before a parenthesis. Internal functions, which the CALYPSO manual
-    does not document, are ``Name.Builtin.Internal``: a style with no rule for
-    that type shows them as ordinary functions.
+    directly before a parenthesis. Undocumented functions, which CALYPSO knows
+    but its manual does not document, are ``Name.Builtin.Undocumented``: a style
+    with no rule for that type shows them as ordinary functions.
     """
 
     name = "PCM"
@@ -98,7 +98,7 @@ class PcmLexer(RegexLexer):
             (words(_words.WORD_OPERATORS, suffix=_NAME_END), Operator.Word),
             (words(_words.BUILT_IN_VALUES, suffix=_NAME_END), Keyword.Constant),
             (words(_words.BUILT_IN_FUNCTIONS, suffix=r"(?=\()"), Name.Builtin),
-            (words(_words.INTERNAL_FUNCTIONS, suffix=r"(?=\()"), Name.Builtin.Internal),
+            (words(_words.UNDOCUMENTED_FUNCTIONS, suffix=r"(?=\()"), Name.Builtin.Undocumented),
             (_NAME, Name.Variable),
             (words(_words.OPERATORS), Operator),
             (r"\n", Whitespace),
