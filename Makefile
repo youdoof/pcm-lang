@@ -103,8 +103,9 @@ release-smoke:
 	@$(call with-tools,go run ./cmd/acceptcheck --exe "$$pcm_lint" && \
 		go run ./cmd/acceptcheck --exe "$$pcm_fmt" --manifest tools/acceptance-fmt/manifest.json)
 
-# Write every generated file again, from the vocabulary pages in docs/reference/,
-# the headings of docs/lint.md and the colours in tools/highlight/palette.json.
+# Write every generated file again, from the function files and the pages in
+# docs/reference/, the headings of docs/lint.md and the colours in
+# tools/highlight/palette.json.
 # `make test` fails when a committed one is stale.
 generate:
 	go run ./cmd/catalogen
