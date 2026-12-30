@@ -12,7 +12,7 @@ The PCM editor works inside your measurement plan. Select some lines and choose 
 
 ## Some mistakes are hard to see
 
-CALYPSO opens a message for some mistakes, such as [a quotation mark too many](/docs/reference/core-syntax.md#mistakes-in-a-value). Others show late, or let the script run on.
+CALYPSO opens a message for some mistakes, such as [a missing quotation mark](/docs/reference/core-syntax.md#mistakes-in-a-value). Others show late, or let the script run on.
 
 **Late:** lines that depend on a question start with `if` and end with `endif`.
 
