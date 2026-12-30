@@ -1,7 +1,8 @@
 {{- /*
-  The search box, complete with its script. assets/search/ makes it work, and
-  assets/css/search.css hides it where scripts are switched off. A page has it
-  once.
+  A search box. assets/search/ makes every box of a page work, with the script
+  that baseof.html loads, and assets/css/search.css hides it where scripts are
+  switched off. It stands on top of the side list, and in the text of the front
+  page.
 */ -}}
 <form class="site-search" role="search" data-site="{{ site.Home.RelPermalink }}">
 <input type="search" name="search" aria-label="Search this site" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
@@ -12,6 +13,3 @@
 <ol aria-label="Pages found"></ol>
 </div>
 </form>
-{{- with resources.Get "search/main.js" | js.Build (dict "targetPath" "search/search.js" "format" "esm" "minify" true) | fingerprint }}
-<script type="module" src="{{ .RelPermalink }}"></script>
-{{- end }}

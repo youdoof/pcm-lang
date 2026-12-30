@@ -1,4 +1,39 @@
-/* The front page. The groups of functions, the first list, stand in columns. */
-.home main > h2:first-of-type + p + ul {
-  columns: 14rem;
+/* The front page. Its search box is for a narrow window: on a wide one the box of
+   the side list is in view. */
+.home main > .site-search {
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 60rem) {
+  .home main > .site-search {
+    display: none;
+  }
+}
+
+/* The groups of functions with their tasks, in as many columns as fit. */
+.tasks {
+  columns: 15rem;
+  column-gap: 2rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.tasks section {
+  break-inside: avoid;
+  padding-bottom: 1.25rem;
+}
+
+.tasks h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.1rem;
+}
+
+.tasks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tasks li {
+  margin: 0.3rem 0;
+  line-height: 1.35;
 }
