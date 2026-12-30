@@ -2,18 +2,20 @@
 
 You can put PCM code in several places of a measurement plan. The place decides when CALYPSO runs it.
 
-**Documented:** (2021 manual, pp. 1-2, 1-4, 1-8–1-9, 1-18–1-26)
+**Documented:** (2021 manual, pp. 1-2, 1-4, 1-8–1-9, 1-18–1-31, 1-50, 1-75)
 
 | Place | When it runs | Use it for |
 | --- | --- | --- |
 | [Parameter window](#parameter-window) | Its values are set before the run | Values for the whole plan, such as a size that differs from part to part |
 | [Pre settings](#pre-settings-and-post-settings) | Before the plan, feature, characteristic, condition or loop they belong to | Questions to the operator, and values that something later in the run needs |
 | [Post settings](#pre-settings-and-post-settings) | After the plan, feature, characteristic, condition or loop they belong to | Reading a result and doing something with it |
-| [Formula box](#formula-box) | When CALYPSO needs the value of that field | One value, such as a nominal diameter |
+| [Formula box](#formula-box) | During the run, at least for some fields | One value, such as a nominal diameter |
 | [External file](#external-files) | When a script calls it, or at a fixed point if it has the right name | Code that you share between plans |
 | [PCM editor](#try-code-with-compute) | When you select it and choose **Compute** | Writing code and trying it |
 
-The Parameter window, pre settings, post settings and files need the PCM Technology option. Formulas, conditions and loops work without it.
+**Observed in CALYPSO:** **Compute** works in the PCM editor ([record](/docs/evidence/where-code-goes.md#compute-shows-the-value-of-an-expression)). The manual describes it for the pre settings and post settings.
+
+**Documented:** The Parameter window, pre settings, post settings and files need the PCM Technology option. Formulas, conditions and loops work without it (2021 manual, pp. 1-2, 1-18).
 
 ## Parameter window
 
@@ -66,10 +68,11 @@ The upper box holds the pre settings, the lower box the post settings.
 2. CALYPSO goes through the characteristics in the order of their list. For each one:
    1. The condition and the loop come first, in the order in which they were entered. Their own pre settings run before the condition is checked or the loop starts.
    2. The pre settings of the characteristic run.
-   3. If a feature has to be measured, its pre settings run before the measurement and its post settings after it.
-   4. When the characteristic has its result, its post settings run.
-   5. The post settings of the condition and the loop run after what they enclose.
+   3. When the characteristic has its result, its post settings run.
+   4. The post settings of the condition and the loop run after what they enclose.
 3. The post settings of the plan run when the run is complete.
+
+If a feature has to be measured for a characteristic, its pre settings run before the measurement and its post settings after it. The manual does not say how this fits between the steps for the characteristic. It warns that the settings of an inner object, such as a feature, can run before those of the object that contains it.
 
 This order leads to three rules:
 
@@ -81,18 +84,19 @@ This order leads to three rules:
 
 **Not verified:**
 
-- The whole order. It comes from the manual, and no recorded run shows it.
+- Whether every plan runs in this order. No recorded run shows it.
+- Whether the pre settings of a characteristic run before its features are measured. To give a feature a value, use the pre settings of the plan.
 - If a characteristic uses a feature that is already measured, the pre settings and post settings of that feature do not run again.
 
 ### Code can run while you edit
 
-**Documented:** After you enter PCM functions, CALYPSO calls them, so a dialog can open before you start any run. To prevent that, choose **Plan > Advanced > PCM-Test settings** and tick **Open PCM dialogs in CNC mode only** (2021 manual, pp. 1-37–1-38).
+**Documented:** After you enter PCM functions, CALYPSO calls them, so a dialog can open before you start any run. To let dialogs open only in a CNC run, choose **Plan > Advanced > PCM-Test settings** and tick **Open PCM dialogs in CNC mode only** (2021 manual, pp. 1-37–1-38).
 
 ## Formula box
 
 A formula box belongs to one field of the plan. Its formula works out the value of that field.
 
-**Documented:** (2021 manual, pp. 1-2, 1-24, 1-46, 1-48)
+**Documented:** (2021 manual, pp. 1-2, 1-19, 1-22, 1-24, 1-46, 1-48, 1-50)
 
 - Right-click the field and choose **Formula**.
 - Write what gives the value, such as `foo+2`. If `foo` is 25, the field gets 27.
@@ -100,8 +104,9 @@ A formula box belongs to one field of the plan. Its formula works out the value 
 - A condition takes a formula too, such as `foo==1`.
 - A yellow field holds a parameter or a formula.
 - The formula for the space axis of a feature is worked out during the run.
+- If the characteristic has a loop, a formula in its feature can use the index of the loop, such as `LOOP1`. The field then gets a new value in each pass.
 
-**Not verified:** At which moment CALYPSO works out the formulas of other fields.
+**Not verified:** When CALYPSO works out the formulas of other fields, and whether a field follows a parameter that changes during the run.
 
 ## Try code with Compute
 
@@ -151,7 +156,7 @@ CALYPSO looks for files with certain names and runs them. The plan holds no call
 | `report_end_pcm.txt` | After all reports and files are finished, also those that another program makes, if CALYPSO started them. Not in a run with a selection of features |
 | `inspection_pre_save_pcm.txt` | Before the plan is saved |
 
-The name decides when the file runs. A name of your own, such as `foo_pcm.txt`, is not on the list, so nothing starts it.
+The name decides when the file runs. A name of your own, such as `foo_pcm.txt`, is not on the list, so the file does not run by itself.
 
 The folder decides for which plans it runs:
 
@@ -163,7 +168,7 @@ The folder decides for which plans it runs:
 - The folders for actual values work the same way.
 - If both folders have a file of the same name, both files run, first the one for every plan.
 
-To limit a file in the folder for every plan, let it ask for the name of the plan:
+To limit a file in the folder for every plan, let it check the name of the plan:
 
 ```pcm
 // In inspection_start_pcm.txt
@@ -172,9 +177,12 @@ if getRecordHead("planid") == "foo" then
 endif
 ```
 
-The manual's own example has a single `=` and no `then`. Write `==` and `then`, as its pages on comparisons and on `if` do (pp. 1-61, 1-126).
+**Documented:** [`getRecordHead`](/docs/reference/functions/getRecordHead.md) reads a value from the header of the report, and the manual uses `"planid"` for the name of the plan (2021 manual, pp. 1-27, 1-123). The manual's own example has a single `=` and no `then`. Write `==` and `then`, as its pages on comparisons and on `if` do (pp. 1-61, 1-126).
 
-**Not verified:** Whether CALYPSO tells you that a file is missing or has a wrong name. Put a `display` in the file to see that it runs.
+**Not verified:**
+
+- Nobody has run this example. Whether `"planid"` already holds the name when each of the files runs is open too. Try it with `display(getRecordHead("planid"))` in the file.
+- Whether CALYPSO tells you that a file is missing or has a wrong name. Put a `display` in the file to see that it runs.
 
 ### A file name without a path
 
@@ -198,15 +206,15 @@ display(foo)
 
 **Known from use:** **Ctrl+Y** stops any running script. Use it when a loop does not end.
 
-**Documented:** Two functions end a CNC run from a script (2021 manual, p. 1-25).
+**Documented:** Two functions end a CNC run from a script (2021 manual, pp. 1-25, 1-86, 1-109).
 
 - [`endInspection`](/docs/reference/functions/endInspection.md) finishes the current feature or characteristic, creates the reports and ends the run.
-- [`cncBreak`](/docs/reference/functions/cncBreak.md) stops the machine. You get no printouts.
+- [`cncBreak`](/docs/reference/functions/cncBreak.md) breaks off the run, and the machine stops. You get no printouts.
 
 ## Find the code in a plan
 
 **Documented:** (2021 manual, pp. 1-32, 1-34–1-35)
 
 - To mark the features that hold code, turn on **Show features with formulas and parameters** in the **View** menu. An `f` marks a formula, a `p` marks pre settings or post settings, and `fp` marks both.
-- To list everything with pre settings or post settings, choose **Plan > Advanced > Search > Features with parameters**.
+- To list the features and characteristics with pre settings or post settings, and those of the plan, choose **Plan > Advanced > Search > Features with parameters**.
 - To find a word in the code, choose **Plan > Advanced > Search > PCM Text**.

@@ -126,7 +126,7 @@ Now use it in the plan. An expression in a field is called a *formula*:
 2. Open the formula box of its nominal diameter.
 3. Type `25+2` and confirm. Leave no spaces in it: the CALYPSO manual [does not allow them in formulas](/docs/reference/core-syntax.md#comments-and-whitespace).
 
-The nominal diameter should become `27`. CALYPSO works out the formula [when it needs the value of the field](/docs/reference/where-code-goes.md#formula-box).
+The nominal diameter should become `27`. For more about formulas, see [Formula box](/docs/reference/where-code-goes.md#formula-box).
 
 ## What pcm-lint cannot know
 
