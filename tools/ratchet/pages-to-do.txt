@@ -85,10 +85,6 @@ docs/reference/functions/tanRad.md
 docs/reference/functions/vector.md
 
 # Functions: String Handling
-docs/reference/functions/asc.md
-docs/reference/functions/chr.md
-docs/reference/functions/cr.md
-docs/reference/functions/qm.md
 
 # Functions: Input / Output
 docs/reference/functions/confirm.md
@@ -224,9 +220,6 @@ docs/reference/functions/stepRS.md
 # Functions: System Access
 docs/reference/functions/actCalypsoWindowName.md
 docs/reference/functions/closeSocket.md
-docs/reference/functions/date.md
-docs/reference/functions/dateAndTime.md
-docs/reference/functions/dateInNumbers.md
 docs/reference/functions/expandCalypso.md
 docs/reference/functions/facsIsActive.md
 docs/reference/functions/language.md
@@ -243,18 +236,15 @@ docs/reference/functions/wait.md
 # Functions: Protocol Access
 docs/reference/functions/defineProtocol.md
 docs/reference/functions/getRecHdForFil.md
-docs/reference/functions/getRecordHead.md
 docs/reference/functions/getRecordHeadM.md
 docs/reference/functions/presentationOff.md
 docs/reference/functions/presentationOn.md
 docs/reference/functions/setElementsForProtocol.md
 docs/reference/functions/setProtocolOutput.md
 docs/reference/functions/setProtocolSetting.md
-docs/reference/functions/setRecordHead.md
 docs/reference/functions/setViewsForProtocol.md
 
 # Functions: CAD
-docs/reference/functions/clearCAD.md
 docs/reference/functions/loadCADFile.md
 docs/reference/functions/setShaded.md
 docs/reference/functions/setWireframe.md

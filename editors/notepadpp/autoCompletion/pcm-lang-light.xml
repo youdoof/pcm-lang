@@ -100,7 +100,7 @@
     <KeyWord name="asUppercase" />
     <KeyWord name="asWordArray" />
     <KeyWord name="asc" func="yes">
-      <Overload retVal="" descr="ASCII code of a character.">
+      <Overload retVal="" descr="Gives you the code of a character, as a Number.">
         <Param name="character" />
       </Overload>
     </KeyWord>
@@ -143,12 +143,12 @@
     <KeyWord name="caseElse" />
     <KeyWord name="ceiling" />
     <KeyWord name="chr" func="yes">
-      <Overload retVal="" descr="Character with a given ASCII code.">
+      <Overload retVal="" descr="Gives you the character that belongs to a code.">
         <Param name="code" />
       </Overload>
     </KeyWord>
     <KeyWord name="clearCAD" func="yes">
-      <Overload retVal="" descr="Clears the CAD window.">
+      <Overload retVal="" descr="Empties the CAD window.">
       </Overload>
     </KeyWord>
     <KeyWord name="clearParameter" func="yes">
@@ -201,19 +201,21 @@
       </Overload>
     </KeyWord>
     <KeyWord name="cr" func="yes">
-      <Overload retVal="" descr="Line break as text.">
+      <Overload retVal="" descr="Gives you a line break, to put between two texts.">
       </Overload>
     </KeyWord>
     <KeyWord name="date" func="yes">
-      <Overload retVal="" descr="Current date, written in the format of the country&#x2019;s language.">
+      <Overload retVal="" descr="Gives you today's date as a String, written for your country's language.">
+        <Param name="[format]" />
       </Overload>
     </KeyWord>
     <KeyWord name="dateAndTime" func="yes">
-      <Overload retVal="" descr="Current system date and time as text.">
+      <Overload retVal="" descr="Gives you the computer's date and time as one String.">
+        <Param name="[format]" />
       </Overload>
     </KeyWord>
     <KeyWord name="dateInNumbers" func="yes">
-      <Overload retVal="" descr="Current date in figures.">
+      <Overload retVal="" descr="Gives you today's date written in figures.">
       </Overload>
     </KeyWord>
     <KeyWord name="decimalString" />
@@ -569,7 +571,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRecordHead" func="yes">
-      <Overload retVal="" descr="Current content of a variable in the printout header.">
+      <Overload retVal="" descr="Gives you what a variable in the report header holds.">
         <Param name="variable" />
       </Overload>
     </KeyWord>
@@ -872,7 +874,7 @@
     <KeyWord name="probeTemp" />
     <KeyWord name="probeVector" />
     <KeyWord name="qm" func="yes">
-      <Overload retVal="" descr="Double quotation mark as text.">
+      <Overload retVal="" descr="Gives you a double quotation mark as a String.">
       </Overload>
     </KeyWord>
     <KeyWord name="rad" func="yes">
@@ -1108,7 +1110,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setRecordHead" func="yes">
-      <Overload retVal="" descr="Gives a variable in the printout header a new value.">
+      <Overload retVal="" descr="Puts a new value into a variable in the report header.">
         <Param name="variable" />
         <Param name="value" />
       </Overload>
