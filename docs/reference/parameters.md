@@ -1,68 +1,123 @@
-# Parameters and indexed access
+# Parameters
 
-## Looking up a parameter
+A parameter is a value with a name. You set it once and then use the name wherever you need the value. The manual also calls it a variable.
 
-Use a bare name such as `offset` to read a parameter in an expression. The value must be available when the expression runs. **Documented:** CALYPSO 2021 warns when a measurement-plan run accesses an undefined variable. See the 2021 PCM manual, “What are variables and parameters in PCM?” (pp. 1-10–1-11).
+| You want to | Go to |
+| --- | --- |
+| Store a value, or change it | [Set a parameter](#set-a-parameter) |
+| Use the value | [Read a parameter](#read-a-parameter) |
+| Keep many values under one name | [Numbered parameters](#numbered-parameters) |
+| Know whether a script can use a value from somewhere else | [Which parameters a script can see](#which-parameters-a-script-can-see) |
+| Find out where a warning or a `9999` comes from | [What goes wrong](#what-goes-wrong) |
 
-For ordinary measurement-plan parameters, lookup uses the first value available under the exact spelling: a value local to the expression's context, then a temporary parameter visible from that context, then a stored plan parameter. Scripts and formulas use the same matching rule, but the names available to them can differ (not verified on an installed 2021 build).
+## Set a parameter
 
-If ordinary parameter lookup misses, PCM recognizes `true`, `false`, and `pi` regardless of case. If those exact names are unused, `TrUe` gives Boolean true, `FaLsE` gives Boolean false, and `PI` gives the number π. An ordinary parameter named `PI` takes precedence for `PI`; `pi` still gives the built-in value if there is no ordinary parameter spelled `pi`. **Observed in CALYPSO:** after `PI = 4`, a read of `PI` gave `4`, `pi` gave π, and `TRUE` gave Boolean true (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
-
-## Assigning a value
-
-**Documented:** In a script, write `name = value`. The first assignment defines the parameter without a separate declaration (2021 PCM manual, “What are variables and parameters in PCM?” pp. 1-10–1-11, and “PCM syntax” and “Variables in PCM,” p. 1-60). Two further claims are unverified: the right-hand expression is evaluated before the store — so after `offset = 8`, `offset = offset + 2` reads the current value and updates it to `10` in the same script — and a script assignment in the plan's PCM editor sets a temporary value which can take precedence over a stored plan parameter without changing that stored definition (not verified on an installed 2021 build).
-
-To see how the spelling affects lookup, use **Compute** on these two lines together as a script in the PCM editor for an idle scratch plan:
-
-<!-- docscheck-expect: 1: warning [keyword-prefix-name] -->
-<!-- docscheck-expect: 2: warning [case-twin-name] -->
-<!-- docscheck-expect: 2: warning [keyword-prefix-name] -->
+Write the name, one equals sign and the value.
 
 ```pcm
-caseProbe = 1
-caseprobe = 2
+foo = 8
+foo = foo + 2
+display(foo)  // 10
 ```
 
-Then select only the expression `caseProbe+10*caseprobe` and use **Compute** again in the same context. The script selection sets the two parameters and displays no numeric result. The expression selection should display `21`: the two names have the same letters but differ in case, so the second assignment leaves `caseProbe` unchanged. A numeric formula gives the same expression value where both names are visible. These outcomes are unverified (not verified on an installed 2021 build).
+**Documented:** (2021 manual, pp. 1-10–1-11 and 1-60)
 
-## Reading and writing indexed parameters
+- The first time you give a name a value, you also create the parameter. You don't have to announce it first.
+- The value can be of any [kind](/docs/reference/core-syntax.md#kinds-of-values): a *Number*, a *String*, a *Boolean*, a *List*, a point or a vector.
+- Capitals count. `foo` and `Foo` are two parameters. For the other rules, see [Names](/docs/reference/core-syntax.md#names).
 
-**Documented:** Use `name[index]` on the left of `=` to set one element and in an expression to read that element. Use an integer literal or a parameter with an integer value for the index. See the 2021 PCM manual, “Variables in PCM” (pp. 1-60–1-61).
+**Observed in CALYPSO:** The right side can use the parameter you are setting. CALYPSO takes the old value, works out the new one and stores it. ([record](/docs/evidence/parameters.md#a-parameter-on-both-sides))
 
-For example, select the following assignments together and use **Compute** in the same idle scratch-plan PCM editor:
+There is no short form for this:
+
+<!-- docscheck-expect: 4: error [merged-operator] -->
 
 ```pcm
-offsets[1] = 8
-slot = 4
-offsets[slot] = 12
-offsets[slot] = offsets[slot] + 2
+foo = 5
+
+// Wrong
+foo += 1
+
+// Right
+foo = foo + 1
 ```
 
-The assignments leave `offsets[1]` at `8` and update `offsets[4]` to `14` (derived from the documented rule). **Observed in CALYPSO:** selecting `offsets[slot]` by itself and using **Compute** shows the written value — a read through a variable index returns the value written under that element's literal index. Each index also identifies a separately defined parameter: with only one element of a base written, a read of another element warned that the indexed parameter was undefined and returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). That writing an element does not define the bare name `offsets`, so the bracket form works differently from storing a single list value with `list(...)`, remains unverified (not verified on an installed 2021 build), as does the same indexed read in a formula where `slot` and `offsets[4]` are visible (not verified on an installed 2021 build).
+**Observed in CALYPSO:** `foo += 1` warned `Invalid parameter name!`, and `foo` stayed 5. ([record](/docs/evidence/parameters.md#plus-and-equals-together))
 
-Use whole-number indices as the manual shows. A fractional numeric index is rounded down to the next lower integer before a read or write — for example, `offsets[4.9]` refers to `offsets[4]`. **Observed in CALYPSO:** with `px[2]` set to `7` and `px[-1]` set to `4`, reads of `px[2.9]` and `px[02]` returned `7`, and a read of `px[-0.5]` returned `4`, with no dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). That a write rounds its index the same way is unverified (not verified on an installed 2021 build).
+If the name itself is in a *String*, use [`setParameterNamed`](/docs/reference/functions/setParameterNamed.md).
 
-## Which parameters a script or formula can see
+## Read a parameter
 
-**Documented:** A formula belongs to the element or field where it is defined. Parameters entered for the whole measurement plan are available in that plan. Hooks can set temporary parameters; their assignments take effect when the hook runs. If a run reads an undefined parameter, the manual describes a warning. See “What are variables and parameters in PCM?” and “Value assignments and variable definitions” (pp. 1-10–1-11), “Entering parameters for measurement plans” (pp. 1-18–1-20), and “Input and output parameters in PCM” (p. 1-20).
+Write the name without quotes. `foo` is the value of the parameter, and `"foo"` is a *String* with three letters.
 
-In an ordinary plan outside a macro, an assignment in a hook updates a temporary parameter for that plan. A later hook or formula in the same plan can read it, even on another element. Lookup checks definitions in the current context first. If lookup reaches the plan, a temporary value takes precedence over a stored plan definition with the same name. A hook that has not run, or was skipped, has not supplied a new value: a reader might find a stored definition, a retained value, or no value (not verified on an installed 2021 build).
+```pcm
+foo = 8
+display(foo * 2)  // 16
+display("foo")  // foo
+```
 
-The manual says the next CNC run uses the plan's original start settings (“PCM functions: File commands,” `readPCMFile`, p. 1-74). Whether temporary values outlast the hook and carry over to the next run of the same loaded plan when **Clear existing results** is off is unverified (not verified on an installed 2021 build); a normal CNC start with **Clear existing results** selected can clear them without removing the stored plan definitions. For a value required on every run, store a plan parameter or initialize it in a hook that runs before its first use on every relevant run.
+- **Documented:** If a parameter has no value when the plan runs, you get a warning (2021 manual, p. 1-11). To check first, use [`isParameterDefined`](/docs/reference/functions/isParameterDefined.md).
+- **Documented:** To read a parameter whose name you put together in the script, use [`getParameterNamed`](/docs/reference/functions/getParameterNamed.md) (2021 manual, pp. 1-95–1-96).
+- **Observed in CALYPSO:** Without a value, you get `9999` after the warning. ([record](/docs/evidence/parameters.md#a-parameter-without-a-value))
 
-A script can clear parameters; the page of [`clearParameter`](functions/clearParameter.md) says which ones.
+## Numbered parameters
 
-## Common mistakes
+Put a number in square brackets after the name, and one name can hold many values. The manual calls this an array, and the number is its **index**.
 
-The 2021 PCM manual, “Testing a PCM expression” (p. 1-25), says that messages are issued when an error is encountered or a parameter has not been defined. It does not give the per-case diagnostics or fallback values below. The outcomes in the table apply to **Compute** in the same idle scratch-plan PCM editor after the assignments above, with no other definitions of these names; exact diagnostic wording is likewise unconfirmed.
+<!-- docscheck-expect: 4: advisory [external-parameter-read] -->
 
-**Observed in CALYPSO:** reading an undefined name — a bare name or one element of an indexed base — warned in a dialog naming the parameter as written, the indexed dialog naming the full indexed form with base and index together, and the read returned the fallback value `9999`. An assignment to an invalid parameter name warned on every execution of the statement, showed the evaluated right-hand value beside the rejected name, and assigned nothing, so a later read of that target hit the same undefined-name warning and `9999` fallback (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08; the observations used equivalent undefined and invalid names in script statements, not the table's selections). The quoted-string-index row stays unverified (not verified on an installed 2021 build).
+```pcm
+for bar = 1 to 3
+    foo[bar] = bar * 10
+next bar
+display(foo[2])  // 20
+```
 
-| Selection | Diagnostic | Result or effect |
-| --- | --- | --- |
-| `CaseProbe` | Warns that the parameter is undefined. | Displays the fallback value `9999`. Use `caseProbe` for the value `1`. |
-| `offsets[2]` | Warns that the indexed parameter is undefined. | Displays `9999`. Assign this entry before reading it. |
-| `offsets["4"]` | Reports an internal evaluation error. | Displays `9999`. Use the number `4` without quotes. |
-| `probe offset = 8` | Warns that the parameter name is invalid. | Does not assign a value. Use a name without spaces, such as `probeOffset`. |
+**Documented:** (2021 manual, pp. 1-60–1-61)
 
-These warnings can depend on context: an undefined-parameter warning can be suppressed when the same lookup fails again immediately (not verified on an installed 2021 build). The observed runs show the warning dialog first and the `9999` value after it; interpreting the `9999` as the failed lookup's own fallback remains unverified (not verified on an installed 2021 build).
+- The index is a whole number, or a parameter that holds one. So you can fill the values in a loop.
+- Use the same brackets to read one value, as in `foo[2]`.
+
+Less common cases:
+
+- **Observed in CALYPSO:** Each number has to get its own value. With only `foo[2]` set, reading `foo[9]` warned and gave `9999`. ([record](/docs/evidence/parameters.md#a-number-that-was-never-set))
+- **Observed in CALYPSO:** When you read, an index with decimals was rounded down in both cases tried: `foo[2.9]` gave the value of `foo[2]`, and `foo[-0.5]` gave that of `foo[-1]`. Use whole numbers. ([record](/docs/evidence/parameters.md#an-index-with-decimals))
+- **Linter-only:** `pcm-lint` reports an index [in quotes](/docs/lint.md#string-literal-as-index-error) and one [with decimals](/docs/lint.md#fractional-literal-index-warning).
+- **Not verified:** Whether an index with decimals is also rounded down when you set a value.
+- **Not verified:** Whether setting `foo[1]` gives `foo` itself a value. Numbered parameters are not a [*List*](/docs/reference/functions/list.md), which is one value that holds several.
+
+## Which parameters a script can see
+
+The first question is whether something has set the parameter before your script reads it.
+
+**Documented:** (2021 manual, pages as given) CALYPSO keeps the values of parameters in one place for the whole measurement plan (p. 1-10).
+
+| Where the value comes from | What to know |
+| --- | --- |
+| The [Parameter window](/docs/reference/where-code-goes.md#parameter-window) of the plan | It is available in the whole plan (pp. 1-10 and 1-19). |
+| Pre settings and post settings | They set temporary parameters (p. 1-20). The value is there only after those lines have run. [The order in a run](/docs/reference/where-code-goes.md#the-order-in-a-run) says when that is. |
+| A file loaded with [`readPCMFile`](/docs/reference/functions/readPCMFile.md) | A value from the file replaces the one of the same name, for this run only. The next CNC run starts with the original value again (p. 1-74). |
+
+- **Documented:** [`clearParameter()`](/docs/reference/functions/clearParameter.md) deletes all parameters except those from the Parameter window (2021 manual, p. 1-84).
+- **Observed in CALYPSO:** A [function you define yourself](/docs/reference/functions/defineFunctionStart.md) shares its parameters with the script that calls it. It could read a value set before the call, and a value set inside it was still there afterwards. ([record](/docs/evidence/parameters.md#parameters-in-a-function-of-your-own))
+
+If a script needs a value, set it in the pre settings of the plan. They run before the plan does (2021 manual, p. 1-8), and you know where the value came from.
+
+**Not verified:**
+
+- Whether any other script or formula in the plan can read, later in the same run, a value set in the pre or post settings of one feature.
+- Whether a value that a script sets comes before one with the same name from the Parameter window, and whether it changes what stands in that window.
+- Whether a value from a script is still there in the next run of the same plan if **Clear existing results** is off.
+
+## What goes wrong
+
+**Observed in CALYPSO:** The names are examples. You see your own. ([record](/docs/evidence/parameters.md#warnings-about-parameters))
+
+| What you see | Cause and fix |
+| --- | --- |
+| `Parameter: foo is not defined.` The value is `9999`. | Nothing has set `foo` yet, or the line that should have set it failed. Look for an earlier warning, then compare the capitals in both places. |
+| `Parameter: foo[9] is not defined.` The value is `9999`. | Nothing has set the number 9 of `foo`. |
+| `Invalid parameter name!` with a name, an arrow and a value | The name on the left of `=` is not allowed, such as `5 foo`. The value was worked out but not stored. You see this each time the line runs. |
+| `Parameter: foo is not defined.` in a script that has a line `foo =` | Nothing stands on the right of `=`, so `foo` has no value. Write a value there. |
+
+**Linter-only:** With `--external-params`, `pcm-lint` lists [parameters that the script reads but may not have set](/docs/lint.md#the-external-parameter-advisory---external-params). With `--extra-warnings`, it reports [two names that differ only in capitals](/docs/lint.md#case-twin-names-warning).

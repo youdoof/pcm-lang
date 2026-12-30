@@ -40,10 +40,10 @@ test("every bold evidence label of a page is a badge", () => {
 
 test("a label at the start of a paragraph loses its colon, and its claim keeps its text", () => {
   const paragraph = [...readPage("reference/core-syntax/").querySelectorAll("p")].find((p) =>
-    textOf(p).includes("Start a comment with"),
+    textOf(p).includes("Everything from // to the end"),
   );
   assert.equal(textOf(paragraph.querySelector(".badge")), "Documented");
-  assert.match(textOf(paragraph), /^Documented Start a comment with \/\/\./);
+  assert.match(textOf(paragraph), /^Documented \(2021 manual, p\. 1-60\) Everything from \/\/ /);
 });
 
 test("each badge can take the focus, and holds its explanation and a link to About", () => {
@@ -114,11 +114,11 @@ test("the badge of a function says what its status covers, on its page and in th
 });
 
 test("a claim that is not verified stays plain words", () => {
-  const claims = [...readPage("reference/core-syntax/").querySelectorAll("p")].filter((p) =>
-    textOf(p).includes("(not verified on an installed 2021 build)"),
+  const claims = [...readPage("reference/core-syntax/").querySelectorAll("p, li")].filter((claim) =>
+    textOf(claim).startsWith("Not verified: "),
   );
   assert.ok(claims.length > 0);
-  for (const element of claims.flatMap((claim) => [...claim.querySelectorAll("strong, button, a")])) {
+  for (const element of claims.flatMap((claim) => [...claim.querySelectorAll("button, a")])) {
     assert.doesNotMatch(textOf(element), /not verified/i);
   }
 });

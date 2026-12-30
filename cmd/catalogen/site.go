@@ -54,7 +54,7 @@ type siteName struct {
 // describedElsewhere is the page of the site that describes each kind of name
 // that is no function.
 var describedElsewhere = map[vocabulary.FunctionKind]string{
-	vocabulary.WordOperator: "/reference/core-syntax#operator-precedence-and-parentheses",
+	vocabulary.WordOperator: "/reference/core-syntax#combine-conditions",
 	vocabulary.BlockName:    "/reference/control-flow",
 }
 

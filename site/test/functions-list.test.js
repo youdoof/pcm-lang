@@ -107,7 +107,7 @@ test("each name leads to its own page, or to the page that describes it", () => 
     }
   }
   for (const name of ["and", "or", "not"]) {
-    assert.equal(rowOf(name).link, "/pcm-lang/reference/core-syntax/#operator-precedence-and-parentheses");
+    assert.equal(rowOf(name).link, "/pcm-lang/reference/core-syntax/#combine-conditions");
   }
   for (const name of ["for_next", "if_endif", "if_else_endif", "repeat_until", "selectCase_endSelect"]) {
     assert.equal(rowOf(name).link, "/pcm-lang/reference/control-flow/");
@@ -143,7 +143,7 @@ test("a row describes its function, and a name without a page of its own keeps i
   assert.match(textOf(rowOf("sqared").description), /^The build has it only in the DMIS preprocessor’s tables\./);
   assert.match(
     rowOf("and").description.innerHTML,
-    /href="\/pcm-lang\/reference\/core-syntax\/#operator-precedence-and-parentheses"/,
+    /href="\/pcm-lang\/reference\/core-syntax\/#which-operator-goes-first"/,
   );
   assert.equal(textOf(rowOf("convert").description), "");
   assert.match(
