@@ -20,7 +20,7 @@ manual: p. 1-70
 
 ```pcm
 foo = list("bar", "baz")
-display(foo.size)                  // 2
+display(foo.size)                   // 2
 display(getParameterNamed(foo, 1))  // bar
 ```
 

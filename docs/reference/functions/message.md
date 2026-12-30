@@ -24,5 +24,5 @@ message("foo is ", foo, cr(), "bar is ", bar)
 ## Notes
 
 - **Observed in CALYPSO:** `message("a)")` opened a window titled **PCM-User message** that showed `a)`, with an **OK** button.
-- To look at a value without an **OK** button to click, use [`display`](/docs/reference/functions/display.md).
+- To show a value without stopping the CNC run, use [`display`](/docs/reference/functions/display.md).
 - **Known from use:** A script gets no sign of whether **OK** was clicked or the window was closed.

@@ -28,7 +28,7 @@ display(foo + bar)  // 3, if you changed nothing
 
 ## Notes
 
-- **Known from use:** Put each name in quotes. Without them you get `9999`.
+- **Known from use:** Put each name in quotes. If `foo` is `1` and you write `foo` without quotes, CALYPSO looks for a parameter named `1`, and you get `9999`.
 - **Documented:** Put the line in the pre settings or post settings. To open the list there, highlight the line and choose **Calculate** from the context menu (2021 manual, pp. 1-23 and 1-69).
 - **Documented:** The list has the columns **Parameter**, **Value** and **Comment**. During a measuring run you can change only the **Value** column (p. 1-24).
 - **Known from use:** A long comment is cut off, so keep it short.

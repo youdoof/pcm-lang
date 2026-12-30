@@ -26,7 +26,7 @@ display(foo)  // what you typed, no longer hidden
 ## Notes
 
 - The dialog shows asterisks instead of what is typed, but your script gets the plain *String*. Whatever shows or saves that *String* shows the password.
-- **Documented:** The manual says the input is masked. It does not say that anything is encrypted (2021 manual, p. 1-69).
+- **Documented:** The manual says only that the input is masked, not that it is encrypted (2021 manual, p. 1-69).
 - **Documented:** CALYPSO also runs your PCM when you enter it, so the dialog can open then. To open PCM dialogs only in CNC mode, tick **Open PCM dialogs in CNC mode only** under **Plan > Advanced > PCM-Test settings** (pp. 1-37–1-38).
 - **Known from use:** You can give more than one *String*, with commas between them, and they are joined.
 - **Not verified:** What you get when the operator clicks **Cancel**.

@@ -12,10 +12,9 @@ manual: p. 1-70
 ## Example
 
 ```pcm
-// The features are computed again and the CAD window is updated.
-redrawCAD()
+redrawCAD()  // the CAD window is updated
 ```
 
 ## Notes
 
-- It computes all the features again, not only the picture, so expect it to take longer on a large plan.
+- It does more than draw the picture again. The more features the plan has, the more there is to compute.

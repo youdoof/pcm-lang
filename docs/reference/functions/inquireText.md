@@ -12,7 +12,7 @@ arguments:
 returns:
   type: String
   text: What the operator typed.
-labels: [Documented, Known from use]
+labels: [Documented]
 manual: p. 1-69
 ---
 
@@ -25,6 +25,7 @@ display(foo)  // the word you entered
 
 ## Notes
 
+- You get a *String*, even if the operator types a number. To ask for a *Number*, use [`inquireNumber`](/docs/reference/functions/inquireNumber.md).
 - **Documented:** CALYPSO also runs your PCM when you enter it, so the dialog can open then. To open PCM dialogs only in CNC mode, tick **Open PCM dialogs in CNC mode only** under **Plan > Advanced > PCM-Test settings** (2021 manual, pp. 1-37–1-38).
 - **Known from use:** The box accepts almost anything, so check the answer before you use it. [Ask for a value and check it](/site/content/guides/ask-for-a-value.md) shows how.
 - **Not verified:** What you get when the operator clicks **Cancel**.

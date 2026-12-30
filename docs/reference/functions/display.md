@@ -8,7 +8,7 @@ calls:
 arguments:
   - name: value
     type: Any
-    text: What to show. Several values are joined with nothing between them. Three special *Strings* are commands, listed below.
+    text: What to show. Several values are joined with nothing between them, so add a `" "` or a `cr()` where you need one. Three special *Strings* are commands, listed below.
 labels: [Documented, Known from use]
 manual: p. 1-67
 ---
