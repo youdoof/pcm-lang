@@ -1834,7 +1834,7 @@ if foo >= 3 then
 endif
 ```
 
-**Observed in CALYPSO:** A comparison on a line of its own does nothing, and two `=` in one line store the wrong thing. No warning appeared for any of these lines.
+**Observed in CALYPSO:** A comparison on a line of its own does nothing, and two `=` in one line store the wrong thing. No warning named these lines.
 
 - `v001 == 2` did not change `v001`, and `v002 >= 1` did not change `v002` ([record](/docs/evidence/lint.md#a-comparison-or-a-second-equals-sign-on-a-line-of-its-own)).
 - `v005 = v006 = 3` stored a description of an internal object, not a *Number*, in `v005`. `v006` kept its old value.

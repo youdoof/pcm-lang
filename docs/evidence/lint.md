@@ -774,7 +774,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `v001` was `1` and `v002` was `5`. `v005` held a description of an internal object and `v006` was `2`. The first message of the whole script named `v007`, a parameter of a later line, so none of these lines brought one up.
+- **Result:** `v001` was `1` and `v002` was `5`. `v005` held a description of an internal object and `v006` was `2`. No warning named these lines.
 - **Run by:** the maintainer
 
 ## Two slashes inside quotes
