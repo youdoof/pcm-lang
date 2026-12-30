@@ -120,8 +120,6 @@ site/content/about.md
 site/content/getting-started.md
 site/content/guides/_index.md
 site/content/guides/pattern-order.md
-site/content/guides/results-to-a-file.md
-site/content/guides/script-did-nothing.md
 site/content/tools/_index.md
 site/content/why.md
 
