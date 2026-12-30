@@ -172,6 +172,12 @@ The text below the block has no title. It holds these parts in this order, and l
 
 On a wide window the docs site shows the first two beside the card, and the notes below it. The card holds what the block says: the call forms, the arguments, the return value under a double line, and a last row with the labels, the manual page and a link to the evidence file, `docs/evidence/functions/<name>.md`, if there is one. The type `unknown` shows as "Not known". A `warning` stands in a box below the card and gives it a red border.
 
+The editors show the block too, without its links:
+
+- **VS Code, completion:** the call forms, the description, the warning and what the function returns.
+- **VS Code, call hint:** the call forms, the description, and the type and text of the current argument. `repeats` says which argument that is. The hint of an undocumented function starts with "Not in the manual.", and completion never offers one.
+- **Notepad++, call tip:** the call form, the description and the warning. An undocumented function has none.
+
 The example of a function that needs a warning must not call that function: write `//` in front of the call.
 
 Links here are relative to `docs/reference/functions/`. Links in the block, in `function-groups.md` and in `other-names.md` are relative to `docs/reference/`.
@@ -187,7 +193,7 @@ The facts came from a table that did not have all of these fields, so most files
 - `old_citation`, the section title and pages from the table. The docs site shows only the pages, from `manual`. Its pages must be those of `manual`, so change both
 - `## Behavior`, the old text about the function, between `## Common mistake` and `## Notes`
 
-Give a new file neither `old_notes` nor `old_citation`. The docs site lists each function under its `task`, and marks one with a `warning` there. The editors do not show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet.
+Give a new file neither `old_notes` nor `old_citation`. The docs site lists each function under its `task`, and marks one with a `warning` there.
 
 ## Add a page
 

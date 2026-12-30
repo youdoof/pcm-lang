@@ -35,10 +35,51 @@ func TestCompletionOffersTheDocumentedFunctions(t *testing.T) {
 		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.NeitherLabel},
 	}
 	want := []completionFunction{
-		{"measure", []string{"measure()", "measure(featureName, [loopIndex]).attribute"}, "Returns a measured value."},
+		{Name: "measure", Calls: []string{"measure()", "measure(featureName, [loopIndex]).attribute"}, Description: "Returns a measured value."},
 	}
 	if got := renderedCompletion(t, pages{functions: functions}).Functions; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v\nwant %+v", got, want)
+	}
+}
+
+// The links of a page lead nowhere in an editor.
+func TestCompletionHasTheFactsOfAFunction(t *testing.T) {
+	got := renderedCompletion(t, pages{functions: []vocabulary.Function{{
+		Name: "ask", Kind: vocabulary.BuiltInFunction, OwnFile: true, Calls: []string{"ask(name, comment, ...)"},
+		Description: "Asks, like [`inquire`](/docs/reference/functions/inquire.md).",
+		Arguments: []vocabulary.FunctionValue{
+			{Name: "name", Type: "String", Text: "A [parameter](/docs/reference/parameters.md)."},
+			{Name: "comment", Type: "String or Number", Text: "The comment."},
+		},
+		Repeats: 2,
+		Returns: &vocabulary.FunctionValue{Type: "Boolean", Text: "`true` after [OK](/docs/reference/parameters.md)."},
+		Warning: "This moves the [machine](/docs/reference/parameters.md).",
+	}}}).Functions
+	want := []completionFunction{{
+		Name: "ask", Calls: []string{"ask(name, comment, ...)"},
+		Description: "Asks, like `inquire`.",
+		Arguments:   []completionValue{{"name", "String", "A parameter."}, {"comment", "String or Number", "The comment."}},
+		Repeats:     2,
+		Returns:     &completionValue{Type: "Boolean", Text: "`true` after OK."},
+		Warning:     "This moves the machine.",
+	}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %+v\nwant %+v", got, want)
+	}
+}
+
+// They get a call hint, which needs a call form, and are never offered.
+func TestCompletionKeepsUndocumentedFunctionsApart(t *testing.T) {
+	got := renderedCompletion(t, pages{functions: []vocabulary.Function{
+		{Name: "named", Kind: vocabulary.UndocumentedFunction},
+		{Name: "stub", Kind: vocabulary.UndocumentedFunction, OwnFile: true},
+		{Name: "zip", Kind: vocabulary.UndocumentedFunction, OwnFile: true, Calls: []string{"zip(folder)"}, Description: "Packs a folder.",
+			Arguments: []vocabulary.FunctionValue{{Name: "folder", Type: "String", Text: "The folder."}}},
+	}})
+	want := []completionFunction{{Name: "zip", Calls: []string{"zip(folder)"}, Description: "Packs a folder.",
+		Arguments: []completionValue{{"folder", "String", "The folder."}}}}
+	if len(got.Functions) != 0 || !reflect.DeepEqual(got.Undocumented, want) {
+		t.Errorf("offered %+v\nundocumented %+v\nwant %+v", got.Functions, got.Undocumented, want)
 	}
 }
 

@@ -30,6 +30,10 @@ export const ranking = {
   // getMaxActual, and by default "max" finds getMaxActual before max. No setting
   // puts every function first for its own name: "search" in box.js does that.
   termSimilarity: 5,
+  // How much a long page loses against a short one (default 0.75). With the
+  // default, the short card of a function with a loop index comes before Control
+  // flow for "for loop".
+  pageLength: 0.35,
 };
 
 /** How much the search box shows. */

@@ -40,17 +40,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The name of the CALYPSO window."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-119",
       "evidence": "",
-      "description": "Window name that CALYPSO has in Windows.",
+      "description": "Gives you the name that the CALYPSO window has in Windows.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "“PCM functions: System Commands” (p. 1-119)",
+      "citation": "p. 1-119",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s syntax line has no parentheses (p. 1-119). This page adds them, as for every other call.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -411,27 +416,33 @@
       "arguments": [
         {
           "name": "number1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first whole number."
         },
         {
           "name": "number2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second whole number."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise AND of the two."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-63",
-      "evidence": "",
-      "description": "Bitwise AND of two integers.",
+      "evidence": "docs/evidence/functions/bitAnd.md",
+      "description": "Returns the bitwise AND of two whole numbers.",
       "group": "Mathematical Functions",
       "task": "Bits",
-      "citation": "“Bit operations” (p. 1-63)",
+      "citation": "p. 1-63",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -442,27 +453,33 @@
       "arguments": [
         {
           "name": "number1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first whole number."
         },
         {
           "name": "number2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second whole number."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise OR of the two."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-63",
-      "evidence": "",
-      "description": "Bitwise OR of two integers.",
+      "evidence": "docs/evidence/functions/bitOr.md",
+      "description": "Returns the bitwise OR of two whole numbers.",
       "group": "Mathematical Functions",
       "task": "Bits",
-      "citation": "“Bit operations” (p. 1-63)",
+      "citation": "p. 1-63",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual has it under “Bit operations” (p. 1-63), and its example spells it “bitOR”. The build lists it among its internal functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -473,27 +490,33 @@
       "arguments": [
         {
           "name": "number1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first whole number."
         },
         {
           "name": "number2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second whole number."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise exclusive OR of the two."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-63",
-      "evidence": "",
-      "description": "Bitwise exclusive OR of two integers.",
+      "evidence": "docs/evidence/functions/bitXor.md",
+      "description": "Returns the bitwise exclusive OR of two whole numbers.",
       "group": "Mathematical Functions",
       "task": "Bits",
-      "citation": "“Bit operations” (p. 1-63)",
+      "citation": "p. 1-63",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -550,37 +573,60 @@
     },
     {
       "name": "changeStylusNo",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "changeStylusNo(number)"
+      ],
+      "arguments": [
+        {
+          "name": "number",
+          "type": "Number",
+          "text": "The number of the stylus to make active."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Changes the active stylus tip to the one with the number you give.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This changes the active stylus tip. The next movement and measurement use the new one.",
       "notes": "",
       "read_more": []
     },
     {
       "name": "changeStylusSystem",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "changeStylusSystem(name)"
+      ],
+      "arguments": [
+        {
+          "name": "name",
+          "type": "String",
+          "text": "The name of the stylus system you want."
+        }
+      ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if the change works, `9999` if it does not."
+      },
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Changes the stylus system, which can move the machine.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This moves the machine if the stylus system is in the rack. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob.",
       "notes": "",
       "read_more": []
     },
@@ -689,16 +735,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-119",
       "evidence": "",
-      "description": "Closes the channel through which another application reads CALYPSO data.",
+      "description": "Closes the channel through which another application takes measurement data from CALYPSO.",
       "group": "System Access",
       "task": "Share data with other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-119)",
+      "citation": "p. 1-119",
       "status": "Documented",
       "warning": "",
-      "notes": "Used with `openSocket` and `systemCallForResultAccess`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -728,19 +776,29 @@
     },
     {
       "name": "cmmosCommand",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "cmmosCommand(command)"
+      ],
+      "arguments": [
+        {
+          "name": "command",
+          "type": "String",
+          "text": "A command of two letters."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Sends a command to the machine, where a wrong one can move it or change its settings.",
       "group": "Undocumented functions",
       "task": "Run other code",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This sends commands straight to the machine's control software. A wrong one can move the machine or change its settings. Do not experiment with it.",
       "notes": "",
       "read_more": []
     },
@@ -839,18 +897,46 @@
     },
     {
       "name": "convert",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "convert(value, kind, fromUnit, toUnit)"
+      ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The value to convert."
+        },
+        {
+          "name": "kind",
+          "type": "String",
+          "text": "The kind of unit, which is length, temperature or angle. The exact words are not verified, see the notes."
+        },
+        {
+          "name": "fromUnit",
+          "type": "String",
+          "text": "The unit that `value` is in. The names are in the notes."
+        },
+        {
+          "name": "toUnit",
+          "type": "String",
+          "text": "The unit you want. It takes the same names as `fromUnit`."
+        }
+      ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The value in the new unit."
+      },
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Converts a value from one unit to another.",
       "group": "Undocumented functions",
       "task": "Convert units",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -1141,27 +1227,29 @@
       "arguments": [
         {
           "name": "parameter",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The property to set, such as `\"#name\"` or `\"#medium\"`."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The value of the property, such as `\"printer\"`. `\"#medium\"` can take several values, with commas between them."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-129",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-129–1-131",
       "evidence": "",
-      "description": "Sets one output property of the printout.",
+      "description": "Sets one property of a printout, and switches off the printout set up in CALYPSO.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "“PCM functions: Output in printout” (p. 1-129)",
+      "citation": "pp. 1-129–1-131",
       "status": "Documented",
       "warning": "",
-      "notes": "Only the parameter `#medium` takes several values (p. 1-129).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1172,22 +1260,24 @@
       "arguments": [
         {
           "name": "expression",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "A PCM expression that gives the identifier. Pass it as a String, as the manual's example does."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-85",
       "evidence": "",
-      "description": "Sets the expression that identifies a part when it is measured again.",
+      "description": "Sets your own expression to identify each part for repeat measurements.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
+      "citation": "p. 1-85",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s example passes the expression as text, but prints unescaped quotation marks inside that text: `\"getRunID()+getRecordHead(\"order\")\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1265,17 +1355,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-85",
+      "returns": {
+        "type": "Number",
+        "text": "The difference between the last two values of the attribute you name after the dot."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-85–1-86",
       "evidence": "",
-      "description": "Change in one value of an iterative alignment between its last two iterations.",
+      "description": "Gives you how much one value of an iterative alignment changed between its last two iterations.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
+      "citation": "pp. 1-85–1-86",
       "status": "Documented",
       "warning": "",
-      "notes": "The three `euler` attributes are in radians (p. 1-86).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -1423,19 +1518,29 @@
     },
     {
       "name": "executeCode",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "executeCode(code)"
+      ],
+      "arguments": [
+        {
+          "name": "code",
+          "type": "String",
+          "text": "The code to run. It is not PCM."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Runs a String as code that can change anything in CALYPSO, the machine included.",
       "group": "Undocumented functions",
       "task": "Run other code",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does.",
       "notes": "",
       "read_more": []
     },
@@ -1473,19 +1578,29 @@
     },
     {
       "name": "executeWS",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "executeWS(file)"
+      ],
+      "arguments": [
+        {
+          "name": "file",
+          "type": "unknown",
+          "text": "The file to run. Its code is not PCM."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Runs a file as code that can change anything in CALYPSO, the machine included.",
       "group": "Undocumented functions",
       "task": "Run other code",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does.",
       "notes": "",
       "read_more": []
     },
@@ -1536,16 +1651,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "Maximizes the CALYPSO window again or brings it to the front.",
+      "description": "Maximizes the CALYPSO window again, or brings it to the front.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
+      "citation": "p. 1-120",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s syntax line has no parentheses (p. 1-120). This page adds them, as for every other call.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1579,27 +1696,29 @@
       "arguments": [
         {
           "name": "feature",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write, with a full path or a path that starts at the measurement plan's folder."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-72",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-72–1-73",
       "evidence": "",
-      "description": "Exports the points of a feature to a file.",
+      "description": "Saves the points of a feature to a file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-72)",
+      "citation": "pp. 1-72–1-73",
       "status": "Documented",
       "warning": "",
-      "notes": "The feature’s own export settings decide the format and content.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1609,14 +1728,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "Whether FACS is active."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "State of FACS: active or not.",
+      "description": "Tells you whether FACS is active.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
+      "citation": "p. 1-120",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -1791,27 +1915,29 @@
       "arguments": [
         {
           "name": "column",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The ID of the new column."
         },
         {
           "name": "functionName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the function whose return value goes into the column."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-73",
       "evidence": "",
-      "description": "Adds a column to the characteristics table file and fills it with the results of a PCM function.",
+      "description": "Adds a column to the characteristics table file and fills it with what a function returns.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-73)",
+      "citation": "p. 1-73",
       "status": "Documented",
       "warning": "",
-      "notes": "The syntax line (p. 1-73) shows no quotes; the examples pass both values as text (p. 1-55).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2270,27 +2396,32 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
         },
         {
           "name": "attributeName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the attribute to read."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the attribute."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-93",
       "evidence": "",
-      "description": "Current value of an attribute of a characteristic.",
+      "description": "Gives you the current value of an attribute of a characteristic.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
+      "citation": "p. 1-93",
       "status": "Documented",
       "warning": "",
-      "notes": "Without `characteristicName`, the call works only inside functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2301,22 +2432,27 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The name of the highest-level group."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-93",
       "evidence": "",
-      "description": "Name of the highest-level group that a characteristic belongs to.",
+      "description": "Gives you the name of the highest-level group that a characteristic belongs to.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
+      "citation": "p. 1-93",
       "status": "Documented",
       "warning": "",
-      "notes": "Without `characteristicName`, the call works only inside functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2327,22 +2463,27 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The name of the lowest-level group."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-93",
       "evidence": "",
-      "description": "Name of the lowest-level group that a characteristic belongs to.",
+      "description": "Gives you the name of the lowest-level group that a characteristic belongs to.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
+      "citation": "p. 1-93",
       "status": "Documented",
       "warning": "",
-      "notes": "Without `characteristicName`, the call works only inside functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2379,22 +2520,24 @@
       "arguments": [
         {
           "name": "extremum",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"min\"` for the XYZ minimum, or `\"max\"` for the XYZ maximum."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-93",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-93–1-94",
       "evidence": "",
-      "description": "Vector to the minimum or maximum corner of the CAD model, relative to the base alignment.",
+      "description": "Gives you the vector to the minimum or maximum corner of the CAD model, in the base alignment.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
+      "citation": "pp. 1-93–1-94",
       "status": "Documented",
       "warning": "",
-      "notes": "`extremum` is `\"min\"` or `\"max\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2404,14 +2547,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The name of the current characteristic."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-94",
       "evidence": "",
-      "description": "Name of the current characteristic.",
+      "description": "Gives you the name of the current characteristic.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-94)",
+      "citation": "p. 1-94",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2960,18 +3108,25 @@
     },
     {
       "name": "getRackPorts",
-      "calls": [],
+      "calls": [
+        "getRackPorts()"
+      ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The rack places as keys, each with its stylus system as the value. An empty place has `\"\"`."
+      },
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Gives you each place of the stylus rack with the stylus system in it.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -2984,19 +3139,24 @@
       "arguments": [
         {
           "name": "variable",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the printout header variable, such as `\"dateshort\"`."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The value of the variable. Characters that are forbidden or unwanted in a file name are replaced with permitted ones."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-123",
       "evidence": "",
-      "description": "Value of a printout header variable, with characters unsuitable for file names replaced.",
+      "description": "Gives you the value of a printout header variable in a form you can use in a file name.",
       "group": "Protocol Access",
       "task": "Report header",
-      "citation": "“PCM functions: Custom printout” (p. 1-123)",
+      "citation": "p. 1-123",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -3009,14 +3169,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`1` if repeat measurements are on, `0` if they are off."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-96",
       "evidence": "",
-      "description": "Whether repeat measurements are on: 1 for on, 0 for off.",
+      "description": "Tells you whether repeat measurements are on.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
+      "citation": "p. 1-96",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -3068,22 +3233,27 @@
       "arguments": [
         {
           "name": "variable",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the printout header variable."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the variable."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-124",
       "evidence": "",
-      "description": "Printout header value that belongs to the corresponding measurement.",
+      "description": "Gives you the value of a printout header variable of the corresponding measurement.",
       "group": "Protocol Access",
       "task": "Report header",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "p. 1-124",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual does not say which measurement that is (p. 1-124).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3281,22 +3451,27 @@
       "arguments": [
         {
           "name": "prompt",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The text of the dialog."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The number that the operator enters."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-67",
       "evidence": "",
-      "description": "Asks the user for a number in a dialog.",
+      "description": "Asks the operator for a number in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-67)",
+      "citation": "p. 1-67",
       "status": "Documented",
       "warning": "",
-      "notes": "Kept only for compatibility; the manual describes it as the same as `inquireNumber`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3610,17 +3785,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The code of the language, such as `\"de\"` for German."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "Short code of the user interface language, such as de for German.",
+      "description": "Gives you the short code for the language of the CALYPSO user interface.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
+      "citation": "p. 1-120",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s syntax line has a stray degree sign before the name; its example does not (p. 1-120).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3740,22 +3920,24 @@
       "arguments": [
         {
           "name": "path",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The complete path of the `.sab` or `.sat` file."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-98",
       "evidence": "",
       "description": "Loads a CAD file of type SAB or SAT.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98)",
+      "citation": "p. 1-98",
       "status": "Documented",
       "warning": "",
-      "notes": "`path` is the complete file path.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3985,32 +4167,38 @@
     {
       "name": "measuringForce",
       "calls": [
-        "measuringForce([force], [featureName])"
+        "measuringForce([featureName])",
+        "measuringForce(force, [featureName])"
       ],
       "arguments": [
         {
-          "name": "force",
-          "type": "",
-          "text": ""
+          "name": "featureName",
+          "type": "String",
+          "text": "The name of a feature. Leave it out to mean the current feature or the measurement plan."
         },
         {
-          "name": "featureName",
-          "type": "",
-          "text": ""
+          "name": "force",
+          "type": "Number",
+          "text": "The measuring force to set, in mN. Without it, you read the force."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-99",
+      "returns": {
+        "type": "Number",
+        "text": "The measuring force in mN, when you call it without `force`."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-99–1-100",
       "evidence": "",
-      "description": "Sets or returns the measuring force of a feature or the measurement plan, in millinewtons.",
+      "description": "Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-99)",
+      "citation": "pp. 1-99–1-100",
       "status": "Documented",
       "warning": "",
-      "notes": "With `force`, the call sets the measuring force; without it, the call returns the force.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4091,14 +4279,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the counter."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "Current value of the CALYPSO millisecond counter.",
+      "description": "Reads the millisecond counter of CALYPSO, so you can measure time in milliseconds.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
+      "citation": "p. 1-120",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4272,16 +4465,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-121",
       "evidence": "",
-      "description": "Opens the channel through which another application reads CALYPSO data.",
+      "description": "Opens the channel through which another application takes measurement data from CALYPSO.",
       "group": "System Access",
       "task": "Share data with other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-121)",
+      "citation": "p. 1-121",
       "status": "Documented",
       "warning": "",
-      "notes": "Used with `systemCallForResultAccess` and `closeSocket`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4324,19 +4519,21 @@
       "arguments": [
         {
           "name": "attributeName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic attribute."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-100",
       "evidence": "",
-      "description": "Evaluates the results in Q-DAS separately, based on a characteristic attribute.",
+      "description": "Creates a separate Q-DAS evaluation according to a characteristic attribute you name.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100)",
+      "citation": "p. 1-100",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4523,13 +4720,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-124",
       "evidence": "",
       "description": "Turns the custom printout off.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "p. 1-124",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4543,13 +4742,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-124",
       "evidence": "",
       "description": "Turns the custom printout on.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "p. 1-124",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4833,22 +5034,24 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file that holds the data set."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-73",
       "evidence": "",
       "description": "Loads a CT data set.",
       "group": "File Handling",
       "task": "CT and blade data",
-      "citation": "“PCM functions: File commands” (p. 1-73)",
+      "citation": "p. 1-73",
       "status": "Documented",
       "warning": "",
-      "notes": "Needs the Metrotomography option.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4942,19 +5145,21 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to read."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-75",
       "evidence": "",
-      "description": "Reads characteristic attributes from a tab-separated text file.",
+      "description": "Reads characteristic attributes from a text file with tabs between the columns.",
       "group": "File Handling",
       "task": "Characteristic attributes",
-      "citation": "“PCM functions: File commands” (p. 1-75)",
+      "citation": "p. 1-75",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -5047,55 +5252,79 @@
     },
     {
       "name": "rotateAbsolute",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "rotateAbsolute(angle)"
+      ],
+      "arguments": [
+        {
+          "name": "angle",
+          "type": "Number",
+          "text": "The angle in radians. For an angle in degrees, use `rad`, as in `rad(90)`."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Turns the rotary table to an angle.",
       "group": "Undocumented functions",
       "task": "Rotary table",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
       "notes": "",
       "read_more": []
     },
     {
       "name": "rotateReference",
-      "calls": [],
+      "calls": [
+        "rotateReference()"
+      ],
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Moves the rotary table like a homing run and resets its offset.",
       "group": "Undocumented functions",
       "task": "Rotary table",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
       "notes": "",
       "read_more": []
     },
     {
       "name": "rotateWithDriveFree",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "rotateWithDriveFree(angle)"
+      ],
+      "arguments": [
+        {
+          "name": "angle",
+          "type": "Number",
+          "text": "The angle in radians. For an angle in degrees, use `rad`, as in `rad(90)`."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Turns the rotary table, with the angle in radians.",
       "group": "Undocumented functions",
       "task": "Rotary table",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
       "notes": "",
       "read_more": []
     },
@@ -5252,27 +5481,29 @@
       "arguments": [
         {
           "name": "viewName",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The name of the CAD view."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-76",
       "evidence": "",
       "description": "Saves a stored CAD view as a JPEG file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-76)",
+      "citation": "p. 1-76",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s text says the file takes the view’s name, but its syntax line has a separate file name (p. 1-76).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5405,24 +5636,26 @@
       "arguments": [
         {
           "name": "attributeName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the attribute. The manual calls it a keyword."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The value to set."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-101",
       "evidence": "",
       "description": "Sets an attribute of the current characteristic to a value.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
+      "citation": "p. 1-101",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -5458,18 +5691,28 @@
     },
     {
       "name": "setCoordSysVisible",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "setCoordSysVisible(visible)"
+      ],
+      "arguments": [
+        {
+          "name": "visible",
+          "type": "Boolean",
+          "text": "`true` shows the coordinate system, `false` hides it."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Shows or hides the coordinate system in the CAD window.",
       "group": "Undocumented functions",
       "task": "CAD window",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -5482,27 +5725,29 @@
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature. You can leave it out in the pre settings of the feature itself."
         },
         {
           "name": "strategyName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the strategy."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-101",
       "evidence": "",
       "description": "Selects the strategy for a feature.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
+      "citation": "p. 1-101",
       "status": "Documented",
       "warning": "",
-      "notes": "In a feature’s input parameters, the call acts on that feature; in those of the measurement plan, on the named feature. The manual prints the comma outside the brackets, `([feature_name],strategy_name)`, and does not say whether it stays when `featureName` is left out. The manual prints a stray degree sign before the name in its syntax line.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5513,93 +5758,105 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-124",
       "evidence": "",
       "description": "Sets which characteristics are printed.",
       "group": "Protocol Access",
       "task": "What the report shows",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "p. 1-124",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s syntax line has neither parentheses nor parameters (p. 1-124). This page adds the parentheses, as for every other call. The text does not say how to name the characteristics. It refers to a command `displayGraphicsWhileSelection` that it explains nowhere.",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "setFilter",
       "calls": [
-        "setFilter(name, [subelement], filterMethod, [filterType], [criterion], [limit1], [limit2], [connectSegments])"
+        "setFilter(name, [subelement], filterMethod)",
+        "setFilter(name, [subelement], filterMethod, filterType, criterion, limit1, [limit2], [connectSegments])"
       ],
       "arguments": [
         {
           "name": "name",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a feature, characteristic or alignment."
         },
         {
           "name": "subelement",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which part of a characteristic or alignment you mean. Name it whenever `name` is not a feature. The values are in the notes."
         },
         {
           "name": "filterMethod",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"gauss\"`, `\"spline\"` or `\"2 RC\"`. In the short form, `\"off\"` switches the filter off, and `\"fromFeature\"` (characteristics only) takes it from the feature."
         },
         {
           "name": "filterType",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"low\"`, `\"band\"` or `\"high\"`, for low-pass, band-pass or high-pass."
         },
         {
           "name": "criterion",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"wavelength\"` (wavelength Lc) or `\"undulation\"` (undulations per revolution)."
         },
         {
           "name": "limit1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first number for `criterion`."
         },
         {
           "name": "limit2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second number for `criterion`. The manual's band-pass examples give two."
         },
         {
           "name": "connectSegments",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` connects the segments. In the manual's examples without it, they are not connected."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-101",
-      "evidence": "",
-      "description": "Sets the filter for a feature, characteristic, or alignment.",
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, or `1` to `5` for an error. See the notes."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-101–1-104",
+      "evidence": "docs/evidence/functions/setFilter.md",
+      "description": "Sets the filter for a feature, characteristic or alignment.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
-      "status": "Observed in CALYPSO",
+      "citation": "pp. 1-101–1-104",
+      "status": "Documented",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line marks no parameter as optional and does not show the one or two numbers after `criterion`. This page takes the optional parameters from its text and examples (pp. 1-102–1-104). `\"off\"` and `\"fromFeature\"` (characteristics only) end the call. The low-pass example gives one number, the band-pass examples two. Without `connectSegments`, segments are not connected; no example gives it after a single number. Returns 0, or a number from 1 to 5 for an error (p. 1-103). **Observed in CALYPSO:** the run’s call with one argument, `setFilter(\"x\")`, returned `-1`, which the manual does not list.",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "setFit",
-      "calls": [],
+      "calls": [
+        "setFit()"
+      ],
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Fits the CAD model to the window.",
       "group": "Undocumented functions",
       "task": "CAD window",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -5607,27 +5864,29 @@
     {
       "name": "setGeometryInnerOuter",
       "calls": [
-        "setGeometryInnerOuter(featureId)"
+        "setGeometryInnerOuter(innerOrOuter)"
       ],
       "arguments": [
         {
-          "name": "featureId",
-          "type": "",
-          "text": ""
+          "name": "innerOrOuter",
+          "type": "String",
+          "text": "`\"INNER\"` for an inner element or `\"OUTER\"` for an outer one. The manual calls this value the feature ID, but it is not the name of a feature."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-104",
       "evidence": "",
-      "description": "Defines a feature as an inner or outer element.",
+      "description": "Makes the current feature an inner or an outer element.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
+      "citation": "p. 1-104",
       "status": "Documented",
       "warning": "",
-      "notes": "`featureId` is the text `INNER` or `OUTER`, not the name of a feature. The call acts only on the feature whose input parameters contain it.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5666,22 +5925,24 @@
       "arguments": [
         {
           "name": "strategyName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the strategy. A blank name selects the evasion strategy."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-104",
       "evidence": "",
       "description": "Selects the strategy for the whole measurement plan.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
+      "citation": "p. 1-104",
       "status": "Documented",
       "warning": "",
-      "notes": "Works only in the measurement plan’s input parameters. An empty name selects the evasion strategy.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5720,27 +5981,29 @@
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature. You can leave it out in the pre settings of the current feature."
         },
         {
           "name": "searchDistance",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The search distance."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-104",
       "evidence": "",
       "description": "Sets a search distance for the first probing and slows the travel up to that distance.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
+      "citation": "p. 1-104",
       "status": "Documented",
       "warning": "",
-      "notes": "`featureName` can be left out in the input parameters of the current feature.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5778,114 +6041,146 @@
     },
     {
       "name": "setNewGeoStatToActualProbe",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "setNewGeoStatToActualProbe(notKnown)"
+      ],
+      "arguments": [
+        {
+          "name": "notKnown",
+          "type": "unknown",
+          "text": "This only holds the place. Which values the function takes, and in what order, is not known."
+        }
+      ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The offsets."
+      },
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Overwrites the offsets and the direction of the active stylus for good.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses.",
       "notes": "",
       "read_more": []
     },
     {
       "name": "setNewRadiusToActualProbe",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "setNewRadiusToActualProbe(radius)"
+      ],
+      "arguments": [
+        {
+          "name": "radius",
+          "type": "Number",
+          "text": "The new radius of the active stylus."
+        }
+      ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The new radius."
+      },
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Overwrites the radius of the active stylus for good.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses.",
       "notes": "",
       "read_more": []
     },
     {
       "name": "setOutlier",
       "calls": [
-        "setOutlier(name, [subelement], innerFactor, [outerFactor], [dataReduction], [pointCount], [toFeature], [iterations], [criterion], [limit1], [limit2])"
+        "setOutlier(name, [subelement], innerFactor)",
+        "setOutlier(name, [subelement], innerFactor, outerFactor, dataReduction, [pointCount], [toFeature], iterations, criterion, limit1, limit2)"
       ],
       "arguments": [
         {
           "name": "name",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a feature, characteristic or alignment."
         },
         {
           "name": "subelement",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which part of a characteristic or alignment you mean. Name it whenever `name` is not a feature. The values are in the notes."
         },
         {
           "name": "innerFactor",
-          "type": "",
-          "text": ""
+          "type": "Number or String",
+          "text": "The factor for outliers inside the workpiece. In the short form, `\"off\"` switches the elimination off, and `\"fromFeature\"` (characteristics only) takes it from the feature."
         },
         {
           "name": "outerFactor",
-          "type": "",
-          "text": ""
+          "type": "Number or String",
+          "text": "The factor for outliers outside the workpiece. The manual also lists `\"off\"` and `\"fromFeature\"` here."
         },
         {
           "name": "dataReduction",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"onlyOutliers\"`, `\"adjacentPoints\"` or `\"fromFeature\"` (characteristics only)."
         },
         {
           "name": "pointCount",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of adjacent points. Give it only with `\"adjacentPoints\"`."
         },
         {
           "name": "toFeature",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "The manual calls it \"To associated feature\". Give it only with `\"adjacentPoints\"`."
         },
         {
           "name": "iterations",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of iterations."
         },
         {
           "name": "criterion",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"wavelength\"` (wavelength Lc) or `\"undulation\"` (undulations per revolution)."
         },
         {
           "name": "limit1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first of the two numbers for `criterion`."
         },
         {
           "name": "limit2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second of the two numbers for `criterion`."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-104",
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, or `1` to `5` for an error. See the notes."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-104–1-107",
       "evidence": "",
-      "description": "Sets the outlier elimination for a feature, characteristic, or alignment.",
+      "description": "Sets the outlier elimination for a feature, characteristic or alignment.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
+      "citation": "pp. 1-104–1-107",
       "status": "Documented",
       "warning": "",
-      "notes": "Without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line (p. 1-105) marks no parameter as optional and does not show `pointCount`, `toFeature`, or the two numbers after `criterion`. This page takes the call from its text and examples (pp. 1-106–1-107). `pointCount` and `toFeature` are used only when `dataReduction` is `\"adjacentPoints\"`. In the examples, `\"off\"` and `\"fromFeature\"` (characteristics only) stand in place of `innerFactor` and end the call; the tables also list them for `outerFactor`, and `\"fromFeature\"` for `dataReduction`. The last example passes 2 iterations, but its explanation says 1. Returns 0, or a number from 1 to 5 for an error (p. 1-106).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5942,27 +6237,29 @@
       "arguments": [
         {
           "name": "printoutType",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The type of printout: `\"compactProtocol\"`, `\"presentationProtocol\"` or `\"workingProtocol\"`."
         },
         {
           "name": "output",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "What to do with it: `\"list\"` or `\"print\"`."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-124",
       "evidence": "",
-      "description": "Sets whether a type of printout is listed or printed, overriding the CNC start settings.",
+      "description": "Sets whether a type of printout is listed or printed, and overrides the CNC start settings.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "p. 1-124",
       "status": "Documented",
       "warning": "",
-      "notes": "`output` is `list` or `print`, as text.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5973,27 +6270,29 @@
       "arguments": [
         {
           "name": "setting",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "What to set: `\"outputFormat\"` or `\"userDefinedPages\"`."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the output format, or of the page to attach."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-124",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-124–1-125",
       "evidence": "",
-      "description": "Sets the output format or an attached page of the custom printout.",
+      "description": "Sets the output format of the custom printout, or attaches a page to it.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "pp. 1-124–1-125",
       "status": "Documented",
       "warning": "",
-      "notes": "`setting` is `outputFormat` or `userDefinedPages`, as text (p. 1-125).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6075,42 +6374,47 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the roughness characteristic."
         },
         {
           "name": "roughnessParameter",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the roughness parameter. You can use any that the characteristic offers."
         },
         {
           "name": "nominal",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The nominal value."
         },
         {
           "name": "upperValue",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The upper tolerance or the maximum value."
         },
         {
           "name": "lowerValue",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The lower tolerance or the minimum value. You can leave it out."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if there is no error, or a negative number. See the notes."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-108",
       "evidence": "",
       "description": "Sets the nominal value and the upper and lower values of one roughness parameter.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-108)",
+      "citation": "p. 1-108",
       "status": "Documented",
       "warning": "",
-      "notes": "`upperValue` and `lowerValue` are tolerances or limits, depending on the **Max/Min dimension** column of the feature window. Returns 0, or a negative number for an error.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6149,13 +6453,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-109",
       "evidence": "",
-      "description": "Shows the CAD model shaded.",
+      "description": "Shows the displayed CAD model shaded.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-109)",
+      "citation": "p. 1-109",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6169,19 +6475,21 @@
       "arguments": [
         {
           "name": "viewName",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The views to print. Add as many as you need, with commas between them."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-125",
       "evidence": "",
       "description": "Sets which CAD views appear in the printout.",
       "group": "Protocol Access",
       "task": "What the report shows",
-      "citation": "“PCM functions: Custom printout” (p. 1-125)",
+      "citation": "p. 1-125",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6223,13 +6531,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-109",
       "evidence": "",
-      "description": "Shows the CAD model as a wireframe.",
+      "description": "Shows the displayed CAD model as a wireframe.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-109)",
+      "citation": "p. 1-109",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6594,19 +6904,21 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-121",
       "evidence": "",
-      "description": "Runs an executable file while CALYPSO carries on.",
+      "description": "Starts a program or a batch file, and CALYPSO carries on without waiting for it.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-121)",
+      "citation": "p. 1-121",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6620,22 +6932,24 @@
       "arguments": [
         {
           "name": "command",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "An executable command that starts an `.exe` file."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-121",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-121–1-122",
       "evidence": "",
-      "description": "Runs a command and waits for it, while the started application can read CALYPSO data.",
+      "description": "Starts an application that can read CALYPSO data, and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-121)",
+      "citation": "pp. 1-121–1-122",
       "status": "Documented",
       "warning": "",
-      "notes": "Use it between `openSocket` and `closeSocket`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6646,19 +6960,21 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-122",
       "evidence": "",
-      "description": "Runs an executable file, minimized to an icon, and waits until it has finished.",
+      "description": "Runs a program or a batch file, minimized to an icon, and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-122)",
+      "citation": "p. 1-122",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6672,19 +6988,21 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-122",
       "evidence": "",
-      "description": "Runs an executable file in a program window and waits until it has finished.",
+      "description": "Runs a program or a batch file in a program window and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-122)",
+      "citation": "p. 1-122",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6815,14 +7133,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The time as hours, minutes and seconds, such as `\"9:46:28\"`."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-123",
       "evidence": "",
-      "description": "Time of day in hours, minutes, and seconds.",
+      "description": "Gives you the current time of day.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "“PCM functions: System Commands” (p. 1-123)",
+      "citation": "p. 1-123",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6835,33 +7158,53 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The time in seconds, such as `\"35246\"`."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-123",
       "evidence": "",
-      "description": "Time of day, given in seconds.",
+      "description": "Gives you the current time, counted in seconds.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "“PCM functions: System Commands” (p. 1-123)",
+      "citation": "p. 1-123",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s example shows the result as text, `\"35246\"`, and does not say when the count starts (p. 1-123). This page reads it as a count from midnight: 35246 seconds are 9:47:26, and the example for `time` on the same page is `9:46:28`.",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "unzipFile",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "unzipFile(file, [folder])"
+      ],
+      "arguments": [
+        {
+          "name": "file",
+          "type": "String",
+          "text": "The path of the file to unpack."
+        },
+        {
+          "name": "folder",
+          "type": "String",
+          "text": "The folder to unpack into. Left out, a `.zip` file is unpacked into a folder with the same name."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Unpacks a zip file into a folder.",
       "group": "Undocumented functions",
       "task": "Zip files",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -6964,19 +7307,21 @@
       "arguments": [
         {
           "name": "seconds",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How many seconds to pause, such as `10`."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-123",
       "evidence": "",
-      "description": "Stops the measurement plan run for a number of seconds.",
+      "description": "Pauses the measurement plan run for a number of seconds.",
       "group": "System Access",
       "task": "Wait",
-      "citation": "“PCM functions: System Commands” (p. 1-123)",
+      "citation": "p. 1-123",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6985,134 +7330,152 @@
     {
       "name": "waitForFile",
       "calls": [
-        "waitForFile(fileName, [message], [showName], [timeout], [reportText], [checkDirectory])"
+        "waitForFile(fileName)",
+        "waitForFile(fileName, message, showName, timeout, reportText, checkDirectory)"
       ],
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to wait for, with a full or a relative path."
         },
         {
           "name": "message",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The text on the screen while the run waits."
         },
         {
           "name": "showName",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "`1` shows the file name, `0` does not."
         },
         {
           "name": "timeout",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The longest time to wait, in seconds."
         },
         {
           "name": "reportText",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The message in the report when the waiting time is over."
         },
         {
           "name": "checkDirectory",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "`1` checks that the folder exists, `0` does not."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-77",
+      "returns": {
+        "type": "Number",
+        "text": "`0` if the file is there, `1` if the waiting time is over, `2` if the folder does not exist."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-77–1-78",
       "evidence": "",
-      "description": "Stops the run until a file is available, a waiting time is over or the directory proves missing.",
+      "description": "Stops the run until a file is there, a waiting time is over, or the folder proves to be missing.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-77)",
+      "citation": "pp. 1-77–1-78",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual brackets the last five parameters together, as one optional group (p. 1-78). `showName` and `checkDirectory` are 0 for no and 1 for yes; `timeout` is in seconds. Returns 0 when the file is available, 1 when the time is over and 2 when the directory does not exist.",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "writeActualsToFile",
       "calls": [
-        "writeActualsToFile([characteristic], [surfacePoints], [alignment], fileName)"
+        "writeActualsToFile([characteristic], surfacePoints, [alignment], fileName)",
+        "writeActualsToFile([characteristic], fileName)"
       ],
       "arguments": [
         {
           "name": "characteristic",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. If you leave it out, the current characteristic is used."
         },
         {
           "name": "surfacePoints",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` writes surface points, `false` writes stylus center points. If you leave it out, you get stylus center points."
         },
         {
           "name": "alignment",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The alignment to use. You can give it only after `surfacePoints`. If you leave it out, the base alignment is used."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-78",
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` as soon as the file is saved, `false` otherwise."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-78–1-79",
       "evidence": "",
-      "description": "Saves filtered actual values to a file and returns whether that worked.",
+      "description": "Saves the filtered actual values of a characteristic to a file and tells you whether that worked.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-78)",
+      "citation": "pp. 1-78–1-79",
       "status": "Documented",
       "warning": "",
-      "notes": "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. A Curve Form characteristic takes only `characteristic` and `fileName`, and always gives surface points (p. 1-79).",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "writeActualsToVDA",
       "calls": [
-        "writeActualsToVDA([characteristic], [surfacePoints], [alignment], fileName)"
+        "writeActualsToVDA([characteristic], surfacePoints, [alignment], fileName)",
+        "writeActualsToVDA([characteristic], fileName)"
       ],
       "arguments": [
         {
           "name": "characteristic",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. If you leave it out, the current characteristic is used."
         },
         {
           "name": "surfacePoints",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` writes surface points, `false` writes stylus center points. If you leave it out, you get stylus center points."
         },
         {
           "name": "alignment",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The alignment to use. You can give it only after `surfacePoints`. If you leave it out, the base alignment is used."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-79",
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` as soon as the file is saved, `false` otherwise."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-79–1-80",
       "evidence": "",
-      "description": "Saves filtered actual values to a file in VDA format and returns whether that worked.",
+      "description": "Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-79)",
+      "citation": "pp. 1-79–1-80",
       "status": "Documented",
       "warning": "",
-      "notes": "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. One of the manual’s short forms (p. 1-79) puts the comma after `characteristic` outside the brackets, unlike its syntax line.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -7123,22 +7486,24 @@
       "arguments": [
         {
           "name": "bliskName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Any name for the blisk. Use the same one in `writeBliskStartFile`."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-80",
       "evidence": "",
-      "description": "Writes the finish file for BLADE PRO.",
+      "description": "Writes the finish file for BLADE PRO, `bliskfinish.xml`.",
       "group": "File Handling",
       "task": "CT and blade data",
-      "citation": "“PCM functions: File commands” (p. 1-80)",
+      "citation": "p. 1-80",
       "status": "Documented",
       "warning": "",
-      "notes": "The file is `bliskfinish.xml`. Use the same `bliskName` as in `writeBliskStartFile`. For a Turbine Blade element in a loop, call it in the postsettings.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -7149,22 +7514,24 @@
       "arguments": [
         {
           "name": "bliskName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Any name for the blisk. Use the same one in `writeBliskFinishFile`."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-80",
       "evidence": "",
-      "description": "Writes the start file for BLADE PRO.",
+      "description": "Writes the start file for BLADE PRO, `bliskstartup.xml`.",
       "group": "File Handling",
       "task": "CT and blade data",
-      "citation": "“PCM functions: File commands” (p. 1-80)",
+      "citation": "p. 1-80",
       "status": "Documented",
       "warning": "",
-      "notes": "The file is `bliskstartup.xml`. Use the same `bliskName` as in `writeBliskFinishFile`. For a Turbine Blade element in a loop, call it in the presettings.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -7175,88 +7542,93 @@
       "arguments": [
         {
           "name": "characteristic",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve distance characteristic."
         },
         {
           "name": "axis",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The axis that gets the distances: `1` for X, `2` for Y, `3` for Z."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-80",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-80–1-81",
       "evidence": "",
-      "description": "Writes the distances between two curves to a file as the points of a virtual plane.",
+      "description": "Writes the distances of a curve distance characteristic to a file, as the points of a virtual plane.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-80)",
+      "citation": "pp. 1-80–1-81",
       "status": "Documented",
       "warning": "",
-      "notes": "`axis` is 1, 2 or 3 for X, Y or Z.",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "writeDiffCoordSysToFile",
       "calls": [
-        "writeDiffCoordSysToFile([name1], [index1], [actual1], name2, [index2], [actual2], fileName)"
+        "writeDiffCoordSysToFile(name1, [index1], [actual1], name2, [index2], [actual2], fileName)",
+        "writeDiffCoordSysToFile(name2, [index2], [actual2], fileName)"
       ],
       "arguments": [
         {
           "name": "name1",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The name of the first coordinate system. If you leave it out, the base alignment is used."
         },
         {
           "name": "index1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the first coordinate system. You can give it only with `name1`. If you leave it out, you get the current one."
         },
         {
           "name": "actual1",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` uses the actual system, `false` the nominal one. You can give it only with `name1`. If you leave it out, it is `true`."
         },
         {
           "name": "name2",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The name of the second coordinate system."
         },
         {
           "name": "index2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the second coordinate system. If you leave it out, you get the current one."
         },
         {
           "name": "actual2",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` uses the actual system, `false` the nominal one. If you leave it out, it is `true`."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write. A relative path starts at the measurement plan's folder for actual values."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-81",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-81–1-82",
       "evidence": "",
       "description": "Writes the difference matrix of two coordinate systems to a file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-81)",
+      "citation": "pp. 1-81–1-82",
       "status": "Documented",
       "warning": "",
-      "notes": "`index1` and `actual1` can only follow `name1`; without `name1`, the base alignment is used. An index is the loop index, by default the current one. `actual1` and `actual2` are `true` (the default) for the actual system and `false` for the nominal one. The manual’s table prints `actual1` as `Actual` (p. 1-82).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -7267,27 +7639,29 @@
       "arguments": [
         {
           "name": "pointCloud",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The name of a point set or a graphic point set. If you leave it out, the current feature is used."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-82",
       "evidence": "",
-      "description": "Saves a point cloud to a session file.",
+      "description": "Saves the points of a point cloud to a session file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-82)",
+      "citation": "p. 1-82",
       "status": "Documented",
       "warning": "",
-      "notes": "Without `pointCloud`, the current feature is used, which only makes sense in the postsettings of a point cloud.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -7298,43 +7672,60 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write, with or without a path. With no arguments at all, you get `userattributes.txt` in the measurement plan's folder."
         },
         {
           "name": "attribute",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "An attribute to write. Add as many as you need. With no arguments at all, you get all of them."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-82",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-82–1-83",
       "evidence": "",
-      "description": "Writes characteristic attributes with their values to a tab-separated text file.",
+      "description": "Writes characteristic attributes and their values to a text file with tabs between the columns.",
       "group": "File Handling",
       "task": "Characteristic attributes",
-      "citation": "“PCM functions: File commands” (p. 1-82)",
+      "citation": "pp. 1-82–1-83",
       "status": "Documented",
       "warning": "",
-      "notes": "With no parameters, it writes all attributes to `userattributes.txt` in the measurement plan directory. The manual describes `attribute` only after a `fileName`, although its syntax line brackets the two separately (p. 1-82).",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "zipDir",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "zipDir(folder, [file])"
+      ],
+      "arguments": [
+        {
+          "name": "folder",
+          "type": "String",
+          "text": "The path of the folder to pack."
+        },
+        {
+          "name": "file",
+          "type": "String",
+          "text": "The zip file to make, with any ending. Left out, you get a `.zip` file with the name of the folder."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Packs a folder into a zip file.",
       "group": "Undocumented functions",
       "task": "Zip files",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []

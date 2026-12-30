@@ -21,99 +21,21 @@
 # Functions: the list
 
 # Functions: Mathematical Functions
-docs/reference/functions/bitAnd.md
-docs/reference/functions/bitOr.md
-docs/reference/functions/bitXor.md
 
 # Functions: String Handling
 
 # Functions: Input / Output
-docs/reference/functions/inquire.md
 
 # Functions: File Handling
-docs/reference/functions/exportPoints.md
-docs/reference/functions/generateTableColumn.md
-docs/reference/functions/readCTFile.md
-docs/reference/functions/readUserAttributes.md
-docs/reference/functions/saveViewToFile.md
-docs/reference/functions/waitForFile.md
-docs/reference/functions/writeActualsToFile.md
-docs/reference/functions/writeActualsToVDA.md
-docs/reference/functions/writeBliskFinishFile.md
-docs/reference/functions/writeBliskStartFile.md
-docs/reference/functions/writeCurveDistanceAsPlaneToFile.md
-docs/reference/functions/writeDiffCoordSysToFile.md
-docs/reference/functions/writePointsCloudToFile.md
-docs/reference/functions/writeUserAttributes.md
 
 # Functions: Measurement Functions
-docs/reference/functions/defineRecheckPartNumber.md
-docs/reference/functions/differenceSystem.md
-docs/reference/functions/getCFAttribute.md
-docs/reference/functions/getCFGroupname.md
-docs/reference/functions/getCFGroupname2.md
-docs/reference/functions/getCornerPointFromCAD.md
-docs/reference/functions/getFunctionObjectName.md
-docs/reference/functions/getRecheckMode.md
-docs/reference/functions/measuringForce.md
-docs/reference/functions/outputMultiQdas.md
-docs/reference/functions/setCFAttribute.md
-docs/reference/functions/setElementStrategy.md
-docs/reference/functions/setFilter.md
-docs/reference/functions/setGeometryInnerOuter.md
-docs/reference/functions/setInspectionStrategy.md
-docs/reference/functions/setMissingBore.md
-docs/reference/functions/setOutlier.md
-docs/reference/functions/setRoughnessValue.md
 
 # Functions: CMM Access
 
 # Functions: System Access
-docs/reference/functions/actCalypsoWindowName.md
-docs/reference/functions/closeSocket.md
-docs/reference/functions/expandCalypso.md
-docs/reference/functions/facsIsActive.md
-docs/reference/functions/language.md
-docs/reference/functions/millisecondClockValue.md
-docs/reference/functions/openSocket.md
-docs/reference/functions/systemCall.md
-docs/reference/functions/systemCallForResultAccess.md
-docs/reference/functions/systemCallIcon.md
-docs/reference/functions/systemCallWithWait.md
-docs/reference/functions/time.md
-docs/reference/functions/timeInSeconds.md
-docs/reference/functions/wait.md
 
 # Functions: Protocol Access
-docs/reference/functions/defineProtocol.md
-docs/reference/functions/getRecHdForFil.md
-docs/reference/functions/getRecordHeadM.md
-docs/reference/functions/presentationOff.md
-docs/reference/functions/presentationOn.md
-docs/reference/functions/setElementsForProtocol.md
-docs/reference/functions/setProtocolOutput.md
-docs/reference/functions/setProtocolSetting.md
-docs/reference/functions/setViewsForProtocol.md
 
 # Functions: CAD
-docs/reference/functions/loadCADFile.md
-docs/reference/functions/setShaded.md
-docs/reference/functions/setWireframe.md
 
 # Functions: Undocumented functions
-docs/reference/functions/changeStylusNo.md
-docs/reference/functions/changeStylusSystem.md
-docs/reference/functions/cmmosCommand.md
-docs/reference/functions/convert.md
-docs/reference/functions/executeCode.md
-docs/reference/functions/executeWS.md
-docs/reference/functions/getRackPorts.md
-docs/reference/functions/rotateAbsolute.md
-docs/reference/functions/rotateReference.md
-docs/reference/functions/rotateWithDriveFree.md
-docs/reference/functions/setCoordSysVisible.md
-docs/reference/functions/setFit.md
-docs/reference/functions/setNewGeoStatToActualProbe.md
-docs/reference/functions/setNewRadiusToActualProbe.md
-docs/reference/functions/unzipFile.md
-docs/reference/functions/zipDir.md
