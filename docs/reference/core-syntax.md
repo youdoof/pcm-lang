@@ -1,155 +1,315 @@
 # Core syntax
 
-## Comments and whitespace
+A PCM script is a list of lines that CALYPSO runs from top to bottom. This page shows how to write one line so that CALYPSO reads it the way you meant it.
 
-**Documented:** Start a comment with `//`. Put it on its own line or after code; everything from `//` to the end of that line is ignored. See the CALYPSO 2021 PCM manual, “PCM syntax” (p. 1-60).
+| You want to | Go to |
+| --- | --- |
+| Leave a note in the script | [Comments](#comments) |
+| Know where a space matters | [Spaces and empty lines](#spaces-and-empty-lines) |
+| Choose a name that works | [Names](#names) |
+| Write a number, a *String* or a yes/no value | [Kinds of values](#kinds-of-values) |
+| Calculate, compare or combine conditions | [Operators](#operators) |
+| Use a ready-made function | [Calling functions](#calling-functions) |
+| Turn a *Number* into readable characters | [Numbers as Strings](#numbers-as-strings) |
 
-**Observed in CALYPSO:** a script skipped empty lines, a line of only spaces and tabs, and comment-only lines. Spaces and tabs at the start of a line changed nothing in nested `for`, `if` and `selectCase` blocks, and neither did spaces and tabs at the end of an assignment, an `if` line and an `endif` line (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-23). That the same holds for every other statement is unverified (not verified on an installed 2021 build). Use one simple statement per line. The manual's rule that `//` starts a comment states no exception for quotes, so the reference treats the first `//` as a comment even inside double quotes: `label = "A//B"` loses the rest of the line. **Observed in CALYPSO:** that assignment warned `Second exclamation mark missed at: A`, the build's wording for a missing closing quote, and `label` held empty text: the cut left the unclosed literal `"A`, and an unclosed literal loses its last character, as `"Trial plate` gave `Trial plat` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). Ordinary spaces inside a quoted string are part of the value (not verified on an installed 2021 build).
+The names `foo`, `bar` and `baz` in the examples are old programmers' placeholders. They mean nothing, and you can use any other name. Where they come from is worth looking up. `display` shows a value in a window, and the comment beside it says what you get.
 
-**Documented:** the manual says blanks are not permitted in names and formulas (“PCM syntax,” p. 1-60). It then shows spaced assignments in “Variables in PCM” (p. 1-60) — an internal contradiction in the manual itself. Keep names together and keep operators like `<=` intact.
+## Comments
 
-Put a space on each side of the assignment `=`, and on each side of an arithmetic or comparison operator between two operands, as in `probe_offset = 7 + 2`. This is for readability; CALYPSO does not require it. **Observed in CALYPSO:** assignments and expressions written with these spaces gave the same results as the same ones written without them (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-23).
+A comment is a note for people. CALYPSO skips it.
 
-In a few places a space changes the result, so leave it out there. **Observed in CALYPSO:** each of these gave a different result with the spaces than without them (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-23):
+```pcm
+// This whole line is a comment
+foo = 5  // so is this part
+display(foo)  // 5
+```
 
-| With the spaces | What happened | Write instead |
+**Documented:** (2021 manual, p. 1-60) Everything from `//` to the end of the line is ignored.
+
+A `//` counts inside quotes too, so keep it out of a *String*. Join two pieces instead:
+
+<!-- docscheck-expect: 2: error [unterminated-string] -->
+
+```pcm
+// Wrong: the line ends at the //
+foo = "A//B"
+
+// Right
+foo = "A/" + "/B"
+```
+
+**Observed in CALYPSO:** `"A//B"` gave an empty *String*, with a warning about a missing quotation mark. ([record](/docs/evidence/core-syntax.md#a--inside-quotes))
+
+## Spaces and empty lines
+
+Spaces make a script easier to read, and in most places they change nothing. Put one on each side of `=` and of an operator such as `+`, and write one statement on each line.
+
+**Observed in CALYPSO:** These changed nothing. ([record](/docs/evidence/core-syntax.md#spaces-that-change-nothing))
+
+- Empty lines, and lines with only a comment.
+- Spaces or tabs at the start of a line in an `if`, `for` or `selectCase` block. Use them to indent it.
+- Spaces or tabs at the end of an assignment, an `if` or `endif` line, a comment or an empty line.
+- One space on each side of `=` in an assignment, or of an operator such as `+` or `<` in an assignment or an `if` condition.
+
+**Observed in CALYPSO:** Here a space or a tab did change the result. ([record](/docs/evidence/core-syntax.md#spaces-that-change-the-result))
+
+| You write | What happened | Write instead |
 | --- | --- | --- |
-| `case n + 1` | The case did not match a value equal to `n + 1`. | `case n+1` |
-| `for i = -1 to 1` | The loop never ran. | `for i=-1 to 1` |
-| `( 1e-5 )` | The value was `-4`. | `(1e-5)` |
+| `case foo + 1` | The case did not match a value equal to `foo + 1`. CALYPSO warned `'case  foo + 1' has been used incorrectly.` | `case foo+1` |
+| `for foo = -1 to 1` | The loop never ran. | `for foo=-1 to 1` |
+| `( not false)` | The result was `9999`. | `(not false)` |
+| A tab before or after `and` | The result was `9999`, after a warning that a parameter with the name `foo and bar` is not defined. | A space on each side |
+| `( 1e-5 )` | The result was `-4`. | `0.00001` |
+| `( .5 )` | The result was `9999`. | `0.5` |
 
-The formatter guide has the full list, under [What it never touches](../fmt.md#what-it-never-touches).
+[`pcm-fmt`](/docs/fmt.md) sets the spaces for you and leaves the places alone where they matter.
+
+- **Documented:** The manual says that names and formulas must not contain blanks (2021 manual, p. 1-60). Its own examples on the same page have blanks around `=`.
+- **Not verified:** Whether a formula box accepts spaces. The runs above were scripts. Leave spaces out there.
 
 ## Names
 
-**Documented:** A parameter name cannot start with a digit, and names are case-sensitive. The naming rule excludes spaces, even though some manual examples contain them. For new names, start with a letter and stick to letters, digits, and underscores, as in `offset`, `Offset2`, and `probe_offset`. See the CALYPSO 2021 PCM manual, “What are variables and parameters in PCM?” (p. 1-10) and “PCM syntax” (p. 1-60).
+You choose the names of your [parameters](/docs/reference/parameters.md). CALYPSO fixes the names of functions and of words such as `if`.
 
-A name must be referenced with the same capitalization used to define it. The manual's naming rule excludes spaces and a leading digit, so `2offset = 12` and `probe offset = 12` are not valid parameter names. **Observed in CALYPSO:** an assignment to a target that is not one valid parameter name — digit-leading with a space, as in `5 rate=rate*10` — warned on every execution of the statement, showed the evaluated right-hand value beside the rejected name, and assigned nothing, so a later read of that target warned that the parameter was undefined and returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). Whether the two forms above draw the same warning is unverified (not verified on an installed 2021 build). See [Common mistakes](parameters.md#common-mistakes) for the per-case diagnostics.
+<!-- docscheck-expect: 2: error [digit-led-target] -->
+<!-- docscheck-expect: 3: error [two-name-target] -->
 
-## Literals and built-in values
+```pcm
+// Wrong: starts with a digit, has a space in it
+2foo = 12
+foo bar = 12
 
-**Documented:** Write values in these forms. See the CALYPSO 2021 PCM manual, “What are variables and parameters in PCM?” (pp. 1-10–1-11) and “PCM syntax” and “Variables in PCM” (p. 1-60).
+// Right
+foo2 = 12
+foo_bar = 12
+```
 
-| Value | Examples | How to write it |
+**Documented:** (2021 manual, pp. 1-10 and 1-60)
+
+- Use letters and digits. The first character must not be a digit.
+- Do not use spaces. Some names in the manual's examples have them anyway. Do not copy those.
+- Capitals count: `foo` and `Foo` are two different names. The same goes for functions and for words such as `if`.
+
+An underscore `_` is safe: the manual uses it in `radius_1`. For what you see after a wrong name, go to [What goes wrong](/docs/reference/parameters.md#what-goes-wrong) on the Parameters page.
+
+## Kinds of values
+
+Every value is of one kind, and the way you write it decides which.
+
+**Documented:** (2021 manual, pp. 1-10–1-11 and 1-60)
+
+| Kind | Example | How to write it |
 | --- | --- | --- |
-| Number | `42`, `2.5`, `-0.125` | Use a period as the decimal separator. |
-| String | `"Trial plate"`, `"A7"` | Enclose text in straight double quotes. A bare name such as `A7` refers to a parameter instead. |
-| Boolean | `true`, `false` | Use the unquoted built-in values. Quoted `"true"` is text. |
+| *Number* | `42`, `2.5`, `-0.125` | With a decimal point, never a comma. |
+| *String* | `"Circle"`, `"A7"` | Characters between straight double quotes. Without quotes, `A7` is the name of a parameter. |
+| *Boolean* | `true`, `false` | Without quotes. `"true"` is a *String*. |
+| *List* | `list(3, 8, 5)` | With [`list`](/docs/reference/functions/list.md). It holds several values. |
+| Point | `point(10, 20, 5, 0, 0, 1)` | With [`point`](/docs/reference/functions/point.md). |
+| Vector | `vector(10, 12, 0)` | With [`vector`](/docs/reference/functions/vector.md). |
 
-**Documented:** Points, vectors, and lists are values too. Construct them with calls such as `point(1,2,3,0,0,1)`, `vector(1,2,3)`, and `list("A","B")`. See the CALYPSO 2021 PCM manual, “Generating functions” (pp. 1-64–1-65) and “PCM functions: Input and output” (`list`, p. 1-70).
+A *Boolean* is the answer to a yes/no question. You get one when you [compare](#compare) two values, and you need one after `if` and `until`.
 
-**Observed in CALYPSO:** doubling a quote includes it in a string — `"Plate ""A"""` represents `Plate "A"`. A literal with doubled quotes around an inner word reached the script's value with the inner quotes intact (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+### `true`, `false` and `pi`
 
-**Observed in CALYPSO:** `pi` is a built-in value too: a read of `pi` gave the number π (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). An ordinary parameter of the same name takes its place; see [Looking up a parameter](parameters.md#looking-up-a-parameter). [Built-in values](keywords.md#built-in-values) lists all three.
+CALYPSO knows these three without your help. Write them in small letters.
 
-### Common literal mistakes
+**Observed in CALYPSO:** `pi` gives the number π, without quotes and without parentheses. `TRUE` also gave `true`. After `PI = 4`, `PI` gave 4 and `pi` still gave π, so do not use any of the three as a name. ([record](/docs/evidence/core-syntax.md#pi-and-true-in-capitals))
 
-These outcomes apply to standalone expression selections evaluated with PCM editor **Compute** in an idle measurement plan, and every outcome in the table is unverified (not verified on an installed 2021 build); the exact dialog wording is likewise unconfirmed.
+### A quotation mark in a String
 
-| Input | What to expect | Use instead |
+Write it twice, or use [`qm()`](/docs/reference/functions/qm.md).
+
+```pcm
+display("say ""foo""")  // say "foo"
+```
+
+**Observed in CALYPSO:** Two quotation marks inside a *String* gave one. An apostrophe, as in `"it's fine"`, needs nothing. ([record](/docs/evidence/core-syntax.md#quotation-marks-inside-a-string))
+
+### Mistakes in a value
+
+**Observed in CALYPSO:** The warnings for a missing quotation mark call it an exclamation mark. ([record](/docs/evidence/core-syntax.md#mistakes-in-a-value))
+
+| You write | What you see | What `foo` holds |
 | --- | --- | --- |
-| `12,5` | CALYPSO warns about a comma in the number and displays `nil` (no value). | `12.5` |
-| `"Trial plate` | CALYPSO warns about the missing closing quote, then displays a string with the last character missing: `Trial plat`. | `"Trial plate"` |
+| `foo = 12,5` | `The number 12,5 contains a comma instead of a decimal point` | Nothing. Reading it warns and gives `9999`. |
+| `foo = "Trial plate` | `Second exclamation mark missed at:  Trial plate`, twice | `Trial plat`. The last character is gone. |
+| `foo = "` | See below | `9999` |
+| A single `"` too many in the middle of a *String* | See below | The *String*, with the extra `"` in it. |
 
-**Observed in CALYPSO:** a line carrying an odd number of double quotes — a stray quote inside a larger expression — drew a warning dialog that located the problem at the end of the line, and the script continued past the line (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The unclosed-literal row above — its warning text and the missing last character — stays unverified (not verified on an installed 2021 build); the observation did not test a literal left unclosed at the end of a line.
+The script goes on after each of these, with the wrong value. Fix the line and run it again.
 
-**Observed in CALYPSO:** two literal mistakes, each assigned to a name and read back on a later line (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). An assignment of `12,5` warned `The number 12,5 contains a comma instead of a decimal point` and left its target undefined: the later read warned that the parameter is not defined and returned `9999`, not empty text. An assignment of a lone opening quote, `name = "`, warned that the closing quote is missing at the end of the line, then raised an internal error, and the target read `9999` with no undefined-name warning. The comma row above describes a standalone selection, which that run did not test.
+**Not verified:** Whether the last two lines cause the warning `Second exclamation mark missed at:  [End of Line]`. It came up once in each of the two test scripts, and once with an internal error after it, but neither window names a line.
 
-Try the [core syntax example](../../examples/core-syntax.md) to see how a comment, a blank line, spaces, an indented block, and a quoted string fit into a script.
+## Operators
 
-## Expressions and function calls
+An operator is a sign or a word that makes a new value out of the values beside it.
 
-An expression produces a value. For example, `2+3*4` produces a number and `2<3` produces a Boolean. Use an expression on the right side of an assignment, as a function argument, or as a measurement-plan formula.
+### Calculate
 
-To try the examples from here to the end of the page in ZEISS CALYPSO 2021, select **one expression at a time** in the PCM editor of an idle scratch measurement plan and choose **Compute**. These examples need no parameters, features, or prior measurements. See the CALYPSO 2021 PCM manual, “Testing a PCM expression” (p. 1-25). Unless a statement is marked **Documented** or **Observed in CALYPSO**, the results below are unverified (not verified on an installed 2021 build).
+**Documented:** (2021 manual, pp. 1-61 and 1-65)
 
-## Operator precedence and parentheses
-
-**Documented:** PCM multiplies and divides before adding and subtracting. `**` means power. See the CALYPSO 2021 PCM manual, “PCM syntax” (p. 1-60) and “Arithmetic and comparative operators in PCM” (p. 1-61). “Logical operators” (pp. 1-62–1-63) shows `and`, `or`, and `not` with parenthesized expressions.
-
-Parentheses make a group evaluate as one operand. The model below applies `not` to the following operand, then reduces the binary operators in this order:
-
-1. Powers (`**`).
-2. Multiplication and division (`*`, `/`).
-3. Addition, subtraction, comparisons, and `and` and `or` (`+`, `-`, `<`, `>`, `<>`, `==`, `>=`, `<=`, `and`, `or`).
-
-Within each group of operators above, the model works from left to right, including chains of powers and mixtures of `and` and `or`. The multiplication-before-addition rule is the documented part above. **Observed in CALYPSO:** assignments that read the result back matched the tiering and the left-to-right rule (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). `2**3**2` stored `64`, and `true or false and false` stored `false`. `1 == 1 or 2 == 3` stored `false`, where comparing each side first gives `true`. `1 > 0 + 1` stored `9999` after an internal error dialog, as adding `1` to the truth value of `1 > 0` would, while `0 + 1 > 0` stored `true`. `-2**2` stored `-4`.
-
-The values in the table below follow that model. The `2**3**2` and `true or false and false` rows are observed as above; the others are unverified (not verified on an installed 2021 build).
-
-| Expression | Value | How it groups |
-| --- | --- | --- |
-| `2+3*4` | `14` | Multiplication first. |
-| `(2+3)*4` | `20` | Addition inside parentheses first. |
-| `2**3**2` | `64` | Grouped as `(2**3)**2`. |
-| `2**(3**2)` | `512` | The inner power is the exponent. |
-| `2**-3` | `-2` | PCM treats the missing operand before `-` as zero: `(2**0)-3`. |
-| `2**(-3)` | `0.125` | The parentheses make `-3` the exponent. |
-| `true or false and false` | `false` | Grouped as `(true or false) and false`. |
-| `true or (false and false)` | `true` | The parentheses make `and` apply first. |
-
-Write a negative exponent in parentheses, as in `2**(-3)`. When mixing arithmetic and comparisons, group the arithmetic on each side, as in `(2+1)<(3+1)`. In compound conditions, group each comparison and use `not (2<3)` to negate a whole comparison. `and` and `or` evaluate both operands; they do not skip the right operand when the left Boolean already determines the result (not verified on an installed 2021 build). They also do not check that an operand is a truth value. **Observed in CALYPSO:** `5 or 3` stored `7`, and `true and 5` stored `5`, both without a dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). Keep their operands Boolean.
-
-Use `==` for equality in formulas and conditions; `=` marks assignment. The manual’s “Logical operators” examples (p. 1-63) sometimes show `=` inside a comparison, but the comparison table (p. 1-61) specifies `==`. The editor routes **Compute** selections containing `=` (including `==`) through script execution, so a bare equality test is not suitable for the expression-display check above (not verified on an installed 2021 build).
-
-**Observed in CALYPSO:** assignments read back with `text()` showed how comparisons treat kinds and case (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). Text does not equal a number with the same digits: `"5" == 5` stored `false`, with no dialog. Ordering two texts ignores case: `"a" < "B"` stored `true`. That an exact `case` value matches through the same equality, so a text test never matches a number written as a case value, is unverified (not verified on an installed 2021 build).
-
-## Calling a function
-
-**Documented:** Put parentheses after the function name and separate arguments with commas: `mod(17,5)`. Some commands take no arguments; keep the empty parentheses `()`. Use each function’s documented spelling and signature. For example, `sin` takes an angle in degrees; `sinRad` takes radians. See the CALYPSO 2021 PCM manual, “PCM syntax” (p. 1-60), “Trigonometric Functions” (p. 1-62), and “Other functions” (pp. 1-63–1-64).
-
-Arguments are expressions. PCM evaluates them from left to right before looking up and calling the function. A comma inside a nested call belongs to that call. For example, in `mod(mod(17,5)+1,2*2)`, the two outer arguments evaluate to `3` and `4`, so the outer `mod` returns `3` (not verified on an installed 2021 build).
-
-Function names are matched by exact case. `sin(0)` resolves and returns zero; `SIN(0)` fails name lookup. A recognized name can still fail if its arguments are missing or of the wrong type. Supply the documented arguments even if an extra one appears to work: `sin(0,90)` evaluates both arguments and uses only the first, so it also returns zero. That it evaluates the second argument is unverified (not verified on an installed 2021 build).
-
-**Observed in CALYPSO:** `sin(0)` and `sin (0)` returned `0`, and `SIN(0)` warned `Function: SIN not defined` and left its target undefined. Some surplus and missing arguments go unreported: `sin(0,90)` and `mod(7)` returned `0` and `sign(2,3)` returned `2`, all without a dialog. For an unknown name, the arguments ran before the lookup: `nosuch(addToFile(...))` wrote its line and then warned `Function: nosuch not defined` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
-
-### Call and expression mistakes
-
-These outcomes apply to single expressions selected with PCM editor **Compute** in an idle scratch measurement plan. Every outcome in the table is unverified (not verified on an installed 2021 build), and the diagnostic wording is likewise unconfirmed.
-
-| Input | What happens | Diagnostic | Displayed result |
+| Operator | What it gives | Example | Result |
 | --- | --- | --- | --- |
-| `SIN(0)` | The function name is not found. | Undefined-function warning. | `nil` (no value). |
-| `sin()` | `sin` is found, but the required angle is missing. | Internal evaluation error. | `9999` (error fallback). |
-| `sin("zero")` | `sin` is found, but the argument is text rather than a number. | Internal evaluation error. | `9999` (error fallback). |
-| `sin(0` | The closing parenthesis is missing, so the call is not evaluated. | Missing-closing-parenthesis warning. | `nil` (no value). |
+| `+` | The sum | `7 + 2` | 9 |
+| `-` | The difference | `7 - 2` | 5 |
+| `*` | The product | `7 * 2` | 14 |
+| `/` | The quotient | `7 / 2` | 3.5 |
+| `**` | The power | `7 ** 2` | 49 |
+| `+` between *Strings* | Both *Strings* as one | `"foo" + "bar"` | `foobar` |
 
-**Observed in CALYPSO:** a run assigned failing calls to names and read the names back (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). A caught error replaces the value of the whole expression, not only the failing call: `1+sin()` gave `9999`, not `10000`, after an internal-error dialog. A call to an unknown name, `nosuch(1)`, left its target undefined, so the later read warned that the parameter is not defined and returned `9999`; it never held empty text. The table's selections themselves were not tested.
+**Observed in CALYPSO:** `"5" + 1` gave `51`, because `+` joined instead of adding. Turn a *String* into a *Number* with [`val`](/docs/reference/functions/val.md) before you calculate with it. ([record](/docs/evidence/core-syntax.md#a-string-in-a-calculation))
 
-## Rounding, truncation, and remainders
+### Compare
 
-What these functions do with ties, negative values and signs stands on their own pages:
+A comparison gives a *Boolean*, `true` or `false`.
 
-- [`round`](functions/round.md) rounds to a number of places.
-- [`int`](functions/int.md) gives the whole-number part.
-- [`mod`](functions/mod.md) gives the remainder.
-- [`arctan2`](functions/arctan2.md) gives the arc tangent of a quotient.
+**Documented:** (2021 manual, p. 1-61) In the examples, `foo` is 5.
 
-## String functions: `inStr`, `val`, and `qm`
+| Operator | Is true when | Example | Result |
+| --- | --- | --- | --- |
+| `==` | Both sides are equal | `foo == 5` | `true` |
+| `<>` | The sides differ | `foo <> 5` | `false` |
+| `<` | The left side is smaller | `foo < 8` | `true` |
+| `>` | The left side is larger | `foo > 8` | `false` |
+| `<=` | The left side is smaller or equal | `foo <= 5` | `true` |
+| `>=` | The left side is larger or equal | `foo >= 8` | `false` |
 
-How each of these behaves stands on its own page:
+Two equals signs compare. One equals sign stores a value.
 
-- [`inStr`](functions/inStr.md) finds one text in another.
-- [`val`](functions/val.md) turns text into a number.
-- [`qm`](functions/qm.md) gives a double quotation mark.
+<!-- docscheck-expect: 4: error [single-equals-in-condition] -->
 
-## Defining a function in a script
+```pcm
+foo = 5
 
-**Documented:** a script can define its own function between `defineFunctionStart(FunctionName)` and `defineFunctionEnd(ReturnValue)` and call it with `executeFunctionNamed(function name)`. The manual’s example defines `SUM` with the body `C=A+B` and the end value `C`, then reads `ERG=executeFunctionNamed("SUM")` as `18`. See the CALYPSO 2021 PCM manual, “PCM functions: Measurement-specific and measurement plan-specific functions” (`defineFunctionStart` and `defineFunctionEnd`, pp. 1-85–1-87; `executeFunctionNamed`, pp. 1-86–1-87). The [list of functions](functions/#measurement-functions) gives their call forms.
+// Wrong
+if foo = 5 then
+    display("bar")
+endif
 
-**Observed in CALYPSO:** the call returned the end-value parameter’s value: with the body `FN_TMP=21*2` and the end value `FN_TMP`, `executeFunctionNamed("FN_A")` returned `42`. The namespace is shared in both directions: after the call, reading `FN_TMP` in the caller returned `42` with no undefined warning, and with `PRESET=5` assigned before the call, a body `FN_OUT=PRESET+PRESET` returned `10`. A later definition replaced the earlier one: after redefining `FN_A` with the body `FN_TMP=100` and computing again, the call returned `100` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+// Right
+if foo == 5 then
+    display("bar")
+endif
+```
 
-## How computed values display
+- **Observed in CALYPSO:** With a single `=`, neither the lines after `if` nor those after `else` ran, and CALYPSO warned that the condition `does not supply a boolean value`. The reverse is silent: `foo == 2` on a line of its own does not change `foo`, and nothing warns you. ([record](/docs/evidence/core-syntax.md#one-equals-sign-and-two))
+- **Documented:** Some of the manual's examples compare with a single `=` (2021 manual, p. 1-63). Its table of operators has `==` (p. 1-61).
+- **Observed in CALYPSO:** A *String* and a *Number* are not equal, even with the same digits: `"5" == 5` gave `false`. `"a" < "B"` gave `true`, so the small letter came before the capital one. ([record](/docs/evidence/core-syntax.md#comparing-strings))
+- **Known from use:** `==` and `<>` also compare two *Booleans*.
 
-The manual’s quick reference documents no display rules for how computed values appear. These observations record only what the PCM editor displayed; they make no claim about how CALYPSO stores or computes the values. The [list of functions](functions/) describes each function named here.
+### Combine conditions
 
-**Observed in CALYPSO** (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08):
+These three work on *Booleans*. Put each condition in parentheses.
 
-- Several non-integer results displayed with a trailing `d`: [`val("12.5")`](functions/val.md) displayed `12.5d` and [`round(35.335,2)`](functions/round.md) displayed `35.34d`.
-- Whole-number results of some calls displayed with a decimal point and the trailing `d`: `4.0d`, `0.0d`, `15.0d`, `180.0d`, and `-45.0d`.
-- Other whole-number results stayed bare: `format(42)` displayed `42`, and integer results such as [`mod(22,8)`](functions/mod.md) displayed `6`.
-- One exact fraction displayed as a ratio: `angle(1,30,0)` displayed `(3 / 2)` rather than a decimal.
-- A long decimal displayed thirteen decimal places: `rad(180)` displayed `3.1415926535898d`.
+**Documented:** (2021 manual, pp. 1-62–1-63) In the examples, `foo` is 5.
 
-**Observed in CALYPSO:** a division of two whole numbers displayed as a decimal, not a ratio: `7/2` selected alone displayed `3.500000` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The ratio is exact inside an expression: `7/2*2` stored `7`.
+| Operator | Is true when | Example | Result |
+| --- | --- | --- | --- |
+| `and` | Both sides are true | `(foo > 1) and (foo > 8)` | `false` |
+| `or` | At least one side is true | `(foo > 1) or (foo > 8)` | `true` |
+| `not` | The condition after it is false | `not (foo > 8)` | `true` |
+
+- **Observed in CALYPSO:** `and` and `or` also give a result when a side is not a *Boolean*, and it is of no use to you: `5 or 3` gave `7`, and `true and 5` gave `5`. ([record](/docs/evidence/core-syntax.md#and-and-or-with-numbers))
+- **Not verified:** Whether `and` and `or` work out both sides even when the first one already decides the result. If the second side only makes sense when the first is true, use two `if` blocks, one inside the other.
+
+### Which operator goes first
+
+Put parentheses around each part that belongs together. Then the order below does not matter to you, or to the next person who reads the script.
+
+```pcm
+display(2 + 3 * 4)  // 14
+display((2 + 3) * 4)  // 20
+```
+
+**Documented:** `*` and `/` come before `+` and `-` (2021 manual, p. 1-60).
+
+**Observed in CALYPSO:** Without parentheses, these gave the results in the table. Do not count on CALYPSO to compare first and combine later. ([record](/docs/evidence/core-syntax.md#which-operator-goes-first))
+
+| You write | Result | A reading that fits |
+| --- | --- | --- |
+| `2**3**2` | `64` | `(2**3)**2` |
+| `-2**2` | `-4` | `-(2**2)` |
+| `true or false and false` | `false` | `(true or false) and false` |
+| `1 == 1 or 2 == 3` | `false` | `((1 == 1) or 2) == 3` |
+| `0 + 1 > 0` | `true` | `(0 + 1) > 0` |
+| `1 > 0 + 1` | `9999` | `(1 > 0) + 1`, a sum with a *Boolean* |
+
+**Not verified:** The order itself. All these results fit one order: first `**`, then `*` and `/`, then everything else from left to right, with comparisons, `and` and `or` among "everything else". Other mixes may differ.
+
+### Mistakes with operators
+
+**Observed in CALYPSO:** These give a wrong value, and the script goes on. ([record](/docs/evidence/core-syntax.md#mistakes-with-operators))
+
+| You write | What you get | Write instead |
+| --- | --- | --- |
+| `2 * -1` | `19997` | `2 * (-1)` |
+| `.5 + 1` | `10000` | `0.5 + 1` |
+| `1e-5 + 1` | `-3` | `0.00001 + 1` |
+| `true and not false` | `9999` | `true and (not false)` |
+| `not 1 > 2` | `9999` | `not (1 > 2)` |
+| `(1>0)and(2>0)` | `Second bracket missed at:  (2>0` and `9999` | `(1 > 0) and (2 > 0)` |
+| `1/0` | An internal error about a zero denominator, and `9999` | Check that the divisor is not 0 first. |
+
+**Not verified:** Which of the other lines cause a warning or an internal error. The test script showed several, among them `Parameter:  is not defined.` with no name in it, but those windows do not name a line.
+
+**Linter-only:** `pcm-lint` reports a [sign after an operator](/docs/lint.md#sign-after-an-operator-error), a [number such as `.5` or `1e-5` in a calculation](/docs/lint.md#number-spelling-inside-an-expression-error), a misplaced [`not`](/docs/lint.md#not-after-an-operator-error) and a [glued `and` or `or`](/docs/lint.md#logical-word-glued-on-its-left-error) before you run the script.
+
+## Calling functions
+
+A function does a job for you, such as rounding a number. To call it, write its name and then its **arguments**, the values it works with, in parentheses.
+
+```pcm
+foo = mod(17, 5)
+display(foo)  // 2
+display(max(foo, 1 + 6))  // 7
+```
+
+**Documented:** (2021 manual, p. 1-60)
+
+- Put commas between the arguments.
+- Capitals count, so copy the name as the [list of functions](/docs/reference/functions/) shows it.
+- Keep the parentheses when there is nothing to put in them, as in `getActual()`.
+
+**Observed in CALYPSO:** An argument can hold other calls and an operator, as in `text(qm() == chr(34))`. A space before the parenthesis, as in `sin (0)`, changes nothing. ([record](/docs/evidence/core-syntax.md#calls-that-work))
+
+### Mistakes in a call
+
+If CALYPSO cannot work out a value, you often get `9999` in its place. When you see a `9999` that you did not expect, look for the first warning, not the last one.
+
+**Observed in CALYPSO:** What you get from `foo = …` with a mistake in the call. ([record](/docs/evidence/core-syntax.md#mistakes-in-a-call))
+
+| You write | What happens | Cause |
+| --- | --- | --- |
+| `foo = SIN(0)` | `Function: SIN not defined`. `foo` gets no value. | Wrong capitals. |
+| `foo = nosuch(1)` | `Function: nosuch not defined`. `foo` gets no value. | There is no such function. |
+| `foo = sin()` | `foo` is `9999`. | The argument is missing. |
+| `foo = 1 + sin()` | `foo` is `9999`, not 10000. | The failed call spoils the whole sum. |
+| `foo = sin("zero")` | `foo` is `9999`. | A *String* where a *Number* belongs. |
+| `foo = 1 + (2` | `Second bracket missed at:  (2`. `foo` is `9999`. | The closing parenthesis is missing. |
+| `foo = mod(7)` | `foo` is `0`. | The second argument is missing. |
+| `foo = sin(0, 90)` | `foo` is `0`, the same as for `sin(0)`. | One argument too many. |
+
+A result such as the last two looks fine and is not. Compare the number of arguments with the page of the function.
+
+**Not verified:** Which of these lines cause an internal error. The test scripts showed several near the lines that gave `9999`, and one near `mod(7)` and `sin(0, 90)`, but the windows do not name a line.
+
+**Linter-only:** `pcm-lint` reports an [unknown name](/docs/lint.md#unknown-function-name-error), [wrong capitals](/docs/lint.md#miscased-function-name-error) and a [missing parenthesis](/docs/lint.md#unbalanced-group-error).
+
+## Numbers as Strings
+
+When you turn a *Number* into a *String*, it may not look the way you wrote it.
+
+**Observed in CALYPSO:** ([record](/docs/evidence/core-syntax.md#numbers-as-strings))
+
+| You write | What you get |
+| --- | --- |
+| `text(mod(22, 8))` | `6` |
+| `text(2.5)` | `2.5d` |
+| `text(round(35.335, 2))` | `35.34d` |
+| `text(sqrt(225))` | `15.0d` |
+| `text(angle(1, 30, 0))` | `(3 / 2)` |
+| `foo = 7/2`, then `text(foo)` | `3.500000000000000` |
+| `7/2`, selected in the editor, then **Compute** | `3.500000` |
+
+- If people will read the result, use [`formatL`](/docs/reference/functions/formatL.md) and choose the number of decimal places.
+- **Not verified:** What decides whether you get a `d` or extra zeros. Do not cut off the last character to get rid of a `d`: when there is none, you lose a digit.
