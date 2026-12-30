@@ -200,7 +200,7 @@ test("every page stands in the menu, or in the list on another page", () => {
 test("a long page has a contents list of its headings, and the page of a function has none", () => {
   const headings = (address) =>
     [...readPage(address).querySelectorAll("main :is(h2, h3)")].map((heading) => [textOf(heading), `#${heading.id}`]);
-  assert.equal(headings("reference/control-flow/").length, 5);
+  assert.equal(headings("reference/control-flow/").length, 7);
   for (const address of pageAddresses()) {
     const none = address === "" || /^reference\/functions\/./.test(address) || headings(address).length < 2;
     assert.deepEqual(linksIn(readPage(address), "nav.contents"), none ? [] : headings(address), address);

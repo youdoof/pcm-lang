@@ -17,7 +17,7 @@ test("what the page says about CALYPSO leads to its evidence", () => {
   for (const address of [
     "reference/where-code-goes/#try-code-with-compute",
     "reference/core-syntax/#mistakes-in-a-value",
-    "reference/control-flow/#branch-with-if",
+    "reference/control-flow/#a-block-with-no-last-line",
     "reference/functions/runpcmfile/",
     "reference/where-code-goes/#files-that-run-by-themselves",
     "tools/pcm-lint/#bare-line-feed-error",

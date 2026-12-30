@@ -1604,6 +1604,462 @@
   ],
   "attributes": [
     {
+      "name": "asEnglishPlural",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "The English plural. In general it adds an `s`. For `child` it gives `children`."
+        }
+      ]
+    },
+    {
+      "name": "asLowercase",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "Every letter small."
+        }
+      ]
+    },
+    {
+      "name": "asString",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "The *String* as it is."
+        },
+        {
+          "functions": [
+            "selectFileDialog"
+          ],
+          "description": "One of the three queries on the returned file object."
+        }
+      ]
+    },
+    {
+      "name": "asUppercase",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "Every letter capital."
+        }
+      ]
+    },
+    {
+      "name": "asWordArray",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "A *List* of the character numbers."
+        }
+      ]
+    },
+    {
+      "name": "doubleQuoted",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "The *String* with `\"` around it. It is shorter than joining `qm()` on both sides."
+        }
+      ]
+    },
+    {
+      "name": "hash",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "A *Number* worked out from the *String*."
+        }
+      ]
+    },
+    {
+      "name": "killTrailingBlanks",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "Cuts the spaces at the end."
+        }
+      ]
+    },
+    {
+      "name": "killWhiteSpaces",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "Cuts the spaces at the start only. It leaves more alive than its name suggests."
+        }
+      ]
+    },
+    {
+      "name": "lastWord",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "The last word. Digits don't count as a word."
+        }
+      ]
+    },
+    {
+      "name": "piecesCutWhereCamelCase",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "A *List* of the pieces, cut before each capital letter."
+        }
+      ]
+    },
+    {
+      "name": "reverse",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "The characters backward."
+        }
+      ]
+    },
+    {
+      "name": "shuffle",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "The characters in a random order."
+        }
+      ]
+    },
+    {
+      "name": "size",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "The number of characters."
+        },
+        {
+          "functions": [],
+          "values": "Lists",
+          "description": "The number of items."
+        }
+      ]
+    },
+    {
+      "name": "sort",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "The characters in the order of their character numbers."
+        },
+        {
+          "functions": [],
+          "values": "Lists",
+          "description": "The items sorted. Capital and small letters are sorted together."
+        }
+      ]
+    },
+    {
+      "name": "startingWithLowercaseLetter",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "The first letter small. The others stay."
+        }
+      ]
+    },
+    {
+      "name": "startingWithUppercaseLetter",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "The first letter capital. The others stay."
+        }
+      ]
+    },
+    {
+      "name": "trimBlanks",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "Cuts the spaces from both ends."
+        }
+      ]
+    },
+    {
+      "name": "trimExteriorBlanks",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "Cuts the spaces from both ends. No difference from `.trimBlanks` is known."
+        }
+      ]
+    },
+    {
+      "name": "trimExteriorDoubleQuotes",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "Cuts `\"` from either end."
+        }
+      ]
+    },
+    {
+      "name": "trimExteriorQuotes",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "Cuts `'` from either end."
+        }
+      ]
+    },
+    {
+      "name": "trimQuotes",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "Cuts one `\"` from each end, only when both ends have one."
+        }
+      ]
+    },
+    {
+      "name": "trimSeparators",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Strings",
+          "description": "Cuts the spaces from both ends. No difference from `.trimBlanks` is known."
+        }
+      ]
+    },
+    {
+      "name": "asDEG",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "Short for `.radiansToDegrees`."
+        }
+      ]
+    },
+    {
+      "name": "asInch",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "Millimeters turned into inches: the number divided by 25.4."
+        }
+      ]
+    },
+    {
+      "name": "asMm",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "Inches turned into millimeters: the number multiplied by 25.4."
+        }
+      ]
+    },
+    {
+      "name": "asRAD",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "Short for `.degreesToRadians`."
+        }
+      ]
+    },
+    {
+      "name": "ceiling",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "The number rounded up."
+        }
+      ]
+    },
+    {
+      "name": "decimalString",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "A *String* without the `d` that keeps the zeros at the end."
+        }
+      ]
+    },
+    {
+      "name": "degreesToRadians",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "Degrees turned into radians."
+        }
+      ]
+    },
+    {
+      "name": "floor",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "The number rounded down."
+        }
+      ]
+    },
+    {
+      "name": "half",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "The number divided by 2."
+        }
+      ]
+    },
+    {
+      "name": "negated",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "The number with its sign changed."
+        }
+      ]
+    },
+    {
+      "name": "printStringWithoutExponent",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "The same as `.decimalString`."
+        }
+      ]
+    },
+    {
+      "name": "printStringWithoutExponentF",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "A *String* without `d` and without zeros at the end."
+        }
+      ]
+    },
+    {
+      "name": "radiansToDegrees",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "Radians turned into degrees."
+        }
+      ]
+    },
+    {
+      "name": "squared",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Numbers",
+          "description": "The number times itself, the same as `squared()`."
+        }
+      ]
+    },
+    {
+      "name": "isBoolean",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Booleans",
+          "description": "Whether the value is a *Boolean*."
+        }
+      ]
+    },
+    {
+      "name": "isNumber",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Booleans",
+          "description": "Whether the value is a *Number*."
+        }
+      ]
+    },
+    {
+      "name": "isString",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Booleans",
+          "description": "Whether the value is a *String*."
+        }
+      ]
+    },
+    {
+      "name": "first",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Lists",
+          "description": "The first item."
+        }
+      ]
+    },
+    {
+      "name": "last",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Lists",
+          "description": "The last item."
+        }
+      ]
+    },
+    {
+      "name": "second",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Lists",
+          "description": "The second item."
+        }
+      ]
+    },
+    {
+      "name": "third",
+      "uses": [
+        {
+          "functions": [],
+          "values": "Lists",
+          "description": "The third item."
+        }
+      ]
+    },
+    {
       "name": "a1",
       "uses": [
         {
@@ -1690,7 +2146,7 @@
             "getNominal",
             "measure"
           ],
-          "description": "True when the bore is missing, false when it exists."
+          "description": "`true` when the bore is missing, `false` when it exists."
         }
       ]
     },
@@ -1800,7 +2256,7 @@
             "getNominal",
             "measure"
           ],
-          "description": "True when the feature could not be measured, false when it was measured."
+          "description": "`true` when the feature could not be measured, `false` when it was measured."
         }
       ]
     },
@@ -2255,7 +2711,7 @@
             "getNominal",
             "measure"
           ],
-          "description": "True when material is present, false when it is absent, 9999 after an error."
+          "description": "`true` when material is present, `false` when it is absent, `9999` after an error."
         }
       ]
     },
@@ -3362,17 +3818,6 @@
     },
     {
       "name": "tail",
-      "uses": [
-        {
-          "functions": [
-            "selectFileDialog"
-          ],
-          "description": "One of the three queries on the returned file object."
-        }
-      ]
-    },
-    {
-      "name": "asString",
       "uses": [
         {
           "functions": [

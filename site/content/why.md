@@ -16,7 +16,7 @@ CALYPSO opens a message for some mistakes, such as [a missing quotation mark](/d
 
 **Late:** lines that depend on a question start with `if` and end with `endif`.
 
-**Observed in CALYPSO:** One script had both words in capital letters, `IF` and `ENDIF`. CALYPSO [ran the lines before the `IF`](/docs/reference/control-flow.md#branch-with-if), then stopped with a message that `endif` is missing ([record](/docs/evidence/why.md#if-and-endif-in-capital-letters)).
+**Observed in CALYPSO:** One script had both words in capital letters, `IF` and `ENDIF`. CALYPSO [ran the lines before the `IF`](/docs/reference/control-flow.md#a-block-with-no-last-line), then stopped with a message that `endif` is missing ([record](/docs/evidence/control-flow.md#if--endif-in-capitals-and-a-missing-endif)).
 
 Write both words in small letters.
 

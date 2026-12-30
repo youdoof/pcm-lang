@@ -13,22 +13,6 @@
 # comments mean nothing to the checks.
 
 # The linter guide
-docs/lint.md#duplicate-case-value-warning
-docs/lint.md#case-comparison-without-is-error
-docs/lint.md#quoted-comma-in-a-case-list-warning
-docs/lint.md#stray-or-wrong-kind-closer-error
-docs/lint.md#elseif-line-error
-docs/lint.md#miscased-if-word-warning
-docs/lint.md#goto-without-one-destination-warning
-docs/lint.md#goto-with-no-label-error
-docs/lint.md#label-that-looks-like-an-assignment-error
-docs/lint.md#goto-to-a-label-in-a-block-warning
-docs/lint.md#goto-misread-by-a-repeated-label-warning
-docs/lint.md#backward-goto-with-no-way-out-warning
-docs/lint.md#goto-out-of-a-repeat-body-warning
-docs/lint.md#goto-back-inside-a-loop-body-warning
-docs/lint.md#unclosed-function-definition-error
-docs/lint.md#function-end-inside-a-block-error
 docs/lint.md#assignments-and-names
 docs/lint.md#digit-leading-assignment-target-error
 docs/lint.md#digit-leading-operand-error
@@ -79,8 +63,6 @@ docs/lint.md#coverage-notes---verbose
 # The other guides
 
 # The language
-docs/reference/attributes.md
-docs/reference/control-flow.md
 site/content/reference/_index.md
 
 # The other pages of the site

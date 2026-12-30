@@ -71,7 +71,7 @@ test("the page leads to the install page, the language pages and the guides", ()
   for (const address of [
     "tools/install/",
     "reference/",
-    "reference/control-flow/#branch-with-if",
+    "reference/control-flow/#a-block-with-no-last-line",
     "reference/where-code-goes/#try-code-with-compute",
     "guides/",
   ]) {

@@ -51,7 +51,7 @@ No window with the deviation should appear. Expect a warning like this one inste
 
 > The if condition cannot be calculated without the 'endif' expression.
 
-**Observed in CALYPSO:** A script that wrote `IF` and `ENDIF` in capital letters, which is a similar mistake, drew [this warning](/docs/lint.md#miscased-if-word-warning). CALYPSO had run the lines before the `IF`, and [then it stopped](/docs/reference/control-flow.md#branch-with-if) ([record](/docs/evidence/getting-started.md#a-block-that-calypso-could-not-close)).
+**Observed in CALYPSO:** A script that wrote `IF` and `ENDIF` in capital letters, which is a similar mistake, drew [this warning](/docs/lint.md#miscased-if-word-warning). CALYPSO had run the lines before the `IF`, and [then it stopped](/docs/reference/control-flow.md#a-block-with-no-last-line) ([record](/docs/evidence/control-flow.md#if--endif-in-capitals-and-a-missing-endif)).
 
 Close the warning.
 

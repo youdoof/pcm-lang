@@ -76,12 +76,6 @@
           "anchor": "a-file-name-without-a-path",
           "title": "Where code goes and when it runs",
           "section": "A file name without a path"
-        },
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "jump-with-goto",
-          "title": "Control flow",
-          "section": "Jump with `goto`"
         }
       ]
     },
@@ -748,6 +742,48 @@
           "anchor": "numbered-parameters",
           "title": "Parameters",
           "section": "Numbered parameters"
+        },
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "if",
+          "title": "Control flow",
+          "section": "`if`"
+        },
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "for",
+          "title": "Control flow",
+          "section": "`for`"
+        },
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "repeat",
+          "title": "Control flow",
+          "section": "`repeat`"
+        },
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "selectcase",
+          "title": "Control flow",
+          "section": "`selectCase`"
+        },
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "goto",
+          "title": "Control flow",
+          "section": "`goto`"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "chaining",
+          "title": "Attributes",
+          "section": "Chaining"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "keep-the-result",
+          "title": "Attributes",
+          "section": "Keep the result"
         }
       ]
     },
@@ -836,7 +872,14 @@
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "numbers",
+          "title": "Attributes",
+          "section": "Numbers"
+        }
+      ]
     },
     {
       "name": "expandCalypso",
@@ -940,6 +983,12 @@
           "anchor": "numbers-as-strings",
           "title": "Core syntax",
           "section": "Numbers as Strings"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "numbers",
+          "title": "Attributes",
+          "section": "Numbers"
         }
       ]
     },
@@ -999,9 +1048,15 @@
         },
         {
           "page": "docs/reference/attributes.md",
-          "anchor": "",
+          "anchor": "what-the-dot-does",
           "title": "Attributes",
-          "section": ""
+          "section": "What the dot does"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "chaining",
+          "title": "Attributes",
+          "section": "Chaining"
         },
         {
           "page": "docs/reference/attributes.md",
@@ -1050,9 +1105,9 @@
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
-          "anchor": "how-to-read-the-tables",
+          "anchor": "attributes-in-the-manual",
           "title": "Attributes",
-          "section": "How to read the tables"
+          "section": "Attributes in the manual"
         }
       ]
     },
@@ -1784,9 +1839,9 @@
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
-          "anchor": "how-to-read-the-tables",
+          "anchor": "attributes-in-the-manual",
           "title": "Attributes",
-          "section": "How to read the tables"
+          "section": "Attributes in the manual"
         }
       ]
     },
@@ -1885,6 +1940,12 @@
           "anchor": "kinds-of-values",
           "title": "Core syntax",
           "section": "Kinds of values"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "lists",
+          "title": "Attributes",
+          "section": "Lists"
         }
       ]
     },
@@ -1959,9 +2020,9 @@
       "read_more": [
         {
           "page": "docs/reference/control-flow.md",
-          "anchor": "count-with-for",
+          "anchor": "for",
           "title": "Control flow",
-          "section": "Count with `for`"
+          "section": "`for`"
         }
       ]
     },
@@ -2061,14 +2122,7 @@
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** `cr()` as a value breaks the line (p. 1-70).",
-      "read_more": [
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "jump-with-goto",
-          "title": "Control flow",
-          "section": "Jump with `goto`"
-        }
-      ]
+      "read_more": []
     },
     {
       "name": "mid",
@@ -2324,6 +2378,12 @@
           "anchor": "a-quotation-mark-in-a-string",
           "title": "Core syntax",
           "section": "A quotation mark in a String"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "strings",
+          "title": "Attributes",
+          "section": "Strings"
         }
       ]
     },
@@ -2637,12 +2697,6 @@
           "anchor": "a-file-name-without-a-path",
           "title": "Where code goes and when it runs",
           "section": "A file name without a path"
-        },
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "branch-with-if",
-          "title": "Control flow",
-          "section": "Branch with `if`"
         }
       ]
     },
@@ -2687,6 +2741,12 @@
       "warning": "",
       "notes": "Each parameter can only follow the one before it. `directory` is a path or a symbolic name (p. 1-77); left blank, it is the measurement plan directory. `returnMode` 0 or blank returns the full path, 1 the file name, 2 the directory and 3 a file object, which can be read with `.head`, `.tail` and `.asString`. The manual’s syntax line closes the parenthesis too early, after `directory name`.",
       "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "attributes-that-are-not-in-the-manual",
+          "title": "Attributes",
+          "section": "Attributes that are not in the manual"
+        },
         {
           "page": "docs/reference/attributes.md",
           "anchor": "selected-file",
@@ -3176,7 +3236,14 @@
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "numbers",
+          "title": "Attributes",
+          "section": "Numbers"
+        }
+      ]
     },
     {
       "name": "stepRS",
