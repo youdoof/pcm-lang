@@ -1,6 +1,7 @@
 ---
 name: getActualCurvePointDevY
 group: Measurement Functions
+task: Read curve points
 description: "How far one curve point deviates along Y."
 calls:
   - getActualCurvePointDevY(curveName, [loopIndex], pointNumber)

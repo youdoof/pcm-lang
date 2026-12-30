@@ -1,6 +1,7 @@
 ---
 name: len
 group: String Handling
+task: Search and cut Strings
 description: "Number of characters in a text."
 calls:
   - len(text)

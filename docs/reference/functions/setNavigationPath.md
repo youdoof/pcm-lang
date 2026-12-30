@@ -1,6 +1,7 @@
 ---
 name: setNavigationPath
 group: CMM Access
+task: Styli and probes
 description: "Chooses the travel path to or from the stylus system changer."
 calls:
   - setNavigationPath(direction, path)

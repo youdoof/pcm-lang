@@ -12,9 +12,8 @@ Checked against CALYPSO 2021. Other versions may differ.
 
 ## Functions
 
-A *function* is a ready-made command that you use by its name. For example, `inStr` finds one text in another. See [all functions](/docs/reference/functions/), or go to a group from the PCM editor's window **Edit > Function**:
+A *function* is a ready-made command that you use by its name. For example, `inStr` finds one text in another. See [all functions](/docs/reference/functions/), or go to a group:
 
-- [Operators](/docs/reference/functions/#operators)
 - [Mathematical Functions](/docs/reference/functions/#mathematical-functions)
 - [String Handling](/docs/reference/functions/#string-handling)
 - [Input / Output](/docs/reference/functions/#input--output)
@@ -23,11 +22,8 @@ A *function* is a ready-made command that you use by its name. For example, `inS
 - [CMM Access](/docs/reference/functions/#cmm-access)
 - [System Access](/docs/reference/functions/#system-access)
 - [Protocol Access](/docs/reference/functions/#protocol-access)
-- [Conditions / Loops](/docs/reference/functions/#conditions--loops)
 - [CAD](/docs/reference/functions/#cad)
-- [Edit](/docs/reference/functions/#edit)
-- [Service](/docs/reference/functions/#service)
-- [Not in the Editor’s List](/docs/reference/functions/#not-in-the-editors-list)
+- [Undocumented functions](/docs/reference/functions/#undocumented-functions)
 
 ## The language
 

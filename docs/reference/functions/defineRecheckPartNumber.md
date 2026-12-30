@@ -1,6 +1,7 @@
 ---
 name: defineRecheckPartNumber
 group: Measurement Functions
+task: Measure a part again
 description: "Sets the expression that identifies a part when it is measured again."
 calls:
   - defineRecheckPartNumber(expression)

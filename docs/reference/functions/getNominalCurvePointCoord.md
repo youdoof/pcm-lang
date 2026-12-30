@@ -1,6 +1,7 @@
 ---
 name: getNominalCurvePointCoord
 group: Measurement Functions
+task: Read curve points
 description: "One nominal coordinate of a curve point, Cartesian or polar."
 calls:
   - getNominalCurvePointCoord(curveName, coordinate, pointNumber)

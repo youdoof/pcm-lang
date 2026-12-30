@@ -1,6 +1,7 @@
 ---
 name: tan
 group: Mathematical Functions
+task: Angles in degrees
 description: "Tangent of an angle in degrees."
 calls:
   - tan(degrees)

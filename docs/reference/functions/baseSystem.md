@@ -1,6 +1,7 @@
 ---
 name: baseSystem
 group: Measurement Functions
+task: Alignments and CAD corners
 description: "One value of the base alignment, such as an origin coordinate or a rotation angle."
 calls:
   - baseSystem().attribute

@@ -1,6 +1,7 @@
 ---
 name: radArccos
 group: Mathematical Functions
+task: Angles in radians
 description: "Arc cosine of a number, in radians."
 calls:
   - radArccos(value)

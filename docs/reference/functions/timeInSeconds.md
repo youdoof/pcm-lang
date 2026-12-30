@@ -1,6 +1,7 @@
 ---
 name: timeInSeconds
 group: System Access
+task: Date and time
 description: "Time of day, given in seconds."
 calls:
   - timeInSeconds()

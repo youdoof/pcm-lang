@@ -1,6 +1,7 @@
 ---
 name: executeFunctionNamed
 group: Measurement Functions
+task: Define your own functions
 description: "Runs a function that the script defined earlier and returns its value."
 calls:
   - executeFunctionNamed(functionName)

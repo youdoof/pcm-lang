@@ -1,6 +1,7 @@
 ---
 name: waitForFile
 group: File Handling
+task: Find folders and files
 description: "Stops the run until a file is available, a waiting time is over or the directory proves missing."
 calls:
   - waitForFile(fileName, [message], [showName], [timeout], [reportText], [checkDirectory])

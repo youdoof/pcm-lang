@@ -1,6 +1,7 @@
 ---
 name: setGeometryInnerOuter
 group: Measurement Functions
+task: Change how a feature is measured or evaluated
 description: "Defines a feature as an inner or outer element."
 calls:
   - setGeometryInnerOuter(featureId)

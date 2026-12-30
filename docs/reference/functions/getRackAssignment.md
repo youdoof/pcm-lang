@@ -1,6 +1,7 @@
 ---
 name: getRackAssignment
 group: CMM Access
+task: Styli and probes
 description: "Active rack assignment."
 calls:
   - getRackAssignment()

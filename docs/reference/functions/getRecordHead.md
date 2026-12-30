@@ -1,6 +1,7 @@
 ---
 name: getRecordHead
 group: Protocol Access
+task: Report header
 description: "Current content of a variable in the printout header."
 calls:
   - getRecordHead(variable)

@@ -22,6 +22,7 @@ func TestSiteFunctions(t *testing.T) {
 			Citation: "“A section” (p. 1-65)", Status: vocabulary.Observed, Notes: "A [note](expressions.md#x)."},
 		{Name: "not", Kind: vocabulary.WordOperator, Status: vocabulary.Observed},
 		{Name: "ran", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.Observed, Description: "Did run."},
+		{Name: "pack", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.NeitherLabel, OwnFile: true},
 		{Name: "unknownOne", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.NeitherLabel},
 	}
 	content, err := renderSiteFunctions(pages{functions: functions})
@@ -32,8 +33,8 @@ func TestSiteFunctions(t *testing.T) {
 	if err := json.Unmarshal(content, &got); err != nil {
 		t.Fatal(err)
 	}
-	if len(got.Functions) != 1 || got.Functions[0]["name"] != "inStr" {
-		t.Fatalf("functions = %v, want inStr alone", got.Functions)
+	if len(got.Functions) != 2 || got.Functions[0]["name"] != "inStr" || got.Functions[1]["name"] != "pack" {
+		t.Fatalf("functions = %v, want inStr and pack", got.Functions)
 	}
 	inStr := got.Functions[0]
 	for key, want := range map[string]string{
@@ -47,6 +48,9 @@ func TestSiteFunctions(t *testing.T) {
 			t.Errorf("%s = %v, want %q", key, inStr[key], want)
 		}
 	}
+	if calls, ok := got.Functions[1]["calls"].([]any); !ok || len(calls) != 0 {
+		t.Errorf("calls of a function without a card = %v, want an empty list", got.Functions[1]["calls"])
+	}
 	calls, _ := inStr["calls"].([]any)
 	if !slices.Equal(calls, []any{"inStr([startIndex], text, search)", "inStr(text, search)"}) {
 		t.Errorf("calls = %v", inStr["calls"])
@@ -55,7 +59,7 @@ func TestSiteFunctions(t *testing.T) {
 
 // The list of all functions gets every name, below its group and in the order of
 // the pages: a function with a file with its description, any other name with its
-// notes. A heading above smaller groups is a group without names.
+// notes. The names that are in no group come last, below the headings of their page.
 func TestSiteGroups(t *testing.T) {
 	windows := map[string]string{}
 	for name, content := range docs {
@@ -77,23 +81,23 @@ func TestSiteGroups(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []siteGroup{
-		{"Operators", 2, "<sub>In the manual: “Logical operators”</sub>\n\nSee the [keywords](keywords.md).", []siteName{
+		{"String Handling", 2, "These cut *Strings*, see the [keywords](keywords.md).", []siteName{
+			{"Big", "Does it.", "manual", "Documented", "/reference/functions/Big"},
+			{"asc", "Does it.", "manual", "Documented", "/reference/functions/asc"},
+			{"val", "Does it.", "manual", "Documented", "/reference/functions/val"},
+		}},
+		{"Undocumented functions", 2, "", []siteName{
+			{"pack", "", "", "Neither label", "/reference/functions/pack"},
+			{"unknownOne", "See `val`.", "", "Neither label", ""},
+			{"lost", "", "", "Neither label", ""},
+			{"ran", "It ran once.", "run", "Observed in CALYPSO", ""},
+		}},
+		{"Word operators", 2, "", []siteName{
 			{"or", "", "page", "Observed in CALYPSO", "/reference/core-syntax#operator-precedence-and-parentheses"},
 			{"not", "A note.", "page", "Observed in CALYPSO", "/reference/core-syntax#operator-precedence-and-parentheses"},
 		}},
-		{"String Handling", 2, "", []siteName{
-			{"unknownOne", "See `val`.", "", "Neither label", ""},
-			{"val", "Does it.", "manual", "Documented", "/reference/functions/val"},
-		}},
-		{"Conditions / Loops", 2, "", []siteName{
+		{"Block names", 2, "", []siteName{
 			{"for_next", "", "page", "Documented", "/reference/control-flow"},
-		}},
-		{"Not in the List", 2, "No group.", []siteName{}},
-		{"Private", 3, "", []siteName{
-			{"Big", "Does it.", "manual", "Documented", "/reference/functions/Big"},
-			{"asc", "Does it.", "manual", "Documented", "/reference/functions/asc"},
-			{"lost", "", "", "Neither label", ""},
-			{"ran", "It ran once.", "run", "Observed in CALYPSO", ""},
 		}},
 	}
 	if got.Intro != "An introduction." {
@@ -119,6 +123,8 @@ func TestSiteDescriptionFrom(t *testing.T) {
 		{undocumented(vocabulary.Observed, false), "run"},
 		{undocumented(vocabulary.KnownFromUse, false), "use"},
 		{undocumented(vocabulary.NotTested, false), ""},
+		{undocumented(vocabulary.NotTested, true), ""},
+		{undocumented(vocabulary.NeitherLabel, true), ""},
 		{undocumented(vocabulary.NeitherLabel, false), ""},
 	} {
 		content, err := renderSiteFunctions(pages{groups: []functionGroup{{functions: []vocabulary.Function{tt.function}}}})
@@ -147,12 +153,12 @@ func TestCheckParts(t *testing.T) {
 		{"both parts", good, ""},
 		{"CRLF line ends", strings.ReplaceAll(good, "\n", "\r\n"), ""},
 		{"behavior alone, with a smaller heading", "\n## Behavior\n\n### More\n", ""},
-		{"a title", "\n# asc\n\n## Example\n", `line 12: "# asc": the text holds only the parts`},
-		{"text before the first part", "\nText.\n\n## Example\n", `line 12: "Text.": the text holds only the parts`},
-		{"the wrong order", "\n## Behavior\n\n## Example\n", `line 14: "## Example": each part stands once, in this order`},
-		{"a part twice", "\n## Example\n\n## Example\n", `line 14: "## Example": each part stands once, in this order`},
-		{"another part", "\n## Notes\n", `line 12: "## Notes": the text holds only the parts`},
-		{"a smaller heading before the first part", "\n### More\n", `line 12: "### More": the text holds only the parts`},
+		{"a title", "\n# asc\n\n## Example\n", `line 13: "# asc": the text holds only the parts`},
+		{"text before the first part", "\nText.\n\n## Example\n", `line 13: "Text.": the text holds only the parts`},
+		{"the wrong order", "\n## Behavior\n\n## Example\n", `line 15: "## Example": each part stands once, in this order`},
+		{"a part twice", "\n## Example\n\n## Example\n", `line 15: "## Example": each part stands once, in this order`},
+		{"another part", "\n## Notes\n", `line 13: "## Notes": the text holds only the parts`},
+		{"a smaller heading before the first part", "\n### More\n", `line 13: "### More": the text holds only the parts`},
 	}
 	for _, tt := range tests {
 		const file = "reference/functions/asc.md"

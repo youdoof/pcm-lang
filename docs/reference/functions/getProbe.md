@@ -1,6 +1,7 @@
 ---
 name: getProbe
 group: CMM Access
+task: Styli and probes
 description: "One property of a stylus."
 calls:
   - getProbe([stylus], [plate]).attribute

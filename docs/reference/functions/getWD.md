@@ -1,6 +1,7 @@
 ---
 name: getWD
 group: File Handling
+task: Find folders and files
 description: "Current directory."
 calls:
   - getWD()

@@ -1,6 +1,7 @@
 ---
 name: setViewsForProtocol
 group: Protocol Access
+task: What the report shows
 description: "Sets which CAD views appear in the printout."
 calls:
   - setViewsForProtocol(viewName, ...)

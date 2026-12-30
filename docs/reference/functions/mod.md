@@ -1,6 +1,7 @@
 ---
 name: mod
 group: Mathematical Functions
+task: Round and convert numbers
 description: "Remainder after dividing one number by another."
 calls:
   - mod(dividend, divisor)

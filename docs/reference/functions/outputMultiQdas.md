@@ -1,6 +1,7 @@
 ---
 name: outputMultiQdas
 group: Measurement Functions
+task: "Characteristics: names and attributes"
 description: "Evaluates the results in Q-DAS separately, based on a characteristic attribute."
 calls:
   - outputMultiQdas(attributeName)

@@ -1,6 +1,7 @@
 ---
 name: writeBliskFinishFile
 group: File Handling
+task: CT and blade data
 description: "Writes the finish file for BLADE PRO."
 calls:
   - writeBliskFinishFile(bliskName)

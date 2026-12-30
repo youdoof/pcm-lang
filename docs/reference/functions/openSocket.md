@@ -1,6 +1,7 @@
 ---
 name: openSocket
 group: System Access
+task: Share data with other programs
 description: "Opens the channel through which another application reads CALYPSO data."
 calls:
   - openSocket()

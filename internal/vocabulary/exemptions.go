@@ -17,6 +17,7 @@ import (
 type Exemption string
 
 const (
+	MissingCard     Exemption = "missing card"          // everything on how to call an undocumented function
 	MissingTypes    Exemption = "missing types"         // of an argument or the result
 	MissingTexts    Exemption = "missing texts"         // of an argument
 	MissingTask     Exemption = "missing task"          //
@@ -35,9 +36,9 @@ type Exemptions map[Exemption][]string
 // UntilTheRewriteEnds is what the generator allows for now. This is the one
 // place where a check is switched on.
 var UntilTheRewriteEnds = Exemptions{
+	MissingCard:     {},
 	MissingTypes:    {},
 	MissingTexts:    {},
-	MissingTask:     {},
 	MissingWarning:  {},
 	MissingEvidence: {},
 	OldNotes:        {},
@@ -68,6 +69,9 @@ func (e Exemptions) check(files []FunctionFile) error {
 // hasEvidence says whether there is an evidence file for this one.
 func (e Exemptions) checkComplete(f FunctionFile, warned []string, hasEvidence bool) error {
 	name := f.Name.Text
+	if !e.covers(MissingCard, name) && !f.HasCard() {
+		return f.Errorf(f.Name.Line, "the file does not say how to call the function: description, calls and labels are missing")
+	}
 	if !e.covers(MissingTask, name) && f.Task.Missing() {
 		return f.Errorf(f.Name.Line, "the field task is missing")
 	}

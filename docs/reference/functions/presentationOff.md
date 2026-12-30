@@ -1,6 +1,7 @@
 ---
 name: presentationOff
 group: Protocol Access
+task: Report output
 description: "Turns the custom printout off."
 calls:
   - presentationOff()

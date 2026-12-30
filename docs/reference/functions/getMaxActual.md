@@ -1,6 +1,7 @@
 ---
 name: getMaxActual
 group: Measurement Functions
+task: Read results and nominal values
 description: "Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle."
 calls:
   - getMaxActual(bestFitName).deviation

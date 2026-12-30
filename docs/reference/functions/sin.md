@@ -1,6 +1,7 @@
 ---
 name: sin
 group: Mathematical Functions
+task: Angles in degrees
 description: "Sine of an angle in degrees."
 calls:
   - sin(degrees)

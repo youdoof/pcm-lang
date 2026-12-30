@@ -1,6 +1,7 @@
 ---
 name: differenceSystem
 group: Measurement Functions
+task: Alignments and CAD corners
 description: "Change in one value of an iterative alignment between its last two iterations."
 calls:
   - differenceSystem().attribute

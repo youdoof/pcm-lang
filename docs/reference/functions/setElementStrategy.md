@@ -1,6 +1,7 @@
 ---
 name: setElementStrategy
 group: Measurement Functions
+task: Change how a feature is measured or evaluated
 description: "Selects the strategy for a feature."
 calls:
   - setElementStrategy([featureName], strategyName)

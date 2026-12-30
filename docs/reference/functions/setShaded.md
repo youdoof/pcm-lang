@@ -1,6 +1,7 @@
 ---
 name: setShaded
 group: CAD
+task: Load and show the model
 description: "Shows the CAD model shaded."
 calls:
   - setShaded()

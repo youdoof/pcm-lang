@@ -1,6 +1,7 @@
 ---
 name: systemCallIcon
 group: System Access
+task: Start other programs
 description: "Runs an executable file, minimized to an icon, and waits until it has finished."
 calls:
   - systemCallIcon(fileName)

@@ -1,6 +1,7 @@
 ---
 name: facsIsActive
 group: System Access
+task: CALYPSO itself
 description: "State of FACS: active or not."
 calls:
   - facsIsActive()

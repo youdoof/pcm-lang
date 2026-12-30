@@ -23,8 +23,9 @@ When a recorded run contradicts the manual, the page describes what the run show
 
 ### Evidence for the built-in functions
 
-Each function that the manual documents has a [file of its own](functions/). All of them are also in the function tables of the 2021 build. The other names that CALYPSO 2021 recognizes are in `docs/reference/other-names.md`, which states its own checks.
+Each function that the manual documents has a [file of its own](functions/), and so do 16 functions that it does not document. All of them are also in the function tables of the 2021 build. The other names that CALYPSO 2021 recognizes are in `docs/reference/other-names.md`, which states its own checks.
 
+- A file without labels says only that CALYPSO recognizes the name. Nobody has written up yet how to call the function or what it does.
 - Until a function has an [evidence file](../evidence/README.md), its labels describe its name only. Observed in CALYPSO means that the function ran on an installed CALYPSO 2021 build, with **Compute** on an idle scratch plan: in the combined [test coupon](../../GLOSSARY.md) run of 2026-12-08, unless its notes name coupon bundle 1 or 2, which ran on build 7.2.20 on 2026-12-17. A function with Documented alone has no such run.
 - The call forms, the description and the notes are Documented from the pages cited for the function, unless a note says otherwise. A note that starts with "The build" says what the function tables hold, and nothing about behavior. "This page" marks our own reading where the manual is unclear, contradicts itself or has a misprint; no run has checked it. "Exercised by coupon bundle" says only that the function ran.
 

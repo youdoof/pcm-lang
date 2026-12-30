@@ -1,6 +1,7 @@
 ---
 name: getParameterNamed
 group: Measurement Functions
+task: Work with parameters
 description: "Value of a parameter that is looked up by its name."
 calls:
   - getParameterNamed(parameterName, [index])

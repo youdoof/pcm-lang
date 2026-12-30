@@ -1,6 +1,7 @@
 ---
 name: writeActualsToVDA
 group: File Handling
+task: Export results and points
 description: "Saves filtered actual values to a file in VDA format and returns whether that worked."
 calls:
   - writeActualsToVDA([characteristic], [surfacePoints], [alignment], fileName)

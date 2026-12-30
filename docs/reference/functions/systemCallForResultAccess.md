@@ -1,6 +1,7 @@
 ---
 name: systemCallForResultAccess
 group: System Access
+task: Start other programs
 description: "Runs a command and waits for it, while the started application can read CALYPSO data."
 calls:
   - systemCallForResultAccess(command)

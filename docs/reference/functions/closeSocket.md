@@ -1,6 +1,7 @@
 ---
 name: closeSocket
 group: System Access
+task: Share data with other programs
 description: "Closes the channel through which another application reads CALYPSO data."
 calls:
   - closeSocket()

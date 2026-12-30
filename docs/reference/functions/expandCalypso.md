@@ -1,6 +1,7 @@
 ---
 name: expandCalypso
 group: System Access
+task: CALYPSO itself
 description: "Maximizes the CALYPSO window again or brings it to the front."
 calls:
   - expandCalypso()

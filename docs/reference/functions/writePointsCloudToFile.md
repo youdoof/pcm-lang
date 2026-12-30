@@ -1,6 +1,7 @@
 ---
 name: writePointsCloudToFile
 group: File Handling
+task: Export results and points
 description: "Saves a point cloud to a session file."
 calls:
   - writePointsCloudToFile([pointCloud], fileName)

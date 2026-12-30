@@ -1,6 +1,7 @@
 ---
 name: getActualCurvePointLowTol
 group: Measurement Functions
+task: Read curve points
 description: "Lower tolerance of a curve at one point."
 calls:
   - getActualCurvePointLowTol(curveName, [loopIndex], pointNumber)

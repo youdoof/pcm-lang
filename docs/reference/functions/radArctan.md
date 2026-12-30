@@ -1,6 +1,7 @@
 ---
 name: radArctan
 group: Mathematical Functions
+task: Angles in radians
 description: "Arc tangent of a number, in radians."
 calls:
   - radArctan(value)

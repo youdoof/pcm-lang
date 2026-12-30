@@ -1,6 +1,7 @@
 ---
 name: inquireText
 group: Input / Output
+task: Ask the operator
 description: "Asks for text in a dialog and returns it."
 calls:
   - inquireText(text, ...)

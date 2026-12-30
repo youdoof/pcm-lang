@@ -1,6 +1,7 @@
 ---
 name: subStr
 group: String Handling
+task: Search and cut Strings
 description: "Part of a text from one position to another, both included."
 calls:
   - subStr(text, startIndex, endIndex)

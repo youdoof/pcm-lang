@@ -1,6 +1,7 @@
 ---
 name: readWPTemperature
 group: CMM Access
+task: Temperature
 description: "Reads and applies the workpiece temperature now instead of just before the first feature."
 calls:
   - readWPTemperature()

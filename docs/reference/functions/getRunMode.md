@@ -1,6 +1,7 @@
 ---
 name: getRunMode
 group: CMM Access
+task: Run state
 description: "Whether the CMM is in a given run state."
 calls:
   - getRunMode(state)

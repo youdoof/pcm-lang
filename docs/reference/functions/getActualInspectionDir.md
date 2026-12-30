@@ -1,6 +1,7 @@
 ---
 name: getActualInspectionDir
 group: File Handling
+task: Find folders and files
 description: "Directory where the current measurement plan is stored."
 calls:
   - getActualInspectionDir()

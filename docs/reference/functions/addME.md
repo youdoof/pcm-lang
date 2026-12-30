@@ -1,6 +1,7 @@
 ---
 name: addME
 group: Measurement Functions
+task: Choose what runs, or stop
 description: "Includes further features in the run."
 calls:
   - addME(featureName, ...)

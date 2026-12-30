@@ -1,6 +1,7 @@
 ---
 name: cosRad
 group: Mathematical Functions
+task: Angles in radians
 description: "Cosine of an angle in radians."
 calls:
   - cosRad(radians)

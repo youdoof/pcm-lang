@@ -1,6 +1,7 @@
 ---
 name: numberOfPointDistanceExceed
 group: Measurement Functions
+task: Read curve points
 description: "Number of curve points whose deviation is greater than a reference value."
 calls:
   - numberOfPointDistanceExceed(curveFormName, referenceValue)

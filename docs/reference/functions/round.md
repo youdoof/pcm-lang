@@ -1,6 +1,7 @@
 ---
 name: round
 group: Mathematical Functions
+task: Round and convert numbers
 description: "Number rounded to a set number of decimal places."
 calls:
   - round(value, [places])

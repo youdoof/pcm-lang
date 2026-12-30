@@ -1,6 +1,7 @@
 ---
 name: setMTMValue
 group: CMM Access
+task: Rotary table
 description: "Gives CALYPSO the mass moment of inertia to use for the rotary table with its load."
 calls:
   - setMTMValue(inertia)

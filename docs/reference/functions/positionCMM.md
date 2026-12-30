@@ -1,6 +1,7 @@
 ---
 name: positionCMM
 group: CMM Access
+task: Position and movement
 description: "Moves the probe straight to a position in machine coordinates, ignoring the clearance planes."
 calls:
   - positionCMM(x, y, z, [axis1], [axis2], [axis3])

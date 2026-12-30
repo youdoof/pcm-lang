@@ -1,6 +1,7 @@
 ---
 name: isParameterDefined
 group: Measurement Functions
+task: Work with parameters
 description: "Whether a variable, or one component of a list, is defined."
 calls:
   - isParameterDefined(parameterName, [loopIndex])

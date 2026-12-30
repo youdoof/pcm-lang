@@ -1,6 +1,7 @@
 ---
 name: directoryPath
 group: File Handling
+task: Find folders and files
 description: "Path of a CALYPSO directory, given its symbolic name."
 calls:
   - directoryPath(directoryName)

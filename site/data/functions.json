@@ -179,7 +179,7 @@
         "bitAnd(number1, number2)"
       ],
       "description": "Bitwise AND of two integers.",
-      "group": "Internal",
+      "group": "Mathematical Functions",
       "citation": "“Bit operations” (p. 1-63)",
       "status": "Observed in CALYPSO",
       "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions.",
@@ -191,7 +191,7 @@
         "bitOr(number1, number2)"
       ],
       "description": "Bitwise OR of two integers.",
-      "group": "Internal",
+      "group": "Mathematical Functions",
       "citation": "“Bit operations” (p. 1-63)",
       "status": "Observed in CALYPSO",
       "notes": "The manual has it under “Bit operations” (p. 1-63), and its example spells it “bitOR”. The build lists it among its internal functions.",
@@ -203,7 +203,7 @@
         "bitXor(number1, number2)"
       ],
       "description": "Bitwise exclusive OR of two integers.",
-      "group": "Internal",
+      "group": "Mathematical Functions",
       "citation": "“Bit operations” (p. 1-63)",
       "status": "Observed in CALYPSO",
       "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions.",
@@ -219,6 +219,26 @@
       "citation": "“Generating functions” (p. 1-65)",
       "status": "Documented",
       "notes": "The manual spells it “calculatePointOnHelx” (p. 1-65). The build’s table spells it with “-li-”. The manual describes the result as “points”, does not say what `index` counts, and names no unit for the angles.",
+      "read_more": []
+    },
+    {
+      "name": "changeStylusNo",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
+    },
+    {
+      "name": "changeStylusSystem",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
       "read_more": []
     },
     {
@@ -282,6 +302,16 @@
       "read_more": []
     },
     {
+      "name": "cmmosCommand",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
+    },
+    {
       "name": "cncBreak",
       "calls": [
         "cncBreak()"
@@ -314,6 +344,16 @@
       "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-66)",
       "status": "Documented",
+      "notes": "",
+      "read_more": []
+    },
+    {
+      "name": "convert",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
       "notes": "",
       "read_more": []
     },
@@ -569,6 +609,16 @@
       "read_more": []
     },
     {
+      "name": "executeCode",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
+    },
+    {
       "name": "executeFunctionNamed",
       "calls": [
         "executeFunctionNamed(functionName)"
@@ -586,6 +636,16 @@
           "section": "Defining a function in a script"
         }
       ]
+    },
+    {
+      "name": "executeWS",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
     },
     {
       "name": "exp",
@@ -1187,6 +1247,16 @@
       "read_more": []
     },
     {
+      "name": "getRackPorts",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
+    },
+    {
       "name": "getRecHdForFil",
       "calls": [
         "getRecHdForFil(variable)"
@@ -1319,7 +1389,7 @@
         "inquire(prompt)"
       ],
       "description": "Asks the user for a number in a dialog.",
-      "group": "Internal",
+      "group": "Input / Output",
       "citation": "“PCM functions: Input and output” (p. 1-67)",
       "status": "Documented",
       "notes": "Kept only for compatibility; the manual describes it as the same as `inquireNumber`.",
@@ -2056,6 +2126,36 @@
       "read_more": []
     },
     {
+      "name": "rotateAbsolute",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
+    },
+    {
+      "name": "rotateReference",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
+    },
+    {
+      "name": "rotateWithDriveFree",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
+    },
+    {
       "name": "round",
       "calls": [
         "round(value, [places])"
@@ -2092,7 +2192,7 @@
         "rtPositionOffset(angle)"
       ],
       "description": "Sets an offset angle for the rotary table, kept with the measurement plan.",
-      "group": "Internal",
+      "group": "CMM Access",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
       "notes": "`angle` is in radians. The manual describes the call in two ways: here it “moves” the rotary table to a position, but its example (pp. 1-56–1-57) puts the call in the presettings and says that the offset angle is saved in the measurement plan, even after the function is deleted. This page follows the example. The rotary table must be homed before the CNC run (p. 1-57).",
@@ -2216,6 +2316,16 @@
       "read_more": []
     },
     {
+      "name": "setCoordSysVisible",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
+    },
+    {
       "name": "setElementStrategy",
       "calls": [
         "setElementStrategy([featureName], strategyName)"
@@ -2249,6 +2359,16 @@
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
       "status": "Observed in CALYPSO",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line marks no parameter as optional and does not show the one or two numbers after `criterion`. This page takes the optional parameters from its text and examples (pp. 1-102–1-104). `\"off\"` and `\"fromFeature\"` (characteristics only) end the call. The low-pass example gives one number, the band-pass examples two. Without `connectSegments`, segments are not connected; no example gives it after a single number. Returns 0, or a number from 1 to 5 for an error (p. 1-103). **Observed in CALYPSO:** the run’s call with one argument, `setFilter(\"x\")`, returned `-1`, which the manual does not list.",
+      "read_more": []
+    },
+    {
+      "name": "setFit",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2321,6 +2441,26 @@
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
       "status": "Documented",
       "notes": "`direction` is `\"fromProbeChange\"` or `\"toProbeChange\"`; `path` is the name of a defined path. If no path has that name, CALYPSO determines the path itself.",
+      "read_more": []
+    },
+    {
+      "name": "setNewGeoStatToActualProbe",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
+    },
+    {
+      "name": "setNewRadiusToActualProbe",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2718,6 +2858,16 @@
       "read_more": []
     },
     {
+      "name": "unzipFile",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
+    },
+    {
       "name": "val",
       "calls": [
         "val(text)"
@@ -2880,42 +3030,24 @@
       "status": "Documented",
       "notes": "With no parameters, it writes all attributes to `userattributes.txt` in the measurement plan directory. The manual describes `attribute` only after a `fileName`, although its syntax line brackets the two separately (p. 1-82).",
       "read_more": []
+    },
+    {
+      "name": "zipDir",
+      "calls": [],
+      "description": "",
+      "group": "Undocumented functions",
+      "citation": "",
+      "status": "Neither label",
+      "notes": "",
+      "read_more": []
     }
   ],
-  "groups_intro": "The groups have the names and the order of the PCM editor’s own function window, **Edit > Function**. The maintainer confirmed both on CALYPSO 2021 on 2026-12-28. The names for which the window has no group are under [Not in the Editor’s List](#not-in-the-editors-list). The smaller text under a heading gives the manual’s section names.\n\nWhich group a name is in follows the build’s function tables, with these exceptions:\n\n- `and`, `or`, and `not` stand together under Operators. The build has `not` in its math table and has no function-table row for the other two.\n- `getActualCurvePoint` and `defineCFAttribute` are under Measurement Functions, although neither is in those tables. Their notes say more.\n\nThe window was not compared name by name, so it may list a name in another group.",
+  "groups_intro": "Every group except the last has the name that the PCM editor gives it under **Edit > Function**. The editor has more groups: its operators are in [Core syntax](core-syntax.md), its conditions and loops in [Control flow](control-flow.md), and the manual documents no name in its groups Edit and Service. The editor may list a function in another group.",
   "groups": [
-    {
-      "name": "Operators",
-      "level": 2,
-      "text": "<sub>In the manual: “Logical operators”</sub>\n\nThe [keywords page](keywords.md#operators) describes these three and the operators written as symbols.",
-      "names": [
-        {
-          "name": "and",
-          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Operator precedence](core-syntax.md#operator-precedence-and-parentheses).",
-          "description_from": "page",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
-        },
-        {
-          "name": "not",
-          "text": "The manual lists it as a logical operator (p. 1-63). The build’s math table lists it among its functions.",
-          "description_from": "page",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
-        },
-        {
-          "name": "or",
-          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Operator precedence](core-syntax.md#operator-precedence-and-parentheses).",
-          "description_from": "page",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
-        }
-      ]
-    },
     {
       "name": "Mathematical Functions",
       "level": 2,
-      "text": "<sub>In the manual: “Mathematical functions in PCM”, “Trigonometric Functions”, “Other functions”, “Generating functions”</sub>",
+      "text": "These functions calculate with *Numbers*, angles, points and vectors.",
       "names": [
         {
           "name": "abs",
@@ -2960,18 +3092,32 @@
           "page": "/reference/functions/arctan2"
         },
         {
+          "name": "bitAnd",
+          "text": "Bitwise AND of two integers.",
+          "description_from": "manual",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/functions/bitAnd"
+        },
+        {
+          "name": "bitOr",
+          "text": "Bitwise OR of two integers.",
+          "description_from": "manual",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/functions/bitOr"
+        },
+        {
+          "name": "bitXor",
+          "text": "Bitwise exclusive OR of two integers.",
+          "description_from": "manual",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/functions/bitXor"
+        },
+        {
           "name": "calculatePointOnHelix",
           "text": "Point on a cylindrical or conical helix or a tapered thread.",
           "description_from": "manual",
           "status": "Documented",
           "page": "/reference/functions/calculatePointOnHelix"
-        },
-        {
-          "name": "convert",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
         },
         {
           "name": "cos",
@@ -3167,7 +3313,7 @@
     {
       "name": "String Handling",
       "level": 2,
-      "text": "<sub>In the manual: “Character string functions in PCM”</sub>",
+      "text": "These functions build, search and cut *Strings*, and turn them into *Numbers* and back.",
       "names": [
         {
           "name": "asc",
@@ -3272,7 +3418,7 @@
     {
       "name": "Input / Output",
       "level": 2,
-      "text": "<sub>In the manual: “PCM functions: Input and output”</sub>",
+      "text": "These functions ask the operator for something, show or print something, and make a *List*.",
       "names": [
         {
           "name": "confirm",
@@ -3287,6 +3433,13 @@
           "description_from": "manual",
           "status": "Documented",
           "page": "/reference/functions/display"
+        },
+        {
+          "name": "inquire",
+          "text": "Asks the user for a number in a dialog.",
+          "description_from": "manual",
+          "status": "Documented",
+          "page": "/reference/functions/inquire"
         },
         {
           "name": "inquireList",
@@ -3356,7 +3509,7 @@
     {
       "name": "File Handling",
       "level": 2,
-      "text": "<sub>In the manual: “PCM functions: File commands”</sub>",
+      "text": "These functions find, read, write, copy and delete files, and export results and points.",
       "names": [
         {
           "name": "addToFile",
@@ -3364,13 +3517,6 @@
           "description_from": "manual",
           "status": "Observed in CALYPSO",
           "page": "/reference/functions/addToFile"
-        },
-        {
-          "name": "addToFileUtf8",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
         },
         {
           "name": "copyFile",
@@ -3399,13 +3545,6 @@
           "description_from": "manual",
           "status": "Documented",
           "page": "/reference/functions/exportCharacteristicsHierarchy"
-        },
-        {
-          "name": "exportFrequencyParameters",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
         },
         {
           "name": "exportPoints",
@@ -3573,7 +3712,7 @@
     {
       "name": "Measurement Functions",
       "level": 2,
-      "text": "<sub>In the manual: “PCM functions: Measurement-specific and measurement plan-specific functions”</sub>",
+      "text": "These functions read results and nominal values, choose what runs, and change how a feature is measured.",
       "names": [
         {
           "name": "addCF",
@@ -3609,13 +3748,6 @@
           "description_from": "manual",
           "status": "Documented",
           "page": "/reference/functions/compute"
-        },
-        {
-          "name": "defineCFAttribute",
-          "text": "The build has it only in a flat CMM-relevance table, outside the category tables.",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
         },
         {
           "name": "defineFunctionEnd",
@@ -3667,13 +3799,6 @@
           "page": "/reference/functions/getActual"
         },
         {
-          "name": "getActualCurvePoint",
-          "text": "The build has no function-table row for it. Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** the call ran without the `Function: … not defined` dialog. The description comes from that run too: the call named a feature that does not exist, warned that a parameter is not defined, and returned `9999`. What the function returns for an existing feature is not known.",
-          "description_from": "run",
-          "status": "Observed in CALYPSO",
-          "page": ""
-        },
-        {
           "name": "getActualCurvePointCoord",
           "text": "One actual coordinate of a curve point, Cartesian or polar.",
           "description_from": "manual",
@@ -3723,20 +3848,6 @@
           "page": "/reference/functions/getActualCurvePointUppTol"
         },
         {
-          "name": "getActualProfilePointCoord",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "getActualProfilePointDev",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
           "name": "getCFAttribute",
           "text": "Current value of an attribute of a characteristic.",
           "description_from": "manual",
@@ -3758,13 +3869,6 @@
           "page": "/reference/functions/getCFGroupname2"
         },
         {
-          "name": "getCFNames",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
           "name": "getCornerPointFromCAD",
           "text": "Vector to the minimum or maximum corner of the CAD model, relative to the base alignment.",
           "description_from": "manual",
@@ -3777,13 +3881,6 @@
           "description_from": "manual",
           "status": "Documented",
           "page": "/reference/functions/getFunctionObjectName"
-        },
-        {
-          "name": "getGroupNames",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
         },
         {
           "name": "getMaxActual",
@@ -3905,13 +4002,6 @@
           "page": "/reference/functions/setCFAttribute"
         },
         {
-          "name": "setCurveJump",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
           "name": "setElementStrategy",
           "text": "Selects the strategy for a feature.",
           "description_from": "manual",
@@ -3938,13 +4028,6 @@
           "description_from": "manual",
           "status": "Documented",
           "page": "/reference/functions/setInspectionStrategy"
-        },
-        {
-          "name": "setLineScanGlobalSetting",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
         },
         {
           "name": "setMissingBore",
@@ -3993,15 +4076,8 @@
     {
       "name": "CMM Access",
       "level": 2,
-      "text": "<sub>In the manual: “PCM functions: CMM-specific functions and travel commands”</sub>",
+      "text": "These functions work with the machine itself: its styli, its position and movement, the rotary table, the temperature and the lighting.",
       "names": [
-        {
-          "name": "calculateRotosAngles",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
         {
           "name": "cmmCanUseNavigator",
           "text": "Whether VAST navigator is usable on this CMM.",
@@ -4101,13 +4177,6 @@
           "page": "/reference/functions/getRackAssignment"
         },
         {
-          "name": "getRotosAngles",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
           "name": "getRunMode",
           "text": "Whether the CMM is in a given run state.",
           "description_from": "manual",
@@ -4192,6 +4261,13 @@
           "page": "/reference/functions/rtAxisDefinition"
         },
         {
+          "name": "rtPositionOffset",
+          "text": "Sets an offset angle for the rotary table, kept with the measurement plan.",
+          "description_from": "manual",
+          "status": "Documented",
+          "page": "/reference/functions/rtPositionOffset"
+        },
+        {
           "name": "searchDistance",
           "text": "Sets how far before the nominal point the probe starts to search.",
           "description_from": "manual",
@@ -4227,13 +4303,6 @@
           "page": "/reference/functions/setNavigationPath"
         },
         {
-          "name": "setRotosAngles",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
           "name": "setWPTemperature",
           "text": "Replaces the workpiece temperature in use with a given value.",
           "description_from": "manual",
@@ -4252,7 +4321,7 @@
     {
       "name": "System Access",
       "level": 2,
-      "text": "<sub>In the manual: “PCM functions: System Commands”</sub>",
+      "text": "These functions give you the date and time, wait, start other programs and share data with them.",
       "names": [
         {
           "name": "actCalypsoWindowName",
@@ -4318,13 +4387,6 @@
           "page": "/reference/functions/millisecondClockValue"
         },
         {
-          "name": "minimumLengthOfNumber",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
           "name": "openSocket",
           "text": "Opens the channel through which another application reads CALYPSO data.",
           "description_from": "manual",
@@ -4385,7 +4447,7 @@
     {
       "name": "Protocol Access",
       "level": 2,
-      "text": "<sub>In the manual: “PCM functions: Output in printout”, “PCM functions: Custom printout”</sub>",
+      "text": "These functions fill in the report header, choose what the report shows, and control its output.",
       "names": [
         {
           "name": "defineProtocol",
@@ -4414,13 +4476,6 @@
           "description_from": "manual",
           "status": "Documented",
           "page": "/reference/functions/getRecordHeadM"
-        },
-        {
-          "name": "getRecordHeadUnchanged",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
         },
         {
           "name": "presentationOff",
@@ -4474,51 +4529,9 @@
       ]
     },
     {
-      "name": "Conditions / Loops",
-      "level": 2,
-      "text": "<sub>In the manual: “PCM functions: Conditions/Loops”</sub>",
-      "names": [
-        {
-          "name": "for_next",
-          "text": "",
-          "description_from": "page",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/control-flow"
-        },
-        {
-          "name": "if_else_endif",
-          "text": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
-          "description_from": "page",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/control-flow"
-        },
-        {
-          "name": "if_endif",
-          "text": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17).",
-          "description_from": "page",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/control-flow"
-        },
-        {
-          "name": "repeat_until",
-          "text": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
-          "description_from": "page",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/control-flow"
-        },
-        {
-          "name": "selectCase_endSelect",
-          "text": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
-          "description_from": "page",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/control-flow"
-        }
-      ]
-    },
-    {
       "name": "CAD",
       "level": 2,
-      "text": "<sub>In the manual, for four of the names: “PCM functions: Measurement-specific and measurement plan-specific functions”</sub>\n\nThe manual documents four of these names, `clearCAD`, `loadCADFile`, `setShaded`, and `setWireframe`, among its measurement-specific functions; the remaining names are build-table presence only.",
+      "text": "These functions load the CAD model, clear the CAD window and change how the model looks.",
       "names": [
         {
           "name": "clearCAD",
@@ -4528,81 +4541,11 @@
           "page": "/reference/functions/clearCAD"
         },
         {
-          "name": "deleteTechnologyPoints",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "extractCADPoints",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
           "name": "loadCADFile",
           "text": "Loads a CAD file of type SAB or SAT.",
           "description_from": "manual",
           "status": "Documented",
           "page": "/reference/functions/loadCADFile"
-        },
-        {
-          "name": "moveCADModel",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "reflectCADModel",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "reorderBanner",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "rotateCADModel",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "saveView",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "setArrowLength",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "setCoordSysVisible",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "setFit",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
         },
         {
           "name": "setShaded",
@@ -4612,47 +4555,40 @@
           "page": "/reference/functions/setShaded"
         },
         {
-          "name": "setTarget",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "setViewDirection",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
           "name": "setWireframe",
           "text": "Shows the CAD model as a wireframe.",
           "description_from": "manual",
           "status": "Documented",
           "page": "/reference/functions/setWireframe"
-        },
-        {
-          "name": "showBanner",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "stitchingCAD",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
         }
       ]
     },
     {
-      "name": "Edit",
+      "name": "Undocumented functions",
       "level": 2,
-      "text": "None of these names is documented in the manual.",
+      "text": "CALYPSO 2021 recognizes these functions, but its PCM manual doesn't describe them.",
       "names": [
+        {
+          "name": "activateProtocolling",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "activateRTsquareCaaCorr",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "activateTracing",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
         {
           "name": "addCircularPath",
           "text": "",
@@ -4661,7 +4597,105 @@
           "page": ""
         },
         {
+          "name": "addToFileUtf8",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "alignBSWithRt",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "calculateCharacteristicList",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "calculateRotosAngles",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "changeStylusNo",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/changeStylusNo"
+        },
+        {
+          "name": "changeStylusSystem",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/changeStylusSystem"
+        },
+        {
+          "name": "checkTimes",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "closeAllPlotts",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "cmmInquire",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "cmmosCommand",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/cmmosCommand"
+        },
+        {
           "name": "computeId",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "convert",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/convert"
+        },
+        {
+          "name": "deactivateRTsquareCaaCorr",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "defineCFAttribute",
+          "text": "The build has it only in a flat CMM-relevance table, outside the category tables.",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "defineFunction",
           "text": "",
           "description_from": "",
           "status": "Neither label",
@@ -4682,6 +4716,13 @@
           "page": ""
         },
         {
+          "name": "deleteSTLPoints",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
           "name": "deleteTechnology",
           "text": "",
           "description_from": "",
@@ -4689,7 +4730,168 @@
           "page": ""
         },
         {
+          "name": "deleteTechnologyPoints",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "displayGrafics",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "displayGraficsWhileSelections",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "executeCode",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/executeCode"
+        },
+        {
+          "name": "executeFunctionAtProbing",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "executeFunctionBeforeProbing",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "executeWS",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/executeWS"
+        },
+        {
+          "name": "exportFrequencyParameters",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "extractCADPoints",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getActualCurveMaxSegDev",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getActualCurveMinSegDev",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getActualCurvePoint",
+          "text": "The build has no function-table row for it. Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** the call ran without the `Function: … not defined` dialog. The description comes from that run too: the call named a feature that does not exist, warned that a parameter is not defined, and returned `9999`. What the function returns for an existing feature is not known.",
+          "description_from": "run",
+          "status": "Observed in CALYPSO",
+          "page": ""
+        },
+        {
+          "name": "getActualProfilePointCoord",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getActualProfilePointDev",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getCFNames",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getCheckNumber",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getComment",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
           "name": "getFeatureElement",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getGroupNames",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getRackPorts",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/getRackPorts"
+        },
+        {
+          "name": "getRecordHeadUnchanged",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getRotosAngles",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getRotosID",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "getSensProperty",
           "text": "",
           "description_from": "",
           "status": "Neither label",
@@ -4710,6 +4912,90 @@
           "page": ""
         },
         {
+          "name": "halt",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "importResultFile",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "isRTsquareCaaCorrLoaded",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "minimumLengthOfNumber",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "moveCADModel",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "phillipsCL",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "phillipsCR",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "positionBS",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "readProtHeadPara",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "readSTLFile",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "recall",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "reflectCADModel",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
           "name": "renameFeature",
           "text": "",
           "description_from": "",
@@ -4717,47 +5003,75 @@
           "page": ""
         },
         {
-          "name": "setGeometryToCircle",
+          "name": "reorderBanner",
           "text": "",
           "description_from": "",
           "status": "Neither label",
           "page": ""
         },
         {
-          "name": "setGeometryToCone",
+          "name": "ret",
           "text": "",
           "description_from": "",
           "status": "Neither label",
           "page": ""
         },
         {
-          "name": "setGeometryToCylinder",
+          "name": "return",
+          "text": "The manual’s “return mode” phrase (p. 1-77, under `selectFileDialog`) is unrelated; this name is never documented.",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "rotateAbsolute",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/rotateAbsolute"
+        },
+        {
+          "name": "rotateCADModel",
           "text": "",
           "description_from": "",
           "status": "Neither label",
           "page": ""
         },
         {
-          "name": "setNumberOfPoints",
+          "name": "rotateReference",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/rotateReference"
+        },
+        {
+          "name": "rotateWithDriveFree",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/rotateWithDriveFree"
+        },
+        {
+          "name": "rtIsActive",
           "text": "",
           "description_from": "",
           "status": "Neither label",
           "page": ""
         },
         {
-          "name": "setStep",
+          "name": "saveView",
           "text": "",
           "description_from": "",
           "status": "Neither label",
           "page": ""
-        }
-      ]
-    },
-    {
-      "name": "Service",
-      "level": 2,
-      "text": "None of these names is documented in the manual.",
-      "names": [
+        },
+        {
+          "name": "sdoInfo",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
         {
           "name": "serviceCoeffizient",
           "text": "",
@@ -4820,442 +5134,9 @@
           "description_from": "",
           "status": "Neither label",
           "page": ""
-        }
-      ]
-    },
-    {
-      "name": "Not in the Editor’s List",
-      "level": 2,
-      "text": "The editor’s function window has no group for the names below.",
-      "names": []
-    },
-    {
-      "name": "DMIS",
-      "level": 3,
-      "text": "None of these names is documented anywhere in the manual.",
-      "names": [
-        {
-          "name": "DMIS",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
         },
         {
-          "name": "dmisoutput",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "goHome",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "inquireTextDMIS",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        }
-      ]
-    },
-    {
-      "name": "DMIS Preprocessor",
-      "level": 3,
-      "text": "These four names appear only in the DMIS preprocessor’s own function tables, not in the main function tables. `sqared` is a misspelled duplicate of `squared`.",
-      "names": [
-        {
-          "name": "error",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "P1",
-          "text": "The manual’s examples use P1 as an ordinary parameter name (e.g. p. 1-68); it is not documented as a function.",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "setProbe",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "sqared",
-          "text": "The build has it only in the DMIS preprocessor’s tables. This page reads it as a misspelled duplicate of `squared`.",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        }
-      ]
-    },
-    {
-      "name": "Private",
-      "level": 3,
-      "text": "None of these names is documented in the manual.",
-      "names": [
-        {
-          "name": "setOpticalOffset",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "setProbeOffset",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        }
-      ]
-    },
-    {
-      "name": "Internal",
-      "level": 3,
-      "text": "<sub>In the manual, for five of the names: “Bit operations”, “PCM functions: Input and output”, “PCM functions: CMM-specific functions and travel commands”</sub>\n\nThe build groups these names in an internal table. The manual documents five of them: `bitAnd`, `bitOr`, and `bitXor` under “Bit operations” (p. 1-63), `inquire` among the input and output functions (p. 1-67), and `rtPositionOffset` among the CMM-specific functions (p. 1-117). The rest are undocumented.",
-      "names": [
-        {
-          "name": "activateProtocolling",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "activateRTsquareCaaCorr",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "activateTracing",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "alignBSWithRt",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "bitAnd",
-          "text": "Bitwise AND of two integers.",
-          "description_from": "manual",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/functions/bitAnd"
-        },
-        {
-          "name": "bitOr",
-          "text": "Bitwise OR of two integers.",
-          "description_from": "manual",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/functions/bitOr"
-        },
-        {
-          "name": "bitXor",
-          "text": "Bitwise exclusive OR of two integers.",
-          "description_from": "manual",
-          "status": "Observed in CALYPSO",
-          "page": "/reference/functions/bitXor"
-        },
-        {
-          "name": "calculateCharacteristicList",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "changeStylusNo",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "changeStylusSystem",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "checkTimes",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "closeAllPlotts",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "cmmInquire",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "cmmosCommand",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "deactivateRTsquareCaaCorr",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "defineFunction",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "deleteSTLPoints",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "displayGrafics",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "displayGraficsWhileSelections",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "executeCode",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "executeFunctionAtProbing",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "executeFunctionBeforeProbing",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "executeWS",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "getActualCurveMaxSegDev",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "getActualCurveMinSegDev",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "getCheckNumber",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "getComment",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "getRackPorts",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "getRotosID",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "getSensProperty",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "halt",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "importResultFile",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "inquire",
-          "text": "Asks the user for a number in a dialog.",
-          "description_from": "manual",
-          "status": "Documented",
-          "page": "/reference/functions/inquire"
-        },
-        {
-          "name": "isRTsquareCaaCorrLoaded",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "phillipsCL",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "phillipsCR",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "positionBS",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "readProtHeadPara",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "readSTLFile",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "recall",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "ret",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "return",
-          "text": "The manual’s “return mode” phrase (p. 1-77, under `selectFileDialog`) is unrelated; this name is never documented.",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "rotateAbsolute",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "rotateReference",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "rotateWithDriveFree",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "rtIsActive",
-          "text": "",
-          "description_from": "",
-          "status": "Neither label",
-          "page": ""
-        },
-        {
-          "name": "rtPositionOffset",
-          "text": "Sets an offset angle for the rotary table, kept with the measurement plan.",
-          "description_from": "manual",
-          "status": "Documented",
-          "page": "/reference/functions/rtPositionOffset"
-        },
-        {
-          "name": "sdoInfo",
+          "name": "setArrowLength",
           "text": "",
           "description_from": "",
           "status": "Neither label",
@@ -5263,6 +5144,48 @@
         },
         {
           "name": "setBaseSystem",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "setCoordSysVisible",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/setCoordSysVisible"
+        },
+        {
+          "name": "setCurveJump",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "setFit",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/setFit"
+        },
+        {
+          "name": "setGeometryToCircle",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "setGeometryToCone",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "setGeometryToCylinder",
           "text": "",
           "description_from": "",
           "status": "Neither label",
@@ -5297,14 +5220,42 @@
           "page": ""
         },
         {
-          "name": "setNewGeoStatToActualProbe",
+          "name": "setLineScanGlobalSetting",
           "text": "",
           "description_from": "",
           "status": "Neither label",
           "page": ""
         },
         {
+          "name": "setNewGeoStatToActualProbe",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/setNewGeoStatToActualProbe"
+        },
+        {
           "name": "setNewRadiusToActualProbe",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": "/reference/functions/setNewRadiusToActualProbe"
+        },
+        {
+          "name": "setNumberOfPoints",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "setOpticalOffset",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "setProbeOffset",
           "text": "",
           "description_from": "",
           "status": "Neither label",
@@ -5325,7 +5276,35 @@
           "page": ""
         },
         {
+          "name": "setRotosAngles",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
           "name": "setSensProperty",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "setStep",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "setTarget",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "setViewDirection",
           "text": "",
           "description_from": "",
           "status": "Neither label",
@@ -5346,7 +5325,21 @@
           "page": ""
         },
         {
+          "name": "showBanner",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
           "name": "squareRtCor",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "stitchingCAD",
           "text": "",
           "description_from": "",
           "status": "Neither label",
@@ -5378,7 +5371,7 @@
           "text": "",
           "description_from": "",
           "status": "Neither label",
-          "page": ""
+          "page": "/reference/functions/unzipFile"
         },
         {
           "name": "viewElements",
@@ -5399,7 +5392,140 @@
           "text": "",
           "description_from": "",
           "status": "Neither label",
+          "page": "/reference/functions/zipDir"
+        }
+      ]
+    },
+    {
+      "name": "DMIS names",
+      "level": 2,
+      "text": "",
+      "names": [
+        {
+          "name": "DMIS",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
           "page": ""
+        },
+        {
+          "name": "dmisoutput",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "goHome",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "inquireTextDMIS",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "error",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "P1",
+          "text": "The manual’s examples use P1 as an ordinary parameter name (e.g. p. 1-68); it is not documented as a function.",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "setProbe",
+          "text": "",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        },
+        {
+          "name": "sqared",
+          "text": "The build has it only in the DMIS preprocessor’s tables. This page reads it as a misspelled duplicate of `squared`.",
+          "description_from": "",
+          "status": "Neither label",
+          "page": ""
+        }
+      ]
+    },
+    {
+      "name": "Word operators",
+      "level": 2,
+      "text": "",
+      "names": [
+        {
+          "name": "and",
+          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Operator precedence](core-syntax.md#operator-precedence-and-parentheses).",
+          "description_from": "page",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
+        },
+        {
+          "name": "not",
+          "text": "The manual lists it as a logical operator (p. 1-63). The build’s math table lists it among its functions.",
+          "description_from": "page",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
+        },
+        {
+          "name": "or",
+          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Operator precedence](core-syntax.md#operator-precedence-and-parentheses).",
+          "description_from": "page",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
+        }
+      ]
+    },
+    {
+      "name": "Block names",
+      "level": 2,
+      "text": "",
+      "names": [
+        {
+          "name": "for_next",
+          "text": "",
+          "description_from": "page",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/control-flow"
+        },
+        {
+          "name": "if_else_endif",
+          "text": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+          "description_from": "page",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/control-flow"
+        },
+        {
+          "name": "if_endif",
+          "text": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17).",
+          "description_from": "page",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/control-flow"
+        },
+        {
+          "name": "repeat_until",
+          "text": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+          "description_from": "page",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/control-flow"
+        },
+        {
+          "name": "selectCase_endSelect",
+          "text": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+          "description_from": "page",
+          "status": "Observed in CALYPSO",
+          "page": "/reference/control-flow"
         }
       ]
     }

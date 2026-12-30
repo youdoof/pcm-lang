@@ -1,6 +1,7 @@
 ---
 name: calculatePointOnHelix
 group: Mathematical Functions
+task: Points and vectors
 description: "Point on a cylindrical or conical helix or a tapered thread."
 calls:
   - calculatePointOnHelix(radius, index, lead, trapezoidAngle, coneAngle)

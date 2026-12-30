@@ -1,6 +1,7 @@
 ---
 name: sinRad
 group: Mathematical Functions
+task: Angles in radians
 description: "Sine of an angle in radians."
 calls:
   - sinRad(radians)

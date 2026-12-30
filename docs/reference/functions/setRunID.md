@@ -1,6 +1,7 @@
 ---
 name: setRunID
 group: Measurement Functions
+task: Choose what runs, or stop
 description: "Selects the mini-plans for the CNC start and replaces the saved selection."
 calls:
   - setRunID(groupName, ...)

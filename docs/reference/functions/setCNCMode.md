@@ -1,6 +1,7 @@
 ---
 name: setCNCMode
 group: CMM Access
+task: Run state
 description: "Switches the CMM between manual and CNC travel."
 calls:
   - setCNCMode(mode)

@@ -1,6 +1,7 @@
 ---
 name: setRecordHead
 group: Protocol Access
+task: Report header
 description: "Gives a variable in the printout header a new value."
 calls:
   - setRecordHead(variable, value)

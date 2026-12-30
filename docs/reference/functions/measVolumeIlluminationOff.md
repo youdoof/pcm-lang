@@ -1,6 +1,7 @@
 ---
 name: measVolumeIlluminationOff
 group: CMM Access
+task: Lighting
 description: "Switches off the measuring area lighting of an O-INSPECT machine."
 calls:
   - measVolumeIlluminationOff()

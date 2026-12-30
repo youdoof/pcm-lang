@@ -1,6 +1,7 @@
 ---
 name: getRTOffset
 group: CMM Access
+task: Rotary table
 description: "Difference between the rotary table positions in the measurement plan and in machine coordinates."
 calls:
   - getRTOffset()

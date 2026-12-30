@@ -1,6 +1,7 @@
 ---
 name: getActualCurvePointCoord
 group: Measurement Functions
+task: Read curve points
 description: "One actual coordinate of a curve point, Cartesian or polar."
 calls:
   - getActualCurvePointCoord(curveName, coordinate, [loopIndex], pointNumber)

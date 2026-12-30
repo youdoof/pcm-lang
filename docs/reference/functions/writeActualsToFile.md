@@ -1,6 +1,7 @@
 ---
 name: writeActualsToFile
 group: File Handling
+task: Export results and points
 description: "Saves filtered actual values to a file and returns whether that worked."
 calls:
   - writeActualsToFile([characteristic], [surfacePoints], [alignment], fileName)

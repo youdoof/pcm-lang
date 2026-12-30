@@ -1,6 +1,7 @@
 ---
 name: chr
 group: String Handling
+task: Character codes
 description: "Character with a given ASCII code."
 calls:
   - chr(code)
