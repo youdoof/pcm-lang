@@ -25,7 +25,7 @@ function entriesOf(list) {
     const [name] = [...childrenOf(box, "summary"), ...childrenOf(box, "span")];
     const [below] = childrenOf(box, "ul");
     return {
-      name: textOf(link ?? name),
+      name: textOf(link?.querySelector("code") ?? link ?? name), // without the "!" of a warning
       address: link?.getAttribute("href"),
       opens: box !== item,
       below: below ? entriesOf(below) : [],
