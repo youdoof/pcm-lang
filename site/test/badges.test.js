@@ -62,7 +62,10 @@ test("the card of every function has the badges of its labels, which cover all o
     const boxes = [...readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelectorAll(".card .badge-box")];
     assert.ok(boxes.length > 0, row.Name);
     assert.deepEqual(
-      boxes.map((box) => [textOf(box.querySelector(".badge")), box.querySelector(".badge").getAttribute("aria-description")]),
+      boxes.map((box) => [
+        textOf(box.querySelector(".badge")),
+        box.querySelector(".badge").getAttribute("aria-description"),
+      ]),
       row.labels.map((label) => [label, explanations[label]]),
       row.Name,
     );

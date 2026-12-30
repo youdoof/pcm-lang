@@ -31,7 +31,8 @@ import (
 // function file must hold besides is checked in internal/vocabulary.
 //
 // checkOldForms looks further, at what only GitHub shows too: nowhere may the old
-// label or the old clause for a statement that nothing backs come back.
+// label, the old clause for a statement that nothing backs, or an old field of a
+// function file come back.
 
 const (
 	evidenceFolder = "docs/evidence/"
@@ -59,14 +60,14 @@ var (
 	evidenceLinkRe = regexp.MustCompile(`(?:^|/)evidence/`)
 )
 
-// The forms that a statement starting with **Not verified:**, or the label Not
-// tested, has replaced.
+// The forms that are gone, and what to write instead.
 var oldForms = []struct {
 	re      *regexp.Regexp
 	message string
 }{
 	{regexp.MustCompile(`(?i)\(not verified on an installed 2021 build\)`), "the old clause %q: start the statement with **Not verified:** instead"},
 	{regexp.MustCompile(`\bNeither label\b`), "the old label %q: write Not tested instead"},
+	{regexp.MustCompile(`\bold_(?:notes|citation)\b`), "the old field %q of a function file: write ## Notes, or the field manual"},
 }
 
 // oldFormFolders are where checkOldForms looks, besides the files at the root.

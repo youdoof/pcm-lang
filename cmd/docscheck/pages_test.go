@@ -149,6 +149,7 @@ func TestEveryKindOfPage(t *testing.T) {
 		{"It ran on build 7.2.20.", "looks like a build number"},
 		{"It is Neither label.", "the old label"},
 		{"It may work (not verified on an installed 2021 build).", "the old clause"},
+		{"old_notes: It ran.", "the old field"},
 		{"**Observed in CALYPSO:** It ran.", "has no link to an evidence file"},
 	}
 	for _, page := range []string{
