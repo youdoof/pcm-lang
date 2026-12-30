@@ -107,8 +107,6 @@ editors/vscode/README.md
 lexers/pygments/README.md
 
 # The language
-docs/reference/attributes.md
-docs/reference/control-flow.md
 docs/reference/core-syntax.md
 docs/reference/parameters.md
 docs/reference/where-code-goes.md

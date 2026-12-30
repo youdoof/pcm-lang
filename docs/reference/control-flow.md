@@ -1,108 +1,243 @@
 # Control flow
 
-These constructs control which statements run in a ZEISS CALYPSO 2021 PCM script. Put each statement on its own line and use the documented keyword spellings shown below. The CALYPSO 2021 PCM manual describes PCM syntax as case-sensitive (“PCM syntax,” p. 1-60). Some control-flow keywords also accept other casing. **Observed in CALYPSO:** upper-case `FOR … NEXT`, `REPEAT … UNTIL` and `SELECTCASE … ENDSELECT` blocks each closed and ran as written, though the `SELECTCASE` and `ENDSELECT` lines each warned `Incorrect syntax` and named the documented spelling; an `IF … ENDIF` block did not close and stopped the run with the missing-`endif` dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). Use the documented spellings consistently.
+A script runs its lines from top to bottom. Control flow statements change that: they skip lines, choose between them or run them again.
 
-The invalid-form diagnostics below are for a script executed with the PCM editor's **Compute** action in a scratch measurement plan; the behavior and exact warning wording are unverified (not verified on an installed 2021 build), except where a claim is marked **Observed in CALYPSO** with its own check stated.
+| You want to | Use |
+| --- | --- |
+| Run lines only when something is true | [`if`](#if) |
+| Repeat lines a counted number of times | [`for`](#for) |
+| Repeat lines until something is true | [`repeat`](#repeat) |
+| Pick one of several branches by one value | [`selectCase`](#selectcase) |
+| Jump to another line | [`goto`](#goto) |
 
-## Branch with `if`
+The lines between the first and last line of an `if`, `for`, `repeat` or `selectCase` are its **block**. Put each statement on its own line, and write the words with the capitals shown here. [Core syntax](/docs/reference/core-syntax.md) explains the names `foo`, `bar` and `baz` in the examples.
 
-**Documented:** Write `if` and `then` on the opening line, an optional `else` on its own line, and a closing `endif`. If the condition is true, PCM runs the first branch. If it is false, PCM runs the `else` branch if present and otherwise passes to the next statement after `endif`. To test another condition in the alternative branch, nest a separate `if` inside `else`. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`if_else_endif` and `if_endif`, pp. 1-126–1-127).
+## `if`
 
+`if` runs lines only when a condition is true.
+
+<!-- docscheck-expect: 7: advisory [external-parameter-read] -->
 ```pcm
-pieces = 4
-if pieces >= 3 then
-    packing = "Crate"
+foo = 4
+if foo >= 3 then
+    bar = "big"
 else
-    packing = "Sleeve"
+    bar = "small"
 endif
+display(bar)  // big
 ```
 
-Here only the first assignment to `packing` runs, setting it to `"Crate"`.
+**Documented:** (2021 manual, pp. 1-126–1-127)
 
-A non-Boolean condition such as `if 3 then` issues a warning and runs neither branch. If an `if` has no matching `endif`, PCM warns and skips from that `if` to the end of the line list that holds it. For a top-level `if`, that is the rest of the script, while statements before it can still run. For an `if` inside a branch, loop body, or case branch, only the rest of that body is skipped, and the statements after the enclosing block still run; the warning appears each time that body runs, and not at all if it never runs. **Observed in CALYPSO:** `if 1 then` ran neither branch and warned that the condition does not supply a boolean value. A top-level `IF … ENDIF`, which no `endif` closes, stopped the run with the missing-`endif` dialog after the lines before it had run. A `for` with no `next` inside an `if` body warned when that body ran, the rest of the body did not run, and the script went on after `endif` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). That an `if` nested in a body has the same reach, and that the warning repeats each time the body runs, is unverified (not verified on an installed 2021 build). See the [missing-`endif` example](../../examples/if-missing-endif.md) for what the editor displays and what `runPCMFile` returns.
+- Write `if`, the condition and `then` on the first line, and close with `endif`.
+- `else` is optional and goes on its own line. Its lines run when the condition is false.
+- To test a second condition, put another `if` inside `else`. The manual has no `elseif`.
 
-## Count with `for`
+**Observed in CALYPSO:** With `if 1 then`, and with one `=` as in `if foo = 1 then`, neither branch ran. CALYPSO warned that the condition `does not supply a boolean value` ([record](/docs/evidence/control-flow.md#a-condition-that-is-not-a-boolean-in-if)). Use a condition that gives a *Boolean*, which is `true` or `false`, and compare with `==`.
 
-**Documented:** Write `for` with an index and start value, `to` with an end value, an optional `step` with an increment, and a closing `next` with the same index name. Use whole numbers for the start, end, and step. If you omit `step`, the increment is `1`. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`for_next`, pp. 1-125–1-126).
+**Linter-only:** `pcm-lint` reports a [condition that is not one expression](/docs/lint.md#malformed-condition-error), an [`elseif` line](/docs/lint.md#elseif-line-error) and [wrong capitals](/docs/lint.md#miscased-if-word-warning) in these words.
+
+## `for`
+
+`for` runs the same lines several times and counts for you.
 
 ```pcm
-total = 0
-for bin = 2 to 8 step 3
-    total = total + bin
-next bin
+for foo = 2 to 8 step 3
+    display(foo)  // 2, then 5, then 8
+next foo
 ```
 
-**Documented:** the manual gives `(end - start + 1) / step` as the loop count (`for_next`, pp. 1-125–1-126). The example therefore visits `2`, `5`, and `8`, setting `total` to `15`. PCM evaluates the start, end, and step once before entering the loop. It runs the body at each index that has not passed the end in the direction of the step, and an end value is visited only if a step lands on it. A negative step counts down, so `for bin = 8 to 2 step -3` visits `8`, `5`, and `2`. A start already past the end in the step's direction never runs the body. After the loop, the index holds the last value it was given, not the value past the end.
+**Documented:** (2021 manual, pp. 1-125–1-126)
 
-**Observed in CALYPSO** (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): a body that set the end's parameter from 3 to 1 still ran three passes, so the end was read once. `for bin = 8 to 2 step -3` ran three passes. `for i = 5 to 1 step 2` ran none. After `for i = 1 to 3`, `i` read `3`, not `4`. A fractional step gave a count that depends on rounding: `for i = 0 to 0.3 step 0.1` ran three passes, not the four that exact decimals give, so the manual's whole-number rule matters. The visit set of each pass, and the claim that the manual's count formula does not reliably describe these cases, are unverified (not verified on an installed 2021 build).
+- Write `for`, the counter, `=`, the first number, `to` and the last number.
+- The counter goes up by 1. To change that, add `step` and a number.
+- Close with `next` and the same counter name.
+- Use whole numbers.
 
-A missing `next` warns and skips from the `for` on, with the same reach as a [missing `endif`](#branch-with-if). If the start, end, or step evaluates to a non-number, PCM warns and skips the body. Match the name after `next` to the one after `for`: a mismatched `next otherIndex` makes `otherIndex` the index the loop updates. Keep the index unchanged in the body, since PCM reads it back before adding the step. Use a nonzero step; `step 0` adds nothing to the index and can repeat indefinitely. **Observed in CALYPSO** (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): a body that added `1` to its index in `for i = 1 to 5` ran three passes, at `1`, `3` and `5`, so the index is read back. A header whose start value came out empty warned `Error in 'for' loop: incorrect start value  .` (two blanks, as shown) and skipped the body. The reach of a missing `next` is observed above. The mismatched-`next` binding, a non-number end or step, and the `step 0` behavior are unverified (not verified on an installed 2021 build).
+Follow these three rules:
 
-**Observed in CALYPSO:** a reversed range with the default step — the start already past the end — skipped the body entirely: an accumulator the body would have updated kept its starting value, and a following forward `for` loop in the same run still produced its full count, so the skipped loop did not contaminate later statements. When a loop body did run, an assignment made in the body still read its final value after the loop's `next`. Loop headers written with spaces (`for gg = 1 to 3`) and with tight spacing (`for tt=1 to 3`), each closed with a named `next` and the same three-iteration range, each ran to completion, with an accumulator in the body reaching `6` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). These observations cover the default-step reversed range and the header-spacing shapes shown; the remaining visit-set rules above stay unverified. The [external-parameter advisory](../lint.md#the-external-parameter-advisory---external-params) restates this observation from the linter's side.
+- Do not use a name that contains `to` or `step` in the `for` line. `total`, `tool`, `stop` and `maxSteps` all do.
+- Do not change the counter inside the loop.
+- Write the counter's name after `next`, every time.
 
-**Observed in CALYPSO:** closing a `for` block with a bare `next` — the keyword alone, with no index name — lost the loop variable: the loop warned with a dialog naming the index, and the loop's index read-back then raised an unhandled-exception error dialog that aborted the whole **Compute**, so the statements after the loop did not run. A line that merely begins with the keyword while no block is open — a top-level assignment to a name such as `nextValue = 0` — drew no warning and the run continued (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). A glued tail is not fatal: a loop closed with `nextstep=0` ran all its passes, and a read of its index after the loop warned once that the parameter was not defined and returned `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+**Observed in CALYPSO:** How often a loop runs ([record](/docs/evidence/control-flow.md)).
 
-The linter side of that boundary: `pcm-lint` reports a `next` line that would close an open `for` with a bare keyword or a glued, non-index tail as an error before the script runs, so the shape is corrected before the dialog above can repeat (see [Malformed `next` closer](../lint.md#malformed-next-closer-error)). A `next` line with no open `for` is reported as an error too (see [`next` with no open `for`](../lint.md#next-with-no-open-for-error)). **Observed in CALYPSO:** at the top level, a bare `next` warned `Parameter: next is not defined.`, and `next` followed by an index name gave the same warning naming the whole line. Each run went on with the next line (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+| You write | What happens |
+| --- | --- |
+| `for foo = 1 to 3` | Runs 3 times. Afterwards `foo` is 3, not 4. |
+| `for foo = 8 to 2 step -3` | Counts down. Runs 3 times. |
+| `for foo = 5 to 1` | Does not run, because the start is already past the end. The script goes on after `next`. |
+| `for foo = 5 to 1 step 2` | Does not run either. |
+| `for foo = 0 to 0.3 step 0.1` | Runs 3 times, not 4. This is why you use whole numbers. |
+| `foo = foo + 1` inside `for foo = 1 to 5` | Runs 3 times, with `foo` at 1, 3 and 5. |
 
-In `for tool = 2 to 8` with `next tool`, the linter reads the `to` in `tool` as the separator, so the start value is empty and it treats the loop as skipped. The linter splits every header at the first `to` and the first `step` anywhere in the line, so `for i = 1 to maxSteps` ends the range at `max` with step `s`, and an index such as `stepLimit` puts a `step` before the `to`. **Observed in CALYPSO:** CALYPSO splits the same way (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). `for total = 1 to 3` warned `Parameter: tal is not defined.` and that the start value is incorrect, and skipped the loop. `for i = 1 to maxSteps`, with `maxSteps` set to 3, warned that `max` and `s` are not defined and ran the body once. A `step` before the `to` is unverified (not verified on an installed 2021 build). **Observed in CALYPSO:** `for i=1to5step2`, `for i = (1)to(5)step(2)` and `for i = 1 to-1 step-1` each ran three passes, as the spaced headers did (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-23). In other headers, a `to` or `step` with no space beside it is unverified (not verified on an installed 2021 build). The documented syntax above does not describe this split. The linter warns by default about each header whose split lands inside a name (see [`for`-header split](../lint.md#for-header-split-warning)). Use names that do not contain `to` or `step`, such as `bin` and `limit`, in the header.
+- The end value is read once. Changing it inside the loop does not change how often the loop runs.
+- A value you set inside the loop is still there after `next`.
 
-## Run at least once with `repeat`
+**Observed in CALYPSO:** What you see when the `for` or `next` line is wrong ([record](/docs/evidence/control-flow.md)).
 
-**Documented:** Open with `repeat` and close with `until` followed by the condition. PCM runs the body before testing the condition. If it is true, the loop ends; if false, PCM runs the body again. The body runs at least once, and the loop can repeat indefinitely if the condition stays false. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`repeat_until`, p. 1-127).
+| What you see | Cause and fix |
+| --- | --- |
+| `Parameter: tal is not defined.` and a warning about the start value. The loop is skipped. | The counter is called `total`, which contains `to`. Rename it. |
+| Warnings that `max` and `s` are not defined. The loop runs once. | The last value is called `maxSteps`, which contains `step`. Rename it. |
+| `Error in 'for' loop: incorrect start value  .` The loop is skipped. | The first value came out empty. Give it a value before the loop. |
+| `Parameter: foo is not defined.`, naming your counter, then an `Unhandled exception` error. **Compute** stops. The error can come back several times before you get out of it. | `next` stands alone. Write the counter after it: `next foo`. |
+| The loop runs, but reading the counter afterwards warns that it is not defined and gives `9999`. | The loop was closed by `next` stuck to other text, as in `nextstep=0`. Close it with `next foo`, and do not start a name inside the loop with `next`. |
+| `Parameter: next is not defined.`, or the same warning with the whole line. The script goes on. | This `next` has no `for` above it. |
+
+**Linter-only:** `pcm-lint` finds several of these before you run the script: a [missing](/docs/lint.md#missing-block-terminator-error) or [wrong](/docs/lint.md#fornext-index-mismatch-error) `next`, a [`next` without a name](/docs/lint.md#malformed-next-closer-error), [`to` or `step` inside a name](/docs/lint.md#for-header-split-warning), [`step 0`](/docs/lint.md#step-0-warning), a [range that runs backwards](/docs/lint.md#reversed-for-range-warning) and a [changed counter](/docs/lint.md#loop-index-reassigned-warning).
+
+Less common cases:
+
+- **Documented:** The manual gives the number of passes as `(end - start + 1) / step`. Do not rely on that with a step other than 1. For `8 to 2 step -3` it gives 1.67, and the loop in the table above ran 3 times.
+- **Observed in CALYPSO:** `for foo=1to5step2` runs like the spaced line. This was seen with whole numbers, round brackets and a minus sign ([record](/docs/evidence/control-flow.md#headers-without-spaces)). Keep the spaces anyway.
+- **Not verified:** The first value and the step are read only once, like the end value.
+- **Not verified:** The last value is reached only if a step lands on it.
+- **Not verified:** If the name after `next` differs from the one after `for`, the loop counts with the name after `next`.
+- **Not verified:** An end value or step that is not a number gives a warning and skips the loop.
+- **Not verified:** `step 0` can repeat without ending. Do not use it.
+- **Not verified:** A name with `step` in it before the `to` breaks the line too.
+- **Not verified:** Whether `for foo to 5`, without `=`, counts from the value `foo` already has. The manual writes the line with `=`, and `pcm-lint` [reports it without](/docs/lint.md#malformed-for-header-error).
+
+## `repeat`
+
+`repeat` runs lines again and again until a condition is true. Use it when you don't know the number of passes in advance.
 
 ```pcm
-attempts = 0
+foo = 0
 repeat
-    attempts = attempts + 1
-until attempts >= 3
+    foo = foo + 1
+until foo >= 3
+display(foo)  // 3
 ```
 
-The body runs three times, leaving `attempts` at `3`.
+**Documented:** (2021 manual, p. 1-127)
 
-Without `until`, PCM warns and skips from the `repeat` on, with the same reach as a [missing `endif`](#branch-with-if). **Observed in CALYPSO:** at the top level, a `repeat` with no later `until` stopped the run when it was reached, with the dialog `The repeat loop cannot be calculated without the 'until' expression.`; the lines before it had run, and none after it did (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). If the `until` expression returns a non-Boolean value, PCM warns after evaluating it and ends the loop, with the body already run for that iteration. **Observed in CALYPSO:** an `until` whose name held the number `1` on the first pass warned `Error in repeat loop: PCM condition … does not supply a boolean value.` and ended the loop after that pass, and `until = 3` inside its `repeat` did the same, naming `= 3` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+- The condition goes after `until`.
+- The condition is tested after the lines have run, so they always run at least once.
+- If the condition never becomes true, the loop does not end.
 
-## Select a case with `selectCase`
+**Known from use:** **Ctrl+Y** stops a running script. Use it to get out of a loop that does not end.
 
-**Documented:** After `selectCase`, put a numeric expression, string, or parameter to test. Start each `case` with one or more comma-separated matches: exact values, ranges written with `to` from lower to higher, or comparisons written with `is`, such as `is >= 5`. Cases are tried in order and only the first match runs. If no case matches, PCM runs the optional `caseElse` branch; with no default, no branch runs. Execution continues after `endSelect`. See the CALYPSO 2021 PCM manual, “PCM functions: Conditions/Loops” (`selectCase_endSelect`, pp. 1-128–1-129).
+**Observed in CALYPSO:** If the condition is not a *Boolean*, the loop ends after that pass, with the warning `Error in repeat loop: PCM condition … does not supply a boolean value.` This also happens if you write `until = 3` inside the loop ([record](/docs/evidence/control-flow.md#an-until-condition-that-is-not-a-boolean)).
+
+## `selectCase`
+
+`selectCase` compares one value with several cases and runs the lines of the first one that fits.
 
 ```pcm
-batchSize = 6
-selectCase batchSize
+foo = 6
+selectCase foo
     case 1, 2
-        tray = "Small"
+        bar = "low"
     case 3 to 6
-        tray = "Standard"
+        bar = "middle"
     case is >= 5
-        tray = "Large"
+        bar = "high"
     caseElse
-        tray = "Other"
+        bar = "other"
 endSelect
+display(bar)  // middle
 ```
 
-Here `6` matches both `3 to 6` and `is >= 5`. PCM sets `tray` to `"Standard"` and skips the later branches.
+The value 6 fits both `3 to 6` and `is >= 5`. Only the first one runs.
 
-Include at least one `case` before `caseElse`: with no `case`, only the default can run, and the documented semantics put that branch after all cases (`selectCase_endSelect`, pp. 1-128–1-129). Without `endSelect`, CALYPSO warns and skips from the `selectCase` on, with the same reach as a [missing `endif`](#branch-with-if), and a block with only `caseElse` warns about the missing `case` (not verified on an installed 2021 build).
+**Documented:** (2021 manual, pp. 1-128–1-129)
 
-## Jump with `goto`
+- After `selectCase`, write what to test: a numeric expression, a *String* or a parameter.
+- After `case`, write one or more matches, with commas between them.
 
-The manual does not describe `goto`; every form and outcome in this section is unverified (not verified on an installed 2021 build), except where a claim is marked **Observed in CALYPSO** with its own check stated.
+| Match | Example |
+| --- | --- |
+| An exact value | `case 1, 2` |
+| A range, lower value first | `case 3 to 6` |
+| A comparison, written with `is` | `case is >= 5` |
 
-Write `goto` followed by a destination label on the same line. Define the target at the top level of the same script on its own line: use `packDone:` for `goto packDone`, or a bare numbered label such as `200` for `goto 200`. Match the label text exactly, including case, and omit the colon in `goto`.
+- `caseElse` is optional. Its lines run when no case fits. Without it, nothing runs.
+- The script goes on after `endSelect`.
 
-A numbered label is one token that starts with a digit. A digit-leading line with a blank in it, such as `5 KM=K*10`, is not a label: it is an ordinary statement whose target `5 KM` is not a valid name, so its value is evaluated and nothing is stored, while `5KM=K*10`, with no blank, is a label and runs nothing. **Observed in CALYPSO:** `5 KM=addToFile(…)` wrote its line and warned `Invalid parameter name! 5 KM  ->  0`, and `5KM=addToFile(…)` wrote nothing (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+**Known from use:** Do not mix numbers and *Strings* in the cases of one `selectCase`.
 
-A named label is one word followed by the line's only colon, its last character, with no `(` before it. The word may hold punctuation, so `i=5:` is the label `i=5`, not an assignment, and `goto i=5` reaches it. **Observed in CALYPSO:** `u2i=5:` ran without a dialog and left no parameter `u2i` defined (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+**Linter-only:** `pcm-lint` reports `case is <=-1`, with [a minus sign right after the operator](/docs/lint.md#sign-after-an-operator-error). Write `case is <= (-1)`. It also reports a [comparison without `is`](/docs/lint.md#case-comparison-without-is-error), a [range written backwards](/docs/lint.md#reversed-case-range-error), a [case value used twice](/docs/lint.md#duplicate-case-value-warning) and a [case after `caseElse`](/docs/lint.md#case-structure-error).
 
-**Observed in CALYPSO:** the line `5 KM=K*10` inside a `for` body assigned nothing: the loop's own accumulator ended at `7` after its three iterations, and `KM` read back as undefined, with the warning and the `9999` fallback. Had the line assigned, `KM` would have read as a defined value (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The [invalid-assignment-target check](../lint.md#invalid-assignment-target-error) pins the same observation on the linter's side.
+Less common cases:
+
+- **Not verified:** Whether CALYPSO accepts `case is <=-1`.
+- **Not verified:** Whether `is` works without a comparison, as in `case is not true`.
+- **Not verified:** With no `case` before it, `caseElse` draws a warning about the missing `case`.
+
+## A block with no last line
+
+A block needs its `endif`, `next`, `until` or `endSelect`. Without it, part of your script does not run.
+
+**Observed in CALYPSO:** What three unclosed blocks did ([record](/docs/evidence/control-flow.md)).
+
+- An `if` block that ended with `ENDIF` in capitals, which does not count as `endif`, stopped the script with `The if condition cannot be calculated without the 'endif' expression.` The lines before it had run. The block was outside any other block.
+- A `repeat` with `until` on the same line, and none on a later line, stopped the script there with `The repeat loop cannot be calculated without the 'until' expression.`
+- A `for` with no `next` inside an `if` gave `The for loop cannot be calculated without the 'next' expression.` The rest of that `if` block was skipped, and the script went on after `endif`.
+
+**Not verified:**
+
+- The same happens to any unclosed block: CALYPSO skips to the end of the block around it, or to the end of the script.
+- `selectCase` without `endSelect` behaves this way too.
+- Inside a loop, the warning appears on every pass.
+
+**Linter-only:** `pcm-lint` reports [an unclosed block](/docs/lint.md#missing-block-terminator-error).
+
+## Capital letters
+
+**Documented:** PCM is case-sensitive (2021 manual, p. 1-60).
+
+**Observed in CALYPSO:** Some words are accepted in capitals and some are not ([record](/docs/evidence/control-flow.md)). Do not rely on it.
+
+| In capitals | What happened |
+| --- | --- |
+| `FOR … NEXT`, `REPEAT … UNTIL` | Ran as written. |
+| `SELECTCASE … ENDSELECT` | Ran, with an `Incorrect syntax` warning on both lines. |
+| `IF … ENDIF` | The block did not close, and the script stopped with the missing-`endif` dialog. |
+
+## `goto`
+
+`goto` jumps to a **label**, a line that only marks a place.
 
 ```pcm
-state = "Ready"
-goto packDone
-state = "Waiting"
-packDone:
-message(state)
+foo = "Ready"
+goto bar
+foo = "Waiting"
+bar:
+display(foo)  // Ready
 ```
 
-The forward jump skips the second assignment and resumes after `packDone:`, so the message is `Ready`. A jump to an earlier label starts a new pass through the script and skips statements until that label. A pending jump does not enter a branch or loop to look for a label inside it. A jump out of a `for` body does not end the loop: the remaining passes run with the body skipped, and the jump lands after the loop. Inside a loop body, a jump back to a label earlier in the body lands there only on the next pass. If a destination is missing or misspelled, PCM can keep searching without reaching the end of the script; there is no missing-label warning on that path.
+Use `if`, `for`, `repeat` or `selectCase` when one of them can do the job. A script full of jumps is hard to follow, and the manual does not describe `goto`, so much of its behavior is unchecked.
 
-**Observed in CALYPSO** (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): a conditional `goto` back to a top-level label ran the lines from the label three times, while the line before the label ran once. A `goto` inside an `if` body landed on the label after it in the same body, not on a top-level label with the same text after `endif`. A `goto` out of `for i = 1 to 3` to a label after `next` left `i` at `3`. In `for i = 1 to 3`, a jump back to the label at the top of the body, taken once on the first pass, left the body running three times in all, not four. The same jump taken on the last pass of `for i = 1 to 2` left the loop and landed on a top-level label after it. The other statements in this section stay unverified. The linter reports a destination no label spells, a label a jump cannot reach, a jump back misread by a repeated label, a jump back with no way out, a jump out of a `repeat` body, and a jump back inside a loop body that lands only on the next pass; see the [linter guide](../lint.md#goto-with-no-label-error).
+**Observed in CALYPSO:** What jumps did ([record](/docs/evidence/control-flow.md)).
+
+- A label alone on its line with a colon, as in `bar:`, was found by `goto bar`, without the colon.
+- A `goto` inside an `if` block skipped the lines before the label that came after it in the same block, and landed there. The same label after `endif` was not used.
+- A jump back to an earlier label repeated the lines from the label. The lines before the label did not run again.
+- A `goto` on the first pass of `for foo = 1 to 3`, to a label after `next`, left `foo` at 3.
+- A jump back to a label at the top of a `for` block took effect only on the next pass. Taken once on the first of 3 passes, it left 3 passes in all, not 4.
+- The same jump on the last pass left the loop and landed on a label with the same name after it.
+
+**Linter-only:** `pcm-lint` reports a [missing label](/docs/lint.md#goto-with-no-label-error), a [label inside a block](/docs/lint.md#goto-to-a-label-in-a-block-warning), a [repeated label](/docs/lint.md#goto-misread-by-a-repeated-label-warning), a [jump back with no way out](/docs/lint.md#backward-goto-with-no-way-out-warning) and jumps [out of `repeat`](/docs/lint.md#goto-out-of-a-repeat-body-warning) or [back inside a loop](/docs/lint.md#goto-back-inside-a-loop-body-warning).
+
+**Observed in CALYPSO:** Some lines look like one thing and are another ([record](/docs/evidence/control-flow.md)).
+
+| You write | What CALYPSO reads |
+| --- | --- |
+| `5KM=K*10` | A label, because it starts with a digit and has no blank. Nothing is calculated or stored. |
+| `5 KM=K*10` | An ordinary line. The value is calculated but not stored, with a warning about the name `5 KM`. |
+| `u2i=5:` | A label called `u2i=5`, so `u2i` gets no value. |
+
+**Not verified:**
+
+- A jump forward outside any block skips the lines before the label, as in the example.
+- A label can also be a number without a colon, such as `200`, used as `goto 200`.
+- The label must be spelled the same in both places, capitals included.
+- A missing or misspelled label can keep CALYPSO searching without end, with no warning.
+- A jump back that is not inside an `if` repeats without end, unless another `goto` leads out of those lines.
+- A `goto` out of a `repeat` block may never end. The lines are skipped on every pass, so nothing in them can make the `until` condition true.
+- A jump back inside a loop may never end if it is taken on the last pass and no label outside the loop has that name.
+- A jump does not go into a block to look for its label. Put the label outside all blocks.
+- A `goto` out of a `for` block does not end the loop: the other passes run with their lines skipped, and then the jump lands.
+- A named label is one word, with its only colon at the end and no `(` before it.

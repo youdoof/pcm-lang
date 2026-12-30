@@ -90,7 +90,15 @@
         <Param name="divisor" />
       </Overload>
     </KeyWord>
+    <KeyWord name="asDEG" />
+    <KeyWord name="asEnglishPlural" />
+    <KeyWord name="asInch" />
+    <KeyWord name="asLowercase" />
+    <KeyWord name="asMm" />
+    <KeyWord name="asRAD" />
     <KeyWord name="asString" />
+    <KeyWord name="asUppercase" />
+    <KeyWord name="asWordArray" />
     <KeyWord name="asc" func="yes">
       <Overload retVal="" descr="ASCII code of a character.">
         <Param name="character" />
@@ -133,6 +141,7 @@
     <KeyWord name="calibration" />
     <KeyWord name="case" />
     <KeyWord name="caseElse" />
+    <KeyWord name="ceiling" />
     <KeyWord name="chr" func="yes">
       <Overload retVal="" descr="Character with a given ASCII code.">
         <Param name="code" />
@@ -207,6 +216,7 @@
       <Overload retVal="" descr="Current date in figures.">
       </Overload>
     </KeyWord>
+    <KeyWord name="decimalString" />
     <KeyWord name="defineFunctionEnd" func="yes">
       <Overload retVal="" descr="Ends the definition of a function and sets the value it returns.">
         <Param name="returnValue" />
@@ -234,6 +244,7 @@
         <Param name="radians" />
       </Overload>
     </KeyWord>
+    <KeyWord name="degreesToRadians" />
     <KeyWord name="deleteFile" func="yes">
       <Overload retVal="" descr="Deletes a file.">
         <Param name="fileName" />
@@ -260,6 +271,7 @@
       <Overload retVal="" descr="Opens the Position window and returns the machine coordinates it last showed.">
       </Overload>
     </KeyWord>
+    <KeyWord name="doubleQuoted" />
     <KeyWord name="elementIsMissing" />
     <KeyWord name="else" />
     <KeyWord name="endAngleUAxis" />
@@ -314,6 +326,8 @@
         <Param name="fileName" />
       </Overload>
     </KeyWord>
+    <KeyWord name="first" />
+    <KeyWord name="floor" />
     <KeyWord name="focus1A" />
     <KeyWord name="focus1H" />
     <KeyWord name="focus1R" />
@@ -587,6 +601,8 @@
       </Overload>
     </KeyWord>
     <KeyWord name="goto" />
+    <KeyWord name="half" />
+    <KeyWord name="hash" />
     <KeyWord name="head" />
     <KeyWord name="if" />
     <KeyWord name="inStr" func="yes">
@@ -644,20 +660,27 @@
       </Overload>
     </KeyWord>
     <KeyWord name="is" />
+    <KeyWord name="isBoolean" />
     <KeyWord name="isManProbeChange" func="yes">
       <Overload retVal="" descr="Whether the stylus system is changed manually.">
       </Overload>
     </KeyWord>
+    <KeyWord name="isNumber" />
     <KeyWord name="isParameterDefined" func="yes">
       <Overload retVal="" descr="Whether a variable, or one component of a list, is defined.">
         <Param name="parameterName" />
         <Param name="[loopIndex]" />
       </Overload>
     </KeyWord>
+    <KeyWord name="isString" />
+    <KeyWord name="killTrailingBlanks" />
+    <KeyWord name="killWhiteSpaces" />
     <KeyWord name="language" func="yes">
       <Overload retVal="" descr="Short code of the user interface language, such as de for German.">
       </Overload>
     </KeyWord>
+    <KeyWord name="last" />
+    <KeyWord name="lastWord" />
     <KeyWord name="len" func="yes">
       <Overload retVal="" descr="Number of characters in a text.">
         <Param name="text" />
@@ -763,6 +786,7 @@
         <Param name="divisor" />
       </Overload>
     </KeyWord>
+    <KeyWord name="negated" />
     <KeyWord name="next" />
     <KeyWord name="not" />
     <KeyWord name="numberOfPointDistanceExceed" func="yes">
@@ -796,6 +820,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="pi" />
+    <KeyWord name="piecesCutWhereCamelCase" />
     <KeyWord name="point" func="yes">
       <Overload retVal="" descr="Point at given coordinates, with an optional normal vector.">
         <Param name="x" />
@@ -839,6 +864,8 @@
         <Param name="..." />
       </Overload>
     </KeyWord>
+    <KeyWord name="printStringWithoutExponent" />
+    <KeyWord name="printStringWithoutExponentF" />
     <KeyWord name="probeDate" />
     <KeyWord name="probeForce" />
     <KeyWord name="probeName" />
@@ -874,6 +901,7 @@
         <Param name="divisor" />
       </Overload>
     </KeyWord>
+    <KeyWord name="radiansToDegrees" />
     <KeyWord name="radius" />
     <KeyWord name="radiusD2" />
     <KeyWord name="readActualWPTemperature" func="yes">
@@ -917,6 +945,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="repeat" />
+    <KeyWord name="reverse" />
     <KeyWord name="rotX" />
     <KeyWord name="rotY" />
     <KeyWord name="rotZ" />
@@ -953,6 +982,7 @@
         <Param name="distance" />
       </Overload>
     </KeyWord>
+    <KeyWord name="second" />
     <KeyWord name="selectCase" />
     <KeyWord name="selectFileDialog" func="yes">
       <Overload retVal="" descr="Lets the user choose a file in a dialog and returns its path or name.">
@@ -1120,6 +1150,7 @@
     <KeyWord name="shaftDirection" />
     <KeyWord name="shaftLen" />
     <KeyWord name="shaftRadius" />
+    <KeyWord name="shuffle" />
     <KeyWord name="sigma" />
     <KeyWord name="sign" func="yes">
       <Overload retVal="" descr="Number multiplied by the sign of a value, where zero counts as positive.">
@@ -1143,6 +1174,8 @@
         <Param name="radians" />
       </Overload>
     </KeyWord>
+    <KeyWord name="size" />
+    <KeyWord name="sort" />
     <KeyWord name="sqrt" func="yes">
       <Overload retVal="" descr="Square root of a number.">
         <Param name="value" />
@@ -1153,6 +1186,8 @@
         <Param name="value" />
       </Overload>
     </KeyWord>
+    <KeyWord name="startingWithLowercaseLetter" />
+    <KeyWord name="startingWithUppercaseLetter" />
     <KeyWord name="stdProbeDev" />
     <KeyWord name="step" />
     <KeyWord name="stepRS" func="yes">
@@ -1230,6 +1265,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="then" />
+    <KeyWord name="third" />
     <KeyWord name="time" func="yes">
       <Overload retVal="" descr="Time of day in hours, minutes, and seconds.">
       </Overload>
@@ -1242,6 +1278,12 @@
     <KeyWord name="transX" />
     <KeyWord name="transY" />
     <KeyWord name="transZ" />
+    <KeyWord name="trimBlanks" />
+    <KeyWord name="trimExteriorBlanks" />
+    <KeyWord name="trimExteriorDoubleQuotes" />
+    <KeyWord name="trimExteriorQuotes" />
+    <KeyWord name="trimQuotes" />
+    <KeyWord name="trimSeparators" />
     <KeyWord name="true" />
     <KeyWord name="until" />
     <KeyWord name="uppTolAtMaxDev" />

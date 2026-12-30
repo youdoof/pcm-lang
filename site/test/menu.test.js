@@ -106,7 +106,7 @@ test("every page stands in the menu, or in the list on another page", () => {
 test("every page has a contents list of its headings", () => {
   const headings = (address) =>
     [...readPage(address).querySelectorAll("main :is(h2, h3)")].map((heading) => [textOf(heading), `#${heading.id}`]);
-  assert.equal(headings("reference/control-flow/").length, 5);
+  assert.equal(headings("reference/control-flow/").length, 7);
   for (const address of pageAddresses().filter((page) => page !== "")) {
     assert.deepEqual(linksIn(readPage(address), "nav.contents"), headings(address), address);
   }

@@ -66,12 +66,6 @@
           "anchor": "create-copy-and-delete-files-from-pcm",
           "title": "Where code goes and when it runs",
           "section": "Create, copy, and delete files from PCM"
-        },
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "jump-with-goto",
-          "title": "Control flow",
-          "section": "Jump with `goto`"
         }
       ]
     },
@@ -582,7 +576,50 @@
       "citation": "“PCM functions: Input and output” (p. 1-67)",
       "status": "Documented",
       "notes": "Three texts are commands instead (p. 1-67): `#displayCLOSE` closes all of these windows, `#displayOFF` ignores further `display` calls, and `#displayON` allows them again.",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "if",
+          "title": "Control flow",
+          "section": "`if`"
+        },
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "for",
+          "title": "Control flow",
+          "section": "`for`"
+        },
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "repeat",
+          "title": "Control flow",
+          "section": "`repeat`"
+        },
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "selectcase",
+          "title": "Control flow",
+          "section": "`selectCase`"
+        },
+        {
+          "page": "docs/reference/control-flow.md",
+          "anchor": "goto",
+          "title": "Control flow",
+          "section": "`goto`"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "chaining",
+          "title": "Attributes",
+          "section": "Chaining"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "keep-the-result",
+          "title": "Attributes",
+          "section": "Keep the result"
+        }
+      ]
     },
     {
       "name": "displayPositionCMM",
@@ -657,7 +694,14 @@
       "citation": "“Other functions” (p. 1-63)",
       "status": "Observed in CALYPSO",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "numbers",
+          "title": "Attributes",
+          "section": "Numbers"
+        }
+      ]
     },
     {
       "name": "expandCalypso",
@@ -748,7 +792,14 @@
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Documented",
       "notes": "`places` can only follow `length`. The decimal point does not count toward `length`.",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "numbers",
+          "title": "Attributes",
+          "section": "Numbers"
+        }
+      ]
     },
     {
       "name": "formatR",
@@ -794,9 +845,15 @@
         },
         {
           "page": "docs/reference/attributes.md",
-          "anchor": "",
+          "anchor": "what-the-dot-does",
           "title": "Attributes",
-          "section": ""
+          "section": "What the dot does"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "chaining",
+          "title": "Attributes",
+          "section": "Chaining"
         },
         {
           "page": "docs/reference/attributes.md",
@@ -843,9 +900,9 @@
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
-          "anchor": "how-to-read-the-tables",
+          "anchor": "attributes-in-the-manual",
           "title": "Attributes",
-          "section": "How to read the tables"
+          "section": "Attributes in the manual"
         }
       ]
     },
@@ -1468,9 +1525,9 @@
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
-          "anchor": "how-to-read-the-tables",
+          "anchor": "attributes-in-the-manual",
           "title": "Attributes",
-          "section": "How to read the tables"
+          "section": "Attributes in the manual"
         }
       ]
     },
@@ -1556,6 +1613,12 @@
           "anchor": "reading-and-writing-indexed-parameters",
           "title": "Parameters and indexed access",
           "section": "Reading and writing indexed parameters"
+        },
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "lists",
+          "title": "Attributes",
+          "section": "Lists"
         }
       ]
     },
@@ -1620,9 +1683,9 @@
       "read_more": [
         {
           "page": "docs/reference/control-flow.md",
-          "anchor": "count-with-for",
+          "anchor": "for",
           "title": "Control flow",
-          "section": "Count with `for`"
+          "section": "`for`"
         }
       ]
     },
@@ -1710,14 +1773,7 @@
       "citation": "“PCM functions: Input and output” (p. 1-70)",
       "status": "Observed in CALYPSO",
       "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** `cr()` as a value breaks the line (p. 1-70).",
-      "read_more": [
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "jump-with-goto",
-          "title": "Control flow",
-          "section": "Jump with `goto`"
-        }
-      ]
+      "read_more": []
     },
     {
       "name": "mid",
@@ -1935,7 +1991,14 @@
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "strings",
+          "title": "Attributes",
+          "section": "Strings"
+        }
+      ]
     },
     {
       "name": "rad",
@@ -2226,12 +2289,6 @@
           "anchor": "diagnostics-and-return-values",
           "title": "Where code goes and when it runs",
           "section": "Diagnostics and return values"
-        },
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "branch-with-if",
-          "title": "Control flow",
-          "section": "Branch with `if`"
         }
       ]
     },
@@ -2270,6 +2327,12 @@
       "status": "Documented",
       "notes": "Each parameter can only follow the one before it. `directory` is a path or a symbolic name (p. 1-77); left blank, it is the measurement plan directory. `returnMode` 0 or blank returns the full path, 1 the file name, 2 the directory and 3 a file object, which can be read with `.head`, `.tail` and `.asString`. The manual’s syntax line closes the parenthesis too early, after `directory name`.",
       "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "attributes-that-are-not-in-the-manual",
+          "title": "Attributes",
+          "section": "Attributes that are not in the manual"
+        },
         {
           "page": "docs/reference/attributes.md",
           "anchor": "selected-file",
@@ -2704,7 +2767,14 @@
       "citation": "“Other functions” (p. 1-63)",
       "status": "Observed in CALYPSO",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/attributes.md",
+          "anchor": "numbers",
+          "title": "Attributes",
+          "section": "Numbers"
+        }
+      ]
     },
     {
       "name": "stepRS",

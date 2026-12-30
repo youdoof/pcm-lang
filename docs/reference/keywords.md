@@ -22,23 +22,23 @@ This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart 
 
 | Word | Block | Role | Description | Manual citation | Evidence status | See |
 | --- | --- | --- | --- | --- | --- | --- |
-| `if` | `if` | opens | Runs lines only when a condition is true. | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | [Branch with `if`](control-flow.md#branch-with-if) |
-| `then` | `if` | inside a header | Ends the condition. | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | [Branch with `if`](control-flow.md#branch-with-if) |
-| `else` | `if` | branches | Starts the lines that run when the condition is false. | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | [Branch with `if`](control-flow.md#branch-with-if) |
-| `endif` | `if` | closes | Ends the `if` block. | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | [Branch with `if`](control-flow.md#branch-with-if) |
-| `for` | `for` | opens | Starts a counted loop. | “PCM functions: Conditions/Loops” (p. 1-125) | Observed in CALYPSO | [Count with `for`](control-flow.md#count-with-for) |
-| `to` | `for` | inside a header | Stands before the end value. | “PCM functions: Conditions/Loops” (p. 1-125) | Observed in CALYPSO | [Count with `for`](control-flow.md#count-with-for) |
-| `step` | `for` | inside a header | Stands before the increment, which is 1 when left out. | “PCM functions: Conditions/Loops” (pp. 1-125–1-126) | Observed in CALYPSO | [Count with `for`](control-flow.md#count-with-for) |
-| `next` | `for` | closes | Ends the loop body and names the loop's index. | “PCM functions: Conditions/Loops” (p. 1-125) | Observed in CALYPSO | [Count with `for`](control-flow.md#count-with-for) |
-| `repeat` | `repeat` | opens | Starts a loop that runs at least once. | “PCM functions: Conditions/Loops” (p. 1-127) | Observed in CALYPSO | [Run at least once with `repeat`](control-flow.md#run-at-least-once-with-repeat) |
-| `until` | `repeat` | closes | Ends the loop body and gives the condition that stops the loop. | “PCM functions: Conditions/Loops” (p. 1-127) | Observed in CALYPSO | [Run at least once with `repeat`](control-flow.md#run-at-least-once-with-repeat) |
-| `selectCase` | `selectCase` | opens | Gives the value to compare with each `case`. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [Select a case with `selectCase`](control-flow.md#select-a-case-with-selectcase) |
-| `case` | `selectCase` | branches | Starts the lines that run when one of its matches fits. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [Select a case with `selectCase`](control-flow.md#select-a-case-with-selectcase) |
-| `to` | `selectCase` | inside a header | Joins the lower and upper end of a `case` range. | “PCM functions: Conditions/Loops” (p. 1-128) | Documented | [Select a case with `selectCase`](control-flow.md#select-a-case-with-selectcase) |
-| `is` | `selectCase` | inside a header | Starts a comparison in a `case` match. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [Select a case with `selectCase`](control-flow.md#select-a-case-with-selectcase) |
-| `caseElse` | `selectCase` | branches | Starts the lines that run when no `case` fits. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [Select a case with `selectCase`](control-flow.md#select-a-case-with-selectcase) |
-| `endSelect` | `selectCase` | closes | Ends the `selectCase` block. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [Select a case with `selectCase`](control-flow.md#select-a-case-with-selectcase) |
-| `goto` | — | stands alone | Jumps to a label. | — | Observed in CALYPSO | [Jump with `goto`](control-flow.md#jump-with-goto) |
+| `if` | `if` | opens | Runs lines only when a condition is true. | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | [`if`](control-flow.md#if) |
+| `then` | `if` | inside a header | Ends the condition. | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | [`if`](control-flow.md#if) |
+| `else` | `if` | branches | Starts the lines that run when the condition is false. | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | [`if`](control-flow.md#if) |
+| `endif` | `if` | closes | Ends the `if` block. | “PCM functions: Conditions/Loops” (p. 1-126) | Observed in CALYPSO | [`if`](control-flow.md#if) |
+| `for` | `for` | opens | Starts a counted loop. | “PCM functions: Conditions/Loops” (p. 1-125) | Observed in CALYPSO | [`for`](control-flow.md#for) |
+| `to` | `for` | inside a header | Stands before the end value. | “PCM functions: Conditions/Loops” (p. 1-125) | Observed in CALYPSO | [`for`](control-flow.md#for) |
+| `step` | `for` | inside a header | Stands before the increment, which is 1 when left out. | “PCM functions: Conditions/Loops” (pp. 1-125–1-126) | Observed in CALYPSO | [`for`](control-flow.md#for) |
+| `next` | `for` | closes | Ends the loop body and names the loop's index. | “PCM functions: Conditions/Loops” (p. 1-125) | Observed in CALYPSO | [`for`](control-flow.md#for) |
+| `repeat` | `repeat` | opens | Starts a loop that runs at least once. | “PCM functions: Conditions/Loops” (p. 1-127) | Observed in CALYPSO | [`repeat`](control-flow.md#repeat) |
+| `until` | `repeat` | closes | Ends the loop body and gives the condition that stops the loop. | “PCM functions: Conditions/Loops” (p. 1-127) | Observed in CALYPSO | [`repeat`](control-flow.md#repeat) |
+| `selectCase` | `selectCase` | opens | Gives the value to compare with each `case`. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [`selectCase`](control-flow.md#selectcase) |
+| `case` | `selectCase` | branches | Starts the lines that run when one of its matches fits. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [`selectCase`](control-flow.md#selectcase) |
+| `to` | `selectCase` | inside a header | Joins the lower and upper end of a `case` range. | “PCM functions: Conditions/Loops” (p. 1-128) | Documented | [`selectCase`](control-flow.md#selectcase) |
+| `is` | `selectCase` | inside a header | Starts a comparison in a `case` match. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [`selectCase`](control-flow.md#selectcase) |
+| `caseElse` | `selectCase` | branches | Starts the lines that run when no `case` fits. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [`selectCase`](control-flow.md#selectcase) |
+| `endSelect` | `selectCase` | closes | Ends the `selectCase` block. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [`selectCase`](control-flow.md#selectcase) |
+| `goto` | — | stands alone | Jumps to a label. | — | Observed in CALYPSO | [`goto`](control-flow.md#goto) |
 
 **Documented:** to test another condition, nest an `if` inside `else` (“PCM functions: Conditions/Loops,” pp. 1-126–1-127). `elseif` is not a documented form, so it has no row; see the linter's [`elseif` check](../lint.md#elseif-line-error).
 
