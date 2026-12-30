@@ -22,7 +22,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `layouts/_shortcodes/` | pieces that a page in `content/` puts in its text. `functions-list.html` makes the groups of the list of all functions from `functions.json`. `tasks.html` lists the groups with their tasks on the front page, from the same file. `guides-list.html` lists the how-to guides, `full-examples.html` prints the section of the full examples, and `groove.html` draws the two measuring orders in a groove |
 | `layouts/_partials/` | pieces that several layouts share, one file each |
 | `assets/css/` * | `base.css` for colours and text, `frame.css` for the header, the side list, the contents list and the end of a page, and what lies above what, `code.css` for code, then one file for each page type or concern. They are joined in name order |
-| `assets/js/` * | what a page can do with JavaScript, one file each: the copy buttons, closing the note of a badge with Esc, scrolling the side list to the page, playing the drawing of the groove. Each is a module that runs once the page is read |
+| `assets/js/` * | what a page can do with JavaScript, one file each: the copy buttons, closing the note of a badge with Esc, scrolling the side list to the page and narrowing it to what stands in the search box, playing the drawing of the groove. Each is a module that runs once the page is read |
 | `assets/light-dark.js` | the light/dark switch. It runs before the page is drawn |
 | `assets/images/` | the icon of the tab and the image of link previews |
 | `social-preview.svg` | the source of `assets/images/social-preview.png`. After a change, export it at 1280×640, for example with `firefox --headless --window-size=1280,640 --screenshot` |
@@ -102,7 +102,7 @@ The tests check every page the site holds, so a new page is covered at once: lin
 
 ## Search
 
-Each page has a search box on top of the side list. The front page has a second one in its text, for a narrow window, where the list is closed. Pagefind searches in the reader's browser. Only the text in `<main>` is searched. A line that says the same on many pages goes into `excludeSelectors` in `assets/search/settings.js`.
+Each page has a search box on top of the side list, and the key `/` leads to it. The front page has a second one in its text, for a narrow window, where the list is closed. Typing in the first does two things. `assets/js/menu.js` narrows the side list to the names that hold every word of the text; below the name of a group or a task that does, everything stays. Pagefind searches the pages in the reader's browser, and `assets/search/box.js` shows what it finds beside the list. Only the text in `<main>` is searched. A line that says the same on many pages goes into `excludeSelectors` in `assets/search/settings.js`. `baseof.html` marks the page of each undocumented function for the index, and the results say "(undocumented)" after its title.
 
 `test/search.test.js` searches the built site as a browser does, and expects the page of each function first for its exact name. When another search disappoints, add it to `searches` there as one line: what the reader types, and the address that must come first. Then change the settings until all of them pass.
 

@@ -172,6 +172,118 @@ test("the list of a page that stands in no list stays at its top", () => {
   assert.equal(list.scrollTop, 0);
 });
 
+/** Opens a page and returns what the side list shows of itself. "type" puts a text in the box above it. */
+function openList(address, document = readPage(address)) {
+  open(address, { document });
+  const list = document.querySelector("nav.menu .menu-list");
+  const input = /** @type {HTMLInputElement} */ (document.querySelector("nav.menu input"));
+  const seen = (element) => !element.closest("[hidden]");
+  const inClosed = (element) => {
+    const box = element.closest("details:not([open])");
+    return box && (element.localName !== "summary" || element.parentElement !== box);
+  };
+  return {
+    document,
+    list,
+    type(text) {
+      input.value = text;
+      input.dispatchEvent(new document.defaultView.Event("input", { bubbles: true }));
+    },
+    /** The names a reader sees: links, and what opens and closes. */
+    names: () =>
+      [...list.querySelectorAll("a, summary")]
+        .filter((element) => seen(element) && !inClosed(element))
+        .map((element) => textOf(element)),
+    tasks: () => [...list.querySelectorAll(".task > span")].filter((e) => seen(e) && !inClosed(e)).map(textOf),
+    message: () => [...list.querySelectorAll("p")].filter(seen).map(textOf).join(),
+  };
+}
+
+test("typing narrows the side list to the names that hold the text, and opens what they stand in", () => {
+  const side = openList("about/");
+  const all = side.names();
+  side.type(" INSTR ");
+  assert.deepEqual(side.names(), ["Functions", "String Handling", "inStr"]);
+  assert.equal(side.tasks().length, 1);
+  side.type("inStr("); // as in a script
+  assert.deepEqual(side.names(), ["Functions", "String Handling", "inStr"]);
+  side.type("control");
+  assert.deepEqual(side.names(), ["PCM language", "Control flow"]);
+  side.type("flow control"); // the words of a name in any order
+  assert.deepEqual(side.names(), ["PCM language", "Control flow"]);
+  side.type("");
+  assert.deepEqual(side.names(), all);
+});
+
+test("a group or a task whose own name holds the text keeps all its functions", () => {
+  const side = openList("about/");
+  side.type("rotary table");
+  assert.deepEqual([...new Set(side.tasks())], ["Rotary table"]); // two groups have it
+  assert.ok(side.names().includes("rotateAbsolute"), side.names().join());
+  side.type("string handling"); // closed: no single function matches
+  assert.deepEqual(side.names(), ["Functions", "String Handling"]);
+  side.document.querySelectorAll("nav.menu details").forEach((box) => box.setAttribute("open", ""));
+  assert.ok(side.names().includes("inStr"), side.names().join());
+});
+
+test("an emptied box brings back the list as the reader left it", () => {
+  const document = readPage(address);
+  const { list } = layOut(document, 2000);
+  const side = openList(address, document);
+  const [, other] = document.querySelectorAll("nav.menu details");
+  other.setAttribute("open", "");
+  const before = side.names();
+  side.type("del");
+  assert.notDeepEqual(side.names(), before);
+  assert.equal(list.scrollTop, 0);
+  side.type("delete");
+  side.type("");
+  assert.deepEqual(side.names(), before);
+  assert.equal(list.scrollTop, 1610);
+});
+
+test("a text that no name holds says so, and words that only a screen reader hears do not count", () => {
+  const side = openList("about/");
+  assert.equal(side.message(), "");
+  for (const text of ["§§§", "overview", "warning"]) {
+    side.type(text);
+    assert.deepEqual(side.names(), [], text);
+    assert.equal(side.message(), "No name in this list matches.");
+  }
+  side.type("");
+  assert.equal(side.message(), "");
+});
+
+test("/ puts the cursor in the search box, and opens the list where it is hidden", () => {
+  for (const wide of [true, false]) {
+    const { document } = openList(address);
+    const { Event, HTMLElement } = document.defaultView;
+    const done = [];
+    const input = document.querySelector("nav.menu input");
+    HTMLElement.prototype.focus = function () {
+      done.push(this === input ? "focus" : "focus elsewhere");
+    };
+    Object.assign(input, { select: () => done.push("select") });
+    Object.assign(document.querySelector("nav.menu"), {
+      checkVisibility: () => wide,
+      showPopover: () => done.push("open"),
+    });
+    const press = (target, more = {}) => {
+      const event = Object.assign(new Event("keydown", { bubbles: true, cancelable: true }), { key: "/", ...more });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    for (const modifier of ["ctrlKey", "altKey", "metaKey"]) {
+      assert.ok(!press(document.body, { [modifier]: true }), modifier);
+    }
+    assert.ok(!press(input), "the box itself takes a /");
+    assert.ok(!press(document.body, { key: "a" }));
+    assert.deepEqual(done, []);
+    assert.ok(press(document.querySelector("main a")), "the / must not land in the box");
+    assert.deepEqual(done, wide ? ["focus", "select"] : ["open", "focus", "select"]);
+  }
+});
+
 test("Esc closes the note of a badge until the reader comes back to it", () => {
   const { document } = open(address);
   const { Event } = document.defaultView;

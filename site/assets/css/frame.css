@@ -229,6 +229,12 @@ main :is(th, td) {
   overflow-wrap: anywhere;
 }
 
+.no-match {
+  margin: 0;
+  padding: 0.15rem 0.35rem;
+  color: var(--quiet);
+}
+
 .menu-list .task > span {
   display: block;
   margin-top: 0.5rem;

@@ -1,8 +1,10 @@
 // The menu and the contents list of every page.
 import * as assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as path from "node:path";
 import { test } from "node:test";
 import { liveGuides } from "./support/guides.js";
-import { pageAddresses, readPage, textOf } from "./support/site.js";
+import { pageAddresses, publicDir, readPage, textOf } from "./support/site.js";
 import { buildVariant } from "./support/variant.js";
 import { groupAddress, groupTasks, vocabularyRows } from "./support/vocabulary.js";
 
@@ -106,6 +108,19 @@ test("every page has the whole list, and is marked in it when it stands there", 
     );
     assert.deepEqual(marked, listed ? [`/pcm-lang/${address}`] : [], address);
   }
+});
+
+test("without JavaScript the search box is hidden, and nothing is missing from the list", () => {
+  const page = readPage("about/");
+  assert.deepEqual(
+    [...page.querySelectorAll("nav.menu .menu-list [hidden]")].map((element) => element.className),
+    ["no-match"],
+  );
+  const css = readFileSync(
+    path.join(publicDir, page.querySelector("link[rel=stylesheet]").getAttribute("href").slice("/pcm-lang/".length)),
+    "utf8",
+  );
+  assert.match(css, /@media \(scripting: none\) \{\s*\.site-search \{\s*display: none;/);
 });
 
 test("only the section or the group of the page is open", () => {
