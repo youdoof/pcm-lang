@@ -375,14 +375,14 @@ func TestFunctionSetFunctions(t *testing.T) {
 	}
 	const undocumented = "Undocumented functions"
 	want := []Function{
-		{Group: "Files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
-			Citation: "“Files” (p. 1-71)", Status: Documented, Notes: "A note.", OwnFile: true},
-		{Group: "Files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
+		{Group: "Files", Task: "Remove files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
+			Citation: "“Files” (p. 1-71)", Status: Documented, Warning: "This deletes a file for good.", Notes: "A note.", OwnFile: true},
+		{Group: "Files", Task: "Read files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
 			Citation: "p. 1-72", Status: Observed, OwnFile: true},
 		{Group: undocumented, Name: "cutFile", Kind: UndocumentedFunction, Description: "Cuts.", Status: Observed, Notes: "It ran."},
-		{Group: undocumented, Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
+		{Group: undocumented, Task: "Foo", Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
 			Status: KnownFromUse, OwnFile: true},
-		{Group: undocumented, Name: "packFile", Kind: UndocumentedFunction, Status: NeitherLabel, OwnFile: true},
+		{Group: undocumented, Task: "Foo", Name: "packFile", Kind: UndocumentedFunction, Status: NeitherLabel, OwnFile: true},
 		{Group: undocumented, Name: "zipFile", Kind: UndocumentedFunction, Status: NeitherLabel},
 		{Group: "DMIS names", Name: "error", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
 		{Group: "DMIS names", Name: "P1", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},

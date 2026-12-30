@@ -8,12 +8,11 @@ import { test } from "node:test";
 import { publicDir, readPage, textOf } from "./support/site.js";
 
 /**
- * Opens a page and runs its scripts. "stored" outlives the page, as localStorage does.
+ * Opens a page, or a "document" made from it, and runs its scripts. "stored" outlives the page, as localStorage does.
  * @param {string} address
- * @param {{ dark?: boolean, stored?: Map<string, string>, clipboard?: { writeText(text: string): Promise<void> } }} options
+ * @param {{ dark?: boolean, stored?: Map<string, string>, clipboard?: { writeText(text: string): Promise<void> }, document?: Document }} options
  */
-function open(address, { dark = false, stored = new Map(), clipboard } = {}) {
-  const document = readPage(address);
+function open(address, { dark = false, stored = new Map(), clipboard, document = readPage(address) } = {}) {
   let selected;
   const listeners = [];
   const system = { matches: dark, addEventListener: (_, listener) => listeners.push(listener) };
@@ -128,14 +127,49 @@ test("a copy that worked says so, and one that failed selects the script", async
   assert.equal(refused.selected(), refused.document.querySelector("main pre code"));
 });
 
-test("following the contents list closes it", () => {
-  const { document } = open("reference/control-flow/");
-  /** @type {HTMLElement} */
-  const list = document.querySelector("nav.contents");
-  let closed = 0;
-  list.hidePopover = () => void closed++;
-  list.querySelector("a").click();
-  assert.equal(closed, 1);
+/**
+ * Gives the side list of a page a place on a screen: it shows 600 pixels, from 100
+ * down, and the link of the page stands at "at" as long as nothing is scrolled.
+ */
+function layOut(document, at) {
+  const list = document.querySelector("nav.menu .menu-list");
+  const link = list.querySelector('[aria-current="page"]');
+  const size = { shown: true };
+  list.scrollTop = 0;
+  list.getBoundingClientRect = () => ({ top: 100, height: size.shown ? 600 : 0 });
+  if (link) {
+    link.getBoundingClientRect = () => ({ top: size.shown ? at - list.scrollTop : 0, height: size.shown ? 20 : 0 });
+  }
+  return { list, size };
+}
+
+test("the side list scrolls until the page's own entry is in the middle", () => {
+  const document = readPage(address);
+  const { list } = layOut(document, 2000);
+  open(address, { document });
+  assert.equal(list.scrollTop, 1610); // 2000 - 1610 = 390, and 100 + 600 / 2 - 20 / 2 = 390
+});
+
+test("on a narrow window the list scrolls when it opens, because a hidden one cannot", () => {
+  const document = readPage(address);
+  const { list, size } = layOut(document, 2000);
+  size.shown = false;
+  open(address, { document });
+  assert.equal(list.scrollTop, 0);
+  size.shown = true;
+  const toggle = (newState) =>
+    document
+      .querySelector("nav.menu")
+      .dispatchEvent(Object.assign(new document.defaultView.Event("toggle"), { newState }));
+  toggle("open");
+  assert.equal(list.scrollTop, 1610);
+});
+
+test("the list of a page that stands in no list stays at its top", () => {
+  const document = readPage("why/");
+  const { list } = layOut(document, 2000);
+  open("why/", { document });
+  assert.equal(list.scrollTop, 0);
 });
 
 test("Esc closes the note of a badge until the reader comes back to it", () => {

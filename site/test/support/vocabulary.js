@@ -2,7 +2,7 @@
 // themselves, not through the generator, so that both must agree.
 import { readdirSync, readFileSync } from "node:fs";
 import * as path from "node:path";
-import { repoDir } from "./site.js";
+import { pageAddresses, repoDir } from "./site.js";
 
 const reference = path.join(repoDir, "docs/reference");
 const linesOf = (file) => readFileSync(path.join(reference, file), "utf8").split(/\r?\n/);
@@ -10,7 +10,8 @@ const linesOf = (file) => readFileSync(path.join(reference, file), "utf8").split
 /**
  * Returns the names of docs/reference/functions/, one row for each file: "Name",
  * "group", "Description", "Notes" and "Evidence status" as in other-names.md,
- * "labels", the evidence labels, and "ownPage".
+ * "task", "labels", the evidence labels, "warns", whether it has a warning, and
+ * "ownPage".
  */
 function functionFiles() {
   return readdirSync(path.join(reference, "functions")).map((file) => {
@@ -26,6 +27,8 @@ function functionFiles() {
     return {
       Name: fields.name,
       group: fields.group,
+      task: fields.task,
+      warns: fields.warning !== undefined,
       Description: fields.description ?? "—",
       Notes: fields.old_notes ?? "—",
       "Evidence status":
@@ -92,6 +95,40 @@ export function groupTexts() {
     const [heading, ...lines] = group.split("\n");
     return [heading, plainText(lines.filter((line) => !line.startsWith("- ")).join("\n"))];
   });
+}
+
+/**
+ * Returns the groups in docs/reference/function-groups.md, in page order, each
+ * with its tasks in their order: { group, tasks: [{ task, functions }] }. The
+ * functions of a task are names, from A to Z, capitals first.
+ */
+export function groupTasks() {
+  const files = functionFiles();
+  const [, ...groups] = linesOf("function-groups.md").join("\n").split(/^##+ /m);
+  return groups.map((text) => {
+    const [group, ...lines] = text.split("\n");
+    const tasks = lines.filter((line) => line.startsWith("- ")).map((line) => line.slice(2).trim());
+    const functionsOf = (task) =>
+      files
+        .filter((row) => row.group === group && row.task === task)
+        .map((row) => row.Name)
+        .sort();
+    return { group, tasks: tasks.map((task) => ({ task, functions: functionsOf(task) })) };
+  });
+}
+
+/**
+ * Returns the address of a group's overview. Until the site has one, it is the
+ * heading of the group in the list of all functions.
+ */
+export function groupAddress(group) {
+  const words = group.toLowerCase().match(/[a-z0-9]+/g);
+  const overview = `reference/functions/${words.join("-")}/`;
+  const heading = group
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, "")
+    .replaceAll(" ", "-");
+  return `/pcm-lang/${pageAddresses().includes(overview) ? overview : `reference/functions/#${heading}`}`;
 }
 
 /**

@@ -5,6 +5,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import * as path from "node:path";
 import { test } from "node:test";
 import { pageAddresses, publicDir, readPage, repoDir, textOf } from "./support/site.js";
+import { buildVariant } from "./support/variant.js";
+import { groupAddress } from "./support/vocabulary.js";
 
 const pages = pageAddresses().map((address) => [address, readPage(address)]);
 const linkNamed = (page, name) =>
@@ -14,7 +16,7 @@ test("every page names the site and says what it is for", () => {
   for (const [address, page] of pages) {
     const header = page.querySelector(".site-header");
     assert.equal(linkNamed(header, "PCM Language Reference"), "/pcm-lang/", address);
-    assert.match(textOf(header), /^PCM Language Reference for ZEISS CALYPSO/, address);
+    assert.equal(textOf(header.querySelector(".site-name")), "PCM Language Reference for ZEISS CALYPSO", address);
   }
 });
 
@@ -96,18 +98,59 @@ test("a reader without a mouse can skip the menu", () => {
   }
 });
 
-test("on a narrow screen a button opens the menu, and one the contents list, without JavaScript", () => {
+test("above the title stand the section and a link to the group", () => {
+  const place = (address) => {
+    const line = readPage(address).querySelector(".place");
+    return [line && textOf(line), line?.querySelector("a")?.getAttribute("href")];
+  };
+  assert.deepEqual(place("reference/functions/deletefile/"), [
+    "Functions › File Handling",
+    groupAddress("File Handling"),
+  ]);
+  assert.deepEqual(place("reference/control-flow/"), ["PCM language", undefined]);
+  assert.deepEqual(place("reference/functions/"), ["Functions", undefined]);
+  assert.deepEqual(place("tools/pcm-lint/"), ["Tools", undefined]);
+  assert.deepEqual(place(""), [null, undefined]);
+  assert.deepEqual(place("why/"), [null, undefined]); // it stands in no section
   for (const [address, page] of pages) {
-    const opens = (name) => {
-      const button = [...page.querySelectorAll("button[popovertarget]")].find(
-        (candidate) => textOf(candidate) === name,
-      );
-      return button && page.getElementById(button.getAttribute("popovertarget"));
-    };
-    assert.ok(opens("Menu").matches("nav.menu[popover]"), address);
-    if (page.querySelector("nav.contents")) {
-      assert.ok(opens("On this page").matches("nav.contents[popover]"), address);
-    }
+    const line = page.querySelector(".place");
+    assert.ok(!line || line.compareDocumentPosition(page.querySelector("h1")) & 4, `${address}: 4 is "follows"`);
+  }
+});
+
+test("the overview of a group stands in its group, and everything that leads to the group leads there", (t) => {
+  const { read } = buildVariant(t, {
+    "site/content/reference/functions/file-handling.md": () => "# File Handling\n\nText.\n",
+  });
+  const address = "/pcm-lang/reference/functions/file-handling/";
+  const overview = read("reference/functions/file-handling/");
+  assert.equal(textOf(overview.querySelector(".place")), "Functions");
+  assert.equal(overview.querySelector("nav.menu [aria-current=page]").getAttribute("href"), address);
+  assert.equal(textOf(overview.querySelector("nav.menu details[open] > summary")), "File Handling");
+  const page = read("reference/functions/deletefile/");
+  assert.equal(page.querySelector(".place a").getAttribute("href"), address);
+  assert.equal(page.querySelectorAll(`nav.menu a[href="${address}"]`).length, 1);
+});
+
+test("a button opens the list on a narrow window, and another closes it, without JavaScript", () => {
+  for (const [address, page] of pages) {
+    const button = (name, part) =>
+      [...page.querySelectorAll(`${part} button[popovertarget]`)].find((candidate) => textOf(candidate) === name);
+    const open = button("Search and menu", ".site-header");
+    const list = page.getElementById(open.getAttribute("popovertarget"));
+    assert.ok(list.matches("nav.menu[popover]"), address);
+    const close = button("Close", "nav.menu");
+    assert.equal(close.getAttribute("popovertarget"), list.id, address);
+    assert.equal(close.getAttribute("popovertargetaction"), "hide", address);
+  }
+});
+
+test("the search stands on top of the list, above what scrolls", () => {
+  for (const [address, page] of pages) {
+    const [top, list, ...more] = page.querySelector("nav.menu").children;
+    assert.ok(top.querySelector("form.site-search"), address);
+    assert.ok(list.matches(".menu-list"), address);
+    assert.equal(more.length, 0, address);
   }
 });
 

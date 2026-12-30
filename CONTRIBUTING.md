@@ -180,7 +180,7 @@ The facts came from a table that did not have all of these fields, so most files
 
 It also still refuses two parts that the format will have below the block, `## Common mistake` and `## Notes`.
 
-Give a new file neither `old_notes` nor `old_citation`. The docs site and the editors do not show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet.
+Give a new file neither `old_notes` nor `old_citation`. The docs site lists each function under its `task`, and marks one with a `warning` there. Neither its function pages nor the editors show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet.
 
 ## Add a page
 

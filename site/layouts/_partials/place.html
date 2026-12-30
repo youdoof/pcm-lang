@@ -1,0 +1,23 @@
+{{- /*
+  Returns where a page stands: "section", its entry of data/menu.toml, and
+  "group", the group of functions of data/functions.json. Each is false when the
+  page stands in none. A group's overview stands in its group.
+*/ -}}
+{{- $path := strings.TrimSuffix "/" .Path -}}
+{{- $section := false -}}
+{{- $length := 0 -}}
+{{- range $entry := hugo.Data.menu.entries -}}
+  {{- /* The longest address wins: Functions stands below PCM language. */ -}}
+  {{- $within := or (eq $path .page) (hasPrefix $path (printf "%s/" .page)) -}}
+  {{- if and (ne .page "/") $within (gt (len .page) $length) -}}
+    {{- $section = $entry -}}
+    {{- $length = len .page -}}
+  {{- end -}}
+{{- end -}}
+{{- $group := false -}}
+{{- $groupName := "" -}}
+{{- with .Params.function }}{{ $groupName = .group }}{{ end -}}
+{{- range hugo.Data.functions.groups -}}
+  {{- if and .page (or (eq $path .page) (eq .name $groupName)) }}{{ $group = . }}{{ end -}}
+{{- end -}}
+{{- return dict "section" $section "group" $group -}}

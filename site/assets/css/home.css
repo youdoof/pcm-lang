@@ -1,20 +1,4 @@
-/* The front page. Its search box stands in the text, not in the header. */
-main > .site-search {
-  max-width: 36rem;
-  margin: 1.5rem 0;
-}
-
-main > .site-search input {
-  padding: 0.6rem 0.9rem;
-  font-size: 1.1rem;
-}
-
-main > .site-search .search-panel {
-  left: 0;
-  width: auto;
-}
-
-/* The groups of functions, the first list, stand in columns. */
-.site-search ~ h2:first-of-type + p + ul {
+/* The front page. The groups of functions, the first list, stand in columns. */
+.home main > h2:first-of-type + p + ul {
   columns: 14rem;
 }

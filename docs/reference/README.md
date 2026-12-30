@@ -35,9 +35,9 @@ Each [example](../../examples/README.md) pairs a plain-text `.para` snippet with
 
 ## Contents
 
-1. [Core syntax: comments, whitespace, names, literals, expressions and function calls](core-syntax.md)
+1. [Core syntax: comments, spaces, names, values, operators and function calls](core-syntax.md)
 2. [Where code goes and when it runs: scripts, formulas, and PCM files](where-code-goes.md)
-3. [Parameters and indexed access](parameters.md)
+3. [Parameters](parameters.md)
 4. [Control flow](control-flow.md)
 5. [Attributes: the names written after a dot](attributes.md)
 6. [Statement words, operators, and built-in values](keywords.md)

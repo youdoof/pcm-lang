@@ -1,0 +1,19 @@
+{{- /*
+  One "group" of data/functions.json in the side list: its overview, then each task
+  with its functions. "current" is the page when it stands in the group, else false.
+*/ -}}
+{{- $current := .current -}}
+{{- $functions := partialCached "functions-by-name.html" . "all" -}}
+<li><details{{ if $current }} open{{ end }}><summary>{{ .group.name }}</summary>
+<ul>
+<li>{{ partial "menu-link.html" (dict "address" (partial "group-address.html" .group) "overview" .group.name "current" $current) }}</li>
+{{- range .group.tasks }}
+<li class="task"><span>{{ .name }}</span>
+<ul>
+{{- range .functions }}
+<li>{{ partial "menu-link.html" (dict "page" (printf "/reference/functions/%s" .) "function" . "warning" (index $functions .).warning "current" $current) }}</li>
+{{- end }}
+</ul></li>
+{{- end }}
+</ul></details></li>
+{{- /**/ -}}
