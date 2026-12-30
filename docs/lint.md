@@ -1571,7 +1571,7 @@ display(executeFunctionNamed("double"))  // 8
 **Observed in CALYPSO:** The lines after `defineFunctionStart` did not run, and no warning appeared ([record](/docs/evidence/lint.md#a-function-with-no-end)).
 
 - This went on in the next script in the same measurement plan. The lines above its `defineFunctionEnd` did not run either. The line after that one ran.
-- With the name in `defineFunctionEnd` written without quotes, two functions returned the right value, but CALYPSO warned that their parameters are not defined ([record](/docs/evidence/fmt.md#an-indented-function-body)).
+- Two functions ended with a name without quotes. Both returned the right value, but CALYPSO warned that the two parameters are not defined ([record](/docs/evidence/fmt.md#an-indented-function-body)). The warnings name no line, so the run does not show that the missing quotes caused them.
 - A `defineFunctionEnd` without parentheses, with other capitals or behind `//` doesn't count for `pcm-lint`.
 - If the end is there but inside an `if` or a loop, you get [the next error](/docs/lint.md#function-end-inside-a-block-error) instead.
 - If a second function starts before the first one ends, `pcm-lint` takes the next `defineFunctionEnd` as the end of the first. You get no error for the second.

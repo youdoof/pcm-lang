@@ -17,4 +17,5 @@ manual: p. 1-83
 
 - This only works if **Order of run** is set to **From Feature List**.
 - To add characteristics, use [`addCF`](/docs/reference/functions/addCF.md).
-- **Not verified:** Where in a measurement plan the call has to stand to take effect.
+- **Documented:** The manual has `addME` in an example for the [pre settings of the measurement plan](/docs/reference/where-code-goes.md#pre-settings-and-post-settings), but only in a comment (p. 1-55).
+- **Not verified:** Where the call has to stand to take effect.

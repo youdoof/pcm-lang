@@ -23,7 +23,7 @@
 ## A function with no end
 
 - **Claim:** The lines after `defineFunctionStart` do not run, not even those of the next script, until a `defineFunctionEnd` line.
-- **Script:**
+- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set the path of the output file.
 
   ```text
   v065 = 0

@@ -35,4 +35,4 @@ manual: pp. 1-96–1-97
 | `"activeTechnology"` | Strategy to be performed | the name of the strategy |
 
 - **Documented:** The value of `"clearOldRes"` is a *Boolean* (p. 1-60).
-- **Not verified:** What you get for a name that is not in the table.
+- **Not verified:** Whether `"printer"` and `"manAlignment"` give a *Boolean* too. The manual only lists their values.

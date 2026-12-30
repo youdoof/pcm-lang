@@ -630,7 +630,7 @@
         "getMaxActual(characteristicName, [loopIndex]).actual",
         "getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
-      "description": "Gives the largest deviation of a bore pattern best fit, or the maximum of a 2-point diameter or width, or its angle."
+      "description": "Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter."
     },
     {
       "name": "getMinActual",

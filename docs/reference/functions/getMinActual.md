@@ -26,4 +26,4 @@ manual: p. 1-94
 - `.angleOfRadiusPoint` gives the angle that goes with the minimum of a 2-point diameter.
 - For the maximum, use [`getMaxActual`](/docs/reference/functions/getMaxActual.md).
 - **Not verified:** The unit of the angle.
-- **Not verified:** The manual prints one pair of quotation marks around the name and the loop index together. This page reads them as two arguments, as in [`getActual`](/docs/reference/functions/getActual.md).
+- **Not verified:** Whether the name and the loop index go in as two arguments, as in [`getActual`](/docs/reference/functions/getActual.md). This page shows them that way, but the manual prints one pair of quotation marks around both.

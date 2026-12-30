@@ -469,14 +469,14 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getMaxActual" func="yes">
-      <Overload retVal="" descr="getMaxActual(bestFitName).deviation&#xA;Gives the largest deviation of a bore pattern best fit, or the maximum of a 2-point diameter or width, or its angle.">
+      <Overload retVal="" descr="getMaxActual(bestFitName).deviation&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
         <Param name="bestFitName" />
       </Overload>
-      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).actual&#xA;Gives the largest deviation of a bore pattern best fit, or the maximum of a 2-point diameter or width, or its angle.">
+      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).actual&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
-      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Gives the largest deviation of a bore pattern best fit, or the maximum of a 2-point diameter or width, or its angle.">
+      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>

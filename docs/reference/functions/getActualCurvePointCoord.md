@@ -31,4 +31,4 @@ manual: p. 1-91
 - With a loop index, it stands before the point number.
 - [`getNominalCurvePointCoord`](/docs/reference/functions/getNominalCurvePointCoord.md) gives the nominal value.
 - **Documented:** The manual's example `getActualCurvePointCoord("Curve1","Angle",25)` gives the angle of actual point 25 of the feature `Curve1` (p. 1-91).
-- **Not verified:** The unit of `"Angle"`, and which alignment the coordinates refer to.
+- **Not verified:** The unit of `"Angle"`, and which alignment the coordinates refer to. The manual names the base alignment of the feature for `getActual`, `getNominal` and `measure` only (p. 1-83).

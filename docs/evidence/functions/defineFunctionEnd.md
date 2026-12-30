@@ -3,7 +3,7 @@
 ## An end inside an `if`
 
 - **Claim:** `defineFunctionEnd` inside an `if` does not close the function.
-- **Script:**
+- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set the path of the output file.
 
   ```text
   v090 = 0
@@ -28,7 +28,7 @@
 
 ## The name without quotes
 
-- **Claim:** A function that ends with `defineFunctionEnd(v147)` returns the right value, and a warning says that `v147` is not defined.
+- **Claim:** Two functions that ended with a name without quotes returned the right value, and a warning came up for each of the two names.
 - **Script:**
 
   ```text
@@ -47,5 +47,15 @@
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23
-- **Result:** Both returned `10`. Two warnings came up: `Parameter: v147 is not defined.` and `Parameter: v148 is not defined.`
+- **Result:** Both returned `10`. Two warnings came up: `Parameter: v147 is not defined.` and `Parameter: v148 is not defined.` They name no line, and their cause was not looked into.
+- **Run by:** the maintainer
+
+## The name in quotes
+
+- **Claim:** A function that ends with a name in quotes returns the value of that parameter.
+- **Script:** excerpt from a longer test script: `defineFunctionStart("FN_A")`, `FN_TMP=21*2`, `defineFunctionEnd("FN_TMP")`, then `text(executeFunctionNamed("FN_A"))`
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021; build number not recorded
+- **Date:** 2026-12-08
+- **Result:** `42`. No warning of the script named `FN_TMP`.
 - **Run by:** the maintainer

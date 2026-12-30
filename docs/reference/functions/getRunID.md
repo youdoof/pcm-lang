@@ -16,4 +16,4 @@ manual: p. 1-96
 
 - [`setRunID`](/docs/reference/functions/setRunID.md) sets which mini-plans are selected.
 - **Documented:** The manual uses `getRunID` as part of the special part number for [`defineRecheckPartNumber`](/docs/reference/functions/defineRecheckPartNumber.md) (p. 1-85).
-- **Not verified:** What you get if no mini-plan is selected, or more than one.
+- **Not verified:** What you get if more than one mini-plan is selected.

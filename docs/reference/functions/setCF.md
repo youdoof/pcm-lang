@@ -9,7 +9,7 @@ calls:
 arguments:
   - name: characteristicName
     type: String
-    text: A characteristic or a group of characteristics. Add as many as you need, with commas between them.
+    text: The name of a characteristic or of a group of characteristics. Add as many as you need, with commas between them.
   - name: list
     type: List
     text: A List of those names.
@@ -19,5 +19,5 @@ manual: p. 1-101
 
 ## Notes
 
-- Everything that was selected before is replaced. To keep it and add more, use [`addCF`](/docs/reference/functions/addCF.md).
-- **Not verified:** Where in a measurement plan the call has to stand to take effect.
+- Your characteristics replace all that were selected before. To keep those and add more, use [`addCF`](/docs/reference/functions/addCF.md).
+- **Not verified:** Where the call has to stand to take effect. The manual does not say.

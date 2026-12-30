@@ -16,7 +16,7 @@ manual: pp. 1-85–1-87
 ## Notes
 
 - The lines between `defineFunctionStart` and [`defineFunctionEnd`](/docs/reference/functions/defineFunctionEnd.md) are your function. [`executeFunctionNamed`](/docs/reference/functions/executeFunctionNamed.md) runs it.
-- The call takes only the name, so you can't pass values in the parentheses. Set [parameters](/docs/reference/parameters.md) before the call, and read them inside the function.
+- `executeFunctionNamed` takes only the name of the function. To give the function a value, set a [parameter](/docs/reference/parameters.md) before the call and read it inside the function.
 - **Documented:** The manual's example (pp. 1-86–1-87) defines `SUM` with the line `C=A+B` and ends it with `defineFunctionEnd("C")`. With `A=13` and `B=5`, `executeFunctionNamed("SUM")` gives `18`.
 - **Observed in CALYPSO:** A function shares its parameters with the script that calls it. It read a value set before the call, and a value set inside it was still there afterwards. Pick names inside the function that your script doesn't use.
 - **Observed in CALYPSO:** A second definition with the same name replaced the first.

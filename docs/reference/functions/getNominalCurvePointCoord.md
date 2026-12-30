@@ -25,6 +25,6 @@ manual: p. 1-95
 ## Notes
 
 - `"X"`, `"Y"` and `"Z"` are Cartesian coordinates. `"Angle"`, `"Radius"` and `"Height"` are polar coordinates.
-- There is no loop index here, unlike in [`getActualCurvePointCoord`](/docs/reference/functions/getActualCurvePointCoord.md). The manual shows none.
+- The manual shows no loop index for this function, unlike for [`getActualCurvePointCoord`](/docs/reference/functions/getActualCurvePointCoord.md).
 - **Documented:** The manual's example `getNominalCurvePointCoord("Curve1","X",12)` gives the X coordinate of nominal point 12 of the feature `Curve1` (p. 1-95).
-- **Not verified:** The unit of `"Angle"`, and which alignment the coordinates refer to.
+- **Not verified:** The unit of `"Angle"`, and which alignment the coordinates refer to. The manual names the base alignment of the feature for `getActual`, `getNominal` and `measure` only (p. 1-83).

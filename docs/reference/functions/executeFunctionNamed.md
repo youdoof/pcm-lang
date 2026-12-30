@@ -21,4 +21,3 @@ manual: pp. 1-86–1-87
 - Define the function before you call it, with [`defineFunctionStart`](/docs/reference/functions/defineFunctionStart.md) and [`defineFunctionEnd`](/docs/reference/functions/defineFunctionEnd.md).
 - The call takes only the name. To give the function a value, set a parameter before the call.
 - **Observed in CALYPSO:** After a function was defined a second time, the call gave the new value.
-- **Not verified:** What you get for a name that no function has.

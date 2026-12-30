@@ -2,7 +2,7 @@
 name: getMaxActual
 group: Measurement Functions
 task: Read results and nominal values
-description: Gives the largest deviation of a bore pattern best fit, or the maximum of a 2-point diameter or width, or its angle.
+description: Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.
 calls:
   - getMaxActual(bestFitName).deviation
   - getMaxActual(characteristicName, [loopIndex]).actual
@@ -32,4 +32,4 @@ manual: p. 1-94
 - For the minimum, use [`getMinActual`](/docs/reference/functions/getMinActual.md).
 - **Documented:** The manual writes `.deviation` here with a small `d`, and `Deviation` in the table of [`getActual`](/docs/reference/functions/getActual.md) (pp. 1-88, 1-94). PCM is case-sensitive, so [type it as shown for this function](/docs/reference/attributes.md#capital-letters).
 - **Not verified:** The unit of the angle.
-- **Not verified:** The manual prints one pair of quotation marks around the name and the loop index together. This page reads them as two arguments, as in [`getActual`](/docs/reference/functions/getActual.md).
+- **Not verified:** Whether the name and the loop index go in as two arguments, as in [`getActual`](/docs/reference/functions/getActual.md). This page shows them that way, but the manual prints one pair of quotation marks around both.

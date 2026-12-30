@@ -63,7 +63,7 @@
         {
           "name": "characteristicName",
           "type": "String",
-          "text": "A characteristic or a group of characteristics. Add as many as you need, with commas between them."
+          "text": "The name of a characteristic or of a group of characteristics. Add as many as you need, with commas between them."
         },
         {
           "name": "list",
@@ -2276,7 +2276,7 @@
       ],
       "manual": "p. 1-94",
       "evidence": "",
-      "description": "Gives the largest deviation of a bore pattern best fit, or the maximum of a 2-point diameter or width, or its angle.",
+      "description": "Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
       "citation": "p. 1-94",
@@ -4982,7 +4982,7 @@
         {
           "name": "characteristicName",
           "type": "String",
-          "text": "A characteristic or a group of characteristics. Add as many as you need, with commas between them."
+          "text": "The name of a characteristic or of a group of characteristics. Add as many as you need, with commas between them."
         },
         {
           "name": "list",
