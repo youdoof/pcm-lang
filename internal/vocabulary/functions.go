@@ -11,12 +11,14 @@ import (
 // nothing is recorded.
 type Function struct {
 	Group       string
+	Task        string // within the group; only a name with a function file has one
 	Name        string // a function, or another name Kind tells apart
 	Kind        FunctionKind
 	Calls       []string // the call forms, in the notation checkCall describes
 	Description string
 	Citation    string
 	Status      Status
+	Warning     string // what the function can destroy or move; only a function file has one
 	Notes       string
 	OwnFile     bool // the name has a function file, and so a page on the docs site
 	Outside     bool // no call reaches the name; see OtherName

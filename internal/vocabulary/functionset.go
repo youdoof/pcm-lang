@@ -218,11 +218,13 @@ func (s FunctionSet) Functions() []Function {
 func (f FunctionFile) function() Function {
 	function := Function{
 		Group:       f.Group.Text,
+		Task:        f.Task.Text,
 		Name:        f.Name.Text,
 		Kind:        BuiltInFunction,
 		Description: f.Description.Text,
 		Citation:    f.Manual.Text,
 		Status:      NeitherLabel,
+		Warning:     f.Warning.Text,
 		Notes:       f.OldNotes.Text,
 		OwnFile:     true,
 	}
