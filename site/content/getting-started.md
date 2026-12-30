@@ -11,7 +11,9 @@ Here you find a mistake in a small PCM program and repair it. You need ZEISS CAL
 1. Open a measurement plan made for testing. Do not use one that you need for real parts.
 2. Install `pcm-lint`, the program that finds the mistake. The [install page](/docs/install.md#install-on-windows) shows how. Come back here when it prints its version.
 
-**Not verified:** Whether you need a part, a connected machine or a green traffic light for the machine. None of these steps has a command that moves the machine.
+None of the scripts here has a command that moves the machine.
+
+**Not verified:** Whether you need a part, a connected machine or a green traffic light for the machine.
 
 ## Read the example
 
@@ -35,7 +37,7 @@ Each line is one instruction, called a *statement*. CALYPSO starts at the top an
 - **Line 5** runs only if the answer is true. It shows a window, and the script doesn't stop to wait for you. [`display`](/docs/reference/functions/display.md) is a *function*: a ready-made command that you use by its name. What you give it stands in the round brackets, with a comma between the two values.
 - The quotes make `Deviation: ` a *String*: characters that are shown as they are. Without quotes, `deviation` stands for the stored number.
 
-**Known from use:** `display` takes several values and joins them. The manual shows it with one.
+**Known from use:** `display` takes several values and joins them without spaces. That is why there is a space after the colon. The manual shows `display` with one value.
 
 The script has a mistake on purpose. Leave it in for now.
 
@@ -46,6 +48,8 @@ The script has a mistake on purpose. Leave it in for now.
 3. Paste the script there.
 4. Select all five lines. **Compute** works only on [what you select](/docs/reference/where-code-goes.md#try-code-with-compute).
 5. Choose **Compute**. CALYPSO runs the selected lines.
+
+**Not verified:** Where you find **Compute** in the PCM editor. In the windows for pre settings and post settings, you right-click the selected code (2021 manual, p. 1-25). Try the same here.
 
 No window with the deviation should appear. Expect a warning like this one instead:
 

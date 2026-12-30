@@ -30,7 +30,7 @@ x = "a" - 1
 
 The quotes are the mistake. A name with a value, such as `a`, is a *parameter*. In quotes, `"a"` is a *String*: here, the letter itself. You can't subtract from a letter.
 
-**Observed in CALYPSO:** CALYPSO [stored no number in `x`](/docs/lint.md#text-operand-of-arithmetic-error), and the script went on to the next line ([record](/docs/evidence/why.md#a-number-subtracted-from-a-string)).
+**Observed in CALYPSO:** For `"a" - 1`, CALYPSO [stored something that is not a number](/docs/lint.md#text-operand-of-arithmetic-error), and the script went on to the next line ([record](/docs/evidence/lint.md#strings-in-a-calculation)).
 
 ## What other programs add
 
@@ -55,7 +55,7 @@ The `1` is the number of the line. Then comes what is wrong, and at the end how 
 There are two ways:
 
 - **Paste it.** Copy the script into the PCM editor, select it and choose **Compute**.
-- **Leave it in its file.** The command [`runPCMFile("setup.txt")`](/docs/reference/functions/runPCMFile.md) runs the script in the file `setup.txt`. It needs the option PCM Technology. CALYPSO also [looks for files with certain names](/docs/reference/where-code-goes.md#files-that-run-by-themselves), such as `inspection_start_pcm.txt` at the beginning of a run.
+- **Leave it in its file.** The command [`runPCMFile("setup.txt")`](/docs/reference/functions/runPCMFile.md) runs the script in the file `setup.txt`, which must be in the folder of the measurement plan. For a file somewhere else, give the full path. The command needs the option PCM Technology. CALYPSO also [looks for files with certain names](/docs/reference/where-code-goes.md#files-that-run-by-themselves), such as `inspection_start_pcm.txt` at the beginning of a run.
 
 One thing to watch: a text file marks the end of each line with characters that you don't see. Windows uses two, called CR LF. Some programs write only the second one, LF, and then CALYPSO [reads two lines as one](/docs/lint.md#bare-line-feed-error). `pcm-lint` reports this. The VS Code extension uses CR LF for every new PCM file.
 
