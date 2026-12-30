@@ -58,9 +58,9 @@ func TestCompletionHasTheFactsOfAFunction(t *testing.T) {
 	want := []completionFunction{{
 		Name: "ask", Calls: []string{"ask(name, comment, ...)"},
 		Description: "Asks, like `inquire`.",
-		Arguments:   []completionValue{{"name", "String", "A parameter."}, {"comment", "String or Number", "The comment."}},
+		Arguments:   []vocabulary.FunctionValue{{Name: "name", Type: "String", Text: "A parameter."}, {Name: "comment", Type: "String or Number", Text: "The comment."}},
 		Repeats:     2,
-		Returns:     &completionValue{Type: "Boolean", Text: "`true` after OK."},
+		Returns:     &vocabulary.FunctionValue{Type: "Boolean", Text: "`true` after OK."},
 		Warning:     "This moves the machine.",
 	}}
 	if !reflect.DeepEqual(got, want) {
@@ -76,7 +76,7 @@ func TestCompletionKeepsUndocumentedFunctionsApart(t *testing.T) {
 			Arguments: []vocabulary.FunctionValue{{Name: "folder", Type: "String", Text: "The folder."}}},
 	}})
 	want := []completionFunction{{Name: "zip", Calls: []string{"zip(folder)"}, Description: "Packs a folder.",
-		Arguments: []completionValue{{"folder", "String", "The folder."}}}}
+		Arguments: []vocabulary.FunctionValue{{Name: "folder", Type: "String", Text: "The folder."}}}}
 	if len(got.Functions) != 0 || !reflect.DeepEqual(got.Undocumented, want) {
 		t.Errorf("offered %+v\nundocumented %+v\nwant %+v", got.Functions, got.Undocumented, want)
 	}

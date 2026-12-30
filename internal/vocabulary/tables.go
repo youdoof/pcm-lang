@@ -130,16 +130,6 @@ func (r Row) errorf(format string, args ...any) error {
 	return fmt.Errorf("line %d: %s", r.Line, fmt.Sprintf(format, args...))
 }
 
-// Status is a row's evidence status.
-type Status string
-
-const (
-	Documented   Status = "Documented"
-	Observed     Status = "Observed in CALYPSO"
-	KnownFromUse Status = "Known from use"
-	NotTested    Status = "Not tested" // nothing is known of the name but that it exists
-)
-
 // entryColumns are the columns Entry reads, in page order.
 var entryColumns = []string{"Description", "Manual citation", "Evidence status", "See"}
 
@@ -147,7 +137,7 @@ var entryColumns = []string{"Description", "Manual citation", "Evidence status",
 type Entry struct {
 	Description string
 	Citation    string // "" when the manual does not describe it
-	Status      Status
+	Status      Label
 	See         string // a Markdown link, relative to the page
 }
 
@@ -170,14 +160,14 @@ func (r Row) Entry() (Entry, error) {
 // Evidence reads and checks a row's citation and status, which go together: a
 // Documented row has a citation, and a row that is Not tested has none. The
 // citation is "" when the cell holds a dash.
-func (r Row) Evidence() (citation string, status Status, err error) {
+func (r Row) Evidence() (citation string, status Label, err error) {
 	if cell := r.Cell("Manual citation"); cell != None {
 		if !citationRe.MatchString(cell) {
 			return "", "", r.errorf("Manual citation: want “Section” (p. 1-N) or (pp. 1-N–1-M), got %q", cell)
 		}
 		citation = cell
 	}
-	status = Status(r.Cell("Evidence status"))
+	status = Label(r.Cell("Evidence status"))
 	switch {
 	case status != Documented && status != Observed && status != KnownFromUse && status != NotTested:
 		return "", "", r.errorf("unknown evidence status %q", status)

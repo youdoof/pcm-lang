@@ -13,6 +13,7 @@ import (
 
 	"pcm-lang/internal/markdown"
 	"pcm-lang/internal/sitepages"
+	"pcm-lang/internal/vocabulary"
 )
 
 // The rules for every page of the docs site. No list takes a page out:
@@ -30,9 +31,7 @@ import (
 // An evidence file has the path of its page, below docs/evidence/. What a
 // function file must hold besides is checked in internal/vocabulary.
 //
-// checkOldForms looks further, at what only GitHub shows too: nowhere may the old
-// label, the old clause for a statement that nothing backs, or an old field of a
-// function file come back.
+// checkOldForms, in oldforms.go, looks further, at what only GitHub shows too.
 
 const (
 	evidenceFolder = "docs/evidence/"
@@ -44,6 +43,8 @@ const (
 // page is below the second.
 var pageFolders = []string{"docs/", "docs/reference/", "site/content/"}
 
+const observed = string(vocabulary.Observed)
+
 const month = `(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?`
 
 var (
@@ -52,78 +53,13 @@ var (
 	// The builds of CALYPSO 2021 are numbered 7.2.N.
 	buildRe = regexp.MustCompile(`(?i)\bbuild (?:number )?v?\d[\d.]*|\bCALYPSO \d+\.\d[\d.]*|\b7\.2\.\d+\b`)
 
-	observedRe = regexp.MustCompile(`\*\*Observed in CALYPSO|Observed in CALYPSO:`)
-	anyLabelRe = regexp.MustCompile(`\*\*(?:Documented|Observed in CALYPSO|Known from use|Linter-only|Not tested|Not verified)`)
+	observedRe = regexp.MustCompile(`\*\*` + observed + `|` + observed + `:`)
+	anyLabelRe = regexp.MustCompile(`\*\*` + oneOf(append(ruleLabels, vocabulary.NotTested, vocabulary.NotVerified)...))
 
 	pageCodeRe     = regexp.MustCompile("`[^`]+`")
 	linkRe         = regexp.MustCompile(`(?m)\]\(\s*<?([^()\s<>]+)|^ {0,3}\[[^\]]+\]:\s*<?([^\s<>]+)`)
 	evidenceLinkRe = regexp.MustCompile(`(?:^|/)evidence/`)
 )
-
-// The forms that are gone, and what to write instead.
-var oldForms = []struct {
-	re      *regexp.Regexp
-	message string
-}{
-	{regexp.MustCompile(`(?i)\(not verified on an installed 2021 build\)`), "the old clause %q: start the statement with **Not verified:** instead"},
-	{regexp.MustCompile(`\bNeither label\b`), "the old label %q: write Not tested instead"},
-	{regexp.MustCompile(`\bold_(?:notes|citation)\b`), "the old field %q of a function file: write ## Notes, or the field manual"},
-}
-
-// oldFormFolders are where checkOldForms looks, besides the files at the root.
-var oldFormFolders = []string{".github", "docs", "editors", "examples", "lexers", "site", "tools"}
-
-// grammarPage keeps its proof in place, and so its text with the old clause.
-const grammarPage = "docs/grammar.md"
-
-// checkOldForms returns a failure for each old form in a Markdown or text file of
-// the repository at root, but for grammarPage.
-func checkOldForms(root string) (failures []string, err error) {
-	files := os.DirFS(root)
-	check := func(name string) error {
-		if ext := path.Ext(name); ext != ".md" && ext != ".txt" || name == grammarPage {
-			return nil
-		}
-		text, err := fs.ReadFile(files, name)
-		if err != nil {
-			return err
-		}
-		for i, line := range strings.Split(string(text), "\n") {
-			for _, form := range oldForms {
-				if found := form.re.FindString(line); found != "" {
-					failures = append(failures, fmt.Sprintf("%s:%d: ", name, i+1)+fmt.Sprintf(form.message, found))
-				}
-			}
-		}
-		return nil
-	}
-	top, err := fs.ReadDir(files, ".")
-	if err != nil {
-		return nil, err
-	}
-	for _, entry := range top {
-		switch {
-		case !entry.IsDir():
-			err = check(entry.Name())
-		case slices.Contains(oldFormFolders, entry.Name()):
-			err = fs.WalkDir(files, entry.Name(), func(name string, entry fs.DirEntry, err error) error {
-				switch {
-				case err != nil:
-					return err
-				case !entry.IsDir():
-					return check(name)
-				case slices.Contains([]string{"node_modules", ".venv", "public"}, entry.Name()):
-					return fs.SkipDir // packages, and the built site
-				}
-				return nil
-			})
-		}
-		if err != nil {
-			return nil, err
-		}
-	}
-	return failures, nil
-}
 
 // evidenceFiles maps the path of each file in docs/evidence/ to the anchors of
 // its headings.
@@ -169,10 +105,8 @@ func checkPages(root string) (failures []string, matched string, err error) {
 			return nil, "", err
 		}
 		page := &sitePage{name: name, text: string(text), evidence: evidence}
-		for _, unit := range markdown.Units(page.text) {
-			for _, section := range unit.Sections {
-				page.checkSection(section)
-			}
+		for _, section := range markdown.Sections(page.text) {
+			page.checkSection(section)
 		}
 		failures = append(failures, page.failures...)
 		checked[name] = page
@@ -196,10 +130,10 @@ func checkEvidenceFile(file string, pages map[string]*sitePage) []string {
 			continue
 		case page.links[file]:
 			return nil
-		case page.isFunction() && strings.Contains(page.text, "Observed in CALYPSO"):
+		case page.isFunction() && strings.Contains(page.text, observed):
 			return nil
 		case page.isFunction():
-			return []string{fmt.Sprintf("%s: %s has no statement with the label Observed in CALYPSO", file, name)}
+			return []string{fmt.Sprintf("%s: %s has no statement with the label %s", file, name, observed)}
 		}
 		return []string{fmt.Sprintf("%s: %s does not link to it", file, name)}
 	}
@@ -279,7 +213,7 @@ func (p *sitePage) checkSection(section markdown.Section) {
 		}
 		linked := slices.ContainsFunc(links, func(at int) bool { return label[0] < at && at < end })
 		if !linked && !p.ownEvidence() {
-			fail(lineAt(label[0]), "the label Observed in CALYPSO has no link to an evidence file before the next label or heading")
+			fail(lineAt(label[0]), "the label %s has no link to an evidence file before the next label or heading", observed)
 		}
 	}
 }

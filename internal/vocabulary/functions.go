@@ -27,11 +27,12 @@ type Function struct {
 	Outside     bool   // no call reaches the name; see OtherName
 }
 
-// FunctionValue is an argument of a function, or what it returns.
+// FunctionValue is an argument of a function, or what it returns, which has no
+// name. The generated files hold it in this form.
 type FunctionValue struct {
-	Name string
-	Type string
-	Text string
+	Name string `json:"name,omitempty"`
+	Type string `json:"type"`
+	Text string `json:"text"` // Markdown; its links are relative to docs/reference/
 }
 
 // FunctionKind says what a name is. Most are functions; the pages also record

@@ -39,12 +39,12 @@ func TestUnits(t *testing.T) {
 	var got []string
 	for _, u := range units {
 		var parts []string
-		for _, s := range u.Sections {
+		for _, s := range u {
 			parts = append(parts, s.Anchor)
 		}
-		got = append(got, u.Anchor+"="+strings.Join(parts, "+"))
+		got = append(got, strings.Join(parts, "+"))
 	}
-	if want := []string{"=", "guide=guide", "rules=rules+small", "last=last"}; !slices.Equal(got, want) {
+	if want := []string{"", "guide", "rules+small", "last"}; !slices.Equal(got, want) {
 		t.Errorf("Units = %q, want %q", got, want)
 	}
 }

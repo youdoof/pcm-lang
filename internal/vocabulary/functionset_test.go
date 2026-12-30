@@ -352,14 +352,14 @@ func TestFunctionSetFunctions(t *testing.T) {
 	const undocumented = "Undocumented functions"
 	want := []Function{
 		{Group: "Files", Task: "Remove files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
-			Arguments: []FunctionValue{{Name: "fileName", Type: "String", Text: "The file."}}, Labels: []Label{LabelDocumented}, Manual: "p. 1-71",
+			Arguments: []FunctionValue{{Name: "fileName", Type: "String", Text: "The file."}}, Labels: []Label{Documented}, Manual: "p. 1-71",
 			Warning: "This deletes a file for good.", OwnFile: true},
 		{Group: "Files", Task: "Read files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
-			Returns: &FunctionValue{Type: "String", Text: "What the file holds."}, Labels: []Label{LabelObserved, LabelDocumented}, Manual: "p. 1-72",
+			Returns: &FunctionValue{Type: "String", Text: "What the file holds."}, Labels: []Label{Observed, Documented}, Manual: "p. 1-72",
 			Evidence: "evidence/functions/readFile.md", OwnFile: true},
 		{Group: undocumented, Name: "cutFile", Kind: UndocumentedFunction, Description: "Cuts."},
 		{Group: undocumented, Task: "Foo", Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
-			Returns: &FunctionValue{Type: "String", Text: "What the file holds."}, Labels: []Label{LabelKnownFromUse}, OwnFile: true},
+			Returns: &FunctionValue{Type: "String", Text: "What the file holds."}, Labels: []Label{KnownFromUse}, OwnFile: true},
 		{Group: undocumented, Name: "zipFile", Kind: UndocumentedFunction},
 		{Group: "DMIS names", Name: "error", Kind: PreprocessorName, Outside: true},
 		{Group: "DMIS names", Name: "P1", Kind: PreprocessorName, Outside: true},

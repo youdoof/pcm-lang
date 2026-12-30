@@ -27,21 +27,13 @@ type completionWord struct {
 }
 
 type completionFunction struct {
-	Name        string            `json:"name"`
-	Calls       []string          `json:"calls"` // in the notation of the function files
-	Description string            `json:"description"`
-	Arguments   []completionValue `json:"arguments,omitempty"`
-	Repeats     int               `json:"repeats,omitempty"` // how many arguments a last ... repeats together; 0 for one
-	Returns     *completionValue  `json:"returns,omitempty"` // left out when it returns nothing or nobody knows
-	Warning     string            `json:"warning,omitempty"`
-}
-
-// completionValue is an argument of a function, or what it returns, which has no
-// name.
-type completionValue struct {
-	Name string `json:"name,omitempty"`
-	Type string `json:"type"`
-	Text string `json:"text"`
+	Name        string                     `json:"name"`
+	Calls       []string                   `json:"calls"` // in the notation of the function files
+	Description string                     `json:"description"`
+	Arguments   []vocabulary.FunctionValue `json:"arguments,omitempty"`
+	Repeats     int                        `json:"repeats,omitempty"` // how many arguments a last ... repeats together; 0 for one
+	Returns     *vocabulary.FunctionValue  `json:"returns,omitempty"` // left out when it returns nothing or nobody knows
+	Warning     string                     `json:"warning,omitempty"`
 }
 
 type completionAttribute struct {
@@ -72,6 +64,11 @@ var linkRe = regexp.MustCompile(`\[([^\]]+)\]\([^()\s]+\)`)
 
 func withoutLinks(text string) string { return linkRe.ReplaceAllString(text, "$1") }
 
+func textWithoutLinks(v vocabulary.FunctionValue) vocabulary.FunctionValue {
+	v.Text = withoutLinks(v.Text)
+	return v
+}
+
 // functionFacts returns what an editor shows of a function.
 func functionFacts(f vocabulary.Function) completionFunction {
 	facts := completionFunction{
@@ -82,10 +79,11 @@ func functionFacts(f vocabulary.Function) completionFunction {
 		Warning:     withoutLinks(f.Warning),
 	}
 	for _, a := range f.Arguments {
-		facts.Arguments = append(facts.Arguments, completionValue{a.Name, a.Type, withoutLinks(a.Text)})
+		facts.Arguments = append(facts.Arguments, textWithoutLinks(a))
 	}
 	if f.Returns != nil {
-		facts.Returns = &completionValue{Type: f.Returns.Type, Text: withoutLinks(f.Returns.Text)}
+		returns := textWithoutLinks(*f.Returns)
+		facts.Returns = &returns
 	}
 	return facts
 }

@@ -34,15 +34,28 @@ import (
 
 	"pcm-lang/internal/lint"
 	"pcm-lang/internal/markdown"
+	"pcm-lang/internal/vocabulary"
 )
 
 var (
 	trailingRe = regexp.MustCompile(`\(([^()]*)\)\s*$`)
 	kindRe     = regexp.MustCompile(`^[a-z]+$`)
-	evidenceRe = regexp.MustCompile(`\*\*(?:Documented|Observed in CALYPSO|Known from use|Linter-only):\*\*`)
+	evidenceRe = regexp.MustCompile(`\*\*` + oneOf(ruleLabels...) + `:\*\*`)
 	// notVerifiedRe finds the marker at the start of a paragraph or a bullet.
-	notVerifiedRe = regexp.MustCompile(`(?m)^ *(?:- )?\*\*Not verified:\*\*`)
+	notVerifiedRe = regexp.MustCompile(`(?m)^ *(?:- )?\*\*` + vocabulary.NotVerified + `:\*\*`)
 )
+
+// ruleLabels are the evidence labels that a rule section can carry.
+var ruleLabels = []vocabulary.Label{vocabulary.Documented, vocabulary.Observed, vocabulary.KnownFromUse, vocabulary.LinterOnly}
+
+// oneOf returns a pattern that matches each of the labels.
+func oneOf(labels ...vocabulary.Label) string {
+	names := make([]string, len(labels))
+	for i, label := range labels {
+		names[i] = regexp.QuoteMeta(string(label))
+	}
+	return `(?:` + strings.Join(names, "|") + `)`
+}
 
 // checkDocs parses a Markdown document and returns one failure per rule
 // section that violates the shape contract. A "###" heading is a rule
@@ -52,18 +65,18 @@ var (
 func checkDocs(filename, doc string) []string {
 	var failures []string
 	for _, unit := range markdown.Units(doc) {
-		title := unit.Sections[0].Heading
+		title := unit[0].Heading
 		paren := trailingRe.FindStringSubmatch(title)
-		if unit.Sections[0].Level != 3 || paren == nil || !kindRe.MatchString(paren[1]) {
+		if unit[0].Level != 3 || paren == nil || !kindRe.MatchString(paren[1]) {
 			continue
 		}
 		var body []string
-		for _, section := range unit.Sections {
+		for _, section := range unit {
 			for _, line := range section.Lines {
 				body = append(body, line.Text)
 			}
 		}
-		failures = append(failures, checkSection(filename, unit.Sections[0].Line, title, paren[1], strings.Join(body, "\n"))...)
+		failures = append(failures, checkSection(filename, unit[0].Line, title, paren[1], strings.Join(body, "\n"))...)
 	}
 	return failures
 }
