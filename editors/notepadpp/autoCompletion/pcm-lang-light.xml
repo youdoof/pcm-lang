@@ -246,8 +246,8 @@
     </KeyWord>
     <KeyWord name="degreesToRadians" />
     <KeyWord name="deleteFile" func="yes">
-      <Overload retVal="" descr="Deletes a file.">
-        <Param name="fileName" />
+      <Overload retVal="" descr="Deletes a file, or a whole folder, for good.">
+        <Param name="path" />
       </Overload>
     </KeyWord>
     <KeyWord name="deviation" />
@@ -343,19 +343,19 @@
     <KeyWord name="for" />
     <KeyWord name="form" />
     <KeyWord name="format" func="yes">
-      <Overload retVal="" descr="Number as text.">
+      <Overload retVal="" descr="Turns a Number into a String.">
         <Param name="number" />
       </Overload>
     </KeyWord>
     <KeyWord name="formatL" func="yes">
-      <Overload retVal="" descr="Number rounded to a set number of decimal places, as left-aligned text of a minimum length.">
+      <Overload retVal="" descr="Rounds a Number to a set number of decimal places and gives it to you as a left-aligned String.">
         <Param name="number" />
         <Param name="[length]" />
         <Param name="[places]" />
       </Overload>
     </KeyWord>
     <KeyWord name="formatR" func="yes">
-      <Overload retVal="" descr="Number rounded to a set number of decimal places, as right-aligned text of a minimum length.">
+      <Overload retVal="" descr="Rounds a Number to a set number of decimal places and gives it to you as a right-aligned String.">
         <Param name="number" />
         <Param name="[length]" />
         <Param name="[places]" />
@@ -606,9 +606,9 @@
     <KeyWord name="head" />
     <KeyWord name="if" />
     <KeyWord name="inStr" func="yes">
-      <Overload retVal="" descr="Position of the first match of one text in another.">
+      <Overload retVal="" descr="Finds one String inside another and gives you its position.">
         <Param name="[startIndex]" />
-        <Param name="text" />
+        <Param name="string" />
         <Param name="search" />
       </Overload>
     </KeyWord>
@@ -619,7 +619,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="inquireList" func="yes">
-      <Overload retVal="" descr="Shows a menu and returns the text of the chosen item.">
+      <Overload retVal="" descr="Shows a menu and gives you the item the operator chooses.">
         <Param name="title" />
         <Param name="item" />
         <Param name="..." />
@@ -682,8 +682,8 @@
     <KeyWord name="last" />
     <KeyWord name="lastWord" />
     <KeyWord name="len" func="yes">
-      <Overload retVal="" descr="Number of characters in a text.">
-        <Param name="text" />
+      <Overload retVal="" descr="Counts the characters in a String.">
+        <Param name="string" />
       </Overload>
     </KeyWord>
     <KeyWord name="length" />
@@ -762,8 +762,8 @@
       </Overload>
     </KeyWord>
     <KeyWord name="mid" func="yes">
-      <Overload retVal="" descr="Part of a text from a start position, up to a given length or to the end.">
-        <Param name="text" />
+      <Overload retVal="" descr="Cuts a number of characters out of a String, from a start position.">
+        <Param name="string" />
         <Param name="startIndex" />
         <Param name="[length]" />
       </Overload>
@@ -1199,15 +1199,15 @@
       </Overload>
     </KeyWord>
     <KeyWord name="strElement" func="yes">
-      <Overload retVal="" descr="One element of a text that a separator divides, chosen by its position.">
+      <Overload retVal="" descr="Splits a String at a separator and gives you one of the pieces.">
         <Param name="index" />
         <Param name="separator" />
-        <Param name="text" />
+        <Param name="string" />
       </Overload>
     </KeyWord>
     <KeyWord name="subStr" func="yes">
-      <Overload retVal="" descr="Part of a text from one position to another, both included.">
-        <Param name="text" />
+      <Overload retVal="" descr="Cuts a piece out of a String, from one position to another.">
+        <Param name="string" />
         <Param name="startIndex" />
         <Param name="endIndex" />
       </Overload>
@@ -1258,7 +1258,7 @@
     <KeyWord name="temperatureY" />
     <KeyWord name="temperatureZ" />
     <KeyWord name="text" func="yes">
-      <Overload retVal="" descr="All given values joined into one text.">
+      <Overload retVal="" descr="Turns values into Strings and joins them into one.">
         <Param name="value1" />
         <Param name="[value2]" />
         <Param name="[value3]" />
@@ -1289,8 +1289,8 @@
     <KeyWord name="uppTolAtMaxDev" />
     <KeyWord name="uppTolAtMinDev" />
     <KeyWord name="val" func="yes">
-      <Overload retVal="" descr="Number that a text represents.">
-        <Param name="text" />
+      <Overload retVal="" descr="Turns a String that holds a number into a Number.">
+        <Param name="string" />
       </Overload>
     </KeyWord>
     <KeyWord name="valueA" />

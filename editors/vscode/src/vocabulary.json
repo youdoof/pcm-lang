@@ -394,9 +394,9 @@
     {
       "name": "deleteFile",
       "calls": [
-        "deleteFile(fileName)"
+        "deleteFile(path)"
       ],
-      "description": "Deletes a file."
+      "description": "Deletes a file, or a whole folder, for good."
     },
     {
       "name": "differenceSystem",
@@ -487,21 +487,21 @@
       "calls": [
         "format(number)"
       ],
-      "description": "Number as text."
+      "description": "Turns a Number into a String."
     },
     {
       "name": "formatL",
       "calls": [
         "formatL(number, [length], [places])"
       ],
-      "description": "Number rounded to a set number of decimal places, as left-aligned text of a minimum length."
+      "description": "Rounds a Number to a set number of decimal places and gives it to you as a left-aligned String."
     },
     {
       "name": "formatR",
       "calls": [
         "formatR(number, [length], [places])"
       ],
-      "description": "Number rounded to a set number of decimal places, as right-aligned text of a minimum length."
+      "description": "Rounds a Number to a set number of decimal places and gives it to you as a right-aligned String."
     },
     {
       "name": "generateTableColumn",
@@ -797,9 +797,9 @@
     {
       "name": "inStr",
       "calls": [
-        "inStr([startIndex], text, search)"
+        "inStr([startIndex], string, search)"
       ],
-      "description": "Position of the first match of one text in another."
+      "description": "Finds one String inside another and gives you its position."
     },
     {
       "name": "inquire",
@@ -813,7 +813,7 @@
       "calls": [
         "inquireList(title, item, ...)"
       ],
-      "description": "Shows a menu and returns the text of the chosen item."
+      "description": "Shows a menu and gives you the item the operator chooses."
     },
     {
       "name": "inquireNumber",
@@ -881,9 +881,9 @@
     {
       "name": "len",
       "calls": [
-        "len(text)"
+        "len(string)"
       ],
-      "description": "Number of characters in a text."
+      "description": "Counts the characters in a String."
     },
     {
       "name": "list",
@@ -973,9 +973,9 @@
     {
       "name": "mid",
       "calls": [
-        "mid(text, startIndex, [length])"
+        "mid(string, startIndex, [length])"
       ],
-      "description": "Part of a text from a start position, up to a given length or to the end."
+      "description": "Cuts a number of characters out of a String, from a start position."
     },
     {
       "name": "millisecondClockValue",
@@ -1443,16 +1443,16 @@
     {
       "name": "strElement",
       "calls": [
-        "strElement(index, separator, text)"
+        "strElement(index, separator, string)"
       ],
-      "description": "One element of a text that a separator divides, chosen by its position."
+      "description": "Splits a String at a separator and gives you one of the pieces."
     },
     {
       "name": "subStr",
       "calls": [
-        "subStr(text, startIndex, endIndex)"
+        "subStr(string, startIndex, endIndex)"
       ],
-      "description": "Part of a text from one position to another, both included."
+      "description": "Cuts a piece out of a String, from one position to another."
     },
     {
       "name": "systemCall",
@@ -1501,7 +1501,7 @@
       "calls": [
         "text(value1, [value2], [value3])"
       ],
-      "description": "All given values joined into one text."
+      "description": "Turns values into Strings and joins them into one."
     },
     {
       "name": "time",
@@ -1520,9 +1520,9 @@
     {
       "name": "val",
       "calls": [
-        "val(text)"
+        "val(string)"
       ],
-      "description": "Number that a text represents."
+      "description": "Turns a String that holds a number into a Number."
     },
     {
       "name": "vector",
