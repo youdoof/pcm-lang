@@ -48,7 +48,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="addToFile" func="yes">
-      <Overload retVal="" descr="Adds the given values to a file as one line, creating the file if needed.">
+      <Overload retVal="" descr="Adds a line to a text file, and creates the file if it is not there.">
         <Param name="fileName" />
         <Param name="value" />
         <Param name="..." />
@@ -258,8 +258,8 @@
       </Overload>
     </KeyWord>
     <KeyWord name="directoryPath" func="yes">
-      <Overload retVal="" descr="Path of a CALYPSO directory, given its symbolic name.">
-        <Param name="directoryName" />
+      <Overload retVal="" descr="Gives the path of a CALYPSO folder that you name.">
+        <Param name="name" />
       </Overload>
     </KeyWord>
     <KeyWord name="display" func="yes">
@@ -323,7 +323,7 @@
     </KeyWord>
     <KeyWord name="false" />
     <KeyWord name="fileExists" func="yes">
-      <Overload retVal="" descr="Whether there is a file at a given path.">
+      <Overload retVal="" descr="Tells you whether a file is there.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
@@ -429,7 +429,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getActualInspectionDir" func="yes">
-      <Overload retVal="" descr="Directory where the current measurement plan is stored.">
+      <Overload retVal="" descr="Gives the folder of the current measurement plan.">
       </Overload>
     </KeyWord>
     <KeyWord name="getActualSide" func="yes">
@@ -541,7 +541,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRESULTS" func="yes">
-      <Overload retVal="" descr="Directory that holds the results of the measurement plan.">
+      <Overload retVal="" descr="Gives the folder for the results of the measurement plan.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRTData" func="yes">
@@ -603,7 +603,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getWD" func="yes">
-      <Overload retVal="" descr="Current directory.">
+      <Overload retVal="" descr="Gives the current directory.">
       </Overload>
     </KeyWord>
     <KeyWord name="goto" />
@@ -926,12 +926,12 @@
       </Overload>
     </KeyWord>
     <KeyWord name="readListFile" func="yes">
-      <Overload retVal="" descr="List made from the lines of a text file.">
+      <Overload retVal="" descr="Makes a list from the lines of a text file.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
     <KeyWord name="readPCMFile" func="yes">
-      <Overload retVal="" descr="Reads in a PCM file, whose parameters replace current ones of the same name.">
+      <Overload retVal="" descr="Loads the parameters in a file, and they replace current ones of the same name.">
         <Param name="fileName" />
         <Param name="..." />
       </Overload>
@@ -978,7 +978,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="runPCMFile" func="yes">
-      <Overload retVal="" descr="Runs the PCM commands in a text file and returns 0 on success or 9999 on an error.">
+      <Overload retVal="" descr="Runs the PCM commands in a text file, where you call it.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
@@ -996,7 +996,7 @@
     <KeyWord name="second" />
     <KeyWord name="selectCase" />
     <KeyWord name="selectFileDialog" func="yes">
-      <Overload retVal="" descr="Lets the user choose a file in a dialog and returns its path or name.">
+      <Overload retVal="" descr="Lets the operator choose a file in a dialog and gives you its path or name.">
         <Param name="[directory]" />
         <Param name="[filter]" />
         <Param name="[title]" />

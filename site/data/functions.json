@@ -119,24 +119,27 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write to. A bare file name means a file in the measurement plan's folder."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Any",
+          "text": "What to write on the line. You can give more than one value, with commas between them."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-71",
-      "evidence": "",
-      "description": "Adds the given values to a file as one line, creating the file if needed.",
+      "evidence": "docs/evidence/functions/addToFile.md",
+      "description": "Adds a line to a text file, and creates the file if it is not there.",
       "group": "File Handling",
       "task": "Read and write text files",
-      "citation": "“PCM functions: File commands” (p. 1-71)",
+      "citation": "p. 1-71",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -1208,27 +1211,33 @@
     {
       "name": "directoryPath",
       "calls": [
-        "directoryPath(directoryName)"
+        "directoryPath(name)"
       ],
       "arguments": [
         {
-          "name": "directoryName",
-          "type": "",
-          "text": ""
+          "name": "name",
+          "type": "String",
+          "text": "The name of the folder, in quotes, such as `\"results\"`. The table below lists the names."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-71",
+      "returns": {
+        "type": "String",
+        "text": "The path of that folder."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-71–1-72",
       "evidence": "",
-      "description": "Path of a CALYPSO directory, given its symbolic name.",
+      "description": "Gives the path of a CALYPSO folder that you name.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-71)",
-      "status": "Documented",
+      "citation": "pp. 1-71–1-72",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual lists the names, such as `actuals`, `results` and `workarea` (p. 1-72), without quotes and gives no example call.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1461,16 +1470,19 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-72",
       "evidence": "",
       "description": "Writes all characteristics of the measurement plan to a text file, indented by group.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-72)",
-      "status": "Documented",
+      "citation": "p. 1-72",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The file is always `cfHierarchy.txt` in the measurement plan directory.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1532,20 +1544,26 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The path and name of the file. A path can start from the folder of the measurement plan."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the file is there, `false` if not."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-73",
       "evidence": "",
-      "description": "Whether there is a file at a given path.",
+      "description": "Tells you whether a file is there.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-73)",
-      "status": "Documented",
+      "citation": "p. 1-73",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -2073,15 +2091,21 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The path of the folder where the current measurement plan is stored."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-73",
       "evidence": "",
-      "description": "Directory where the current measurement plan is stored.",
+      "description": "Gives the folder of the current measurement plan.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-73)",
-      "status": "Documented",
+      "citation": "p. 1-73",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -2625,14 +2649,20 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The path of the folder where the results are stored."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-96",
-      "evidence": "",
-      "description": "Directory that holds the results of the measurement plan.",
+      "evidence": "docs/evidence/functions/getRESULTS.md",
+      "description": "Gives the folder for the results of the measurement plan.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
+      "citation": "p. 1-96",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3015,14 +3045,20 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The path of the current directory."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-73",
-      "evidence": "",
-      "description": "Current directory.",
+      "evidence": "docs/evidence/functions/getWD.md",
+      "description": "Gives the current directory.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-73)",
+      "citation": "p. 1-73",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -4610,22 +4646,28 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to read. For a bare file name, CALYPSO looks in the measurement plan's folder first."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "List",
+        "text": "A list with one String for each line of the file."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-74",
       "evidence": "",
-      "description": "List made from the lines of a text file.",
+      "description": "Makes a list from the lines of a text file.",
       "group": "File Handling",
       "task": "Read and write text files",
-      "citation": "“PCM functions: File commands” (p. 1-74)",
-      "status": "Documented",
+      "citation": "p. 1-74",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The example on p. 1-74 writes the file name without quotes; those on pp. 1-55 and 1-119 pass it as text.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4636,22 +4678,28 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to load. You can give the name in pieces, which CALYPSO joins into one."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, `9999` if not."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-74",
       "evidence": "",
-      "description": "Reads in a PCM file, whose parameters replace current ones of the same name.",
+      "description": "Loads the parameters in a file, and they replace current ones of the same name.",
       "group": "File Handling",
       "task": "Run or load PCM files",
-      "citation": "“PCM functions: File commands” (p. 1-74)",
-      "status": "Documented",
+      "citation": "p. 1-74",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Several values are joined into one file name. The manual’s examples (p. 1-74) have blanks inside the quoted names, and the second and third have no backslash after `c:`.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -4751,27 +4799,30 @@
       "arguments": [
         {
           "name": "oldName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to rename. A bare file name means a file in the measurement plan's folder."
         },
         {
           "name": "newName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The new name of the file."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-75",
-      "evidence": "",
+      "evidence": "docs/evidence/functions/renameFile.md",
       "description": "Gives a file a new name.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
-      "citation": "“PCM functions: File commands” (p. 1-75)",
-      "status": "Observed in CALYPSO",
+      "citation": "p. 1-75",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -4943,22 +4994,28 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to run. A bare file name means a file in the measurement plan's folder."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-75",
-      "evidence": "",
-      "description": "Runs the PCM commands in a text file and returns 0 on success or 9999 on an error.",
+      "returns": {
+        "type": "Number",
+        "text": "`0` after a successful call, `9999` after an error."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-75–1-76",
+      "evidence": "docs/evidence/functions/runPCMFile.md",
+      "description": "Runs the PCM commands in a text file, where you call it.",
       "group": "File Handling",
       "task": "Run or load PCM files",
-      "citation": "“PCM functions: File commands” (p. 1-75)",
+      "citation": "pp. 1-75–1-76",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual first says that a missing file stops the CNC run, then that the result is 9999 when the file does not exist (p. 1-76).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -5041,37 +5098,43 @@
       "arguments": [
         {
           "name": "directory",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The folder the dialog shows, as a path or a name such as `\"results\"`. If blank, the folder of the measurement plan."
         },
         {
           "name": "filter",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which files the dialog offers, such as `\"*.pdf\"`. You can leave it out."
         },
         {
           "name": "title",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The text in the title bar of the dialog. You can leave it out."
         },
         {
           "name": "returnMode",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "What you get back. `0` or blank is the full path, `1` the file name, `2` the folder and `3` a file object."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-76",
+      "returns": {
+        "type": "Any",
+        "text": "The path, file name or folder of the chosen file, as `returnMode` says. With `3` you get an object."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-76–1-77",
       "evidence": "",
-      "description": "Lets the user choose a file in a dialog and returns its path or name.",
+      "description": "Lets the operator choose a file in a dialog and gives you its path or name.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-76)",
-      "status": "Documented",
+      "citation": "pp. 1-76–1-77",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Each parameter can only follow the one before it. `directory` is a path or a symbolic name (p. 1-77); left blank, it is the measurement plan directory. `returnMode` 0 or blank returns the full path, 1 the file name, 2 the directory and 3 a file object, which can be read with `.head`, `.tail` and `.asString`. The manual’s syntax line closes the parenthesis too early, after `directory name`.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
