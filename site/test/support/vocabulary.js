@@ -2,7 +2,7 @@
 // themselves, not through the generator, so that both must agree.
 import { readdirSync, readFileSync } from "node:fs";
 import * as path from "node:path";
-import { pageAddresses, repoDir } from "./site.js";
+import { repoDir } from "./site.js";
 
 const reference = path.join(repoDir, "docs/reference");
 const linesOf = (file) => readFileSync(path.join(reference, file), "utf8").split(/\r?\n/);
@@ -72,9 +72,8 @@ function otherNames() {
 }
 
 /**
- * Returns a row for every name, in the order of the list on the site: the groups
- * as in function-groups.md, and the names of each from A to Z, capitals first. The
- * names that are in no group follow, in the sections and the order of
+ * Returns a row for every name: the groups as in function-groups.md, and the names
+ * of each from A to Z, capitals first. The names that are in no group follow, in the sections and the order of
  * other-names.md.
  */
 export function vocabularyRows() {
@@ -94,7 +93,15 @@ export function groupTexts() {
   const [, ...groups] = linesOf("function-groups.md").join("\n").split(/^##+ /m);
   return groups.map((group) => {
     const [heading, ...lines] = group.split("\n");
-    return [heading, plainText(lines.filter((line) => !line.startsWith("- ")).join("\n"))];
+    return [
+      heading,
+      plainText(
+        lines
+          .filter((line) => !line.startsWith("- "))
+          .join("\n")
+          .replace(/^> /gm, ""),
+      ),
+    ];
   });
 }
 
@@ -118,18 +125,12 @@ export function groupTasks() {
   });
 }
 
-/**
- * Returns the address of a group's overview. Until the site has one, it is the
- * heading of the group in the list of all functions.
- */
+/** Returns the address of a group's overview. */
 export function groupAddress(group) {
-  const words = group.toLowerCase().match(/[a-z0-9]+/g);
-  const overview = `reference/functions/${words.join("-")}/`;
-  const heading = group
+  return `/pcm-lang/reference/functions/${group
     .toLowerCase()
-    .replace(/[^a-z0-9 ]/g, "")
-    .replaceAll(" ", "-");
-  return `/pcm-lang/${pageAddresses().includes(overview) ? overview : `reference/functions/#${heading}`}`;
+    .match(/[a-z0-9]+/g)
+    .join("-")}/`;
 }
 
 /**
@@ -148,13 +149,16 @@ export function groupsIntro() {
 
 /** Returns what a reader sees of a piece of Markdown from these files. */
 export function plainText(markdown) {
-  return markdown
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/`/g, "")
-    .replace(/\*\*(.*?):?\*\*/g, "$1") // the badge of a label drops its colon
-    .replace(/\*([^*]+)\*/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    markdown
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/`/g, "")
+      // The badge of a label drops its colon.
+      .replace(/\*\*(.*?)\*\*/g, (_, bold) => (bold === "Warning:" ? bold : bold.replace(/:$/, "")))
+      .replace(/\*([^*]+)\*/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 /** Whether the row's name is no function: an operator word, or a block name such as for_next. Keywords and Control flow describe these. */

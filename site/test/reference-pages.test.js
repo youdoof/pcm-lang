@@ -12,7 +12,7 @@ const headings = {
   "reference/where-code-goes/": "Where code goes and when it runs",
   "reference/parameters/": "Parameters",
   "reference/control-flow/": "Control flow",
-  "reference/functions/": "Built-in functions",
+  "reference/functions/": "Functions",
   "reference/attributes/": "Attributes",
 };
 
@@ -37,7 +37,7 @@ test("the start page has one line for each page about the language, without the 
   assert.match(textOf(main), /CALYPSO 2021/);
 });
 
-// These stay on GitHub. The site shows what the last two hold in the list of all functions.
+// These stay on GitHub. The overviews of the groups show what the last two hold.
 const notPages = ["README.md", "keywords.md", "function-groups.md", "other-names.md"];
 
 test("every other file in docs/reference/ is a page, and all stay plain GitHub Markdown", () => {

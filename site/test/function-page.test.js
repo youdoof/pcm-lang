@@ -181,16 +181,12 @@ test("each call form stands in a block of its own", () => {
 
 test("a line below the call form explains the signs it uses, and only those", () => {
   const hint = (name) => madeUpMain(name).querySelector(".notation");
-  assert.equal(textOf(hint("mid")), "[ ] marks an optional parameter. How to read a call");
-  assert.equal(
-    hint("mid").querySelector("a").getAttribute("href"),
-    "/pcm-lang/reference/functions/#how-to-read-call-description-and-notes",
-  );
-  assert.equal(textOf(hint("max")), "... repeats the parameter before it. How to read a call");
-  assert.equal(textOf(hint("baseSystem")), ".attribute stands for the attribute to read. How to read a call");
+  assert.equal(textOf(hint("mid")), "[ ] marks an optional parameter.");
+  assert.equal(textOf(hint("max")), "... repeats the parameter before it.");
+  assert.equal(textOf(hint("baseSystem")), ".attribute stands for the attribute to read.");
   assert.equal(
     textOf(hint("getActual")),
-    "[ ] marks an optional parameter. .attribute stands for the attribute to read. How to read a call",
+    "[ ] marks an optional parameter. .attribute stands for the attribute to read.",
   );
   assert.equal(hint("abs"), null);
 });
@@ -313,6 +309,6 @@ test("a rewritten page leaves out what it does not have", () => {
 test("the line below the call form says when two arguments repeat together", () => {
   assert.match(
     textOf(madeUpMain("zipDir").querySelector(".notation")),
-    /^\.\.\. repeats the two parameters before it together\. /,
+    /^\.\.\. repeats the two parameters before it together\.$/,
   );
 });

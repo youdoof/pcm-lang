@@ -34,7 +34,7 @@
 {{- if .groups }}
 <ul>
 {{- /* Most pages show a group as every other page does: only a page of the group marks itself and opens it. */}}
-{{- range $group := where hugo.Data.functions.groups "page" "ne" "" }}
+{{- range $group := hugo.Data.functions.groups }}
 {{- $current := cond (eq $group $place.group) $page false }}
 {{ partialCached "menu-group.html" (dict "group" $group "current" $current) $group.name (cond (eq $current false) "" $page.Path) }}
 {{- end }}

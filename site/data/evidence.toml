@@ -4,9 +4,8 @@
 # where the words differ: the old form of the label.
 #
 # As the status of a name there, a label covers the name alone. "status" says so,
-# and where the text beside it comes from: the "manual", the "run" or the "use" for a name
-# that the manual does not have, or, for a name that is no function, another
-# "page". A status without this wording has the meaning of its label.
+# and where the text beside it comes from: the "manual", or the "run" or the "use" for a
+# name that the manual does not have. A status without this wording has the meaning of its label.
 [[labels]]
 label = "Documented"
 means = "The CALYPSO 2021 manual says this, on the page given."
@@ -19,7 +18,6 @@ means = "Someone ran this in CALYPSO 2021 and saw this result."
 [labels.status]
 manual = "This function ran in CALYPSO 2021. The description comes from the manual."
 run = "This function ran in CALYPSO 2021. The description comes from that run."
-page = "This ran in CALYPSO 2021. The linked page describes it."
 
 [[labels]]
 label = "Known from use"
@@ -27,7 +25,6 @@ means = "The maintainer has used this in CALYPSO 2021 and it worked as described
 [labels.status]
 manual = "The maintainer has used this function in CALYPSO 2021. The description comes from the manual."
 use = "The maintainer has used this function in CALYPSO 2021. The description comes from that use."
-page = "The maintainer has used this in CALYPSO 2021. The linked page describes it."
 
 [[labels]]
 label = "Not tested"

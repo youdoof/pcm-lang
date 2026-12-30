@@ -1,40 +1,30 @@
 package main
 
-import (
-	"slices"
+import "pcm-lang/internal/vocabulary"
 
-	"pcm-lang/internal/vocabulary"
-)
-
-// functionGroup is a group of the list of all functions, with its names.
+// functionGroup is a group of functions, with its names from A to Z.
 type functionGroup struct {
 	vocabulary.FunctionGroup
-	functions []vocabulary.Function
+	functions   []vocabulary.Function // those with a file
+	withoutPage []string              // its names in other-names.md
 }
 
-// listGroups returns the groups, each with its names in the order of functions.
-// Names whose group is not on the page of groups follow, below a heading for each
-// such group.
-func listGroups(groups vocabulary.FunctionGroups, functions []vocabulary.Function) []functionGroup {
+// groupFunctions returns the groups, each with its names in the order of
+// functions. A name whose group is not on the page of groups is in none.
+func groupFunctions(groups vocabulary.FunctionGroups, functions []vocabulary.Function) []functionGroup {
 	var list []functionGroup
 	for _, g := range groups.Groups {
 		group := functionGroup{FunctionGroup: g}
 		for _, f := range functions {
-			if f.Group == g.Name.Text {
+			switch {
+			case f.Group != g.Name.Text:
+			case f.OwnFile:
 				group.functions = append(group.functions, f)
+			default:
+				group.withoutPage = append(group.withoutPage, f.Name)
 			}
 		}
 		list = append(list, group)
-	}
-	for _, f := range functions {
-		if slices.ContainsFunc(groups.Groups, func(g vocabulary.FunctionGroup) bool { return g.Name.Text == f.Group }) {
-			continue
-		}
-		if last := len(list) - 1; last < 0 || list[last].Name.Text != f.Group {
-			list = append(list, functionGroup{FunctionGroup: vocabulary.FunctionGroup{Name: vocabulary.Field{Text: f.Group}, Level: 2}})
-		}
-		last := &list[len(list)-1]
-		last.functions = append(last.functions, f)
 	}
 	return list
 }

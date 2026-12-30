@@ -135,9 +135,9 @@ func TestSiteRepeats(t *testing.T) {
 	}
 }
 
-// The list of all functions gets every name, below its group and in the order of
-// the pages: a function with a file with its description, any other name with its
-// notes. The names that are in no group come last, below the headings of their page.
+// The site gets the groups in the order of their page. A name of a group without a
+// file stands apart, a function that ran included. The names that are in no group
+// are not on the site.
 func TestSiteGroups(t *testing.T) {
 	windows := map[string]string{}
 	for name, content := range docs {
@@ -153,9 +153,8 @@ func TestSiteGroups(t *testing.T) {
 	}
 	type group struct { // TestSiteTasks checks the rest
 		Name  string
-		Level int
 		Text  string
-		Names []siteName
+		Names []string `json:"names_without_page"`
 	}
 	var got struct {
 		Intro  string `json:"groups_intro"`
@@ -165,63 +164,14 @@ func TestSiteGroups(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []group{
-		{"String Handling", 2, "These cut *Strings*, see the [keywords](keywords.md).", []siteName{
-			{"Big", "Does it.", "manual", "Documented", "/reference/functions/Big"},
-			{"asc", "Does it.", "manual", "Documented", "/reference/functions/asc"},
-			{"val", "Does it.", "manual", "Documented", "/reference/functions/val"},
-		}},
-		{"Undocumented functions", 2, "", []siteName{
-			{"pack", "", "", "Neither label", "/reference/functions/pack"},
-			{"unknownOne", "See `val`.", "", "Neither label", ""},
-			{"lost", "", "", "Neither label", ""},
-			{"ran", "It ran once.", "run", "Observed in CALYPSO", ""},
-		}},
-		{"Word operators", 2, "", []siteName{
-			{"or", "", "page", "Observed in CALYPSO", "/reference/core-syntax#combine-conditions"},
-			{"not", "A note.", "page", "Observed in CALYPSO", "/reference/core-syntax#combine-conditions"},
-		}},
-		{"Block names", 2, "", []siteName{
-			{"for_next", "", "page", "Documented", "/reference/control-flow"},
-		}},
+		{"String Handling", "These cut *Strings*, see the [keywords](keywords.md).", []string{}},
+		{"Undocumented functions", "", []string{"lost", "ran", "unknownOne"}},
 	}
 	if got.Intro != "An introduction." {
 		t.Errorf("groups_intro = %q", got.Intro)
 	}
 	if !reflect.DeepEqual(got.Groups, want) {
 		t.Errorf("groups = %+v\nwant %+v", got.Groups, want)
-	}
-}
-
-// The list says where a text comes from. A name that nobody tested has nothing
-// behind it, under the new label and the old one.
-func TestSiteDescriptionFrom(t *testing.T) {
-	undocumented := func(status vocabulary.Status, ownFile bool) vocabulary.Function {
-		return vocabulary.Function{Name: "foo", Kind: vocabulary.UndocumentedFunction, Status: status, OwnFile: ownFile}
-	}
-	for _, tt := range []struct {
-		function vocabulary.Function
-		want     string
-	}{
-		{undocumented(vocabulary.Observed, true), "run"},
-		{undocumented(vocabulary.KnownFromUse, true), "use"},
-		{undocumented(vocabulary.Observed, false), "run"},
-		{undocumented(vocabulary.KnownFromUse, false), "use"},
-		{undocumented(vocabulary.NotTested, false), ""},
-		{undocumented(vocabulary.NotTested, true), ""},
-		{undocumented(vocabulary.NeitherLabel, true), ""},
-		{undocumented(vocabulary.NeitherLabel, false), ""},
-	} {
-		content, err := renderSiteFunctions(pages{groups: []functionGroup{{functions: []vocabulary.Function{tt.function}}}})
-		if err != nil {
-			t.Fatal(err)
-		}
-		var got struct{ Groups []siteGroup }
-		if err := json.Unmarshal(content, &got); err != nil {
-			t.Fatal(err)
-		}
-		if name := got.Groups[0].Names[0]; name.From != tt.want || name.Status != tt.function.Status {
-			t.Errorf("%q, own file %t: %+v, want from %q", tt.function.Status, tt.function.OwnFile, name, tt.want)
-		}
 	}
 }
 
@@ -420,8 +370,6 @@ func TestSiteTasks(t *testing.T) {
 		{"String Handling", "/reference/functions/string-handling", []task{{"Cut Strings", []string{"Big", "val"}}, {"Join Strings", []string{"asc"}}}},
 		{"Input / Output", "/reference/functions/input-output", []task{{"Ask", []string{"ask"}}}},
 		{"Undocumented functions", "/reference/functions/undocumented-functions", []task{{"Pack files", []string{"pack"}}}},
-		{"Word operators", "", []task{}},
-		{"Block names", "", []task{}},
 	}
 	if len(got.Groups) != len(want) {
 		t.Fatalf("groups = %+v", got.Groups)

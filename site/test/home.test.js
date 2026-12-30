@@ -61,14 +61,13 @@ test("every group stands there with all its tasks, and each leads to the group's
     const address = groupAddress(group[0]);
     assert.equal(group[1], address);
     for (const [task, link] of tasks) {
-      assert.ok(link === address || link.startsWith(`${address}#`), `${task}: ${link}`);
+      assert.ok(link.startsWith(`${address}#`), `${task}: ${link}`);
     }
   }
 });
 
 test("a task leads to its own heading on the overview, and comes from the data", (t) => {
   const { read } = buildVariant(t, {
-    "site/content/reference/functions/string-handling.md": () => "# String Handling\n\nText.\n",
     "site/data/functions.json": (text) => text.replaceAll("Character codes", "Codes, and what they mean"),
   });
   const { group, tasks } = tasksOn(read("")).find((one) => one.group[0] === "String Handling");

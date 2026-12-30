@@ -1329,7 +1329,7 @@ display(bar)  // 50
 
 You get other findings for lines that are close to these:
 
-- With a blank in the name, as in `5 KM = 10`: [two-name assignment target](/docs/lint.md#two-name-assignment-target-error).
+- With a blank after the digits, as in `5 KM = 10`: [invalid assignment target](/docs/lint.md#invalid-assignment-target-error).
 - With blanks and a colon, as in `foo = 5:`: [malformed value expression](/docs/lint.md#malformed-value-expression-error).
 - If a `goto` in the script names exactly this label, such as `goto foo=5`, you get no error.
 
@@ -1621,192 +1621,298 @@ If the return value depends on a condition, set a parameter inside the `if` and 
 
 Check name: `digit-led-target`
 
-An assignment target starts with a digit, which is not a valid parameter name. Both the plain target and the name before indexed-access brackets are checked. Whatever follows the first digit, the target is reported as written: letters as in `2offset`, a comma as in `2,5`, a period as in `2.5`, or a sign as in `2-offset`.
+The name to the left of `=` starts with a digit, and a parameter name can't. Start the name with a letter. A digit later in the name is fine.
 
 ```pcm
-2offset = 4
+// Wrong: the name starts with 2
+2foo = 4
 ```
 
 ```text
-job:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
+job:2: error: The assignment target 2foo is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
 ```
 
 ```pcm
-2offset[i] = 4
+// Right
+foo2 = 4
+display(foo2)  // 4
 ```
+
+**Documented:** A parameter name cannot start with a digit (2021 manual, p. 1-10).
+
+These lines draw the finding too:
+
+<!-- docscheck-not-a-script: single lines, each with a fault of its own -->
 
 ```text
-job:1: error: The assignment target 2offset is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
+2foo[3] = 4    the name in front of the brackets starts with a digit
+2,5 = 3        a comma
+2.5 = 3        a period
+2-foo = 1      a minus
 ```
 
-```pcm
-2,5 = 3
-```
+These get another finding instead:
 
-```text
-job:1: error: The assignment target 2,5 is not a valid parameter name; parameter names cannot start with a digit. Rename the target. [digit-led-target]
-```
+- Without a blank anywhere, as in `2,5=3`, `pcm-lint` reads the line as a label for `goto`, and you get [label that looks like an assignment](/docs/lint.md#label-that-looks-like-an-assignment-error).
+- With a blank after the digits, as in `2,5 KM = 1`, you get [invalid assignment target](/docs/lint.md#invalid-assignment-target-error).
+- `2foo == 4` gets [first-`=` split](/docs/lint.md#first--split-error).
 
-A digit-led line with no blank in it, such as `2,5=3`, is a jump label, not an assignment, so it draws no target error; when it holds an `=`, it draws the [assignment-shaped label](#label-that-looks-like-an-assignment-error) error instead. A digit-led target followed by more tokens, such as `2,5 KM = 1`, takes the [invalid assignment target](#invalid-assignment-target-error) error, and a line that the [first-`=` split](#first--split-error) speaks for, such as `2,5 == 3`, keeps that error alone.
-
-**Documented:** parameter names cannot start with a digit ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60).
+**Not verified:** What CALYPSO does with such a line.
 
 ### Digit-leading operand (error)
 
 Check name: `digit-led-operand`
 
-An operand starts with a number that runs straight into a letter or an underscore, as in `2offset`, `2.5abc`, or `3_a`. A parameter name cannot start with a digit, and a number is digits with at most one decimal point, so the operand is neither. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, case parts included, and reports the first such operand on each line.
+A value or condition has something that starts with digits and runs straight into a letter or `_`, such as `2bar`. It is not a *Number*, and it can't be the name of a parameter. Write the *Number* alone, or start the name with a letter.
 
 ```pcm
-total = 2offset + 1
-scale = 1e5
-if count > 3_a then
-endif
+// Wrong: 2bar is no number and no name
+foo = 2bar + 1
 ```
 
 ```text
-job:1: error: The operand 2offset starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]
-job:3: error: The operand 3_a starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]
+job:2: error: The operand 2bar starts with a digit, so it is not a parameter name. Write a number as digits with at most one decimal point, and start a parameter name with a letter. [digit-led-operand]
 ```
 
-An `e` or `d` between a number and exponent digits is a [number spelling](#number-spelling-inside-an-expression-error), not this shape: `1e5`, as on line 2, and a whole `1e-5` are silent, and a `1e-5` inside a longer expression draws the number-spelling error. Without the exponent digits the letter is like any other, so a bare `1e`, and the `1e` before the spaced sign in `1e - 5`, are digit-leading operands. A number with a comma, such as `2,5abc`, keeps the [decimal-comma](#decimal-comma-error) error, and a second period, as in `2.5.3`, is not this shape. The target outside its index is never evaluated, so a digit-led target such as `2offset = 4` draws the [digit-leading target](#digit-leading-assignment-target-error) error instead. A call's name, as in `2abc(1)`, keeps the [unknown function name](#unknown-function-name-error) error, and a `goto` destination is never read.
+```pcm
+// Right
+bar2 = 4
+foo = bar2 + 1
+display(foo)  // 5
+```
 
-**Documented:** parameter names cannot start with a digit ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60). The message makes no claim about the value such an operand reads as. A run showed it for a whole value: an assignment of `2offset` stored `2`, dropping the letters without a warning (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+**Observed in CALYPSO:** An assignment of `2offset` stored `2` ([record](/docs/evidence/lint.md#a-value-that-starts-with-digits-and-goes-on-with-letters)). The manual says that a name cannot start with a digit (2021 manual, p. 1-10).
 
-Default because the written characters decide it: a number that runs into a letter or an underscore.
+These lines draw the finding too:
+
+<!-- docscheck-not-a-script: single lines, each with a fault of its own -->
+
+```text
+if foo > 3_a then       in a condition
+for foo = 1 to 2bar     in a for line
+case 2bar               after case
+display(2bar)           as an argument
+foo = bar[2baz]         as an index
+foo = 1e                an e with no digits after it
+```
+
+You get one finding for each line, for the first such piece.
+
+These draw none, or another finding:
+
+- `1e5`, and `1e-5` as a whole value, draw none. A longer value such as `1 + 1e-5` gets [number spelling](/docs/lint.md#number-spelling-inside-an-expression-error).
+- `2,5abc` gets [decimal comma](/docs/lint.md#decimal-comma-error).
+- `2foo(1)` gets [unknown function name](/docs/lint.md#unknown-function-name-error).
+- `2foo = 4` gets [digit-leading assignment target](/docs/lint.md#digit-leading-assignment-target-error).
+- `2.5.3` draws nothing.
+
+**Not verified:** What CALYPSO does with the other lines above, and with `2.5.3`.
 
 ### Two-name assignment target (error)
 
 Check name: `two-name-target`
 
-Two names stand where one assignment target belongs, so the line assigns nothing.
+There are two or more names with blanks between them to the left of `=`. A parameter name has no blanks. Join the words, for example with `_`.
 
 ```pcm
-total count = 3
+// Wrong: a blank in the name
+foo bar = 3
 ```
 
 ```text
-job:1: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target. [two-name-target]
+job:2: error: Two names appear where one assignment target belongs, so nothing is assigned. Use a single name as the target. [two-name-target]
 ```
 
-**Documented:** parameter names contain no blanks ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60), so `total count` is not one valid name. That CALYPSO rejects the line as an invalid parameter name is unverified (not verified on an installed 2021 build).
+```pcm
+// Right
+foo_bar = 3
+display(foo_bar)  // 3
+```
 
-Default because both checks recognize the exact written form: a name that starts with a digit, and two space-separated plain names before one `=`.
+**Documented:** A parameter name has no blanks (2021 manual, pp. 1-10 and 1-60). Some examples in the manual have blanks in a name all the same, such as `In the Multiple Printouts mode = true` (p. 1-11). `pcm-lint` reports that line too.
+
+- A name with brackets or a period in it draws nothing here: `foo bar[1] = 2` passes. Look for such blanks yourself.
+- If the first word starts with a digit, as in `5 KM = 1`, you get [invalid assignment target](/docs/lint.md#invalid-assignment-target-error).
+
+**Not verified:** What CALYPSO does with a line like `foo bar = 3`.
 
 ### Invalid assignment target (error)
 
 Check name: `multi-token-target`
 
-An assignment target starts with a digit and carries more tokens after it — for example a digit-leading name with a space and an expression on the right. Such a target is not one valid parameter name, so the line assigns nothing.
+The text to the left of `=` starts with a digit and has a blank in it, such as `5 KM`. It is not a parameter name, so nothing is stored. Use one name that starts with a letter.
 
 ```pcm
-// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
-for k = 1 to 2
-5 KM = K * 10
-next k
-x = KM
+// Wrong: "5 KM" is not a name
+for foo = 1 to 3
+    5 KM = foo * 10
+next foo
 ```
 
 ```text
 job:3: error: The assignment target 5 KM is not a valid parameter name, so nothing is assigned. Use a single name as the target. [multi-token-target]
 ```
 
-The defect is the documented naming rule: parameter names cannot start with a digit and contain no blanks ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax", p. 1-60), so `5 KM` is not one valid name.
+```pcm
+// Right
+for foo = 1 to 3
+    KM5 = foo * 10
+    display(KM5)  // 10, then 20 and 30
+next foo
+```
 
-**Observed in CALYPSO:** an assignment to a target that is not one valid parameter name — digit-leading with a space, as in `5 rate=rate*10` — warned on every execution of the statement, showed the evaluated right-hand value beside the rejected name, and assigned nothing, so a later read of that name warned that the parameter was undefined and returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The same shape inside a running `for` loop has its own observed answer: the line `5 KM=K*10`, between the body's statements and `next`, assigned nothing. The body's own assignment ran on every iteration, while a read of `KM` after the loop hit the undefined-parameter warning and returned the fallback value `9999`: the line never defined the name, which is the assigns-nothing premise this check's message states (checked on the same build and setup). A later run showed that the right-hand side still runs: `5 KM=addToFile(…)` wrote its line to the file and warned `Invalid parameter name! 5 KM  ->  0`, while the same line written `5KM=addToFile(…)`, one token, wrote nothing (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The [control-flow page](reference/control-flow.md#goto) records the same observation beside the label form it is easy to mistake for: the line has a blank after its digit, so it is not one token and not a label.
+**Observed in CALYPSO:** CALYPSO still works out the value, but stores nothing.
 
-The single-token digit-leading target and the two plain names keep their own messages above; this check takes the shapes that reach neither, and the jump-label exemptions — a single-token digit line and a `name:` label — draw no target finding; one that holds an `=` draws the [assignment-shaped label](#label-that-looks-like-an-assignment-error) error. With `--external-params` the advisory also cannot treat the line as an assignment: it reports its per-statement note for the line, and a later read of the name stays a may-read advisory.
+- `5 KM=K*10` in a loop of three passes warned `Invalid parameter name!` with `5 KM -> 20`, then `40`, then `70`. No parameter `KM` came into being: reading it warned that it is not defined and gave `9999` ([record](/docs/evidence/lint.md#a-target-with-a-blank-in-a-loop)).
+- A function on the right still runs. `5 KM=addToFile(…)` wrote to the file and warned about the name ([record](/docs/evidence/lint.md#a-line-that-starts-with-a-digit)).
 
-Default because the check recognizes the exact written form: a digit-leading target followed by more tokens before one `=`.
+The manual says that a name cannot start with a digit (2021 manual, p. 1-10) and has no blanks (pp. 1-10 and 1-60).
+
+- Without a blank anywhere, as in `5KM=1`, `pcm-lint` reads the line as a label for `goto`, and you get [label that looks like an assignment](/docs/lint.md#label-that-looks-like-an-assignment-error).
+- With `--external-params`, a later read of `KM` is listed, because this line gave it no value.
 
 ### Signed assignment target (error)
 
 Check name: `signed-target`
 
-An assignment target carries a `+` or a `-` outside its index brackets, as in `offset-1 = 3` or `-offset = 1`. In a value or a condition both characters are operators, so no later line can spell that name to read it back: `total = offset-1` reads `offset` minus `1`.
+The name to the left of `=` has a `+` or a `-` in it. In a value or a condition these are calculation signs, so no line can read the name back. Use letters, digits and `_`.
 
 ```pcm
-offset-1 = 3
--offset = 1
+// Wrong: foo-1 reads as "foo minus 1"
+foo-1 = 3
+-bar = 1
 ```
 
 ```text
-job:1: error: The assignment target offset-1 contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]
-job:2: error: The assignment target -offset contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]
+job:2: error: The assignment target foo-1 contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]
+job:3: error: The assignment target -bar contains -, which an expression always reads as an operator, so no line can read a parameter by that name. Use a name of letters, digits, and underscores. [signed-target]
 ```
 
-**Linter-only:** the parser reads every `+` and `-` in a value or a condition as an operator, never as part of a name ([Names](grammar.md#names)), so no line the linter accepts can read a name that contains one. The manual documents `+` and `-` as arithmetic operators ("Arithmetic and comparative operators in PCM," p. 1-61), and its naming rule does not mention either character ("What are variables and parameters in PCM?", p. 1-10). Whether CALYPSO stores the value under the written target is unverified (not verified on an installed 2021 build).
+```pcm
+// Right
+foo_1 = 3
+bar = 1
+display(foo_1 + bar)  // 4
+```
 
-A sign inside the index, as in `offsets[i-1] = 2`, belongs to the index expression and stays silent, and so does a sign in the value, including a minus written against the `=` (`offset =-1`). A digit-leading target keeps its own message above when it reaches one, and a line that the [first-`=` split](#first--split-error) speaks for, such as `offset-1 == 3`, keeps that error alone.
+**Linter-only:** `pcm-lint` reads every `+` and `-` in a value or a condition as a calculation sign, never as part of a name. The manual lists both as arithmetic operators (2021 manual, p. 1-61) and says that a name is made of letters and digits, without blanks (p. 1-10). One of its example names on that page breaks the rule: `set-down point`.
 
-Default because the written characters decide it: a `+` or `-` before the `=` and outside the brackets.
+- A sign inside the brackets is fine, as in `foo[bar-1] = 2`. So is a minus in front of the value, as in `foo =-1`.
+- `2-foo = 1` gets [digit-leading assignment target](/docs/lint.md#digit-leading-assignment-target-error), and `foo-1 == 3` gets [first-`=` split](/docs/lint.md#first--split-error).
+- `foo += 1` gets [merged operator characters](/docs/lint.md#merged-operator-characters-error).
+
+**Not verified:** Whether CALYPSO stores the value under the name as you wrote it.
 
 ### First-`=` split (error)
 
 Check name: `first-equals-split`
 
-The linter splits a command line at its first `=` character, not at an operator token. A quote or an opening parenthesis before that `=` stops the split, and the whole line is one expression. The check reports each line where that cut differs from what the line spells:
+On a line of its own, `pcm-lint` cuts at the first `=`. What stands before it is the name, and the rest is the value. Your line doesn't come apart the way it reads. Compare only in a condition or to the right of an `=`, assign one parameter on each line, and write only a name, or a name with an index, before the `=`.
 
 ```pcm
-// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
-pieces == 3
-pieces >= 3
-total = pieces = 3
-count(pieces) = 3
+// Wrong: four lines that don't cut as they read
+foo == 3
+foo >= 3
+bar = foo = 3
+count(foo) = 3
 ```
 
 ```text
-job:2: error: This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to pieces. Use == only in a condition; write a single = to assign. [first-equals-split]
-job:3: error: The linter splits this line at its first =, inside >=, so the assignment target is pieces >, which is not a parameter name. Use >= only in a condition. [first-equals-split]
-job:4: error: This line has a second =. The linter splits an assignment at its first =, so the value pieces = 3 is not one expression. Assign each parameter on its own line. [first-equals-split]
+job:2: error: This line reads as a comparison, but the linter splits a command line at its first =, so it reads as an assignment to foo. Use == only in a condition; write a single = to assign. [first-equals-split]
+job:3: error: The linter splits this line at its first =, inside >=, so the assignment target is foo >, which is not a parameter name. Use >= only in a condition. [first-equals-split]
+job:4: error: This line has a second =. The linter splits an assignment at its first =, so the value foo = 3 is not one expression. Assign each parameter on its own line. [first-equals-split]
 job:5: error: A quote or an opening parenthesis comes before the = on this line, so the linter reads it as one expression, not an assignment. Write the target as a name, or a name with an index, with no quote or parenthesis before the =. [first-equals-split]
 ```
 
-**Linter-only:** the cut is the [parser's assignment contract](grammar.md#assignment), checkable in this repository. None of these lines is a documented statement as written: the documented assignment form is `name = value` ("PCM syntax," p. 1-60), and equality is written `==` inside a condition, where a single `=` marks assignment ("Arithmetic and comparative operators in PCM," p. 1-61). That `count(pieces) = 3` and an index written with a parenthesis, such as `offsets[abs(pieces)] = 3`, assign nothing in CALYPSO is unverified (not verified on an installed 2021 build).
+```pcm
+// Right
+foo = 3
+bar = foo
+if foo >= 3 then
+    display(bar)  // 3
+endif
+```
 
-A run showed that CALYPSO does not read the other two shapes the way the split does. With `pieces` set to `1`, the line `pieces == 2` changed nothing: `pieces` still read `1`, and no dialog appeared. With `total` set to `1` and `pieces` to `2`, the line `total = pieces = 3` stored a non-numeric object description in `total` and left `pieces` at `2`, also without a dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). So a comparison at statement level is silently dead, and a chained assignment silently stores a wrong value in its first name.
+**Observed in CALYPSO:** A comparison on a line of its own changed nothing, and a line with two `=` stored the wrong thing. No warning named these lines.
 
-A `==`, `>=`, or `<=` in a value, as in `full = pieces >= 3`, or in a condition is an ordinary operator and stays silent. A minus written against the first `=`, as in `offset =-1`, is the sign of the value: the line is the plain assignment `offset = -1` and stays silent. The check yields a line to the check that already speaks for it. A quoted target index such as `offsets["4"] = 12` keeps the [string-literal-index](#string-literal-as-index-error) error, because dropping the quotes fixes both. An unbalanced line keeps the [unbalanced-group](#unbalanced-group-error) error. The line's other assignment checks stand down, because the target they would read is not the line's target.
+- `v001 == 2` did not change `v001`, and `v002 >= 1` did not change `v002` ([record](/docs/evidence/lint.md#a-comparison-or-a-second-equals-sign-on-a-line-of-its-own)).
+- `v005 = v006 = 3` stored a description of an internal object, not a *Number*, in `v005`. `v006` kept its old value.
 
-Default because the written characters decide it: the position of the first `=`, and whether a quote or `(` comes before it.
+These draw none, or another finding:
+
+- `==`, `>=` and `<=` in a value or a condition are fine, as in `foo = bar >= 3`.
+- A line with `<`, `>` or `<>` and no `=`, such as `foo <> 3`, draws nothing.
+- A *String* as an index, as in `foo["4"] = 12`, gets [string literal as index](/docs/lint.md#string-literal-as-index-error).
+- A missing bracket gets [unbalanced group](/docs/lint.md#unbalanced-group-error).
+
+**Not verified:** What CALYPSO does with a line like `count(foo) = 3` or `foo[abs(bar)] = 3`.
 
 ### Unterminated string literal (error)
 
 Check name: `unterminated-string`
 
-A line's quotes do not close once its comment is cut.
+A quote on this line has no partner. A missing closing quote is the usual cause. The other is `//` inside a *String*: `//` starts a comment, so the closing quote is cut off with the rest of the line. Add the quote, or keep `//` out of the *String*.
 
 ```pcm
+// Wrong: no closing quote, and // inside a String
 message("ready
-label = "A//B"
+foo = "A//B"
 ```
 
 ```text
-job:1: error: This string literal has no closing quote. [unterminated-string]
-job:2: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]
+job:2: error: This string literal has no closing quote. [unterminated-string]
+job:3: error: The // inside this string starts a comment, so the string has no closing quote. Keep // out of string literals. [unterminated-string]
 ```
 
-**Documented:** quotes enclose text, and a comment starts with `//` and runs to the end of the line ("PCM syntax", p. 1-60).
+```pcm
+// Right
+message("ready")
+foo = "A/" + "/B"
+display(foo)  // A//B
+```
 
-The message does not say what CALYPSO then does with the line. The manual's comment rule states no exception for a quoted string, so the linter cuts each line at its first `//`, quoted text included: a `//` inside a string ends the literal on that line, and the line will not mean what it says. When the string's closing quote was written and only the cut removed it, the second message names the `//` as the cause; a `//` after the closing quote is an ordinary comment, and a string that never closes keeps the first message. A run showed that CALYPSO cuts a quoted `//` the same way: `name = "A//B"` warned `Second exclamation mark missed at: A`, the build's wording for a missing closing quote, and stored empty text, which is the literal `"A` with its last character lost. A string that never closes loses its last character too: `name = "Trial plate` stored `Trial plat`, after the same warning shown twice (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). This check is also what keeps every other line check honest: a line with unclosed quoting cannot be split into tokens reliably, so all other checks skip it. This error points at exactly those lines.
+**Observed in CALYPSO:** CALYPSO warns that a second *exclamation* mark is missing, and means the quote. The script goes on, and in these runs the parameter did not hold what was written.
 
-A run showed that a line with a lone opening quote is not skipped. The assignment `name = "`, with nothing after the quote, warned that the closing quote is missing at the end of the line and then raised an internal error. A later read of `name` returned `9999` with no undefined-name warning, so the line stored the error fallback (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+- `"A//B"` gave an empty *String*, with the warning `Second exclamation mark missed at:  A` ([record](/docs/evidence/lint.md#two-slashes-inside-quotes)).
+- `"Trial plate`, with no closing quote, stored `Trial plat`. The warning, shown twice, named `Trial plate` ([record](/docs/evidence/lint.md#a-string-with-no-closing-quote)).
+- A lone quote, as in `v022 = "`, read back as `9999`, with no warning that the parameter is not defined ([record](/docs/evidence/lint.md#a-lone-quotation-mark)).
+
+The manual writes a *String* in quotes and says that everything after `//` is ignored (2021 manual, p. 1-60).
+
+- A `//` behind the closing quote is an ordinary comment.
+- While a line has this finding, the other checks skip it. Fix the quote and run `pcm-lint` again.
+
+**Not verified:** Whether the warning `Second exclamation mark missed at:  [End of Line]` and an internal error, which came up in the same script, belong to the lone quote.
 
 ### Quoted Boolean (warning)
 
 Check name: `quoted-boolean`
 
-The entire assigned value is the quoted word `true` or `false` (any casing), so the parameter holds text, not a Boolean.
+The value is the word `true` or `false` in quotes, so the parameter holds a *String*, not a *Boolean*. Leave the quotes off.
 
 ```pcm
-done = "true"
+// Wrong: a String
+foo = "true"
 ```
 
 ```text
-job:1: warning: The parameter holds the text "true", not a Boolean. Use true or false without quotes. [quoted-boolean]
+job:2: warning: The parameter holds the text "true", not a Boolean. Use true or false without quotes. [quoted-boolean]
 ```
 
-**Documented:** a quoted value is text, not the Boolean ("PCM syntax", p. 1-60). The message does not claim what an `if` on such a parameter does, and shows the content it found rather than assuming a casing.
+```pcm
+// Right
+foo = true
+if foo then
+    display(foo)  // true
+endif
+```
+
+**Documented:** The manual writes a *String* in quotes and a *Boolean* without (2021 manual, pp. 1-11 and 1-60).
+
+- Capitals don't matter: `"FALSE"` draws it too. So does an element, as in `foo[1] = "true"`.
+- `"yes"`, `("true")`, `display("true")` and `if foo == "true" then` draw nothing.
+
+**Not verified:** What an `if` does with a parameter that holds `"true"`.
 
 ## Expressions
 
@@ -1814,208 +1920,307 @@ job:1: warning: The parameter holds the text "true", not a Boolean. Use true or 
 
 Check name: `single-equals-in-condition`
 
-A condition written with a single `=` — between `if` and `then`, or after `until` — does not compare. PCM compares with `<`, `>`, `<>`, `==`, `>=`, and `<=`; equality is `==`, and a single `=` marks assignment, which a condition cannot carry.
+A condition, between `if` and `then` or after `until`, has a single `=`. To compare, write `==`. A single `=` assigns.
 
 ```pcm
-if slotsPacked = 4 then
-    packed = true
+// Wrong
+foo = 4
+if foo = 4 then
+    display(foo)
 endif
 ```
 
 ```text
-job:1: error: This condition uses a single = where PCM compares with ==. Replace = with ==. [single-equals-in-condition]
+job:3: error: This condition uses a single = where PCM compares with ==. Replace = with ==. [single-equals-in-condition]
 ```
 
-**Documented:** the comparison table defines the comparison operators and gives equality as `==`; a single `=` is the assignment separator, not a comparison operator ("Arithmetic and comparative operators in PCM", p. 1-61). The [Core syntax page](reference/core-syntax.md#compare) states the same rule for conditions and records that the manual's "Logical operators" examples (p. 1-63) sometimes show `=` inside a comparison — an inconsistency in those examples, not a second equality operator. A run showed what CALYPSO does with it in an `if` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): `if x = 1 then`, with `x` set to 1, ran neither branch and warned `Error in if condition: PCM condition  x = 1  does not supply a boolean value` (blanks as shown). The same lone `=` in an `until` condition is unverified (not verified on an installed 2021 build).
+```pcm
+// Right
+foo = 4
+if foo == 4 then
+    display(foo)  // 4
+endif
+```
 
-Default because the shape is unambiguous: the tokenizer reads `==`, `<=`, and `>=` as their own tokens, so the check fires only where a lone `=` operator stands in a condition. A `=` written against another operator character, as in `a =< b` or `a=-1`, is a merged pair, and the [merged-operator](#merged-operator-characters-error) error reports it instead.
+**Observed in CALYPSO:** With `v070` set to 1, `if v070 = 1 then` ran neither the lines after `if` nor those after `else`. CALYPSO warned `Error in if condition: PCM condition  v070 = 1  does not supply a boolean value` ([record](/docs/evidence/lint.md#an-if-with-one-equals-sign)).
+
+The manual's table of comparisons has `==` (2021 manual, p. 1-61). Some of its examples compare with a single `=` (p. 1-63). Don't copy those.
+
+- A single `=` anywhere in the condition draws it, as in `if foo == 1 and bar = 2 then`.
+- `=<` and `=>` get [merged operator characters](/docs/lint.md#merged-operator-characters-error).
+- A line `until = 3` inside a `repeat` gets [malformed condition](/docs/lint.md#malformed-condition-error).
+
+**Not verified:** What CALYPSO does with a single `=` after `until`, as in `until foo = 3`.
 
 ### Bare non-Boolean condition (error)
 
 Check name: `non-boolean-condition`
 
-A condition that is one bare literal — a plain number or one quoted string — cannot be a Boolean test:
+The whole condition is one *Number* or one *String*, such as `if 3 then`. That is never true or false. Compare it with something, or use a *Boolean*.
 
 ```pcm
+// Wrong
+foo = 3
 if 3 then
-endif
-if "ready" then
+    display(foo)
 endif
 ```
 
 ```text
-job:1: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression. [non-boolean-condition]
 job:3: error: This condition is a single literal, which cannot be a Boolean test. Compare it with a comparison operator, or use a Boolean expression. [non-boolean-condition]
 ```
 
-**Documented:** the manual's value classes are fixed — a number is a number and quoted text is text ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax", p. 1-60) — so a condition that is one bare literal cannot be a Boolean test; the derivation is the value classes alone. A run showed what CALYPSO does with it (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). `if 1 then` ran neither branch and warned `PCM condition  1  does not supply a boolean value`. In a `repeat`, an `until` whose name held the number 1 warned `Error in repeat loop: PCM condition … does not supply a boolean value.` and ended the loop after one pass. A bare quoted string as the condition is unverified (not verified on an installed 2021 build).
+```pcm
+// Right
+foo = 3
+if foo == 3 then
+    display(foo)  // 3
+endif
+```
 
-A condition that is one name stays silent, because a name may hold a Boolean at run time; so do a signed number (the sign is the unary operator, making it an expression) and a parenthesized literal (a group). The check reads the parsed condition slot — the text between `if` and `then`, or after `until` — so a value written after `then` is not part of any condition.
+**Observed in CALYPSO:** `if 1 then` ran neither the lines after `if` nor those after `else`. CALYPSO warned `Error in if condition: PCM condition  1  does not supply a boolean value` ([record](/docs/evidence/lint.md#an-if-with-a-number-as-its-condition)).
 
-Default because the shape is one bare literal, decided by the written tokens alone.
+`pcm-lint` sees only what is written, so a parameter that holds a *Number* passes. CALYPSO still objects: an `until` with a parameter that held `1` warned `Error in repeat loop: PCM condition v079 does not supply a boolean value.` and ended the loop after one pass ([record](/docs/evidence/lint.md#an-until-with-a-parameter-that-holds-a-number)).
+
+- `if "ready" then` and `until 1` draw the finding too.
+- A single name, `-1` and `(1)` draw nothing.
+
+**Not verified:** What CALYPSO does with a *String* alone, `-1` or `(1)` as the condition.
 
 ### String literal as index (error)
 
 Check name: `string-index`
 
-The brackets of an indexed access hold a quoted string instead of a number.
+The brackets hold a *String*. An index is a *Number*. Leave the quotes off.
 
 ```pcm
-offsets["4"] = 12
+// Wrong: the index is in quotes
+foo["4"] = 12
 ```
 
 ```text
-job:1: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes. [string-index]
+job:2: error: The index is a string literal, not a number; this access reports an internal evaluation error. Use the number without quotes. [string-index]
 ```
 
-**Documented:** the manual's expression-testing section says that if an error is encountered or parameters for variables have not been defined, messages to that effect are issued (p. 1-25). The `9999` fallback for an index that is not a number is unverified (not verified on an installed 2021 build).
+```pcm
+// Right
+foo[4] = 12
+display(foo[4])  // 12
+```
+
+**Documented:** The manual's indexes are whole numbers, or parameters that hold one (2021 manual, pp. 1-60–1-61).
+
+- Reading `foo["4"]` draws it too.
+- An index that only starts with a *String*, such as `foo["a"+1]`, draws nothing.
+
+**Not verified:** What CALYPSO does with a *String* as an index. The message speaks of an internal evaluation error, but no recorded run shows one.
 
 ### Fractional literal index (warning)
 
 Check name: `fractional-index`
 
-The brackets of an indexed access hold a fractional number:
+The brackets hold a *Number* with a decimal point. An index is a whole number.
 
 ```pcm
-PX[4.9] = 1
+// Wrong
+foo[4.9] = 1
 ```
 
 ```text
-job:1: warning: The index is the fractional number 4.9; use an integer literal or a parameter with an integer value for the index. [fractional-index]
+job:2: warning: The index is the fractional number 4.9; use an integer literal or a parameter with an integer value for the index. [fractional-index]
 ```
 
-**Documented:** the manual's indexed-access rule is to use an integer literal or a parameter with an integer value for the index ("Variables in PCM," pp. 1-60–1-61). What a fractional index does at run time is not stated here; the kind can rise when build evidence lands ([the Quirk table](grammar.md#the-quirk-table), quirk 35).
+```pcm
+// Right
+foo[4] = 1
+display(foo[4])  // 1
+```
 
-Default because the written token decides it: one number literal with a decimal point inside brackets.
+**Observed in CALYPSO:** A read with a fraction gave the element at the next lower whole number. With `v015[2]` and `v015[-1]` set, `v015[2.9]` gave the value of `v015[2]`, and `v015[-0.5]` that of `v015[-1]` ([record](/docs/evidence/lint.md#an-index-with-decimals)). No warning named `v015`.
+
+The manual asks for a whole number where the index is a parameter (2021 manual, p. 1-61).
+
+- `4.0` draws the warning too.
+- Only a *Number* written alone is seen. `[-4.5]`, `[1+4.5]` and a parameter that holds `4.5` draw nothing.
+
+**Not verified:** Which element an assignment such as `foo[4.9] = 1` changes.
 
 ### Malformed value expression (error)
 
 Check name: `malformed-value`
 
-An assignment's value slot holds nothing, or holds tokens that do not form one well-formed expression; a command line — a content line whose first word is no keyword — forms no expression at all:
+The line has nothing after the `=`, or something that is not one value. A line without `=` that isn't one value or call draws it too. Write one value, or one call.
 
 ```pcm
-total = if ready then 2.
-```
-
-```text
-job:1: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]
-```
-
-```pcm
-total =
-```
-
-```text
-job:1: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign. [malformed-value]
-```
-
-```pcm
+// Wrong: nothing, half a sum, and two words
+foo =
+bar = 1 +
 probe offset
 ```
 
 ```text
-job:1: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]
+job:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign. [malformed-value]
+job:3: error: The value after the = is not a well-formed PCM expression, so nothing is assigned. Write the value as one expression. [malformed-value]
+job:4: error: This command line does not form one expression. Write one expression, such as a call like message("ready"). [malformed-value]
 ```
 
-**Linter-only:** the check reports the parse's own verdict on the value slot — the parser either reads the slot as one expression or degrades the line — so the defect is the [parser's contract](grammar.md#statement-forms) itself, checkable in this repository. The assignment half leans on the documented form: in a script, write `name = value` ("What are variables and parameters in PCM?", pp. 1-10–1-11, and "PCM syntax", p. 1-60), so an assignment with nothing after the `=` assigns nothing as written. A run bore that out for the empty slot: after `total =` on a name with no earlier value, a read of `total` warned that the parameter was not defined and returned the fallback value `9999`, so the line left the name undefined rather than holding empty text (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). What CALYPSO does with a value it cannot parse at run time is not stated here.
+```pcm
+// Right
+foo = 1
+bar = foo + 1
+display(bar)  // 2
+```
 
-The check yields the line to the check that already speaks for it: an unbalanced line keeps the [unbalanced-group](#unbalanced-group-error) error or the [surplus-closer](#surplus-closer-warning) warning, because a slot failure there is that group shape or arrives with it; an `elseif` line keeps the [elseif](#elseif-line-error) error; a line whose quotes do not close keeps the [unterminated-string](#unterminated-string-literal-error) check alone; an assignment the parser rejected at the target keeps the [target checks](#invalid-assignment-target-error), since the parse stopped before the value; a value that holds a second `=` keeps the [first-`=` split](#first--split-error) error; a slot holding operator characters written together, such as `2*-3`, keeps the [merged-operator](#merged-operator-characters-error) error; and a number written with a comma, such as `12,5`, keeps the [decimal-comma](#decimal-comma-error) error. Three shapes stay silent by decision: an operand that starts with a letter and holds `$`, `:`, or a comma between two name characters reads as one parameter name (see below), a value spelled as one keyword-shaped token — `total = then` — reads as an ordinary parameter name ([the Quirk table](grammar.md#the-quirk-table), quirk 36), and a bare command word such as `gadget` is one expression as written, so whether the word names a built-in function is catalog validation, which stays out of scope ([What this document does not state](grammar.md#what-this-document-does-not-state)).
+**Observed in CALYPSO:** What happened depended on what was wrong with the value.
 
-A run showed the first of those shapes: `x = a$b`, `x = a:b`, and `x = a,5` each read back the value stored under that name, with no dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17), so these reads draw nothing. The run read whole values only. The linter reads the same names in a longer expression, a command line, a condition, a `for` header field, and an index, because it reads one expression grammar in all of them. A comma still separates the arguments of a call, so `max(a,5)` has two. A comma inside an index does not separate two indexes: `x = p[i,2]` reads one element, whose index is the name `i,2`, and draws nothing, so the linter does not catch a two-index access written that way. A digit-led index such as `p[1,2]` keeps the [decimal-comma](#decimal-comma-error) error. A mark at the end of a name, two marks together, any other character, as in `x = a#b`, and such a name written as a call's name keep the error; what CALYPSO does with them is unverified (not verified on an installed 2021 build). The checks that need the parsed expression do not judge a line that holds such a name, and `--external-params` reports its [note](#notes-what-the-advisory-did-not-check) for the line.
+- After `v007 =`, with a parameter that had no value before, reading `v007` warned that it is not defined ([record](/docs/evidence/lint.md#nothing-after-the-equals-sign)).
+- `v005 = * 3` stored `0`, although the message for such a line says that nothing is assigned ([record](/docs/evidence/lint.md#a-value-that-starts-with-an-operator)).
 
-Default because the parser's verdict decides it: the check fires only where the parser could not read the slot as one expression.
+The manual gives the form `name=value` (2021 manual, pp. 1-10 and 1-60).
+
+Names with `$`, `:` or a comma draw nothing:
+
+- `pcm-lint` reads `a$b`, `a:b` and `a,5` as one parameter name each. In CALYPSO, a name of each kind, alone to the right of the `=`, read back the value stored under it ([record](/docs/evidence/lint.md#names-with-a-dollar-sign-a-colon-and-a-comma)).
+- `pcm-lint` doesn't take the comma as a separator between two indexes. In `foo[i,2]` it reads one index, the name `i,2`, and says nothing, so check such lines yourself. `foo[1,2]` gets [decimal comma](/docs/lint.md#decimal-comma-error).
+- A name that ends in such a mark, two marks together and other characters, as in `a#b`, draw the error.
+- With `--external-params`, a line that holds such a name gets a [note](/docs/lint.md#notes-what-the-advisory-did-not-check), because it isn't checked for reads.
+
+Also silent: a single word on a line, such as `gadget`, and a keyword as the whole value, as in `foo = then`.
+
+If another check explains the line, such as a [missing bracket](/docs/lint.md#unbalanced-group-error), [a second `=`](/docs/lint.md#first--split-error) or [two operators together](/docs/lint.md#merged-operator-characters-error), you get that finding instead.
+
+**Not verified:** What CALYPSO does with `bar = 1 +`, `probe offset` or `a#b`, and whether `foo =` clears a value that `foo` already has.
 
 ### Merged operator characters (error)
 
 Check name: `merged-operator`
 
-Two operator characters written together, with no space between them, read as one token, and only `**`, `==`, `<=`, `>=`, and `<>` are operators. Any other pair, such as `*-` in `2*-3`, `+-`, or a reversed `><`, `=<`, or `=>`, is a token that names no operator. The check reads the expression slots of every line: a command line's value and target index, an `if`, `until`, or `selectCase` condition, the `for` header's start, end, and step, and each part of a case match list.
+Two signs stand together with no blank, such as `*-` or `+=`, and they are not an operator. PCM has five two-character operators: `**`, `==`, `<=`, `>=` and `<>`. Write one operator, and put a negative value in parentheses.
 
 ```pcm
-x = 2*-3
-if count >< limit then
+// Wrong
+foo = 2*-3
+if foo >< 1 then
 endif
-x = 2*+3
+foo += 1
+foo =*2
 ```
 
 ```text
-job:1: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1). [merged-operator]
-job:2: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>. [merged-operator]
-job:4: error: The operator characters *+ are written together, and PCM has no *+ operator. Drop the plus, as in a * 1. [merged-operator]
+job:2: error: The operator characters *- are written together, and PCM has no *- operator. Put the signed operand in parentheses, as in a * (-1). [merged-operator]
+job:3: error: The operator characters >< are written together, and PCM has no >< operator. To test that two values differ, write <>. [merged-operator]
+job:5: error: PCM has no += assignment: the linter splits the line at the =, so + is left at the end of the target. Write the full form, such as total = total + 1. [merged-operator]
+job:6: error: The linter splits this line at its first =, so the value starts with *, an operator with no operand before it. Write the value as one expression. [merged-operator]
 ```
-
-A pair that ends in a minus asks for the signed operand in parentheses. A pair that ends in a plus asks for the plus to be dropped, since a plus sign changes no value.
-
-On a command line, the `=` that separates the target from the value is not part of either expression, so a character written against it pairs with nothing. The check names the two shapes glued to that `=` instead: a compound assignment, which PCM does not have, and a value that starts with an operator.
 
 ```pcm
-total += 1
-total =*2
+// Right
+foo = 2 * (-3)
+if foo <> 1 then
+    foo = foo + 1
+endif
+foo = foo * 2
+display(foo)  // -10
 ```
 
-```text
-job:1: error: PCM has no += assignment: the linter splits the line at the =, so + is left at the end of the target. Write the full form, such as total = total + 1. [merged-operator]
-job:2: error: The linter splits this line at its first =, so the value starts with *, an operator with no operand before it. Write the value as one expression. [merged-operator]
-```
+**Observed in CALYPSO:** None of the lines below did what it seems to say.
 
-**Linter-only:** the lexer merges two adjacent operator characters into one token and never a third ([Operators and logical words](grammar.md#operators-and-logical-words)), and the parser cuts a command line at its first `=` ([Assignment](grammar.md#assignment)). The manual lists `**`, `==`, `<=`, `>=`, and `<>` as its only two-character operators ("PCM syntax", p. 1-60, and "Arithmetic and comparative operators in PCM", p. 1-61), and it writes a negative operand as one value, such as `-0.125`. A run showed four of the shapes, none of them storing what the line seems to write (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). A spaced `t += 1`, with `t` at 5, warned `Invalid parameter name! t +  ->  1` and left `t` at 5: the target `t +` was rejected, and nothing was stored. With no dialog, `t =*2` stored 0, `t =<1` stored true, and `x = 2*-1` stored a non-numeric object description, not a number. What CALYPSO computes for the other pairs, and what a glued `t+= 1` stores, is unverified (not verified on an installed 2021 build).
+- With `v049` at `5`, `v049 += 1` warned `Invalid parameter name!` with `v049 + -> 1`. `v049` stayed `5` ([record](/docs/evidence/lint.md#a-plus-against-the-equals-sign)).
+- `v020 =*2` stored `0`, and `v021 =<1` stored `true`, although both held `5` before ([record](/docs/evidence/lint.md#operators-written-together)).
+- `v031 = 2*-1` stored a description of an internal object, not a *Number*.
+- `v022+= 1`, without a blank, made no parameter called `v022+`, and no warning named the line ([record](/docs/evidence/lint.md#a-plus-between-the-name-and-the-equals-sign)).
 
-The pairs are read from the left, two characters at most, the way the lexer reads them: `2***3` holds `**` and then `*`, and `a>=-1` holds `>=` and then `-`, so neither has a merged pair, and a spaced sign such as `3 - -1` is not one either. A sign glued after the assignment `=` is the value's sign: `total =-1` and `total =+1` are silent (see [First-`=` split](#first--split-error)). The check yields to the findings that already speak for a line: a line the first-`=` split reads otherwise keeps that error, a pair in the target outside its index keeps the [target checks](#signed-assignment-target-error), and an `elseif` line keeps the [elseif](#elseif-line-error) error. A `goto` destination is never evaluated, so it is not read. A line this check reports does not also draw the malformed-value or single-`=` error, or the [comparison-grouping](#comparison-with-unparenthesized--or---warning) warning, whose scan would split the pair the lexer reads as one token.
+The manual lists these two-character operators only (2021 manual, p. 1-61).
 
-Default because the written characters decide it: two adjacent operator characters that spell no operator, read the way the lexer reads them.
+- A pair that ends in `+`, such as `*+`, asks you to drop the plus.
+- A minus or plus right after `=` belongs to the value: `foo =-1` and `foo =+1` draw nothing.
+- `a>=-1` holds `>=` and then `-`, so it gets [sign after an operator](/docs/lint.md#sign-after-an-operator-error). `2***3` gets [malformed value](/docs/lint.md#malformed-value-expression-error).
+
+**Not verified:** What CALYPSO does with the other pairs, and what `foo+= 1`, without a blank, does to `foo`.
 
 ### Sign after an operator (error)
 
 Check name: `sign-after-operator`
 
-A minus or a plus that follows an operator has no operand before it. PCM reads a sign only at the start of a value, a condition, a `for` field, a case part, a group, or an argument, so a minus written after `>=`, after `**`, or after a spaced `-`, `*`, or `==` is a subtraction with nothing on its left, and a plus there is an addition with nothing on its left. The check reads the same expression slots as the [merged-operator](#merged-operator-characters-error) check, and reports the first such sign written on each line. The sign need not be the whole operand after the operator: in `total = 3 - -1 * 2` it starts the `*` run that the `-` takes, and it is reported the same way.
+A minus or a plus follows another operator, such as `2 * -1`. `pcm-lint` reads a sign only at the start of a value, a condition, a part of a `for` line or `case` line, a pair of parentheses or an argument. Put a negative value in parentheses, and drop a plus.
 
 ```pcm
-x = a >= -1
-total = 2**-3
-if offset == -1 then
-endif
-total = offset * +1
-total = 3 - -1 * 2
+// Wrong
+foo = 5
+bar = foo >= -1
+baz = foo * +1
 ```
 
 ```text
-job:1: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1). [sign-after-operator]
-job:2: error: The minus after the operator ** is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a ** (-1). [sign-after-operator]
-job:3: error: The minus after the operator == is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a == (-1). [sign-after-operator]
-job:5: error: The plus after the operator * is not a sign here: it has no operand before it. Drop the plus, as in a * 1. [sign-after-operator]
-job:6: error: The minus after the operator - is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a - (-1). [sign-after-operator]
+job:3: error: The minus after the operator >= is not a sign here: it has no operand before it. Put the signed operand in parentheses, as in a >= (-1). [sign-after-operator]
+job:4: error: The plus after the operator * is not a sign here: it has no operand before it. Drop the plus, as in a * 1. [sign-after-operator]
 ```
 
-A sign at the start of a value, a group, or an argument is silent, so `x = -1`, `x = -2**2`, `x = a * (-1)`, and `message(sin(-1))` draw nothing. A leading plus is a sign the same way: it adds its operand to zero, so `x = +1`, `x =+1`, `x = +offset`, and `if +offset > 0 then` draw nothing. A sign glued after a one-character operator, such as `*-` in `2*-3` or `*+` in `2*+3`, lexes as one invalid pair and is the [merged-operator](#merged-operator-characters-error) error alone.
+```pcm
+// Right
+foo = 5
+bar = foo >= (-1)
+baz = foo * 1
+display(baz)  // 5
+```
 
-**Linter-only:** the parser's grouping model reads a sign only at the start of a slot, a group, or an argument, so the minus after an operator has no operand before it ([Precedence and grouping](grammar.md#precedence-and-grouping)). The lexer reads `>=` and then `-` in `a>=-1`, and `*` and then `-` in `a * -1`, so the pair is never one token here. A run showed that CALYPSO does not read the minus as a sign either (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). `x = 2 * -1` stored 19997, which is 2 times the fallback value `9999`, minus 1, after a warning that a parameter with a blank name is not defined. `x = 2>=-1` stored `9999`, after an internal error dialog. A leading plus read as a sign: `x =+1`, `x = +1`, and `x = + 1` each stored 1, and `x = +n` stored the value of `n`, with no dialog (checked on the same build and setup). The other operators, and a plus after any operator, are unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** Both recorded lines with a minus after an operator gave a wrong value. A plus at the start of a value did no harm.
 
-Default because the written characters decide it: a minus or a plus that follows a binary operator in an evaluated expression.
+- `v029 = 2 * -1` stored `19997` ([record](/docs/evidence/lint.md#a-minus-after-an-operator)).
+- `v030 = 2>=-1` stored `9999`.
+- `=+1`, `= +1` and `= + 1` each stored `1`, and `= +v053` stored the value of `v053` ([record](/docs/evidence/lint.md#a-plus-in-front-of-a-value)).
+
+You get one finding for each line, for the first such sign.
+
+- These draw nothing: `foo = -1`, `foo = -2**2`, `foo = bar * (-1)`, `display(sin(-1))`, `if +foo > 0 then`.
+- `2*-3` and `2*+3`, written together, get [merged operator characters](/docs/lint.md#merged-operator-characters-error).
+
+**Not verified:** What CALYPSO does with a minus after another operator, such as `**` or `==`, and with a plus after any operator.
 
 ### Decimal comma (error)
 
 Check name: `decimal-comma`
 
-A number is written with a comma, such as `12,5` or `1,000`. An expression is cut into operands only at operator characters and at the logical words `and`, `or`, and `not`, so a comma stays inside the operand it is written in, unless it separates the arguments of a call. An operand that starts with a digit is a number, so one that holds a comma, even with a space after it as in `1, 5`, is a number written with a comma. The check reads the same slots as the [merged-operator](#merged-operator-characters-error) check: a command line's value and target index, an `if`, `until`, or `selectCase` condition, and the `for` header's start, end, and step.
+A *Number* has a comma in it, such as `12,5` or `1,000`. Write the decimal point as a period, and leave out any thousands separator.
 
 ```pcm
-total = 12,5
-if count == 2,5 then
+// Wrong
+foo = 12,5
+if foo == 2,5 then
 endif
 ```
 
 ```text
-job:1: error: The number 12,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]
-job:2: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]
+job:2: error: The number 12,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]
+job:3: error: The number 2,5 is written with a comma, and a PCM number takes a period as its decimal separator. Write the decimal point as a period, as in 12.5, and leave out any thousands separator. [decimal-comma]
 ```
 
-**Documented:** a number uses a period as its decimal separator, as in `2.5` and `-0.125` ("PCM syntax" and "Variables in PCM", p. 1-60), and a call separates its arguments with commas, as in `mod(17,5)` ("PCM syntax", p. 1-60). A run showed what CALYPSO does with such a number: an assignment of `12,5` warned `The number 12,5 contains a comma instead of a decimal point` and left its target undefined, so a later read of the target warned that the parameter is not defined and returned `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). See [Mistakes in a value](reference/core-syntax.md#mistakes-in-a-value).
+```pcm
+// Right
+foo = 12.5
+if foo == 2.5 then
+endif
+display(foo)  // 12.5
+```
 
-A comma between a call's arguments is not part of a number: `max(1,5)` is silent, and so is a comma inside quoted text, such as `val("3,75")`. A parenthesized group is one expression, so `(1,5)` is a number with a comma, and so is the `1,5` in `max((1,5), 2)`. A case match list splits at its commas before any part is read, so `case 1,5` lists two values and is silent. An operand that starts with a letter, such as `offset,5`, is not a number: it reads as one parameter name and is silent ([malformed-value](#malformed-value-expression-error)). The target outside its index is never evaluated, so it is not read, and neither is a `goto` destination; a digit-led target such as `2,5 = 3` draws the [digit-leading target](#digit-leading-assignment-target-error) error instead. A line the first-`=` split reads otherwise keeps that error, and an `elseif` line keeps the [elseif](#elseif-line-error) error. The check reports the first number with a comma on a line. A line it reports does not also draw the malformed-value error; a separate defect on the same line, such as a single `=` in the condition or a merged operator pair, keeps its own finding.
+**Observed in CALYPSO:** `v020 = 12,5` warned `The number 12,5 contains a comma instead of a decimal point` and stored nothing. Reading `v020` then warned that it is not defined and gave `9999` ([record](/docs/evidence/lint.md#a-number-with-a-comma)).
 
-Default because the written characters decide it: a digit-led operand that holds a comma.
+The manual says that the decimal separator is the period (2021 manual, p. 1-60).
+
+These lines draw the finding too:
+
+<!-- docscheck-not-a-script: single lines, each with a fault of its own -->
+
+```text
+foo = 1, 5              a blank after the comma doesn't help
+foo = (1,5)             parentheses don't make two values
+for foo = 1 to 2,5      in a for line
+foo[1,5] = 3            in an index
+```
+
+- Commas between the values of a call or a `case` line are fine: `max(1,5)` and `case 1,5` each give two values. So is a comma inside quotes, as in `val("3,75")`.
+- A name with a comma, such as `offset,5`, is not a *Number* ([malformed value](/docs/lint.md#malformed-value-expression-error)).
+- You get one finding for each line, for the first such *Number*.
 
 ### Unbalanced group (error)
 
