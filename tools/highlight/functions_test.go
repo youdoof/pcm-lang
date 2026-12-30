@@ -49,7 +49,7 @@ func functionClasses(t *testing.T) map[string]Class {
 	if err != nil {
 		t.Fatal(err)
 	}
-	set, err := vocabulary.ReadFunctionSet("../../docs", keywords, vocabulary.Warned, vocabulary.UntilTheRewriteEnds)
+	set, err := vocabulary.ReadFunctionSet("../../docs", keywords, vocabulary.Warned)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -73,7 +73,8 @@ func TestParseKeywordsRejects(t *testing.T) {
 		{"a citation", "(p. 1-61)", "(p. 61)", "line 17: Manual citation: want"},
 		{"a status", "| Observed in CALYPSO | [Jump]", "| Observed | [Jump]", `line 11: unknown evidence status "Observed"`},
 		{"a Documented row with no citation", "| Observed in CALYPSO | [Jump]", "| Documented | [Jump]", "line 11: a Documented row needs a manual citation"},
-		{"a cited row with neither label", "| Documented | [Order]", "| Neither label | [Order]", `line 17: a row with a manual citation is not "Neither label"`},
+		{"the old label", "| Observed in CALYPSO | [Jump]", "| Neither label | [Jump]", `line 11: unknown evidence status "Neither label"`},
+		{"a cited row that is not tested", "| Documented | [Order]", "| Not tested | [Order]", `line 17: a row with a manual citation is not "Not tested"`},
 		{"a link", "[Jump](control-flow.md#jump)", "control-flow.md", "line 11: See: want one link"},
 		{"a lost section", "## Operators", "## Symbols", `line 15: section "Symbols" holds a table`},
 		{"a second table", "\nMore prose.\n", "\nMore prose.\n\n| A |\n| --- |\n", `line 27: section "Built-in values" holds a second table`},
@@ -86,6 +87,14 @@ func TestParseKeywordsRejects(t *testing.T) {
 		_, err := ParseKeywords(strings.Replace(keywordsFixture, tt.old, tt.new, 1))
 		if err == nil || !strings.Contains(err.Error(), tt.want) {
 			t.Errorf("%s: err = %v, want it to contain %q", tt.name, err, tt.want)
+		}
+	}
+	for _, status := range []Label{KnownFromUse, NotTested} {
+		keywords, err := ParseKeywords(strings.Replace(keywordsFixture, "| Observed in CALYPSO | [Jump]", "| "+string(status)+" | [Jump]", 1))
+		if err != nil {
+			t.Error(err)
+		} else if got := keywords.Words[len(keywords.Words)-1].Status; got != status {
+			t.Errorf("status = %q, want %q", got, status)
 		}
 	}
 	if _, err := ParseKeywords("# Keywords\n"); err == nil || !strings.Contains(err.Error(), `section "Statement words" holds no table`) {

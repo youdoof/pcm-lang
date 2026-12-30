@@ -1,10 +1,13 @@
 ---
 name: isManProbeChange
 group: CMM Access
-description: "Whether the stylus system is changed manually."
+task: Styli and probes
+description: Tells you whether the stylus system is changed by hand.
 calls:
   - isManProbeChange()
+returns:
+  type: Boolean
+  text: "`true` if the stylus system is changed by hand, otherwise `false`."
 labels: [Documented]
 manual: p. 1-114
-old_citation: "“PCM functions: CMM-specific functions and travel commands” (p. 1-114)"
 ---

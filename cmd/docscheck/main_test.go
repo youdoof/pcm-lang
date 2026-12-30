@@ -69,17 +69,63 @@ func TestTwoBoldLabelsFail(t *testing.T) {
 	}
 }
 
-func TestUnverifiedClauseAlonePasses(t *testing.T) {
+// The old clause was evidence enough once.
+func TestOldClauseIsNoEvidence(t *testing.T) {
 	doc := "### Example rule (warning)\n\nThe behavior is unverified (not verified on an installed 2021 build).\n"
-	if failures := checkDocs("test.md", doc); len(failures) != 0 {
-		t.Errorf("checkDocs() = %v, want no failures", failures)
+	if failures := checkDocs("test.md", doc); len(failures) != 1 || !strings.Contains(failures[0], "declares no evidence") {
+		t.Errorf("checkDocs() = %v, want one failure: no evidence", failures)
 	}
 }
 
-func TestClauseBesideBoldLabelIsNotASecondLabel(t *testing.T) {
-	doc := "### Example rule (error)\n\n**Documented:** the manual says so. The outcome is unverified (not verified on an installed 2021 build).\n"
-	if failures := checkDocs("test.md", doc); len(failures) != 0 {
-		t.Errorf("checkDocs() = %v, want no failures", failures)
+// Each rule section is checked, also right after another, and to its end: a
+// smaller heading does not end it, and a line of code is no heading.
+func TestEverySectionIsReadToItsEnd(t *testing.T) {
+	const bare, label = "Text.\n\n", "**Documented:** yes.\n\n"
+	const small, code = "#### What CALYPSO does\n\n", "```sh\n## a comment\n```\n\n"
+	tests := []struct {
+		name string
+		doc  string
+		want []string
+	}{
+		{"three without a label", "### A (error)\n" + bare + "### B (error)\n" + bare + "### C (warning)\n" + bare, []string{":1:", ":4:", ":7:"}},
+		{"a label below a smaller heading", "### A (error)\n" + bare + small + label, nil},
+		{"a second label there", "### A (error)\n" + label + small + label, []string{":1:"}},
+		{"a label below code", "### A (error)\n" + code + label, nil},
+		{"a label of the next section", "### A (error)\n" + bare + "### Other\n" + label, []string{":1:"}},
+	}
+	for _, test := range tests {
+		failures := checkDocs("test.md", test.doc)
+		if len(failures) != len(test.want) {
+			t.Errorf("%s: checkDocs() = %q, want %d failures", test.name, failures, len(test.want))
+			continue
+		}
+		for i, line := range test.want {
+			if !strings.HasPrefix(failures[i], "test.md"+line) {
+				t.Errorf("%s: failure %q, want one at %s", test.name, failures[i], line)
+			}
+		}
+	}
+}
+
+func TestNewLabelAndNewMarkerPass(t *testing.T) {
+	const marker = "**Not verified:** the loop may run once.\n"
+	tests := []struct {
+		name, body string
+		want       int
+	}{
+		{"Known from use", "**Known from use:** the loop ends.\n", 0},
+		{"Known from use beside another label", "**Known from use:** the loop ends.\n\n**Documented:** so says the manual.\n", 1},
+		{"a paragraph that is not verified", marker, 0},
+		{"a bullet that is not verified", "- " + marker, 0},
+		{"a statement that is not verified beside a label", "**Known from use:** the loop ends.\n\n- " + marker, 0},
+		{"the marker inside a sentence", "What **Not verified:** means.\n", 1},
+		{"the marker without its colon", "**Not verified** here.\n", 1},
+	}
+	for _, test := range tests {
+		failures := checkDocs("test.md", "### Example rule (error)\n\n"+test.body)
+		if len(failures) != test.want {
+			t.Errorf("%s: checkDocs() = %v, want %d failures", test.name, failures, test.want)
+		}
 	}
 }
 

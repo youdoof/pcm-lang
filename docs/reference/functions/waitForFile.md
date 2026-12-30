@@ -1,18 +1,40 @@
 ---
 name: waitForFile
 group: File Handling
-description: "Stops the run until a file is available, a waiting time is over or the directory proves missing."
+task: Find folders and files
+description: Stops the run until a file is there, a waiting time is over, or the folder proves to be missing.
 calls:
-  - waitForFile(fileName, [message], [showName], [timeout], [reportText], [checkDirectory])
+  - waitForFile(fileName)
+  - waitForFile(fileName, message, showName, timeout, reportText, checkDirectory)
 arguments:
   - name: fileName
+    type: String
+    text: The file to wait for, with a full or a relative path.
   - name: message
+    type: String
+    text: The text on the screen while the run waits.
   - name: showName
+    type: Number
+    text: "`1` shows the file name, `0` does not."
   - name: timeout
+    type: Number
+    text: The longest time to wait, in seconds.
   - name: reportText
+    type: String
+    text: The message in the report when the waiting time is over.
   - name: checkDirectory
+    type: Number
+    text: "`1` checks that the folder exists, `0` does not."
+returns:
+  type: Number
+  text: "`0` if the file is there, `1` if the waiting time is over, `2` if the folder does not exist."
 labels: [Documented]
-manual: p. 1-77
-old_notes: "The manual brackets the last five parameters together, as one optional group (p. 1-78). `showName` and `checkDirectory` are 0 for no and 1 for yes; `timeout` is in seconds. Returns 0 when the file is available, 1 when the time is over and 2 when the directory does not exist."
-old_citation: "“PCM functions: File commands” (p. 1-77)"
+manual: pp. 1-77–1-78
 ---
+
+## Notes
+
+- Check the result before you use the file: only `0` means that the file is there.
+- **Documented:** The manual shows the five arguments after `fileName` as one optional group.
+- **Not verified:** Whether you can give only some of those five, such as only a waiting time, and what CALYPSO does for the ones you leave out.
+- **Not verified:** Which folder a relative path starts from.

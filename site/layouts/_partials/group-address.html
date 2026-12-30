@@ -1,0 +1,4 @@
+{{- /* Returns the address of the overview of a group of data/functions.json. */ -}}
+{{- $address := "" -}}
+{{- with site.GetPage .page }}{{ $address = .RelPermalink }}{{ else }}{{ errorf "group-address.html: the site has no page %s" .page }}{{ end -}}
+{{- return $address -}}

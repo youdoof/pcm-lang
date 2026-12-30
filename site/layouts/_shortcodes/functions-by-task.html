@@ -1,0 +1,31 @@
+{{- /*
+  The overview of the group of functions that the page has in its parameter
+  "group", from site/data/functions.json: its text, then the heading of each task
+  with its functions and their descriptions, then the names that have no page.
+  Call it with the percent signs, so that the headings are Markdown and stand in
+  the contents list. A blank line would end the HTML of a list.
+*/ -}}
+{{- $page := .Page -}}
+{{- $group := index (where hugo.Data.functions.groups "name" .Page.Params.group) 0 -}}
+{{- $functions := partialCached "functions-by-name.html" . "all" -}}
+{{ partial "reference-links.html" $group.text | safeHTML }}
+{{ range $group.tasks }}
+## {{ .name }}
+
+<ul class="functions">
+{{- range .functions }}
+<li>{{ partial "function-link.html" . }}{{ with (index $functions .).description }}<br>{{ partial "vocabulary-text.html" (dict "text" . "page" $page) }}{{ end }}</li>
+{{- end }}
+</ul>
+{{ end }}
+{{- with $group.names_without_page }}
+## Names that are not tested
+
+**Not tested:** CALYPSO knows these names. We don't know what they do. If you find one in a plan, find out why it is there before you remove it.
+
+<ul class="names">
+{{- range . }}
+<li><code>{{ . }}</code></li>
+{{- end }}
+</ul>
+{{ end -}}

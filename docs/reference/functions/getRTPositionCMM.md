@@ -1,11 +1,18 @@
 ---
 name: getRTPositionCMM
 group: CMM Access
-description: "Where the rotary table is, in the absolute coordinates of the machine."
+task: Rotary table
+description: Gives you the position of the rotary table in absolute machine coordinates.
 calls:
   - getRTPositionCMM()
+returns:
+  type: unknown
+  text: The position of the rotary table in machine coordinates.
 labels: [Documented]
 manual: p. 1-113
-old_notes: "Read-only, unlike the value of `getRTPosition`."
-old_citation: "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)"
 ---
+
+## Notes
+
+- You can't set this value. For the relative position that features in the plan use, see [`getRTPosition`](/docs/reference/functions/getRTPosition.md).
+- **Not verified:** The type of the result, and its unit.

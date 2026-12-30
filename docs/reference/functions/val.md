@@ -1,18 +1,33 @@
 ---
 name: val
 group: String Handling
-description: "Number that a text represents."
+task: Turn Numbers into Strings, and back
+description: Turns a String that holds a number into a Number.
 calls:
-  - val(text)
+  - val(string)
 arguments:
-  - name: text
+  - name: string
+    type: String
+    text: The String to turn into a Number. The decimal separator can be a point or a comma.
+returns:
+  type: Number
+  text: The Number that the String stands for.
 labels: [Documented, Observed in CALYPSO]
 manual: p. 1-66
-old_citation: "“Character string functions in PCM” (p. 1-66)"
 ---
 
-## Behavior
+## Example
 
-**Documented:** `val(CharacterString)` returns the number represented by the character string; the manual’s example is `val("3278,45") = 3278,45`. See the CALYPSO 2021 PCM manual, “Character string functions in PCM” (p. 1-66).
+```pcm
+foo = val("3,75")  // foo is now the Number 3.75
+display(foo > 3)   // true
+```
 
-**Observed in CALYPSO:** `val("3,75")` produced the number `3.75` — the comma-separated decimal input yielded a decimal number — and `val(7)` passed the number through unchanged (both checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The display showed `3.75d`; see [How computed values display](../expressions.md#how-computed-values-display).
+## Notes
+
+- **Observed in CALYPSO:** A *String* and a *Number* with the same digits aren't equal: `"5" == 5` gave `false`. Use `val` on the *String* before you compare.
+- **Observed in CALYPSO:** If the value is already a *Number*, it stays the same: `val(7)` gave `7`.
+- **Observed in CALYPSO:** The *Number* can have a `d` at the end when you turn it back into a *String*: `text(val("3,75"))` gave `3.75d`. If people will read it, use [`formatL`](/docs/reference/functions/formatL.md).
+- **Documented:** The manual (p. 1-119) uses `val` to turn a *String* into a *Number* after it read the *String* from a file with [`readListFile`](/docs/reference/functions/readListFile.md).
+- **Known from use:** Each item from `readListFile` is a *String*, so use `val` if you need a *Number*.
+- **Not verified:** What you get if the *String* doesn't hold a number, such as `"foo"`.

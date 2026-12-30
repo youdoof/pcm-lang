@@ -1,51 +1,51 @@
 {{- /*
   The page of one function. The parts stand in a fixed order, and an empty one
-  is left out: name, badge and description; call forms; group, manual page and
-  notes; then the example and behavior from the text of its file, and the "Read
-  more" links, both from content/reference/functions/_content.gotmpl.
+  is left out: the name and the description; the card with the call forms, the
+  arguments, what the function returns and the evidence; the warning; Example and
+  Common mistake; Notes. "Read more" comes last. The parts with a heading are the
+  text of the function's file, and the "Read more" links come from
+  content/reference/functions/_content.gotmpl.
+
+  function.css puts the examples beside the card on a wide window.
 */ -}}
 {{ define "main" }}
 {{- $function := .Params.function }}
-{{- $list := .Parent.RelPermalink }}
+{{- $examples := "" }}
+{{- $text := "" }}
+{{- $readMore := "" }}
+{{- range $i, $part := split (partial "article.html" .) "<h2 " }}
+{{- if gt $i 0 }}
+{{- $part = printf "<h2 %s" $part }}
+{{- if findRE `^<h2 id="(?:example|common-mistake)"` $part }}
+{{- $examples = print $examples $part }}
+{{- else if hasPrefix $part `<h2 id="read-more"` }}
+{{- /* The search leaves it out by its class. */}}
+{{- $readMore = printf "<div class=\"read-more\">\n%s</div>" $part }}
+{{- else }}
+{{- $text = print $text $part }}
+{{- end }}
+{{- end }}
+{{- end }}
 <h1>{{ .Title }}</h1>
-<p class="evidence">{{ partial "status-badge.html" (dict "status" $function.status "description" (cond (ne $function.citation "") "manual" "run")) }} {{ partial "describes.html" . }}</p>
 {{- with $function.description }}
 <p class="description">{{ partial "vocabulary-text.html" (dict "text" . "page" $) }}</p>
 {{- end }}
-{{- with $function.calls }}
-<div class="calls">
-{{- range . }}
-<pre><code class="language-pcm">{{ . }}</code></pre>
-{{- end }}
-{{- /* What the signs in these call forms mean. The list explains the notation in full. */}}
-{{- $all := delimit . "\n" }}
-{{- $signs := slice }}
-{{- if in $all "[" }}{{ $signs = $signs | append "<code>[ ]</code> marks an optional parameter." }}{{ end }}
-{{- if in $all "..." }}{{ $signs = $signs | append "<code>...</code> repeats the parameter before it." }}{{ end }}
-{{- if in $all ").attribute" }}{{ $signs = $signs | append "<code>.attribute</code> stands for the attribute to read." }}{{ end }}
-{{- with $signs }}
-<p class="notation">{{ delimit . " " | safeHTML }} <a href="{{ $list }}#how-to-read-call-description-and-notes">How to read a call</a></p>
+<div class="function{{ if $examples }} with-example{{ end }}">
+<div>
+{{ partial "function-card.html" . }}
+{{- with $function.warning }}
+<p class="warning"><strong>Warning:</strong> {{ partial "vocabulary-text.html" (dict "text" . "page" $) }}</p>
 {{- end }}
 </div>
+{{- with $examples }}
+<div class="examples">
+{{ . | safeHTML }}
+</div>
 {{- end }}
-<dl class="facts">
-<dt>Group</dt>
-<dd><a href="{{ $list }}#{{ $function.group | anchorize }}">{{ $function.group }}</a></dd>
-{{- with $function.citation }}
-<dt>Manual</dt>
-<dd>{{ . }}</dd>
+{{- with print $text $readMore }}
+<div>
+{{ . | safeHTML }}
+</div>
 {{- end }}
-{{- with $function.notes }}
-<dt>Notes</dt>
-{{- /* Each evidence label starts a paragraph, so that a long note shows what it covers. */}}
-{{- $text := . }}
-{{- range hugo.Data.evidence.labels }}
-{{- $label := printf "**%s:**" .label }}
-{{- $text = replace $text (printf ". %s" $label) (printf ".\n\n%s" $label) }}
-{{- end }}
-<dd>{{ partial "vocabulary-text.html" (dict "text" $text "page" $ "display" "block") }}</dd>
-{{- end }}
-</dl>
-{{- /* "Read more" is the last part. The search leaves it out by its class. */}}
-{{ replaceRE `(?s)<h2 id="read-more".*$` "<div class=\"read-more\">\n$0</div>" (partial "article.html" .) | safeHTML }}
+</div>
 {{ end }}

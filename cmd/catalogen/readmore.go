@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"pcm-lang/internal/markdown"
 	"pcm-lang/internal/vocabulary"
 )
 
@@ -17,13 +18,11 @@ import (
 // contents.
 var topicPages = []string{
 	"core-syntax.md",
+	"where-code-goes.md",
 	"parameters.md",
-	"expressions.md",
 	"control-flow.md",
-	"keywords.md",
 	"attributes.md",
-	"measurement-plan-context.md",
-	"pcm-files.md",
+	"keywords.md",
 }
 
 // notTopicPages are the other pages there: the contents, and the two that are
@@ -72,32 +71,33 @@ func readTopicPages(dir string) ([]topicPage, error) {
 
 var (
 	codeSpanRe = regexp.MustCompile("`([^`]+)`")
-	// A name before a parenthesis, and no part of a longer name.
-	callRe = regexp.MustCompile(`(?:^|[^\w.$])([A-Za-z_]\w*)\(`)
-	// The pointer from a topic page to a function's own file.
-	ownFileLinkRe = regexp.MustCompile("\\[`\\w+`\\]\\(functions/\\w+\\.md\\)")
+	// A name that is no part of a longer one. It is a call when a parenthesis
+	// follows, which the match leaves for the name inside it.
+	nameRe = regexp.MustCompile(`(?:^|[^\w.$])([A-Za-z_]\w*)`)
 )
 
 // readMore returns the sections that use each of the named functions, in page
 // order. A section uses a function when its code calls it or when a code span
-// is the name alone. A link from the name to the function's own file does not
-// count: it would only lead the reader back. Nor does the name alone when an
-// attribute has it too, such as len.
+// is the name alone, also in a link to the function's page. The name alone does
+// not count when an attribute of the manual has it too, such as len. Nor does a
+// display in an example: it only shows the result there.
 func readMore(pages []topicPage, names []string, attributes []vocabulary.Attribute) map[string][]siteSection {
 	uses := map[string][]siteSection{}
 	isAttribute := map[string]bool{}
 	for _, a := range attributes {
-		isAttribute[a.Name] = true
+		if a.Values == "" { // the others stand with their dot
+			isAttribute[a.Name] = true
+		}
 	}
 	for _, page := range pages {
 		title := ""
-		for _, s := range pageSections(page.content) {
-			link := siteSection{Page: page.path, Anchor: s.anchor, Section: s.heading}
-			if s.level == 1 {
-				title, link.Anchor, link.Section = s.heading, "", ""
+		for _, s := range markdown.Sections(page.content) {
+			link := siteSection{Page: page.path, Anchor: s.Anchor, Section: s.Heading}
+			if s.Level == 1 {
+				title, link.Anchor, link.Section = s.Heading, "", ""
 			}
 			link.Title = title
-			for _, name := range usedNames(s.lines, isAttribute) {
+			for _, name := range usedNames(s.Lines, isAttribute) {
 				if slices.Contains(names, name) && !slices.Contains(uses[name], link) {
 					uses[name] = append(uses[name], link)
 				}
@@ -109,13 +109,13 @@ func readMore(pages []topicPage, names []string, attributes []vocabulary.Attribu
 
 // usedNames returns the names that the lines call, and the code spans that may
 // be a name alone.
-func usedNames(lines []pageLine, isAttribute map[string]bool) []string {
+func usedNames(lines []markdown.Line, isAttribute map[string]bool) []string {
 	var names []string
 	for _, line := range lines {
-		code := []string{line.text}
-		if !line.inCode {
+		code := []string{line.Text}
+		if !line.InCode {
 			code = nil
-			for _, span := range codeSpanRe.FindAllStringSubmatch(ownFileLinkRe.ReplaceAllString(line.text, ""), -1) {
+			for _, span := range codeSpanRe.FindAllStringSubmatch(line.Text, -1) {
 				code = append(code, span[1])
 				if !isAttribute[span[1]] {
 					names = append(names, span[1])
@@ -124,8 +124,11 @@ func usedNames(lines []pageLine, isAttribute map[string]bool) []string {
 		}
 		for _, text := range code {
 			text, _, _ = strings.Cut(text, "//")
-			for _, call := range callRe.FindAllStringSubmatch(text, -1) {
-				names = append(names, call[1])
+			for _, at := range nameRe.FindAllStringSubmatchIndex(text, -1) {
+				name, isCall := text[at[2]:at[3]], strings.HasPrefix(text[at[3]:], "(")
+				if isCall && !(line.InCode && name == "display") {
+					names = append(names, name)
+				}
 			}
 		}
 	}

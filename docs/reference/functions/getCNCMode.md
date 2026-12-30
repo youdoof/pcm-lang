@@ -1,11 +1,20 @@
 ---
 name: getCNCMode
 group: CMM Access
-description: "How the CMM travels: manually or under CNC control."
+task: Run state
+description: "Tells you how the CMM travels: manually or under CNC control."
 calls:
   - getCNCMode()
-labels: [Documented]
+returns:
+  type: String
+  text: "`\"manual\"` or `\"cnc\"`."
+labels: [Documented, Known from use]
 manual: p. 1-110
-old_notes: "The value is `\"manual\"` or `\"cnc\"`."
-old_citation: "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)"
 ---
+
+## Example
+
+```pcm
+foo = getCNCMode()
+display(foo)  // manual or cnc
+```

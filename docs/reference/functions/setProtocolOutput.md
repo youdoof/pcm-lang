@@ -1,14 +1,21 @@
 ---
 name: setProtocolOutput
 group: Protocol Access
-description: "Sets whether a type of printout is listed or printed, overriding the CNC start settings."
+task: Report output
+description: Sets whether a type of printout is listed or printed, and overrides the CNC start settings.
 calls:
   - setProtocolOutput(printoutType, output)
 arguments:
   - name: printoutType
+    type: String
+    text: "The type of printout: `\"compactProtocol\"`, `\"presentationProtocol\"` or `\"workingProtocol\"`."
   - name: output
+    type: String
+    text: "What to do with it: `\"list\"` or `\"print\"`."
 labels: [Documented]
 manual: p. 1-124
-old_notes: "`output` is `list` or `print`, as text."
-old_citation: "“PCM functions: Custom printout” (p. 1-124)"
 ---
+
+## Notes
+
+- **Documented:** `"compactProtocol"` is the compact printout, `"presentationProtocol"` the custom printout and `"workingProtocol"` the default printout (p. 1-130).

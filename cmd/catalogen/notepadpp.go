@@ -315,6 +315,6 @@ func renderNotepadppLanguage(p pages, name, darkMode string, pick func(highlight
 		return nil, err
 	}
 	head := `<?xml version="1.0" encoding="UTF-8" ?>` + "\n<!-- " + generatedNote +
-		"\n     The colours come from tools/highlight/palette.json.\n     " + p.palette.About + " -->\n"
+		"\n     The colors come from tools/highlight/palette.json.\n     " + p.palette.About + " -->\n"
 	return []byte(head + string(content) + "\n"), nil
 }

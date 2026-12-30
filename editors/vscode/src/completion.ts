@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { parameterNames, scanLine } from "./scan";
-import { type Attribute, type BuiltInFunction, vocabulary, type Word } from "./vocabulary";
+import { type Attribute, type BuiltInFunction, describeValue, vocabulary, type Word } from "./vocabulary";
 
 /**
  * Offers the vocabulary and the parameter names of the open file.
@@ -47,10 +47,18 @@ function wordItem(word: Word, kind: vscode.CompletionItemKind): vscode.Completio
   return item;
 }
 
-function functionItem({ name, calls, description }: BuiltInFunction, hasBrackets: boolean): vscode.CompletionItem {
+export function functionItem(builtIn: BuiltInFunction, hasBrackets: boolean): vscode.CompletionItem {
+  const { name, calls, description, warning, returns } = builtIn;
   const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Function);
   item.detail = calls.join(" or ");
-  item.documentation = new vscode.MarkdownString(description);
+  const facts = [description];
+  if (warning) {
+    facts.push(`**Warning:** ${warning}`);
+  }
+  if (returns) {
+    facts.push(`**Returns:** ${describeValue(returns)}`);
+  }
+  item.documentation = new vscode.MarkdownString(facts.join("\n\n"));
   if (!hasBrackets) {
     const takesNone = calls.every((call) => call.startsWith(`${name}()`));
     item.insertText = takesNone ? `${name}()` : new vscode.SnippetString(`${name}($0)`);
@@ -62,13 +70,16 @@ function functionItem({ name, calls, description }: BuiltInFunction, hasBrackets
   return item;
 }
 
-function attributeItem({ name, uses }: Attribute): vscode.CompletionItem {
-  const functions = [...new Set(uses.flatMap((use) => use.functions))];
+export function attributeItem({ name, uses }: Attribute): vscode.CompletionItem {
+  const owners = [...new Set(uses.flatMap((use) => use.values ?? use.functions))];
   const item = new vscode.CompletionItem(
-    { label: name, description: functions.join(", ") },
+    { label: name, description: owners.join(", ") },
     vscode.CompletionItemKind.Property,
   );
-  const meanings = uses.map((use) => `${use.functions.map((name) => `\`${name}\``).join(", ")}: ${use.description}`);
+  const meanings = uses.map(({ functions, values, description }) => {
+    const owner = values ? `Not in the manual. ${values}` : functions.map((name) => `\`${name}\``).join(", ");
+    return `${owner}: ${description}`;
+  });
   item.documentation = new vscode.MarkdownString(meanings.join("\n\n"));
   return item;
 }

@@ -42,49 +42,44 @@ For GitHub.
 
 An introduction.
 
-## Operators
-
-<sub>In the manual: “Logical operators”</sub>
-
-See the [keywords](keywords.md).
-
 ## String Handling
 
-## Conditions / Loops
+These cut *Strings*, see the [keywords](keywords.md).
 
-## Not in the List
+- Cut Strings
 
-No group.
+## Undocumented functions
 
-### Private
+- Pack files
 `,
 	"reference/other-names.md": `# Names without a page
 
 ## Undocumented functions
 
-| Name | Group | Description | Evidence status | Callable | Notes |
-| --- | --- | --- | --- | --- | --- |
-| ` + "`unknownOne`" + ` | String Handling | — | — | — | See ` + "`val`" + `. |
-| ` + "`lost`" + ` | Private | — | — | no | — |
-| ` + "`ran`" + ` | Private | Did run. | Observed in CALYPSO | — | It ran once. |
+| Name | Description | Evidence status | Callable | Notes |
+| --- | --- | --- | --- | --- |
+| ` + "`unknownOne`" + ` | — | Not tested | — | See ` + "`val`" + `. |
+| ` + "`lost`" + ` | — | Not tested | no | — |
+| ` + "`ran`" + ` | Did run. | Observed in CALYPSO | — | It ran once. |
 
 ## Word operators
 
-| Name | Group | Evidence status | Callable | Notes |
-| --- | --- | --- | --- | --- |
-| ` + "`or`" + ` | Operators | Observed in CALYPSO | no | — |
-| ` + "`not`" + ` | Operators | Observed in CALYPSO | — | A note. |
+| Name | Evidence status | Callable | Notes |
+| --- | --- | --- | --- |
+| ` + "`or`" + ` | Observed in CALYPSO | no | — |
+| ` + "`not`" + ` | Observed in CALYPSO | — | A note. |
 
 ## Block names
 
-| Name | Group | Evidence status | Notes |
-| --- | --- | --- | --- |
-| ` + "`for_next`" + ` | Conditions / Loops | Documented | — |
+| Name | Evidence status | Notes |
+| --- | --- | --- |
+| ` + "`for_next`" + ` | Documented | — |
 `,
-	"reference/functions/val.md": functionFile("val", "String Handling"),
-	"reference/functions/asc.md": functionFile("asc", "Private"),
-	"reference/functions/Big.md": functionFile("Big", "Private"),
-	"reference/keywords.md":      readFile("../../docs/reference/keywords.md"),
+	"reference/functions/val.md":  functionFile("val"),
+	"reference/functions/asc.md":  functionFile("asc"),
+	"reference/functions/Big.md":  functionFile("Big"),
+	"reference/functions/pack.md": "---\nname: pack\ngroup: Undocumented functions\ntask: Pack files\ndescription: Packs.\ncalls:\n  - pack()\nlabels: [Known from use]\n---\n",
+	"reference/keywords.md":       readFile("../../docs/reference/keywords.md"),
 	"reference/attributes.md": `# Attributes
 
 | Attribute | Functions | Description | Manual citation | Evidence status | Notes |
@@ -116,9 +111,9 @@ func TestReadFileOfAWindowsCheckout(t *testing.T) {
 }
 
 // functionFile returns the file of a function that the manual documents.
-func functionFile(name, group string) string {
-	return "---\nname: " + name + "\ngroup: " + group + "\ndescription: Does it.\ncalls:\n  - " + name + "()\n" +
-		"labels: [Documented]\nmanual: p. 1-64\nold_citation: “A section” (p. 1-64)\n---\n"
+func functionFile(name string) string {
+	return "---\nname: " + name + "\ngroup: String Handling\ntask: Cut Strings\ndescription: Does it.\ncalls:\n  - " + name + "()\n" +
+		"labels: [Documented]\nmanual: p. 1-64\n---\n"
 }
 
 // writeDocs writes docs to a folder of its own, with the content of some files
@@ -195,7 +190,7 @@ func TestListsAreSortedByName(t *testing.T) {
 	}
 	catalog, outside, _ := strings.Cut(render(renderCatalog), "var builtinOutsideTables")
 	_, completionFunctions, _ := strings.Cut(render(renderCompletion), `"functions": [`)
-	completionFunctions, _, _ = strings.Cut(completionFunctions, `"attributes": [`)
+	completionFunctions, _, _ = strings.Cut(completionFunctions, `"undocumented": [`)
 	// The groups of the site's list keep the order of the pages.
 	siteFunctionData, _, _ := strings.Cut(render(renderSiteFunctions), `"groups": [`)
 	documented := []string{"Big", "asc", "val"}
@@ -203,10 +198,10 @@ func TestListsAreSortedByName(t *testing.T) {
 		name      string
 		got, want []string
 	}{
-		{"the linter's catalog", names(catalog, `\{name: "(\w+)"`), []string{"Big", "asc", "for_next", "not", "ran", "unknownOne", "val"}},
+		{"the linter's catalog", names(catalog, `\{name: "(\w+)"`), []string{"Big", "asc", "for_next", "not", "pack", "ran", "unknownOne", "val"}},
 		{"the names outside the tables", names(outside, `"(\w+)"`), []string{"lost", "or"}},
 		{"the completion data", names(completionFunctions, `"name": "(\w+)"`), documented},
-		{"the site's function data", names(siteFunctionData, `"name": "(\w+)"`), documented},
+		{"the site's function data", names(siteFunctionData, `"name": "(\w+)"`), []string{"Big", "asc", "pack", "val"}},
 	} {
 		if !slices.Equal(list.got, list.want) {
 			t.Errorf("%s: got %v, want %v", list.name, list.got, list.want)

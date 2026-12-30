@@ -1,111 +1,39 @@
-// The page of one function, /reference/functions/<name>/.
+// The page of one function, /reference/functions/<name>/. What a page shows is
+// tested on made-up functions, because the text of a real one can change.
 import * as assert from "node:assert/strict";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import { readPage, textOf } from "./support/site.js";
+import { buildVariant, madeUpFunctions } from "./support/variant.js";
+import { hasOwnPage, plainText, vocabularyRows } from "./support/vocabulary.js";
 
-const page = readPage("reference/functions/instr/");
-const article = page.querySelector("main");
+const mainOf = (name) => readPage(`reference/functions/${name}/`).querySelector("main");
 
 test("the tab and the only main heading name the function", () => {
+  const page = readPage("reference/functions/instr/");
   assert.equal(page.title, "inStr - PCM Language Reference");
   assert.deepEqual([...page.querySelectorAll("h1")].map(textOf), ["inStr"]);
 });
 
-test("the evidence badge and the description follow the name", () => {
-  assert.equal(textOf(article.querySelector(".badge")), "Observed in CALYPSO");
-  assert.equal(textOf(article.querySelector(".description")), "Position of the first match of one text in another.");
+test("the description of the function's file opens its page", () => {
+  const rows = vocabularyRows().filter(hasOwnPage);
+  assert.ok(rows.length >= 224);
+  for (const row of rows) {
+    const description = mainOf(row.Name.toLowerCase()).querySelector("h1").nextElementSibling;
+    assert.equal(textOf(description), plainText(row.Description), row.Name);
+  }
 });
 
-test("the call form is the function file's, coloured", () => {
-  const call = article.querySelector(".calls pre.shiki");
-  assert.equal(call.textContent, "inStr([startIndex], text, search)");
-  assert.ok(call.querySelector("span[style*='--shiki-light']"));
-});
-
-test("the group and the manual page are given, and no notes that the function's own file repeats", () => {
-  const facts = Object.fromEntries(
-    [...article.querySelectorAll(".facts dt")].map((term) => [textOf(term), textOf(term.nextElementSibling)]),
-  );
-  assert.equal(facts.Group, "String Handling");
-  assert.equal(facts.Manual, "“Character string functions in PCM” (p. 1-65)");
-  assert.equal(facts.Notes, undefined, "its own file says it all");
-});
-
-test("the example comes from the function's own file, coloured", () => {
-  const heading = [...article.querySelectorAll("h2")].find((h2) => textOf(h2) === "Example");
-  const script = heading.nextElementSibling;
-  assert.ok(script.matches("pre.shiki"));
-  assert.match(script.textContent, /inStr\(4, "abcabc", "bc"\)/);
-  assert.ok(script.querySelector("span[style*='--shiki-dark']"));
-});
-
-test("the parts stand in the fixed order, and empty ones are left out", () => {
-  const all = [...article.querySelectorAll("*")];
-  const places = [".badge", ".description", ".calls", ".facts", "h2"].map((part) =>
-    all.indexOf(article.querySelector(part)),
-  );
-  assert.deepEqual(
-    places,
-    places.toSorted((a, b) => a - b),
-  );
-  assert.deepEqual([...article.querySelectorAll("h2")].map(textOf), ["Example", "Behavior"]);
-});
-
-const mainOf = (name) => readPage(`reference/functions/${name}/`).querySelector("main");
-
-test("each call form stands in a block of its own", () => {
-  const calls = [...mainOf("getmaxactual").querySelectorAll(".calls pre.shiki")].map((call) => call.textContent);
-  assert.ok(calls.length > 1);
-  assert.ok(
-    calls.every((call) => /^getMaxActual\([^)]*\)[.\w]*$/.test(call)),
-    calls.join("\n"),
-  );
-});
-
-test("a line below the call form explains the signs it uses, and only those", () => {
-  const hint = (name) => mainOf(name).querySelector(".notation");
-  assert.equal(textOf(hint("instr")), "[ ] marks an optional parameter. How to read a call");
-  assert.equal(
-    hint("instr").querySelector("a").getAttribute("href"),
-    "/pcm-lang/reference/functions/#how-to-read-call-description-and-notes",
-  );
-  assert.equal(textOf(hint("max")), "... repeats the parameter before it. How to read a call");
-  assert.equal(textOf(hint("basesystem")), ".attribute stands for the attribute to read. How to read a call");
-  assert.equal(
-    textOf(hint("getactual")),
-    "[ ] marks an optional parameter. .attribute stands for the attribute to read. How to read a call",
-  );
-  assert.equal(hint("abs"), null);
-});
-
-test("the group leads to its place in the list", () => {
-  const group = (name) => mainOf(name).querySelector(".facts dd a").getAttribute("href");
-  assert.equal(group("instr"), "/pcm-lang/reference/functions/#string-handling");
-  assert.equal(group("inquire"), "/pcm-lang/reference/functions/#internal");
-});
-
-test("in long notes, each evidence label starts a paragraph", () => {
-  const notes = [...mainOf("setfilter").querySelectorAll(".facts dd:last-child p")].map(textOf);
-  assert.equal(notes.length, 3);
-  assert.match(notes[0], /^Exercised by coupon bundle 1 /);
-  assert.match(notes[1], /^Documented without subelement, /);
-  assert.match(notes[2], /^Observed in CALYPSO the run’s call /);
-});
-
-test("a link inside the notes leads to the page of the site", () => {
-  const links = [...mainOf("angle").querySelectorAll(".facts dd:last-child p a")].map((link) =>
-    link.getAttribute("href"),
-  );
-  assert.ok(
-    links.some((link) => link.startsWith("/pcm-lang/reference/expressions/#")),
-    links.join(" "),
-  );
-});
-
-test("behavior that only this function has comes from its own file, with badges", () => {
-  const heading = mainOf("round").querySelector("#behavior");
-  assert.match(textOf(heading.nextElementSibling), /^Documented round\(value\[,figures\]\) returns the value rounded /);
-  assert.equal(textOf(heading.nextElementSibling.querySelector(".badge")), "Documented");
+test("the call forms and the scripts of every page are coloured", () => {
+  for (const { Name } of vocabularyRows().filter(hasOwnPage)) {
+    for (const block of mainOf(Name.toLowerCase()).querySelectorAll("pre")) {
+      assert.ok(block.matches(".shiki"), Name);
+      assert.ok(block.querySelector("span[style*='--shiki-light']"), Name);
+      assert.ok(block.querySelector("span[style*='--shiki-dark']"), Name);
+    }
+  }
+  const [call, example] = mainOf("instr").querySelectorAll(".calls pre, #example ~ pre");
+  assert.match(call.textContent, /^inStr\(/);
+  assert.match(example.textContent, /\binStr\(/);
 });
 
 const readMore = (name) => {
@@ -117,17 +45,17 @@ const readMore = (name) => {
 };
 
 test("Read more comes last, and leads to the sections of the Reference that use the function", () => {
-  assert.deepEqual([...mainOf("round").querySelectorAll("h2")].map(textOf), ["Behavior", "Read more"]);
-  assert.deepEqual(readMore("round"), [
-    [
-      "Expressions and function calls: How computed values display",
-      "/pcm-lang/reference/expressions/#how-computed-values-display",
-    ],
+  assert.equal([...mainOf("val").querySelectorAll("h2")].map(textOf).at(-1), "Read more");
+  assert.deepEqual(readMore("val"), [["Core syntax: Calculate", "/pcm-lang/reference/core-syntax/#calculate"]]);
+  // The second one calls it inside another call: text(qm() == chr(34)).
+  assert.deepEqual(readMore("qm").slice(1), [
+    ["Core syntax: Calling functions", "/pcm-lang/reference/core-syntax/#calling-functions"],
+    ["Attributes: Strings", "/pcm-lang/reference/attributes/#strings"],
   ]);
-  assert.deepEqual(readMore("message"), [
-    ["Control flow: Jump with goto", "/pcm-lang/reference/control-flow/#jump-with-goto"],
+  assert.deepEqual(readMore("readpcmfile")[1], [
+    "Where code goes and when it runs: A file name without a path",
+    "/pcm-lang/reference/where-code-goes/#a-file-name-without-a-path",
   ]);
-  assert.deepEqual(readMore("readpcmfile")[1], ["PCM files in a measurement plan", "/pcm-lang/reference/pcm-files/"]);
 });
 
 test("a function that no other section uses has no Read more", () => {
@@ -135,7 +63,187 @@ test("a function that no other section uses has no Read more", () => {
   assert.equal(readMore("arccos"), null);
 });
 
-test("a function without a file of its own has the generated parts alone", () => {
-  assert.equal(mainOf("arccos").querySelectorAll("h2").length, 0);
-  assert.deepEqual([...mainOf("arccos").querySelectorAll(".facts dt")].map(textOf), ["Group", "Manual"]);
+const value = (type, text, name) => ({ name, type, text });
+const madeUp = {
+  abs: {
+    description: "How far a *Number* is from `0`.",
+    calls: ["abs(value)"],
+    body: "\n## Example\n\n```pcm\nfoo = abs(-3)  // 3\n```\n",
+    arguments: [value("Number", "The *Number*, see [`mod`](/docs/reference/functions/mod.md).", "value")],
+    returns: value("Number", "The distance from `0`."),
+    labels: ["Documented"],
+    manual: "p. 1-63",
+  },
+  mid: {
+    description: "Cuts a piece out of a String.",
+    calls: ["mid(string, startIndex, [length])"],
+    body: `
+## Example
+
+\`\`\`pcm
+display(mid("abc", 2))
+\`\`\`
+
+## Common mistake
+
+\`\`\`pcm
+foo = mid("abc", 1, 3)
+\`\`\`
+
+The third value is a length.
+
+## Notes
+
+- **Observed in CALYPSO:** It ran.
+- **Not verified:** Nobody knows.
+`,
+    arguments: [
+      value("String", "The *String*.", "string"),
+      value("Number", "Where to start.", "startIndex"),
+      value("unknown", "How many.", "length"),
+    ],
+    returns: value("String or Number", "The piece."),
+    labels: ["Documented", "Observed in CALYPSO"],
+    manual: "pp. 1-65–1-66",
+    evidence: "docs/evidence/functions/mid.md",
+  },
+  deleteFile: {
+    description: "Deletes a file.",
+    calls: ["deleteFile(path)"],
+    body: "\n## Notes\n\n- A note.\n",
+    arguments: [value("String", "The file.", "path")],
+    returns: null,
+    labels: ["Documented", "Known from use"],
+    manual: "p. 1-71",
+    warning: "This deletes a file for good. Read it with `getProbe` first.",
+  },
+  zipDir: {
+    body: "",
+    description: "Zips a folder.",
+    calls: ["zipDir(folder, name, ...)"],
+    arguments: [value("String", "The folder.", "folder"), value("Any", "A name.", "name")],
+    repeats: 2,
+    returns: null,
+    labels: ["Known from use"],
+  },
+  max: { calls: ["max(value, ...)"] },
+  baseSystem: { calls: ["baseSystem().attribute"] },
+  getActual: { calls: ["getActual()", "getActual(name, [loopIndex]).attribute"] },
+};
+const { read } = buildVariant({ after }, madeUpFunctions(madeUp));
+const madeUpMain = (name) => read(`reference/functions/${name.toLowerCase()}/`).querySelector("main");
+const headingsOf = (main) => [...main.querySelectorAll("h2")].map(textOf);
+const evidenceOf = (main) => [...main.querySelectorAll(".card > .evidence:last-child > *")].map((part) => textOf(part));
+
+test("each call form stands in a block of its own", () => {
+  const callsOf = (name) => [...madeUpMain(name).querySelectorAll(".calls pre")];
+  assert.deepEqual(
+    callsOf("mid").map((call) => call.textContent),
+    ["mid(string, startIndex, [length])"],
+  );
+  assert.deepEqual(
+    callsOf("getActual").map((call) => call.textContent),
+    ["getActual()", "getActual(name, [loopIndex]).attribute"],
+  );
+});
+
+test("a line below the call form explains the signs it uses, and only those", () => {
+  const hint = (name) => madeUpMain(name).querySelector(".notation");
+  assert.equal(textOf(hint("mid")), "[ ] marks an optional parameter.");
+  assert.equal(textOf(hint("max")), "... repeats the parameter before it.");
+  assert.equal(textOf(hint("baseSystem")), ".attribute stands for the attribute to read.");
+  assert.equal(
+    textOf(hint("getActual")),
+    "[ ] marks an optional parameter. .attribute stands for the attribute to read.",
+  );
+  assert.equal(hint("abs"), null);
+});
+
+/** Returns the rows of the card's table, each as the texts of its cells. */
+const rowsOf = (main) => [...main.querySelectorAll(".card table tr")].map((row) => [...row.children].map(textOf));
+
+test("the card gives each argument with its type and text, and what the function returns last", () => {
+  const main = madeUpMain("mid");
+  assert.deepEqual(rowsOf(main), [
+    ["string", "String", "The String."],
+    ["startIndex", "Number", "Where to start."],
+    ["length", "Not known", "How many."],
+    ["Returns", "String or Number", "The piece."],
+  ]);
+  const rows = [...main.querySelectorAll(".card tr")];
+  assert.deepEqual(
+    rows.map((row) => row.className),
+    ["", "", "", "returns"],
+  );
+  assert.equal(rows[0].querySelector("td:last-child em").textContent, "String");
+  assert.equal(
+    madeUpMain("abs").querySelector(".card td a").getAttribute("href"),
+    "/pcm-lang/reference/functions/mod/",
+  );
+  assert.deepEqual(
+    rowsOf(madeUpMain("deleteFile")).map(([name]) => name),
+    ["path"],
+  );
+});
+
+test("the last row of the card has the labels, the manual page and the record of the runs", () => {
+  const about = "Describes CALYPSO 2021";
+  assert.deepEqual(evidenceOf(madeUpMain("mid")), [
+    "Documented",
+    "Observed in CALYPSO",
+    "2021 manual, pp. 1-65–1-66",
+    "How this was checked",
+    about,
+  ]);
+  assert.deepEqual(evidenceOf(madeUpMain("abs")), ["Documented", "2021 manual, p. 1-63", about]);
+  assert.deepEqual(evidenceOf(madeUpMain("zipDir")), ["Known from use", "Not in the manual", about]);
+  assert.equal(
+    madeUpMain("mid").querySelector(".evidence > a").getAttribute("href"),
+    "https://github.com/youdoof/pcm-lang/blob/master/docs/evidence/functions/mid.md",
+  );
+});
+
+test("the labels of a card have their full meaning", () => {
+  const badge = madeUpMain("mid").querySelector(".evidence .badge-documented");
+  assert.equal(badge.getAttribute("aria-description"), "The CALYPSO 2021 manual says this, on the page given.");
+});
+
+test("a warning stands in a box right below the card, which gets the class for the red border", () => {
+  const card = madeUpMain("deleteFile").querySelector(".card");
+  assert.ok(card.classList.contains("risky"));
+  const box = card.nextElementSibling;
+  assert.ok(box.classList.contains("warning"));
+  assert.equal(textOf(box), "Warning: This deletes a file for good. Read it with getProbe first.");
+  assert.equal(box.querySelector("strong").textContent, "Warning:");
+  assert.equal(box.querySelector("code").textContent, "getProbe");
+  assert.equal(madeUpMain("mid").querySelector(".risky, .warning"), null);
+});
+
+test("Example and Common mistake stand in a panel of their own, and Notes below", () => {
+  const main = madeUpMain("mid");
+  const [first, ...others] = [...main.querySelector(".with-example").children];
+  assert.ok(first.querySelector(".card"));
+  assert.deepEqual(
+    others.map((part) => headingsOf(part)),
+    [["Example", "Common mistake"], ["Notes"]],
+  );
+  assert.ok(others[0].classList.contains("examples"));
+  const script = others[0].querySelector("#example").nextElementSibling;
+  assert.match(script.textContent, /^display\(mid\("abc", 2\)\)\n?$/);
+  assert.match(textOf(others[0]), /The third value is a length\.$/);
+  assert.match(textOf(others[1]), /^Notes Observed in CALYPSO It ran\. Not verified: Nobody knows\.$/);
+});
+
+test("a page leaves out what it does not have", () => {
+  assert.deepEqual(headingsOf(madeUpMain("abs")), ["Example"]);
+  assert.deepEqual(headingsOf(madeUpMain("deleteFile")), ["Notes"]);
+  assert.equal(madeUpMain("deleteFile").querySelector(".examples, .with-example"), null);
+  assert.deepEqual(headingsOf(madeUpMain("zipDir")), []);
+});
+
+test("the line below the call form says when two arguments repeat together", () => {
+  assert.match(
+    textOf(madeUpMain("zipDir").querySelector(".notation")),
+    /^\.\.\. repeats the two parameters before it together\.$/,
+  );
 });

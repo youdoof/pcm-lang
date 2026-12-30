@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import * as path from "node:path";
 import { test } from "node:test";
 import { pageAddresses, publicDir, readPage, repoDir, textOf } from "./support/site.js";
+import { groupAddress, plainText, vocabularyRows } from "./support/vocabulary.js";
 
 const pages = pageAddresses().map((address) => [address, readPage(address)]);
 const linkNamed = (page, name) =>
@@ -14,7 +15,7 @@ test("every page names the site and says what it is for", () => {
   for (const [address, page] of pages) {
     const header = page.querySelector(".site-header");
     assert.equal(linkNamed(header, "PCM Language Reference"), "/pcm-lang/", address);
-    assert.match(textOf(header), /^PCM Language Reference for ZEISS CALYPSO/, address);
+    assert.equal(textOf(header.querySelector(".site-name")), "PCM Language Reference for ZEISS CALYPSO", address);
   }
 });
 
@@ -45,9 +46,10 @@ test("a page's source on GitHub is the file to change", () => {
   const source = (address) => linkNamed(readPage(address).querySelector(".site-footer"), "View on GitHub");
   const repo = "https://github.com/youdoof/pcm-lang";
   const files = `${repo}/blob/master/`;
-  assert.equal(source("reference/keywords/"), `${files}docs/reference/keywords.md`);
-  assert.equal(source("reference/"), `${files}docs/reference/README.md`);
+  assert.equal(source("reference/where-code-goes/"), `${files}docs/reference/where-code-goes.md`);
+  assert.equal(source("reference/"), `${files}site/content/reference/_index.md`);
   assert.equal(source("reference/functions/"), `${repo}/tree/master/docs/reference/functions/`);
+  assert.equal(source("reference/functions/input-output/"), `${files}docs/reference/function-groups.md#input--output`);
   assert.equal(source("reference/functions/instr/"), `${files}docs/reference/functions/inStr.md`);
   assert.equal(source("reference/functions/abs/"), `${files}docs/reference/functions/abs.md`);
   assert.equal(source("about/"), `${files}site/content/about.md`);
@@ -77,7 +79,8 @@ test("a link preview shows the page's own title and description, and the one ima
     assert.deepEqual([meta("og:image:width"), meta("og:image:height")], ["1280", "640"]);
   }
   const description = (address) => readPage(address).querySelector('meta[name="description"]').getAttribute("content");
-  assert.equal(description("reference/functions/instr/"), "Position of the first match of one text in another.");
+  const inStr = vocabularyRows().find((row) => row.Name === "inStr");
+  assert.equal(description("reference/functions/instr/"), plainText(inStr.Description));
   assert.match(description("about/"), /^The PCM Language Reference describes Parameter Coded Measurement \(PCM\), /);
 });
 
@@ -96,18 +99,56 @@ test("a reader without a mouse can skip the menu", () => {
   }
 });
 
-test("on a narrow screen a button opens the menu, and one the contents list, without JavaScript", () => {
+test("above the title stand the section and a link to the group", () => {
+  const place = (address) => {
+    const line = readPage(address).querySelector(".place");
+    return [line && textOf(line), line?.querySelector("a")?.getAttribute("href")];
+  };
+  assert.deepEqual(place("reference/functions/deletefile/"), [
+    "Functions › File Handling",
+    groupAddress("File Handling"),
+  ]);
+  assert.deepEqual(place("reference/control-flow/"), ["PCM language", undefined]);
+  assert.deepEqual(place("reference/functions/"), ["Functions", undefined]);
+  assert.deepEqual(place("tools/pcm-lint/"), ["Tools", undefined]);
+  assert.deepEqual(place(""), [null, undefined]);
+  assert.deepEqual(place("why/"), [null, undefined]); // it stands in no section
   for (const [address, page] of pages) {
-    const opens = (name) => {
-      const button = [...page.querySelectorAll("button[popovertarget]")].find(
-        (candidate) => textOf(candidate) === name,
-      );
-      return button && page.getElementById(button.getAttribute("popovertarget"));
-    };
-    assert.ok(opens("Menu").matches("nav.menu[popover]"), address);
-    if (page.querySelector("nav.contents")) {
-      assert.ok(opens("On this page").matches("nav.contents[popover]"), address);
-    }
+    const line = page.querySelector(".place");
+    assert.ok(!line || line.compareDocumentPosition(page.querySelector("h1")) & 4, `${address}: 4 is "follows"`);
+  }
+});
+
+test("the overview of a group stands in its group, and everything that leads to the group leads there", () => {
+  const address = groupAddress("File Handling");
+  const overview = readPage("reference/functions/file-handling/");
+  assert.equal(textOf(overview.querySelector(".place")), "Functions");
+  assert.equal(overview.querySelector("nav.menu [aria-current=page]").getAttribute("href"), address);
+  assert.equal(textOf(overview.querySelector("nav.menu details[open] > summary")), "File Handling");
+  const page = readPage("reference/functions/deletefile/");
+  assert.equal(page.querySelector(".place a").getAttribute("href"), address);
+  assert.equal(page.querySelectorAll(`nav.menu a[href="${address}"]`).length, 1);
+});
+
+test("a button opens the list on a narrow window, and another closes it, without JavaScript", () => {
+  for (const [address, page] of pages) {
+    const button = (name, part) =>
+      [...page.querySelectorAll(`${part} button[popovertarget]`)].find((candidate) => textOf(candidate) === name);
+    const open = button("Search and menu", ".site-header");
+    const list = page.getElementById(open.getAttribute("popovertarget"));
+    assert.ok(list.matches("nav.menu[popover]"), address);
+    const close = button("Close", "nav.menu");
+    assert.equal(close.getAttribute("popovertarget"), list.id, address);
+    assert.equal(close.getAttribute("popovertargetaction"), "hide", address);
+  }
+});
+
+test("the search stands on top of the list, above what scrolls", () => {
+  for (const [address, page] of pages) {
+    const [top, list, ...more] = page.querySelector("nav.menu").children;
+    assert.ok(top.querySelector("form.site-search"), address);
+    assert.ok(list.matches(".menu-list"), address);
+    assert.equal(more.length, 0, address);
   }
 });
 
@@ -128,11 +169,4 @@ test("a page loads nothing from another site and sets no cookie", () => {
     const code = readFileSync(path.join(publicDir, file), "utf8");
     assert.doesNotMatch(code, /document\.cookie|sendBeacon|@import|url\(\s*["']?(https?:)?\/\//, file);
   }
-});
-
-test("an example is described by its purpose", () => {
-  const description = readPage("examples/if-missing-endif/")
-    .querySelector('meta[name="description"]')
-    .getAttribute("content");
-  assert.match(description, /^Show what the companion records for a missing endif /);
 });

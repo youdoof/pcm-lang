@@ -1,0 +1,14 @@
+{{- /*
+  The groups of functions, from site/data/functions.json: a text about all of them,
+  then a link to the overview of each, and its number of functions. Call it with
+  the percent signs, because the text is Markdown.
+*/ -}}
+{{- with hugo.Data.functions.groups_intro }}
+{{ partial "reference-links.html" . | safeHTML }}
+{{ else }}{{ errorf "function-groups.html: docs/reference/function-groups.md has no text about the groups" }}{{ end }}
+<ul class="groups">
+{{- range hugo.Data.functions.groups }}
+{{- $count := 0 }}{{ range .tasks }}{{ $count = add $count (len .functions) }}{{ end }}
+<li><a href="{{ partial "group-address.html" . }}">{{ .name }}</a> <span class="count">{{ $count }} {{ cond (eq $count 1) "function" "functions" }}</span></li>
+{{- end }}
+</ul>

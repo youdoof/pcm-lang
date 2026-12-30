@@ -1,13 +1,29 @@
 ---
 name: print
 group: Input / Output
-description: "Adds the given values to the printout."
+task: Print
+description: Adds values to the printout, once you have switched on the print command.
 calls:
   - print(value, ...)
 arguments:
   - name: value
-labels: [Documented]
+    type: Any
+    text: What to print. Put commas between several values.
+labels: [Documented, Known from use]
 manual: p. 1-70
-old_notes: "The manual’s syntax line and second example separate the values with semicolons (p. 1-70), but its other examples use commas (pp. 1-40, 1-47), as does its general rule for parameters (p. 1-60). The call works only while the print command is activated in the PCM test settings."
-old_citation: "“PCM functions: Input and output” (p. 1-70)"
 ---
+
+## Example
+
+```pcm
+foo = 42
+print("foo is ", foo)  // foo is 42, in the printout
+```
+
+## Notes
+
+- **Documented:** Nothing prints until you switch the command on: choose **Plan > Advanced > PCM-Test settings** and tick **Activate print command** (2021 manual, pp. 1-37 and 1-70). Page 1-40 names the check box **Test printout** instead, but **PCM-Test printout** is a different one: it logs every formula (p. 1-37).
+- **Documented:** The values go into the default printout (p. 1-40). The manual says to switch the command on only for testing (p. 1-38).
+- **Known from use:** You see them in the default printout after a CNC run.
+- **Known from use:** Where in the plan you call `print` decides where the line appears in the printout.
+- **Documented:** Separate the values with commas. The manual's syntax line and one example use semicolons (p. 1-70), but its other examples use commas (pp. 1-40 and 1-47), as does its rule for functions (p. 1-60).

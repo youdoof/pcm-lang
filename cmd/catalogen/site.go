@@ -1,82 +1,74 @@
 package main
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 
+	"pcm-lang/internal/markdown"
 	"pcm-lang/internal/vocabulary"
 	"pcm-lang/tools/highlight"
 )
 
 // siteFunctions is what the docs site shows of the functions. The layout
-// in site/layouts/function/ and the shortcode functions-list.html read it.
+// in site/layouts/function/, the shortcodes function-*.html and the side list read
+// it.
 type siteFunctions struct {
 	Comment   string         `json:"information_for_contributors"`
 	Functions []siteFunction `json:"functions"`
 	Intro     string         `json:"groups_intro"` // about the groups; Markdown, with links relative to docs/reference/
-	Groups    []siteGroup    `json:"groups"`       // the list of all functions, in its order
+	Groups    []siteGroup    `json:"groups"`       // in the order in which a reader sees them
 }
 
-// siteGroup is a group of the list of all functions. A group with smaller
-// groups below it has no names of its own.
+// siteGroup is a group of functions, which has an overview on the site.
 type siteGroup struct {
 	Name  string     `json:"name"`
-	Level int        `json:"level"` // of its heading
-	Text  string     `json:"text"`  // Markdown; its links are relative to docs/reference/
-	Names []siteName `json:"names"`
+	Page  string     `json:"page"` // the site's path of its overview
+	Text  string     `json:"text"` // Markdown; its links are relative to docs/reference/
+	Tasks []siteTask `json:"tasks"`
+	// The names of the group in other-names.md. The overview lists them as not
+	// tested: at most a run shows that the name exists.
+	NamesWithoutPage []string `json:"names_without_page"`
 }
 
-// siteName is one name in the list of all functions.
-type siteName struct {
-	Name string `json:"name"`
-	// The description of a function with a page of its own, the notes of any
-	// other name. Markdown; its links are relative to docs/reference/.
-	Text string `json:"text"`
-	// Where Text comes from when the name has a page, or a run behind it: the
-	// "manual", the "run", or the "page" itself. The note of the badge says so.
-	From   string            `json:"description_from"`
-	Status vocabulary.Status `json:"status"`
-	Page   string            `json:"page"` // the site's path of the page the name leads to, with an anchor if need be
-}
-
-// describedElsewhere is the page of the site that describes each kind of name
-// that is no function.
-var describedElsewhere = map[vocabulary.FunctionKind]string{
-	vocabulary.WordOperator: "/reference/keywords#operators",
-	vocabulary.BlockName:    "/reference/control-flow",
+// siteTask is a task of a group, with the names of its functions. Each has a page
+// of its own.
+type siteTask struct {
+	Name      string   `json:"name"`
+	Functions []string `json:"functions"`
 }
 
 // siteFunction is one function that has a page of its own on the site.
 type siteFunction struct {
-	Name        string            `json:"name"`
-	Calls       []string          `json:"calls"` // in the notation of the function files
-	Description string            `json:"description"`
-	Group       string            `json:"group"`
-	Citation    string            `json:"citation"`
-	Status      vocabulary.Status `json:"status"`
-	Notes       string            `json:"notes"` // Markdown; its links are relative to docs/reference/
-	ReadMore    []siteSection     `json:"read_more"`
+	Name        string                     `json:"name"`
+	Calls       []string                   `json:"calls"` // in the notation of the function files
+	Arguments   []vocabulary.FunctionValue `json:"arguments"`
+	Repeats     int                        `json:"repeats"`  // how many arguments a last ... repeats together; 0 for one
+	Returns     *vocabulary.FunctionValue  `json:"returns"`  // null when it returns nothing or nobody knows
+	Labels      []vocabulary.Label         `json:"labels"`   // of the card
+	Manual      string                     `json:"manual"`   // the pages; empty when the manual lacks the function
+	Evidence    string                     `json:"evidence"` // the repo path of its evidence file, if there is one
+	Description string                     `json:"description"`
+	Group       string                     `json:"group"`
+	Task        string                     `json:"task"`
+	Warning     string                     `json:"warning"` // Markdown; its links are relative to docs/reference/
+	ReadMore    []siteSection              `json:"read_more"`
 }
 
-// listedName returns what the list of all functions shows of a name.
-func listedName(f vocabulary.Function) siteName {
-	name := siteName{Name: f.Name, Text: f.Notes, Status: f.Status}
-	switch {
-	case describedElsewhere[f.Kind] != "":
-		name.From, name.Page = "page", describedElsewhere[f.Kind]
-	case f.OwnFile:
-		name.Text, name.From, name.Page = f.Description, "manual", "/reference/functions/"+f.Name
-		if f.Citation == "" {
-			name.From = "run"
-		}
-	case f.Status != vocabulary.NeitherLabel:
-		name.From = "run"
+// setCard fills in the facts of a function's card.
+func (s *siteFunction) setCard(f vocabulary.Function) {
+	// Never nil, which JSON would write as null.
+	s.Calls = append([]string{}, f.Calls...)
+	s.Arguments = append([]vocabulary.FunctionValue{}, f.Arguments...)
+	s.Labels = append([]vocabulary.Label{}, f.Labels...)
+	s.Returns, s.Repeats, s.Manual = f.Returns, f.Repeats, f.Manual
+	if f.Evidence != "" {
+		s.Evidence = "docs/" + f.Evidence
 	}
-	return name
 }
 
 // renderSiteFunctions returns the data of the site's function pages, sorted by
-// name, and of its list of all functions.
+// name, and of the overviews of the groups.
 func renderSiteFunctions(p pages) ([]byte, error) {
 	data := siteFunctions{Comment: generatedNote, Intro: p.groupsIntro}
 	var names []string
@@ -88,32 +80,52 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 	sections := readMore(p.topics, names, p.attributes)
 	for _, f := range p.functions {
 		if f.OwnFile {
-			data.Functions = append(data.Functions, siteFunction{
+			function := siteFunction{
 				Name:        f.Name,
-				Calls:       f.Calls,
 				Description: f.Description,
 				Group:       f.Group,
-				Citation:    f.Citation,
-				Status:      f.Status,
-				Notes:       f.Notes,
+				Task:        f.Task,
+				Warning:     f.Warning,
 				ReadMore:    append([]siteSection{}, sections[f.Name]...),
-			})
+			}
+			function.setCard(f)
+			data.Functions = append(data.Functions, function)
 		}
 	}
 	for _, g := range p.groups {
-		names := []siteName{} // never nil, which JSON would write as null
-		for _, f := range g.functions {
-			names = append(names, listedName(f))
-		}
-		data.Groups = append(data.Groups, siteGroup{g.Name.Text, g.Level, g.Text, names})
+		data.Groups = append(data.Groups, siteGroup{
+			Name:             g.Name.Text,
+			Page:             "/reference/functions/" + strings.Trim(notInAddress.ReplaceAllString(strings.ToLower(g.Name.Text), "-"), "-"),
+			Text:             g.Text,
+			Tasks:            tasksOf(g),
+			NamesWithoutPage: append([]string{}, g.withoutPage...), // never nil, which JSON would write as null
+		})
 	}
 	return encodeJSON(data)
 }
 
+// notInAddress is what a hyphen replaces in the address of a group's overview.
+var notInAddress = regexp.MustCompile(`[^a-z0-9]+`)
+
+// tasksOf returns the tasks of a group in the order of the page of groups, each
+// with its functions from A to Z.
+func tasksOf(g functionGroup) []siteTask {
+	tasks := []siteTask{} // never nil, which JSON would write as null
+	for _, name := range g.Tasks {
+		task := siteTask{Name: name.Text}
+		for _, f := range g.functions {
+			if f.Task == name.Text {
+				task.Functions = append(task.Functions, f.Name)
+			}
+		}
+		tasks = append(tasks, task)
+	}
+	return tasks
+}
+
 // functionFileParts are the parts a function file may hold below its block, in
-// the order the site shows them. The parts "## Common mistake" and "## Notes" are
-// still to come.
-var functionFileParts = []string{"## Example", "## Behavior"}
+// the order the site shows them.
+var functionFileParts = []string{"## Example", "## Common mistake", "## Notes"}
 
 // checkParts checks the text below the block of a function file. It holds
 // nothing but functionFileParts, because the function's page shows it below the
@@ -123,24 +135,24 @@ func checkParts(f vocabulary.FunctionFile) error {
 		return f.Errorf(f.BodyLine+line-1, "%q: %s %q", text, why, functionFileParts)
 	}
 	const only, once = "the text holds only the parts", "each part stands once, in this order:"
-	sections := pageSections(f.Body)
-	for _, line := range sections[0].lines {
-		if strings.TrimSpace(line.text) != "" {
-			return refuse(line.number, line.text, only)
+	sections := markdown.Sections(f.Body)
+	for _, line := range sections[0].Lines {
+		if strings.TrimSpace(line.Text) != "" {
+			return refuse(line.Number, line.Text, only)
 		}
 	}
 	next := 0
 	for _, s := range sections[1:] {
-		if s.level > 2 && next > 0 {
+		if s.Level > 2 && next > 0 {
 			continue // a smaller heading within a part
 		}
-		heading := strings.Repeat("#", s.level) + " " + s.heading
+		heading := strings.Repeat("#", s.Level) + " " + s.Heading
 		part := slices.Index(functionFileParts, heading)
 		if part < 0 {
-			return refuse(s.line, heading, only)
+			return refuse(s.Line, heading, only)
 		}
 		if part < next {
-			return refuse(s.line, heading, once)
+			return refuse(s.Line, heading, once)
 		}
 		next = part + 1
 	}

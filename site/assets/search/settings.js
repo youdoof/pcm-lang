@@ -19,19 +19,21 @@ export const index = {
     ".describes", // "Describes CALYPSO 2021"
     ".development-version", // on the tool guides
     ".notation", // how to read a call form, on the function pages
-    ".download", // on the example pages
     ".read-more", // on the function pages: headings of the pages they link to
   ],
 };
 
 /** The order of the results. */
 export const ranking = {
-  // The extra weight for function names. Pagefind also finds words that begin
-  // with the query and the parts of names such as getMaxActual, and by default
-  // "max" finds getMaxActual before max. This option favours words as long as
-  // the query (default 1). With 3, two names still do not come first, and a
-  // higher weight for titles or headings does not help.
+  // The extra weight for words as long as the query (default 1). Pagefind also
+  // finds words that begin with the query and the parts of names such as
+  // getMaxActual, and by default "max" finds getMaxActual before max. No setting
+  // puts every function first for its own name: "search" in box.js does that.
   termSimilarity: 5,
+  // How much a long page loses against a short one (default 0.75). With the
+  // default, the short card of a function with a loop index comes before Control
+  // flow for "for loop".
+  pageLength: 0.35,
 };
 
 /** How much the search box shows. */

@@ -7,23 +7,40 @@
   --line: light-dark(#d0d0d0, #444444);
   --panel: light-dark(#f4f4f4, #2a2a2a);
   --link: light-dark(#0b57a4, #7ab8f5);
+  --danger: light-dark(#b3261e, #f2857c); /* of warnings */
+  --header: 3.5rem; /* the height of the header, which stays in view */
   scrollbar-color: var(--quiet) var(--page); /* for whatever scrolls inside a page too */
 }
 
 html {
-  scroll-padding-top: 1rem;
+  scroll-padding-top: calc(var(--header) + 1rem);
   text-size-adjust: 100%;
 }
 
 body {
-  margin: 0 auto;
-  max-width: 83rem;
-  padding: 0 1rem 3rem;
+  margin: 0;
   background: var(--page);
   color: var(--text);
   font:
-    1rem / 1.6 system-ui,
+    1rem / 1.55 system-ui,
     sans-serif;
+}
+
+h1 {
+  margin: 0 0 0.6rem;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 2rem 0 0.6rem;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.1rem;
 }
 
 a {
@@ -38,7 +55,6 @@ a {
 button:not(.badge) {
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--quiet);
-  border-radius: 0.3rem;
   background: var(--panel);
   color: var(--text);
   font: inherit;

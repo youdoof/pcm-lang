@@ -1,92 +1,113 @@
 # Function groups
 
-The groups of the built-in functions, and what is known about each. A [function file](functions/) names its group, and so does a row of the [names without a page](other-names.md).
+The groups of the built-in functions, and the tasks in each. A [function file](functions/) names its group and its task. The [names without a page](other-names.md) have none.
+
+The PCM editor has more groups under **Edit > Function**: Operators are in [Core syntax](core-syntax.md#operators), and Conditions / Loops in [Control flow](control-flow.md). The manual documents no name in its groups Edit and Service.
 
 <!-- The docs site shows the text from here to the first group. -->
 
-The groups have the names and the order of the PCM editor’s own function window, **Edit > Function**. The maintainer confirmed both on CALYPSO 2021 on 2026-12-28. The names for which the window has no group are under [Not in the Editor’s List](#not-in-the-editors-list). The smaller text under a heading gives the manual’s section names.
-
-Which group a name is in follows the build’s function tables, with these exceptions:
-
-- `and`, `or`, and `not` stand together under Operators. The build has `not` in its math table and has no function-table row for the other two.
-- `getActualCurvePoint` and `defineCFAttribute` are under Measurement Functions, although neither is in those tables. Their notes say more.
-
-The window was not compared name by name, so it may list a name in another group.
-
-## Operators
-
-<sub>In the manual: “Logical operators”</sub>
-
-The [keywords page](keywords.md#operators) describes these three and the operators written as symbols.
+Every group except the last has the name that the PCM editor gives it under **Edit > Function**. The editor may list a function in another group.
 
 ## Mathematical Functions
 
-<sub>In the manual: “Mathematical functions in PCM”, “Trigonometric Functions”, “Other functions”, “Generating functions”</sub>
+These functions calculate with *Numbers*, angles, points and vectors.
+
+- Round and convert numbers
+- Powers, roots and logarithms
+- Compare values
+- Angles in degrees
+- Angles in radians
+- Points and vectors
+- Bits
 
 ## String Handling
 
-<sub>In the manual: “Character string functions in PCM”</sub>
+These functions build, search and cut *Strings*, and turn them into *Numbers* and back.
+
+- Join and build Strings
+- Turn Numbers into Strings, and back
+- Search and cut Strings
+- Character codes
 
 ## Input / Output
 
-<sub>In the manual: “PCM functions: Input and output”</sub>
+These functions ask the operator for something, show or print something, and make a *List*.
+
+- Ask the operator
+- Show something
+- Print
+- Make a list
 
 ## File Handling
 
-<sub>In the manual: “PCM functions: File commands”</sub>
+These functions find, read, write, copy and delete files, and export results and points.
+
+- Find folders and files
+- Read and write text files
+- Copy, rename and delete files
+- Run or load PCM files
+- Export results and points
+- Characteristic attributes
+- CT and blade data
 
 ## Measurement Functions
 
-<sub>In the manual: “PCM functions: Measurement-specific and measurement plan-specific functions”</sub>
+These functions read results and nominal values, choose what runs, and change how a feature is measured.
+
+- Read results and nominal values
+- Read curve points
+- Work with parameters
+- Define your own functions
+- Choose what runs, or stop
+- Measure a part again
+- Characteristics: names and attributes
+- Alignments and CAD corners
+- Change how a feature is measured or evaluated
 
 ## CMM Access
 
-<sub>In the manual: “PCM functions: CMM-specific functions and travel commands”</sub>
+These functions work with the machine itself: its styli, its position and movement, the rotary table, the temperature and the lighting.
+
+- Styli and probes
+- Position and movement
+- Run state
+- Rotary table
+- Temperature
+- Lighting
 
 ## System Access
 
-<sub>In the manual: “PCM functions: System Commands”</sub>
+These functions give you the date and time, wait, start other programs and share data with them.
+
+- Date and time
+- Wait
+- Start other programs
+- Share data with other programs
+- CALYPSO itself
 
 ## Protocol Access
 
-<sub>In the manual: “PCM functions: Output in printout”, “PCM functions: Custom printout”</sub>
+These functions fill in the report header, choose what the report shows, and control its output.
 
-## Conditions / Loops
-
-<sub>In the manual: “PCM functions: Conditions/Loops”</sub>
+- Report header
+- What the report shows
+- Report output
 
 ## CAD
 
-<sub>In the manual, for four of the names: “PCM functions: Measurement-specific and measurement plan-specific functions”</sub>
+These functions load the CAD model, clear the CAD window and change how the model looks.
 
-The manual documents four of these names, `clearCAD`, `loadCADFile`, `setShaded`, and `setWireframe`, among its measurement-specific functions; the remaining names are build-table presence only.
+- Load and show the model
 
-## Edit
+## Undocumented functions
 
-None of these names is documented in the manual.
+CALYPSO 2021 recognizes these functions, but its PCM manual doesn't describe them.
 
-## Service
+> **Warning:** ZEISS does not document or support these functions. They can change or disappear in any version. Some move the machine or overwrite stylus data. Read a function's whole page before you use it.
 
-None of these names is documented in the manual.
-
-## Not in the Editor’s List
-
-The editor’s function window has no group for the names below.
-
-### DMIS
-
-None of these names is documented anywhere in the manual.
-
-### DMIS Preprocessor
-
-These four names appear only in the DMIS preprocessor’s own function tables, not in the main function tables. `sqared` is a misspelled duplicate of `squared`.
-
-### Private
-
-None of these names is documented in the manual.
-
-### Internal
-
-<sub>In the manual, for five of the names: “Bit operations”, “PCM functions: Input and output”, “PCM functions: CMM-specific functions and travel commands”</sub>
-
-The build groups these names in an internal table. The manual documents five of them: `bitAnd`, `bitOr`, and `bitXor` under “Bit operations” (p. 1-63), `inquire` among the input and output functions (p. 1-67), and `rtPositionOffset` among the CMM-specific functions (p. 1-117). The rest are undocumented.
+- Styli
+- Rotary table
+- Zip files
+- CAD window
+- Convert units
+- Run other code

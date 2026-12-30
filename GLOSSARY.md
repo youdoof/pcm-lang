@@ -18,11 +18,11 @@ A built-in function that CALYPSO 2021 recognizes and the CALYPSO 2021 PCM manual
 _Avoid_: internal function, secret function, hidden function
 
 **Attribute**:
-A named part of a value, written after a dot, such as `.diameter` in `getActual("Bore").diameter`. The CALYPSO 2021 PCM manual lists the names; a script author does not choose them.
+A named part of a value, or a new value worked out from it, written after a dot, such as `.diameter` in `getActual("Bore").diameter`. CALYPSO fixes the names; a script author does not choose them. The CALYPSO 2021 PCM manual lists most of them.
 _Avoid_: instance variable, property
 
 **Token class**:
-What a highlighter takes a piece of **PCM** text to be, such as a comment, a parameter or an **undocumented function**. Every highlighter uses the same classes, and each class has one colour in the shared palette. The DMIS names are never classed as **undocumented functions**: those that only the DMIS preprocessor has get no class, and the others count as built-in functions.
+What a highlighter takes a piece of **PCM** text to be, such as a comment, a parameter or an **undocumented function**. Every highlighter uses the same classes, and each class has one color in the shared palette. The DMIS names are never classed as **undocumented functions**: those that only the DMIS preprocessor has get no class, and the others count as built-in functions.
 _Avoid_: scope, style, token type
 
 **PCM script**:
@@ -42,7 +42,15 @@ A parameter a **PCM script** reads without assigning it in that script. Its valu
 A tool that reports potential problems in a **PCM script** without executing it.
 
 **Reference implementation**:
-The PCM implementation shipped inside CALYPSO 2021. Its behavior defines what a **PCM script** does; the **PCM linter**'s maintainers treat it as behavioral ground truth, and a claim about it enters public material only as **Observed in CALYPSO**.
+The PCM implementation shipped inside CALYPSO 2021. Its behavior defines what a **PCM script** does; the **PCM linter**'s maintainers treat it as behavioral ground truth, and a claim about it enters public material only as **Observed in CALYPSO** or **Known from use**.
+
+**Evidence file**:
+A public record of the runs behind one page's **Observed in CALYPSO** statements. The page explains; its evidence file proves.
+_Avoid_: proof file, test log
+
+**Known from use**:
+The label for behavior the maintainer has seen in their own work with CALYPSO 2021, without a recorded run. Weaker than **Observed in CALYPSO**, which has one.
+_Avoid_: confirmed, tested
 
 **Grammar document**:
 A formal, evidence-labeled description of **PCM**'s syntax — statement forms, token rules, and expression grammar — serving as the contract a tool checks **PCM** constructs against, as distinct from the prose **PCM Language Reference**.

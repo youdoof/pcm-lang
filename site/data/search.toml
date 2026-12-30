@@ -1,0 +1,13 @@
+# Words that a reader types and that no setting of the search leads to the right
+# page: the page has other words, or a shorter page has more of the same. The
+# page at the address comes first when these are the whole search, in small or
+# capital letters. Try assets/search/settings.js first, and add each case to
+# "searches" in test/search.test.js.
+
+"reference/control-flow/" = ["if", "if else", "else", "switch", "switch case"]
+"reference/core-syntax/" = ["boolean", "comment", "comments", "operator", "operators"]
+"reference/parameters/" = ["variable", "variables"]
+"reference/attributes/" = ["attribute", "attributes"]
+"reference/functions/addtofile/" = ["append to a file", "write to a file"]
+"reference/functions/len/" = ["length of a string", "string length"]
+"reference/functions/sqrt/" = ["square root"]

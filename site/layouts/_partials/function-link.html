@@ -1,0 +1,5 @@
+{{- /* The name of a function, its context, as a link to its page. */ -}}
+{{- $name := . -}}
+{{- with site.GetPage (printf "/reference/functions/%s" .) -}}
+<a href="{{ .RelPermalink }}"><code>{{ $name }}</code></a>
+{{- else }}{{ errorf "function-link.html: %s has no page" . }}{{ end -}}

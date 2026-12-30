@@ -1,13 +1,21 @@
 ---
 name: defineRecheckPartNumber
 group: Measurement Functions
-description: "Sets the expression that identifies a part when it is measured again."
+task: Measure a part again
+description: Sets your own expression to identify each part for repeat measurements.
 calls:
   - defineRecheckPartNumber(expression)
 arguments:
   - name: expression
+    type: String
+    text: A PCM expression that gives the identifier. Pass it as a String, as the manual's example does.
 labels: [Documented]
 manual: p. 1-85
-old_notes: "The manual’s example passes the expression as text, but prints unescaped quotation marks inside that text: `\"getRunID()+getRecordHead(\"order\")\"`."
-old_citation: "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)"
 ---
+
+## Notes
+
+- If you don't call it, the incremental part number identifies the data of a part for repeat measurements.
+- The manual's example builds the identifier from [`getRunID`](/docs/reference/functions/getRunID.md) and [`getRecordHead`](/docs/reference/functions/getRecordHead.md).
+- **Documented:** The manual's example puts quotation marks inside a quoted *String* without doubling them (p. 1-85). Don't copy that line. See [a quotation mark in a String](/docs/reference/core-syntax.md#a-quotation-mark-in-a-string).
+- **Not verified:** Whether an expression with doubled quotation marks works here.

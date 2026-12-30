@@ -1,11 +1,17 @@
 ---
 name: timeInSeconds
 group: System Access
-description: "Time of day, given in seconds."
+task: Date and time
+description: Gives you the current time, counted in seconds.
 calls:
   - timeInSeconds()
+returns:
+  type: String
+  text: The time in seconds, such as `"35246"`.
 labels: [Documented]
 manual: p. 1-123
-old_notes: "The manual’s example shows the result as text, `\"35246\"`, and does not say when the count starts (p. 1-123). This page reads it as a count from midnight: 35246 seconds are 9:47:26, and the example for `time` on the same page is `9:46:28`."
-old_citation: "“PCM functions: System Commands” (p. 1-123)"
 ---
+
+## Notes
+
+- **Not verified:** When the count starts. The manual doesn't say.

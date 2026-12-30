@@ -1,17 +1,24 @@
 package main
 
-import "pcm-lang/internal/vocabulary"
+import (
+	"regexp"
+
+	"pcm-lang/internal/vocabulary"
+)
 
 // completion is what an editor offers while the user types and shows about it.
 // A name the pages list more than once is there once. It is the VS Code
 // extension's data as it stands, and Notepad++'s files are made from it. The
 // types in editors/vscode/src/vocabulary.ts follow these.
 type completion struct {
-	Comment    string                `json:"information_for_contributors"`
-	Words      []completionWord      `json:"words"` // statement words and word operators
-	Values     []completionWord      `json:"values"`
-	Functions  []completionFunction  `json:"functions"`
-	Attributes []completionAttribute `json:"attributes"`
+	Comment   string               `json:"information_for_contributors"`
+	Words     []completionWord     `json:"words"` // statement words and word operators
+	Values    []completionWord     `json:"values"`
+	Functions []completionFunction `json:"functions"`
+	// The undocumented functions with a page. No editor offers them, and VS
+	// Code shows their call hints.
+	Undocumented []completionFunction  `json:"undocumented"`
+	Attributes   []completionAttribute `json:"attributes"`
 }
 
 type completionWord struct {
@@ -20,9 +27,13 @@ type completionWord struct {
 }
 
 type completionFunction struct {
-	Name        string   `json:"name"`
-	Calls       []string `json:"calls"` // in the notation of the function files
-	Description string   `json:"description"`
+	Name        string                     `json:"name"`
+	Calls       []string                   `json:"calls"` // in the notation of the function files
+	Description string                     `json:"description"`
+	Arguments   []vocabulary.FunctionValue `json:"arguments,omitempty"`
+	Repeats     int                        `json:"repeats,omitempty"` // how many arguments a last ... repeats together; 0 for one
+	Returns     *vocabulary.FunctionValue  `json:"returns,omitempty"` // left out when it returns nothing or nobody knows
+	Warning     string                     `json:"warning,omitempty"`
 }
 
 type completionAttribute struct {
@@ -30,9 +41,11 @@ type completionAttribute struct {
 	Uses []attributeUse `json:"uses"`
 }
 
-// attributeUse is one meaning of an attribute and the functions that have it.
+// attributeUse is one meaning of an attribute, and the functions or the kind of
+// values that have it.
 type attributeUse struct {
-	Functions   []string `json:"functions"`
+	Functions   []string `json:"functions"`        // empty when the manual lacks it
+	Values      string   `json:"values,omitempty"` // such as Strings, when the manual lacks it
 	Description string   `json:"description"`
 }
 
@@ -45,9 +58,39 @@ func offered(f vocabulary.Function) bool {
 // renderCompletion returns the completion data of the VS Code extension.
 func renderCompletion(p pages) ([]byte, error) { return encodeJSON(readCompletion(p)) }
 
+// linkRe finds a Markdown link. A link of a page leads nowhere in an editor, so
+// only its text stays.
+var linkRe = regexp.MustCompile(`\[([^\]]+)\]\([^()\s]+\)`)
+
+func withoutLinks(text string) string { return linkRe.ReplaceAllString(text, "$1") }
+
+func textWithoutLinks(v vocabulary.FunctionValue) vocabulary.FunctionValue {
+	v.Text = withoutLinks(v.Text)
+	return v
+}
+
+// functionFacts returns what an editor shows of a function.
+func functionFacts(f vocabulary.Function) completionFunction {
+	facts := completionFunction{
+		Name:        f.Name,
+		Calls:       f.Calls,
+		Description: withoutLinks(f.Description),
+		Repeats:     f.Repeats,
+		Warning:     withoutLinks(f.Warning),
+	}
+	for _, a := range f.Arguments {
+		facts.Arguments = append(facts.Arguments, textWithoutLinks(a))
+	}
+	if f.Returns != nil {
+		returns := textWithoutLinks(*f.Returns)
+		facts.Returns = &returns
+	}
+	return facts
+}
+
 // readCompletion returns what completion offers of the pages.
 func readCompletion(p pages) completion {
-	c := completion{Comment: generatedNote}
+	c := completion{Comment: generatedNote, Undocumented: []completionFunction{}} // never null in the JSON
 	addWord := func(words *[]completionWord, name, description string) {
 		for i := range *words {
 			if word := &(*words)[i]; word.Name == name {
@@ -69,19 +112,29 @@ func readCompletion(p pages) completion {
 		addWord(&c.Values, value.Text, value.Description)
 	}
 	for _, f := range p.functions {
-		if offered(f) {
-			c.Functions = append(c.Functions, completionFunction{f.Name, f.Calls, f.Description})
+		switch {
+		case offered(f):
+			c.Functions = append(c.Functions, functionFacts(f))
+		case f.Kind == vocabulary.UndocumentedFunction && f.OwnFile:
+			c.Undocumented = append(c.Undocumented, functionFacts(f))
 		}
 	}
 	at := map[string]int{}
 	for _, a := range p.attributes {
+		if a.Unsure {
+			continue
+		}
 		i, ok := at[a.Name]
 		if !ok {
 			i = len(c.Attributes)
 			at[a.Name] = i
 			c.Attributes = append(c.Attributes, completionAttribute{Name: a.Name})
 		}
-		c.Attributes[i].Uses = append(c.Attributes[i].Uses, attributeUse{a.Functions, a.Description})
+		c.Attributes[i].Uses = append(c.Attributes[i].Uses, attributeUse{
+			Functions:   append([]string{}, a.Functions...), // never null in the JSON
+			Values:      a.Values,
+			Description: withoutLinks(a.Description),
+		})
 	}
 	return c
 }

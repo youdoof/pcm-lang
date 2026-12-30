@@ -8,8 +8,7 @@ import { pageAddresses, readPage, repoDir, textOf } from "./support/site.js";
 // The addresses are fixed: people keep links to them.
 const guides = {
   "tools/pcm-lint/": ["PCM linter guide", "docs/lint.md"],
-  "tools/pcm-lint/install/": ["Install pcm-lint and pcm-fmt", "docs/install.md"],
-  "tools/pcm-lint/grammar/": ["The PCM grammar document", "docs/grammar.md"],
+  "tools/install/": ["Install pcm-lint and pcm-fmt", "docs/install.md"],
   "tools/pcm-fmt/": ["PCM formatter guide", "docs/fmt.md"],
   "tools/vscode/": ["PCM for CALYPSO (unofficial)", "editors/vscode/README.md"],
   "tools/notepadpp/": ["PCM for CALYPSO in Notepad++ (unofficial)", "editors/notepadpp/INSTALL.txt"],
@@ -19,7 +18,7 @@ const readSource = (file) => readFileSync(path.join(repoDir, file), "utf8");
 
 test("each released tool has its guide, titled by its first heading", () => {
   assert.deepEqual(
-    pageAddresses().filter((address) => address.startsWith("tools/")),
+    pageAddresses().filter((address) => /^tools\/./.test(address)),
     Object.keys(guides).sort(),
   );
   for (const [address, [title, file]] of Object.entries(guides)) {
@@ -32,6 +31,16 @@ test("each released tool has its guide, titled by its first heading", () => {
       `${file} starts with its title, not with front matter`,
     );
   }
+});
+
+test("the start page of the tools leads to each guide", () => {
+  const links = [...readPage("tools/").querySelectorAll("main a")].map((link) => link.getAttribute("href"));
+  assert.deepEqual(
+    links.sort(),
+    Object.keys(guides)
+      .map((address) => `/pcm-lang/${address}`)
+      .sort(),
+  );
 });
 
 test("the Notepad++ guide holds the install notes of the zip, word for word but for the version", () => {
@@ -63,7 +72,7 @@ test("the steps and lists of the install notes are lists on the page", () => {
   assert.ok(
     items("what-is-in-the-zip").includes("autoCompletion\\: two optional completion files, with the same names"),
   );
-  assert.ok(items("what-to-expect").includes("Only the documented spelling is coloured: for, not FOR."));
+  assert.ok(items("what-to-expect").includes("Only the documented spelling gets its color: for, not FOR."));
 });
 
 test("every guide, and no other page, says that it follows the development version", () => {
@@ -115,13 +124,15 @@ test("a guide's links to the Reference and to other guides stay on the site", ()
   const linksOf = (address) =>
     [...readPage(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
   assert.ok(linksOf("tools/vscode/").includes("/pcm-lang/tools/pcm-lint/#bare-line-feed-error"));
-  assert.ok(linksOf("tools/pcm-lint/install/").includes("/pcm-lang/tools/notepadpp/"));
-  assert.ok(linksOf("tools/pcm-lint/").includes("/pcm-lang/reference/"));
+  assert.ok(linksOf("tools/install/").includes("/pcm-lang/tools/notepadpp/"));
+  assert.ok(linksOf("tools/pcm-lint/").includes("/pcm-lang/reference/core-syntax/#mistakes-in-a-call"));
+  const blob = "https://github.com/youdoof/pcm-lang/blob/master/";
   const published = [...Object.values(guides).map(([, file]) => file), "docs/reference/"];
+  // The rules in the README, the keywords and the other names are on GitHub alone.
+  const notPages = ["README.md#", "keywords.md", "other-names.md"].map((file) => `docs/reference/${file}`);
+  const startsWithOne = (link, files) => files.some((file) => link.startsWith(blob + file));
   for (const address of pageAddresses()) {
-    const away = linksOf(address).filter((link) =>
-      published.some((file) => link.startsWith(`https://github.com/youdoof/pcm-lang/blob/master/${file}`)),
-    );
+    const away = linksOf(address).filter((link) => startsWithOne(link, published) && !startsWithOne(link, notPages));
     assert.deepEqual(away, [], address);
   }
 });

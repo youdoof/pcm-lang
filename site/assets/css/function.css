@@ -1,10 +1,16 @@
 /* The page of one function. */
-.evidence {
-  margin: -0.5rem 0 1rem;
+.card {
+  border: 1px solid var(--quiet);
+}
+
+.card.risky {
+  border: 2px solid var(--danger);
 }
 
 .calls {
   --code-gap: 0.5rem;
+
+  padding: 0.25rem 0.75rem;
 }
 
 .calls pre {
@@ -14,25 +20,128 @@
 }
 
 .notation {
-  margin-top: 0;
+  margin: 0 0 0.5rem;
   color: var(--quiet);
   font-size: 0.9rem;
 }
 
-.facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr); /* a long word breaks */
-  gap: 0.4rem 1.5rem;
+.card table {
+  display: table; /* its text wraps, so it needs no scrolling */
+  width: 100%;
 }
 
-.facts dt {
-  color: var(--quiet);
+.card :is(th, td) {
+  padding: 0.4rem 0.75rem;
+  border-width: 1px 0 0;
 }
 
-.facts dd {
+.card th {
+  font-weight: 600;
+}
+
+.card .type {
+  font-style: italic;
+}
+
+/* What the function returns, as the total of a sum. */
+.card .returns > * {
+  border-top: 3px double var(--text);
+}
+
+/* On a narrow window the text stands below the name and the type. */
+@media (max-width: 45rem) {
+  .card :is(table, tbody) {
+    display: block;
+  }
+
+  .card tr {
+    display: grid;
+    grid-template-columns: fit-content(60%) 1fr;
+  }
+
+  .card th {
+    overflow-wrap: anywhere;
+  }
+
+  .card tr > td:last-child {
+    grid-column: 1 / -1;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+.evidence {
+  margin: 0 0 1rem;
+}
+
+.card > .evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
   margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
 }
 
-.facts dd p {
-  margin: 0 0 0.6rem;
+.card > .evidence:first-child {
+  border-top: 0;
+}
+
+.card .describes {
+  font-size: inherit;
+}
+
+.examples {
+  margin-top: 1.5rem;
+  padding: 0.75rem 0.5rem;
+  background: var(--panel);
+}
+
+.examples > h2:first-child {
+  margin-top: 0;
+}
+
+.examples > :last-child {
+  margin-bottom: 0;
+}
+
+/* The button stands above the code, which leaves the lines more room. */
+.examples .code-box {
+  flex-direction: column-reverse;
+  background: var(--page);
+}
+
+.examples .code-box > .copy {
+  align-self: end;
+}
+
+.examples pre {
+  padding-inline: 0.75rem;
+}
+
+.examples .code-box > pre {
+  padding-top: 0.25rem;
+}
+
+/* The examples beside the card, and the notes below it. The panel has room for
+   "// Uncomment the line below only if you know what you are doing." */
+@media (min-width: 90rem) {
+  main:has(.with-example) {
+    --main-width: 92rem;
+  }
+
+  .with-example {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(39rem, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.5rem;
+  }
+
+  .examples {
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
+    margin: 0;
+  }
 }

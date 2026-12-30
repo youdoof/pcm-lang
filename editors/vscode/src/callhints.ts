@@ -1,15 +1,24 @@
 import * as vscode from "vscode";
 import { reserved, scanLine, type Token } from "./scan";
-import { vocabulary } from "./vocabulary";
+import { describeValue, vocabulary, type BuiltInFunction } from "./vocabulary";
 
-/** Shows the documented call forms while the cursor is inside the brackets of a function call. */
-export function showCallHints(context: vscode.ExtensionContext): void {
+/** Shows the call forms of the functions while the cursor is inside the brackets of a call. */
+export function showCallHints(
+  context: vscode.ExtensionContext,
+  { functions, undocumented }: Pick<typeof vocabulary, "functions" | "undocumented"> = vocabulary,
+): void {
+  const unofficial = undocumented.map((builtIn) => ({
+    ...builtIn,
+    description: `Not in the manual. ${builtIn.description}`,
+  }));
+  const byName = new Map([...functions, ...unofficial].map((builtIn) => [builtIn.name, builtIn]));
+  const provideSignatureHelp: vscode.SignatureHelpProvider["provideSignatureHelp"] = (...request) =>
+    hintAt(byName, ...request);
   context.subscriptions.push(vscode.languages.registerSignatureHelpProvider("pcm", { provideSignatureHelp }, "(", ","));
 }
 
-const functions = new Map(vocabulary.functions.map((builtIn) => [builtIn.name, builtIn]));
-
-function provideSignatureHelp(
+function hintAt(
+  functions: ReadonlyMap<string, BuiltInFunction>,
   document: vscode.TextDocument,
   position: vscode.Position,
   _token: vscode.CancellationToken,
@@ -20,13 +29,19 @@ function provideSignatureHelp(
   if (!builtIn) {
     return undefined;
   }
-  const forms = builtIn.calls.map((form) => readForm(form, builtIn.name));
+  const forms = builtIn.calls.map((form) => readForm(form, builtIn));
   const filled = forms.map((form) => filledParameters(form, call.count));
 
   const help = new vscode.SignatureHelp();
   help.signatures = forms.map(({ label, parameters }, i) => {
     const signature = new vscode.SignatureInformation(label, new vscode.MarkdownString(builtIn.description));
-    signature.parameters = parameters.map(({ start, end }) => new vscode.ParameterInformation([start, end]));
+    signature.parameters = parameters.map(({ name, start, end }) => {
+      const argument = builtIn.arguments?.find((argument) => argument.name === name);
+      return new vscode.ParameterInformation(
+        [start, end],
+        argument && new vscode.MarkdownString(describeValue(argument)),
+      );
+    });
     // An argument the form has no place for is past its last parameter, so none is bold.
     signature.activeParameter = filled[i]![call.current] ?? parameters.length;
     return signature;
@@ -41,17 +56,17 @@ function provideSignatureHelp(
   return help;
 }
 
-/** A documented call form. */
+/** A call form. */
 interface Form {
   label: string;
   /** The parameters, with their places in the label. */
-  parameters: { start: number; end: number; optional: boolean }[];
+  parameters: { name: string; start: number; end: number; optional: boolean }[];
   /** How many of the last parameters repeat, together. */
   repeated: number;
 }
 
-/** Reads the notation that site/content/reference/functions/_index.md explains. */
-function readForm(label: string, name: string): Form {
+/** Reads the notation that CONTRIBUTING.md explains. */
+function readForm(label: string, { name, repeats = 1 }: BuiltInFunction): Form {
   const first = name.length + 1;
   const parts = Array.from(label.slice(first, label.indexOf(")")).matchAll(/[^, ]+/g), (match) => ({
     text: match[0],
@@ -60,10 +75,13 @@ function readForm(label: string, name: string): Form {
   }));
   const parameters = parts
     .filter((part) => part.text !== "...")
-    .map(({ text, start, end }) => ({ start, end, optional: text.startsWith("[") }));
-  // The field repeats of its function file says that this one repeats two together.
-  const repeated = name === "inquireParameterList" ? 2 : 1;
-  return { label, parameters, repeated: parts.at(-1)?.text === "..." ? repeated : 0 };
+    .map(({ text, start, end }) => ({
+      name: text.replace(/[[\]]/g, ""),
+      start,
+      end,
+      optional: text.startsWith("["),
+    }));
+  return { label, parameters, repeated: parts.at(-1)?.text === "..." ? repeats : 0 };
 }
 
 /**

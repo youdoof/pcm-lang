@@ -1,0 +1,46 @@
+{{- /*
+  The drawing of a groove from above, for the guide on pattern order: the order
+  of its points without the script and with it, side by side. Put it on a line of
+  its own with the angle brackets, once on a page. assets/css/groove.css has its
+  style, and assets/js/groove.js adds the button that plays the orders. The
+  script takes the circles of each half in the order they stand here, so draw
+  them in the order of measuring.
+*/ -}}
+{{- /* From the top left corner of a half: where each side has its points, the first line of points, and the way to the next. */ -}}
+{{- $sides := slice (dict "x" 54 "y" 70) (dict "x" 90 "y" 104) (dict "x" 126 "y" 70) -}}
+{{- $step := 80 -}}
+{{- $three := seq 0 2 -}}
+<figure class="groove">
+<svg viewBox="0 0 360 336" role="img" aria-label="The order of nine points in a groove, without and with the script" aria-describedby="groove-description" data-pagefind-ignore>
+<desc id="groove-description">A groove seen from above, with three positions along it and a left, bottom and right point at each. Without the script the order runs down the whole left side (points 1 to 3), then the bottom (4 to 6), then the right side (7 to 9), which makes three long straight lines. With the script it takes left, bottom and right at the first position (1 to 3), then at the second (4 to 6), then at the third (7 to 9), which makes a small triangle at each position. The bottom points are drawn a little further along the groove so that the triangles show. The moves from one line or triangle to the next are not drawn.</desc>
+{{- range $half := slice
+  (dict "left" 0 "name" "Without the script" "note" "one side at a time" "script" false)
+  (dict "left" 180 "name" "With the script" "note" "one position at a time" "script" true) }}
+<g class="half">
+<text class="name" x="{{ add .left 90 }}" y="18">{{ .name }}</text>
+<rect x="{{ add .left 28 }}" y="34" width="124" height="274"/>
+<path class="wall" d="M{{ add .left 28 }} 34V308M{{ add .left 152 }} 34V308"/>
+{{- /* Three lines of three points: a line is one side, or with the script one position. */}}
+{{- range $line := $three }}
+{{- $points := slice }}
+{{- range $three }}
+  {{- $side := index $sides (cond $half.script . $line) }}
+  {{- $position := cond $half.script $line . }}
+  {{- $points = $points | append (dict "x" (add $half.left $side.x) "y" (add $side.y (mul $step $position)) "number" (add (mul $line 3) . 1)) }}
+{{- end }}
+<polyline{{ if $half.script }} class="triangle"{{ end }} points="{{ range $points }}{{ .x }},{{ .y }} {{ end }}"/>
+{{- range $i, $point := $points }}
+<circle cx="{{ .x }}" cy="{{ .y }}" r="4.5"/>
+{{- if $half.script }}
+<text x="{{ .x }}" y="{{ add .y (cond (eq $i 1) 23 -13) }}">{{ .number }}</text>
+{{- else }}
+<text x="{{ add .x 17 }}" y="{{ add .y 5 }}">{{ .number }}</text>
+{{- end }}
+{{- end }}
+{{- end }}
+<text class="note" x="{{ add .left 90 }}" y="328">{{ .note }}</text>
+</g>
+{{- end }}
+</svg>
+<figcaption>The groove from above. The numbers are the measuring order, not the names of the features. The bottom points are drawn a little further along the groove so that the path shows. The moves from one line or triangle to the next are not drawn.</figcaption>
+</figure>

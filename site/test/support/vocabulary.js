@@ -9,8 +9,8 @@ const linesOf = (file) => readFileSync(path.join(reference, file), "utf8").split
 
 /**
  * Returns the names of docs/reference/functions/, one row for each file: "Name",
- * "group", "Description", "Notes" and "Evidence status" as in other-names.md,
- * "labels", the evidence labels, and "ownPage".
+ * "group" and "Description" as in other-names.md, "task", "labels", the evidence
+ * labels, "warns", whether it has a warning, and "ownPage".
  */
 function functionFiles() {
   return readdirSync(path.join(reference, "functions")).map((file) => {
@@ -22,14 +22,13 @@ function functionFiles() {
         fields[field] = value.startsWith('"') ? JSON.parse(value) : value;
       }
     }
-    const labels = fields.labels.replace(/^\[|\]$/g, "").split(", ");
     return {
       Name: fields.name,
       group: fields.group,
+      task: fields.task,
+      warns: fields.warning !== undefined,
       Description: fields.description,
-      Notes: fields.old_notes ?? "—",
-      "Evidence status": labels.includes("Observed in CALYPSO") ? "Observed in CALYPSO" : "Documented",
-      labels,
+      labels: fields.labels.replace(/^\[|\]$/g, "").split(", "),
       ownPage: true,
     };
   });
@@ -39,23 +38,23 @@ function functionFiles() {
 function otherNames() {
   const rows = [];
   let columns;
+  let section;
   for (const line of linesOf("other-names.md")) {
     if (!line.startsWith("|")) {
       columns = undefined;
+      section = line.match(/^## (.*)/)?.[1] ?? section;
       continue;
     }
     const cells = line.replace(/^\| | \|$/g, "").split(" | ");
     if (!columns) {
       columns = cells;
     } else if (!cells[0].startsWith("---")) {
-      const { Group, ...row } = Object.fromEntries(columns.map((column, i) => [column, cells[i]]));
-      const status = row["Evidence status"] ?? "—";
+      const row = Object.fromEntries(columns.map((column, i) => [column, cells[i]]));
       rows.push({
         ...row,
-        group: Group,
+        group: section,
         Name: row.Name.replaceAll("`", ""),
-        "Evidence status": status.replace("—", "Neither label"),
-        labels: status === "—" ? [] : [status],
+        labels: [row["Evidence status"] ?? "Not tested"],
         ownPage: false,
       });
     }
@@ -64,28 +63,65 @@ function otherNames() {
 }
 
 /**
- * Returns a row for every name, in the order of the list on the site: the groups
- * as in function-groups.md, and the names of each from A to Z, capitals first. The
- * DMIS preprocessor's names keep the order of other-names.md.
+ * Returns a row for every name: the groups as in function-groups.md, and the names
+ * of each from A to Z, capitals first. The names that are in no group follow, in the sections and the order of
+ * other-names.md.
  */
 export function vocabularyRows() {
   const rows = [...functionFiles(), ...otherNames()];
-  return groupTexts().flatMap(([group]) => {
-    const names = rows.filter((row) => row.group === group);
-    return group === "DMIS Preprocessor" ? names : names.sort((a, b) => (a.Name < b.Name ? -1 : 1));
-  });
+  const groups = groupTexts().map(([group]) => group);
+  const inGroups = groups.flatMap((group) =>
+    rows.filter((row) => row.group === group).sort((a, b) => (a.Name < b.Name ? -1 : 1)),
+  );
+  return [...inGroups, ...rows.filter((row) => !groups.includes(row.group))];
 }
 
 /**
  * Returns the text of each group in docs/reference/function-groups.md, in page
- * order: [group, text]. A group without names is one with smaller groups.
+ * order and without its tasks: [group, text].
  */
 export function groupTexts() {
   const [, ...groups] = linesOf("function-groups.md").join("\n").split(/^##+ /m);
   return groups.map((group) => {
     const [heading, ...lines] = group.split("\n");
-    return [heading, plainText(lines.join("\n"))];
+    return [
+      heading,
+      plainText(
+        lines
+          .filter((line) => !line.startsWith("- "))
+          .join("\n")
+          .replace(/^> /gm, ""),
+      ),
+    ];
   });
+}
+
+/**
+ * Returns the groups in docs/reference/function-groups.md, in page order, each
+ * with its tasks in their order: { group, tasks: [{ task, functions }] }. The
+ * functions of a task are names, from A to Z, capitals first.
+ */
+export function groupTasks() {
+  const files = functionFiles();
+  const [, ...groups] = linesOf("function-groups.md").join("\n").split(/^##+ /m);
+  return groups.map((text) => {
+    const [group, ...lines] = text.split("\n");
+    const tasks = lines.filter((line) => line.startsWith("- ")).map((line) => line.slice(2).trim());
+    const functionsOf = (task) =>
+      files
+        .filter((row) => row.group === group && row.task === task)
+        .map((row) => row.Name)
+        .sort();
+    return { group, tasks: tasks.map((task) => ({ task, functions: functionsOf(task) })) };
+  });
+}
+
+/** Returns the address of a group's overview. */
+export function groupAddress(group) {
+  return `/pcm-lang/reference/functions/${group
+    .toLowerCase()
+    .match(/[a-z0-9]+/g)
+    .join("-")}/`;
 }
 
 /**
@@ -104,17 +140,21 @@ export function groupsIntro() {
 
 /** Returns what a reader sees of a piece of Markdown from these files. */
 export function plainText(markdown) {
-  return markdown
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/<\/?sub>|`/g, "")
-    .replace(/\*\*(.*?):?\*\*/g, "$1") // the badge of a label drops its colon
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    markdown
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/`/g, "")
+      // The badge of a label drops its colon.
+      .replace(/\*\*(.*?)\*\*/g, (_, bold) => (bold === "Warning:" ? bold : bold.replace(/:$/, "")))
+      .replace(/\*([^*]+)\*/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 /** Whether the row's name is no function: an operator word, or a block name such as for_next. Keywords and Control flow describe these. */
 export function isStatementWord(row) {
-  return ["and", "or", "not"].includes(row.Name) || row.group === "Conditions / Loops";
+  return ["Word operators", "Block names"].includes(row.group);
 }
 
 /** Whether a name has a page of its own: a function with a file. */

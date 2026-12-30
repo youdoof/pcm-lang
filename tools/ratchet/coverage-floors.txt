@@ -2,6 +2,8 @@
 # Raise a number as coverage grows. `make ratchet` fails when one is lowered.
 internal/format 100
 internal/lint 99.7
+internal/markdown 100
+internal/sitepages 93.3
 internal/source 68.3
 internal/syntax 95.8
-internal/vocabulary 96.8
+internal/vocabulary 98.7

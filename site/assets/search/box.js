@@ -5,8 +5,9 @@ import { ranking, shown } from "./settings.js";
  * What the box uses of Pagefind, which comes from the built site and so brings
  * no types.
  * @typedef {{ title: string, url: string, anchor?: { element: string }, locations: number[] }} Section
- * @typedef {{ url: string, excerpt: string, meta: { title: string }, sub_results: Section[] }} Page
- * @typedef {{ search(text: string): Promise<{ results: { data(): Promise<Page> }[] }> }} Pagefind
+ * @typedef {{ url: string, excerpt: string, meta: { title: string, undocumented?: string }, sub_results: Section[] }} Page
+ * @typedef {{ id: string, data(): Promise<Page> }} Result
+ * @typedef {{ search(text: string | null, options?: { filters: { first: string } }): Promise<{ results: Result[] }> }} Pagefind
  */
 
 /**
@@ -18,6 +19,24 @@ export async function loadPagefind(site) {
   const pagefind = await import(`${site}pagefind/pagefind.js`);
   await pagefind.options({ baseUrl: site, ranking });
   return pagefind;
+}
+
+/**
+ * Returns what Pagefind finds, the best first. When the text is the name of a
+ * function, a call copied from a script, or words of data/search.toml, their page
+ * comes first whatever the pages say: layouts/baseof.html gives them to the index.
+ * @param {Pagefind} pagefind
+ * @param {string} text
+ */
+export async function search(pagefind, text) {
+  const name = text.replace(/\(.*/s, "").trim().toLowerCase();
+  const { results } = await pagefind.search(text);
+  const filters = { first: name };
+  let { results: named } = await pagefind.search(name, { filters });
+  if (!named.length) {
+    ({ results: named } = await pagefind.search(null, { filters })); // a page without these words
+  }
+  return [...named, ...results.filter(({ id }) => named.every((own) => own.id !== id))];
 }
 
 /**
@@ -45,7 +64,7 @@ export function searchBox(form, { load, go }) {
 
   /** Searches for what stands in the input, and lists it. Returns the first address. @param {number} delay */
   async function update(delay) {
-    const search = ++latest;
+    const number = ++latest;
     const text = input.value.trim();
     if (!text) {
       list.replaceChildren();
@@ -54,20 +73,20 @@ export function searchBox(form, { load, go }) {
       return undefined;
     }
     await new Promise((resolve) => setTimeout(resolve, delay));
-    if (search !== latest) {
+    if (number !== latest) {
       return undefined;
     }
     let count = 0;
     let pages;
     try {
       loading ??= load();
-      const { results } = await (await loading).search(text);
+      const results = await search(await loading, text);
       count = results.length;
       pages = await Promise.all(results.slice(0, shown.pages).map((result) => result.data()));
     } catch {
       loading = undefined;
     }
-    if (search !== latest) {
+    if (number !== latest) {
       return undefined;
     }
     list.replaceChildren(...(pages ?? []).map(entry));
@@ -87,7 +106,7 @@ export function searchBox(form, { load, go }) {
     const item = document.createElement("li");
     const excerpt = document.createElement("p");
     excerpt.innerHTML = page.excerpt; // Pagefind escapes it and marks the words found
-    item.append(link(page.meta.title, page.url), excerpt);
+    item.append(link(titleOf(page), page.url), excerpt);
     const sections = sectionsOf(page);
     if (sections.length) {
       const links = document.createElement("ul");
@@ -155,6 +174,11 @@ export function searchBox(form, { load, go }) {
   });
 
   return { settled: () => current };
+}
+
+/** Returns the title of a page as the results show it. layouts/baseof.html marks the undocumented functions. @param {Page} page */
+export function titleOf(page) {
+  return page.meta.title + (page.meta.undocumented ? " (undocumented)" : "");
 }
 
 /** @param {number} count */

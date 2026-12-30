@@ -36,16 +36,14 @@ target = "layouts"
 source = "assets"
 target = "assets"
 
-# The Reference. Its README is the page of the folder. The list of all functions
-# is content/reference/functions/_index.md, and shows what function-groups.md and
-# other-names.md hold.
+# The pages about the language. Their start page is content/reference/_index.md.
+# The Functions page is content/reference/functions/_index.md. The overviews of the
+# groups show what function-groups.md holds, and the undocumented functions of
+# other-names.md. The README and keywords.md are on GitHub alone.
 [[module.mounts]]
 source = "../docs/reference"
 target = "content/reference"
-files = ["! README.md", "! function-groups.md", "! other-names.md", "! functions/**"]
-[[module.mounts]]
-source = "../docs/reference/README.md"
-target = "content/reference/_index.md"
+files = ["! README.md", "! keywords.md", "! function-groups.md", "! other-names.md", "! functions/**"]
 
 # The function files. They are no pages of their own:
 # content/reference/functions/_content.gotmpl puts the text of each into its
@@ -58,13 +56,10 @@ target = "assets/functions"
 # content/tools/_content.gotmpl turns them into a page.
 [[module.mounts]]
 source = "../docs/lint.md"
-target = "content/tools/pcm-lint/_index.md"
+target = "content/tools/pcm-lint.md"
 [[module.mounts]]
 source = "../docs/install.md"
-target = "content/tools/pcm-lint/install.md"
-[[module.mounts]]
-source = "../docs/grammar.md"
-target = "content/tools/pcm-lint/grammar.md"
+target = "content/tools/install.md"
 [[module.mounts]]
 source = "../docs/fmt.md"
 target = "content/tools/pcm-fmt.md"
@@ -77,12 +72,3 @@ target = "content/tools/pygments.md"
 [[module.mounts]]
 source = "../editors/notepadpp/INSTALL.txt"
 target = "assets/notepadpp/INSTALL.txt"
-
-# The examples. Each .para file is published beside the page of its companion.
-[[module.mounts]]
-source = "../examples"
-target = "content/examples"
-files = ["! README.md"]
-[[module.mounts]]
-source = "../examples/README.md"
-target = "content/examples/_index.md"

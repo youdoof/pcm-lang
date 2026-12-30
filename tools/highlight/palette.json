@@ -1,5 +1,5 @@
 {
-  "about": "Colours for PCM code, based on those of the CALYPSO PCM editor. This is not an official ZEISS product.",
+  "about": "Colors for PCM code, based on those of the CALYPSO PCM editor. This is not an official ZEISS product.",
   "background": { "light": "#FFFFFF", "dark": "#1E1E1E" },
   "classes": {
     "plain": { "light": "#000000", "dark": "#D4D4D4" },

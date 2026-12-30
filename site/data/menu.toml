@@ -1,6 +1,8 @@
-# The menu of every page, in order. "page" is an address on the site. An entry
-# shows only when the site holds its page, so the entries of pages still to come
-# are here too. An entry without a page is a group, and shows with its entries.
+# The side list of every page, in order. "page" is an address on the site, and an
+# address without a page fails the build. An entry with "list = true" has an entry
+# for each page below its own, in the order of their "weight", so a page that is
+# taken off the site leaves the list too. The one with "groups = true" has the
+# groups of functions, with their tasks, from functions.json.
 # test/menu.test.js fails for a page that no entry names.
 [[entries]]
 name = "Home"
@@ -11,31 +13,32 @@ name = "Getting started"
 page = "/getting-started"
 
 [[entries]]
-name = "PCM Reference"
+name = "How-to guides"
+page = "/guides"
+list = true
+
+[[entries]]
+name = "PCM language"
 page = "/reference"
 entries = [
   { name = "Core syntax", page = "/reference/core-syntax" },
+  { name = "Where code goes and when it runs", page = "/reference/where-code-goes" },
   { name = "Parameters", page = "/reference/parameters" },
-  { name = "Expressions", page = "/reference/expressions" },
   { name = "Control flow", page = "/reference/control-flow" },
-  { name = "Keywords", page = "/reference/keywords" },
-  { name = "Functions", page = "/reference/functions" },
   { name = "Attributes", page = "/reference/attributes" },
-  { name = "Scripts and measurement plans", page = "/reference/measurement-plan-context" },
-  { name = "PCM files", page = "/reference/pcm-files" },
 ]
 
 [[entries]]
-name = "Examples"
-page = "/examples"
+name = "Functions"
+page = "/reference/functions"
+groups = true
 
 [[entries]]
 name = "Tools"
+page = "/tools"
 entries = [
-  { name = "pcm-lint", page = "/tools/pcm-lint", entries = [
-    { name = "Install", page = "/tools/pcm-lint/install" },
-    { name = "Grammar", page = "/tools/pcm-lint/grammar" },
-  ] },
+  { name = "Install", page = "/tools/install" },
+  { name = "pcm-lint", page = "/tools/pcm-lint" },
   { name = "pcm-fmt", page = "/tools/pcm-fmt" },
   { name = "VS Code", page = "/tools/vscode" },
   { name = "Notepad++", page = "/tools/notepadpp" },

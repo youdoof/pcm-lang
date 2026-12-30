@@ -1,11 +1,18 @@
 ---
 name: actCalypsoWindowName
 group: System Access
-description: "Window name that CALYPSO has in Windows."
+task: CALYPSO itself
+description: Gives you the name that the CALYPSO window has in Windows.
 calls:
   - actCalypsoWindowName()
+returns:
+  type: unknown
+  text: The name of the CALYPSO window.
 labels: [Documented]
 manual: p. 1-119
-old_notes: "The manual’s syntax line has no parentheses (p. 1-119). This page adds them, as for every other call."
-old_citation: "“PCM functions: System Commands” (p. 1-119)"
 ---
+
+## Notes
+
+- **Documented:** Another program, such as HOLOS, can use the name to minimize the window, for example.
+- **Not verified:** Whether you write it with `()`, and which type the name has. The manual’s syntax line has no parentheses, and its text gives no type.

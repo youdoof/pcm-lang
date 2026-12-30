@@ -1,7 +1,15 @@
-{{- /* The contents list of a page: its headings of level 2 and 3. A page without them has no list. */ -}}
-{{- if in .TableOfContents "<li>" }}
-<nav class="contents" id="page-contents" popover aria-labelledby="contents-title">
-<p id="contents-title">On this page</p>
+{{- /*
+  The contents list of a long page: its headings of level 2 and 3. A page with
+  fewer than two has no list, and neither has the page of a function. On a narrow
+  window it stands above the text and opens with a click. frame.css shows it open
+  beside the text on a wide one.
+*/ -}}
+{{- if and (ne .Type "function") (gt (strings.Count "<a " .TableOfContents) 1) }}
+<nav class="contents" tabindex="-1" aria-label="On this page">
+<p class="contents-title" aria-hidden="true">On this page</p>
+<details>
+<summary>On this page</summary>
 {{ replaceRE `</?nav[^>]*>` "" .TableOfContents | safeHTML }}
+</details>
 </nav>
 {{- end }}

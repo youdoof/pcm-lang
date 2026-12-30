@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-// docs is a made-up docs folder that passes with every exemption gone, by the
+// docs is a made-up docs folder that passes with every check on, by the
 // path of each file in it. deleteFile is a function that needs a warning.
 var docs = map[string]string{
 	"reference/function-groups.md": `# Function groups
@@ -24,31 +24,31 @@ Text about files.
 - Remove files
 - Read files
 
-## Operators
+## Undocumented functions
 
-## DMIS
+## CAD
 `,
 	"reference/other-names.md": `# Names without a page
 
 ## Undocumented functions
 
-| Name | Group | Description | Evidence status | Notes |
-| --- | --- | --- | --- | --- |
-| ` + "`cutFile`" + ` | Files | Cuts. | Observed in CALYPSO | It ran. |
-| ` + "`zipFile`" + ` | Files | — | — | — |
+| Name | Description | Evidence status | Notes |
+| --- | --- | --- | --- |
+| ` + "`cutFile`" + ` | Cuts. | Observed in CALYPSO | It ran. |
+| ` + "`zipFile`" + ` | — | Not tested | — |
 
 ## DMIS names
 
-| Name | Group | Callable | Notes |
-| --- | --- | --- | --- |
-| ` + "`error`" + ` | DMIS | DMIS preprocessor only | — |
-| ` + "`P1`" + ` | DMIS | DMIS preprocessor only | — |
+| Name | Callable | Notes |
+| --- | --- | --- |
+| ` + "`error`" + ` | DMIS preprocessor only | — |
+| ` + "`P1`" + ` | DMIS preprocessor only | — |
 
 ## Word operators
 
-| Name | Group | Evidence status | Callable | Notes |
-| --- | --- | --- | --- | --- |
-| ` + "`and`" + ` | Operators | Observed in CALYPSO | no | — |
+| Name | Evidence status | Callable | Notes |
+| --- | --- | --- | --- |
+| ` + "`and`" + ` | Observed in CALYPSO | no | — |
 `,
 	"reference/functions/deleteFile.md": `---
 name: deleteFile
@@ -139,10 +139,10 @@ func writeDocs(t *testing.T, changes ...change) string {
 
 // readError returns the error of reading docs, with slash paths from the docs
 // folder.
-func readError(t *testing.T, exemptions Exemptions, changes ...change) string {
+func readError(t *testing.T, changes ...change) string {
 	t.Helper()
 	root := writeDocs(t, changes...)
-	_, err := ReadFunctionSet(root, docsKeywords, docsWarned, exemptions)
+	_, err := ReadFunctionSet(root, docsKeywords, docsWarned)
 	if err == nil {
 		return ""
 	}
@@ -150,7 +150,7 @@ func readError(t *testing.T, exemptions Exemptions, changes ...change) string {
 }
 
 func TestReadFunctionSet(t *testing.T) {
-	set, err := ReadFunctionSet(writeDocs(t), docsKeywords, docsWarned, nil)
+	set, err := ReadFunctionSet(writeDocs(t), docsKeywords, docsWarned)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +167,7 @@ func TestReadFunctionSet(t *testing.T) {
 	for _, tt := range []struct{ got, want []string }{
 		{files, []string{"deleteFile", "readFile"}},
 		{others, []string{"cutFile", "zipFile", "error", "P1", "and"}},
-		{groups, []string{"Files", "Operators", "DMIS"}},
+		{groups, []string{"Files", "Undocumented functions", "CAD"}},
 	} {
 		if !slices.Equal(tt.got, tt.want) {
 			t.Errorf("got %q, want %q", tt.got, tt.want)
@@ -193,11 +193,12 @@ func TestReadFunctionSetRejects(t *testing.T) {
 		want    string
 	}{
 		{"an unknown group", []change{{read, "group: Files", "group: Foo"}}, read + `: line 3: function-groups.md has no group "Foo"`},
-		{"an unknown group of another name", []change{{others, "| `zipFile` | Files", "| `zipFile` | Foo"}}, others + `: line 8: function-groups.md has no group "Foo"`},
+		{"an undocumented function in a group of the manual's functions", []change{{read, "labels: [Observed in CALYPSO, Documented]\nmanual: p. 1-72", "labels: [Observed in CALYPSO]"}}, read + `: line 3: the manual does not document "readFile", so its group is "Undocumented functions"`},
+		{"a documented function in the group of the others", []change{{read, "group: Files", "group: Undocumented functions"}}, read + `: line 3: the manual documents "readFile", so its group is not "Undocumented functions"`},
 		{"an unknown task", []change{{read, "task: Read files", "task: Foo"}}, read + `: line 4: the group "Files" has no task "Foo" in function-groups.md`},
-		{"a task of another group", []change{{groups, "## DMIS\n", "## DMIS\n\n- Foo\n"}, {read, "task: Read files", "task: Foo"}}, read + `: line 4: the group "Files" has no task "Foo" in function-groups.md`},
+		{"a task of another group", []change{{groups, "## CAD\n", "## CAD\n\n- Foo\n"}, {read, "task: Read files", "task: Foo"}}, read + `: line 4: the group "Files" has no task "Foo" in function-groups.md`},
 		{"a task without functions", []change{{groups, "- Read files", "- Read files\n- Copy files"}}, groups + `: line 9: no function has the task "Copy files" of the group "Files"`},
-		{"a task that only another group uses", []change{{groups, "## DMIS\n", "## DMIS\n\n- Read files\n"}}, groups + `: line 14: no function has the task "Read files" of the group "DMIS"`},
+		{"a task that only another group uses", []change{{groups, "## CAD\n", "## CAD\n\n- Read files\n"}}, groups + `: line 14: no function has the task "Read files" of the group "CAD"`},
 
 		{"a function that is also an other name", []change{{others, "`zipFile`", "`readFile`"}}, others + `: line 8: "readFile" has a file of its own, readFile.md, so it cannot stand here too`},
 		{"an other name given twice", []change{{others, "`P1`", "`zipFile`"}}, others + `: line 15: "zipFile" is there twice, first on line 8`},
@@ -219,7 +220,7 @@ func TestReadFunctionSetRejects(t *testing.T) {
 		{"a folder", []change{{"reference/functions/foo.md/bar.md", "", "foo"}}, "reference/functions/foo.md: want <function>.md"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := readError(t, nil, tt.changes...); got != tt.want {
+			if got := readError(t, tt.changes...); got != tt.want {
 				t.Errorf("err = %s\nwant  %s", got, tt.want)
 			}
 		})
@@ -266,7 +267,7 @@ func TestExampleCalls(t *testing.T) {
 			}
 			for _, lineEnd := range []string{"\n", "\r\n"} {
 				content := strings.ReplaceAll(block+strings.Join(tt.body, "\n")+"\n", "\n", lineEnd)
-				if got := readError(t, nil, change{remove, "", content}); got != want {
+				if got := readError(t, change{remove, "", content}); got != want {
 					t.Errorf("with %q: err = %s\nwant %s", lineEnd, got, want)
 				}
 			}
@@ -276,7 +277,7 @@ func TestExampleCalls(t *testing.T) {
 
 func TestReadFunctionSetMissingFiles(t *testing.T) {
 	for _, file := range []string{"reference/function-groups.md", "reference/other-names.md"} {
-		_, err := ReadFunctionSet(writeDocs(t, change{file: file}), docsKeywords, docsWarned, nil)
+		_, err := ReadFunctionSet(writeDocs(t, change{file: file}), docsKeywords, docsWarned)
 		if !os.IsNotExist(err) {
 			t.Errorf("without %s: err = %v", file, err)
 		}
@@ -285,67 +286,40 @@ func TestReadFunctionSetMissingFiles(t *testing.T) {
 	if err := os.RemoveAll(filepath.Join(root, "reference", "functions")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ReadFunctionSet(root, docsKeywords, docsWarned, nil); !os.IsNotExist(err) {
+	if _, err := ReadFunctionSet(root, docsKeywords, docsWarned); !os.IsNotExist(err) {
 		t.Errorf("without function files: err = %v, want %v", err, fs.ErrNotExist)
 	}
 }
 
-// Each check that is off until the rewrite ends works when it is on: for all
-// files, or for one.
-func TestExemptions(t *testing.T) {
+// A page needs every fact of its card, and nothing from the old table of functions
+// may come back.
+func TestIncompleteFiles(t *testing.T) {
 	const (
+		foo    = "reference/functions/foo.md"
 		remove = "reference/functions/deleteFile.md"
 		read   = "reference/functions/readFile.md"
 	)
-	tests := []struct {
-		exemption Exemption
-		name      string
-		change    change
-		function  string
-		want      string
+	const known = "; want one of name, group, task, description, calls, arguments, repeats, returns, labels, manual, warning"
+	for _, tt := range []struct {
+		name   string
+		change change
+		want   string
 	}{
-		{MissingTypes, "an argument's type", change{remove, "    type: String\n", ""}, "deleteFile", remove + `: line 9: the argument "fileName" has no type`},
-		{MissingTypes, "the type of the result", change{read, "  type: String\n", ""}, "readFile", read + ": line 8: returns has no type"},
-		{MissingTexts, "an argument's text", change{remove, "    text: The file.\n", ""}, "deleteFile", remove + `: line 9: the argument "fileName" has no text`},
-		{MissingTask, "a task", change{read, "task: Read files", "description: Reads."}, "readFile", read + ": line 2: the field task is missing"},
-		{MissingWarning, "a warning", change{remove, "warning: This deletes a file for good.\n", ""}, "deleteFile", remove + ": line 2: \"deleteFile\" needs a warning"},
-		{MissingEvidence, "an evidence file", change{file: "evidence/functions/readFile.md"}, "readFile", read + ": line 11: the label Observed in CALYPSO needs the evidence file docs/evidence/functions/readFile.md"},
-		{OldNotes, "old notes", change{read, "manual: p. 1-72", "manual: p. 1-72\nold_notes: Foo."}, "readFile", read + ": line 13: old_notes is allowed only until the page is rewritten"},
-		{OldCitation, "an old citation", change{read, "manual: p. 1-72", "manual: p. 1-72\nold_citation: “Foo” (p. 1-72)"}, "readFile", read + ": line 13: old_citation is allowed only until the page is rewritten"},
-	}
-	seen := map[Exemption]bool{}
-	for _, tt := range tests {
-		seen[tt.exemption] = true
+		{"no card", change{foo, "", "---\nname: foo\ngroup: Undocumented functions\ntask: Foo\n---\n"}, foo + ": line 5: the field description is missing"},
+		{"no task", change{read, "task: Read files\n", ""}, read + ": line 12: the field task is missing"},
+		{"an argument without a type", change{remove, "    type: String\n", ""}, remove + `: line 9: the argument "fileName" has no type`},
+		{"a result without a type", change{read, "  type: String\n", ""}, read + ": line 8: returns has no type"},
+		{"an argument without a text", change{remove, "    text: The file.\n", ""}, remove + `: line 9: the argument "fileName" has no text`},
+		{"no warning", change{remove, "warning: This deletes a file for good.\n", ""}, remove + ": line 2: \"deleteFile\" needs a warning"},
+		{"no evidence file", change{file: "evidence/functions/readFile.md"}, read + ": line 11: the label Observed in CALYPSO needs the evidence file docs/evidence/functions/readFile.md"},
+		{"old notes", change{read, "manual: p. 1-72", "manual: p. 1-72\nold_notes: Foo."}, read + `: line 13: unknown field "old_notes"` + known},
+		{"an old citation", change{read, "manual: p. 1-72", "manual: p. 1-72\nold_citation: “Foo” (p. 1-72)"}, read + `: line 13: unknown field "old_citation"` + known},
+	} {
 		t.Run(tt.name, func(t *testing.T) {
-			changes := []change{tt.change}
-			if tt.exemption == MissingTask {
-				// The second description goes, and so does the task without functions.
-				changes = append(changes, change{read, "\ndescription: Reads a file.", ""}, change{"reference/function-groups.md", "- Read files\n", ""})
-			}
-			if got := readError(t, nil, changes...); got != tt.want {
-				t.Errorf("on for all files: err = %s\nwant %s", got, tt.want)
-			}
-			if got := readError(t, Exemptions{tt.exemption: {tt.function}}, changes...); got != tt.want {
-				t.Errorf("on for this file: err = %s\nwant %s", got, tt.want)
-			}
-			other := "readFile"
-			if tt.function == other {
-				other = "deleteFile"
-			}
-			for _, off := range []Exemptions{{tt.exemption: nil}, {tt.exemption: {other}}} {
-				if got := readError(t, off, changes...); got != "" {
-					t.Errorf("off for this file: err = %s", got)
-				}
+			if got := readError(t, tt.change); got != tt.want {
+				t.Errorf("err = %s\nwant  %s", got, tt.want)
 			}
 		})
-	}
-	for exemption := range UntilTheRewriteEnds {
-		if !seen[exemption] {
-			t.Errorf("no test switches on the check behind %q", exemption)
-		}
-	}
-	if got, want := readError(t, Exemptions{MissingTask: {"foo"}}), `the exemption "missing task" names "foo", which has no function file`; got != want {
-		t.Errorf("err = %s, want %s", got, want)
 	}
 }
 
@@ -353,10 +327,10 @@ func TestExemptions(t *testing.T) {
 // without it. A name without a page is no mistake: it gets its page later.
 func TestReadFunctionSetWarned(t *testing.T) {
 	root := writeDocs(t)
-	if _, err := ReadFunctionSet(root, docsKeywords, []string{"deleteFile", "zipFile"}, nil); err != nil {
+	if _, err := ReadFunctionSet(root, docsKeywords, []string{"deleteFile", "zipFile"}); err != nil {
 		t.Error(err)
 	}
-	_, err := ReadFunctionSet(root, docsKeywords, []string{"deleteFile", "zipfile"}, nil)
+	_, err := ReadFunctionSet(root, docsKeywords, []string{"deleteFile", "zipfile"})
 	if want := `the list of functions with a warning names "zipfile", which has no function file and is not in other-names.md`; err == nil || err.Error() != want {
 		t.Errorf("err = %v\nwant  %s", err, want)
 	}
@@ -364,27 +338,32 @@ func TestReadFunctionSetWarned(t *testing.T) {
 
 // Functions gives the generator the names in the order of the groups. Within a
 // group the functions with a file stand in their place by name, and the other
-// names keep the order of their page.
+// names keep the order of their page. The names that are no undocumented
+// functions come last, under the headings of their page.
 func TestFunctionSetFunctions(t *testing.T) {
 	root := writeDocs(t,
-		change{"reference/functions/deleteFile.md", "manual: p. 1-71", "manual: p. 1-71\nold_notes: A note.\nold_citation: “Files” (p. 1-71)"},
-		change{"reference/functions/moveFile.md", "", strings.NewReplacer("readFile", "moveFile", "manual: p. 1-72\n", "", "[Observed in CALYPSO, Documented]", "[Known from use]").Replace(docs["reference/functions/readFile.md"])})
-	set, err := ReadFunctionSet(root, docsKeywords, docsWarned, UntilTheRewriteEnds)
+		change{"reference/functions/moveFile.md", "", strings.NewReplacer("readFile", "moveFile", "manual: p. 1-72\n", "", "group: Files\ntask: Read files", "group: Undocumented functions\ntask: Foo",
+			"[Observed in CALYPSO, Documented]", "[Known from use]").Replace(docs["reference/functions/readFile.md"])},
+		change{"reference/function-groups.md", "## Undocumented functions\n", "## Undocumented functions\n\n- Foo\n"})
+	set, err := ReadFunctionSet(root, docsKeywords, docsWarned)
 	if err != nil {
 		t.Fatal(err)
 	}
+	const undocumented = "Undocumented functions"
 	want := []Function{
-		{Group: "Files", Name: "cutFile", Kind: UndocumentedFunction, Description: "Cuts.", Status: Observed, Notes: "It ran."},
-		{Group: "Files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
-			Citation: "“Files” (p. 1-71)", Status: Documented, Notes: "A note.", OwnFile: true},
-		{Group: "Files", Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
-			Status: NeitherLabel, OwnFile: true},
-		{Group: "Files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
-			Citation: "p. 1-72", Status: Observed, OwnFile: true},
-		{Group: "Files", Name: "zipFile", Kind: UndocumentedFunction, Status: NeitherLabel},
-		{Group: "Operators", Name: "and", Kind: WordOperator, Status: Observed, Outside: true},
-		{Group: "DMIS", Name: "error", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
-		{Group: "DMIS", Name: "P1", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},
+		{Group: "Files", Task: "Remove files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
+			Arguments: []FunctionValue{{Name: "fileName", Type: "String", Text: "The file."}}, Labels: []Label{Documented}, Manual: "p. 1-71",
+			Warning: "This deletes a file for good.", OwnFile: true},
+		{Group: "Files", Task: "Read files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
+			Returns: &FunctionValue{Type: "String", Text: "What the file holds."}, Labels: []Label{Observed, Documented}, Manual: "p. 1-72",
+			Evidence: "evidence/functions/readFile.md", OwnFile: true},
+		{Group: undocumented, Name: "cutFile", Kind: UndocumentedFunction, Description: "Cuts."},
+		{Group: undocumented, Task: "Foo", Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
+			Returns: &FunctionValue{Type: "String", Text: "What the file holds."}, Labels: []Label{KnownFromUse}, OwnFile: true},
+		{Group: undocumented, Name: "zipFile", Kind: UndocumentedFunction},
+		{Group: "DMIS names", Name: "error", Kind: PreprocessorName, Outside: true},
+		{Group: "DMIS names", Name: "P1", Kind: PreprocessorName, Outside: true},
+		{Group: "Word operators", Name: "and", Kind: WordOperator, Outside: true},
 	}
 	if got := set.Functions(); !reflect.DeepEqual(got, want) {
 		t.Errorf("Functions = %+v\nwant %+v", got, want)

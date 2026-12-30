@@ -26,19 +26,59 @@ func renderedCompletion(t *testing.T, p pages) completion {
 // function.
 func TestCompletionOffersTheDocumentedFunctions(t *testing.T) {
 	functions := []vocabulary.Function{
-		{Name: "and", Kind: vocabulary.WordOperator, Status: vocabulary.Observed},
-		{Name: "for_next", Kind: vocabulary.BlockName, Status: vocabulary.Documented},
-		{Name: "goHome", Kind: vocabulary.BuiltInFunction, Status: vocabulary.NeitherLabel},
-		{Name: "measure", Kind: vocabulary.BuiltInFunction, Status: vocabulary.Documented, OwnFile: true,
+		{Name: "and", Kind: vocabulary.WordOperator},
+		{Name: "for_next", Kind: vocabulary.BlockName},
+		{Name: "goHome", Kind: vocabulary.BuiltInFunction},
+		{Name: "measure", Kind: vocabulary.BuiltInFunction, OwnFile: true,
 			Calls: []string{"measure()", "measure(featureName, [loopIndex]).attribute"}, Description: "Returns a measured value."},
-		{Name: "observed", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.Observed, Description: "Returns 9999."},
-		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.NeitherLabel},
+		{Name: "observed", Kind: vocabulary.UndocumentedFunction, Description: "Returns 9999."},
+		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction},
 	}
 	want := []completionFunction{
-		{"measure", []string{"measure()", "measure(featureName, [loopIndex]).attribute"}, "Returns a measured value."},
+		{Name: "measure", Calls: []string{"measure()", "measure(featureName, [loopIndex]).attribute"}, Description: "Returns a measured value."},
 	}
 	if got := renderedCompletion(t, pages{functions: functions}).Functions; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v\nwant %+v", got, want)
+	}
+}
+
+// The links of a page lead nowhere in an editor.
+func TestCompletionHasTheFactsOfAFunction(t *testing.T) {
+	got := renderedCompletion(t, pages{functions: []vocabulary.Function{{
+		Name: "ask", Kind: vocabulary.BuiltInFunction, OwnFile: true, Calls: []string{"ask(name, comment, ...)"},
+		Description: "Asks, like [`inquire`](/docs/reference/functions/inquire.md).",
+		Arguments: []vocabulary.FunctionValue{
+			{Name: "name", Type: "String", Text: "A [parameter](/docs/reference/parameters.md)."},
+			{Name: "comment", Type: "String or Number", Text: "The comment."},
+		},
+		Repeats: 2,
+		Returns: &vocabulary.FunctionValue{Type: "Boolean", Text: "`true` after [OK](/docs/reference/parameters.md)."},
+		Warning: "This moves the [machine](/docs/reference/parameters.md).",
+	}}}).Functions
+	want := []completionFunction{{
+		Name: "ask", Calls: []string{"ask(name, comment, ...)"},
+		Description: "Asks, like `inquire`.",
+		Arguments:   []vocabulary.FunctionValue{{Name: "name", Type: "String", Text: "A parameter."}, {Name: "comment", Type: "String or Number", Text: "The comment."}},
+		Repeats:     2,
+		Returns:     &vocabulary.FunctionValue{Type: "Boolean", Text: "`true` after OK."},
+		Warning:     "This moves the machine.",
+	}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %+v\nwant %+v", got, want)
+	}
+}
+
+// Those with a page get a call hint, and none is ever offered.
+func TestCompletionKeepsUndocumentedFunctionsApart(t *testing.T) {
+	got := renderedCompletion(t, pages{functions: []vocabulary.Function{
+		{Name: "named", Kind: vocabulary.UndocumentedFunction},
+		{Name: "zip", Kind: vocabulary.UndocumentedFunction, OwnFile: true, Calls: []string{"zip(folder)"}, Description: "Packs a folder.",
+			Arguments: []vocabulary.FunctionValue{{Name: "folder", Type: "String", Text: "The folder."}}},
+	}})
+	want := []completionFunction{{Name: "zip", Calls: []string{"zip(folder)"}, Description: "Packs a folder.",
+		Arguments: []vocabulary.FunctionValue{{Name: "folder", Type: "String", Text: "The folder."}}}}
+	if len(got.Functions) != 0 || !reflect.DeepEqual(got.Undocumented, want) {
+		t.Errorf("offered %+v\nundocumented %+v\nwant %+v", got.Functions, got.Undocumented, want)
 	}
 }
 
@@ -77,11 +117,29 @@ func TestCompletionListsEachAttributeOnce(t *testing.T) {
 	}}).Attributes
 	want := []completionAttribute{
 		{"x", []attributeUse{
-			{[]string{"getActual", "measure"}, "X value."},
-			{[]string{"getProbe"}, "X offset."},
+			{Functions: []string{"getActual", "measure"}, Description: "X value."},
+			{Functions: []string{"getProbe"}, Description: "X offset."},
 		}},
-		{"a1", []attributeUse{{[]string{"getActual"}, "First angle."}}},
+		{"a1", []attributeUse{{Functions: []string{"getActual"}, Description: "First angle."}}},
 	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %+v\nwant %+v", got, want)
+	}
+}
+
+// Completion offers what the manual lacks only when it is known from use. The
+// links of the page lead nowhere in an editor.
+func TestCompletionOfAttributesNotInTheManual(t *testing.T) {
+	got := renderedCompletion(t, pages{attributes: []vocabulary.Attribute{
+		{Name: "asString", Values: "Strings", Description: "Shorter than [`qm()`](/docs/reference/functions/qm.md)."},
+		{Name: "asString", Values: "Numbers", Description: "A *String*. **Not verified:** The `d`.", Unsure: true},
+		{Name: "even", Values: "Numbers", Description: "**Not tested**", Unsure: true},
+		{Name: "asString", Functions: []string{"selectFileDialog"}, Description: "The path."},
+	}}).Attributes
+	want := []completionAttribute{{"asString", []attributeUse{
+		{Functions: []string{}, Values: "Strings", Description: "Shorter than `qm()`."},
+		{Functions: []string{"selectFileDialog"}, Description: "The path."},
+	}}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v\nwant %+v", got, want)
 	}

@@ -1,15 +1,42 @@
 ---
 name: formatR
 group: String Handling
-description: "Number rounded to a set number of decimal places, as right-aligned text of a minimum length."
+task: Turn Numbers into Strings, and back
+description: Rounds a Number to a set number of decimal places and gives it to you as a right-aligned String.
 calls:
   - formatR(number, [length], [places])
 arguments:
   - name: number
+    type: Number
+    text: The Number to turn into a String.
   - name: length
+    type: Number
+    text: The minimum number of characters, not counting the decimal point. A shorter result is filled with spaces on the left. Give `0` for no minimum.
   - name: places
-labels: [Documented]
-manual: p. 1-65
-old_notes: "`places` can only follow `length`. The decimal point does not count toward `length`."
-old_citation: "“Character string functions in PCM” (p. 1-65)"
+    type: Number
+    text: The number of decimal places. If you give only `number`, you get four.
+returns:
+  type: String
+  text: The rounded Number, right-aligned, with spaces on the left if it is shorter than `length`.
+labels: [Documented, Known from use]
+manual: pp. 1-65–1-66
 ---
+
+## Example
+
+```pcm
+foo = formatR(12.3456, 0, 2)
+display(foo)  // 12.35
+
+bar = formatR(12.3456, 10, 2)
+// 12.35 with spaces before it, between the two bars
+display("|" + bar + "|")
+```
+
+## Notes
+
+- To set `places`, you have to give `length` too. With `0`, as in the first example, only `places` has an effect.
+- `length` is a minimum, so a longer result isn't cut off. The manual's `formatR(12345.67,10,6)` gives all of `12345.670000`.
+- For left alignment, use [`formatL`](/docs/reference/functions/formatL.md).
+- **Not verified:** Whether the call works with `length` but without `places`, as the manual's syntax allows, and how many decimal places you get then.
+- **Not verified:** Whether the decimal point counts toward `length`. The manual says it doesn't (p. 1-65), and its examples agree. If it does count, you get one space fewer, so test it before you line up columns.

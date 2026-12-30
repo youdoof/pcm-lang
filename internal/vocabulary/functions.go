@@ -11,15 +11,28 @@ import (
 // nothing is recorded.
 type Function struct {
 	Group       string
+	Task        string // within the group; only a name with a function file has one
 	Name        string // a function, or another name Kind tells apart
 	Kind        FunctionKind
 	Calls       []string // the call forms, in the notation checkCall describes
+	Arguments   []FunctionValue
+	Repeats     int            // how many arguments a last ... repeats together; 0 for one
+	Returns     *FunctionValue // without a name; nil when it returns nothing or nobody knows
+	Labels      []Label        // of the card: the calls, the arguments and what it returns; only a name with a function file has them
+	Manual      string         // the pages
+	Evidence    string         // the path of the evidence file in the docs folder; empty when there is none
 	Description string
-	Citation    string
-	Status      Status
-	Notes       string
-	OwnFile     bool // the name has a function file, and so a page on the docs site
-	Outside     bool // no call reaches the name; see OtherName
+	Warning     string // what the function can destroy or move; only a function file has one
+	OwnFile     bool   // the name has a function file, and so a page on the docs site
+	Outside     bool   // no call reaches the name; see OtherName
+}
+
+// FunctionValue is an argument of a function, or what it returns, which has no
+// name. The generated files hold it in this form.
+type FunctionValue struct {
+	Name string `json:"name,omitempty"`
+	Type string `json:"type"`
+	Text string `json:"text"` // Markdown; its links are relative to docs/reference/
 }
 
 // FunctionKind says what a name is. Most are functions; the pages also record

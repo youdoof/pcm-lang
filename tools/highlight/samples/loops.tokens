@@ -24,7 +24,7 @@
 7	7	steps	parameter
 7	13	>=	operator
 7	16	4	number
-# A keyword is coloured wherever it stands, even as an assignment target.
+# A keyword is colored wherever it stands, even as an assignment target.
 8	1	step	loop-keyword
 8	6	=	operator
 8	8	2	number

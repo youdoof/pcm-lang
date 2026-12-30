@@ -6,7 +6,7 @@ This is an independent project. It is not made, endorsed or supported by ZEISS. 
 
 - [Read the PCM Language Reference](docs/reference/README.md), starting with comments, whitespace, names, and literals.
 - [Browse the examples](examples/README.md) for copyable PCM and instructions on where to try it.
-- [Check a script](#pcm-linter), [format one](#pcm-formatter), write PCM [in VS Code](#pcm-in-vs-code), or colour it [in Notepad++](#pcm-in-notepad) or [with Pygments](#pcm-in-pygments).
+- [Check a script](#pcm-linter), [format one](#pcm-formatter), write PCM [in VS Code](#pcm-in-vs-code), or color it [in Notepad++](#pcm-in-notepad) or [with Pygments](#pcm-in-pygments).
 
 You can read the reference and copy the examples without CALYPSO installed. The [contributor guide](CONTRIBUTING.md) explains how to report a mistake, propose a change, and check a claim with the 2021 manual or an installed build.
 
@@ -135,7 +135,7 @@ version number.
 `pcm-lang-X.Y.Z.vsix` on the
 [releases page](https://github.com/youdoof/pcm-lang/releases/latest) is an
 extension for Visual Studio Code 1.100 or later. `X.Y.Z` is the version of the
-release. It adds colours, completion, call hints and snippets for PCM scripts, and
+release. It adds colors, completion, call hints and snippets for PCM scripts, and
 underlines what [`pcm-lint`](#pcm-linter) finds as you type. It also formats
 scripts with [`pcm-fmt`](#pcm-formatter). The extension includes both tools, for
 Windows and Linux, so you need no other download.
@@ -152,18 +152,18 @@ Notepad++ files, the extension is outside the tools'
 ## PCM in Notepad++
 
 `pcm-lang-notepadpp-X.Y.Z.zip` on the
-[releases page](https://github.com/youdoof/pcm-lang/releases/latest) adds colours
+[releases page](https://github.com/youdoof/pcm-lang/releases/latest) adds colors
 and folding for PCM scripts to Notepad++ 8.2 or later, in light and dark mode.
 `X.Y.Z` is the version of the release. Extract the zip and follow `INSTALL.txt`
 inside: you import two files in Notepad++, with no administrator rights and no
-restart. It was tested in Notepad++ 8.9.9.1. Files that end in `.para` are then coloured. For a `.txt` script, choose
+restart. It was tested in Notepad++ 8.9.9.1. Files that end in `.para` are then colored. For a `.txt` script, choose
 the language in the Language menu.
 
 Completion of PCM names and call tips for the functions are optional. They go
 into Notepad++'s own program folder, so they need administrator rights or a
 portable copy.
 
-The colours do not check a script; [`pcm-lint`](#pcm-linter) does. The files share
+The colors do not check a script; [`pcm-lint`](#pcm-linter) does. The files share
 the version number of the tools, but not their
 [compatibility promise](docs/lint.md#compatibility).
 

@@ -94,10 +94,11 @@ func renderedNotepadppCompletion(t *testing.T, p pages) completionFile {
 // capitals, then the underscore, then small letters.
 func TestNotepadppCompletionOffersEachNameOnceInByteOrder(t *testing.T) {
 	functions := []vocabulary.Function{
-		{Name: "for_next", Kind: vocabulary.BlockName, Status: vocabulary.Documented},
-		{Name: "len", Kind: vocabulary.BuiltInFunction, Status: vocabulary.Documented, OwnFile: true, Calls: []string{"len(text)"}, Description: "Number of characters."},
-		{Name: "observed", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.Observed, Description: "Returns 9999."},
-		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.NeitherLabel},
+		{Name: "for_next", Kind: vocabulary.BlockName},
+		{Name: "len", Kind: vocabulary.BuiltInFunction, OwnFile: true, Calls: []string{"len(text)"}, Description: "Number of characters."},
+		{Name: "observed", Kind: vocabulary.UndocumentedFunction, Description: "Returns 9999."},
+		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction},
+		{Name: "withPage", Kind: vocabulary.UndocumentedFunction, OwnFile: true, Calls: []string{"withPage()"}, Description: "Moves.", Warning: "This moves the machine."},
 	}
 	file := renderedNotepadppCompletion(t, pages{
 		functions: functions,
@@ -111,13 +112,14 @@ func TestNotepadppCompletionOffersEachNameOnceInByteOrder(t *testing.T) {
 		},
 		attributes: []vocabulary.Attribute{
 			{Name: "x"}, {Name: "len"}, {Name: "deviation"}, {Name: "Deviation"}, {Name: "a_b"}, {Name: "aB"}, {Name: "ab"}, {Name: "deviation"},
+			{Name: "asString", Values: "Strings"}, {Name: "even", Values: "Numbers", Unsure: true}, {Name: "n", Values: "Lists"},
 		},
 	})
 	var names []string
 	for _, word := range file.AutoComplete.KeyWords {
 		names = append(names, word.Name)
 	}
-	want := []string{"Deviation", "aB", "a_b", "ab", "and", "deviation", "endSelect", "len", "pi", "to"}
+	want := []string{"Deviation", "aB", "a_b", "ab", "and", "asString", "deviation", "endSelect", "len", "pi", "to"}
 	if !slices.Equal(names, want) {
 		t.Errorf("got  %q\nwant %q", names, want)
 	}
@@ -159,6 +161,61 @@ func TestNotepadppCallTips(t *testing.T) {
 		"(bestFitName) getMaxActual(bestFitName).deviation\nLargest “deviation” < 1 & more.",
 		"(name|[loopIndex]|...) Largest “deviation” < 1 & more.",
 	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got  %q\nwant %q", got, want)
+	}
+}
+
+// notepadppTips returns the text below the call in each call tip of a function.
+func notepadppTips(t *testing.T, f vocabulary.Function) []string {
+	t.Helper()
+	f.Name, f.Kind, f.OwnFile = "copy", vocabulary.BuiltInFunction, true
+	var tips []string
+	for _, word := range renderedNotepadppCompletion(t, pages{functions: []vocabulary.Function{f}}).AutoComplete.KeyWords {
+		for _, overload := range word.Overloads {
+			tips = append(tips, overload.Descr)
+		}
+	}
+	return tips
+}
+
+// A user sees one call form at a time, so each has the warning.
+func TestNotepadppCallTipsEndWithTheWarning(t *testing.T) {
+	got := notepadppTips(t, vocabulary.Function{
+		Calls: []string{"copy(from)", "copy(from, to).done"}, Description: "Copies a file.", Warning: "This replaces a file.",
+	})
+	want := []string{
+		"Copies a file.\nWarning: This replaces a file.",
+		"copy(from, to).done\nCopies a file.\nWarning: This replaces a file.",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got  %q\nwant %q", got, want)
+	}
+}
+
+// The text of a function file is Markdown, and a call tip is plain text.
+func TestNotepadppCallTipsHoldNoMarkdown(t *testing.T) {
+	got := notepadppTips(t, vocabulary.Function{
+		Calls: []string{"copy()"}, Description: "Returns `true`, a *Boolean*, or 2 * 3.", Warning: "Check with [`fileExists`](fileExists.md) **first**.",
+	})
+	want := []string{"Returns true, a Boolean, or 2 * 3.\nWarning: Check with fileExists first."}
+	if !slices.Equal(got, want) {
+		t.Errorf("got  %q\nwant %q", got, want)
+	}
+}
+
+// Notepad++ does not wrap a call tip: a long line runs off the screen, and the
+// end of a warning with it.
+func TestNotepadppCallTipsBreakLongLines(t *testing.T) {
+	got := notepadppTips(t, vocabulary.Function{
+		Calls:       []string{"copy(aVeryLongArgumentName, anotherVeryLongArgumentName, theLastVeryLongArgumentName).done"},
+		Description: "Copies.",
+		Warning:     "This replaces a file that already has the new name, without asking. Check with `fileExists` first.",
+	})
+	want := []string{"copy(aVeryLongArgumentName, anotherVeryLongArgumentName, theLastVeryLongArgumentName).done\n" +
+		"Copies.\n" +
+		"Warning: This replaces a file that already has the new name, without asking. Check with fileExists\n" +
+		"first."}
 	if !slices.Equal(got, want) {
 		t.Errorf("got  %q\nwant %q", got, want)
 	}

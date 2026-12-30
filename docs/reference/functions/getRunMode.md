@@ -1,13 +1,30 @@
 ---
 name: getRunMode
 group: CMM Access
-description: "Whether the CMM is in a given run state."
+task: Run state
+description: Tells you whether the CMM is in a given run state.
 calls:
   - getRunMode(state)
 arguments:
   - name: state
+    type: String
+    text: The name of the state, such as `"simulation"`. The names are listed under Notes.
+returns:
+  type: Boolean
+  text: "`true` if the CMM is in that state."
 labels: [Documented]
 manual: p. 1-113
-old_notes: "`state` is a text such as `\"simulation\"`."
-old_citation: "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)"
 ---
+
+## Notes
+
+- These are the names for `state`, with the state each one stands for:
+  - `"inspectionRunning"`: automatic run of a measurement plan
+  - `"cmmCNC"`: CMM CNC
+  - `"autoRun"`: AutoRun
+  - `"aai"`: AAI
+  - `"F9Start"`: F9 start from the control console
+  - `"subsequentEvaluation"`: Subsequent Evaluation
+  - `"simulation"`: Simulation
+  - `"manCNC"`: manual CNC mode
+  - `"planSimulation"`: measurement plan simulation

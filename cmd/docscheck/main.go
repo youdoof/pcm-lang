@@ -1,5 +1,5 @@
-// Command docscheck checks the two user guides, and the published examples,
-// against the code.
+// Command docscheck checks the two user guides and the published examples
+// against the code, and the published pages against the rules of evidence.
 //
 // For the linter guide it asserts the document shape: every
 // rule section names a finding kind from the fixed set and declares exactly
@@ -19,6 +19,9 @@
 // marker accounts for, and pcm-lint must find only what the script's markers
 // name and print what a block marked as its output shows. See published.go for
 // the markers.
+//
+// With --pages it checks every page of the docs site: run dates, build numbers,
+// labels and the links to the evidence files. See pages.go for the rules.
 package main
 
 import (
@@ -30,43 +33,50 @@ import (
 	"strings"
 
 	"pcm-lang/internal/lint"
+	"pcm-lang/internal/markdown"
+	"pcm-lang/internal/vocabulary"
 )
-
-const unverifiedClause = "(not verified on an installed 2021 build)"
 
 var (
-	headingRe  = regexp.MustCompile(`^### (.+)$`)
 	trailingRe = regexp.MustCompile(`\(([^()]*)\)\s*$`)
 	kindRe     = regexp.MustCompile(`^[a-z]+$`)
-	evidenceRe = regexp.MustCompile(`\*\*(?:Documented|Observed in CALYPSO|Linter-only):\*\*`)
+	evidenceRe = regexp.MustCompile(`\*\*` + oneOf(ruleLabels...) + `:\*\*`)
+	// notVerifiedRe finds the marker at the start of a paragraph or a bullet.
+	notVerifiedRe = regexp.MustCompile(`(?m)^ *(?:- )?\*\*` + vocabulary.NotVerified + `:\*\*`)
 )
+
+// ruleLabels are the evidence labels that a rule section can carry.
+var ruleLabels = []vocabulary.Label{vocabulary.Documented, vocabulary.Observed, vocabulary.KnownFromUse, vocabulary.LinterOnly}
+
+// oneOf returns a pattern that matches each of the labels.
+func oneOf(labels ...vocabulary.Label) string {
+	names := make([]string, len(labels))
+	for i, label := range labels {
+		names[i] = regexp.QuoteMeta(string(label))
+	}
+	return `(?:` + strings.Join(names, "|") + `)`
+}
 
 // checkDocs parses a Markdown document and returns one failure per rule
 // section that violates the shape contract. A "###" heading is a rule
 // section when its trailing parenthetical is a bare kind word; the section
-// body runs to the next heading. CRLF line endings read like LF.
+// body runs to the next heading that is not smaller. CRLF line endings read
+// like LF.
 func checkDocs(filename, doc string) []string {
 	var failures []string
-	lines := strings.Split(strings.ReplaceAll(doc, "\r\n", "\n"), "\n")
-	for i := 0; i < len(lines); i++ {
-		match := headingRe.FindStringSubmatch(lines[i])
-		if match == nil {
-			continue
-		}
-		title := match[1]
+	for _, unit := range markdown.Units(doc) {
+		title := unit[0].Heading
 		paren := trailingRe.FindStringSubmatch(title)
-		if paren == nil || !kindRe.MatchString(paren[1]) {
+		if unit[0].Level != 3 || paren == nil || !kindRe.MatchString(paren[1]) {
 			continue
 		}
-		kind := paren[1]
-		sectionLine := i + 1
-		i++
-		start := i
-		for i < len(lines) && !strings.HasPrefix(lines[i], "##") {
-			i++
+		var body []string
+		for _, section := range unit {
+			for _, line := range section.Lines {
+				body = append(body, line.Text)
+			}
 		}
-		body := strings.Join(lines[start:i], "\n")
-		failures = append(failures, checkSection(filename, sectionLine, title, kind, body)...)
+		failures = append(failures, checkSection(filename, unit[0].Line, title, paren[1], strings.Join(body, "\n"))...)
 	}
 	return failures
 }
@@ -81,9 +91,9 @@ func checkSection(filename string, line int, title, kind, body string) []string 
 	case len(labels) > 1:
 		return []string{fmt.Sprintf("%s:%d: rule section %q declares %d evidence labels; at most one is allowed",
 			filename, line, title, len(labels))}
-	case len(labels) == 0 && !strings.Contains(body, unverifiedClause):
-		return []string{fmt.Sprintf("%s:%d: rule section %q declares no evidence (expected a **Documented:**, **Observed in CALYPSO:**, or **Linter-only:** label, or, without any such label, the clause %q)",
-			filename, line, title, unverifiedClause)}
+	case len(labels) == 0 && !notVerifiedRe.MatchString(body):
+		return []string{fmt.Sprintf("%s:%d: rule section %q declares no evidence (expected a **Documented:**, **Observed in CALYPSO:**, **Known from use:**, or **Linter-only:** label, or, without any such label, a statement that starts with **Not verified:**)",
+			filename, line, title)}
 	}
 	return nil
 }
@@ -101,12 +111,21 @@ func checkTable() []string {
 func main() {
 	lintExe := flag.String("exe", "", "pcm-lint binary to run the linter guide's example pairs, or the published examples, against")
 	fmtExe := flag.String("fmt", "", "pcm-fmt binary to run the formatter guide's examples, or the published examples, against")
+	root := flag.String("pages", "", "the repository's root folder, to check the pages of the docs site against the rules of evidence")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: docscheck [--exe PCM-LINT] LINTER-GUIDE.md\n       docscheck --fmt PCM-FMT FORMATTER-GUIDE.md\n       docscheck --exe PCM-LINT --fmt PCM-FMT DIRECTORY...")
+		fmt.Fprintln(os.Stderr, "Usage: docscheck [--exe PCM-LINT] LINTER-GUIDE.md\n       docscheck --fmt PCM-FMT FORMATTER-GUIDE.md\n       docscheck --exe PCM-LINT --fmt PCM-FMT DIRECTORY...\n       docscheck --pages ROOT")
 	}
 	flag.Parse()
+	if *root != "" && flag.NArg() == 0 && *lintExe+*fmtExe == "" {
+		failures, matched, err := checkPages(*root)
+		if err != nil {
+			fatal(err)
+		}
+		report(failures, matched)
+		return
+	}
 	published := *lintExe != "" && *fmtExe != ""
-	if flag.NArg() == 0 || flag.NArg() > 1 && !published {
+	if *root != "" || flag.NArg() == 0 || flag.NArg() > 1 && !published {
 		flag.Usage()
 		os.Exit(2)
 	}

@@ -1,20 +1,34 @@
 ---
 name: deleteFile
 group: File Handling
-description: "Deletes a file."
+task: Copy, rename and delete files
+description: Deletes a file, or a whole folder, for good.
 calls:
-  - deleteFile(fileName)
+  - deleteFile(path)
 arguments:
-  - name: fileName
-labels: [Documented, Observed in CALYPSO]
+  - name: path
+    type: String
+    text: The file to delete. A bare file name means a file in the measurement plan's folder.
+labels: [Documented, Known from use]
 manual: p. 1-71
-old_citation: "“PCM functions: File commands” (p. 1-71)"
+warning: This deletes a file for good. You cannot get it back. If you give it the path of a folder, it deletes the whole folder with everything in it.
 ---
 
-## Behavior
+## Example
 
-**Documented:** `deleteFile(file name)` deletes the specified file. See the CALYPSO 2021 PCM manual, “PCM functions: File commands” (`deleteFile`, p. 1-71).
+```pcm
+foo = getActualInspectionDir() + "\foo.txt"
+display(foo)  // the full path of foo.txt in the plan's folder
 
-**Observed in CALYPSO:** in a run that created an output file with `addToFile` and copied it with `copyFile`, `deleteFile` on a file that had never been created drew no warning and the run continued, and the closing `deleteFile` calls on both files returned normally too (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+// The next line deletes the file for good.
+// Uncomment the line below only if you know what you are doing.
+// deleteFile(foo)
+```
 
-For the folder that a bare file name leads to, see [Create, copy, and delete files from PCM](../pcm-files.md#create-copy-and-delete-files-from-pcm).
+## Notes
+
+- **Observed in CALYPSO:** If the file doesn't exist, the script continues, and no warning names the call. No `fileExists` check is needed, but a mistyped name goes unnoticed too.
+- **Known from use:** `deleteFile` also deletes a folder.
+- Give the full path for any file outside the measurement plan's folder.
+- **Not verified:** Which folder CALYPSO starts from if you give only part of a path, such as `"foo\bar.txt"`. The manual names two.
+- **Not verified:** What `deleteFile` deletes if you give it a folder and a file name with a comma between them. Join them into one *String* with `+`, as in the example.
