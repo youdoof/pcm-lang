@@ -18,6 +18,10 @@
 <script type="module" src="{{ .RelPermalink }}"></script>
 {{- end }}
 {{- end }}
+{{- /* What makes the search boxes work, joined with the files it imports. */}}
+{{- with resources.Get "search/main.js" | js.Build (dict "targetPath" "search/search.js" "format" "esm" "minify" true) | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}"></script>
+{{- end }}
 </head>
 <body{{ if .IsHome }} class="home"{{ end }}>
 <a class="skip" href="#page-text">Skip to the text</a>

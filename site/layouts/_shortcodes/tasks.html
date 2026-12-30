@@ -1,0 +1,21 @@
+{{- /*
+  Every group of functions of site/data/functions.json with its tasks: the front
+  page's answer to "What do you want to do?". A task leads to its heading on the
+  overview of its group. As long as the site has no such overview, it leads where
+  the group does. Call it with the angle brackets: it is HTML.
+*/ -}}
+<div class="tasks">
+{{- range hugo.Data.functions.groups }}
+{{- if .tasks }}
+{{- $address := partial "group-address.html" . }}
+<section>
+<h2><a href="{{ $address }}">{{ .name }}</a></h2>
+<ul>
+{{- range .tasks }}
+<li><a href="{{ $address }}{{ if not (in $address "#") }}#{{ anchorize .name }}{{ end }}">{{ .name }}</a></li>
+{{- end }}
+</ul>
+</section>
+{{- end }}
+{{- end }}
+</div>
