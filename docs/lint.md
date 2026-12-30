@@ -1215,7 +1215,7 @@ Check name: `malformed-goto`
 `goto` needs one label or number after it. Yours has nothing after it, or more than one word. Write the name of the label, without its colon.
 
 ```pcm
-// Wrong: goto where?
+// Wrong: no label after goto
 foo = 0
 bar:
 foo = foo + 1
@@ -1450,7 +1450,7 @@ A second `goto` between the two lines, to a label below them, is a way out too. 
 **Observed in CALYPSO:** With the `goto` inside an `if`, as in the right script, the lines ran three times and the script went on ([record](/docs/evidence/lint.md#a-goto-back-to-an-earlier-label)).
 
 - `pcm-lint` doesn't work out conditions. An `if` whose condition is always true hides the problem from it.
-- **Not verified:** Without a way out, the script may repeat these lines without end. **Ctrl+Y** stops a running script (known from use).
+- **Not verified:** Without a way out, the script may repeat these lines without end. To get out, [stop the script](/docs/reference/where-code-goes.md#stop-a-script-or-a-run) with **Ctrl+Y**.
 
 ### `goto` out of a `repeat` body (warning)
 
@@ -1489,7 +1489,7 @@ If you only want to skip the rest of one pass, keep the `goto` and put the label
 **Documented:** The condition after `until` is tested after each pass, and the loop goes on until it is true (2021 manual, p. 1-127). The manual doesn't describe `goto`.
 
 - A `goto` out of a `for` loop draws no warning. In CALYPSO, a jump on the first pass of `for v087 = 1 to 3` still left `v087` at 3 after the loop ([record](/docs/evidence/lint.md#a-goto-out-of-a-for)).
-- **Not verified:** After such a `goto`, CALYPSO may skip the lines in every later pass and still test `until`. If the condition is false at that moment, the loop never ends. **Ctrl+Y** stops a running script (known from use).
+- **Not verified:** After such a `goto`, CALYPSO may skip the lines in every later pass and still test `until`. If the condition is false at that moment, the loop never ends. To get out, [stop the script](/docs/reference/where-code-goes.md#stop-a-script-or-a-run) with **Ctrl+Y**.
 
 ### `goto` back inside a loop body (warning)
 
@@ -1534,7 +1534,7 @@ The second half of the message is about the last pass, when no next pass is left
 
 **Not verified:**
 
-- If there is no such label outside the loop, the script may never end. **Ctrl+Y** stops a running script (known from use).
+- If there is no such label outside the loop, the script may never end. To get out, [stop the script](/docs/reference/where-code-goes.md#stop-a-script-or-a-run) with **Ctrl+Y**.
 - A `repeat` loop may do the same as the two `for` loops.
 
 If the loop has a label with that name below the `goto` too, the jump lands there and you get no warning.
