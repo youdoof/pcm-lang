@@ -15,10 +15,10 @@
 
 **Observed in CALYPSO:** An `if` block written in capitals, `IF … ENDIF`, stopped the script, because `ENDIF` does not count as `endif`. The block was outside any other block, as it is here ([record](../docs/evidence/control-flow.md#if--endif-in-capitals-and-a-missing-endif)).
 
-- **Behavior:** The line before the block had run, and the line after it did not. Here that means that `slotsPacked` becomes `5`.
+- **Behavior:** The line before the block had run, and the line after it did not.
 - **Diagnostics:** A warning said `The if condition cannot be calculated without the 'endif' expression.`
 
-**Not verified:** The line inside the block is skipped too, so `Pack complete` is never displayed. It is also unknown whether **Compute** displays a number for this script.
+**Not verified:** In this snippet, `slotsPacked` becomes `5`. The line inside the block is skipped too, so `Pack complete` is never displayed. It is also unknown whether **Compute** displays a number for this script.
 
 ## Execute the text through `runPCMFile`
 

@@ -2,6 +2,8 @@
 
 Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat`, `selectCase` and `goto`. The scripts wrote each value they read to a file; those lines are left out here. An entry the earlier record lacks says "not recorded". The blanks inside a quoted message are approximate: the pictures of the dialogs show gaps that can't be counted.
 
+A message counts as proof for a line only if it names the line or something in it. The script with `total` and `maxSteps`, which six other excerpts here come from, also drew an internal error that names no line. Which line caused it is not known.
+
 ## `for`, `repeat` and `selectCase` in capitals
 
 - **Claim:** Upper-case `FOR`, `REPEAT` and `SELECTCASE` blocks close and run.
@@ -89,7 +91,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-23
-- **Result:** `v179` read `1`. The warnings were `Function: if not defined` and `Parameter: endif is not defined.`
+- **Result:** `v179` read `1`. The warnings were `Function: if not defined` and `Parameter: endif is not defined.` The second came twice in the whole script, which holds one more `endif`, that of an `if` with a tab after it.
 - **Run by:** the maintainer
 
 ## A `for` with no `next` inside an `if`
@@ -266,7 +268,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 
 ## `to` inside the counter's name
 
-- **Claim:** CALYPSO splits the line inside the name, warns about the start value and skips the loop.
+- **Claim:** CALYPSO splits the line inside the name and skips the loop.
 - **Script:** an excerpt from a longer test script:
 
   ```pcm
@@ -279,7 +281,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** Two warnings: `Parameter: tal is not defined.` and `Error in 'for' loop: incorrect start value  .`, with a wide gap before the period. `v075` read `0`: the loop was skipped.
+- **Result:** `Parameter: tal is not defined.` `v075` read `0`: the loop was skipped. The script also drew `Error in 'for' loop: incorrect start value  .`, with a wide gap before the period. That warning names no counter and no line. It probably belongs to this loop, because it came next and every other loop of the script ran.
 - **Run by:** the maintainer
 
 ## `step` inside the end value's name
@@ -316,7 +318,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** CALYPSO 2021; build number not recorded
 - **Date:** 2026-12-08
-- **Result:** A warning, `Parameter: ww is not defined.`, then an error dialog that starts with `Unhandled exception` and aborted **Compute**. No statement after the loop ran. Of two runs with a bare `next`, the later one drew the dialog repeatedly until the run was cancelled.
+- **Result:** A warning, `Parameter: ww is not defined.`, then an error dialog that starts with `Unhandled exception` and aborted **Compute**. The line just before the loop had written to the file; the line just after it did not run. Of two runs with a bare `next`, the later one drew the dialog repeatedly until the run was cancelled.
 - **Run by:** the maintainer
 
 ## Text stuck to `next`
@@ -424,12 +426,12 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 
 ## A line that starts with a digit
 
-- **Claim:** With a blank it runs as a statement and stores nothing. Without a blank it does nothing.
+- **Claim:** With a blank the call runs, and CALYPSO rejects the name. Without a blank the call does not run.
 - **Script:** `5KM=addToFile(…)` and `5 KM=addToFile(…)`, as an excerpt from a longer test script; the arguments are left out here
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** The line without a blank wrote nothing to the file. The line with a blank wrote its text, and CALYPSO warned `Invalid parameter name! 5 KM  ->  0`.
+- **Result:** The line without a blank wrote nothing to the file, and no message names it. Some messages of this script name no line, so it is not known whether the line drew one. The line with a blank wrote its text, and CALYPSO warned `Invalid parameter name! 5 KM  ->  0`.
 - **Run by:** the maintainer
 
 ## A line that starts with a digit, inside a loop
@@ -448,7 +450,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** CALYPSO 2021; build number not recorded
 - **Date:** 2026-12-08
-- **Result:** `K` read `7` after three passes. CALYPSO warned about the name; the last warning was `Invalid parameter name! 5 KM  ->  70`. Reading `KM` after the loop warned that it is not defined and gave `9999`.
+- **Result:** `K` read `7` after three passes. CALYPSO warned about the name on each pass: `Invalid parameter name! 5 KM  ->  20`, then the same with `40` and `70`. Reading `KM` after the loop warned that it is not defined and gave `9999`.
 - **Run by:** the maintainer
 
 ## A named label that holds `=`
@@ -458,7 +460,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** No dialog for the first line, and `false`: no parameter `u2i` was defined.
+- **Result:** `false`: no parameter `u2i` was defined. The first line drew no dialog: the four dialogs of the script each quote text that is not in it.
 - **Run by:** the maintainer
 
 ## A jump back to a label outside any block

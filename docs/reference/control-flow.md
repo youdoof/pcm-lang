@@ -82,7 +82,7 @@ Follow these three rules:
 
 | What you see | Cause and fix |
 | --- | --- |
-| `Parameter: tal is not defined.`, then `Error in 'for' loop:` with `incorrect start value`. The loop is skipped. | The counter is called `total`, which contains `to`. Rename it. |
+| `Parameter: tal is not defined.` The loop is skipped. | The counter is called `total`, which contains `to`. Rename it. |
 | Warnings that `max` and `s` are not defined. The loop runs once. | The last value is called `maxSteps`, which contains `step`. Rename it. |
 | `Parameter: foo is not defined.`, naming your counter, then an `Unhandled exception` error. **Compute** stops. The error can come back several times before you get out of it. | `next` stands alone. Write the counter after it: `next foo`. |
 | The loop runs, but reading the counter afterwards warns that it is not defined and gives `9999`. | The loop was closed by `next` stuck to other text, as in `nextstep=0`. Close it with `next foo`, and do not start a name inside the loop with `next`. |
@@ -94,6 +94,7 @@ Less common cases:
 
 - **Documented:** The manual gives the number of passes as `(end - start + 1) / step`. Do not rely on that with a step other than 1. For `8 to 2 step -3` it gives 1.67, and the loop in the table above ran 3 times.
 - **Observed in CALYPSO:** `for foo=1to5step2` runs like the spaced line. This was seen with whole numbers, round brackets and a minus sign ([record](/docs/evidence/control-flow.md#headers-without-spaces)). Keep the spaces anyway, except around `=` before a minus sign, as the table above shows.
+- **Not verified:** The warning `Error in 'for' loop:` with `incorrect start value` comes from a counter such as `total` too. It appeared in the same script, but it does not name the loop.
 - **Not verified:** The first value and the step are read only once, like the end value.
 - **Not verified:** The last value is reached only if a step lands on it.
 - **Not verified:** If the name after `next` differs from the one after `for`, the loop counts with the name after `next`.
@@ -229,9 +230,9 @@ Use `if`, `for`, `repeat` or `selectCase` when one of them can do the job. A scr
 
 | You write | What happened |
 | --- | --- |
-| `5KM=K*10` | Nothing, and no warning. It is probably read as a label, because it starts with a digit and has no blank. |
+| `5KM=…`, with a call that writes to a file | Nothing was written, and no warning named the line. |
 | `5 KM=K*10` | The value was calculated but not stored, with a warning about the name `5 KM`. |
-| `u2i=5:` | No warning, and `u2i` got no value. It is probably read as a label called `u2i=5`. |
+| `u2i=5:` | No warning, and `u2i` got no value. |
 
 **Not verified:**
 
@@ -244,4 +245,5 @@ Use `if`, `for`, `repeat` or `selectCase` when one of them can do the job. A scr
 - A jump back inside a loop may never end if it is taken on the last pass and no label outside the loop has that name.
 - A jump does not go into a block to look for its label. Put the label outside all blocks.
 - A `goto` out of a `for` block does not end the loop: the other passes run with their lines skipped, and then the jump lands.
+- `5KM=…` is read as a label, because it starts with a digit and has no blank. `u2i=5:` is read as a label called `u2i=5`.
 - A named label is one word, with its only colon at the end and no `(` before it.
