@@ -489,37 +489,60 @@
     },
     {
       "name": "changeStylusNo",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "changeStylusNo(number)"
+      ],
+      "arguments": [
+        {
+          "name": "number",
+          "type": "Number",
+          "text": "The number of the stylus to make active."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Makes another stylus tip the active one, chosen by its number.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This changes the active stylus tip. The next movement and measurement use the new one.",
       "notes": "",
       "read_more": []
     },
     {
       "name": "changeStylusSystem",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "changeStylusSystem(name)"
+      ],
+      "arguments": [
+        {
+          "name": "name",
+          "type": "String",
+          "text": "The name of the stylus system you want."
+        }
+      ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if the change works, `9999` if it does not."
+      },
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Changes the stylus system, which can move the machine.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This moves the machine if the stylus system is in the rack. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob.",
       "notes": "",
       "read_more": []
     },
@@ -2629,18 +2652,25 @@
     },
     {
       "name": "getRackPorts",
-      "calls": [],
+      "calls": [
+        "getRackPorts()"
+      ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The rack places as keys, each with its stylus system as the value. An empty place has `\"\"`."
+      },
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Gives you each place of the stylus rack with the stylus system in it.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -4498,55 +4528,79 @@
     },
     {
       "name": "rotateAbsolute",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "rotateAbsolute(angle)"
+      ],
+      "arguments": [
+        {
+          "name": "angle",
+          "type": "Number",
+          "text": "The angle in radians. For an angle in degrees, use `rad`, as in `rad(90)`."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Turns the rotary table to an angle.",
       "group": "Undocumented functions",
       "task": "Rotary table",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
       "notes": "",
       "read_more": []
     },
     {
       "name": "rotateReference",
-      "calls": [],
+      "calls": [
+        "rotateReference()"
+      ],
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Moves the rotary table like a homing run and resets its offset.",
       "group": "Undocumented functions",
       "task": "Rotary table",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
       "notes": "",
       "read_more": []
     },
     {
       "name": "rotateWithDriveFree",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "rotateWithDriveFree(angle)"
+      ],
+      "arguments": [
+        {
+          "name": "angle",
+          "type": "Number",
+          "text": "The angle in radians. For an angle in degrees, use `rad`, as in `rad(90)`."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Turns the rotary table. You give the angle in radians.",
       "group": "Undocumented functions",
       "task": "Rotary table",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
       "notes": "",
       "read_more": []
     },
@@ -5207,25 +5261,38 @@
       "task": "Styli",
       "citation": "",
       "status": "Neither label",
-      "warning": "",
+      "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses.",
       "notes": "",
       "read_more": []
     },
     {
       "name": "setNewRadiusToActualProbe",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "setNewRadiusToActualProbe(radius)"
+      ],
+      "arguments": [
+        {
+          "name": "radius",
+          "type": "Number",
+          "text": "The new radius of the active stylus."
+        }
+      ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The new radius."
+      },
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Overwrites the radius of the active stylus for good.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses.",
       "notes": "",
       "read_more": []
     },
