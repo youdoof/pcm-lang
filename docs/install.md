@@ -1,14 +1,14 @@
 # Install pcm-lint and pcm-fmt
 
-`pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 and `pcm-fmt` formats them. Each is a single file. You need no installer, administrator rights, separate runtime or CALYPSO, only a folder you can write to.
+`pcm-lint` checks PCM scripts for ZEISS CALYPSO 2021 and `pcm-fmt` formats them. Each is a single file. You don't need an installer, administrator rights, other software or CALYPSO, only a folder you can write to.
 
 Both run on Windows and Linux. You use them in a terminal: a window where you type a command and press Enter. This page shows how to open one.
 
 For other programs, follow their own guides:
 
 - **VS Code:** the [extension](../editors/vscode/README.md#install-from-a-vsix-file) includes both tools, so you need nothing from this page.
-- **Notepad++:** the [install notes](../editors/notepadpp/INSTALL.txt) cover colours and completion.
-- **Pygments:** the [lexer guide](../lexers/pygments/README.md#install) covers colours in Python tools.
+- **Notepad++:** the [install notes](../editors/notepadpp/INSTALL.txt) cover colors and completion.
+- **Pygments:** the [lexer guide](../lexers/pygments/README.md#install) covers colors in Python tools.
 
 ## Download
 
@@ -42,7 +42,7 @@ The steps show the linter for Intel or AMD. For the formatter, or for ARM, use t
 
 It prints the name and the release, such as `pcm-lint v1.5.0`. For the formatter, run `.\pcm-fmt.exe --version`.
 
-**If Windows shows a SmartScreen warning:** the programs are not signed by a registered publisher, so Windows may warn on the first run. GitHub Actions builds them from the public source code of the release. If you trust the download, choose "More info", then "Run anyway". You can [check the download](#check-the-download) first.
+**If Windows shows a SmartScreen warning:** the programs aren't signed by a registered publisher, so Windows may warn on the first run. GitHub Actions builds them from the public source code of the release. If you trust the download, choose "More info", then "Run anyway". You can [check the download](#check-the-download) first.
 
 ### First run on Windows
 
@@ -65,7 +65,7 @@ Now check a script of your own. Put its full path in quotes. You can give severa
 .\pcm-lint.exe "C:\PCM jobs\setup.para" "C:\PCM jobs\probe.txt"
 ```
 
-The linter only reads your scripts and never runs or changes them. If it prints nothing, no check found a problem. That does not prove that the script is correct.
+The linter only reads your scripts and never runs or changes them. If it prints nothing, no check found a problem. That doesn't prove that the script is correct.
 
 The formatter can change your scripts, so start with `--check`. It lists the files that would change and leaves them as they are:
 
@@ -126,7 +126,7 @@ Now check a script of your own. Put its path in quotes. You can give several fil
 ./pcm-lint "/home/me/PCM jobs/setup.para" "/home/me/PCM jobs/probe.txt"
 ```
 
-The linter only reads your scripts and never runs or changes them. If it prints nothing, no check found a problem. That does not prove that the script is correct.
+The linter only reads your scripts and never runs or changes them. If it prints nothing, no check found a problem. That doesn't prove that the script is correct.
 
 The formatter can change your scripts, so start with `--check`. It lists the files that would change and leaves them as they are:
 
@@ -150,7 +150,7 @@ This step is optional. It shows whether your file is the one on the releases pag
 Get-FileHash pcm-lint-windows-amd64.zip
 ```
 
-Open `SHA256SUMS.txt` and compare the "Hash" with the number beside the same file name. Capital and small letters do not matter.
+Open `SHA256SUMS.txt` and compare the "Hash" with the number beside the same file name. Capital and small letters don't matter.
 
 **Linux:** in the folder with the downloads, run:
 

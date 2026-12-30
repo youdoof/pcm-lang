@@ -12,38 +12,13 @@
 # A deleted line must not come back: `make ratchet` fails. The order and the
 # comments mean nothing to the checks.
 
-# The linter guide
-docs/lint.md#extra-warnings---extra-warnings
-docs/lint.md#case-twin-names-warning
-docs/lint.md#andor-mixing-warning
-docs/lint.md#chained--warning
-docs/lint.md#keyword-prefix-name-warning
-docs/lint.md#keyword-used-as-a-name-warning
-docs/lint.md#the-external-parameter-advisory---external-params
-docs/lint.md#indexed-reads-in-the-advisory
-docs/lint.md#reads-the-advisory-does-not-report
-docs/lint.md#notes-what-the-advisory-did-not-check
-docs/lint.md#coverage-notes---verbose
-
 # The other guides
-docs/install.md
-editors/notepadpp/INSTALL.txt
-editors/vscode/README.md
-lexers/pygments/README.md
 
 # The language
-site/content/reference/_index.md
 
 # The other pages of the site
-site/content/_index.md
-site/content/about.md
-site/content/getting-started.md
-site/content/guides/_index.md
-site/content/tools/_index.md
-site/content/why.md
 
 # Functions: the list
-site/content/reference/functions/_index.md
 
 # Functions: Mathematical Functions
 docs/reference/functions/abs.md
