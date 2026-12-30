@@ -14,7 +14,7 @@ The PCM editor works inside your measurement plan. Select some lines and choose 
 
 CALYPSO opens a message for some mistakes, such as [a quotation mark too many](/docs/reference/core-syntax.md#mistakes-in-a-value). We ran small scripts in CALYPSO 2021 to see what happens, and found that some mistakes show late and some do not show at all.
 
-**Late:** lines that depend on a question start with `if` and end with `endif`. One script had both words in capital letters, `IF` and `ENDIF`. CALYPSO [ran the lines before the `IF`](/docs/reference/control-flow.md#branch-with-if), then stopped with a message that `endif` is missing. These words must be in small letters.
+**Late:** lines that depend on a question start with `if` and end with `endif`. One script had both words in capital letters, `IF` and `ENDIF`. CALYPSO [ran the lines before the `IF`](/docs/reference/control-flow.md#if), then stopped with a message that `endif` is missing. These words must be in small letters.
 
 **Not at all:** this line should subtract 1 from the value called `a`.
 

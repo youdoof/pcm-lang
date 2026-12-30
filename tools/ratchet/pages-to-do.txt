@@ -49,8 +49,6 @@ editors/vscode/README.md
 lexers/pygments/README.md
 
 # The language
-docs/reference/attributes.md
-docs/reference/control-flow.md
 site/content/reference/_index.md
 
 # The other pages of the site
