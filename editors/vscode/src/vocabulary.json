@@ -143,14 +143,29 @@
       "calls": [
         "abs(value)"
       ],
-      "description": "Gives you a Number without its minus sign."
+      "description": "Gives you a Number without its minus sign.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number whose sign you want to drop."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The absolute value of `value`: how far it is from 0."
+      }
     },
     {
       "name": "actCalypsoWindowName",
       "calls": [
         "actCalypsoWindowName()"
       ],
-      "description": "Gives you the name that the CALYPSO window has in Windows."
+      "description": "Gives you the name that the CALYPSO window has in Windows.",
+      "returns": {
+        "type": "unknown",
+        "text": "The name of the CALYPSO window."
+      }
     },
     {
       "name": "addCF",
@@ -158,105 +173,311 @@
         "addCF(characteristicName, ...)",
         "addCF(list)"
       ],
-      "description": "Adds characteristics, or whole groups, to the scope of measurement."
+      "description": "Adds characteristics, or whole groups, to the scope of measurement.",
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "String",
+          "text": "The name of a characteristic or of a group of characteristics. Add as many as you need, with commas between them."
+        },
+        {
+          "name": "list",
+          "type": "List",
+          "text": "A List of those names."
+        }
+      ]
     },
     {
       "name": "addME",
       "calls": [
         "addME(featureName, ...)"
       ],
-      "description": "Adds features to the scope of measurement."
+      "description": "Adds features to the scope of measurement.",
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "String",
+          "text": "The name of a feature. Add as many as you need, with commas between them."
+        }
+      ]
     },
     {
       "name": "addToFile",
       "calls": [
         "addToFile(fileName, value, ...)"
       ],
-      "description": "Adds a line to a text file, and creates the file if it is not there."
+      "description": "Adds a line to a text file, and creates the file if it is not there.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to write to. A bare file name means a file in the measurement plan's folder."
+        },
+        {
+          "name": "value",
+          "type": "Any",
+          "text": "What to write on the line. You can give more than one value, with commas between them."
+        }
+      ]
     },
     {
       "name": "angle",
       "calls": [
         "angle(degrees, minutes, seconds)"
       ],
-      "description": "Turns an angle in degrees, minutes and seconds into decimal degrees."
+      "description": "Turns an angle in degrees, minutes and seconds into decimal degrees.",
+      "arguments": [
+        {
+          "name": "degrees",
+          "type": "Number",
+          "text": "The degrees of the angle."
+        },
+        {
+          "name": "minutes",
+          "type": "Number",
+          "text": "The minutes of the angle."
+        },
+        {
+          "name": "seconds",
+          "type": "Number",
+          "text": "The seconds of the angle."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The angle in decimal degrees."
+      }
     },
     {
       "name": "arccos",
       "calls": [
         "arccos(value)"
       ],
-      "description": "Gives you the arc cosine of a number, as an angle in degrees."
+      "description": "Gives you the arc cosine of a number, as an angle in degrees.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number to take the arc cosine of."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      }
     },
     {
       "name": "arcsin",
       "calls": [
         "arcsin(value)"
       ],
-      "description": "Gives you the arc sine of a number, as an angle in degrees."
+      "description": "Gives you the arc sine of a number, as an angle in degrees.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number to take the arc sine of."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      }
     },
     {
       "name": "arctan",
       "calls": [
         "arctan(value)"
       ],
-      "description": "Gives you the arc tangent of a number, as an angle in degrees."
+      "description": "Gives you the arc tangent of a number, as an angle in degrees.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number to take the arc tangent of."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      }
     },
     {
       "name": "arctan2",
       "calls": [
         "arctan2(dividend, divisor)"
       ],
-      "description": "Gives you the arc tangent of one Number divided by another, in degrees."
+      "description": "Gives you the arc tangent of one Number divided by another, in degrees.",
+      "arguments": [
+        {
+          "name": "dividend",
+          "type": "Number",
+          "text": "The Number to be divided."
+        },
+        {
+          "name": "divisor",
+          "type": "Number",
+          "text": "The Number to divide by."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      }
     },
     {
       "name": "asc",
       "calls": [
         "asc(character)"
       ],
-      "description": "Gives you the code of a character, as a Number."
+      "description": "Gives you the code of a character, as a Number.",
+      "arguments": [
+        {
+          "name": "character",
+          "type": "String",
+          "text": "The character you want the code of."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The code of the character."
+      }
     },
     {
       "name": "baseSystem",
       "calls": [
         "baseSystem().attribute"
       ],
-      "description": "Reads a value of the base alignment, such as its `x` value or an angle."
+      "description": "Reads a value of the base alignment, such as its `x` value or an angle.",
+      "returns": {
+        "type": "Number",
+        "text": "The value of the attribute you ask for."
+      }
     },
     {
       "name": "bitAnd",
       "calls": [
         "bitAnd(number1, number2)"
       ],
-      "description": "Returns the bitwise AND of two whole numbers."
+      "description": "Returns the bitwise AND of two whole numbers.",
+      "arguments": [
+        {
+          "name": "number1",
+          "type": "Number",
+          "text": "The first whole number."
+        },
+        {
+          "name": "number2",
+          "type": "Number",
+          "text": "The second whole number."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise AND of the two."
+      }
     },
     {
       "name": "bitOr",
       "calls": [
         "bitOr(number1, number2)"
       ],
-      "description": "Returns the bitwise OR of two whole numbers."
+      "description": "Returns the bitwise OR of two whole numbers.",
+      "arguments": [
+        {
+          "name": "number1",
+          "type": "Number",
+          "text": "The first whole number."
+        },
+        {
+          "name": "number2",
+          "type": "Number",
+          "text": "The second whole number."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise OR of the two."
+      }
     },
     {
       "name": "bitXor",
       "calls": [
         "bitXor(number1, number2)"
       ],
-      "description": "Returns the bitwise exclusive OR of two whole numbers."
+      "description": "Returns the bitwise exclusive OR of two whole numbers.",
+      "arguments": [
+        {
+          "name": "number1",
+          "type": "Number",
+          "text": "The first whole number."
+        },
+        {
+          "name": "number2",
+          "type": "Number",
+          "text": "The second whole number."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise exclusive OR of the two."
+      }
     },
     {
       "name": "calculatePointOnHelix",
       "calls": [
         "calculatePointOnHelix(radius, index, lead, trapezoidAngle, coneAngle)"
       ],
-      "description": "Gives you a point on the surface of a cylinder or cone, or on a tapered thread."
+      "description": "Gives you a point on the surface of a cylinder or cone, or on a tapered thread.",
+      "arguments": [
+        {
+          "name": "radius",
+          "type": "Number",
+          "text": "The radius."
+        },
+        {
+          "name": "index",
+          "type": "Number",
+          "text": "The manual does not say what this counts."
+        },
+        {
+          "name": "lead",
+          "type": "Number",
+          "text": "The lead."
+        },
+        {
+          "name": "trapezoidAngle",
+          "type": "Number",
+          "text": "The trapezoid angle."
+        },
+        {
+          "name": "coneAngle",
+          "type": "Number",
+          "text": "The cone angle."
+        }
+      ],
+      "returns": {
+        "type": "Point",
+        "text": "A point with x, y and z values."
+      }
     },
     {
       "name": "chr",
       "calls": [
         "chr(code)"
       ],
-      "description": "Gives you the character that belongs to a code."
+      "description": "Gives you the character that belongs to a code.",
+      "arguments": [
+        {
+          "name": "code",
+          "type": "Number",
+          "text": "The code of the character you want."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The character."
+      }
     },
     {
       "name": "clearCAD",
@@ -270,7 +491,14 @@
       "calls": [
         "clearParameter([parameterName], ...)"
       ],
-      "description": "Deletes the parameters you name, or all that are not set in the Parameter window of the plan."
+      "description": "Deletes the parameters you name, or all that are not set in the Parameter window of the plan.",
+      "arguments": [
+        {
+          "name": "parameterName",
+          "type": "String",
+          "text": "The name of a parameter to delete, in quotes. Add as many as you need. Leave it out to delete all but the parameters in the plan's Parameter window."
+        }
+      ]
     },
     {
       "name": "closeSocket",
@@ -284,7 +512,11 @@
       "calls": [
         "cmmCanUseNavigator()"
       ],
-      "description": "Tells you whether the VAST navigator option can be used."
+      "description": "Tells you whether the VAST navigator option can be used.",
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the option can be used, otherwise `false`."
+      }
     },
     {
       "name": "cncBreak",
@@ -298,133 +530,298 @@
       "calls": [
         "compute(expression)"
       ],
-      "description": "Works out an expression, or a parameter name, that you give as a String."
+      "description": "Works out an expression, or a parameter name, that you give as a String.",
+      "arguments": [
+        {
+          "name": "expression",
+          "type": "String",
+          "text": "The expression or the parameter name, as a String."
+        }
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the expression or of the parameter."
+      }
     },
     {
       "name": "confirm",
       "calls": [
         "confirm(question)"
       ],
-      "description": "Asks a yes-or-no question and returns `true` for Yes and `false` for No."
+      "description": "Asks a yes-or-no question and returns `true` for Yes and `false` for No.",
+      "arguments": [
+        {
+          "name": "question",
+          "type": "String",
+          "text": "The question to show."
+        }
+      ],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the operator clicks Yes, `false` for No."
+      }
     },
     {
       "name": "copyFile",
       "calls": [
         "copyFile(fileName, copyName)"
       ],
-      "description": "Copies a file, and replaces a file that already has the new name without asking."
+      "description": "Copies a file, and replaces a file that already has the new name without asking.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to copy. A bare file name means a file in the measurement plan's folder."
+        },
+        {
+          "name": "copyName",
+          "type": "String",
+          "text": "The name of the copy. Its name and ending can differ from the old ones. A bare file name means a file in the measurement plan's folder."
+        }
+      ],
+      "warning": "This replaces a file that already has the new name, without asking. Check with `fileExists` first."
     },
     {
       "name": "cos",
       "calls": [
         "cos(degrees)"
       ],
-      "description": "Gives you the cosine of an angle in degrees."
+      "description": "Gives you the cosine of an angle in degrees.",
+      "arguments": [
+        {
+          "name": "degrees",
+          "type": "Number",
+          "text": "The angle, in degrees."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The cosine of the angle."
+      }
     },
     {
       "name": "cosRad",
       "calls": [
         "cosRad(radians)"
       ],
-      "description": "Gives you the cosine of an angle in radians."
+      "description": "Gives you the cosine of an angle in radians.",
+      "arguments": [
+        {
+          "name": "radians",
+          "type": "Number",
+          "text": "The angle, in radians."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The cosine of the angle."
+      }
     },
     {
       "name": "cr",
       "calls": [
         "cr()"
       ],
-      "description": "Gives you a line break, to put between two texts."
+      "description": "Gives you a line break, to put between two texts.",
+      "returns": {
+        "type": "String",
+        "text": "A line break."
+      }
     },
     {
       "name": "date",
       "calls": [
         "date([format])"
       ],
-      "description": "Gives you today's date as a String, in your country's language."
+      "description": "Gives you today's date as a String, in your country's language.",
+      "arguments": [
+        {
+          "name": "format",
+          "type": "Number",
+          "text": "`1` or `2` for another way to write the date. If you leave it out, you get the date in words."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "Today's date."
+      }
     },
     {
       "name": "dateAndTime",
       "calls": [
         "dateAndTime([format])"
       ],
-      "description": "Gives you the computer's date and time as one String."
+      "description": "Gives you the computer's date and time as one String.",
+      "arguments": [
+        {
+          "name": "format",
+          "type": "Number",
+          "text": "`1` or `2` for another way to write them. You can leave it out."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The date and the time."
+      }
     },
     {
       "name": "dateInNumbers",
       "calls": [
         "dateInNumbers()"
       ],
-      "description": "Gives you today's date written in figures."
+      "description": "Gives you today's date written in figures.",
+      "returns": {
+        "type": "String",
+        "text": "Today's date in figures."
+      }
     },
     {
       "name": "defineFunctionEnd",
       "calls": [
         "defineFunctionEnd(resultName)"
       ],
-      "description": "Ends a function of your own and sets the value it returns."
+      "description": "Ends a function of your own and sets the value it returns.",
+      "arguments": [
+        {
+          "name": "resultName",
+          "type": "String",
+          "text": "The parameter that holds the result, by name, in quotes."
+        }
+      ]
     },
     {
       "name": "defineFunctionStart",
       "calls": [
         "defineFunctionStart(functionName)"
       ],
-      "description": "Starts a function of your own, which you run later by its name."
+      "description": "Starts a function of your own, which you run later by its name.",
+      "arguments": [
+        {
+          "name": "functionName",
+          "type": "String",
+          "text": "The name you give the function."
+        }
+      ]
     },
     {
       "name": "defineProtocol",
       "calls": [
         "defineProtocol(parameter, value, ...)"
       ],
-      "description": "Sets one property of a printout, and switches off the printout set up in CALYPSO."
+      "description": "Sets one property of a printout, and switches off the printout set up in CALYPSO.",
+      "arguments": [
+        {
+          "name": "parameter",
+          "type": "String",
+          "text": "The property to set, such as `\"#name\"` or `\"#medium\"`."
+        },
+        {
+          "name": "value",
+          "type": "unknown",
+          "text": "The value of the property, such as `\"printer\"`. `\"#medium\"` can take several values, with commas between them."
+        }
+      ]
     },
     {
       "name": "defineRecheckPartNumber",
       "calls": [
         "defineRecheckPartNumber(expression)"
       ],
-      "description": "Sets your own expression to identify each part for repeat measurements."
+      "description": "Sets your own expression to identify each part for repeat measurements.",
+      "arguments": [
+        {
+          "name": "expression",
+          "type": "String",
+          "text": "A PCM expression that gives the identifier. Pass it as a String, as the manual's example does."
+        }
+      ]
     },
     {
       "name": "deg",
       "calls": [
         "deg(radians)"
       ],
-      "description": "Turns an angle in radians into decimal degrees."
+      "description": "Turns an angle in radians into decimal degrees.",
+      "arguments": [
+        {
+          "name": "radians",
+          "type": "Number",
+          "text": "The angle, in radians."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The angle in decimal degrees."
+      }
     },
     {
       "name": "deleteFile",
       "calls": [
         "deleteFile(path)"
       ],
-      "description": "Deletes a file, or a whole folder, for good."
+      "description": "Deletes a file, or a whole folder, for good.",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "String",
+          "text": "The file to delete. A bare file name means a file in the measurement plan's folder."
+        }
+      ],
+      "warning": "This deletes a file for good. You cannot get it back. If you give it the path of a folder, it deletes the whole folder with everything in it."
     },
     {
       "name": "differenceSystem",
       "calls": [
         "differenceSystem().attribute"
       ],
-      "description": "Gives you how much one value of an iterative alignment changed between its last two iterations."
+      "description": "Gives you how much one value of an iterative alignment changed between its last two iterations.",
+      "returns": {
+        "type": "Number",
+        "text": "The difference between the last two values of the attribute you name after the dot."
+      }
     },
     {
       "name": "directoryPath",
       "calls": [
         "directoryPath(name)"
       ],
-      "description": "Gives the path of a CALYPSO folder that you name."
+      "description": "Gives the path of a CALYPSO folder that you name.",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "String",
+          "text": "The name of the folder, in quotes, such as `\"results\"`. The table below lists the names."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The path of that folder."
+      }
     },
     {
       "name": "display",
       "calls": [
         "display(value, ...)"
       ],
-      "description": "Shows values in a window without stopping the CNC run."
+      "description": "Shows values in a window without stopping the CNC run.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Any",
+          "text": "What to show. Several values are joined with nothing between them, so add a `\" \"` or a `cr()` where you need one. Three special *Strings* are commands, listed below."
+        }
+      ]
     },
     {
       "name": "displayPositionCMM",
       "calls": [
         "displayPositionCMM()"
       ],
-      "description": "Opens the Position window and gives you the coordinates it showed last."
+      "description": "Opens the Position window and gives you the coordinates it showed last.",
+      "returns": {
+        "type": "unknown",
+        "text": "The most recently displayed coordinates, after the operator clicks OK."
+      }
     },
     {
       "name": "endInspection",
@@ -438,14 +835,36 @@
       "calls": [
         "executeFunctionNamed(functionName)"
       ],
-      "description": "Runs a function that your script defined earlier and gives you its value."
+      "description": "Runs a function that your script defined earlier and gives you its value.",
+      "arguments": [
+        {
+          "name": "functionName",
+          "type": "String",
+          "text": "The name you gave the function in `defineFunctionStart`."
+        }
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the parameter that `defineFunctionEnd` names."
+      }
     },
     {
       "name": "exp",
       "calls": [
         "exp(value)"
       ],
-      "description": "Raises the number e to a power."
+      "description": "Raises the number e to a power.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The power."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The number e, about 2.718, raised to `value`."
+      }
     },
     {
       "name": "expandCalypso",
@@ -466,49 +885,141 @@
       "calls": [
         "exportPoints(feature, fileName)"
       ],
-      "description": "Saves the points of a feature to a file."
+      "description": "Saves the points of a feature to a file.",
+      "arguments": [
+        {
+          "name": "feature",
+          "type": "String",
+          "text": "The name of the feature."
+        },
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to write, with a full path or a path that starts at the measurement plan's folder."
+        }
+      ]
     },
     {
       "name": "facsIsActive",
       "calls": [
         "facsIsActive()"
       ],
-      "description": "Tells you whether FACS is active."
+      "description": "Tells you whether FACS is active.",
+      "returns": {
+        "type": "unknown",
+        "text": "Whether FACS is active."
+      }
     },
     {
       "name": "fileExists",
       "calls": [
         "fileExists(fileName)"
       ],
-      "description": "Tells you whether a file is there."
+      "description": "Tells you whether a file is there.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The path and name of the file. A path can start from the folder of the measurement plan."
+        }
+      ],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the file is there, `false` if not."
+      }
     },
     {
       "name": "format",
       "calls": [
         "format(number)"
       ],
-      "description": "Turns a Number into a String."
+      "description": "Turns a Number into a String.",
+      "arguments": [
+        {
+          "name": "number",
+          "type": "Number",
+          "text": "The Number to turn into a String."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The characters of the Number, such as `\"42\"` for `42`."
+      }
     },
     {
       "name": "formatL",
       "calls": [
         "formatL(number, [length], [places])"
       ],
-      "description": "Rounds a Number to a set number of decimal places and gives it to you as a left-aligned String."
+      "description": "Rounds a Number to a set number of decimal places and gives it to you as a left-aligned String.",
+      "arguments": [
+        {
+          "name": "number",
+          "type": "Number",
+          "text": "The Number to turn into a String."
+        },
+        {
+          "name": "length",
+          "type": "Number",
+          "text": "The minimum number of characters, not counting the decimal point. A shorter result is filled with spaces on the right. Give `0` for no minimum."
+        },
+        {
+          "name": "places",
+          "type": "Number",
+          "text": "The number of decimal places. If you give only `number`, you get four."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The rounded Number, left-aligned, with spaces on the right if it is shorter than `length`."
+      }
     },
     {
       "name": "formatR",
       "calls": [
         "formatR(number, [length], [places])"
       ],
-      "description": "Rounds a Number to a set number of decimal places and gives it to you as a right-aligned String."
+      "description": "Rounds a Number to a set number of decimal places and gives it to you as a right-aligned String.",
+      "arguments": [
+        {
+          "name": "number",
+          "type": "Number",
+          "text": "The Number to turn into a String."
+        },
+        {
+          "name": "length",
+          "type": "Number",
+          "text": "The minimum number of characters, not counting the decimal point. A shorter result is filled with spaces on the left. Give `0` for no minimum."
+        },
+        {
+          "name": "places",
+          "type": "Number",
+          "text": "The number of decimal places. If you give only `number`, you get four."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The rounded Number, right-aligned, with spaces on the left if it is shorter than `length`."
+      }
     },
     {
       "name": "generateTableColumn",
       "calls": [
         "generateTableColumn(column, functionName)"
       ],
-      "description": "Adds a column to the characteristics table file and fills it with what a function returns."
+      "description": "Adds a column to the characteristics table file and fills it with what a function returns.",
+      "arguments": [
+        {
+          "name": "column",
+          "type": "String",
+          "text": "The ID of the new column."
+        },
+        {
+          "name": "functionName",
+          "type": "String",
+          "text": "The name of the function whose return value goes into the column."
+        }
+      ]
     },
     {
       "name": "getActual",
@@ -516,112 +1027,346 @@
         "getActual()",
         "getActual(featureName, [loopIndex], [stepNumber]).attribute"
       ],
-      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic."
+      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.",
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "String",
+          "text": "The name of the feature, alignment or bore pattern, in quotes, as it appears in the plan. Leave all the brackets empty to read the current characteristic."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The index of the feature, such as `3` or a parameter that holds it. You can leave it out."
+        },
+        {
+          "name": "stepNumber",
+          "type": "Number",
+          "text": "Only for stepped and parallel cylinders. It picks a step or a single cylinder. Without it, a parallel cylinder gives the value of its main axis."
+        }
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the attribute you ask for. Without arguments, the current value of the characteristic."
+      }
     },
     {
       "name": "getActualCurvePointCoord",
       "calls": [
         "getActualCurvePointCoord(curveName, coordinate, [loopIndex], pointNumber)"
       ],
-      "description": "Gives one actual coordinate of one point on a curve."
+      "description": "Gives one actual coordinate of one point on a curve.",
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "String",
+          "text": "The name of the curve."
+        },
+        {
+          "name": "coordinate",
+          "type": "String",
+          "text": "Which value you want: `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"` or `\"Height\"`."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
+        },
+        {
+          "name": "pointNumber",
+          "type": "Number",
+          "text": "The number of the point on the curve."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The coordinate of that point."
+      }
     },
     {
       "name": "getActualCurvePointDev",
       "calls": [
         "getActualCurvePointDev(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Gives the deviation of a curve at one point."
+      "description": "Gives the deviation of a curve at one point.",
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "String",
+          "text": "The name of the curve."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
+        },
+        {
+          "name": "pointNumber",
+          "type": "Number",
+          "text": "The number of the point on the curve."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation at that point."
+      }
     },
     {
       "name": "getActualCurvePointDevX",
       "calls": [
         "getActualCurvePointDevX(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Gives the deviation of one curve point in the X direction."
+      "description": "Gives the deviation of one curve point in the X direction.",
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "String",
+          "text": "The name of the curve."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
+        },
+        {
+          "name": "pointNumber",
+          "type": "Number",
+          "text": "The number of the point on the curve."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation in the X direction."
+      }
     },
     {
       "name": "getActualCurvePointDevY",
       "calls": [
         "getActualCurvePointDevY(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Gives the deviation of one curve point in the Y direction."
+      "description": "Gives the deviation of one curve point in the Y direction.",
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "String",
+          "text": "The name of the curve."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
+        },
+        {
+          "name": "pointNumber",
+          "type": "Number",
+          "text": "The number of the point on the curve."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation in the Y direction."
+      }
     },
     {
       "name": "getActualCurvePointDevZ",
       "calls": [
         "getActualCurvePointDevZ(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Gives the deviation of one curve point in the Z direction."
+      "description": "Gives the deviation of one curve point in the Z direction.",
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "String",
+          "text": "The name of the curve."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
+        },
+        {
+          "name": "pointNumber",
+          "type": "Number",
+          "text": "The number of the point on the curve."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation in the Z direction."
+      }
     },
     {
       "name": "getActualCurvePointLowTol",
       "calls": [
         "getActualCurvePointLowTol(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Gives the lower tolerance of a curve at one point."
+      "description": "Gives the lower tolerance of a curve at one point.",
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "String",
+          "text": "The name of the curve."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
+        },
+        {
+          "name": "pointNumber",
+          "type": "Number",
+          "text": "The number of the point on the curve."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The lower tolerance at that point."
+      }
     },
     {
       "name": "getActualCurvePointUppTol",
       "calls": [
         "getActualCurvePointUppTol(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Gives the upper tolerance of a curve at one point."
+      "description": "Gives the upper tolerance of a curve at one point.",
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "String",
+          "text": "The name of the curve."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
+        },
+        {
+          "name": "pointNumber",
+          "type": "Number",
+          "text": "The number of the point on the curve."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The upper tolerance at that point."
+      }
     },
     {
       "name": "getActualInspectionDir",
       "calls": [
         "getActualInspectionDir()"
       ],
-      "description": "Gives the folder of the current measurement plan."
+      "description": "Gives the folder of the current measurement plan.",
+      "returns": {
+        "type": "String",
+        "text": "The path of the folder where the current measurement plan is stored."
+      }
     },
     {
       "name": "getActualSide",
       "calls": [
         "getActualSide()"
       ],
-      "description": "Gives you the current clearance plane."
+      "description": "Gives you the current clearance plane.",
+      "returns": {
+        "type": "String",
+        "text": "The current clearance plane, such as `+Z`."
+      }
     },
     {
       "name": "getCFAttribute",
       "calls": [
         "getCFAttribute([characteristicName], attributeName)"
       ],
-      "description": "Gives you the current value of an attribute of a characteristic."
+      "description": "Gives you the current value of an attribute of a characteristic.",
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
+        },
+        {
+          "name": "attributeName",
+          "type": "String",
+          "text": "The name of the attribute to read."
+        }
+      ],
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the attribute."
+      }
     },
     {
       "name": "getCFGroupname",
       "calls": [
         "getCFGroupname([characteristicName])"
       ],
-      "description": "Gives you the name of the highest-level group that a characteristic belongs to."
+      "description": "Gives you the name of the highest-level group that a characteristic belongs to.",
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The name of the highest-level group."
+      }
     },
     {
       "name": "getCFGroupname2",
       "calls": [
         "getCFGroupname2([characteristicName])"
       ],
-      "description": "Gives you the name of the lowest-level group that a characteristic belongs to."
+      "description": "Gives you the name of the lowest-level group that a characteristic belongs to.",
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The name of the lowest-level group."
+      }
     },
     {
       "name": "getCNCMode",
       "calls": [
         "getCNCMode()"
       ],
-      "description": "Tells you how the CMM travels: manually or under CNC control."
+      "description": "Tells you how the CMM travels: manually or under CNC control.",
+      "returns": {
+        "type": "String",
+        "text": "`\"manual\"` or `\"cnc\"`."
+      }
     },
     {
       "name": "getCornerPointFromCAD",
       "calls": [
         "getCornerPointFromCAD(extremum)"
       ],
-      "description": "Gives you the vector to the minimum or maximum corner of the CAD model, in the base alignment."
+      "description": "Gives you the vector to the minimum or maximum corner of the CAD model, in the base alignment.",
+      "arguments": [
+        {
+          "name": "extremum",
+          "type": "String",
+          "text": "`\"min\"` for the XYZ minimum, or `\"max\"` for the XYZ maximum."
+        }
+      ]
     },
     {
       "name": "getFunctionObjectName",
       "calls": [
         "getFunctionObjectName()"
       ],
-      "description": "Gives you the name of the current characteristic."
+      "description": "Gives you the name of the current characteristic.",
+      "returns": {
+        "type": "String",
+        "text": "The name of the current characteristic."
+      }
     },
     {
       "name": "getMaxActual",
@@ -630,7 +1375,28 @@
         "getMaxActual(characteristicName, [loopIndex]).actual",
         "getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
-      "description": "Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter."
+      "description": "Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.",
+      "arguments": [
+        {
+          "name": "bestFitName",
+          "type": "String",
+          "text": "The name of the best fit of a bore pattern."
+        },
+        {
+          "name": "characteristicName",
+          "type": "String",
+          "text": "The name of the 2-point diameter or width, without the `^Max` suffix."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The loop index of the characteristic. You can leave it out."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The value that the attribute after the call names."
+      }
     },
     {
       "name": "getMinActual",
@@ -638,42 +1404,124 @@
         "getMinActual(characteristicName, [loopIndex]).actual",
         "getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
-      "description": "Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter."
+      "description": "Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter.",
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "String",
+          "text": "The name of the 2-point diameter or width, without the `^Min` suffix."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The loop index of the characteristic. You can leave it out."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The value that the attribute after the call names."
+      }
     },
     {
       "name": "getNextStylusSystemName",
       "calls": [
         "getNextStylusSystemName()"
       ],
-      "description": "Gives you the name of the next stylus system that a stylus system change needs."
+      "description": "Gives you the name of the next stylus system that a stylus system change needs.",
+      "returns": {
+        "type": "unknown",
+        "text": "The name of the next stylus system required."
+      }
     },
     {
       "name": "getNominal",
       "calls": [
         "getNominal(featureName, [loopIndex], [stepNumber]).attribute"
       ],
-      "description": "Reads one of the nominal values of a feature."
+      "description": "Reads one of the nominal values of a feature.",
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "String",
+          "text": "The name of the feature, in quotes, as it appears in the plan."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The index of the feature, such as `3` or a parameter that holds it. You can leave it out."
+        },
+        {
+          "name": "stepNumber",
+          "type": "Number",
+          "text": "Only for stepped and parallel cylinders. It picks a step or a single cylinder."
+        }
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The nominal value of the attribute you ask for."
+      }
     },
     {
       "name": "getNominalCurvePointCoord",
       "calls": [
         "getNominalCurvePointCoord(curveName, coordinate, pointNumber)"
       ],
-      "description": "Gives one nominal coordinate of one point on a curve."
+      "description": "Gives one nominal coordinate of one point on a curve.",
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "String",
+          "text": "The name of the curve."
+        },
+        {
+          "name": "coordinate",
+          "type": "String",
+          "text": "Which value you want: `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"` or `\"Height\"`."
+        },
+        {
+          "name": "pointNumber",
+          "type": "Number",
+          "text": "The number of the point on the curve."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The coordinate of that point."
+      }
     },
     {
       "name": "getParameterNamed",
       "calls": [
         "getParameterNamed(parameterName, [index])"
       ],
-      "description": "Reads a parameter whose name is in a String, or one item of a List."
+      "description": "Reads a parameter whose name is in a String, or one item of a List.",
+      "arguments": [
+        {
+          "name": "parameterName",
+          "type": "String or List",
+          "text": "The name of the parameter, as a String. To read an item of a List, you can also give the List itself."
+        },
+        {
+          "name": "index",
+          "type": "Number",
+          "text": "Which item of the List to read, counted from 1. You can leave it out."
+        }
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the parameter, or the item of the List."
+      }
     },
     {
       "name": "getPositionCMM",
       "calls": [
         "getPositionCMM()"
       ],
-      "description": "Gives you the position of the probe in machine coordinates."
+      "description": "Gives you the position of the probe in machine coordinates.",
+      "returns": {
+        "type": "unknown",
+        "text": "The current position of the probe in machine coordinates."
+      }
     },
     {
       "name": "getProbe",
@@ -682,252 +1530,605 @@
         "getProbe(stylus).attribute",
         "getProbe(stylus, plate).attribute"
       ],
-      "description": "Gives you one property of a stylus, such as its radius or its name."
+      "description": "Gives you one property of a stylus, such as its radius or its name.",
+      "arguments": [
+        {
+          "name": "stylus",
+          "type": "String",
+          "text": "The name of the stylus. If you leave the parentheses empty, you get the current stylus."
+        },
+        {
+          "name": "plate",
+          "type": "String",
+          "text": "The name of the plate. If you give only a stylus name, the stylus is looked up in the active stylus system."
+        }
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the attribute you name after the dot."
+      }
     },
     {
       "name": "getProbeRadiusFromActual",
       "calls": [
         "getProbeRadiusFromActual(feature, [pointIndex], [featureIndex])"
       ],
-      "description": "Gives you the current stylus radius, in mm, for a measured point of a feature."
+      "description": "Gives you the current stylus radius, in mm, for a measured point of a feature.",
+      "arguments": [
+        {
+          "name": "feature",
+          "type": "String",
+          "text": "The name of the feature."
+        },
+        {
+          "name": "pointIndex",
+          "type": "Number",
+          "text": "Which measuring point of the feature. It is 1 if you leave it out."
+        },
+        {
+          "name": "featureIndex",
+          "type": "Number",
+          "text": "Which feature of a pattern. You can give it only after `pointIndex`."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The stylus radius in mm."
+      }
     },
     {
       "name": "getRESULTS",
       "calls": [
         "getRESULTS()"
       ],
-      "description": "Gives the folder for the results of the measurement plan."
+      "description": "Gives the folder for the results of the measurement plan.",
+      "returns": {
+        "type": "String",
+        "text": "The path of the folder where the results are stored."
+      }
     },
     {
       "name": "getRTData",
       "calls": [
         "getRTData(property)"
       ],
-      "description": "Gives you one property of the rotary table."
+      "description": "Gives you one property of the rotary table.",
+      "arguments": [
+        {
+          "name": "property",
+          "type": "String",
+          "text": "The name of the property, such as `\"rtId\"`. The names are listed under Notes."
+        }
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the property you ask for."
+      }
     },
     {
       "name": "getRTOffset",
       "calls": [
         "getRTOffset()"
       ],
-      "description": "Gives you the offset between the rotary table position in the measurement plan and in machine coordinates."
+      "description": "Gives you the offset between the rotary table position in the measurement plan and in machine coordinates.",
+      "returns": {
+        "type": "unknown",
+        "text": "The difference between the relative position in the plan and the absolute position of the machine."
+      }
     },
     {
       "name": "getRTPosition",
       "calls": [
         "getRTPosition()"
       ],
-      "description": "Gives you the last position of the rotary table, as a relative value."
+      "description": "Gives you the last position of the rotary table, as a relative value.",
+      "returns": {
+        "type": "unknown",
+        "text": "The last position of the rotary table."
+      }
     },
     {
       "name": "getRTPositionCMM",
       "calls": [
         "getRTPositionCMM()"
       ],
-      "description": "Gives you the position of the rotary table in absolute machine coordinates."
+      "description": "Gives you the position of the rotary table in absolute machine coordinates.",
+      "returns": {
+        "type": "unknown",
+        "text": "The position of the rotary table in machine coordinates."
+      }
     },
     {
       "name": "getRackAssignment",
       "calls": [
         "getRackAssignment()"
       ],
-      "description": "Gives you the active rack assignment."
+      "description": "Gives you the active rack assignment.",
+      "returns": {
+        "type": "unknown",
+        "text": "The active rack assignment."
+      }
     },
     {
       "name": "getRecHdForFil",
       "calls": [
         "getRecHdForFil(variable)"
       ],
-      "description": "Gives you the value of a printout header variable in a form you can use in a file name."
+      "description": "Gives you the value of a printout header variable in a form you can use in a file name.",
+      "arguments": [
+        {
+          "name": "variable",
+          "type": "String",
+          "text": "The name of the printout header variable, such as `\"dateshort\"`."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The value of the variable. Characters that are forbidden or unwanted in a file name are replaced with permitted ones."
+      }
     },
     {
       "name": "getRecheckMode",
       "calls": [
         "getRecheckMode()"
       ],
-      "description": "Tells you whether repeat measurements are on."
+      "description": "Tells you whether repeat measurements are on.",
+      "returns": {
+        "type": "Number",
+        "text": "`1` if repeat measurements are on, `0` if they are off."
+      }
     },
     {
       "name": "getRecordHead",
       "calls": [
         "getRecordHead(variable)"
       ],
-      "description": "Gives you what a variable in the report header holds."
+      "description": "Gives you what a variable in the report header holds.",
+      "arguments": [
+        {
+          "name": "variable",
+          "type": "String",
+          "text": "The name of the header variable, in quotes."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The present value of the header variable."
+      }
     },
     {
       "name": "getRecordHeadM",
       "calls": [
         "getRecordHeadM(variable)"
       ],
-      "description": "Gives you the value of a printout header variable of the corresponding measurement."
+      "description": "Gives you the value of a printout header variable of the corresponding measurement.",
+      "arguments": [
+        {
+          "name": "variable",
+          "type": "String",
+          "text": "The name of the printout header variable."
+        }
+      ],
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the variable."
+      }
     },
     {
       "name": "getRunID",
       "calls": [
         "getRunID()"
       ],
-      "description": "Gives you the name of the mini-plan selected for the CNC start."
+      "description": "Gives you the name of the mini-plan selected for the CNC start.",
+      "returns": {
+        "type": "String",
+        "text": "The name of the mini-plan."
+      }
     },
     {
       "name": "getRunMode",
       "calls": [
         "getRunMode(state)"
       ],
-      "description": "Tells you whether the CMM is in a given run state."
+      "description": "Tells you whether the CMM is in a given run state.",
+      "arguments": [
+        {
+          "name": "state",
+          "type": "String",
+          "text": "The name of the state, such as `\"simulation\"`. The names are listed under Notes."
+        }
+      ],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the CMM is in that state."
+      }
     },
     {
       "name": "getStartSetting",
       "calls": [
         "getStartSetting(setting)"
       ],
-      "description": "Gives you the value of one CNC start setting."
+      "description": "Gives you the value of one CNC start setting.",
+      "arguments": [
+        {
+          "name": "setting",
+          "type": "String",
+          "text": "The name of the setting, from the table in the notes."
+        }
+      ],
+      "returns": {
+        "type": "String or Boolean",
+        "text": "The value of that setting."
+      }
     },
     {
       "name": "getTemperatureCorrection",
       "calls": [
         "getTemperatureCorrection().attribute"
       ],
-      "description": "Gives you one property of the temperature correction."
+      "description": "Gives you one property of the temperature correction.",
+      "returns": {
+        "type": "unknown",
+        "text": "The value of the attribute you name after the dot. `temperatureCorrection` gives a Boolean."
+      }
     },
     {
       "name": "getWD",
       "calls": [
         "getWD()"
       ],
-      "description": "Gives the current directory."
+      "description": "Gives the current directory.",
+      "returns": {
+        "type": "String",
+        "text": "The path of the current directory."
+      }
     },
     {
       "name": "inStr",
       "calls": [
         "inStr([startIndex], string, search)"
       ],
-      "description": "Finds one String inside another and gives you its position."
+      "description": "Finds one String inside another and gives you its position.",
+      "arguments": [
+        {
+          "name": "startIndex",
+          "type": "Number",
+          "text": "The position after which the search starts. If you leave it out, the search starts at the first character."
+        },
+        {
+          "name": "string",
+          "type": "String",
+          "text": "The String to search in."
+        },
+        {
+          "name": "search",
+          "type": "String",
+          "text": "The String to look for."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The position of the first match. It is always counted from the first character of `string`, also with `startIndex`."
+      }
     },
     {
       "name": "inquire",
       "calls": [
         "inquire(prompt)"
       ],
-      "description": "Asks the operator for a number in a dialog and returns it."
+      "description": "Asks the operator for a number in a dialog and returns it.",
+      "arguments": [
+        {
+          "name": "prompt",
+          "type": "String",
+          "text": "The text of the dialog."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The number that the operator enters."
+      }
     },
     {
       "name": "inquireList",
       "calls": [
         "inquireList(title, item, ...)"
       ],
-      "description": "Shows a menu and gives you the item the operator chooses."
+      "description": "Shows a menu and gives you the item the operator chooses.",
+      "arguments": [
+        {
+          "name": "title",
+          "type": "String",
+          "text": "The title of the menu."
+        },
+        {
+          "name": "item",
+          "type": "String",
+          "text": "The items to choose from. Add as many as you need, with commas between them."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The text of the chosen item. You get `\"\"` if the operator clicks Cancel, or clicks OK without choosing."
+      }
     },
     {
       "name": "inquireNumber",
       "calls": [
         "inquireNumber(line, ...)"
       ],
-      "description": "Asks the operator for a number in a dialog and returns it."
+      "description": "Asks the operator for a number in a dialog and returns it.",
+      "arguments": [
+        {
+          "name": "line",
+          "type": "String or Number",
+          "text": "What the dialog says. Add more with commas, such as a `cr()` to start a new line or a number to show."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The number the operator types."
+      }
     },
     {
       "name": "inquireParameterList",
       "calls": [
         "inquireParameterList(parameterName, comment, ...)"
       ],
-      "description": "Shows a list in which you can enter several parameters at once."
+      "description": "Shows a list in which you can enter several parameters at once.",
+      "arguments": [
+        {
+          "name": "parameterName",
+          "type": "String",
+          "text": "The name of a parameter, in quotes."
+        },
+        {
+          "name": "comment",
+          "type": "String",
+          "text": "The explanation shown beside it. Add a name and a comment for each further parameter."
+        }
+      ],
+      "repeats": 2
     },
     {
       "name": "inquirePasswordText",
       "calls": [
         "inquirePasswordText(title)"
       ],
-      "description": "Asks for text in a dialog that hides what is typed, and returns the text."
+      "description": "Asks for text in a dialog that hides what is typed, and returns the text.",
+      "arguments": [
+        {
+          "name": "title",
+          "type": "String",
+          "text": "The text in the title bar of the dialog."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "What the operator typed."
+      }
     },
     {
       "name": "inquireText",
       "calls": [
         "inquireText(line, ...)"
       ],
-      "description": "Asks for text in a dialog and returns it."
+      "description": "Asks for text in a dialog and returns it.",
+      "arguments": [
+        {
+          "name": "line",
+          "type": "String",
+          "text": "What the dialog says. Add more with commas, and put `cr()` between two to start a new line."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "What the operator typed."
+      }
     },
     {
       "name": "inspectionToleranceState",
       "calls": [
         "inspectionToleranceState([toleranceStatus])"
       ],
-      "description": "Counts the characteristics or alignments with a given status, or gives you the tolerance status of the whole measurement plan."
+      "description": "Counts the characteristics or alignments with a given status, or gives you the tolerance status of the whole measurement plan.",
+      "arguments": [
+        {
+          "name": "toleranceStatus",
+          "type": "String",
+          "text": "One of the words in the notes below, in quotes. Leave it out to get the status of the whole plan."
+        }
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "With a word, the number of characteristics or alignments. Without one, the status of the plan, such as `#inTolerance`."
+      }
     },
     {
       "name": "int",
       "calls": [
         "int(value)"
       ],
-      "description": "Gives you the whole-number part of a Number, without rounding."
+      "description": "Gives you the whole-number part of a Number, without rounding.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number to take the whole part of."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The part of `value` before the decimal point."
+      }
     },
     {
       "name": "isManProbeChange",
       "calls": [
         "isManProbeChange()"
       ],
-      "description": "Tells you whether the stylus system is changed by hand."
+      "description": "Tells you whether the stylus system is changed by hand.",
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the stylus system is changed by hand, otherwise `false`."
+      }
     },
     {
       "name": "isParameterDefined",
       "calls": [
         "isParameterDefined(parameterName, [loopIndex])"
       ],
-      "description": "Tells you whether a parameter, or one item of a List, has a value."
+      "description": "Tells you whether a parameter, or one item of a List, has a value.",
+      "arguments": [
+        {
+          "name": "parameterName",
+          "type": "String",
+          "text": "The name of the parameter, in quotes."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "Which item of a List to check. You can leave it out."
+        }
+      ],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the parameter, or that item, is defined. Otherwise `false`."
+      }
     },
     {
       "name": "language",
       "calls": [
         "language()"
       ],
-      "description": "Gives you the short code for the language of the CALYPSO user interface."
+      "description": "Gives you the short code for the language of the CALYPSO user interface.",
+      "returns": {
+        "type": "String",
+        "text": "The code of the language, such as `\"de\"` for German."
+      }
     },
     {
       "name": "len",
       "calls": [
         "len(string)"
       ],
-      "description": "Counts the characters in a String."
+      "description": "Counts the characters in a String.",
+      "arguments": [
+        {
+          "name": "string",
+          "type": "String",
+          "text": "The String to measure."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The number of characters."
+      }
     },
     {
       "name": "list",
       "calls": [
         "list(value, ...)"
       ],
-      "description": "Makes a List of the values you give it."
+      "description": "Makes a List of the values you give it.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Any",
+          "text": "An item of the List. Add as many as you need, with commas between them."
+        }
+      ],
+      "returns": {
+        "type": "List",
+        "text": "The values, in the order you gave them."
+      }
     },
     {
       "name": "ln",
       "calls": [
         "ln(value)"
       ],
-      "description": "Gives you the natural logarithm of a Number."
+      "description": "Gives you the natural logarithm of a Number.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number to take the logarithm of."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The logarithm of `value` to the base e."
+      }
     },
     {
       "name": "loadCADFile",
       "calls": [
         "loadCADFile(path)"
       ],
-      "description": "Loads a CAD file of type SAB or SAT."
+      "description": "Loads a CAD file of type SAB or SAT.",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "String",
+          "text": "The complete path of the `.sab` or `.sat` file."
+        }
+      ]
     },
     {
       "name": "log",
       "calls": [
         "log(value)"
       ],
-      "description": "Gives you the base-10 logarithm of a Number."
+      "description": "Gives you the base-10 logarithm of a Number.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number to take the logarithm of."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The logarithm of `value` to the base 10."
+      }
     },
     {
       "name": "lowerableRT",
       "calls": [
         "lowerableRT(action)"
       ],
-      "description": "Raises or lowers a lowerable rotary table, or tells you whether it is up or down."
+      "description": "Raises or lowers a lowerable rotary table, or tells you whether it is up or down.",
+      "arguments": [
+        {
+          "name": "action",
+          "type": "String",
+          "text": "`\"UP\"` lifts the table, `\"DOWN\"` lowers it, and `\"STATUS\"` asks where it is."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "With `\"STATUS\"`, you get `\"UP\"` or `\"DOWN\"`. Without a lowerable rotary table you get `9999`."
+      },
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "max",
       "calls": [
         "max(value, ...)"
       ],
-      "description": "Gives you the largest of the Numbers you pass."
+      "description": "Gives you the largest of the Numbers you pass.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Numbers to compare, with commas between them."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The largest of the values."
+      }
     },
     {
       "name": "measVolumeIlluminationOff",
@@ -949,14 +2150,31 @@
         "measure()",
         "measure(featureName, [loopIndex]).attribute"
       ],
-      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic."
+      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.",
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "String",
+          "text": "The name of the feature, alignment or bore pattern, in quotes, as it appears in the plan. Leave the brackets empty to read the current characteristic."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "The index of the feature, such as `3` or a parameter that holds it. You can leave it out."
+        }
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the attribute you ask for. Without arguments, the current value of the characteristic."
+      }
     },
     {
       "name": "measureMTMValue",
       "calls": [
         "measureMTMValue()"
       ],
-      "description": "Moves the rotary table to measure its mass moment of inertia, load included."
+      "description": "Moves the rotary table to measure its mass moment of inertia, load included.",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "measuringForce",
@@ -964,56 +2182,163 @@
         "measuringForce([featureName])",
         "measuringForce(force, [featureName])"
       ],
-      "description": "Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons."
+      "description": "Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons.",
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "String",
+          "text": "The name of a feature. Leave it out to mean the current feature or the measurement plan."
+        },
+        {
+          "name": "force",
+          "type": "Number",
+          "text": "The measuring force to set, in mN. Without it, you read the force."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The measuring force in mN, when you call it without `force`."
+      }
     },
     {
       "name": "message",
       "calls": [
         "message(value, ...)"
       ],
-      "description": "Shows one or more values in a message window with an OK button."
+      "description": "Shows one or more values in a message window with an OK button.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Any",
+          "text": "What to show. Put `cr()` between two values to start a new line."
+        }
+      ]
     },
     {
       "name": "mid",
       "calls": [
         "mid(string, startIndex, [length])"
       ],
-      "description": "Cuts a number of characters out of a String, from a start position."
+      "description": "Cuts a number of characters out of a String, from a start position.",
+      "arguments": [
+        {
+          "name": "string",
+          "type": "String",
+          "text": "The String to cut from."
+        },
+        {
+          "name": "startIndex",
+          "type": "Number",
+          "text": "The position of the first character you want. The first character of `string` is number 1."
+        },
+        {
+          "name": "length",
+          "type": "Number",
+          "text": "How many characters you want. If you leave it out, you get everything up to the end."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The piece of `string`."
+      }
     },
     {
       "name": "millisecondClockValue",
       "calls": [
         "millisecondClockValue()"
       ],
-      "description": "Reads the millisecond counter of CALYPSO, so you can measure time in milliseconds."
+      "description": "Reads the millisecond counter of CALYPSO, so you can measure time in milliseconds.",
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the counter."
+      }
     },
     {
       "name": "min",
       "calls": [
         "min(value, ...)"
       ],
-      "description": "Gives you the smallest of the Numbers you pass."
+      "description": "Gives you the smallest of the Numbers you pass.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Numbers to compare, with commas between them."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The smallest of the values."
+      }
     },
     {
       "name": "mod",
       "calls": [
         "mod(dividend, divisor)"
       ],
-      "description": "Gives you the remainder of a division."
+      "description": "Gives you the remainder of a division.",
+      "arguments": [
+        {
+          "name": "dividend",
+          "type": "Number",
+          "text": "The Number to divide."
+        },
+        {
+          "name": "divisor",
+          "type": "Number",
+          "text": "The Number to divide by."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "What is left over after the division."
+      }
     },
     {
       "name": "numberOfPointDistanceExceed",
       "calls": [
         "numberOfPointDistanceExceed(curveFormName, referenceValue)"
       ],
-      "description": "Counts the curve points whose deviation is greater than a reference value."
+      "description": "Counts the curve points whose deviation is greater than a reference value.",
+      "arguments": [
+        {
+          "name": "curveFormName",
+          "type": "String",
+          "text": "The name of the curve form."
+        },
+        {
+          "name": "referenceValue",
+          "type": "Number",
+          "text": "The value that each deviation is compared with."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The number of points."
+      }
     },
     {
       "name": "numberOfPointDistanceLessThan",
       "calls": [
         "numberOfPointDistanceLessThan(curveFormName, referenceValue)"
       ],
-      "description": "Counts the curve points whose deviation is smaller than a reference value."
+      "description": "Counts the curve points whose deviation is smaller than a reference value.",
+      "arguments": [
+        {
+          "name": "curveFormName",
+          "type": "String",
+          "text": "The name of the curve form."
+        },
+        {
+          "name": "referenceValue",
+          "type": "Number",
+          "text": "The value that each deviation is compared with."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The number of points."
+      }
     },
     {
       "name": "openSocket",
@@ -1027,14 +2352,32 @@
       "calls": [
         "ord(boolean)"
       ],
-      "description": "Turns a Boolean into a Number: 1 for true, 0 for false."
+      "description": "Turns a Boolean into a Number: 1 for true, 0 for false.",
+      "arguments": [
+        {
+          "name": "boolean",
+          "type": "Boolean",
+          "text": "A true or false value, such as a comparison."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`1` for true, `0` for false."
+      }
     },
     {
       "name": "outputMultiQdas",
       "calls": [
         "outputMultiQdas(attributeName)"
       ],
-      "description": "Creates a separate Q-DAS evaluation according to a characteristic attribute you name."
+      "description": "Creates a separate Q-DAS evaluation according to a characteristic attribute you name.",
+      "arguments": [
+        {
+          "name": "attributeName",
+          "type": "String",
+          "text": "The name of the characteristic attribute."
+        }
+      ]
     },
     {
       "name": "point",
@@ -1042,7 +2385,43 @@
         "point(x, y, z)",
         "point(x, y, z, normalX, normalY, normalZ)"
       ],
-      "description": "Gives you a point from its coordinates, with a normal vector if you add one."
+      "description": "Gives you a point from its coordinates, with a normal vector if you add one.",
+      "arguments": [
+        {
+          "name": "x",
+          "type": "Number",
+          "text": "The x coordinate."
+        },
+        {
+          "name": "y",
+          "type": "Number",
+          "text": "The y coordinate."
+        },
+        {
+          "name": "z",
+          "type": "Number",
+          "text": "The z coordinate."
+        },
+        {
+          "name": "normalX",
+          "type": "Number",
+          "text": "The x part of the normal vector. Give all three parts or none."
+        },
+        {
+          "name": "normalY",
+          "type": "Number",
+          "text": "The y part of the normal vector."
+        },
+        {
+          "name": "normalZ",
+          "type": "Number",
+          "text": "The z part of the normal vector."
+        }
+      ],
+      "returns": {
+        "type": "Point",
+        "text": "The point."
+      }
     },
     {
       "name": "positionCMM",
@@ -1050,7 +2429,40 @@
         "positionCMM(machineX, machineY, machineZ)",
         "positionCMM(machineX, machineY, machineZ, axis1, axis2, axis3)"
       ],
-      "description": "Moves the machine to a position in machine coordinates, ignoring the clearance planes."
+      "description": "Moves the machine to a position in machine coordinates, ignoring the clearance planes.",
+      "arguments": [
+        {
+          "name": "machineX",
+          "type": "Number",
+          "text": "The X position in machine coordinates, in millimeters."
+        },
+        {
+          "name": "machineY",
+          "type": "Number",
+          "text": "The Y position in machine coordinates, in millimeters."
+        },
+        {
+          "name": "machineZ",
+          "type": "Number",
+          "text": "The Z position in machine coordinates, in millimeters."
+        },
+        {
+          "name": "axis1",
+          "type": "String",
+          "text": "The axis that moves first: `\"X\"`, `\"Y\"` or `\"Z\"`. If you name no axes, the machine moves in Z first, then in Y, then in X."
+        },
+        {
+          "name": "axis2",
+          "type": "String",
+          "text": "The axis that moves second."
+        },
+        {
+          "name": "axis3",
+          "type": "String",
+          "text": "The axis that moves last."
+        }
+      ],
+      "warning": "This moves the machine. It ignores clearance planes, and it does not know your base alignment or your clearance cube. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "positionRS",
@@ -1058,7 +2470,35 @@
         "positionRS(x, y, z)",
         "positionRS(x, y, z, alignment, stylus)"
       ],
-      "description": "Moves the machine to a position in an alignment, which is the base alignment if you name none."
+      "description": "Moves the machine to a position in an alignment, which is the base alignment if you name none.",
+      "arguments": [
+        {
+          "name": "x",
+          "type": "Number",
+          "text": "The X position in the alignment."
+        },
+        {
+          "name": "y",
+          "type": "Number",
+          "text": "The Y position in the alignment."
+        },
+        {
+          "name": "z",
+          "type": "Number",
+          "text": "The Z position in the alignment."
+        },
+        {
+          "name": "alignment",
+          "type": "unknown",
+          "text": "The alignment that `x`, `y` and `z` belong to. If you leave it out, it is the base alignment."
+        },
+        {
+          "name": "stylus",
+          "type": "unknown",
+          "text": "The stylus that goes to the position."
+        }
+      ],
+      "warning": "This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "presentationOff",
@@ -1079,84 +2519,202 @@
       "calls": [
         "print(value, ...)"
       ],
-      "description": "Adds values to the printout, once you have switched on the print command."
+      "description": "Adds values to the printout, once you have switched on the print command.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Any",
+          "text": "What to print. Put commas between several values."
+        }
+      ]
     },
     {
       "name": "qm",
       "calls": [
         "qm()"
       ],
-      "description": "Gives you a double quotation mark as a String."
+      "description": "Gives you a double quotation mark as a String.",
+      "returns": {
+        "type": "String",
+        "text": "One double quotation mark."
+      }
     },
     {
       "name": "rad",
       "calls": [
         "rad(degrees)"
       ],
-      "description": "Turns an angle in degrees into radians."
+      "description": "Turns an angle in degrees into radians.",
+      "arguments": [
+        {
+          "name": "degrees",
+          "type": "Number",
+          "text": "The angle, in degrees."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The same angle, in radians."
+      }
     },
     {
       "name": "radArccos",
       "calls": [
         "radArccos(value)"
       ],
-      "description": "Gives you the arc cosine of a number, as an angle in radians."
+      "description": "Gives you the arc cosine of a number, as an angle in radians.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The number to take the arc cosine of. From -1 to 1."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      }
     },
     {
       "name": "radArcsin",
       "calls": [
         "radArcsin(value)"
       ],
-      "description": "Gives you the arc sine of a number, as an angle in radians."
+      "description": "Gives you the arc sine of a number, as an angle in radians.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The number to take the arc sine of. From -1 to 1."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      }
     },
     {
       "name": "radArctan",
       "calls": [
         "radArctan(value)"
       ],
-      "description": "Gives you the arc tangent of a number, as an angle in radians."
+      "description": "Gives you the arc tangent of a number, as an angle in radians.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The number to take the arc tangent of."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      }
     },
     {
       "name": "radArctan2",
       "calls": [
         "radArctan2(dividend, divisor)"
       ],
-      "description": "Gives you the arc tangent of one number divided by another, as an angle in radians."
+      "description": "Gives you the arc tangent of one number divided by another, as an angle in radians.",
+      "arguments": [
+        {
+          "name": "dividend",
+          "type": "Number",
+          "text": "The number on top of the division."
+        },
+        {
+          "name": "divisor",
+          "type": "Number",
+          "text": "The number to divide by."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      }
     },
     {
       "name": "readActualWPTemperature",
       "calls": [
         "readActualWPTemperature([sensors])"
       ],
-      "description": "Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius."
+      "description": "Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius.",
+      "arguments": [
+        {
+          "name": "sensors",
+          "type": "String",
+          "text": "The sensor numbers, such as `\"1\"`, `\"1+2\"` or `\"1,3-5\"`. If you leave it out, the sensors selected in the dialog are read."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The average temperature in degrees Celsius."
+      }
     },
     {
       "name": "readCTFile",
       "calls": [
         "readCTFile(fileName)"
       ],
-      "description": "Loads a CT data set."
+      "description": "Loads a CT data set.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file that holds the data set."
+        }
+      ]
     },
     {
       "name": "readListFile",
       "calls": [
         "readListFile(fileName)"
       ],
-      "description": "Makes a list from the lines of a text file."
+      "description": "Makes a list from the lines of a text file.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to read. For a bare file name, CALYPSO looks in the measurement plan's folder first."
+        }
+      ],
+      "returns": {
+        "type": "List",
+        "text": "A list with one String for each line of the file."
+      }
     },
     {
       "name": "readPCMFile",
       "calls": [
         "readPCMFile(fileName, ...)"
       ],
-      "description": "Loads the parameters in a file, and they replace current ones of the same name."
+      "description": "Loads the parameters in a file, and they replace current ones of the same name.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to load. You can give the name in pieces, which CALYPSO joins into one."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, `9999` if not."
+      }
     },
     {
       "name": "readUserAttributes",
       "calls": [
         "readUserAttributes(fileName)"
       ],
-      "description": "Reads characteristic attributes from a text file with tabs between the columns."
+      "description": "Reads characteristic attributes from a text file with tabs between the columns.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to read."
+        }
+      ]
     },
     {
       "name": "readWPTemperature",
@@ -1177,56 +2735,154 @@
       "calls": [
         "renameFile(oldName, newName)"
       ],
-      "description": "Gives a file a new name."
+      "description": "Gives a file a new name.",
+      "arguments": [
+        {
+          "name": "oldName",
+          "type": "String",
+          "text": "The file to rename. A bare file name means a file in the measurement plan's folder."
+        },
+        {
+          "name": "newName",
+          "type": "String",
+          "text": "The new name of the file."
+        }
+      ]
     },
     {
       "name": "round",
       "calls": [
         "round(value, [places])"
       ],
-      "description": "Rounds a Number to a set number of decimal places."
+      "description": "Rounds a Number to a set number of decimal places.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number to round."
+        },
+        {
+          "name": "places",
+          "type": "Number",
+          "text": "How many decimal places to keep. If you leave it out, you get a whole number."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The rounded Number."
+      }
     },
     {
       "name": "rtAxisDefinition",
       "calls": [
         "rtAxisDefinition(mode)"
       ],
-      "description": "Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis."
+      "description": "Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis.",
+      "arguments": [
+        {
+          "name": "mode",
+          "type": "String",
+          "text": "`\"load\"` or `\"measure\"`."
+        }
+      ]
     },
     {
       "name": "rtPositionOffset",
       "calls": [
         "rtPositionOffset(angle)"
       ],
-      "description": "Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan."
+      "description": "Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan.",
+      "arguments": [
+        {
+          "name": "angle",
+          "type": "Number",
+          "text": "The offset angle in radians. Write `rad(10)` for 10 degrees."
+        }
+      ]
     },
     {
       "name": "runPCMFile",
       "calls": [
         "runPCMFile(fileName)"
       ],
-      "description": "Runs the PCM commands in a text file, where you call it."
+      "description": "Runs the PCM commands in a text file, where you call it.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to run. A bare file name means a file in the measurement plan's folder."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` after a successful call, `9999` after an error."
+      }
     },
     {
       "name": "saveViewToFile",
       "calls": [
         "saveViewToFile(viewName, fileName)"
       ],
-      "description": "Saves a stored CAD view as a JPEG file."
+      "description": "Saves a stored CAD view as a JPEG file.",
+      "arguments": [
+        {
+          "name": "viewName",
+          "type": "unknown",
+          "text": "The name of the CAD view."
+        },
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to write."
+        }
+      ]
     },
     {
       "name": "searchDistance",
       "calls": [
         "searchDistance(distance)"
       ],
-      "description": "Sets how far the probe searches before it reaches the nominal point."
+      "description": "Sets how far the probe searches before it reaches the nominal point.",
+      "arguments": [
+        {
+          "name": "distance",
+          "type": "Number",
+          "text": "The search distance in units of 0.1 mm, so `10` means 1 mm."
+        }
+      ]
     },
     {
       "name": "selectFileDialog",
       "calls": [
         "selectFileDialog([directory], [filter], [title], [returnMode])"
       ],
-      "description": "Lets the operator choose a file in a dialog and gives you its path or name."
+      "description": "Lets the operator choose a file in a dialog and gives you its path or name.",
+      "arguments": [
+        {
+          "name": "directory",
+          "type": "String",
+          "text": "The folder the dialog shows, as a path or a name such as `\"results\"`. If blank, the folder of the measurement plan."
+        },
+        {
+          "name": "filter",
+          "type": "String",
+          "text": "Which files the dialog offers, such as `\"*.pdf\"`. You can leave it out."
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "text": "The text in the title bar of the dialog. You can leave it out."
+        },
+        {
+          "name": "returnMode",
+          "type": "Number",
+          "text": "What you get back. `0` or blank is the full path, `1` the file name, `2` the folder and `3` a file object."
+        }
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The path, file name or folder of the chosen file, as `returnMode` says. With `3` you get an object."
+      }
     },
     {
       "name": "setCF",
@@ -1234,28 +2890,71 @@
         "setCF(characteristicName, ...)",
         "setCF(list)"
       ],
-      "description": "Replaces the scope of measurement with the characteristics you give."
+      "description": "Replaces the scope of measurement with the characteristics you give.",
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "String",
+          "text": "The name of a characteristic or of a group of characteristics. Add as many as you need, with commas between them."
+        },
+        {
+          "name": "list",
+          "type": "List",
+          "text": "A List of those names."
+        }
+      ]
     },
     {
       "name": "setCFAttribute",
       "calls": [
         "setCFAttribute(attributeName, value)"
       ],
-      "description": "Sets an attribute of the current characteristic to a value."
+      "description": "Sets an attribute of the current characteristic to a value.",
+      "arguments": [
+        {
+          "name": "attributeName",
+          "type": "String",
+          "text": "The name of the attribute. The manual calls it a keyword."
+        },
+        {
+          "name": "value",
+          "type": "unknown",
+          "text": "The value to set."
+        }
+      ]
     },
     {
       "name": "setCNCMode",
       "calls": [
         "setCNCMode(mode)"
       ],
-      "description": "Switches the CMM between manual travel and CNC travel."
+      "description": "Switches the CMM between manual travel and CNC travel.",
+      "arguments": [
+        {
+          "name": "mode",
+          "type": "String",
+          "text": "`\"manual\"` for manual travel, or `\"cnc\"` for CNC travel."
+        }
+      ]
     },
     {
       "name": "setElementStrategy",
       "calls": [
         "setElementStrategy([featureName], strategyName)"
       ],
-      "description": "Selects the strategy for a feature."
+      "description": "Selects the strategy for a feature.",
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "String",
+          "text": "The name of the feature. You can leave it out in the pre settings of the feature itself."
+        },
+        {
+          "name": "strategyName",
+          "type": "String",
+          "text": "The name of the strategy."
+        }
+      ]
     },
     {
       "name": "setElementsForProtocol",
@@ -1270,49 +2969,147 @@
         "setFilter(name, [subelement], filterMethod)",
         "setFilter(name, [subelement], filterMethod, filterType, criterion, limit1, [limit2], [connectSegments])"
       ],
-      "description": "Sets the filter for a feature, characteristic or alignment."
+      "description": "Sets the filter for a feature, characteristic or alignment.",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "String",
+          "text": "The name of a feature, characteristic or alignment."
+        },
+        {
+          "name": "subelement",
+          "type": "String",
+          "text": "Which part of a characteristic or alignment you mean. Name it whenever `name` is not a feature. The values are in the notes."
+        },
+        {
+          "name": "filterMethod",
+          "type": "String",
+          "text": "`\"gauss\"`, `\"spline\"` or `\"2 RC\"`. In the short form, `\"off\"` switches the filter off, and `\"fromFeature\"` (characteristics only) takes it from the feature."
+        },
+        {
+          "name": "filterType",
+          "type": "String",
+          "text": "`\"low\"`, `\"band\"` or `\"high\"`, for low-pass, band-pass or high-pass."
+        },
+        {
+          "name": "criterion",
+          "type": "String",
+          "text": "`\"wavelength\"` (wavelength Lc) or `\"undulation\"` (undulations per revolution)."
+        },
+        {
+          "name": "limit1",
+          "type": "Number",
+          "text": "The first number for `criterion`."
+        },
+        {
+          "name": "limit2",
+          "type": "Number",
+          "text": "The second number for `criterion`. The manual's band-pass examples give two."
+        },
+        {
+          "name": "connectSegments",
+          "type": "Boolean",
+          "text": "`true` connects the segments. In the manual's examples without it, they are not connected."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, or `1` to `5` for an error. See the notes."
+      }
     },
     {
       "name": "setGeometryInnerOuter",
       "calls": [
         "setGeometryInnerOuter(innerOrOuter)"
       ],
-      "description": "Makes the current feature an inner or an outer element."
+      "description": "Makes the current feature an inner or an outer element.",
+      "arguments": [
+        {
+          "name": "innerOrOuter",
+          "type": "String",
+          "text": "`\"INNER\"` for an inner element or `\"OUTER\"` for an outer one. The manual calls this value the feature ID, but it is not the name of a feature."
+        }
+      ]
     },
     {
       "name": "setInspectionDrivingSpeed",
       "calls": [
         "setInspectionDrivingSpeed(speed)"
       ],
-      "description": "Sets the speed for travel between features."
+      "description": "Sets the speed for travel between features.",
+      "arguments": [
+        {
+          "name": "speed",
+          "type": "Number",
+          "text": "The speed in mm/s."
+        }
+      ]
     },
     {
       "name": "setInspectionStrategy",
       "calls": [
         "setInspectionStrategy(strategyName)"
       ],
-      "description": "Selects the strategy for the whole measurement plan."
+      "description": "Selects the strategy for the whole measurement plan.",
+      "arguments": [
+        {
+          "name": "strategyName",
+          "type": "String",
+          "text": "The name of the strategy. A blank name selects the evasion strategy."
+        }
+      ]
     },
     {
       "name": "setMTMValue",
       "calls": [
         "setMTMValue(inertia)"
       ],
-      "description": "Sets the mass moment of inertia that CALYPSO uses for the loaded rotary table."
+      "description": "Sets the mass moment of inertia that CALYPSO uses for the loaded rotary table.",
+      "arguments": [
+        {
+          "name": "inertia",
+          "type": "Number",
+          "text": "The mass moment of inertia of the rotary table with its load, in kg·m²."
+        }
+      ]
     },
     {
       "name": "setMissingBore",
       "calls": [
         "setMissingBore([featureName], searchDistance)"
       ],
-      "description": "Sets a search distance for the first probing and slows the travel up to that distance."
+      "description": "Sets a search distance for the first probing and slows the travel up to that distance.",
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "String",
+          "text": "The name of the feature. You can leave it out in the pre settings of the current feature."
+        },
+        {
+          "name": "searchDistance",
+          "type": "Number",
+          "text": "The search distance."
+        }
+      ]
     },
     {
       "name": "setNavigationPath",
       "calls": [
         "setNavigationPath(direction, path)"
       ],
-      "description": "Sets the travel path to or from the transfer point of the stylus system changer."
+      "description": "Sets the travel path to or from the transfer point of the stylus system changer.",
+      "arguments": [
+        {
+          "name": "direction",
+          "type": "String",
+          "text": "`\"fromProbeChange\"` for the way from the transfer point, or `\"toProbeChange\"` for the way to it."
+        },
+        {
+          "name": "path",
+          "type": "String",
+          "text": "The name of a path that is already defined."
+        }
+      ]
     },
     {
       "name": "setOutlier",
@@ -1320,56 +3117,226 @@
         "setOutlier(name, [subelement], innerFactor)",
         "setOutlier(name, [subelement], innerFactor, outerFactor, dataReduction, [pointCount], [toFeature], iterations, criterion, limit1, limit2)"
       ],
-      "description": "Sets the outlier elimination for a feature, characteristic or alignment."
+      "description": "Sets the outlier elimination for a feature, characteristic or alignment.",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "String",
+          "text": "The name of a feature, characteristic or alignment."
+        },
+        {
+          "name": "subelement",
+          "type": "String",
+          "text": "Which part of a characteristic or alignment you mean. Name it whenever `name` is not a feature. The values are in the notes."
+        },
+        {
+          "name": "innerFactor",
+          "type": "Number or String",
+          "text": "The factor for outliers inside the workpiece. In the short form, `\"off\"` switches the elimination off, and `\"fromFeature\"` (characteristics only) takes it from the feature."
+        },
+        {
+          "name": "outerFactor",
+          "type": "Number or String",
+          "text": "The factor for outliers outside the workpiece. The manual also lists `\"off\"` and `\"fromFeature\"` here."
+        },
+        {
+          "name": "dataReduction",
+          "type": "String",
+          "text": "`\"onlyOutliers\"`, `\"adjacentPoints\"` or `\"fromFeature\"` (characteristics only)."
+        },
+        {
+          "name": "pointCount",
+          "type": "Number",
+          "text": "The number of adjacent points. Give it only with `\"adjacentPoints\"`."
+        },
+        {
+          "name": "toFeature",
+          "type": "Boolean",
+          "text": "The manual calls it \"To associated feature\". Give it only with `\"adjacentPoints\"`."
+        },
+        {
+          "name": "iterations",
+          "type": "Number",
+          "text": "The number of iterations."
+        },
+        {
+          "name": "criterion",
+          "type": "String",
+          "text": "`\"wavelength\"` (wavelength Lc) or `\"undulation\"` (undulations per revolution)."
+        },
+        {
+          "name": "limit1",
+          "type": "Number",
+          "text": "The first of the two numbers for `criterion`."
+        },
+        {
+          "name": "limit2",
+          "type": "Number",
+          "text": "The second of the two numbers for `criterion`."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, or `1` to `5` for an error. See the notes."
+      }
     },
     {
       "name": "setParameterNamed",
       "calls": [
         "setParameterNamed(parameterName, value, [loopIndex])"
       ],
-      "description": "Gives a value to a parameter whose name is in a String."
+      "description": "Gives a value to a parameter whose name is in a String.",
+      "arguments": [
+        {
+          "name": "parameterName",
+          "type": "String",
+          "text": "The name of the parameter, in quotes, or a parameter that holds the name."
+        },
+        {
+          "name": "value",
+          "type": "Any",
+          "text": "The value to store."
+        },
+        {
+          "name": "loopIndex",
+          "type": "Number",
+          "text": "Which item of a List to set. You can leave it out."
+        }
+      ]
     },
     {
       "name": "setProtocolOutput",
       "calls": [
         "setProtocolOutput(printoutType, output)"
       ],
-      "description": "Sets whether a type of printout is listed or printed, and overrides the CNC start settings."
+      "description": "Sets whether a type of printout is listed or printed, and overrides the CNC start settings.",
+      "arguments": [
+        {
+          "name": "printoutType",
+          "type": "String",
+          "text": "The type of printout: `\"compactProtocol\"`, `\"presentationProtocol\"` or `\"workingProtocol\"`."
+        },
+        {
+          "name": "output",
+          "type": "String",
+          "text": "What to do with it: `\"list\"` or `\"print\"`."
+        }
+      ]
     },
     {
       "name": "setProtocolSetting",
       "calls": [
         "setProtocolSetting(setting, value)"
       ],
-      "description": "Sets the output format of the custom printout, or attaches a page to it."
+      "description": "Sets the output format of the custom printout, or attaches a page to it.",
+      "arguments": [
+        {
+          "name": "setting",
+          "type": "String",
+          "text": "What to set: `\"outputFormat\"` or `\"userDefinedPages\"`."
+        },
+        {
+          "name": "value",
+          "type": "String",
+          "text": "The name of the output format, or of the page to attach."
+        }
+      ]
     },
     {
       "name": "setRecheckMode",
       "calls": [
         "setRecheckMode(recheck, [reset], [maximum])"
       ],
-      "description": "Turns repeat measurements on or off for the measurement plan. A 1 as the second value can delete a results folder."
+      "description": "Turns repeat measurements on or off for the measurement plan. A 1 as the second value can delete a results folder.",
+      "arguments": [
+        {
+          "name": "recheck",
+          "type": "Number",
+          "text": "`1` turns repeat measurements on, and `0` turns them off."
+        },
+        {
+          "name": "reset",
+          "type": "Number",
+          "text": "`0` leaves the part numbers alone. `1` resets all of them: do not use it, as the warning says."
+        },
+        {
+          "name": "maximum",
+          "type": "Number",
+          "text": "The largest number of repeat measurements. `0` means no limit."
+        }
+      ],
+      "warning": "Do not use 1 as the second value. It can delete a results folder."
     },
     {
       "name": "setRecordHead",
       "calls": [
         "setRecordHead(variable, value)"
       ],
-      "description": "Puts a new value into a variable in the report header."
+      "description": "Puts a new value into a variable in the report header.",
+      "arguments": [
+        {
+          "name": "variable",
+          "type": "String",
+          "text": "The name of the header variable, in quotes."
+        },
+        {
+          "name": "value",
+          "type": "String",
+          "text": "The new value."
+        }
+      ]
     },
     {
       "name": "setRoughnessValue",
       "calls": [
         "setRoughnessValue(characteristicName, roughnessParameter, nominal, upperValue, [lowerValue])"
       ],
-      "description": "Sets the nominal value and the upper and lower values of one roughness parameter."
+      "description": "Sets the nominal value and the upper and lower values of one roughness parameter.",
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "String",
+          "text": "The name of the roughness characteristic."
+        },
+        {
+          "name": "roughnessParameter",
+          "type": "String",
+          "text": "The name of the roughness parameter. You can use any that the characteristic offers."
+        },
+        {
+          "name": "nominal",
+          "type": "Number",
+          "text": "The nominal value."
+        },
+        {
+          "name": "upperValue",
+          "type": "Number",
+          "text": "The upper tolerance or the maximum value."
+        },
+        {
+          "name": "lowerValue",
+          "type": "Number",
+          "text": "The lower tolerance or the minimum value. You can leave it out."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if there is no error, or a negative number. See the notes."
+      }
     },
     {
       "name": "setRunID",
       "calls": [
         "setRunID(groupName, ...)"
       ],
-      "description": "Selects the mini-plans for the CNC start and replaces the saved selection."
+      "description": "Selects the mini-plans for the CNC start and replaces the saved selection.",
+      "arguments": [
+        {
+          "name": "groupName",
+          "type": "String",
+          "text": "The name of a characteristic group. Add as many as you need."
+        }
+      ]
     },
     {
       "name": "setShaded",
@@ -1383,14 +3350,28 @@
       "calls": [
         "setViewsForProtocol(viewName, ...)"
       ],
-      "description": "Sets which CAD views appear in the printout."
+      "description": "Sets which CAD views appear in the printout.",
+      "arguments": [
+        {
+          "name": "viewName",
+          "type": "unknown",
+          "text": "The views to print. Add as many as you need, with commas between them."
+        }
+      ]
     },
     {
       "name": "setWPTemperature",
       "calls": [
         "setWPTemperature(temperature)"
       ],
-      "description": "Replaces the workpiece temperature in use with a value that you give."
+      "description": "Replaces the workpiece temperature in use with a value that you give.",
+      "arguments": [
+        {
+          "name": "temperature",
+          "type": "Number",
+          "text": "The temperature in degrees Celsius."
+        }
+      ]
     },
     {
       "name": "setWireframe",
@@ -1404,42 +3385,118 @@
       "calls": [
         "sign([number], value)"
       ],
-      "description": "Multiplies a Number by the sign of a value, and counts zero as positive."
+      "description": "Multiplies a Number by the sign of a value, and counts zero as positive.",
+      "arguments": [
+        {
+          "name": "number",
+          "type": "Number",
+          "text": "The Number that gets the sign. If you leave it out, `1` is used."
+        },
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number whose sign counts."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`number` if `value` is 0 or more, and `number` times `-1` if `value` is below 0."
+      }
     },
     {
       "name": "signWithZero",
       "calls": [
         "signWithZero([number], value)"
       ],
-      "description": "Multiplies a Number by the sign of a value, and gives 0 when that value is 0."
+      "description": "Multiplies a Number by the sign of a value, and gives 0 when that value is 0.",
+      "arguments": [
+        {
+          "name": "number",
+          "type": "Number",
+          "text": "The Number that gets the sign. If you leave it out, `1` is used."
+        },
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number whose sign counts."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`number` if `value` is above 0, `0` if `value` is 0, and `number` times `-1` if `value` is below 0."
+      }
     },
     {
       "name": "sin",
       "calls": [
         "sin(degrees)"
       ],
-      "description": "Gives you the sine of an angle in degrees."
+      "description": "Gives you the sine of an angle in degrees.",
+      "arguments": [
+        {
+          "name": "degrees",
+          "type": "Number",
+          "text": "The angle, in degrees."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The sine of the angle."
+      }
     },
     {
       "name": "sinRad",
       "calls": [
         "sinRad(radians)"
       ],
-      "description": "Gives you the sine of an angle in radians."
+      "description": "Gives you the sine of an angle in radians.",
+      "arguments": [
+        {
+          "name": "radians",
+          "type": "Number",
+          "text": "The angle, in radians."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The sine of the angle."
+      }
     },
     {
       "name": "sqrt",
       "calls": [
         "sqrt(value)"
       ],
-      "description": "Gives you the square root of a Number."
+      "description": "Gives you the square root of a Number.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number to take the root of."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The square root of `value`."
+      }
     },
     {
       "name": "squared",
       "calls": [
         "squared(value)"
       ],
-      "description": "Multiplies a Number by itself."
+      "description": "Multiplies a Number by itself.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The Number to square."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`value` times `value`."
+      }
     },
     {
       "name": "stepRS",
@@ -1447,105 +3504,284 @@
         "stepRS(x, y, z)",
         "stepRS(x, y, z, alignment)"
       ],
-      "description": "Moves the machine by a distance along each axis of an alignment, starting where the probe is now."
+      "description": "Moves the machine by a distance along each axis of an alignment, starting where the probe is now.",
+      "arguments": [
+        {
+          "name": "x",
+          "type": "Number",
+          "text": "How far to move along the X axis of the alignment."
+        },
+        {
+          "name": "y",
+          "type": "Number",
+          "text": "How far to move along the Y axis of the alignment."
+        },
+        {
+          "name": "z",
+          "type": "Number",
+          "text": "How far to move along the Z axis of the alignment."
+        },
+        {
+          "name": "alignment",
+          "type": "unknown",
+          "text": "The alignment whose axes to move along. If you leave it out, it is the base alignment."
+        }
+      ],
+      "warning": "This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "strElement",
       "calls": [
         "strElement(index, separator, string)"
       ],
-      "description": "Splits a String at a separator and gives you one of the pieces."
+      "description": "Splits a String at a separator and gives you one of the pieces.",
+      "arguments": [
+        {
+          "name": "index",
+          "type": "Number",
+          "text": "Which piece you want. The first one is number 1."
+        },
+        {
+          "name": "separator",
+          "type": "String",
+          "text": "The one character that stands between the pieces."
+        },
+        {
+          "name": "string",
+          "type": "String",
+          "text": "The String to split."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The piece you asked for, without the separators around it."
+      }
     },
     {
       "name": "subStr",
       "calls": [
         "subStr(string, startIndex, endIndex)"
       ],
-      "description": "Cuts a piece out of a String, from one position to another."
+      "description": "Cuts a piece out of a String, from one position to another.",
+      "arguments": [
+        {
+          "name": "string",
+          "type": "String",
+          "text": "The String to cut from."
+        },
+        {
+          "name": "startIndex",
+          "type": "Number",
+          "text": "The position of the first character you want. The first character of `string` is number 1."
+        },
+        {
+          "name": "endIndex",
+          "type": "Number",
+          "text": "The position of the last character you want. That character is included."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The piece of `string`, with both end characters."
+      }
     },
     {
       "name": "systemCall",
       "calls": [
         "systemCall(fileName)"
       ],
-      "description": "Starts a program or a batch file, and CALYPSO carries on without waiting for it."
+      "description": "Starts a program or a batch file, and CALYPSO carries on without waiting for it.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
+        }
+      ]
     },
     {
       "name": "systemCallForResultAccess",
       "calls": [
         "systemCallForResultAccess(command)"
       ],
-      "description": "Starts an application that can read CALYPSO data, and waits until it has finished."
+      "description": "Starts an application that can read CALYPSO data, and waits until it has finished.",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "String",
+          "text": "An executable command that starts an `.exe` file."
+        }
+      ]
     },
     {
       "name": "systemCallIcon",
       "calls": [
         "systemCallIcon(fileName)"
       ],
-      "description": "Runs a program or a batch file, minimized to an icon, and waits until it has finished."
+      "description": "Runs a program or a batch file, minimized to an icon, and waits until it has finished.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
+        }
+      ]
     },
     {
       "name": "systemCallWithWait",
       "calls": [
         "systemCallWithWait(fileName)"
       ],
-      "description": "Runs a program or a batch file in a program window and waits until it has finished."
+      "description": "Runs a program or a batch file in a program window and waits until it has finished.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
+        }
+      ]
     },
     {
       "name": "tan",
       "calls": [
         "tan(degrees)"
       ],
-      "description": "Gives you the tangent of an angle in degrees."
+      "description": "Gives you the tangent of an angle in degrees.",
+      "arguments": [
+        {
+          "name": "degrees",
+          "type": "Number",
+          "text": "The angle, in degrees."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The tangent of the angle."
+      }
     },
     {
       "name": "tanRad",
       "calls": [
         "tanRad(radians)"
       ],
-      "description": "Gives you the tangent of an angle in radians."
+      "description": "Gives you the tangent of an angle in radians.",
+      "arguments": [
+        {
+          "name": "radians",
+          "type": "Number",
+          "text": "The angle, in radians."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The tangent of the angle."
+      }
     },
     {
       "name": "text",
       "calls": [
         "text(value1, [value2], [value3])"
       ],
-      "description": "Turns values into Strings and joins them into one."
+      "description": "Turns values into Strings and joins them into one.",
+      "arguments": [
+        {
+          "name": "value1",
+          "type": "String, Number or Boolean",
+          "text": "The first value."
+        },
+        {
+          "name": "value2",
+          "type": "String, Number or Boolean",
+          "text": "A value to add after the first one. Leave it out if you have only one."
+        },
+        {
+          "name": "value3",
+          "type": "String, Number or Boolean",
+          "text": "A value to add after the second one. Leave it out if you have only two."
+        }
+      ],
+      "returns": {
+        "type": "String",
+        "text": "All the values in one String, with nothing between them."
+      }
     },
     {
       "name": "time",
       "calls": [
         "time()"
       ],
-      "description": "Gives you the current time of day."
+      "description": "Gives you the current time of day.",
+      "returns": {
+        "type": "String",
+        "text": "The time as hours, minutes and seconds, such as `\"9:46:28\"`."
+      }
     },
     {
       "name": "timeInSeconds",
       "calls": [
         "timeInSeconds()"
       ],
-      "description": "Gives you the current time, counted in seconds."
+      "description": "Gives you the current time, counted in seconds.",
+      "returns": {
+        "type": "String",
+        "text": "The time in seconds, such as `\"35246\"`."
+      }
     },
     {
       "name": "val",
       "calls": [
         "val(string)"
       ],
-      "description": "Turns a String that holds a number into a Number."
+      "description": "Turns a String that holds a number into a Number.",
+      "arguments": [
+        {
+          "name": "string",
+          "type": "String",
+          "text": "The String to turn into a Number. The decimal separator can be a point or a comma."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The Number that the String stands for."
+      }
     },
     {
       "name": "vector",
       "calls": [
         "vector(x, y, z)"
       ],
-      "description": "Gives you a vector with the x, y and z values that you give."
+      "description": "Gives you a vector with the x, y and z values that you give.",
+      "arguments": [
+        {
+          "name": "x",
+          "type": "Number",
+          "text": "The x value of the vector."
+        },
+        {
+          "name": "y",
+          "type": "Number",
+          "text": "The y value of the vector."
+        },
+        {
+          "name": "z",
+          "type": "Number",
+          "text": "The z value of the vector."
+        }
+      ]
     },
     {
       "name": "wait",
       "calls": [
         "wait(seconds)"
       ],
-      "description": "Pauses the measurement plan run for a number of seconds."
+      "description": "Pauses the measurement plan run for a number of seconds.",
+      "arguments": [
+        {
+          "name": "seconds",
+          "type": "Number",
+          "text": "How many seconds to pause, such as `10`."
+        }
+      ]
     },
     {
       "name": "waitForFile",
@@ -1553,7 +3789,43 @@
         "waitForFile(fileName)",
         "waitForFile(fileName, message, showName, timeout, reportText, checkDirectory)"
       ],
-      "description": "Stops the run until a file is there, a waiting time is over, or the folder proves to be missing."
+      "description": "Stops the run until a file is there, a waiting time is over, or the folder proves to be missing.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to wait for, with a full or a relative path."
+        },
+        {
+          "name": "message",
+          "type": "String",
+          "text": "The text on the screen while the run waits."
+        },
+        {
+          "name": "showName",
+          "type": "Number",
+          "text": "`1` shows the file name, `0` does not."
+        },
+        {
+          "name": "timeout",
+          "type": "Number",
+          "text": "The longest time to wait, in seconds."
+        },
+        {
+          "name": "reportText",
+          "type": "String",
+          "text": "The message in the report when the waiting time is over."
+        },
+        {
+          "name": "checkDirectory",
+          "type": "Number",
+          "text": "`1` checks that the folder exists, `0` does not."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if the file is there, `1` if the waiting time is over, `2` if the folder does not exist."
+      }
     },
     {
       "name": "writeActualsToFile",
@@ -1561,7 +3833,33 @@
         "writeActualsToFile([characteristic], surfacePoints, [alignment], fileName)",
         "writeActualsToFile([characteristic], fileName)"
       ],
-      "description": "Saves the filtered actual values of a characteristic to a file and tells you whether that worked."
+      "description": "Saves the filtered actual values of a characteristic to a file and tells you whether that worked.",
+      "arguments": [
+        {
+          "name": "characteristic",
+          "type": "String",
+          "text": "The name of the characteristic. If you leave it out, the current characteristic is used."
+        },
+        {
+          "name": "surfacePoints",
+          "type": "Boolean",
+          "text": "`true` writes surface points, `false` writes stylus center points. If you leave it out, you get stylus center points."
+        },
+        {
+          "name": "alignment",
+          "type": "unknown",
+          "text": "The alignment to use. You can give it only after `surfacePoints`. If you leave it out, the base alignment is used."
+        },
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to write."
+        }
+      ],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` as soon as the file is saved, `false` otherwise."
+      }
     },
     {
       "name": "writeActualsToVDA",
@@ -1569,28 +3867,85 @@
         "writeActualsToVDA([characteristic], surfacePoints, [alignment], fileName)",
         "writeActualsToVDA([characteristic], fileName)"
       ],
-      "description": "Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked."
+      "description": "Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.",
+      "arguments": [
+        {
+          "name": "characteristic",
+          "type": "String",
+          "text": "The name of the characteristic. If you leave it out, the current characteristic is used."
+        },
+        {
+          "name": "surfacePoints",
+          "type": "Boolean",
+          "text": "`true` writes surface points, `false` writes stylus center points. If you leave it out, you get stylus center points."
+        },
+        {
+          "name": "alignment",
+          "type": "unknown",
+          "text": "The alignment to use. You can give it only after `surfacePoints`. If you leave it out, the base alignment is used."
+        },
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to write."
+        }
+      ],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` as soon as the file is saved, `false` otherwise."
+      }
     },
     {
       "name": "writeBliskFinishFile",
       "calls": [
         "writeBliskFinishFile(bliskName)"
       ],
-      "description": "Writes the finish file for BLADE PRO, `bliskfinish.xml`."
+      "description": "Writes the finish file for BLADE PRO, `bliskfinish.xml`.",
+      "arguments": [
+        {
+          "name": "bliskName",
+          "type": "String",
+          "text": "Any name for the blisk. Use the same one in `writeBliskStartFile`."
+        }
+      ]
     },
     {
       "name": "writeBliskStartFile",
       "calls": [
         "writeBliskStartFile(bliskName)"
       ],
-      "description": "Writes the start file for BLADE PRO, `bliskstartup.xml`."
+      "description": "Writes the start file for BLADE PRO, `bliskstartup.xml`.",
+      "arguments": [
+        {
+          "name": "bliskName",
+          "type": "String",
+          "text": "Any name for the blisk. Use the same one in `writeBliskFinishFile`."
+        }
+      ]
     },
     {
       "name": "writeCurveDistanceAsPlaneToFile",
       "calls": [
         "writeCurveDistanceAsPlaneToFile(characteristic, axis, fileName)"
       ],
-      "description": "Writes the distances of a curve distance characteristic to a file, as the points of a virtual plane."
+      "description": "Writes the distances of a curve distance characteristic to a file, as the points of a virtual plane.",
+      "arguments": [
+        {
+          "name": "characteristic",
+          "type": "String",
+          "text": "The name of the curve distance characteristic."
+        },
+        {
+          "name": "axis",
+          "type": "Number",
+          "text": "The axis that gets the distances: `1` for X, `2` for Y, `3` for Z."
+        },
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to write."
+        }
+      ]
     },
     {
       "name": "writeDiffCoordSysToFile",
@@ -1598,21 +3953,342 @@
         "writeDiffCoordSysToFile(name1, [index1], [actual1], name2, [index2], [actual2], fileName)",
         "writeDiffCoordSysToFile(name2, [index2], [actual2], fileName)"
       ],
-      "description": "Writes the difference matrix of two coordinate systems to a file."
+      "description": "Writes the difference matrix of two coordinate systems to a file.",
+      "arguments": [
+        {
+          "name": "name1",
+          "type": "unknown",
+          "text": "The name of the first coordinate system. If you leave it out, the base alignment is used."
+        },
+        {
+          "name": "index1",
+          "type": "Number",
+          "text": "The loop index of the first coordinate system. You can give it only with `name1`. If you leave it out, you get the current one."
+        },
+        {
+          "name": "actual1",
+          "type": "Boolean",
+          "text": "`true` uses the actual system, `false` the nominal one. You can give it only with `name1`. If you leave it out, it is `true`."
+        },
+        {
+          "name": "name2",
+          "type": "unknown",
+          "text": "The name of the second coordinate system."
+        },
+        {
+          "name": "index2",
+          "type": "Number",
+          "text": "The loop index of the second coordinate system. If you leave it out, you get the current one."
+        },
+        {
+          "name": "actual2",
+          "type": "Boolean",
+          "text": "`true` uses the actual system, `false` the nominal one. If you leave it out, it is `true`."
+        },
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to write. A relative path starts at the measurement plan's folder for actual values."
+        }
+      ]
     },
     {
       "name": "writePointsCloudToFile",
       "calls": [
         "writePointsCloudToFile([pointCloud], fileName)"
       ],
-      "description": "Saves the points of a point cloud to a session file."
+      "description": "Saves the points of a point cloud to a session file.",
+      "arguments": [
+        {
+          "name": "pointCloud",
+          "type": "unknown",
+          "text": "The name of a point set or a graphic point set. If you leave it out, the current feature is used."
+        },
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to write."
+        }
+      ]
     },
     {
       "name": "writeUserAttributes",
       "calls": [
         "writeUserAttributes([fileName], [attribute], ...)"
       ],
-      "description": "Writes characteristic attributes and their values to a text file with tabs between the columns."
+      "description": "Writes characteristic attributes and their values to a text file with tabs between the columns.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to write, with or without a path. With no arguments at all, you get `userattributes.txt` in the measurement plan's folder."
+        },
+        {
+          "name": "attribute",
+          "type": "unknown",
+          "text": "An attribute to write. Add as many as you need. With no arguments at all, you get all of them."
+        }
+      ]
+    }
+  ],
+  "undocumented": [
+    {
+      "name": "changeStylusNo",
+      "calls": [
+        "changeStylusNo(number)"
+      ],
+      "description": "Changes the active stylus tip to the one with the number you give.",
+      "arguments": [
+        {
+          "name": "number",
+          "type": "Number",
+          "text": "The number of the stylus to make active."
+        }
+      ],
+      "warning": "This changes the active stylus tip. The next movement and measurement use the new one."
+    },
+    {
+      "name": "changeStylusSystem",
+      "calls": [
+        "changeStylusSystem(name)"
+      ],
+      "description": "Changes the stylus system, which can move the machine.",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "String",
+          "text": "The name of the stylus system you want."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if the change works, `9999` if it does not."
+      },
+      "warning": "This moves the machine if the stylus system is in the rack. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob."
+    },
+    {
+      "name": "cmmosCommand",
+      "calls": [
+        "cmmosCommand(command)"
+      ],
+      "description": "Sends a command to the machine, where a wrong one can move it or change its settings.",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "String",
+          "text": "A command of two letters."
+        }
+      ],
+      "warning": "This sends commands straight to the machine's control software. A wrong one can move the machine or change its settings. Do not experiment with it."
+    },
+    {
+      "name": "convert",
+      "calls": [
+        "convert(value, kind, fromUnit, toUnit)"
+      ],
+      "description": "Converts a value from one unit to another.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The value to convert."
+        },
+        {
+          "name": "kind",
+          "type": "String",
+          "text": "The kind of unit, which is length, temperature or angle. The exact words are not verified, see the notes."
+        },
+        {
+          "name": "fromUnit",
+          "type": "String",
+          "text": "The unit that `value` is in. The names are in the notes."
+        },
+        {
+          "name": "toUnit",
+          "type": "String",
+          "text": "The unit you want. It takes the same names as `fromUnit`."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The value in the new unit."
+      }
+    },
+    {
+      "name": "executeCode",
+      "calls": [
+        "executeCode(code)"
+      ],
+      "description": "Runs a String as code that can change anything in CALYPSO, the machine included.",
+      "arguments": [
+        {
+          "name": "code",
+          "type": "String",
+          "text": "The code to run. It is not PCM."
+        }
+      ],
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does."
+    },
+    {
+      "name": "executeWS",
+      "calls": [
+        "executeWS(file)"
+      ],
+      "description": "Runs a file as code that can change anything in CALYPSO, the machine included.",
+      "arguments": [
+        {
+          "name": "file",
+          "type": "unknown",
+          "text": "The file to run. Its code is not PCM."
+        }
+      ],
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does."
+    },
+    {
+      "name": "getRackPorts",
+      "calls": [
+        "getRackPorts()"
+      ],
+      "description": "Gives you each place of the stylus rack with the stylus system in it.",
+      "returns": {
+        "type": "unknown",
+        "text": "The rack places as keys, each with its stylus system as the value. An empty place has `\"\"`."
+      }
+    },
+    {
+      "name": "rotateAbsolute",
+      "calls": [
+        "rotateAbsolute(angle)"
+      ],
+      "description": "Turns the rotary table to an angle.",
+      "arguments": [
+        {
+          "name": "angle",
+          "type": "Number",
+          "text": "The angle in radians. For an angle in degrees, use `rad`, as in `rad(90)`."
+        }
+      ],
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
+    },
+    {
+      "name": "rotateReference",
+      "calls": [
+        "rotateReference()"
+      ],
+      "description": "Moves the rotary table like a homing run and resets its offset.",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
+    },
+    {
+      "name": "rotateWithDriveFree",
+      "calls": [
+        "rotateWithDriveFree(angle)"
+      ],
+      "description": "Turns the rotary table, with the angle in radians.",
+      "arguments": [
+        {
+          "name": "angle",
+          "type": "Number",
+          "text": "The angle in radians. For an angle in degrees, use `rad`, as in `rad(90)`."
+        }
+      ],
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
+    },
+    {
+      "name": "setCoordSysVisible",
+      "calls": [
+        "setCoordSysVisible(visible)"
+      ],
+      "description": "Shows or hides the coordinate system in the CAD window.",
+      "arguments": [
+        {
+          "name": "visible",
+          "type": "Boolean",
+          "text": "`true` shows the coordinate system, `false` hides it."
+        }
+      ]
+    },
+    {
+      "name": "setFit",
+      "calls": [
+        "setFit()"
+      ],
+      "description": "Fits the CAD model to the window."
+    },
+    {
+      "name": "setNewGeoStatToActualProbe",
+      "calls": [
+        "setNewGeoStatToActualProbe(notKnown)"
+      ],
+      "description": "Overwrites the offsets and the direction of the active stylus for good.",
+      "arguments": [
+        {
+          "name": "notKnown",
+          "type": "unknown",
+          "text": "This only holds the place. Which values the function takes, and in what order, is not known."
+        }
+      ],
+      "returns": {
+        "type": "unknown",
+        "text": "The offsets."
+      },
+      "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses."
+    },
+    {
+      "name": "setNewRadiusToActualProbe",
+      "calls": [
+        "setNewRadiusToActualProbe(radius)"
+      ],
+      "description": "Overwrites the radius of the active stylus for good.",
+      "arguments": [
+        {
+          "name": "radius",
+          "type": "Number",
+          "text": "The new radius of the active stylus."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The new radius."
+      },
+      "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses."
+    },
+    {
+      "name": "unzipFile",
+      "calls": [
+        "unzipFile(file, [folder])"
+      ],
+      "description": "Unpacks a zip file into a folder.",
+      "arguments": [
+        {
+          "name": "file",
+          "type": "String",
+          "text": "The path of the file to unpack."
+        },
+        {
+          "name": "folder",
+          "type": "String",
+          "text": "The folder to unpack into. Left out, a `.zip` file is unpacked into a folder with the same name."
+        }
+      ]
+    },
+    {
+      "name": "zipDir",
+      "calls": [
+        "zipDir(folder, [file])"
+      ],
+      "description": "Packs a folder into a zip file.",
+      "arguments": [
+        {
+          "name": "folder",
+          "type": "String",
+          "text": "The path of the folder to pack."
+        },
+        {
+          "name": "file",
+          "type": "String",
+          "text": "The zip file to make, with any ending. Left out, you get a `.zip` file with the name of the folder."
+        }
+      ]
     }
   ],
   "attributes": [

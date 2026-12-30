@@ -20,7 +20,6 @@ const calls: Record<string, string[]> = {
     "getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint",
   ],
   inquireList: ["inquireList(title, item, ...)"],
-  inquireParameterList: ["inquireParameterList(parameterName, comment, ...)"],
   max: ["max(value, ...)"],
   mod: ["mod(dividend, divisor)"],
   round: ["round(value, [places])"],
@@ -31,10 +30,40 @@ const calls: Record<string, string[]> = {
   writeActualsToFile: ["writeActualsToFile([characteristic], [surfacePoints], [alignment], fileName)"],
   writeUserAttributes: ["writeUserAttributes([fileName], [attribute], ...)"],
 };
-const functions = Object.entries(calls).map(([name, calls]) => ({ name, calls, description: `What ${name} does.` }));
+const documented: BuiltInFunction[] = Object.entries(calls).map(([name, calls]) => ({
+  name,
+  calls,
+  description: `What ${name} does.`,
+}));
+// These have more than call forms.
+documented.push({
+  name: "askSeveral",
+  calls: ["askSeveral(title)", "askSeveral(parameterName, comment, ...)"],
+  description: "Asks for values.",
+  arguments: [
+    { name: "title", type: "String", text: "The title." },
+    { name: "parameterName", type: "String or Number", text: "The name, in quotes." },
+    { name: "comment", type: "unknown", text: "The comment." },
+  ],
+  repeats: 2,
+  returns: { type: "String", text: "The answer." },
+  warning: "This moves the machine.",
+});
+const undocumented: BuiltInFunction[] = [
+  {
+    name: "packFolder",
+    calls: ["packFolder(folder, [target])"],
+    description: "Packs a folder.",
+    arguments: [
+      { name: "folder", type: "String", text: "The folder." },
+      { name: "target", type: "Any", text: "The file." },
+    ],
+  },
+];
+const functions = { functions: documented, undocumented };
 
 /** Starts the feature and returns what it registers with VS Code. */
-const register = (known?: BuiltInFunction[]) =>
+const register = (known?: typeof functions) =>
   registeredProvider<vscode.SignatureHelpProvider>("registerSignatureHelpProvider", (context) =>
     showCallHints(context, known),
   );
@@ -46,6 +75,14 @@ function help(text: string, shown?: vscode.SignatureHelp, known = functions): vs
   const { provider } = register(known);
   const position = document.positionAt(text.indexOf("|"));
   return provider.provideSignatureHelp(document, position, undefined!, context) as vscode.SignatureHelp | undefined;
+}
+
+/** Returns what the hint at the | says about the function and about the current argument. */
+function described(text: string): [description: string, argument: string | undefined] {
+  const { signatures, activeSignature } = help(text)!;
+  const { documentation, parameters, activeParameter } = signatures[activeSignature]!;
+  const argument = parameters[activeParameter!]?.documentation as vscode.MarkdownString | undefined;
+  return [(documentation as vscode.MarkdownString).value, argument?.value];
 }
 
 /** Returns the form a hint shows first, with the current argument between stars. */
@@ -79,10 +116,23 @@ test("a hint shows the call form, the current argument and the description", () 
   assert.equal((documentation as vscode.MarkdownString).value, "What sin does.");
 });
 
+test("a hint gives the type and the text of the current argument", () => {
+  assert.deepEqual(described('askSeveral("a", "b"|)'), ["Asks for values.", "*Type not known*. The comment."]);
+  assert.deepEqual(described('askSeveral("a", "b", "c"|, "d")'), [
+    "Asks for values.",
+    "*String or Number*. The name, in quotes.",
+  ]);
+});
+
+test("the hint of a function that the manual lacks says so first", () => {
+  assert.equal(hint('packFolder("a"|)'), "packFolder(*folder*, [target])");
+  assert.deepEqual(described('packFolder("a", |)'), ["Not in the manual. Packs a folder.", "*Any*. The file."]);
+});
+
 test("every function of the vocabulary has a hint with its call forms and its description", () => {
   assert.ok(vocabulary.functions.length >= 208);
   for (const { name, calls, description } of vocabulary.functions) {
-    const { signatures } = help(`${name}(|`, undefined, vocabulary.functions)!;
+    const { signatures } = help(`${name}(|`, undefined, vocabulary)!;
     assert.deepEqual(
       signatures.map((form) => [form.label, (form.documentation as vscode.MarkdownString).value]),
       calls.map((form) => [form, description]),
@@ -151,10 +201,10 @@ const repeated: [text: string, want: string][] = [
   ["clearParameter(a, b|)", "clearParameter(*[parameterName]*, ...)"],
   ['writeUserAttributes("f"|)', "writeUserAttributes(*[fileName]*, [attribute], ...)"],
   ['writeUserAttributes("f", "a", "b"|)', "writeUserAttributes([fileName], *[attribute]*, ...)"],
-  // The function's file says so: the name and the comment repeat together.
-  ['inquireParameterList("a", "b"|, "c", "d")', "inquireParameterList(parameterName, *comment*, ...)"],
-  ['inquireParameterList("a", "b", "c"|, "d")', "inquireParameterList(*parameterName*, comment, ...)"],
-  ['inquireParameterList("a", "b", "c", "d"|)', "inquireParameterList(parameterName, *comment*, ...)"],
+  // The vocabulary says that the name and the comment repeat together.
+  ['askSeveral("a", "b"|, "c", "d")', "askSeveral(parameterName, *comment*, ...)"],
+  ['askSeveral("a", "b", "c"|, "d")', "askSeveral(*parameterName*, comment, ...)"],
+  ['askSeveral("a", "b", "c", "d"|)', "askSeveral(parameterName, *comment*, ...)"],
 ];
 
 for (const [text, want] of [...optional, ...repeated]) {
@@ -199,8 +249,8 @@ test("the call form the user picked stays while it fits", () => {
 
 for (const name of ["getActualCurvePoint", "rotateCADModel", "defineFunction", "myFunction"]) {
   test(`${name}, which the manual does not document, shows no hint`, () => {
-    assert.equal(help(`a = ${name}(|)`, undefined, vocabulary.functions), undefined);
-    assert.equal(help(`a = sin(${name}(|))`, undefined, vocabulary.functions), undefined);
+    assert.equal(help(`a = ${name}(|)`, undefined, vocabulary), undefined);
+    assert.equal(help(`a = sin(${name}(|))`, undefined, vocabulary), undefined);
   });
 }
 
