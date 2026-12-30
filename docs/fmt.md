@@ -202,7 +202,7 @@ repeat
 baz = baz + 1
 until baz > bar
 endSelect
-defineFunctionEnd(baz)
+defineFunctionEnd("baz")
 ```
 
 ```pcm
@@ -217,7 +217,7 @@ defineFunctionStart("foo")
                 baz = baz + 1
             until baz > bar
     endSelect
-defineFunctionEnd(baz)
+defineFunctionEnd("baz")
 ```
 
 **Not verified:** An indented `repeat` body, and a label or a function body indented by a tab.

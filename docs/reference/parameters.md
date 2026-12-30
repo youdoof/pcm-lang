@@ -120,4 +120,4 @@ If a script needs a value, set it in the pre settings of the plan. They run befo
 | `Invalid parameter name!` with a name, an arrow and a value | The name on the left of `=` is not allowed, such as `5 foo`. The value was worked out but not stored. You see this each time the line runs. |
 | `Parameter: foo is not defined.` in a script that has a line `foo =` | Nothing stands on the right of `=`, so `foo` has no value. Write a value there. |
 
-**Linter-only:** With `--external-params`, `pcm-lint` lists [parameters that the script reads but may not have set](/docs/lint.md#the-external-parameter-advisory---external-params). With `--extra-warnings`, it reports [two names that differ only in capitals](/docs/lint.md#case-twin-names-warning).
+**Linter-only:** With `--external-params`, `pcm-lint` lists [parameters that the script reads but may not have set](/docs/lint.md#the-external-parameter-advisory---external-params). It stops looking at the first call of nearly any function, so a parameter that is not in the list can still have no value. With `--extra-warnings`, it reports [two names that differ only in capitals](/docs/lint.md#case-twin-names-warning).

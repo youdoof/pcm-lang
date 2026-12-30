@@ -278,18 +278,22 @@ If CALYPSO cannot work out a value, you often get `9999` in its place. When you 
 
 **Observed in CALYPSO:** What you get from `foo = …` with a mistake in the call. ([record](/docs/evidence/core-syntax.md#mistakes-in-a-call))
 
-| You write | What happens | Cause |
+| You write | What happens | What is wrong |
 | --- | --- | --- |
 | `foo = SIN(0)` | `Function: SIN not defined`. `foo` gets no value. | Wrong capitals. |
 | `foo = nosuch(1)` | `Function: nosuch not defined`. `foo` gets no value. | There is no such function. |
 | `foo = sin()` | `foo` is `9999`. | The argument is missing. |
-| `foo = 1 + sin()` | `foo` is `9999`, not 10000. | The failed call spoils the whole sum. |
+| `foo = 1 + sin()` | `foo` is `9999`, not 10000. | The argument is missing here too. |
 | `foo = sin("zero")` | `foo` is `9999`. | A *String* where a *Number* belongs. |
 | `foo = 1 + (2` | `Second bracket missed at:  (2`. `foo` is `9999`. | The closing parenthesis is missing. |
 | `foo = mod(7)` | `foo` is `0`. | The second argument is missing. |
 | `foo = sin(0, 90)` | `foo` is `0`, the same as for `sin(0)`. | One argument too many. |
 
+All of these lines except `1 + (2` ran in a script that had set a parameter named `sin` before. In that script, `sin(0)` still gave `0`.
+
 A result such as the last two looks fine and is not. Compare the number of arguments with the page of the function.
+
+**Not verified:** Whether the wrong calls of `sin` give the same in a script without a parameter named `sin`.
 
 **Not verified:** Which of these lines cause an internal error. The test scripts showed several near the lines that gave `9999`, and one near `mod(7)` and `sin(0, 90)`, but the windows do not name a line.
 

@@ -39,7 +39,7 @@ endSelect
 4. Click **OK**.
 
 - The first text in [`inquireList`](/docs/reference/functions/inquireList.md) is the title of the list. The others are the choices.
-- [`selectCase`](/docs/reference/control-flow.md) compares the choice with each `case`. Write the same text in the list and after `case`, capitals included.
+- [`selectCase`](/docs/reference/control-flow.md#selectcase) compares the choice with each `case`. Write the same text in the list and after `case`, capitals included.
 - Do not put a comma in a choice. CALYPSO [splits the `case` line there](/docs/lint.md#quoted-comma-in-a-case-list-warning), even inside quotes.
 - Put the names of your mini-plans in [`setRunID`](/docs/reference/functions/setRunID.md). The choice itself can have any other text: `case "Bores"` can call `setRunID("Mini-plan 1")`.
 - To run several mini-plans, name them all in one call, as under `case "Both"`. A second call replaces the first.
