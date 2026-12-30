@@ -16,7 +16,7 @@ You want an order number in the report header, and you want to catch a number of
 
 ## Add the script
 
-1. In the list of characteristics, make sure that nothing is highlighted.
+1. Open the list of characteristics, and make sure that nothing in it is highlighted.
 2. Right-click and select **Parameter**. The **Settings (Parameter)** window of the measurement plan opens.
 3. Enter this in the box at the top, the pre settings:
 
@@ -45,7 +45,7 @@ endif
 - [`confirm`](/docs/reference/functions/confirm.md) asks a question and gives true for **Yes** and false for **No**.
 - [`repeat`](/docs/reference/control-flow.md) runs its lines again until the condition after `until` is true. Here it ends when `again` is false: after a good answer, or after **No**.
 - [`setRecordHead`](/docs/reference/functions/setRecordHead.md) puts the answer in the header variable. To fill another one, change `"order"`.
-- After **No**, [`cncBreak`](/docs/reference/functions/cncBreak.md) stops the run. Without that way out, the operator could not leave the loop without a good answer.
+- **No** is the way out of the loop for an operator who has no good answer. [`cncBreak`](/docs/reference/functions/cncBreak.md) then stops the run.
 
 **Documented:** The pre settings of the measurement plan are its input parameters, and they run before the plan does (2021 manual, pp. 1-8 and 1-22 to 1-23). `inquireText` asks for a *String* (p. 1-69), `len` gives its length, and the manual's example counts the spaces too (pp. 1-65 to 1-66), and `confirm` gives true or false (pp. 1-66 to 1-67). `repeat` tests its condition after each pass (p. 1-127). `setRecordHead` sets a variable of the report header (p. 1-125), and `order` is the name of one in the manual's example (p. 1-85). `cncBreak` cancels the run (p. 1-109), and you get no report (p. 1-25).
 
@@ -58,5 +58,6 @@ endif
 3. Look for `ABC123` in the header of the report.
 4. Start the plan again, enter `123` and click **No**. The run should stop.
 
-- **Not verified:** What `inquireText` gives when the operator clicks **Cancel**. The script is made to treat that as a wrong answer and ask whether to try again.
+- **Not verified:** What `inquireText` gives when the operator clicks **Cancel**. If it is an empty *String*, the script asks whether to try again.
+- **Not verified:** Whether `order` is the variable that your report shows as the order number. The manual gives the name without saying what it holds.
 - **Not verified:** Which value ends up in the report if CALYPSO also asks for the order number at the start of the run.
