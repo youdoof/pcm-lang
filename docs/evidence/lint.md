@@ -2,8 +2,6 @@
 
 The records behind the [linter guide](../lint.md), in the form that the [README](README.md) describes. They follow the order of the guide.
 
-The records are moving here from the guide. Until the record of a check is here, its section in the guide says how it was run.
-
 ## Two lines with only a line feed between them
 
 - **Claim:** Two assignments with only a line feed between them run as one statement. With a carriage return and two line feeds between them, they run as two.
@@ -1322,3 +1320,51 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Date:** 2026-12-17
 - **Result:** The warnings `Function: SIN not defined` and `Parameter: v024 is not defined.`, and `v024` read back as `9999`.
 - **Run by:** the maintainer
+
+## `and` and `or` without parentheses
+
+- **Claim:** `true or false and false` gives `false`.
+- **Script:** excerpt from a longer test script. The value was then written to a file.
+
+  ```text
+  v003 = true or false and false
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v003` was `false`. Internal errors came up in this script, and none of them names a line.
+- **Run by:** the maintainer
+
+## Two powers in a row
+
+- **Claim:** `2**3**2` gives `64`.
+- **Script:** excerpt from a longer test script. The value was then written to a file.
+
+  ```text
+  v002 = 2**3**2
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v002` was `64`. Internal errors came up in this script, and none of them names a line.
+- **Run by:** the maintainer
+
+## Reading a parameter that has no value
+
+- **Claim:** Reading a parameter or an element that has no value warns and gives `9999`.
+- **Script:** excerpts from a longer test script. `KM` had nothing stored under it, and of `PX` only number 2 was set.
+
+  ```text
+  text(KM)
+  PX[2]=6
+  text(PX[9])
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021; build number not recorded
+- **Date:** 2026-12-08
+- **Result:** The warnings `Parameter: KM is not defined.` and `Parameter: PX[9] is not defined.`, and each value was `9999`.
+- **Run by:** the maintainer
+
