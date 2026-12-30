@@ -106,8 +106,8 @@ release-smoke:
 		go run ./cmd/acceptcheck --exe "$$pcm_fmt" --manifest tools/acceptance-fmt/manifest.json)
 
 # Write every generated file again, from the function files and the pages in
-# docs/reference/, the headings of docs/lint.md and the colours in
-# tools/highlight/palette.json.
+# docs/reference/, the names of the files in docs/evidence/functions/, the
+# headings of docs/lint.md and the colours in tools/highlight/palette.json.
 # `make test` fails when a committed one is stale.
 generate:
 	go run ./cmd/catalogen

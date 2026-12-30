@@ -45,7 +45,7 @@ Check screenshots and recordings for these too.
 
 ## How pull requests are checked
 
-1. Run `make verify` before you open the pull request. It needs Bash and Go 1.24.0 or later. If you changed code, also run `make check-lint`, which needs Linux amd64; `make fix-lint` fixes what it safely can. If you changed `editors/vscode/` or something it reads, also run `make check-vscode`, which needs Node 22.15 or later. The extension reads the function files, `other-names.md`, `keywords.md` and `attributes.md` in `docs/reference/`, the headings of `docs/lint.md`, `tools/highlight/samples/` and the output of `pcm-lint` and `pcm-fmt`. If you changed `lexers/pygments/`, one of those files in `docs/reference/`, `tools/highlight/samples/` or `tools/highlight/palette.json`, also run `make check-pygments`, which needs Python 3.9 or later. If you changed `lexers/pygments/`, run `make pygments-wheel` too. If you changed `site/`, a page in `docs/` or `examples/`, `editors/vscode/README.md`, `editors/vscode/syntaxes/`, `editors/notepadpp/INSTALL.txt`, `lexers/pygments/README.md`, `tools/highlight/samples/`, `tools/highlight/palette.json` or `.github/ISSUE_TEMPLATE/mistake.yml`, also run `make check-site`, which needs Node 22.15 or later on Linux amd64.
+1. Run `make verify` before you open the pull request. It needs Bash and Go 1.24.0 or later. If you changed code, also run `make check-lint`, which needs Linux amd64; `make fix-lint` fixes what it safely can. If you changed `editors/vscode/` or something it reads, also run `make check-vscode`, which needs Node 22.15 or later. The extension reads the function files, `other-names.md`, `keywords.md` and `attributes.md` in `docs/reference/`, the headings of `docs/lint.md`, `tools/highlight/samples/` and the output of `pcm-lint` and `pcm-fmt`. If you changed `lexers/pygments/`, one of those files in `docs/reference/`, `tools/highlight/samples/` or `tools/highlight/palette.json`, also run `make check-pygments`, which needs Python 3.9 or later. If you changed `lexers/pygments/`, run `make pygments-wheel` too. If you changed `site/`, `docs/reference/`, `docs/lint.md`, `docs/install.md`, `docs/fmt.md`, `editors/vscode/README.md`, `editors/vscode/syntaxes/`, `editors/vscode/src/guide-anchors.ts`, `editors/notepadpp/INSTALL.txt`, `lexers/pygments/README.md`, `tools/highlight/samples/`, `tools/highlight/palette.json`, `.github/ISSUE_TEMPLATE/mistake.yml`, or the name or a heading of any file that a site page links to, or added or removed a file in `docs/evidence/functions/`, also run `make check-site`, which needs Node 22.15 or later on Linux amd64.
 2. The maintainer reads the change.
 3. The maintainer then runs it on Linux and Windows in a private copy of this repository. The pull request itself shows no check results.
 
@@ -98,7 +98,7 @@ The facts about functions stand in three places in `docs/reference/`:
 
 A name stands in only one of the first two. Behavior that several functions share stays on a topic page, such as `docs/reference/core-syntax.md`, and links to the functions.
 
-After a change, run `make generate` and commit the files it writes. It names the file and line of anything it refuses. `make verify` also runs the scripts in these files through both tools.
+After a change, also after you add or remove an evidence file in `docs/evidence/functions/`, run `make generate` and commit the files it writes. It names the file and line of anything it refuses. `make verify` also runs the scripts in these files through both tools.
 
 ### The YAML block
 
@@ -109,19 +109,19 @@ A file starts like this:
 name: round
 group: Mathematical Functions
 task: Round and convert numbers
-description: Number rounded to a set number of decimal places.
+description: Rounds a Number to a set number of decimal places.
 calls:
   - round(value, [places])
 arguments:
   - name: value
     type: Number
-    text: The number to round.
+    text: The Number to round.
   - name: places
     type: Number
-    text: "How many decimal places to keep. Default: 0."
+    text: How many decimal places to keep. If you leave it out, you get a whole number.
 returns:
   type: Number
-  text: The rounded number.
+  text: The rounded Number.
 labels: [Documented, Observed in CALYPSO]
 manual: p. 1-64
 ---

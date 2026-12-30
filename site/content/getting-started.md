@@ -1,6 +1,6 @@
 # Getting started
 
-<!-- Maintainers: the two scripts also stand in the Getting started part of the CALYPSO session, line for line. Change both. Remove the "Not verified" line below once every step has been run in CALYPSO 2021. -->
+<!-- Maintainers: the maintainer keeps a second copy of the two scripts for a test run in CALYPSO. Name a change to them in the pull request, so that both stay the same. Remove the "Not verified" line below once every step has been run in CALYPSO 2021. -->
 
 Here you find a mistake in a small PCM program and repair it. You need ZEISS CALYPSO 2021. You don't need to know how to write code.
 

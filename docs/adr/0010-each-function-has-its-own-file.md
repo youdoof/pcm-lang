@@ -5,7 +5,7 @@ about the built-in functions from the same source. It used to be one large
 table, which had no room for argument types and return values. Each function
 that has a page on the docs site now has one Markdown file,
 `docs/reference/functions/<name>.md`, with a YAML block for the facts and the
-example and behavior below it. `cmd/catalogen` generates from these files what
+example, a common mistake and notes below it. `cmd/catalogen` generates from these files what
 each of the others needs.
 
 ## Considered Options
