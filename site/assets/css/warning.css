@@ -1,0 +1,14 @@
+/* The box of a warning about what a function or a script can do. */
+.warning {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--danger);
+}
+
+.warning > p {
+  margin: 0;
+}
+
+.warning strong:first-child {
+  color: var(--danger);
+}

@@ -93,16 +93,6 @@
   font-size: inherit;
 }
 
-.warning {
-  margin: 1rem 0;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--danger);
-}
-
-.warning > strong {
-  color: var(--danger);
-}
-
 .examples {
   margin-top: 1.5rem;
   padding: 0.75rem 0.5rem;

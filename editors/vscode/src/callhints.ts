@@ -50,7 +50,7 @@ interface Form {
   repeated: number;
 }
 
-/** Reads the notation that site/content/reference/functions/_index.md explains. */
+/** Reads the notation that CONTRIBUTING.md explains. */
 function readForm(label: string, name: string): Form {
   const first = name.length + 1;
   const parts = Array.from(label.slice(first, label.indexOf(")")).matchAll(/[^, ]+/g), (match) => ({

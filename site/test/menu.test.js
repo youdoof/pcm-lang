@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { liveGuides } from "./support/guides.js";
 import { pageAddresses, publicDir, readPage, textOf } from "./support/site.js";
 import { buildVariant } from "./support/variant.js";
-import { groupAddress, groupTasks, vocabularyRows } from "./support/vocabulary.js";
+import { groupAddress, groupTasks, hasOwnPage, vocabularyRows } from "./support/vocabulary.js";
 
 const linksIn = (page, part) =>
   [...page.querySelectorAll(`${part} a`)].map((link) => [textOf(link), link.getAttribute("href")]);
@@ -166,8 +166,8 @@ test("a function with a warning has a mark in the list, which is read aloud", (t
   assert.equal(readPage("about/").querySelectorAll("nav.menu .risk").length, warned.length);
 });
 
-// The pages of the site plan, but those of single functions, which
-// function-page.test.js knows, and those of single guides: a mark in a guide's
+// The pages of the site plan, but those of the groups and of single functions, which
+// functions-page.test.js knows, and those of single guides: a mark in a guide's
 // own file takes it off the site, and guides.test.js reads the mark.
 const plan = [
   "",
@@ -216,8 +216,12 @@ test("a long page has a contents list of its headings, and the page of a functio
   const headings = (address) =>
     [...readPage(address).querySelectorAll("main :is(h2, h3)")].map((heading) => [textOf(heading), `#${heading.id}`]);
   assert.equal(headings("reference/control-flow/").length, 7);
+  assert.equal(headings(groupAddress("File Handling").slice("/pcm-lang/".length)).length, 7);
+  const functionPages = vocabularyRows()
+    .filter(hasOwnPage)
+    .map((row) => `reference/functions/${row.Name.toLowerCase()}/`);
   for (const address of pageAddresses()) {
-    const none = address === "" || /^reference\/functions\/./.test(address) || headings(address).length < 2;
+    const none = address === "" || functionPages.includes(address) || headings(address).length < 2;
     assert.deepEqual(linksIn(readPage(address), "nav.contents"), none ? [] : headings(address), address);
   }
 });

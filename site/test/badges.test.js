@@ -3,7 +3,7 @@ import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
 import { buildVariant } from "./support/variant.js";
-import { hasOwnPage, isStatementWord, vocabularyRows } from "./support/vocabulary.js";
+import { hasOwnPage, vocabularyRows } from "./support/vocabulary.js";
 
 // The wording the badges show, next to the label.
 const explanations = {
@@ -15,12 +15,10 @@ const explanations = {
   "Linter-only": "This describes pcm-lint, not CALYPSO.",
 };
 
-// The status of a function describes its name, not the text beside it: "Evidence
-// statuses" on the list of all functions.
+// The status of a function describes its name, not the text beside it.
 const ranAndManual = "This function ran in CALYPSO 2021. The description comes from the manual.";
 const ranAlone = "This function ran in CALYPSO 2021. The description comes from that run.";
 const manualAlone = "The CALYPSO 2021 manual describes this function. We haven't run it.";
-const ranElsewhere = "This ran in CALYPSO 2021. The linked page describes it.";
 const usedAndManual = "The maintainer has used this function in CALYPSO 2021. The description comes from the manual.";
 const usedAlone = "The maintainer has used this function in CALYPSO 2021. The description comes from that use.";
 
@@ -66,60 +64,42 @@ test("each badge can take the focus, and holds its explanation and a link to Abo
   }
 });
 
-/** Checks the badge of a status: its explanation, and the link to the rules for a status. */
-function checkStatus(box, means, name) {
+/** Checks the badge of a status: its label, its explanation, and the link to that of the label. */
+function checkStatus(box, label, means, name) {
+  assert.equal(textOf(box.querySelector(".badge")), label, name);
   assert.equal(box.querySelector(".badge").getAttribute("aria-description"), means, name);
   assert.ok(textOf(box.querySelector(".badge-note")).startsWith(means), name);
   assert.equal(
     box.querySelector(".badge-note a").getAttribute("href"),
-    "/pcm-lang/reference/functions/#evidence-statuses",
+    `/pcm-lang/about/#${label.toLowerCase().replaceAll(" ", "-")}`,
     name,
   );
 }
 
-test("the badge of a function says what its status covers, in the list and on a page that is not rewritten", () => {
-  const list = readPage("reference/functions/");
-  assert.ok(list.getElementById("evidence-statuses"));
-  const listed = new Map(
-    [...list.querySelectorAll("table.functions tbody tr")].map((row) => [textOf(row.querySelector("td")), row]),
-  );
+test("the badge of a function says what its status covers, on a page that is not rewritten", () => {
   const means = {
     Documented: manualAlone,
     "Observed in CALYPSO": ranAndManual,
     "Known from use": usedAndManual,
   };
-  const status = (row) => means[row["Evidence status"]];
-  const checkNotTested = (box, name) =>
-    assert.equal(box.querySelector(".badge").getAttribute("aria-description"), explanations["Not tested"], name);
-  for (const row of vocabularyRows()) {
-    const inList = listed.get(row.Name).querySelector("td:last-child .badge-box");
-    if (hasOwnPage(row)) {
-      const onPage = [
-        ...readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelectorAll(".evidence .badge-box"),
-      ];
-      if (row.coversCard) {
-        assert.deepEqual(
-          onPage.map((box) => box.querySelector(".badge").getAttribute("aria-description")),
-          row.labels.map((label) => explanations[label]),
-          row.Name,
-        );
-      } else {
-        assert.equal(onPage.length, 1, row.Name);
-      }
-      for (const box of row.coversCard ? [inList] : [inList, ...onPage]) {
-        if (status(row)) {
-          checkStatus(box, status(row), row.Name);
-        } else {
-          assert.equal(row.group, "Undocumented functions", row.Name);
-          checkNotTested(box, row.Name);
-        }
-      }
-    } else if (isStatementWord(row)) {
-      checkStatus(inList, ranElsewhere, row.Name);
-    } else if (row.Name === "getActualCurvePoint") {
-      checkStatus(inList, ranAlone, row.Name); // it has no page, but it ran
+  for (const row of vocabularyRows().filter(hasOwnPage)) {
+    const page = readPage(`reference/functions/${row.Name.toLowerCase()}/`);
+    const boxes = [...page.querySelectorAll(".evidence .badge-box")];
+    const status = row["Evidence status"];
+    if (row.coversCard) {
+      assert.deepEqual(
+        boxes.map((box) => box.querySelector(".badge").getAttribute("aria-description")),
+        row.labels.map((label) => explanations[label]),
+        row.Name,
+      );
+      continue;
+    }
+    assert.equal(boxes.length, 1, row.Name);
+    if (means[status]) {
+      checkStatus(boxes[0], status, means[status], row.Name);
     } else {
-      checkNotTested(inList, row.Name);
+      assert.equal(row.group, "Undocumented functions", row.Name);
+      checkStatus(boxes[0], "Not tested", explanations["Not tested"], row.Name);
     }
   }
 });
@@ -163,15 +143,8 @@ test("the new labels are badges, on a claim and as a status", (t) => {
         );
       set("abs", { status: "Known from use" });
       set("sin", { status: "Known from use", citation: "" });
-      const names = data.groups.flatMap((group) => group.names);
-      Object.assign(
-        names.find((one) => one.name === "convert"),
-        { status: "Not tested" },
-      );
-      Object.assign(
-        names.find((one) => one.name === "getActualCurvePoint"),
-        { status: "Known from use", description_from: "use" },
-      );
+      set("zipDir", { status: "Observed in CALYPSO" });
+      set("convert", { status: "Not tested" });
       return JSON.stringify(data);
     },
   });
@@ -187,15 +160,11 @@ test("the new labels are badges, on a claim and as a status", (t) => {
     ],
   );
   const used = (name) => read(`reference/functions/${name}/`).querySelector(".evidence .badge-box");
-  checkStatus(used("abs"), usedAndManual, "abs");
-  checkStatus(used("sin"), usedAlone, "sin");
-
-  const rows = [...read("reference/functions/").querySelectorAll("table.functions tbody tr")];
-  const inList = (name) =>
-    rows.find((row) => textOf(row.querySelector("td")) === name).querySelector("td:last-child .badge-box");
-  checkStatus(inList("getActualCurvePoint"), usedAlone, "getActualCurvePoint");
+  checkStatus(used("abs"), "Known from use", usedAndManual, "abs");
+  checkStatus(used("sin"), "Known from use", usedAlone, "sin");
+  checkStatus(used("zipdir"), "Observed in CALYPSO", ranAlone, "zipDir");
   // "Neither label" is the old form of "Not tested".
-  for (const name of ["convert", "addToFileUtf8"]) {
-    assert.equal(textOf(inList(name).querySelector(".badge")), "Not tested", name);
+  for (const name of ["convert", "unzipfile"]) {
+    checkStatus(used(name), "Not tested", explanations["Not tested"], name);
   }
 });

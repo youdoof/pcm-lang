@@ -1,7 +1,8 @@
 {{- /*
   Returns the pages of the site by the repo path of their source, without the
   slash at the end of a folder. A page that shows other files too names them in the
-  parameter "also". Cached: use partialCached.
+  parameter "also". One that shows only a part of a file, with "#" in its source,
+  does not stand for the file. Cached: use partialCached.
 */ -}}
 {{- $pages := dict -}}
 {{- range $page := site.Pages -}}
