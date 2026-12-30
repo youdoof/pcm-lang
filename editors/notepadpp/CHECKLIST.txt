@@ -390,8 +390,8 @@ each time. Ctrl+Space asks for completion.
 
 
 35. Type len( and, on a new line, date(
-   Expect: the tip of len names text and says "Number of characters in a text."
-   The tip of date speaks of "the country's language", with a proper apostrophe.
+   Expect: the tip of len names string and says "Counts the characters in a
+   String." The tip of date ends in "your country's language."
    [ ] pass   [ ] fail   [ ] skipped   Notes:
 
 
@@ -410,7 +410,27 @@ each time. Ctrl+Space asks for completion.
    [ ] pass   [ ] fail   [ ] skipped   Notes:
 
 
-38. Choose pcm-lang-dark in a new file. Type sele and press Ctrl+Space, then
+38. Type deleteFile(
+   Expect: the tip gives the call form, then what the function does, then a
+   warning. The warning starts on a line of its own with "Warning:" and ends in
+   "with everything in it." You can read all of it: no line runs off the screen.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+39. In a new file, type copyFile( and look at the end of the warning.
+   Expect: it says "Check with fileExists first.", without marks around
+   fileExists.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+40. In a new file, type asLow and press Ctrl+Space. In another new file, type
+   isZ and press Ctrl+Space.
+   Expect: asLow gives asLowercase, an attribute that is not in the manual but
+   known from use. isZ gives nothing: isZero is an attribute nobody has tested.
+   [ ] pass   [ ] fail   [ ] skipped   Notes:
+
+
+41. Choose pcm-lang-dark in a new file. Type sele and press Ctrl+Space, then
    type len( on a new line.
    Expect: the same list and the same tip as with pcm-lang-light.
    Known, in both languages: a tip marks the wrong argument after an optional

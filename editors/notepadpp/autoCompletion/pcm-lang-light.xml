@@ -177,7 +177,7 @@
     </KeyWord>
     <KeyWord name="confName" />
     <KeyWord name="confirm" func="yes">
-      <Overload retVal="" descr="Asks a yes-or-no question and returns `true` for Yes and `false` for No.">
+      <Overload retVal="" descr="Asks a yes-or-no question and returns true for Yes and false for No.">
         <Param name="question" />
       </Overload>
     </KeyWord>
@@ -248,7 +248,7 @@
     </KeyWord>
     <KeyWord name="degreesToRadians" />
     <KeyWord name="deleteFile" func="yes">
-      <Overload retVal="" descr="Deletes a file, or a whole folder, for good.">
+      <Overload retVal="" descr="Deletes a file, or a whole folder, for good.&#xA;Warning: This deletes a file for good. You cannot get it back. If you give it the path of a folder,&#xA;it deletes the whole folder with everything in it.">
         <Param name="path" />
       </Overload>
     </KeyWord>
@@ -472,14 +472,14 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getMaxActual" func="yes">
-      <Overload retVal="" descr="getMaxActual(bestFitName).deviation&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.">
+      <Overload retVal="" descr="getMaxActual(bestFitName).deviation&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its&#xA;angle.">
         <Param name="bestFitName" />
       </Overload>
-      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).actual&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.">
+      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).actual&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its&#xA;angle.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
-      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.">
+      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its&#xA;angle.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
@@ -552,7 +552,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRTOffset" func="yes">
-      <Overload retVal="" descr="Gives you the offset between the rotary table position in the measurement plan and in machine coordinates.">
+      <Overload retVal="" descr="Gives you the offset between the rotary table position in the measurement plan and in machine&#xA;coordinates.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRTPosition" func="yes">
@@ -658,7 +658,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="inspectionToleranceState" func="yes">
-      <Overload retVal="" descr="Number of characteristics or alignments with a given status, or the tolerance status of the whole plan.">
+      <Overload retVal="" descr="Number of characteristics or alignments with a given status, or the tolerance status of the whole&#xA;plan.">
         <Param name="[toleranceStatus]" />
       </Overload>
     </KeyWord>
@@ -918,7 +918,7 @@
     <KeyWord name="radius" />
     <KeyWord name="radiusD2" />
     <KeyWord name="readActualWPTemperature" func="yes">
-      <Overload retVal="" descr="Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius.">
+      <Overload retVal="" descr="Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees&#xA;Celsius.">
         <Param name="[sensors]" />
       </Overload>
     </KeyWord>
@@ -975,7 +975,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="rtPositionOffset" func="yes">
-      <Overload retVal="" descr="Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan.">
+      <Overload retVal="" descr="Moves the rotary table to the position you give as an offset angle, which is saved in the&#xA;measurement plan.">
         <Param name="angle" />
       </Overload>
     </KeyWord>
