@@ -143,7 +143,7 @@
       "calls": [
         "abs(value)"
       ],
-      "description": "Absolute value of a number."
+      "description": "Gives you a Number without its minus sign."
     },
     {
       "name": "actCalypsoWindowName",
@@ -249,7 +249,7 @@
       "calls": [
         "calculatePointOnHelix(radius, index, lead, trapezoidAngle, coneAngle)"
       ],
-      "description": "Point on a cylindrical or conical helix or a tapered thread."
+      "description": "Gives you a point on the surface of a cylinder or cone, or on a tapered thread."
     },
     {
       "name": "chr",
@@ -326,7 +326,7 @@
       "calls": [
         "cosRad(radians)"
       ],
-      "description": "Cosine of an angle in radians."
+      "description": "Gives you the cosine of an angle in radians."
     },
     {
       "name": "cr",
@@ -445,7 +445,7 @@
       "calls": [
         "exp(value)"
       ],
-      "description": "The number e raised to a given power."
+      "description": "Raises the number e to a power."
     },
     {
       "name": "expandCalypso",
@@ -855,7 +855,7 @@
       "calls": [
         "int(value)"
       ],
-      "description": "Whole-number part of a number."
+      "description": "Gives you the whole-number part of a Number, without rounding."
     },
     {
       "name": "isManProbeChange",
@@ -897,7 +897,7 @@
       "calls": [
         "ln(value)"
       ],
-      "description": "Natural logarithm of a number."
+      "description": "Gives you the natural logarithm of a Number."
     },
     {
       "name": "loadCADFile",
@@ -911,7 +911,7 @@
       "calls": [
         "log(value)"
       ],
-      "description": "Base-10 logarithm of a number."
+      "description": "Gives you the base-10 logarithm of a Number."
     },
     {
       "name": "lowerableRT",
@@ -996,7 +996,7 @@
       "calls": [
         "mod(dividend, divisor)"
       ],
-      "description": "Remainder after dividing one number by another."
+      "description": "Gives you the remainder of a division."
     },
     {
       "name": "numberOfPointDistanceExceed",
@@ -1024,7 +1024,7 @@
       "calls": [
         "ord(boolean)"
       ],
-      "description": "Boolean value as a number: 1 for true, 0 for false."
+      "description": "Turns a Boolean into a Number: 1 for true, 0 for false."
     },
     {
       "name": "outputMultiQdas",
@@ -1036,9 +1036,10 @@
     {
       "name": "point",
       "calls": [
-        "point(x, y, z, [normalX], [normalY], [normalZ])"
+        "point(x, y, z)",
+        "point(x, y, z, normalX, normalY, normalZ)"
       ],
-      "description": "Point at given coordinates, with an optional normal vector."
+      "description": "Gives you a point from its coordinates, with a normal vector if you add one."
     },
     {
       "name": "positionCMM",
@@ -1087,35 +1088,35 @@
       "calls": [
         "rad(degrees)"
       ],
-      "description": "Angle in degrees as radians."
+      "description": "Turns an angle in degrees into radians."
     },
     {
       "name": "radArccos",
       "calls": [
         "radArccos(value)"
       ],
-      "description": "Arc cosine of a number, in radians."
+      "description": "Gives you the arc cosine of a number, as an angle in radians."
     },
     {
       "name": "radArcsin",
       "calls": [
         "radArcsin(value)"
       ],
-      "description": "Arc sine of a number, in radians."
+      "description": "Gives you the arc sine of a number, as an angle in radians."
     },
     {
       "name": "radArctan",
       "calls": [
         "radArctan(value)"
       ],
-      "description": "Arc tangent of a number, in radians."
+      "description": "Gives you the arc tangent of a number, as an angle in radians."
     },
     {
       "name": "radArctan2",
       "calls": [
         "radArctan2(dividend, divisor)"
       ],
-      "description": "Arc tangent of the quotient of two numbers, in radians."
+      "description": "Gives you the arc tangent of one number divided by another, as an angle in radians."
     },
     {
       "name": "readActualWPTemperature",
@@ -1178,7 +1179,7 @@
       "calls": [
         "round(value, [places])"
       ],
-      "description": "Number rounded to a set number of decimal places."
+      "description": "Rounds a Number to a set number of decimal places."
     },
     {
       "name": "rtAxisDefinition",
@@ -1396,14 +1397,14 @@
       "calls": [
         "sign([number], value)"
       ],
-      "description": "Number multiplied by the sign of a value, where zero counts as positive."
+      "description": "Multiplies a Number by the sign of a value, and counts zero as positive."
     },
     {
       "name": "signWithZero",
       "calls": [
         "signWithZero([number], value)"
       ],
-      "description": "Number multiplied by the sign of a value, or zero when the value is zero."
+      "description": "Multiplies a Number by the sign of a value, and gives 0 when that value is 0."
     },
     {
       "name": "sin",
@@ -1417,21 +1418,21 @@
       "calls": [
         "sinRad(radians)"
       ],
-      "description": "Sine of an angle in radians."
+      "description": "Gives you the sine of an angle in radians."
     },
     {
       "name": "sqrt",
       "calls": [
         "sqrt(value)"
       ],
-      "description": "Square root of a number."
+      "description": "Gives you the square root of a Number."
     },
     {
       "name": "squared",
       "calls": [
         "squared(value)"
       ],
-      "description": "Square of a number."
+      "description": "Multiplies a Number by itself."
     },
     {
       "name": "stepRS",
@@ -1494,7 +1495,7 @@
       "calls": [
         "tanRad(radians)"
       ],
-      "description": "Tangent of an angle in radians."
+      "description": "Gives you the tangent of an angle in radians."
     },
     {
       "name": "text",
@@ -1529,7 +1530,7 @@
       "calls": [
         "vector(x, y, z)"
       ],
-      "description": "Vector with given components."
+      "description": "Gives you a vector with the x, y and z values that you give."
     },
     {
       "name": "wait",
