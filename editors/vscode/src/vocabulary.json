@@ -169,17 +169,17 @@
         "addCF(characteristicName, ...)",
         "addCF(list)"
       ],
-      "description": "Includes further characteristics in the run.",
+      "description": "Adds characteristics, or whole groups, to the scope of measurement.",
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a characteristic or of a group of characteristics. Add as many as you need, with commas between them."
         },
         {
           "name": "list",
-          "type": "",
-          "text": ""
+          "type": "List",
+          "text": "A List of those names."
         }
       ]
     },
@@ -188,12 +188,12 @@
       "calls": [
         "addME(featureName, ...)"
       ],
-      "description": "Includes further features in the run.",
+      "description": "Adds features to the scope of measurement.",
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a feature. Add as many as you need, with commas between them."
         }
       ]
     },
@@ -344,7 +344,11 @@
       "calls": [
         "baseSystem().attribute"
       ],
-      "description": "One value of the base alignment, such as an origin coordinate or a rotation angle."
+      "description": "Reads a value of the base alignment, such as its `x` value or an angle.",
+      "returns": {
+        "type": "Number",
+        "text": "The value of the attribute you ask for."
+      }
     },
     {
       "name": "bitAnd",
@@ -471,12 +475,12 @@
       "calls": [
         "clearParameter([parameterName], ...)"
       ],
-      "description": "Deletes the named variables, or all variables that were not entered directly.",
+      "description": "Deletes the parameters you name, or all that are not set in the Parameter window of the plan.",
       "arguments": [
         {
           "name": "parameterName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a parameter to delete, in quotes. Add as many as you need. Leave it out to delete all but the parameters in the plan's Parameter window."
         }
       ]
     },
@@ -510,14 +514,18 @@
       "calls": [
         "compute(expression)"
       ],
-      "description": "Value of an expression or parameter name that is given as text.",
+      "description": "Works out an expression, or a parameter name, that you give as a String.",
       "arguments": [
         {
           "name": "expression",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The expression or the parameter name, as a String."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the expression or of the parameter."
+      }
     },
     {
       "name": "confirm",
@@ -542,19 +550,20 @@
       "calls": [
         "copyFile(fileName, copyName)"
       ],
-      "description": "Copies a file, and overwrites a file that already has the new name.",
+      "description": "Copies a file, and replaces a file that already has the new name without asking.",
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to copy. A bare file name means a file in the measurement plan's folder."
         },
         {
           "name": "copyName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the copy. Its name and ending can differ from the old ones. A bare file name means a file in the measurement plan's folder."
         }
-      ]
+      ],
+      "warning": "This replaces a file that already has the new name, without asking. Check with `fileExists` first."
     },
     {
       "name": "cos",
@@ -653,14 +662,14 @@
     {
       "name": "defineFunctionEnd",
       "calls": [
-        "defineFunctionEnd(returnValue)"
+        "defineFunctionEnd(resultName)"
       ],
-      "description": "Ends the definition of a function and sets the value it returns.",
+      "description": "Ends a function of your own and sets the value it returns.",
       "arguments": [
         {
-          "name": "returnValue",
-          "type": "",
-          "text": ""
+          "name": "resultName",
+          "type": "String",
+          "text": "The parameter that holds the result, by name, in quotes."
         }
       ]
     },
@@ -669,12 +678,12 @@
       "calls": [
         "defineFunctionStart(functionName)"
       ],
-      "description": "Starts the definition of a function.",
+      "description": "Starts a function of your own, which you run later by its name.",
       "arguments": [
         {
           "name": "functionName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name you give the function."
         }
       ]
     },
@@ -799,21 +808,25 @@
       "calls": [
         "endInspection()"
       ],
-      "description": "Ends the measurement plan run after the current characteristic or feature and creates the reports."
+      "description": "Ends the run after the current feature or characteristic, and creates the reports."
     },
     {
       "name": "executeFunctionNamed",
       "calls": [
         "executeFunctionNamed(functionName)"
       ],
-      "description": "Runs a function that the script defined earlier and returns its value.",
+      "description": "Runs a function that your script defined earlier and gives you its value.",
       "arguments": [
         {
           "name": "functionName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name you gave the function in `defineFunctionStart`."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the parameter that `defineFunctionEnd` names."
+      }
     },
     {
       "name": "exp",
@@ -990,197 +1003,229 @@
         "getActual()",
         "getActual(featureName, [loopIndex], [stepNumber]).attribute"
       ],
-      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern.",
+      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.",
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature, alignment or bore pattern, in quotes, as it appears in the plan. Leave all the brackets empty to read the current characteristic."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The index of the feature, such as `3` or a parameter that holds it. You can leave it out."
         },
         {
           "name": "stepNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Only for stepped and parallel cylinders. It picks a step or a single cylinder. Without it, a parallel cylinder gives the value of its main axis."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the attribute you ask for. Without arguments, the current value of the characteristic."
+      }
     },
     {
       "name": "getActualCurvePointCoord",
       "calls": [
         "getActualCurvePointCoord(curveName, coordinate, [loopIndex], pointNumber)"
       ],
-      "description": "One actual coordinate of a curve point, Cartesian or polar.",
+      "description": "Gives one actual coordinate of one point on a curve.",
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "coordinate",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which value you want: `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"` or `\"Height\"`."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The coordinate of that point."
+      }
     },
     {
       "name": "getActualCurvePointDev",
       "calls": [
         "getActualCurvePointDev(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Deviation of a curve at one point.",
+      "description": "Gives the deviation of a curve at one point.",
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation at that point."
+      }
     },
     {
       "name": "getActualCurvePointDevX",
       "calls": [
         "getActualCurvePointDevX(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "How far one curve point deviates along X.",
+      "description": "Gives the deviation of one curve point in the X direction.",
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation in the X direction."
+      }
     },
     {
       "name": "getActualCurvePointDevY",
       "calls": [
         "getActualCurvePointDevY(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "How far one curve point deviates along Y.",
+      "description": "Gives the deviation of one curve point in the Y direction.",
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation in the Y direction."
+      }
     },
     {
       "name": "getActualCurvePointDevZ",
       "calls": [
         "getActualCurvePointDevZ(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "How far one curve point deviates along Z.",
+      "description": "Gives the deviation of one curve point in the Z direction.",
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation in the Z direction."
+      }
     },
     {
       "name": "getActualCurvePointLowTol",
       "calls": [
         "getActualCurvePointLowTol(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Lower tolerance of a curve at one point.",
+      "description": "Gives the lower tolerance of a curve at one point.",
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The lower tolerance at that point."
+      }
     },
     {
       "name": "getActualCurvePointUppTol",
       "calls": [
         "getActualCurvePointUppTol(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Upper tolerance of a curve at one point.",
+      "description": "Gives the upper tolerance of a curve at one point.",
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The upper tolerance at that point."
+      }
     },
     {
       "name": "getActualInspectionDir",
@@ -1290,24 +1335,28 @@
         "getMaxActual(characteristicName, [loopIndex]).actual",
         "getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
-      "description": "Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.",
+      "description": "Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.",
       "arguments": [
         {
           "name": "bestFitName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the best fit of a bore pattern."
         },
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the 2-point diameter or width, without the `^Max` suffix."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the characteristic. You can leave it out."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The value that the attribute after the call names."
+      }
     },
     {
       "name": "getMinActual",
@@ -1315,19 +1364,23 @@
         "getMinActual(characteristicName, [loopIndex]).actual",
         "getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
-      "description": "Minimum of a two-point diameter or width, or the angle of the minimum diameter.",
+      "description": "Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter.",
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the 2-point diameter or width, without the `^Min` suffix."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the characteristic. You can leave it out."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The value that the attribute after the call names."
+      }
     },
     {
       "name": "getNextStylusSystemName",
@@ -1345,67 +1398,79 @@
       "calls": [
         "getNominal(featureName, [loopIndex], [stepNumber]).attribute"
       ],
-      "description": "One of a feature’s nominal values.",
+      "description": "Reads one of the nominal values of a feature.",
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature, in quotes, as it appears in the plan."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The index of the feature, such as `3` or a parameter that holds it. You can leave it out."
         },
         {
           "name": "stepNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Only for stepped and parallel cylinders. It picks a step or a single cylinder."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The nominal value of the attribute you ask for."
+      }
     },
     {
       "name": "getNominalCurvePointCoord",
       "calls": [
         "getNominalCurvePointCoord(curveName, coordinate, pointNumber)"
       ],
-      "description": "One nominal coordinate of a curve point, Cartesian or polar.",
+      "description": "Gives one nominal coordinate of one point on a curve.",
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "coordinate",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which value you want: `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"` or `\"Height\"`."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The coordinate of that point."
+      }
     },
     {
       "name": "getParameterNamed",
       "calls": [
         "getParameterNamed(parameterName, [index])"
       ],
-      "description": "Value of a parameter that is looked up by its name.",
+      "description": "Reads a parameter whose name is in a String, or one item of a List.",
       "arguments": [
         {
           "name": "parameterName",
-          "type": "",
-          "text": ""
+          "type": "String or List",
+          "text": "The name of the parameter, as a String. To read an item of a List, you can also give the List itself."
         },
         {
           "name": "index",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which item of the List to read, counted from 1. You can leave it out."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the parameter, or the item of the List."
+      }
     },
     {
       "name": "getPositionCMM",
@@ -1602,7 +1667,11 @@
       "calls": [
         "getRunID()"
       ],
-      "description": "Mini-plan chosen for the CNC start, by name."
+      "description": "Gives you the name of the mini-plan selected for the CNC start.",
+      "returns": {
+        "type": "String",
+        "text": "The name of the mini-plan."
+      }
     },
     {
       "name": "getRunMode",
@@ -1627,14 +1696,18 @@
       "calls": [
         "getStartSetting(setting)"
       ],
-      "description": "Value of one CNC start setting.",
+      "description": "Gives you the value of one CNC start setting.",
       "arguments": [
         {
           "name": "setting",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the setting, from the table in the notes."
         }
-      ]
+      ],
+      "returns": {
+        "type": "String or Boolean",
+        "text": "The value of that setting."
+      }
     },
     {
       "name": "getTemperatureCorrection",
@@ -1802,14 +1875,18 @@
       "calls": [
         "inspectionToleranceState([toleranceStatus])"
       ],
-      "description": "Number of characteristics or alignments with a given status, or the tolerance status of the whole plan.",
+      "description": "Counts the characteristics or alignments with a given status, or gives you the tolerance status of the whole measurement plan.",
       "arguments": [
         {
           "name": "toleranceStatus",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "One of the words in the notes below, in quotes. Leave it out to get the status of the whole plan."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "With a word, the number of characteristics or alignments. Without one, the status of the plan, such as `#inTolerance`."
+      }
     },
     {
       "name": "int",
@@ -1845,19 +1922,23 @@
       "calls": [
         "isParameterDefined(parameterName, [loopIndex])"
       ],
-      "description": "Whether a variable, or one component of a list, is defined.",
+      "description": "Tells you whether a parameter, or one item of a List, has a value.",
       "arguments": [
         {
           "name": "parameterName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the parameter, in quotes."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which item of a List to check. You can leave it out."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the parameter, or that item, is defined. Otherwise `false`."
+      }
     },
     {
       "name": "language",
@@ -1957,14 +2038,19 @@
       "calls": [
         "lowerableRT(action)"
       ],
-      "description": "Raises or lowers the lowerable rotary table, or returns its status.",
+      "description": "Raises or lowers a lowerable rotary table, or tells you whether it is up or down.",
       "arguments": [
         {
           "name": "action",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"UP\"` lifts the table, `\"DOWN\"` lowers it, and `\"STATUS\"` asks where it is."
         }
-      ]
+      ],
+      "returns": {
+        "type": "String",
+        "text": "With `\"STATUS\"`, you get `\"UP\"` or `\"DOWN\"`. Without a lowerable rotary table you get `9999`."
+      },
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "max",
@@ -2004,26 +2090,31 @@
         "measure()",
         "measure(featureName, [loopIndex]).attribute"
       ],
-      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern.",
+      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.",
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature, alignment or bore pattern, in quotes, as it appears in the plan. Leave the brackets empty to read the current characteristic."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The index of the feature, such as `3` or a parameter that holds it. You can leave it out."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the attribute you ask for. Without arguments, the current value of the characteristic."
+      }
     },
     {
       "name": "measureMTMValue",
       "calls": [
         "measureMTMValue()"
       ],
-      "description": "Measures the rotary table’s mass moment of inertia, load included."
+      "description": "Moves the rotary table to measure its mass moment of inertia, load included.",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "measuringForce",
@@ -2139,38 +2230,46 @@
       "calls": [
         "numberOfPointDistanceExceed(curveFormName, referenceValue)"
       ],
-      "description": "Number of curve points whose deviation is greater than a reference value.",
+      "description": "Counts the curve points whose deviation is greater than a reference value.",
       "arguments": [
         {
           "name": "curveFormName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve form."
         },
         {
           "name": "referenceValue",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The value that each deviation is compared with."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The number of points."
+      }
     },
     {
       "name": "numberOfPointDistanceLessThan",
       "calls": [
         "numberOfPointDistanceLessThan(curveFormName, referenceValue)"
       ],
-      "description": "Number of curve points whose deviation is smaller than a reference value.",
+      "description": "Counts the curve points whose deviation is smaller than a reference value.",
       "arguments": [
         {
           "name": "curveFormName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve form."
         },
         {
           "name": "referenceValue",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The value that each deviation is compared with."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The number of points."
+      }
     },
     {
       "name": "openSocket",
@@ -2258,75 +2357,79 @@
     {
       "name": "positionCMM",
       "calls": [
-        "positionCMM(x, y, z, [axis1], [axis2], [axis3])"
+        "positionCMM(machineX, machineY, machineZ)",
+        "positionCMM(machineX, machineY, machineZ, axis1, axis2, axis3)"
       ],
-      "description": "Moves the probe straight to a position in machine coordinates, ignoring the clearance planes.",
+      "description": "Moves the machine to a position in machine coordinates, ignoring the clearance planes.",
       "arguments": [
         {
-          "name": "x",
-          "type": "",
-          "text": ""
+          "name": "machineX",
+          "type": "Number",
+          "text": "The X position in machine coordinates, in millimeters."
         },
         {
-          "name": "y",
-          "type": "",
-          "text": ""
+          "name": "machineY",
+          "type": "Number",
+          "text": "The Y position in machine coordinates, in millimeters."
         },
         {
-          "name": "z",
-          "type": "",
-          "text": ""
+          "name": "machineZ",
+          "type": "Number",
+          "text": "The Z position in machine coordinates, in millimeters."
         },
         {
           "name": "axis1",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The axis that moves first: `\"X\"`, `\"Y\"` or `\"Z\"`. If you name no axes, the machine moves in Z first, then in Y, then in X."
         },
         {
           "name": "axis2",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The axis that moves second."
         },
         {
           "name": "axis3",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The axis that moves last."
         }
-      ]
+      ],
+      "warning": "This moves the machine. It ignores clearance planes, and it does not know your base alignment or your clearance cube. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "positionRS",
       "calls": [
-        "positionRS(x, y, z, [coordinateSystem], [stylus])"
+        "positionRS(x, y, z)",
+        "positionRS(x, y, z, alignment, stylus)"
       ],
-      "description": "Moves the probe with a given stylus to a position in an alignment.",
+      "description": "Moves the machine to a position in an alignment, which is the base alignment if you name none.",
       "arguments": [
         {
           "name": "x",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The X position in the alignment."
         },
         {
           "name": "y",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Y position in the alignment."
         },
         {
           "name": "z",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Z position in the alignment."
         },
         {
-          "name": "coordinateSystem",
-          "type": "",
-          "text": ""
+          "name": "alignment",
+          "type": "unknown",
+          "text": "The alignment that `x`, `y` and `z` belong to. If you leave it out, it is the base alignment."
         },
         {
           "name": "stylus",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The stylus that goes to the position."
         }
-      ]
+      ],
+      "warning": "This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "presentationOff",
@@ -2718,17 +2821,17 @@
         "setCF(characteristicName, ...)",
         "setCF(list)"
       ],
-      "description": "Replaces the scope of measurement with the given characteristics.",
+      "description": "Replaces the scope of measurement with the characteristics you give.",
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a characteristic or of a group of characteristics. Add as many as you need, with commas between them."
         },
         {
           "name": "list",
-          "type": "",
-          "text": ""
+          "type": "List",
+          "text": "A List of those names."
         }
       ]
     },
@@ -3003,22 +3106,22 @@
       "calls": [
         "setParameterNamed(parameterName, value, [loopIndex])"
       ],
-      "description": "Assigns a value to the variable whose name is given.",
+      "description": "Gives a value to a parameter whose name is in a String.",
       "arguments": [
         {
           "name": "parameterName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the parameter, in quotes, or a parameter that holds the name."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Any",
+          "text": "The value to store."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which item of a List to set. You can leave it out."
         }
       ]
     },
@@ -3065,24 +3168,25 @@
       "calls": [
         "setRecheckMode(recheck, [reset], [maximum])"
       ],
-      "description": "Turns repeat measurements on or off for the measurement plan.",
+      "description": "Turns repeat measurements on or off for the measurement plan. A 1 as the second value can delete a results folder.",
       "arguments": [
         {
           "name": "recheck",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "`1` turns repeat measurements on, and `0` turns them off."
         },
         {
           "name": "reset",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "`0` leaves the part numbers alone. `1` resets all of them: do not use it, as the warning says."
         },
         {
           "name": "maximum",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The largest number of repeat measurements. `0` means no limit."
         }
-      ]
+      ],
+      "warning": "Do not use 1 as the second value. It can delete a results folder."
     },
     {
       "name": "setRecordHead",
@@ -3146,8 +3250,8 @@
       "arguments": [
         {
           "name": "groupName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a characteristic group. Add as many as you need."
         }
       ]
     },
@@ -3314,31 +3418,33 @@
     {
       "name": "stepRS",
       "calls": [
-        "stepRS(x, y, z, [coordinateSystem])"
+        "stepRS(x, y, z)",
+        "stepRS(x, y, z, alignment)"
       ],
-      "description": "Moves the probe by a distance along each axis of an alignment, from its current position.",
+      "description": "Moves the machine by a distance along each axis of an alignment, starting where the probe is now.",
       "arguments": [
         {
           "name": "x",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How far to move along the X axis of the alignment."
         },
         {
           "name": "y",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How far to move along the Y axis of the alignment."
         },
         {
           "name": "z",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How far to move along the Z axis of the alignment."
         },
         {
-          "name": "coordinateSystem",
-          "type": "",
-          "text": ""
+          "name": "alignment",
+          "type": "unknown",
+          "text": "The alignment whose axes to move along. If you leave it out, it is the base alignment."
         }
-      ]
+      ],
+      "warning": "This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "strElement",
