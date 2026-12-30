@@ -39,7 +39,7 @@ else
 endif
 ```
 
-It changes only spaces and tabs, and leaves them alone wherever a change might alter what the script does. It is not a repair tool. If the spacing itself is the fault, `pcm-fmt` keeps it, and [`pcm-lint`](/docs/lint.md) can report it.
+It changes only spaces and tabs, and leaves them alone wherever there is reason to think that a change could alter what the script does. It is not a repair tool. If the spacing itself is the fault, `pcm-fmt` keeps it, and [`pcm-lint`](/docs/lint.md) can report it.
 
 ## The guarantee
 
@@ -325,6 +325,7 @@ Some lines are wrong as they stand, and `pcm-fmt` keeps them that way. [`pcm-lin
 **Not verified:**
 
 - That a blank before a sign, as in `( -foo)`, changes the result too.
+- That the blank in `( .5 + 1)` changes the result.
 - An `or` with no space or with a tab.
 - The padding around a number such as `.5` in a call.
 - A `for` start value that begins with a `not` or has a signed exponent.

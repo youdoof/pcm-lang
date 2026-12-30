@@ -2,7 +2,7 @@
 
 These are the runs behind **Observed in CALYPSO** on the [formatter guide](/docs/fmt.md).
 
-Every script here is an excerpt from a longer test script. Its results were written to a file with `text`. The arrow `→` stands for a tab. Decimals are shown without the zeros at their end.
+Every script here is an excerpt from a longer test script. Its results were written to a file with `text`. The arrow `→` stands for a tab. Decimals are shown without the zeros at their end, except `-5.0`, which is the exact text.
 
 ## Spacing around `=` and operators
 
@@ -333,7 +333,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23
-- **Result:** `true` and `9999`.
+- **Result:** `true` and `9999`. Any message for the second line is not recorded: see [the messages without a line](#messages-without-a-line).
 - **Run by:** the maintainer
 
 ## A sign after `*`
@@ -343,7 +343,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `2*-1` stored a description of an object, not a number. `2 * -1` stored `19997`. Neither stored `-2`.
+- **Result:** `2*-1` stored a description of an object, not a number. `2 * -1` drew the warning `Parameter:  is not defined.`, with no name in it, and stored `19997`. Neither stored `-2`.
 - **Run by:** the maintainer
 
 ## `and` glued on its left
@@ -353,7 +353,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** The warning `Second bracket missid at:  (2>0`, and the value `9999`.
+- **Result:** The warning `Second bracket missed at:  (2>0`, then the error `Internal error: "Subscript out of bounds: 3"`, and the value `9999`.
 - **Run by:** the maintainer
 
 ## A tab beside `and`, and `and` glued on its right
@@ -374,7 +374,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23
-- **Result:** `true` with spaces and `9999` with a tab on either side. The last two lines both gave `false`.
+- **Result:** `true` with spaces and `9999` with a tab on either side. Each line with a tab drew a warning: `Parameter: v004 and→true is not defined.` and `Parameter: v004→and true is not defined.`, with a wide gap where the tab stands here. The last two lines both gave `false`.
 - **Run by:** the maintainer
 
 ## Exponents inside an expression
@@ -394,7 +394,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23
-- **Result:** `0.00001` and `-4`.
+- **Result:** `0.00001` and `-4`. Any message for the second line is not recorded: see [the messages without a line](#messages-without-a-line).
 - **Run by:** the maintainer
 
 ## Padding around a number in brackets
@@ -420,7 +420,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23
-- **Result:** `(1e-5)` gave `0.00001` and `( 1e-5 )` gave `-4`. `(.5)` gave `0.5`, and `( .5 )` and `(.5 )` gave `9999`. `text((-5))` gave `-5` and `text((-5 ))` gave `-5.0`. Both `min` lines gave `0.00001`, and both `max` lines gave `-3`.
+- **Result:** `(1e-5)` gave `0.00001` and `( 1e-5 )` gave `-4`. `(.5)` gave `0.5`, and `( .5 )` and `(.5 )` gave `9999`. `text((-5))` gave `-5` and `text((-5 ))` gave `-5.0`. Both `min` lines gave `0.00001`, and both `max` lines gave `-3`. Which of the padded groups drew a message is not recorded: see [the messages without a line](#messages-without-a-line).
 - **Run by:** the maintainer
 
 ## Spaces around `=` in a `for` header
@@ -430,7 +430,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23
-- **Result:** Three passes, none, two passes and none.
+- **Result:** Three passes, none, two passes and none. Which of the headers drew a message is not recorded: see [the messages without a line](#messages-without-a-line).
 - **Run by:** the maintainer
 
 ## Spacing in a `case` value
@@ -455,7 +455,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23
-- **Result:** `v170` was `1` and `v171` was `0`: `case v001+1` matched and `case v001 + 1` did not. The same blocks with `v001 - 12` gave the same. Each spaced form drew a warning, such as `'case v001 + 1' has been used incorrectly.`
+- **Result:** `v170` was `1` and `v171` was `0`: `case v001+1` matched and `case v001 + 1` did not. The same blocks with `v001 - 12` gave the same. Each spaced form drew a warning, such as `'case  v001 + 1' has been used incorrectly.`, with two spaces after `case`.
 - **Run by:** the maintainer
 
 ## A command that starts with a digit
@@ -465,7 +465,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** The first wrote nothing. The second wrote its line to the file and gave the warning `Invalid parameter name!`
+- **Result:** The first wrote nothing. The second wrote its line to the file and gave the warning `Invalid parameter name!`, with `5 KM  ->  0` on its second line.
 - **Run by:** the maintainer
 
 ## A tab after `if`
@@ -483,7 +483,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23
-- **Result:** `v178` was `1`, so the body ran. Two warnings came up: `Parameter: if 1 is not defined.` and `Parameter: endif is not defined.`
+- **Result:** `v178` was `1`, so the body ran. Two warnings came up: `Parameter: if→1 is not defined.`, with a wide gap where the tab stands here, and `Parameter: endif is not defined.`
 - **Run by:** the maintainer
 
 ## An unclosed quote
@@ -504,4 +504,14 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
 - **Result:** `v058` held a description of an object, not a number, and `v059` was still `0`. The two ran as one statement. The same kind of file with a carriage return and a line feed between its two lines stored `1` and `2`. No message came up.
+- **Run by:** the maintainer
+
+## Messages without a line
+
+- **Claim:** Three messages of this run came up without a record of the line that drew them.
+- **Script:** `v152 = ( 1e-5 )`, `v154 = 1d - 5`, `v156 = text((-5 ))`, the loop `for v158 = -1 to 1` and `v161 = ( not false)`; later `v173 = ( .5 )`, `v174 = (.5 )` and the loop `for v176 = .5 to 2`
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-23
+- **Result:** The warning `Parameter:  is not defined.`, with no name in it, and the error `Internal error: "Subscript out of bounds: 3"` came from one or two of the first five. A second warning `Parameter:  is not defined.` came from one of the last three. The order of the messages allows no closer match.
 - **Run by:** the maintainer
