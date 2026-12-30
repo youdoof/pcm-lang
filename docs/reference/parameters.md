@@ -94,11 +94,11 @@ CALYPSO keeps the values of parameters in one place for the whole measurement pl
 
 | Where the value comes from | What to know |
 | --- | --- |
-| The parameter window of the plan, **Plan > Advanced > Parameter** | It is available in the whole plan (pp. 1-10 and 1-19). |
-| Pre settings and post settings | They set temporary parameters (p. 1-20). The value is there only after those lines have run. [Where code goes and when it runs](/docs/reference/where-code-goes.md) has the order. |
+| The [Parameter window](/docs/reference/where-code-goes.md#parameter-window) of the plan | It is available in the whole plan (pp. 1-10 and 1-19). |
+| Pre settings and post settings | They set temporary parameters (p. 1-20). The value is there only after those lines have run. [The order in a run](/docs/reference/where-code-goes.md#the-order-in-a-run) says when that is. |
 | A file loaded with [`readPCMFile`](/docs/reference/functions/readPCMFile.md) | A value from the file replaces the one of the same name, for this run only. The next CNC run starts with the original value again (p. 1-74). |
 
-- **Documented:** [`clearParameter()`](/docs/reference/functions/clearParameter.md) deletes all parameters except those from the parameter window (2021 manual, p. 1-84).
+- **Documented:** [`clearParameter()`](/docs/reference/functions/clearParameter.md) deletes all parameters except those from the Parameter window (2021 manual, p. 1-84).
 - **Observed in CALYPSO:** A [function you define yourself](/docs/reference/functions/defineFunctionStart.md) shares its parameters with the script that calls it. It could read a value set before the call, and a value set inside it was still there afterwards. ([record](/docs/evidence/parameters.md#parameters-in-a-function-of-your-own))
 
 Set every value that a script needs in the pre settings of the plan. Then it is there before the first feature runs, and you know where it came from.
@@ -106,7 +106,7 @@ Set every value that a script needs in the pre settings of the plan. Then it is 
 **Not verified:**
 
 - A value set in the pre or post settings of one feature can be read later in the same run by any other script or formula in the plan.
-- A value that a script sets comes before one with the same name from the parameter window, and does not change what stands in that window.
+- A value that a script sets comes before one with the same name from the Parameter window, and does not change what stands in that window.
 - Whether a value from a script is still there in the next run of the same plan if **Clear existing results** is off.
 
 ## What goes wrong

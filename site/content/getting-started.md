@@ -40,7 +40,7 @@ The script has a mistake on purpose. Leave it in for now.
 
 1. Copy the script above.
 2. Open the PCM editor in your test plan and paste the script there.
-3. Select all five lines. **Compute** works only on [what you select](/docs/reference/where-code-goes.md#scripts-formulas-and-compute).
+3. Select all five lines. **Compute** works only on [what you select](/docs/reference/where-code-goes.md#try-code-with-compute).
 4. Choose **Compute**. CALYPSO runs the selected lines.
 
 The message with the deviation should not appear. Instead, expect a warning like this one:
@@ -126,7 +126,7 @@ Now use it in the plan. An expression in a field is called a *formula*:
 2. Open the formula box of its nominal diameter.
 3. Type `25+2` and confirm. Leave no spaces in it: the CALYPSO manual [does not allow them in formulas](/docs/reference/core-syntax.md#spaces-and-empty-lines).
 
-The nominal diameter should become `27`. CALYPSO works out the formula [when it calculates the field](/docs/reference/where-code-goes.md#scripts-formulas-and-compute).
+The nominal diameter should become `27`. For more about formulas, see [Formula box](/docs/reference/where-code-goes.md#formula-box).
 
 ## What pcm-lint cannot know
 
@@ -140,7 +140,8 @@ So when `pcm-lint` prints nothing, still try the script in a test plan before yo
 
 - [Control flow](/docs/reference/control-flow.md) shows `else`, for the case that a condition is false, and how to repeat lines.
 - [Functions](/docs/reference/functions/) lists what you can use besides `message`.
-- [Where code goes and when it runs](/docs/reference/where-code-goes.md) shows the places for a script, and [how to read nominal and measured values](/docs/reference/where-code-goes.md#nominal-and-actual-values) of a feature.
+- [Where code goes and when it runs](/docs/reference/where-code-goes.md) shows the places for a script.
+- [`getNominal`](/docs/reference/functions/getNominal.md) reads a nominal value of a feature, and [`getActual`](/docs/reference/functions/getActual.md) a measured one.
 - The [how-to guides](/site/content/guides/_index.md) each solve one task.
 - The [examples on GitHub](/examples/README.md) are more scripts to copy.
 - [PCM language](/site/content/reference/_index.md) lists the pages about the whole language.
