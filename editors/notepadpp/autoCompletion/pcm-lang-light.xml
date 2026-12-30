@@ -23,7 +23,7 @@
     <KeyWord name="a1" />
     <KeyWord name="a2" />
     <KeyWord name="abs" func="yes">
-      <Overload retVal="" descr="Absolute value of a number.">
+      <Overload retVal="" descr="Gives you a Number without its minus sign.">
         <Param name="value" />
       </Overload>
     </KeyWord>
@@ -296,7 +296,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="exp" func="yes">
-      <Overload retVal="" descr="The number e raised to a given power.">
+      <Overload retVal="" descr="Raises the number e to a power.">
         <Param name="value" />
       </Overload>
     </KeyWord>
@@ -655,7 +655,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="int" func="yes">
-      <Overload retVal="" descr="Whole-number part of a number.">
+      <Overload retVal="" descr="Gives you the whole-number part of a Number, without rounding.">
         <Param name="value" />
       </Overload>
     </KeyWord>
@@ -694,7 +694,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="ln" func="yes">
-      <Overload retVal="" descr="Natural logarithm of a number.">
+      <Overload retVal="" descr="Gives you the natural logarithm of a Number.">
         <Param name="value" />
       </Overload>
     </KeyWord>
@@ -704,7 +704,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="log" func="yes">
-      <Overload retVal="" descr="Base-10 logarithm of a number.">
+      <Overload retVal="" descr="Gives you the base-10 logarithm of a Number.">
         <Param name="value" />
       </Overload>
     </KeyWord>
@@ -781,7 +781,7 @@
     </KeyWord>
     <KeyWord name="minDev" />
     <KeyWord name="mod" func="yes">
-      <Overload retVal="" descr="Remainder after dividing one number by another.">
+      <Overload retVal="" descr="Gives you the remainder of a division.">
         <Param name="dividend" />
         <Param name="divisor" />
       </Overload>
@@ -810,7 +810,7 @@
     </KeyWord>
     <KeyWord name="or" />
     <KeyWord name="ord" func="yes">
-      <Overload retVal="" descr="Boolean value as a number: 1 for true, 0 for false.">
+      <Overload retVal="" descr="Turns a Boolean into a Number: 1 for true, 0 for false.">
         <Param name="boolean" />
       </Overload>
     </KeyWord>
@@ -956,7 +956,7 @@
     <KeyWord name="rotZ" />
     <KeyWord name="rotationAngle" />
     <KeyWord name="round" func="yes">
-      <Overload retVal="" descr="Number rounded to a set number of decimal places.">
+      <Overload retVal="" descr="Rounds a Number to a set number of decimal places.">
         <Param name="value" />
         <Param name="[places]" />
       </Overload>
@@ -1158,13 +1158,13 @@
     <KeyWord name="shuffle" />
     <KeyWord name="sigma" />
     <KeyWord name="sign" func="yes">
-      <Overload retVal="" descr="Number multiplied by the sign of a value, where zero counts as positive.">
+      <Overload retVal="" descr="Multiplies a Number by the sign of a value, and counts zero as positive.">
         <Param name="[number]" />
         <Param name="value" />
       </Overload>
     </KeyWord>
     <KeyWord name="signWithZero" func="yes">
-      <Overload retVal="" descr="Number multiplied by the sign of a value, or zero when the value is zero.">
+      <Overload retVal="" descr="Multiplies a Number by the sign of a value, and gives 0 when that value is 0.">
         <Param name="[number]" />
         <Param name="value" />
       </Overload>
@@ -1182,12 +1182,12 @@
     <KeyWord name="size" />
     <KeyWord name="sort" />
     <KeyWord name="sqrt" func="yes">
-      <Overload retVal="" descr="Square root of a number.">
+      <Overload retVal="" descr="Gives you the square root of a Number.">
         <Param name="value" />
       </Overload>
     </KeyWord>
     <KeyWord name="squared" func="yes">
-      <Overload retVal="" descr="Square of a number.">
+      <Overload retVal="" descr="Multiplies a Number by itself.">
         <Param name="value" />
       </Overload>
     </KeyWord>
