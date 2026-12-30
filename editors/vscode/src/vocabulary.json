@@ -158,14 +158,14 @@
         "addCF(characteristicName, ...)",
         "addCF(list)"
       ],
-      "description": "Includes further characteristics in the run."
+      "description": "Adds characteristics, or whole groups, to the scope of measurement."
     },
     {
       "name": "addME",
       "calls": [
         "addME(featureName, ...)"
       ],
-      "description": "Includes further features in the run."
+      "description": "Adds features to the scope of measurement."
     },
     {
       "name": "addToFile",
@@ -221,7 +221,7 @@
       "calls": [
         "baseSystem().attribute"
       ],
-      "description": "One value of the base alignment, such as an origin coordinate or a rotation angle."
+      "description": "Reads a value of the base alignment, such as its `x` value or an angle."
     },
     {
       "name": "bitAnd",
@@ -270,7 +270,7 @@
       "calls": [
         "clearParameter([parameterName], ...)"
       ],
-      "description": "Deletes the named variables, or all variables that were not entered directly."
+      "description": "Deletes the parameters you name, or all that are not set in the Parameter window of the plan."
     },
     {
       "name": "closeSocket",
@@ -298,7 +298,7 @@
       "calls": [
         "compute(expression)"
       ],
-      "description": "Value of an expression or parameter name that is given as text."
+      "description": "Works out an expression, or a parameter name, that you give as a String."
     },
     {
       "name": "confirm",
@@ -312,7 +312,7 @@
       "calls": [
         "copyFile(fileName, copyName)"
       ],
-      "description": "Copies a file, and overwrites a file that already has the new name."
+      "description": "Copies a file, and replaces a file that already has the new name without asking."
     },
     {
       "name": "cos",
@@ -359,16 +359,16 @@
     {
       "name": "defineFunctionEnd",
       "calls": [
-        "defineFunctionEnd(returnValue)"
+        "defineFunctionEnd(resultName)"
       ],
-      "description": "Ends the definition of a function and sets the value it returns."
+      "description": "Ends a function of your own and sets the value it returns."
     },
     {
       "name": "defineFunctionStart",
       "calls": [
         "defineFunctionStart(functionName)"
       ],
-      "description": "Starts the definition of a function."
+      "description": "Starts a function of your own, which you run later by its name."
     },
     {
       "name": "defineProtocol",
@@ -431,14 +431,14 @@
       "calls": [
         "endInspection()"
       ],
-      "description": "Ends the measurement plan run after the current characteristic or feature and creates the reports."
+      "description": "Ends the run after the current feature or characteristic, and creates the reports."
     },
     {
       "name": "executeFunctionNamed",
       "calls": [
         "executeFunctionNamed(functionName)"
       ],
-      "description": "Runs a function that the script defined earlier and returns its value."
+      "description": "Runs a function that your script defined earlier and gives you its value."
     },
     {
       "name": "exp",
@@ -516,56 +516,56 @@
         "getActual()",
         "getActual(featureName, [loopIndex], [stepNumber]).attribute"
       ],
-      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
+      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic."
     },
     {
       "name": "getActualCurvePointCoord",
       "calls": [
         "getActualCurvePointCoord(curveName, coordinate, [loopIndex], pointNumber)"
       ],
-      "description": "One actual coordinate of a curve point, Cartesian or polar."
+      "description": "Gives one actual coordinate of one point on a curve."
     },
     {
       "name": "getActualCurvePointDev",
       "calls": [
         "getActualCurvePointDev(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Deviation of a curve at one point."
+      "description": "Gives the deviation of a curve at one point."
     },
     {
       "name": "getActualCurvePointDevX",
       "calls": [
         "getActualCurvePointDevX(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "How far one curve point deviates along X."
+      "description": "Gives the deviation of one curve point in the X direction."
     },
     {
       "name": "getActualCurvePointDevY",
       "calls": [
         "getActualCurvePointDevY(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "How far one curve point deviates along Y."
+      "description": "Gives the deviation of one curve point in the Y direction."
     },
     {
       "name": "getActualCurvePointDevZ",
       "calls": [
         "getActualCurvePointDevZ(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "How far one curve point deviates along Z."
+      "description": "Gives the deviation of one curve point in the Z direction."
     },
     {
       "name": "getActualCurvePointLowTol",
       "calls": [
         "getActualCurvePointLowTol(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Lower tolerance of a curve at one point."
+      "description": "Gives the lower tolerance of a curve at one point."
     },
     {
       "name": "getActualCurvePointUppTol",
       "calls": [
         "getActualCurvePointUppTol(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Upper tolerance of a curve at one point."
+      "description": "Gives the upper tolerance of a curve at one point."
     },
     {
       "name": "getActualInspectionDir",
@@ -630,7 +630,7 @@
         "getMaxActual(characteristicName, [loopIndex]).actual",
         "getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
-      "description": "Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle."
+      "description": "Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter."
     },
     {
       "name": "getMinActual",
@@ -638,7 +638,7 @@
         "getMinActual(characteristicName, [loopIndex]).actual",
         "getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
-      "description": "Minimum of a two-point diameter or width, or the angle of the minimum diameter."
+      "description": "Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter."
     },
     {
       "name": "getNextStylusSystemName",
@@ -652,21 +652,21 @@
       "calls": [
         "getNominal(featureName, [loopIndex], [stepNumber]).attribute"
       ],
-      "description": "One of a feature’s nominal values."
+      "description": "Reads one of the nominal values of a feature."
     },
     {
       "name": "getNominalCurvePointCoord",
       "calls": [
         "getNominalCurvePointCoord(curveName, coordinate, pointNumber)"
       ],
-      "description": "One nominal coordinate of a curve point, Cartesian or polar."
+      "description": "Gives one nominal coordinate of one point on a curve."
     },
     {
       "name": "getParameterNamed",
       "calls": [
         "getParameterNamed(parameterName, [index])"
       ],
-      "description": "Value of a parameter that is looked up by its name."
+      "description": "Reads a parameter whose name is in a String, or one item of a List."
     },
     {
       "name": "getPositionCMM",
@@ -766,7 +766,7 @@
       "calls": [
         "getRunID()"
       ],
-      "description": "Mini-plan chosen for the CNC start, by name."
+      "description": "Gives you the name of the mini-plan selected for the CNC start."
     },
     {
       "name": "getRunMode",
@@ -780,7 +780,7 @@
       "calls": [
         "getStartSetting(setting)"
       ],
-      "description": "Value of one CNC start setting."
+      "description": "Gives you the value of one CNC start setting."
     },
     {
       "name": "getTemperatureCorrection",
@@ -850,7 +850,7 @@
       "calls": [
         "inspectionToleranceState([toleranceStatus])"
       ],
-      "description": "Number of characteristics or alignments with a given status, or the tolerance status of the whole plan."
+      "description": "Counts the characteristics or alignments with a given status, or gives you the tolerance status of the whole measurement plan."
     },
     {
       "name": "int",
@@ -871,7 +871,7 @@
       "calls": [
         "isParameterDefined(parameterName, [loopIndex])"
       ],
-      "description": "Whether a variable, or one component of a list, is defined."
+      "description": "Tells you whether a parameter, or one item of a List, has a value."
     },
     {
       "name": "language",
@@ -920,7 +920,7 @@
       "calls": [
         "lowerableRT(action)"
       ],
-      "description": "Raises or lowers the lowerable rotary table, or returns its status."
+      "description": "Raises or lowers a lowerable rotary table, or tells you whether it is up or down."
     },
     {
       "name": "max",
@@ -949,14 +949,14 @@
         "measure()",
         "measure(featureName, [loopIndex]).attribute"
       ],
-      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
+      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic."
     },
     {
       "name": "measureMTMValue",
       "calls": [
         "measureMTMValue()"
       ],
-      "description": "Measures the rotary table’s mass moment of inertia, load included."
+      "description": "Moves the rotary table to measure its mass moment of inertia, load included."
     },
     {
       "name": "measuringForce",
@@ -1005,14 +1005,14 @@
       "calls": [
         "numberOfPointDistanceExceed(curveFormName, referenceValue)"
       ],
-      "description": "Number of curve points whose deviation is greater than a reference value."
+      "description": "Counts the curve points whose deviation is greater than a reference value."
     },
     {
       "name": "numberOfPointDistanceLessThan",
       "calls": [
         "numberOfPointDistanceLessThan(curveFormName, referenceValue)"
       ],
-      "description": "Number of curve points whose deviation is smaller than a reference value."
+      "description": "Counts the curve points whose deviation is smaller than a reference value."
     },
     {
       "name": "openSocket",
@@ -1046,16 +1046,18 @@
     {
       "name": "positionCMM",
       "calls": [
-        "positionCMM(x, y, z, [axis1], [axis2], [axis3])"
+        "positionCMM(machineX, machineY, machineZ)",
+        "positionCMM(machineX, machineY, machineZ, axis1, axis2, axis3)"
       ],
-      "description": "Moves the probe straight to a position in machine coordinates, ignoring the clearance planes."
+      "description": "Moves the machine to a position in machine coordinates, ignoring the clearance planes."
     },
     {
       "name": "positionRS",
       "calls": [
-        "positionRS(x, y, z, [coordinateSystem], [stylus])"
+        "positionRS(x, y, z)",
+        "positionRS(x, y, z, alignment, stylus)"
       ],
-      "description": "Moves the probe with a given stylus to a position in an alignment."
+      "description": "Moves the machine to a position in an alignment, which is the base alignment if you name none."
     },
     {
       "name": "presentationOff",
@@ -1231,7 +1233,7 @@
         "setCF(characteristicName, ...)",
         "setCF(list)"
       ],
-      "description": "Replaces the scope of measurement with the given characteristics."
+      "description": "Replaces the scope of measurement with the characteristics you give."
     },
     {
       "name": "setCFAttribute",
@@ -1322,7 +1324,7 @@
       "calls": [
         "setParameterNamed(parameterName, value, [loopIndex])"
       ],
-      "description": "Assigns a value to the variable whose name is given."
+      "description": "Gives a value to a parameter whose name is in a String."
     },
     {
       "name": "setProtocolOutput",
@@ -1343,7 +1345,7 @@
       "calls": [
         "setRecheckMode(recheck, [reset], [maximum])"
       ],
-      "description": "Turns repeat measurements on or off for the measurement plan."
+      "description": "Turns repeat measurements on or off for the measurement plan. A 1 as the second value can delete a results folder."
     },
     {
       "name": "setRecordHead",
@@ -1439,9 +1441,10 @@
     {
       "name": "stepRS",
       "calls": [
-        "stepRS(x, y, z, [coordinateSystem])"
+        "stepRS(x, y, z)",
+        "stepRS(x, y, z, alignment)"
       ],
-      "description": "Moves the probe by a distance along each axis of an alignment, from its current position."
+      "description": "Moves the machine by a distance along each axis of an alignment, starting where the probe is now."
     },
     {
       "name": "strElement",

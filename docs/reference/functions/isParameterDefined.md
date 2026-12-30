@@ -2,14 +2,34 @@
 name: isParameterDefined
 group: Measurement Functions
 task: Work with parameters
-description: "Whether a variable, or one component of a list, is defined."
+description: Tells you whether a parameter, or one item of a List, has a value.
 calls:
   - isParameterDefined(parameterName, [loopIndex])
 arguments:
   - name: parameterName
+    type: String
+    text: The name of the parameter, in quotes.
   - name: loopIndex
-labels: [Documented, Observed in CALYPSO]
+    type: Number
+    text: Which item of a List to check. You can leave it out.
+returns:
+  type: Boolean
+  text: "`true` if the parameter, or that item, is defined. Otherwise `false`."
+labels: [Documented, Known from use]
 manual: p. 1-98
-old_notes: "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** the manual closes the optional part with `}` instead of `]` (p. 1-98)."
-old_citation: "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98)"
 ---
+
+## Example
+
+```pcm
+foo = 8
+display(isParameterDefined("foo"))  // true
+display(isParameterDefined("bar"))  // false, if bar was never set
+```
+
+## Notes
+
+- Check before you read a value from somewhere else, so that you don't get the warning for a parameter without a value.
+- **Known from use:** For a *List*, give the index, as in `isParameterDefined("foo", 1)`. Without it, you get `9999`.
+- **Observed in CALYPSO:** After `u1c$d = 3`, `isParameterDefined("u1c$d")` gave `true`. After `u1a.b = 3`, `isParameterDefined("u1a.b")` gave `false`. So a line that looks like it sets a parameter may not do it. Keep dots out of the names you choose.
+- **Not verified:** What you get without the quotes. CALYPSO may use the value of the parameter as the name to look for.
