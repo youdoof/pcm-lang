@@ -1,6 +1,6 @@
 # PCM for Pygments (unofficial)
 
-Colours PCM (Parameter Coded Measurement) scripts for ZEISS CALYPSO with [Pygments](https://pygments.org/), the highlighter behind many Python documentation tools.
+Colors PCM (Parameter Coded Measurement) scripts for ZEISS CALYPSO with [Pygments](https://pygments.org/), the highlighter behind many Python documentation tools.
 
 Checked against CALYPSO 2021. Other versions may differ.
 
@@ -16,7 +16,7 @@ pip install pygments_pcm-X.Y.Z-py3-none-any.whl
 
 `pip` also installs Pygments 2.21.1 or later if you do not have it. To update, install the newer file the same way.
 
-## Colour a script
+## Color a script
 
 Show a script in the terminal:
 
@@ -45,17 +45,17 @@ A program that guesses the language from the text alone may take a short list of
 
 ## The two styles
 
-`pcm-light` is for a white background and `pcm-dark` for a dark one. Their colours are based on those of the CALYPSO PCM editor.
+`pcm-light` is for a white background and `pcm-dark` for a dark one. Their colors are based on those of the CALYPSO PCM editor.
 
 ```sh
 pygmentize -l pcm -f 16m -O style=pcm-dark setup.para
 ```
 
-`-f 16m` is for a terminal that shows 24-bit colour. In a terminal with fewer colours, use `-f 256`, which takes the nearest ones. Without `-f`, `pygmentize` ignores the style in some terminals.
+`-f 16m` is for a terminal that shows 24-bit color. In a terminal with fewer colors, use `-f 256`, which takes the nearest ones. Without `-f`, `pygmentize` ignores the style in some terminals.
 
-Every other Pygments style works too. Only `pcm-light` and `pcm-dark` mark undocumented functions, which CALYPSO knows but its manual does not document: they underline them and give them a colour of their own. Any other style shows them as ordinary built-in functions.
+Every other Pygments style works too. Only `pcm-light` and `pcm-dark` mark undocumented functions, which CALYPSO knows but its manual does not document: they underline them and give them a color of their own. Any other style shows them as ordinary built-in functions.
 
-Colours do not check a script. [`pcm-lint`](https://github.com/youdoof/pcm-lang/blob/master/docs/lint.md) does.
+Colors do not check a script. [`pcm-lint`](https://github.com/youdoof/pcm-lang/blob/master/docs/lint.md) does.
 
 ## More
 

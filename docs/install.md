@@ -7,8 +7,8 @@ Both run on Windows and Linux. You use them in a terminal: a window where you ty
 For other programs, follow their own guides:
 
 - **VS Code:** the [extension](../editors/vscode/README.md#install-from-a-vsix-file) includes both tools, so you need nothing from this page.
-- **Notepad++:** the [install notes](../editors/notepadpp/INSTALL.txt) cover colours and completion.
-- **Pygments:** the [lexer guide](../lexers/pygments/README.md#install) covers colours in Python tools.
+- **Notepad++:** the [install notes](../editors/notepadpp/INSTALL.txt) cover colors and completion.
+- **Pygments:** the [lexer guide](../lexers/pygments/README.md#install) covers colors in Python tools.
 
 ## Download
 

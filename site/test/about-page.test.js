@@ -12,6 +12,7 @@ test("the tab names the page", () => {
 });
 
 test("the disclaimer stands in its fixed words", () => {
+  assert.ok(text.includes("This is not an official ZEISS product."));
   assert.ok(
     text.includes(
       "This is an independent project. It is not made, endorsed or supported by ZEISS. ZEISS and CALYPSO are trademarks of their respective owners.",

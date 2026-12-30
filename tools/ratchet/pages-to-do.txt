@@ -77,10 +77,6 @@ docs/lint.md#notes-what-the-advisory-did-not-check
 docs/lint.md#coverage-notes---verbose
 
 # The other guides
-docs/install.md
-editors/notepadpp/INSTALL.txt
-editors/vscode/README.md
-lexers/pygments/README.md
 
 # The language
 docs/reference/attributes.md
@@ -88,13 +84,8 @@ docs/reference/control-flow.md
 site/content/reference/_index.md
 
 # The other pages of the site
-site/content/_index.md
-site/content/about.md
-site/content/getting-started.md
 site/content/guides/_index.md
 site/content/guides/pattern-order.md
-site/content/tools/_index.md
-site/content/why.md
 
 # Functions: the list
 site/content/reference/functions/_index.md

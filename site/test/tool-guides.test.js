@@ -72,7 +72,7 @@ test("the steps and lists of the install notes are lists on the page", () => {
   assert.ok(
     items("what-is-in-the-zip").includes("autoCompletion\\: two optional completion files, with the same names"),
   );
-  assert.ok(items("what-to-expect").includes("Only the documented spelling is coloured: for, not FOR."));
+  assert.ok(items("what-to-expect").includes("Only the documented spelling gets its color: for, not FOR."));
 });
 
 test("every guide, and no other page, says that it follows the development version", () => {

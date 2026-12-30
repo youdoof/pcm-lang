@@ -27,7 +27,7 @@ test("a word in italics is a new word, explained where it first stands", () => {
     "script",
     "statement",
     "parameter",
-    "text",
+    "String",
     "function",
     "condition",
     "block",
@@ -40,14 +40,31 @@ test("a word in italics is a new word, explained where it first stands", () => {
   assert.deepEqual(usedTooEarly(main), []);
 });
 
-test("the page says what pcm-lint cannot know, and that nobody ran the steps", () => {
+test("the page says what pcm-lint cannot know", () => {
   assert.match(text, /getActual\("Bore"\)\.diameter/);
   assert.match(text, /does not know whether your measurement plan has a feature named "Bore"/);
-  assert.match(text, /not verified on an installed 2021 build/);
+});
+
+test("the page says near the top that nobody ran these steps", () => {
+  const line =
+    "Not verified: Nobody has run these exact steps in CALYPSO yet. Try it in a measurement plan made for testing.";
+  const paragraphs = [...main.querySelectorAll("p")].map(textOf);
+  assert.ok(paragraphs.slice(0, 2).includes(line), paragraphs.slice(0, 2).join(" | "));
 });
 
 test("what only we say about the traffic light is marked as not verified", () => {
-  assert.match(text, /traffic light [^.]*\(not verified on an installed 2021 build\)/);
+  assert.match(text, /Not verified: [^.]*traffic light/);
+});
+
+test("the scripts show their value with display, and the page ends by leading on", () => {
+  const scripts = [...main.querySelectorAll("pre.shiki")].map((code) => code.textContent);
+  for (const script of scripts) {
+    assert.match(script, /display\(/);
+    assert.doesNotMatch(script, /message\(/);
+  }
+  const last = [...main.querySelectorAll("ul")].at(-1);
+  const ends = [...last.querySelectorAll("a")].map((link) => link.getAttribute("href")).slice(-2);
+  assert.deepEqual(ends, ["/pcm-lang/reference/where-code-goes/", "/pcm-lang/guides/"]);
 });
 
 test("the page leads to the install page, the language pages and the guides", () => {
