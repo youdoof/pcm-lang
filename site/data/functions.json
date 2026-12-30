@@ -1025,22 +1025,24 @@
       "arguments": [
         {
           "name": "expression",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "A PCM expression that gives the identifier. The manual's example keeps it in a *String* parameter and passes the parameter."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-85",
       "evidence": "",
-      "description": "Sets the expression that identifies a part when it is measured again.",
+      "description": "Sets your own expression to identify each part for repeat measurements.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
+      "citation": "p. 1-85",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s example passes the expression as text, but prints unescaped quotation marks inside that text: `\"getRunID()+getRecordHead(\"order\")\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1112,17 +1114,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-85",
+      "returns": {
+        "type": "Number",
+        "text": "The difference between the last two values of the attribute you name after the dot."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-85–1-86",
       "evidence": "",
-      "description": "Change in one value of an iterative alignment between its last two iterations.",
+      "description": "Gives you how much one value of an iterative alignment changed between its last two iterations.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
+      "citation": "pp. 1-85–1-86",
       "status": "Documented",
       "warning": "",
-      "notes": "The three `euler` attributes are in radians (p. 1-86).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -2026,27 +2033,32 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function, where you then get the current characteristic."
         },
         {
           "name": "attributeName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the attribute to read."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the attribute."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-93",
       "evidence": "",
-      "description": "Current value of an attribute of a characteristic.",
+      "description": "Gives you the current value of an attribute of a characteristic.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
+      "citation": "p. 1-93",
       "status": "Documented",
       "warning": "",
-      "notes": "Without `characteristicName`, the call works only inside functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2057,22 +2069,27 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The name of the highest-level group."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-93",
       "evidence": "",
-      "description": "Name of the highest-level group that a characteristic belongs to.",
+      "description": "Gives you the name of the highest-level group that a characteristic belongs to.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
+      "citation": "p. 1-93",
       "status": "Documented",
       "warning": "",
-      "notes": "Without `characteristicName`, the call works only inside functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2083,22 +2100,27 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The name of the lowest-level group."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-93",
       "evidence": "",
-      "description": "Name of the lowest-level group that a characteristic belongs to.",
+      "description": "Gives you the name of the lowest-level group that a characteristic belongs to.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
+      "citation": "p. 1-93",
       "status": "Documented",
       "warning": "",
-      "notes": "Without `characteristicName`, the call works only inside functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2129,22 +2151,24 @@
       "arguments": [
         {
           "name": "extremum",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"min\"` for the XYZ minimum, or `\"max\"` for the XYZ maximum."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-93",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-93–1-94",
       "evidence": "",
-      "description": "Vector to the minimum or maximum corner of the CAD model, relative to the base alignment.",
+      "description": "Gives you the vector to the minimum or maximum corner of the CAD model, in the base alignment.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
+      "citation": "pp. 1-93–1-94",
       "status": "Documented",
       "warning": "",
-      "notes": "`extremum` is `\"min\"` or `\"max\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2154,14 +2178,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The name of the current characteristic."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-94",
       "evidence": "",
-      "description": "Name of the current characteristic.",
+      "description": "Gives you the name of the current characteristic.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-94)",
+      "citation": "p. 1-94",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2678,14 +2707,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`1` if repeat measurements are on, `0` if they are off."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-96",
       "evidence": "",
-      "description": "Whether repeat measurements are on: 1 for on, 0 for off.",
+      "description": "Tells you whether repeat measurements are on.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
+      "citation": "p. 1-96",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -3547,27 +3581,32 @@
       "arguments": [
         {
           "name": "force",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The measuring force to set, in mN. Leave it out to read the force."
         },
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a feature. Leave it out to mean the current feature or the measurement plan."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-99",
+      "returns": {
+        "type": "Number",
+        "text": "The measuring force in mN, when you call it without `force`."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-99–1-100",
       "evidence": "",
-      "description": "Sets or returns the measuring force of a feature or the measurement plan, in millinewtons.",
+      "description": "Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-99)",
+      "citation": "pp. 1-99–1-100",
       "status": "Documented",
       "warning": "",
-      "notes": "With `force`, the call sets the measuring force; without it, the call returns the force.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3850,19 +3889,21 @@
       "arguments": [
         {
           "name": "attributeName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic attribute."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-100",
       "evidence": "",
-      "description": "Evaluates the results in Q-DAS separately, based on a characteristic attribute.",
+      "description": "Creates a separate Q-DAS evaluation according to a characteristic attribute you name.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100)",
+      "citation": "p. 1-100",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4830,24 +4871,26 @@
       "arguments": [
         {
           "name": "attributeName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the attribute. The manual calls it a keyword."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The value to set."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-101",
       "evidence": "",
       "description": "Sets an attribute of the current characteristic to a value.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
+      "citation": "p. 1-101",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4905,27 +4948,29 @@
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature."
         },
         {
           "name": "strategyName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the strategy."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-101",
       "evidence": "",
       "description": "Selects the strategy for a feature.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
+      "citation": "p. 1-101",
       "status": "Documented",
       "warning": "",
-      "notes": "In a feature’s input parameters, the call acts on that feature; in those of the measurement plan, on the named feature. The manual prints the comma outside the brackets, `([feature_name],strategy_name)`, and does not say whether it stays when `featureName` is left out. The manual prints a stray degree sign before the name in its syntax line.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4951,62 +4996,68 @@
     {
       "name": "setFilter",
       "calls": [
-        "setFilter(name, [subelement], filterMethod, [filterType], [criterion], [limit1], [limit2], [connectSegments])"
+        "setFilter(name, [subelement], filterMethod)",
+        "setFilter(name, [subelement], filterMethod, filterType, criterion, limit1, [limit2], [connectSegments])"
       ],
       "arguments": [
         {
           "name": "name",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a feature, characteristic or alignment."
         },
         {
           "name": "subelement",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which part of a characteristic or alignment you mean. Name it whenever `name` is not a feature. The values are in the notes."
         },
         {
           "name": "filterMethod",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"gauss\"`, `\"spline\"` or `\"2 RC\"`. In the short form, `\"off\"` switches the filter off, and `\"fromFeature\"` (characteristics only) takes it from the feature."
         },
         {
           "name": "filterType",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"low\"`, `\"band\"` or `\"high\"`, for low-pass, band-pass or high-pass."
         },
         {
           "name": "criterion",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"wavelength\"` (wavelength Lc) or `\"undulation\"` (undulations per revolution)."
         },
         {
           "name": "limit1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first number for `criterion`."
         },
         {
           "name": "limit2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second number for `criterion`. The manual's band-pass examples give two."
         },
         {
           "name": "connectSegments",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` connects the segments. In the manual's examples without it, they are not connected."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-101",
-      "evidence": "",
-      "description": "Sets the filter for a feature, characteristic, or alignment.",
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, or `1` to `5` for an error. See the notes."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-101–1-104",
+      "evidence": "docs/evidence/functions/setFilter.md",
+      "description": "Sets the filter for a feature, characteristic or alignment.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
-      "status": "Observed in CALYPSO",
+      "citation": "pp. 1-101–1-104",
+      "status": "Documented",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line marks no parameter as optional and does not show the one or two numbers after `criterion`. This page takes the optional parameters from its text and examples (pp. 1-102–1-104). `\"off\"` and `\"fromFeature\"` (characteristics only) end the call. The low-pass example gives one number, the band-pass examples two. Without `connectSegments`, segments are not connected; no example gives it after a single number. Returns 0, or a number from 1 to 5 for an error (p. 1-103). **Observed in CALYPSO:** the run’s call with one argument, `setFilter(\"x\")`, returned `-1`, which the manual does not list.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5030,27 +5081,29 @@
     {
       "name": "setGeometryInnerOuter",
       "calls": [
-        "setGeometryInnerOuter(featureId)"
+        "setGeometryInnerOuter(innerOrOuter)"
       ],
       "arguments": [
         {
-          "name": "featureId",
-          "type": "",
-          "text": ""
+          "name": "innerOrOuter",
+          "type": "String",
+          "text": "`\"INNER\"` for an inner element or `\"OUTER\"` for an outer one. It is not the name of a feature."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-104",
       "evidence": "",
-      "description": "Defines a feature as an inner or outer element.",
+      "description": "Makes the current feature an inner or an outer element.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
+      "citation": "p. 1-104",
       "status": "Documented",
       "warning": "",
-      "notes": "`featureId` is the text `INNER` or `OUTER`, not the name of a feature. The call acts only on the feature whose input parameters contain it.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5087,22 +5140,24 @@
       "arguments": [
         {
           "name": "strategyName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the strategy. A blank name selects the evasion strategy."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-104",
       "evidence": "",
       "description": "Selects the strategy for the whole measurement plan.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
+      "citation": "p. 1-104",
       "status": "Documented",
       "warning": "",
-      "notes": "Works only in the measurement plan’s input parameters. An empty name selects the evasion strategy.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5139,27 +5194,29 @@
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature. You can leave it out in the pre settings of the current feature."
         },
         {
           "name": "searchDistance",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The search distance."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-104",
       "evidence": "",
       "description": "Sets a search distance for the first probing and slows the travel up to that distance.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
+      "citation": "p. 1-104",
       "status": "Documented",
       "warning": "",
-      "notes": "`featureName` can be left out in the input parameters of the current feature.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5232,77 +5289,83 @@
     {
       "name": "setOutlier",
       "calls": [
-        "setOutlier(name, [subelement], innerFactor, [outerFactor], [dataReduction], [pointCount], [toFeature], [iterations], [criterion], [limit1], [limit2])"
+        "setOutlier(name, [subelement], innerFactor)",
+        "setOutlier(name, [subelement], innerFactor, outerFactor, dataReduction, [pointCount], [toFeature], iterations, criterion, limit1, limit2)"
       ],
       "arguments": [
         {
           "name": "name",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a feature, characteristic or alignment."
         },
         {
           "name": "subelement",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which part of a characteristic or alignment you mean. Name it whenever `name` is not a feature. The values are in the notes."
         },
         {
           "name": "innerFactor",
-          "type": "",
-          "text": ""
+          "type": "Number or String",
+          "text": "The factor for outliers inside the workpiece. In the short form, `\"off\"` switches the elimination off, and `\"fromFeature\"` (characteristics only) takes it from the feature."
         },
         {
           "name": "outerFactor",
-          "type": "",
-          "text": ""
+          "type": "Number or String",
+          "text": "The factor for outliers outside the workpiece. The manual also lists `\"off\"` and `\"fromFeature\"` here."
         },
         {
           "name": "dataReduction",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"onlyOutliers\"`, `\"adjacentPoints\"` or `\"fromFeature\"` (characteristics only)."
         },
         {
           "name": "pointCount",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of adjacent points. Give it only with `\"adjacentPoints\"`."
         },
         {
           "name": "toFeature",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "The manual calls it \"To associated feature\". Give it only with `\"adjacentPoints\"`."
         },
         {
           "name": "iterations",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of iterations."
         },
         {
           "name": "criterion",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"wavelength\"` (wavelength Lc) or `\"undulation\"` (undulations per revolution)."
         },
         {
           "name": "limit1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first of the two numbers for `criterion`."
         },
         {
           "name": "limit2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second of the two numbers for `criterion`."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-104",
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, or `1` to `5` for an error. See the notes."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-104–1-107",
       "evidence": "",
-      "description": "Sets the outlier elimination for a feature, characteristic, or alignment.",
+      "description": "Sets the outlier elimination for a feature, characteristic or alignment.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
+      "citation": "pp. 1-104–1-107",
       "status": "Documented",
       "warning": "",
-      "notes": "Without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line (p. 1-105) marks no parameter as optional and does not show `pointCount`, `toFeature`, or the two numbers after `criterion`. This page takes the call from its text and examples (pp. 1-106–1-107). `pointCount` and `toFeature` are used only when `dataReduction` is `\"adjacentPoints\"`. In the examples, `\"off\"` and `\"fromFeature\"` (characteristics only) stand in place of `innerFactor` and end the call; the tables also list them for `outerFactor`, and `\"fromFeature\"` for `dataReduction`. The last example passes 2 iterations, but its explanation says 1. Returns 0, or a number from 1 to 5 for an error (p. 1-106).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5485,42 +5548,47 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the roughness characteristic."
         },
         {
           "name": "roughnessParameter",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the roughness parameter. Any parameter that the characteristic offers will do."
         },
         {
           "name": "nominal",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The nominal value."
         },
         {
           "name": "upperValue",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The upper tolerance or the maximum value."
         },
         {
           "name": "lowerValue",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The lower tolerance or the minimum value."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if there is no error, or a negative number. See the notes."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-108",
       "evidence": "",
       "description": "Sets the nominal value and the upper and lower values of one roughness parameter.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-108)",
+      "citation": "p. 1-108",
       "status": "Documented",
       "warning": "",
-      "notes": "`upperValue` and `lowerValue` are tolerances or limits, depending on the **Max/Min dimension** column of the feature window. Returns 0, or a negative number for an error.",
+      "notes": "",
       "read_more": []
     },
     {

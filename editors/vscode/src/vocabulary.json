@@ -382,7 +382,7 @@
       "calls": [
         "defineRecheckPartNumber(expression)"
       ],
-      "description": "Sets the expression that identifies a part when it is measured again."
+      "description": "Sets your own expression to identify each part for repeat measurements."
     },
     {
       "name": "deg",
@@ -403,7 +403,7 @@
       "calls": [
         "differenceSystem().attribute"
       ],
-      "description": "Change in one value of an iterative alignment between its last two iterations."
+      "description": "Gives you how much one value of an iterative alignment changed between its last two iterations."
     },
     {
       "name": "directoryPath",
@@ -586,21 +586,21 @@
       "calls": [
         "getCFAttribute([characteristicName], attributeName)"
       ],
-      "description": "Current value of an attribute of a characteristic."
+      "description": "Gives you the current value of an attribute of a characteristic."
     },
     {
       "name": "getCFGroupname",
       "calls": [
         "getCFGroupname([characteristicName])"
       ],
-      "description": "Name of the highest-level group that a characteristic belongs to."
+      "description": "Gives you the name of the highest-level group that a characteristic belongs to."
     },
     {
       "name": "getCFGroupname2",
       "calls": [
         "getCFGroupname2([characteristicName])"
       ],
-      "description": "Name of the lowest-level group that a characteristic belongs to."
+      "description": "Gives you the name of the lowest-level group that a characteristic belongs to."
     },
     {
       "name": "getCNCMode",
@@ -614,14 +614,14 @@
       "calls": [
         "getCornerPointFromCAD(extremum)"
       ],
-      "description": "Vector to the minimum or maximum corner of the CAD model, relative to the base alignment."
+      "description": "Gives you the vector to the minimum or maximum corner of the CAD model, in the base alignment."
     },
     {
       "name": "getFunctionObjectName",
       "calls": [
         "getFunctionObjectName()"
       ],
-      "description": "Name of the current characteristic."
+      "description": "Gives you the name of the current characteristic."
     },
     {
       "name": "getMaxActual",
@@ -743,7 +743,7 @@
       "calls": [
         "getRecheckMode()"
       ],
-      "description": "Whether repeat measurements are on: 1 for on, 0 for off."
+      "description": "Tells you whether repeat measurements are on."
     },
     {
       "name": "getRecordHead",
@@ -961,7 +961,7 @@
       "calls": [
         "measuringForce([force], [featureName])"
       ],
-      "description": "Sets or returns the measuring force of a feature or the measurement plan, in millinewtons."
+      "description": "Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons."
     },
     {
       "name": "message",
@@ -1031,7 +1031,7 @@
       "calls": [
         "outputMultiQdas(attributeName)"
       ],
-      "description": "Evaluates the results in Q-DAS separately, based on a characteristic attribute."
+      "description": "Creates a separate Q-DAS evaluation according to a characteristic attribute you name."
     },
     {
       "name": "point",
@@ -1261,16 +1261,17 @@
     {
       "name": "setFilter",
       "calls": [
-        "setFilter(name, [subelement], filterMethod, [filterType], [criterion], [limit1], [limit2], [connectSegments])"
+        "setFilter(name, [subelement], filterMethod)",
+        "setFilter(name, [subelement], filterMethod, filterType, criterion, limit1, [limit2], [connectSegments])"
       ],
-      "description": "Sets the filter for a feature, characteristic, or alignment."
+      "description": "Sets the filter for a feature, characteristic or alignment."
     },
     {
       "name": "setGeometryInnerOuter",
       "calls": [
-        "setGeometryInnerOuter(featureId)"
+        "setGeometryInnerOuter(innerOrOuter)"
       ],
-      "description": "Defines a feature as an inner or outer element."
+      "description": "Makes the current feature an inner or an outer element."
     },
     {
       "name": "setInspectionDrivingSpeed",
@@ -1310,9 +1311,10 @@
     {
       "name": "setOutlier",
       "calls": [
-        "setOutlier(name, [subelement], innerFactor, [outerFactor], [dataReduction], [pointCount], [toFeature], [iterations], [criterion], [limit1], [limit2])"
+        "setOutlier(name, [subelement], innerFactor)",
+        "setOutlier(name, [subelement], innerFactor, outerFactor, dataReduction, [pointCount], [toFeature], iterations, criterion, limit1, limit2)"
       ],
-      "description": "Sets the outlier elimination for a feature, characteristic, or alignment."
+      "description": "Sets the outlier elimination for a feature, characteristic or alignment."
     },
     {
       "name": "setParameterNamed",

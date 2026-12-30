@@ -235,7 +235,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="defineRecheckPartNumber" func="yes">
-      <Overload retVal="" descr="Sets the expression that identifies a part when it is measured again.">
+      <Overload retVal="" descr="Sets your own expression to identify each part for repeat measurements.">
         <Param name="expression" />
       </Overload>
     </KeyWord>
@@ -254,7 +254,7 @@
     <KeyWord name="diameter" />
     <KeyWord name="diameter2" />
     <KeyWord name="differenceSystem" func="yes">
-      <Overload retVal="" descr="differenceSystem().attribute&#xA;Change in one value of an iterative alignment between its last two iterations.">
+      <Overload retVal="" descr="differenceSystem().attribute&#xA;Gives you how much one value of an iterative alignment changed between its last two iterations.">
       </Overload>
     </KeyWord>
     <KeyWord name="directoryPath" func="yes">
@@ -436,18 +436,18 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getCFAttribute" func="yes">
-      <Overload retVal="" descr="Current value of an attribute of a characteristic.">
+      <Overload retVal="" descr="Gives you the current value of an attribute of a characteristic.">
         <Param name="[characteristicName]" />
         <Param name="attributeName" />
       </Overload>
     </KeyWord>
     <KeyWord name="getCFGroupname" func="yes">
-      <Overload retVal="" descr="Name of the highest-level group that a characteristic belongs to.">
+      <Overload retVal="" descr="Gives you the name of the highest-level group that a characteristic belongs to.">
         <Param name="[characteristicName]" />
       </Overload>
     </KeyWord>
     <KeyWord name="getCFGroupname2" func="yes">
-      <Overload retVal="" descr="Name of the lowest-level group that a characteristic belongs to.">
+      <Overload retVal="" descr="Gives you the name of the lowest-level group that a characteristic belongs to.">
         <Param name="[characteristicName]" />
       </Overload>
     </KeyWord>
@@ -460,12 +460,12 @@
     <KeyWord name="getCamLiftAngleAccPnt" />
     <KeyWord name="getCamLiftIndex" />
     <KeyWord name="getCornerPointFromCAD" func="yes">
-      <Overload retVal="" descr="Vector to the minimum or maximum corner of the CAD model, relative to the base alignment.">
+      <Overload retVal="" descr="Gives you the vector to the minimum or maximum corner of the CAD model, in the base alignment.">
         <Param name="extremum" />
       </Overload>
     </KeyWord>
     <KeyWord name="getFunctionObjectName" func="yes">
-      <Overload retVal="" descr="Name of the current characteristic.">
+      <Overload retVal="" descr="Gives you the name of the current characteristic.">
       </Overload>
     </KeyWord>
     <KeyWord name="getMaxActual" func="yes">
@@ -565,7 +565,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRecheckMode" func="yes">
-      <Overload retVal="" descr="Whether repeat measurements are on: 1 for on, 0 for off.">
+      <Overload retVal="" descr="Tells you whether repeat measurements are on.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRecordHead" func="yes">
@@ -750,7 +750,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="measuringForce" func="yes">
-      <Overload retVal="" descr="Sets or returns the measuring force of a feature or the measurement plan, in millinewtons.">
+      <Overload retVal="" descr="Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons.">
         <Param name="[force]" />
         <Param name="[featureName]" />
       </Overload>
@@ -815,7 +815,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="outputMultiQdas" func="yes">
-      <Overload retVal="" descr="Evaluates the results in Q-DAS separately, based on a characteristic attribute.">
+      <Overload retVal="" descr="Creates a separate Q-DAS evaluation according to a characteristic attribute you name.">
         <Param name="attributeName" />
       </Overload>
     </KeyWord>
@@ -1023,20 +1023,25 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setFilter" func="yes">
-      <Overload retVal="" descr="Sets the filter for a feature, characteristic, or alignment.">
+      <Overload retVal="" descr="Sets the filter for a feature, characteristic or alignment.">
         <Param name="name" />
         <Param name="[subelement]" />
         <Param name="filterMethod" />
-        <Param name="[filterType]" />
-        <Param name="[criterion]" />
-        <Param name="[limit1]" />
+      </Overload>
+      <Overload retVal="" descr="Sets the filter for a feature, characteristic or alignment.">
+        <Param name="name" />
+        <Param name="[subelement]" />
+        <Param name="filterMethod" />
+        <Param name="filterType" />
+        <Param name="criterion" />
+        <Param name="limit1" />
         <Param name="[limit2]" />
         <Param name="[connectSegments]" />
       </Overload>
     </KeyWord>
     <KeyWord name="setGeometryInnerOuter" func="yes">
-      <Overload retVal="" descr="Defines a feature as an inner or outer element.">
-        <Param name="featureId" />
+      <Overload retVal="" descr="Makes the current feature an inner or an outer element.">
+        <Param name="innerOrOuter" />
       </Overload>
     </KeyWord>
     <KeyWord name="setInspectionDrivingSpeed" func="yes">
@@ -1067,18 +1072,23 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setOutlier" func="yes">
-      <Overload retVal="" descr="Sets the outlier elimination for a feature, characteristic, or alignment.">
+      <Overload retVal="" descr="Sets the outlier elimination for a feature, characteristic or alignment.">
         <Param name="name" />
         <Param name="[subelement]" />
         <Param name="innerFactor" />
-        <Param name="[outerFactor]" />
-        <Param name="[dataReduction]" />
+      </Overload>
+      <Overload retVal="" descr="Sets the outlier elimination for a feature, characteristic or alignment.">
+        <Param name="name" />
+        <Param name="[subelement]" />
+        <Param name="innerFactor" />
+        <Param name="outerFactor" />
+        <Param name="dataReduction" />
         <Param name="[pointCount]" />
         <Param name="[toFeature]" />
-        <Param name="[iterations]" />
-        <Param name="[criterion]" />
-        <Param name="[limit1]" />
-        <Param name="[limit2]" />
+        <Param name="iterations" />
+        <Param name="criterion" />
+        <Param name="limit1" />
+        <Param name="limit2" />
       </Overload>
     </KeyWord>
     <KeyWord name="setParameterNamed" func="yes">
