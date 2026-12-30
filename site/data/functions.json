@@ -746,19 +746,29 @@
     },
     {
       "name": "cmmosCommand",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "cmmosCommand(command)"
+      ],
+      "arguments": [
+        {
+          "name": "command",
+          "type": "String",
+          "text": "A command of two letters."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Sends a command to the machine, where a wrong one can move it or change its settings.",
       "group": "Undocumented functions",
       "task": "Run other code",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This sends commands straight to the machine's control software. A wrong one can move the machine or change its settings. Do not experiment with it.",
       "notes": "",
       "read_more": []
     },
@@ -857,18 +867,46 @@
     },
     {
       "name": "convert",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "convert(value, kind, fromUnit, toUnit)"
+      ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The value to convert."
+        },
+        {
+          "name": "kind",
+          "type": "String",
+          "text": "The kind of unit, which is length, temperature or angle. The exact words are not verified, see the notes."
+        },
+        {
+          "name": "fromUnit",
+          "type": "String",
+          "text": "The unit that `value` is in. The names are in the notes."
+        },
+        {
+          "name": "toUnit",
+          "type": "String",
+          "text": "The unit you want. It takes the same names as `fromUnit`."
+        }
+      ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The value in the new unit."
+      },
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Converts a value from one unit to another.",
       "group": "Undocumented functions",
       "task": "Convert units",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -1441,19 +1479,29 @@
     },
     {
       "name": "executeCode",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "executeCode(code)"
+      ],
+      "arguments": [
+        {
+          "name": "code",
+          "type": "String",
+          "text": "The code to run. It is not PCM."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Runs a String as code that can change anything in CALYPSO, the machine included.",
       "group": "Undocumented functions",
       "task": "Run other code",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does.",
       "notes": "",
       "read_more": []
     },
@@ -1491,19 +1539,29 @@
     },
     {
       "name": "executeWS",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "executeWS(file)"
+      ],
+      "arguments": [
+        {
+          "name": "file",
+          "type": "unknown",
+          "text": "The file to run. Its code is not PCM."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Runs a file as code that can change anything in CALYPSO, the machine included.",
       "group": "Undocumented functions",
       "task": "Run other code",
       "citation": "",
-      "status": "Neither label",
-      "warning": "",
+      "status": "Known from use",
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does.",
       "notes": "",
       "read_more": []
     },
@@ -5491,18 +5549,28 @@
     },
     {
       "name": "setCoordSysVisible",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "setCoordSysVisible(visible)"
+      ],
+      "arguments": [
+        {
+          "name": "visible",
+          "type": "Boolean",
+          "text": "`true` shows the coordinate system, `false` hides it."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Shows or hides the coordinate system in the CAD window.",
       "group": "Undocumented functions",
       "task": "CAD window",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -5621,18 +5689,22 @@
     },
     {
       "name": "setFit",
-      "calls": [],
+      "calls": [
+        "setFit()"
+      ],
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Fits the CAD model to the window.",
       "group": "Undocumented functions",
       "task": "CAD window",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -6883,18 +6955,33 @@
     },
     {
       "name": "unzipFile",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "unzipFile(file, [folder])"
+      ],
+      "arguments": [
+        {
+          "name": "file",
+          "type": "String",
+          "text": "The path of the file to unpack."
+        },
+        {
+          "name": "folder",
+          "type": "String",
+          "text": "The folder to unpack into. Left out, a `.zip` file is unpacked into a folder with the same name."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Unpacks a zip file into a folder.",
       "group": "Undocumented functions",
       "task": "Zip files",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -7387,18 +7474,33 @@
     },
     {
       "name": "zipDir",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "zipDir(folder, [file])"
+      ],
+      "arguments": [
+        {
+          "name": "folder",
+          "type": "String",
+          "text": "The path of the folder to pack."
+        },
+        {
+          "name": "file",
+          "type": "String",
+          "text": "The zip file to make, with any ending. Left out, you get a `.zip` file with the name of the folder."
+        }
+      ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Packs a folder into a zip file.",
       "group": "Undocumented functions",
       "task": "Zip files",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
