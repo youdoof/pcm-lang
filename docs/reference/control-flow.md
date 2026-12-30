@@ -33,7 +33,10 @@ display(bar)  // big
 - `else` is optional and goes on its own line. Its lines run when the condition is false.
 - To test a second condition, put another `if` inside `else`. The manual has no `elseif`.
 
-**Observed in CALYPSO:** With `if 1 then`, and with one `=` as in `if foo = 1 then`, neither branch ran. CALYPSO warned that the condition `does not supply a boolean value` ([record](/docs/evidence/control-flow.md#a-condition-that-is-not-a-boolean-in-if)). Use a condition that gives a *Boolean*, which is `true` or `false`, and compare with `==`.
+**Observed in CALYPSO:** Two mistakes in the `if` line ([record](/docs/evidence/control-flow.md)).
+
+- With `if 1 then`, and with one `=` as in `if foo = 1 then`, neither branch ran, although `foo` was 1. CALYPSO warned that the condition `does not supply a boolean value`. Use a condition that gives a *Boolean*, which is `true` or `false`, and compare with `==`.
+- With `if(1 == 2) then`, the line inside ran although the condition is false. CALYPSO warned `Function: if not defined`. Put a space after `if`.
 
 **Linter-only:** `pcm-lint` reports a [condition that is not one expression](/docs/lint.md#malformed-condition-error), an [`elseif` line](/docs/lint.md#elseif-line-error) and [wrong capitals](/docs/lint.md#miscased-if-word-warning) in these words.
 
@@ -60,7 +63,7 @@ Follow these three rules:
 - Do not change the counter inside the loop.
 - Write the counter's name after `next`, every time.
 
-**Observed in CALYPSO:** How often a loop runs ([record](/docs/evidence/control-flow.md)).
+**Observed in CALYPSO:** How often a loop runs ([record](/docs/evidence/control-flow.md), and [the one for `-1`](/docs/evidence/fmt.md#spaces-around--in-a-for-header)).
 
 | You write | What happens |
 | --- | --- |
@@ -68,8 +71,9 @@ Follow these three rules:
 | `for foo = 8 to 2 step -3` | Counts down. Runs 3 times. |
 | `for foo = 5 to 1` | Does not run, because the start is already past the end. The script goes on after `next`. |
 | `for foo = 5 to 1 step 2` | Does not run either. |
+| `for foo = -1 to 1` | Does not run. Without the spaces around `=`, as in `for foo=-1 to 1`, it runs 3 times. |
 | `for foo = 0 to 0.3 step 0.1` | Runs 3 times, not 4. This is why you use whole numbers. |
-| `foo = foo + 1` inside `for foo = 1 to 5` | Runs 3 times, with `foo` at 1, 3 and 5. |
+| `foo = foo + 1` inside `for foo = 1 to 5` | Runs 3 times, not 5. |
 
 - The end value is read once. Changing it inside the loop does not change how often the loop runs.
 - A value you set inside the loop is still there after `next`.
@@ -78,9 +82,8 @@ Follow these three rules:
 
 | What you see | Cause and fix |
 | --- | --- |
-| `Parameter: tal is not defined.` and a warning about the start value. The loop is skipped. | The counter is called `total`, which contains `to`. Rename it. |
+| `Parameter: tal is not defined.`, then `Error in 'for' loop:` with `incorrect start value`. The loop is skipped. | The counter is called `total`, which contains `to`. Rename it. |
 | Warnings that `max` and `s` are not defined. The loop runs once. | The last value is called `maxSteps`, which contains `step`. Rename it. |
-| `Error in 'for' loop: incorrect start value  .` The loop is skipped. | The first value came out empty. Give it a value before the loop. |
 | `Parameter: foo is not defined.`, naming your counter, then an `Unhandled exception` error. **Compute** stops. The error can come back several times before you get out of it. | `next` stands alone. Write the counter after it: `next foo`. |
 | The loop runs, but reading the counter afterwards warns that it is not defined and gives `9999`. | The loop was closed by `next` stuck to other text, as in `nextstep=0`. Close it with `next foo`, and do not start a name inside the loop with `next`. |
 | `Parameter: next is not defined.`, or the same warning with the whole line. The script goes on. | This `next` has no `for` above it. |
@@ -90,11 +93,11 @@ Follow these three rules:
 Less common cases:
 
 - **Documented:** The manual gives the number of passes as `(end - start + 1) / step`. Do not rely on that with a step other than 1. For `8 to 2 step -3` it gives 1.67, and the loop in the table above ran 3 times.
-- **Observed in CALYPSO:** `for foo=1to5step2` runs like the spaced line. This was seen with whole numbers, round brackets and a minus sign ([record](/docs/evidence/control-flow.md#headers-without-spaces)). Keep the spaces anyway.
+- **Observed in CALYPSO:** `for foo=1to5step2` runs like the spaced line. This was seen with whole numbers, round brackets and a minus sign ([record](/docs/evidence/control-flow.md#headers-without-spaces)). Keep the spaces anyway, except around `=` before a minus sign, as the table above shows.
 - **Not verified:** The first value and the step are read only once, like the end value.
 - **Not verified:** The last value is reached only if a step lands on it.
 - **Not verified:** If the name after `next` differs from the one after `for`, the loop counts with the name after `next`.
-- **Not verified:** An end value or step that is not a number gives a warning and skips the loop.
+- **Not verified:** A last value or step that is not a number gives a warning and skips the loop.
 - **Not verified:** `step 0` can repeat without ending. Do not use it.
 - **Not verified:** A name with `step` in it before the `to` breaks the line too.
 - **Not verified:** Whether `for foo to 5`, without `=`, counts from the value `foo` already has. The manual writes the line with `=`, and `pcm-lint` [reports it without](/docs/lint.md#malformed-for-header-error).
@@ -116,10 +119,11 @@ display(foo)  // 3
 - The condition goes after `until`.
 - The condition is tested after the lines have run, so they always run at least once.
 - If the condition never becomes true, the loop does not end.
+- The manual prints the whole loop on one line, `repeat DEFINITION until CONDITION`. Put `until` on its own line anyway: a `repeat` with `until` on the same line [stopped a script](#a-block-with-no-last-line).
 
 **Known from use:** **Ctrl+Y** stops a running script. Use it to get out of a loop that does not end.
 
-**Observed in CALYPSO:** If the condition is not a *Boolean*, the loop ends after that pass, with the warning `Error in repeat loop: PCM condition … does not supply a boolean value.` This also happens if you write `until = 3` inside the loop ([record](/docs/evidence/control-flow.md#an-until-condition-that-is-not-a-boolean)).
+**Observed in CALYPSO:** With `until foo`, where `foo` was 1, and with `until = 3`, the loop ended after that pass. The warning was `Error in repeat loop: PCM condition … does not supply a boolean value.` Use a condition that gives a *Boolean* ([record](/docs/evidence/control-flow.md#an-until-condition-that-is-not-a-boolean)).
 
 ## `selectCase`
 
@@ -168,11 +172,11 @@ Less common cases:
 
 ## A block with no last line
 
-A block needs its `endif`, `next`, `until` or `endSelect`. Without it, part of your script does not run.
+A block needs its `endif`, `next`, `until` or `endSelect`. Without it, part of your script may not run.
 
 **Observed in CALYPSO:** What three unclosed blocks did ([record](/docs/evidence/control-flow.md)).
 
-- An `if` block that ended with `ENDIF` in capitals, which does not count as `endif`, stopped the script with `The if condition cannot be calculated without the 'endif' expression.` The lines before it had run. The block was outside any other block.
+- An `if` block written in capitals, `IF … ENDIF`, stopped the script, because `ENDIF` does not count as `endif`. The warning was `The if condition cannot be calculated without the 'endif' expression.` The lines before it had run. The block was outside any other block.
 - A `repeat` with `until` on the same line, and none on a later line, stopped the script there with `The repeat loop cannot be calculated without the 'until' expression.`
 - A `for` with no `next` inside an `if` gave `The for loop cannot be calculated without the 'next' expression.` The rest of that `if` block was skipped, and the script went on after `endif`.
 
@@ -216,18 +220,18 @@ Use `if`, `for`, `repeat` or `selectCase` when one of them can do the job. A scr
 - A `goto` inside an `if` block skipped the lines before the label that came after it in the same block, and landed there. The same label after `endif` was not used.
 - A jump back to an earlier label repeated the lines from the label. The lines before the label did not run again.
 - A `goto` on the first pass of `for foo = 1 to 3`, to a label after `next`, left `foo` at 3.
-- A jump back to a label at the top of a `for` block took effect only on the next pass. Taken once on the first of 3 passes, it left 3 passes in all, not 4.
+- A jump back to a label at the top of a `for` block did not repeat the pass. Taken once, on the first of 3 passes, it left 3 passes in all, not 4.
 - The same jump on the last pass left the loop and landed on a label with the same name after it.
 
 **Linter-only:** `pcm-lint` reports a [missing label](/docs/lint.md#goto-with-no-label-error), a [label inside a block](/docs/lint.md#goto-to-a-label-in-a-block-warning), a [repeated label](/docs/lint.md#goto-misread-by-a-repeated-label-warning), a [jump back with no way out](/docs/lint.md#backward-goto-with-no-way-out-warning) and jumps [out of `repeat`](/docs/lint.md#goto-out-of-a-repeat-body-warning) or [back inside a loop](/docs/lint.md#goto-back-inside-a-loop-body-warning).
 
 **Observed in CALYPSO:** Some lines look like one thing and are another ([record](/docs/evidence/control-flow.md)).
 
-| You write | What CALYPSO reads |
+| You write | What happened |
 | --- | --- |
-| `5KM=K*10` | A label, because it starts with a digit and has no blank. Nothing is calculated or stored. |
-| `5 KM=K*10` | An ordinary line. The value is calculated but not stored, with a warning about the name `5 KM`. |
-| `u2i=5:` | A label called `u2i=5`, so `u2i` gets no value. |
+| `5KM=K*10` | Nothing, and no warning. It is probably read as a label, because it starts with a digit and has no blank. |
+| `5 KM=K*10` | The value was calculated but not stored, with a warning about the name `5 KM`. |
+| `u2i=5:` | No warning, and `u2i` got no value. It is probably read as a label called `u2i=5`. |
 
 **Not verified:**
 

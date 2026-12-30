@@ -1,6 +1,6 @@
 # Control flow: evidence
 
-Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat`, `selectCase` and `goto`. The scripts wrote each value they read to a file; those lines are left out here. An entry the earlier record lacks says "not recorded".
+Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat`, `selectCase` and `goto`. The scripts wrote each value they read to a file; those lines are left out here. An entry the earlier record lacks says "not recorded". The blanks inside a quoted message are approximate: the pictures of the dialogs show gaps that can't be counted.
 
 ## `for`, `repeat` and `selectCase` in capitals
 
@@ -31,7 +31,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 
 ## `IF … ENDIF` in capitals and a missing `endif`
 
-- **Claim:** An upper-case `ENDIF` does not close an `if` block, and the unclosed block, outside any other, stops the run.
+- **Claim:** An `if` block in capitals is not closed by `ENDIF`, and outside any other block it stops the run.
 - **Script:** an excerpt from a longer test script:
 
   ```pcm
@@ -44,7 +44,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `The if condition cannot be calculated without the 'endif' expression.` The run stopped at this dialog. A line before the block had written to a file; the line after `ENDIF`, which should have written too, did not run.
+- **Result:** `The if condition cannot be calculated without the 'endif' expression.` The run stopped at this dialog. A line before the block had written to a file; the line after `ENDIF`, which should have written too, did not run. Whether the line inside the block ran is not recorded.
 - **Run by:** the maintainer
 
 ## A condition that is not a Boolean in `if`
@@ -72,6 +72,24 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
 - **Result:** `v071` and `v072` both read `0`, so neither branch ran. The warnings were `Error in if condition: PCM condition  v070 = 1  does not supply a boolean value` and `Error in if condition: PCM condition  1  does not supply a boolean value`.
+- **Run by:** the maintainer
+
+## No space between `if` and the bracket
+
+- **Claim:** With `if(1 == 2) then`, the line inside runs although the condition is false.
+- **Script:** an excerpt from a longer test script:
+
+  ```pcm
+  v179 = 0
+  if(1 == 2) then
+  v179 = 1
+  endif
+  ```
+
+- **Run with:** **Compute**, on an idle scratch measurement plan
+- **Build:** 7.2.20 (CALYPSO 2021)
+- **Date:** 2026-12-23
+- **Result:** `v179` read `1`. The warnings were `Function: if not defined` and `Parameter: endif is not defined.`
 - **Run by:** the maintainer
 
 ## A `for` with no `next` inside an `if`
@@ -243,12 +261,12 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `v063` read `3`: three passes ran. The body and the loop each add 1, so the passes were at `1`, `3` and `5`.
+- **Result:** `v063` read `3`: three passes ran, not five. The value of `v064` in each pass was not recorded.
 - **Run by:** the maintainer
 
-## An empty start value and `to` inside the counter's name
+## `to` inside the counter's name
 
-- **Claim:** CALYPSO splits the line inside the name, and a start value that comes out empty skips the loop.
+- **Claim:** CALYPSO splits the line inside the name, warns about the start value and skips the loop.
 - **Script:** an excerpt from a longer test script:
 
   ```pcm
@@ -261,7 +279,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** Two warnings: `Parameter: tal is not defined.` and `Error in 'for' loop: incorrect start value  .` (two blanks, as shown). `v075` read `0`: the loop was skipped.
+- **Result:** Two warnings: `Parameter: tal is not defined.` and `Error in 'for' loop: incorrect start value  .`, with a wide gap before the period. `v075` read `0`: the loop was skipped.
 - **Run by:** the maintainer
 
 ## `step` inside the end value's name
@@ -379,7 +397,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 
 ## An `until` condition that is not a Boolean
 
-- **Claim:** The loop ends after that pass, with a warning.
+- **Claim:** With a name that holds `1` after `until`, and with `until = 3`, the loop ends after that pass, with a warning.
 - **Script:** an excerpt from a longer test script:
 
   ```pcm
@@ -406,7 +424,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 
 ## A line that starts with a digit
 
-- **Claim:** With a blank it runs as a statement and stores nothing. Without a blank it is a label and runs nothing.
+- **Claim:** With a blank it runs as a statement and stores nothing. Without a blank it does nothing.
 - **Script:** `5KM=addToFile(…)` and `5 KM=addToFile(…)`, as an excerpt from a longer test script; the arguments are left out here
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
@@ -435,7 +453,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 
 ## A named label that holds `=`
 
-- **Claim:** `u2i=5:` is a label.
+- **Claim:** `u2i=5:` sets no parameter `u2i`.
 - **Script:** `u2i=5:`, then `isParameterDefined("u2i")`, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
@@ -504,7 +522,7 @@ Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat
 
 ## A jump back inside a loop body
 
-- **Claim:** It takes effect on the next pass.
+- **Claim:** It does not repeat the pass at once.
 - **Script:** an excerpt from a longer test script:
 
   ```pcm

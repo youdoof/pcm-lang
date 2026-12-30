@@ -55,7 +55,7 @@ test("the page leads to the install page, the language pages and the guides", ()
     "tools/install/",
     "reference/",
     "reference/control-flow/#if",
-    "reference/where-code-goes/#scripts-formulas-and-compute",
+    "reference/where-code-goes/#try-code-with-compute",
     "guides/",
   ]) {
     assert.ok(

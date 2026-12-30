@@ -13,12 +13,12 @@
 
 **Entry point:** Paste the snippet as written, select all three lines, and choose **Compute**.
 
-**Observed in CALYPSO:** An `if` block that ended with `ENDIF` in capitals, which does not count as `endif`, stopped the script. The block was outside any other block, as it is here ([record](../docs/evidence/control-flow.md#if--endif-in-capitals-and-a-missing-endif)).
+**Observed in CALYPSO:** An `if` block written in capitals, `IF … ENDIF`, stopped the script, because `ENDIF` does not count as `endif`. The block was outside any other block, as it is here ([record](../docs/evidence/control-flow.md#if--endif-in-capitals-and-a-missing-endif)).
 
-- **Behavior:** The line before the block had run. The line inside the block and the lines after it did not. Here that means that `slotsPacked` becomes `5` and `Pack complete` is never displayed.
+- **Behavior:** The line before the block had run, and the line after it did not. Here that means that `slotsPacked` becomes `5`.
 - **Diagnostics:** A warning said `The if condition cannot be calculated without the 'endif' expression.`
 
-**Not verified:** Whether **Compute** displays a number for this script.
+**Not verified:** The line inside the block is skipped too, so `Pack complete` is never displayed. It is also unknown whether **Compute** displays a number for this script.
 
 ## Execute the text through `runPCMFile`
 
