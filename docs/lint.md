@@ -2226,73 +2226,106 @@ foo[1,5] = 3            in an index
 
 Check name: `unbalanced-group`
 
-A line ends with unclosed `(` or `[` groups: a closing parenthesis or bracket is missing.
+A line ends before every `(` or `[` is closed. Add the missing `)` or `]` where the part it opens ends.
 
 ```pcm
-total = (count + 2 * 3
+// Wrong: the first line needs a ), the second a ]
+foo = (2 + 3 * 4
+baz = bar[1
 ```
 
 ```text
-job:1: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]
+job:2: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]
+job:3: error: A closing parenthesis or bracket is missing on this line. Add it where the expression ends. [unbalanced-group]
 ```
-
-A `)` or `]` that closes nothing is not an error. `count + 3)` draws no report by default; with `--extra-warnings` it is the [surplus-closer warning](#surplus-closer-warning):
 
 ```pcm
-total = count + 3)
+// Right
+bar[1] = 7
+foo = (2 + 3) * 4
+baz = bar[1]
+display(foo)  // 20
 ```
 
-**Linter-only:** the check reports a line that ends with unclosed `(` or `[` groups and stays silent when a closer closes nothing; both are behaviors of `pcm-lint` itself, checkable in this repository.
+**Observed in CALYPSO:** `v042 = 1 + (2` warned `Second bracket missed at:  (2` and stored `9999` ([record](/docs/evidence/lint.md#a-missing-closing-parenthesis)).
 
-The manual's "PCM syntax" page (p. 1-60) does not describe an unclosed parenthesis or its result. That CALYPSO warns that a bracket is missing, evaluates nothing from an unclosed `(` on, and continues with the rest of the script is unverified (not verified on an installed 2021 build). Under that reading, the result depends on what comes before the group. When the `(` opens the expression's first operand, as in the example above or `sin(0`, the expression has no value (`nil`), and recalculation keeps the previous one. Such a value never stores empty text: a call that a quoted `(` left open, as in `len("a(b")`, left its target undefined in a run, so a later read returned `9999` (see [Quoted opening parenthesis in a group](#quoted-opening-parenthesis-in-a-group-error)). When an operator comes before it, as in `1 + (2`, the expression ends with that operator and yields 9999 with an error message. A run showed this branch: `x = 1 + (2` warned `Second bracket missid at:  (2` (the build's spelling, two blanks), then showed an internal error dialog, and stored `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). An unclosed `[` works differently: the rest of the operand becomes one name, so `a[1 + 2` reads an undefined name and yields 9999. A call's closing parenthesis is counted like any other, and a line whose quoting is unreliable gets the unterminated-string check alone.
+- A line with an unfinished *String* gets [unterminated string](/docs/lint.md#unterminated-string-literal-error) instead.
+- A `)` or `]` with nothing to close draws nothing by default. With `--extra-warnings` it gets [surplus closer](/docs/lint.md#surplus-closer-warning).
 
-The extra grouping checks skip a line whose groups do not close cleanly in either direction, so an unclosed group draws no grouping warning with `--extra-warnings` either; a surplus closer draws the surplus-closer warning there.
+**Not verified:** What CALYPSO does with an unclosed `[`, or with a `(` that no operator stands before, as in `foo = sin(0`.
 
 ### Quoted opening parenthesis in a group (error)
 
 Check name: `quoted-open-parenthesis`
 
-Quoted text inside a parenthesis group or a call holds a `(` that the group never closes when the quoted characters are counted. The written line balances, because the linter reads quoted text as one token, but counted with the quoted `(`, the group's parentheses stay open to the end of the expression:
+A *String* with a `(` in it stands inside parentheses, and nothing in the same *String* closes it. `pcm-lint` counts that `(` too, so for it the group never closes. Put the *String* in a parameter on its own line and use the parameter.
 
 ```pcm
-message("a(b")
-x = 1 + len("(", "x")
-message(")(")
+// Wrong: the ( inside the quotes counts as an opening parenthesis
+foo = len("a(b")
 ```
 
 ```text
-job:1: error: The quoted text "a(b" holds a ( that the parentheses around it never close when quoted characters are counted, so the group gives no value. Put the text in a parameter on its own line, as in text = "a(b", and use the parameter inside the parentheses. [quoted-open-parenthesis]
-job:2: error: The quoted text "(" holds a ( that the parentheses around it never close when quoted characters are counted, so the group gives no value. Put the text in a parameter on its own line, as in text = "(", and use the parameter inside the parentheses. [quoted-open-parenthesis]
-job:3: warning: The quoted text ")(" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = ")(", and use the parameter inside the parentheses. [quoted-bracket-in-group]
+job:2: error: The quoted text "a(b" holds a ( that the parentheses around it never close when quoted characters are counted, so the group gives no value. Put the text in a parameter on its own line, as in text = "a(b", and use the parameter inside the parentheses. [quoted-open-parenthesis]
 ```
 
-Line 3 is not this shape: counted with the quoted characters, the quoted `)` closes the call early, and the call's own `)` then closes the quoted `(`, so nothing stays open. A group that closes early is the [quoted-bracket warning](#quoted-bracket-in-a-group-warning), and a line can draw both checks, as in `x = len("a)") + len("b(")`. The check names the first literal in the group that holds a `(` with no `)` after it inside the literal. A quoted `[` or `]` leaves the parentheses' count alone, and a quoted `(` outside any group, as in `label = "a("`, is silent: that is the shape the message's fix writes. The check reads the same slots as the quoted-bracket check and yields to the same findings: an unclosed written group, a quoted index, a line the first-`=` split reads otherwise, and an `elseif` line. It reports once per line, at the first such group; a group nested inside it is part of the same finding.
+```pcm
+// Right
+bar = "a(b"
+foo = len(bar)
+display(foo)  // 3
+```
 
-**Observed in CALYPSO:** an assignment of `len("a(b")` warned that a bracket is missing, and the call gave no value: a later read of the target warned that the parameter is not defined and returned `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The other shapes the check reports leave a parenthesis open in the same count, and the [unclosed group](#unbalanced-group-error) section shows how an open parenthesis is evaluated: the expression has no value, or `9999` when an operator comes before the group. The manual states no rule for a bracket inside quoted text.
+**Observed in CALYPSO:** `v047 = len("a(b")` warned `Second bracket missed at:  ("a(b")`, and `v047` got no value: reading it warned that it is not defined and gave `9999` ([record](/docs/evidence/lint.md#an-opening-parenthesis-in-quotes)).
 
-Default because the line cannot give the value it spells however the script runs, and the fix is one more line that puts the text in a parameter.
+The manual states no rule for a bracket inside quotes.
+
+- The group can be the call's parentheses or yours, as in `1 + len("(", "x")`.
+- A *String* outside all parentheses, as in `foo = "a("`, draws nothing. That is what the fix writes.
+- A quoted `[` or `]` doesn't count toward parentheses.
+- A `)` before the `(`, as in `message(")(")`, gets the [warning below](/docs/lint.md#quoted-bracket-in-a-group-warning) instead.
+- You get this error once for each line. The same line can draw the warning below too, as in `len("a)") + len("b(")`.
+
+**Not verified:** What CALYPSO does with other lines of this kind, such as `message("a(b")`.
 
 ### Quoted bracket in a group (warning)
 
 Check name: `quoted-bracket-in-group`
 
-Quoted text inside a parenthesis group, a call, or an index holds a bracket character of the group's own kind that the group does not pair. Counted with the quoted characters, the group closes somewhere else. A parenthesis group that the count never closes is the [quoted opening parenthesis](#quoted-opening-parenthesis-in-a-group-error) error instead; a square-bracket group stays here whether the count closes it early or never.
+A *String* inside parentheses or square brackets holds a bracket of the same kind that has no partner in the *String*. `pcm-lint` counts it too, so for it the group ends in the wrong place. Put the *String* in a parameter on its own line and use the parameter.
 
 ```pcm
+// Wrong: each quoted closer has no partner
 message("a)")
-total = x[("a]")]
+foo = bar[len("a]")]
 ```
 
 ```text
-job:1: warning: The quoted text "a)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a)", and use the parameter inside the parentheses. [quoted-bracket-in-group]
-job:2: warning: The quoted text "a]" holds a ] that leaves the brackets around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a]", and use the parameter inside the brackets. [quoted-bracket-in-group]
+job:2: warning: The quoted text "a)" holds a ) that leaves the parentheses around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a)", and use the parameter inside the parentheses. [quoted-bracket-in-group]
+job:3: warning: The quoted text "a]" holds a ] that leaves the brackets around it unbalanced when quoted characters are counted. Put the text in a parameter on its own line, as in text = "a]", and use the parameter inside the brackets. [quoted-bracket-in-group]
 ```
 
-**Linter-only:** the lexer reads quoted text as one token, so a bracket inside it never opens or closes a group ([Grouping tokens](grammar.md#grouping-tokens)). The check reports a group that balances only because its quoted characters are skipped, and that is checkable in this repository. The manual states no rule for a bracket inside quoted text, so the defect claim cannot be stated against it, and the check ships as a warning. A run showed that CALYPSO counts a quoted parenthesis (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). A quoted `)` warned that a closing quote is missing, but the call still read the text whole: an assignment of `len("a)")` stored `2`, and `message("a)")` showed `a)`. A quoted `]` inside parentheses drew no dialog, and `len("a]")` stored `2`. What CALYPSO does with a quoted `[` or `]` inside square brackets is unverified (not verified on an installed 2021 build).
+```pcm
+// Right
+bar[2] = 7
+baz = "a)"
+message(baz)  // a)
+baz = "a]"
+foo = bar[len(baz)]
+display(foo)  // 7
+```
 
-Only the group's own kind counts: a quoted `]` inside parentheses, as in `message("a]")`, is silent. Balanced quoted text such as `message("Result (mm)")` is silent, and so are literals whose brackets pair with each other, such as the two in `message("(", ")")`. Quoted text outside any group, such as `label = "a)"`, is silent: that is the shape the message's fix writes. The check reads the same slots as the [merged-operator](#merged-operator-characters-error) check: a command line's value and target index, an `if`, `until`, or `selectCase` condition, the `for` header's start, end, and step, and each part of a case match list. It reports the first such group on a line, naming the first literal in it whose brackets do not pair; a group nested in it of its own kind is part of the same finding. An unclosed group keeps the [unbalanced-group](#unbalanced-group-error) error, a quoted index keeps the [string-literal index](#string-literal-as-index-error) error, a line the first-`=` split reads otherwise keeps that error, and an `elseif` line keeps the [elseif](#elseif-line-error) error.
+**Observed in CALYPSO:** `len("a)")` and `len("a]")` each gave `2`, and `message("a)")` showed `a)`, so each *String* was read whole. The script with these lines also warned twice about a missing quotation mark, which the warning calls an exclamation mark: `Second exclamation mark missed at:  )` ([record](/docs/evidence/lint.md#a-closing-bracket-in-quotes)).
 
-Default because the written characters decide it, and quoted text that is balanced or stands outside any group stays silent.
+The manual states no rule for a bracket inside quotes.
+
+- Brackets that pair up draw nothing, as in `message("Result (mm)")` or `message("(", ")")`.
+- Only the group's own kind counts: `message("a]")` is silent.
+- A *String* outside all brackets, as in `foo = "a)"`, is silent.
+- A quoted `(` that leaves the parentheses open is the [error above](/docs/lint.md#quoted-opening-parenthesis-in-a-group-error).
+- You get this warning once for each line.
+
+**Not verified:** Which lines raised the two warnings, and what CALYPSO does with a quoted `[` or `]` inside square brackets.
 
 ### Surplus closer (warning)
 
@@ -2300,361 +2333,544 @@ Check name: `surplus-closer`
 
 <!-- docscheck-flags: -x -->
 
-A closing parenthesis or bracket on the line closes nothing:
+A `)` or `]` has nothing to close. Remove it, or add the `(` or `[` that it belongs to. You see this warning only with `--extra-warnings`.
 
 ```pcm
-total = count + 3)
+// Wrong: nothing opens this parenthesis
+foo = bar + 3)
 ```
 
 ```text
-job:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches. [surplus-closer]
+job:2: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches. [surplus-closer]
 ```
 
-**Linter-only:** the shape is judged against the [grouping model](reference/core-syntax.md#which-operator-goes-first) the linter states and checks against; the manual describes no surplus-closer rule, so the defect claim cannot be stated against the manual and the check ships as a warning.
+```pcm
+// Right
+bar = 1
+foo = bar + 3
+display(foo)  // 4
+```
 
-Behind `--extra-warnings` because a surplus closer can be a typo's visible half — the missing opening may be on another line the linter cannot see — so the shape can fire on scripts whose defect is elsewhere.
+**Linter-only:** `pcm-lint` reports the line. The manual has no rule for an extra closer.
+
+**Not verified:** What CALYPSO does with such a line.
 
 ### Comparison with unparenthesized `+` or `-` (warning)
 
 Check name: `arithmetic-in-comparison`
 
-A comparison operator and a binary `+` or `-` share one parenthesis group on the line, with the arithmetic on the comparison's left. The left order is the one the manual's arithmetic reads, so it is only ambiguous to read:
+A comparison has a `+` or `-` on its left side, with no parentheses around the sum. `pcm-lint` takes the sum first, but the next person who reads the line can't be sure of that. Put the sum in parentheses.
 
 ```pcm
-if count + 1 > 3 then
+// Wrong: is it the sum that is compared?
+foo = 5
+if foo + 1 > 3 then
+    display(foo)
 endif
 ```
 
 ```text
-job:1: warning: The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands. [arithmetic-in-comparison]
+job:3: warning: The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands. [arithmetic-in-comparison]
 ```
 
-**Documented:** the manual multiplies and divides before adding and subtracting ("PCM syntax", p. 1-60, and "Arithmetic and comparative operators in PCM", p. 1-61), so `count + 1 > 3` compares the sum, and the warning is about reading the line. A run showed both orders (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): `0 + 1 > 0` stored true, and `1 > 0 + 1` stored `9999` after an internal error dialog, because PCM works from left to right within the group and added 1 to a truth value. The [Core syntax page](reference/core-syntax.md#which-operator-goes-first) advises grouping the arithmetic on each side, as in `(2+1)<(3+1)`.
+```pcm
+// Right
+foo = 5
+if (foo + 1) > 3 then
+    display(foo)  // 5
+endif
+```
 
-Arithmetic on the comparison's right is the other order, `3 < count + 1`, which groups as `(3 < count) + 1`. That line draws the [truth-grouping error](#comparison-with-a-truth-value-on-its-left-error) instead, and not this warning.
+**Observed in CALYPSO:** `v009 = 0 + 1 > 0` stored `true`, so the sum came first there ([record](/docs/evidence/lint.md#comparisons-and-arithmetic-without-parentheses)).
 
-This is a shape check: it recognizes the two operators in one group, without evaluating anything. Parenthesized forms such as `(count + 1) > 3` stay quiet, and operands on either side of a comma — the separate arguments of one call — never mix.
+The manual says that `*` and `/` come before `+` and `-` (2021 manual, p. 1-60). [Which operator goes first](/docs/reference/core-syntax.md#which-operator-goes-first) has more.
+
+- With the sum on the right, as in `3 < foo + 1`, you get the [error below](/docs/lint.md#comparison-with-a-truth-value-on-its-left-error) instead.
+- A sum already in parentheses is silent, and so are two separate arguments of a call, as in `max(foo + 1, bar > 2)`.
+- A comparison in a `case` value draws it for a sum on either side, as in `case foo > 3 + 1`.
+
+**Not verified:** That CALYPSO takes the sum first on other lines of this kind.
 
 ### Comparison with a truth value on its left (error)
 
 Check name: `operator-after-comparison`
 
-An operator takes a comparison's truth value, or an `and` or `or` result, on its left with no parentheses around it. The line reads from left to right, so the outer operator tests or adds that truth value. The check covers a comparison after a comparison, `and`, or `or`, and a `+` or `-` after a comparison, `and`, or `or`:
+`pcm-lint` takes comparisons, `+`, `-`, `and` and `or` from left to right, in the order you wrote them. So in `foo > 0 and bar > 0`, the second `>` compares everything before it, a `true` or `false`, with `0`. Put each comparison in parentheses.
 
 ```pcm
-if offset > 0 and ready > 0 then
-endif
-total = offset < limit + 1
-total = offset == 1 or limit == 2
-total = 0 <= limit <= 10
+// Wrong: each line compares or adds a true or false
+foo = 1
+bar = 2
+baz = foo > 0 and bar > 0
+baz = foo < bar + 1
+baz = 0 <= foo <= 10
 ```
 
 ```text
-job:1: error: The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
-job:3: error: The + on this line takes the unparenthesized < on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
-job:4: error: The == on this line takes the unparenthesized or on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
-job:5: error: The <= on this line takes the unparenthesized <= on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
+job:4: error: The > on this line takes the unparenthesized and on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
+job:5: error: The + on this line takes the unparenthesized < on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
+job:6: error: The <= on this line takes the unparenthesized <= on its left, so the line groups from left to right. Add parentheses so each comparison groups on its own. [operator-after-comparison]
 ```
 
-The check reads the same expression slots as the [sign-after-an-operator](#sign-after-an-operator-error) check, and reports the outermost such operator on each line. Some shapes read as written and stay silent: `count > 0 and ready`, a parenthesized comparison such as `(offset > 0) and (ready > 0)`, and a chain of `and` and `or` alone, which the [`and`/`or` mixing](#andor-mixing-warning) warning reads under `--extra-warnings`. Arithmetic on the left of a comparison is the [warning above](#comparison-with-unparenthesized--or---warning), and a line with this error does not draw that warning too. Case lines are not checked by this rule: a case bound with this shape is the [case-bound error](#case-bound-with-an-unparenthesized-operator-error)'s instead.
+```pcm
+// Right
+foo = 1
+bar = 2
+baz = (foo > 0) and (bar > 0)
+baz = foo < (bar + 1)
+baz = (0 <= foo) and (foo <= 10)
+display(baz)  // true
+```
 
-**Documented:** the manual writes the operands of `and` and `or` in parentheses, `(Expression1) and (Expression2)`, and states no precedence between comparisons and logical operators ("Logical operators," pp. 1-62–1-63); each comparison operator yields the truth value of its comparison ("Arithmetic and comparative operators in PCM," p. 1-61). The linter reads the line from left to right, so `offset > 0 and ready > 0` is not `(offset > 0) and (ready > 0)`. A run showed that PCM takes the same left-to-right reading (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). `1 == 1 or 2 == 3` stored false, where comparing each side first gives true. `1 > 2 and 2 > 1` and `1 > 0 + 1` each stored `9999` after an internal error dialog.
+**Observed in CALYPSO:** On these lines, CALYPSO didn't compare each side first ([record](/docs/evidence/lint.md#comparisons-and-arithmetic-without-parentheses)).
 
-Default because the written line misgroups under the linter's own left-to-right grouping, and the fix costs only parentheses.
+- `1 == 1 or 2 == 3` stored `false`, although `1 == 1` is true.
+- `1 > 2 and 2 > 1` stored `9999`, not `false`.
+- `1 > 0 + 1` stored `9999`, not `false`.
+
+The manual writes the two sides of `and` and `or` in parentheses, `(Expression1) and (Expression2)` (2021 manual, pp. 1-62–1-63).
+
+- These are silent: `foo > 0 and bar`, `(foo > 0) and (bar > 0)`, and `a and b or c`, which `--extra-warnings` reports as [`and`/`or` mixing](/docs/lint.md#andor-mixing-warning).
+- A `+` or `-` on the left of a comparison gets the [warning above](/docs/lint.md#comparison-with-unparenthesized--or---warning) instead.
+- A `case` line doesn't draw it. In a range or after `is`, the [next error](/docs/lint.md#case-bound-with-an-unparenthesized-operator-error) covers it.
+- You get this error once for each line.
+
+**Not verified:** What CALYPSO does with a chain such as `0 <= foo <= 10`, or with other mixes.
 
 ### Case bound with an unparenthesized operator (error)
 
 Check name: `case-bound-operator`
 
-A case range's upper bound, and the text after `is`, go into the comparison the selection builds on the test, with no parentheses around them. A bound that holds an unparenthesized `+`, `-`, comparison, `and`, or `or` is read from left to right with that comparison, and a range's upper bound that starts with a minus follows the comparison's operator with no operand before it. The check reads each case part and reports the first such part on a line:
+The upper end of a `case` range holds a `+`, `-`, comparison, `and` or `or` without parentheses, or it starts with a minus. Or a `+`, `-` or second comparison follows the value after `is`. Put the whole value in parentheses.
 
 ```pcm
-selectCase r
-case 1 to n - 1
-  r = 1
+// Wrong: the bounds are sums or negative
+foo = 2
+bar = 5
+selectCase foo
+case 1 to bar - 1
+    baz = 1
 case -10 to -5
-  r = 2
-case is > n - 1
-  r = 3
-case is >8 and number < 11
-  r = 4
+    baz = 2
+case is > bar - 1
+    baz = 3
 endSelect
 ```
 
 ```text
-job:2: error: The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1). [case-bound-operator]
-job:4: error: The minus that starts this case range's upper bound follows the comparison the case builds, so it has no operand before it. Put the bound in parentheses, as in case -10 to (-5). [case-bound-operator]
-job:6: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1). [case-bound-operator]
-job:8: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1). [case-bound-operator]
+job:5: error: The upper bound of this case range is not parenthesized, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case 1 to (n - 1). [case-bound-operator]
+job:7: error: The minus that starts this case range's upper bound follows the comparison the case builds, so it has no operand before it. Put the bound in parentheses, as in case -10 to (-5). [case-bound-operator]
+job:9: error: The is comparison in this case has an unparenthesized operator after its bound, so the case compares the test with the start of the bound and then applies the rest to that result. Put the bound in parentheses, as in case is > (n - 1). [case-bound-operator]
 ```
 
-**Linter-only:** the parser's grouping model reads an unparenthesized bound the way it reads any unparenthesized expression, from left to right, so the test is compared with the start of the bound and the rest applies to that result ([Precedence and grouping](grammar.md#precedence-and-grouping)). A run showed one shape (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): in `selectCase 2`, with `n` at 5, the branch under `case 1 to n - 1` did not run. An internal error dialog came first, then the warning that the case `1 to n - 1` has been used incorrectly. The other shapes are unverified (not verified on an installed 2021 build). The message states the defect and the fix.
+```pcm
+// Right
+foo = 2
+bar = 5
+selectCase foo
+case 1 to (bar - 1)
+    baz = 1
+case -10 to (-5)
+    baz = 2
+case is > (bar - 1)
+    baz = 3
+endSelect
+display(baz)  // 1
+```
 
-A lower bound and an exact value stay silent, and so does a bound in parentheses, such as `case 1 to (n - 1)` or `case is > (n - 1)`, or a bound with only `*` or `/`, such as `case 1 to 2*n`. A minus that follows an `is` comparison's operator, as in `case is < -5`, is the [sign-after-an-operator](#sign-after-an-operator-error) error instead. An exact value part keeps the [arithmetic warning](#comparison-with-unparenthesized--or---warning), and a line this error reports loses that warning. The selection also tests its test again for each part it tries; that is recorded as a silence in the grammar, quirk 78.
+**Observed in CALYPSO:** With the tested value at `2` and `v073` at `5`, the lines under `case 1 to v073 - 1` didn't run. CALYPSO warned `'case  1 to v073 - 1' has been used incorrectly.` ([record](/docs/evidence/lint.md#a-sum-in-a-case-line)).
 
-Default because the written line misgroups under the linter's own left-to-right grouping, and the fix costs only parentheses.
+- A single value with a sum, such as `case u4a + 1`, got the same warning and didn't run either. `pcm-lint` says nothing about it, so check such lines yourself.
+- `case is > 8 and foo < 11` draws it too. `case is > 8 and foo` doesn't. To test two conditions, use an `if` with each one in parentheses.
+- A lower end is silent, and so are a value in parentheses and one with only `*` or `/`, as in `case 1 to 2 * bar`.
+- A minus right after `is`, as in `case is < -5`, gets [sign after an operator](/docs/lint.md#sign-after-an-operator-error).
+- You get this error once for each `case` line.
+
+**Not verified:** What CALYPSO does with a sum after `is`, with a range that ends in a negative number, or with a comparison, `and` or `or` in a range.
 
 ### `not` after an operator (error)
 
 Check name: `not-after-operator`
 
-A `not` that follows a binary operator, `and`, or `or` does not start an operand. Negation reads only at the start of an expression or of a parenthesized group, so the `not` after an operator has nothing to negate. The check reads the same expression slots as the [comparison with a truth value](#comparison-with-a-truth-value-on-its-left-error) check, and reports the first such `not` on each line:
+A `not` follows another operator, such as `and` or `==`. `pcm-lint` accepts `not` only at the start of a value, of a condition or of a pair of parentheses. Put the negation in its own parentheses.
 
 ```pcm
-if ready and not done then
-endif
-x = ready == not y
-total = a + not b
+// Wrong: not comes right after and
+foo = true
+bar = false
+baz = foo and not bar
 ```
 
 ```text
-job:1: error: The not after the operator and is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a and (not b). [not-after-operator]
-job:3: error: The not after the operator == is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a == (not b). [not-after-operator]
-job:4: error: The not after the operator + is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a + (not b). [not-after-operator]
+job:4: error: The not after the operator and is not the start of an operand here: negation reads only at the start of an expression or a group. Put the negation in parentheses, as in a and (not b). [not-after-operator]
 ```
 
-The parenthesized form, `a and (not b)`, is silent, and so is a `not` inside a call argument, as in `sin(a, not b)`. A doubled `not` after an operator, as in `a and not not b`, is one finding. A line can draw this error and the [comparison error](#comparison-with-a-truth-value-on-its-left-error) together: `x = a and not b > 0` does both. Case lines are checked too, so a case part such as `case is > not n` draws this error.
+```pcm
+// Right
+foo = true
+bar = false
+baz = foo and (not bar)
+display(baz)  // true
+```
 
-**Documented:** the manual writes negation as `not (expression)` ("Logical operators," p. 1-63). The linter reads a `not` after an operator as outside the grouping model, so it reports the line rather than guess at its meaning. A run showed one shape (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): `x = true and not false` stored `9999`, after a warning that a parameter with a blank name is not defined and an internal error dialog. The other operators are unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** `v032 = true and not false` stored `9999` ([record](/docs/evidence/lint.md#not-after-another-operator)).
 
-Default because the line is outside the grouping the linter reads, and the fix costs only one pair of parentheses.
+The manual writes negation as `not (expression)` (2021 manual, p. 1-63).
+
+- A `case` line draws it too, as in `case is > not foo`.
+- A `not` in parentheses or at the start of an argument is silent, as in `a and (not b)` or `sin(a, not b)`.
+- `a and not b > 0` also gets the [comparison error](/docs/lint.md#comparison-with-a-truth-value-on-its-left-error).
+
+**Not verified:** What CALYPSO does with a `not` after other operators.
 
 ### `not` before an ordering comparison or arithmetic (error)
 
 Check name: `not-before-operator`
 
-An ordering comparison or an arithmetic operator takes a `not` on its left with no parentheses around it. A `not` writes its negation onto the one operand after it, so `not offset > 0` negates `offset` first, and the `>` then compares that truth value with `0`. The check covers a `not` whose operand is the left side of `<`, `>`, `<=`, `>=`, `+`, `-`, `*`, `/`, or `**`:
+A `not` stands directly before a value that is compared with `<`, `>`, `<=` or `>=`, or calculated with. `pcm-lint` reads it as negating that one value only, not the whole comparison. Put the comparison in parentheses after `not`.
 
 ```pcm
-x = not offset > 0
-total = not count + 1
-x = not (offset > 0)
-x = (not ready) and (count > 0)
+// Wrong: not takes only foo
+foo = 1
+bar = not foo > 2
 ```
 
 ```text
-job:1: error: The > on this line takes the not on its left, so it works on the negated operand, not on the whole expression. Write the negation around the whole expression, as in not (x > 0). [not-before-operator]
-job:2: error: The + on this line takes the not on its left, so it works on the negated operand, not on the whole expression. Write the negation around the whole expression, as in not (x + 0). [not-before-operator]
+job:3: error: The > on this line takes the not on its left, so it works on the negated operand, not on the whole expression. Write the negation around the whole expression, as in not (x > 0). [not-before-operator]
 ```
 
-The check reads the same expression slots as the [`not` after an operator](#not-after-an-operator-error) check, case parts included, and reports the first such operator on each line. The parenthesized negation `not (offset > 0)` is silent, and so is a parenthesized `not` on the left, `(not offset) > 0`. A `not` before `and` or `or` is silent, because the logical operators take the negated truth value as written. A `not` before `==` or `<>` is the [warning below](#not-before-an-equality-warning) instead, and a line with both shapes reports both.
+```pcm
+// Right
+foo = 1
+bar = not (foo > 2)
+display(bar)  // true
+```
 
-**Observed in CALYPSO:** `x = not 1 > 2` stored `9999` after an internal error dialog, where comparing first and then negating gives true (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). So PCM negates the one operand after the `not`, as the linter's [precedence and grouping](grammar.md#precedence-and-grouping) model does, and the line never computes the negated comparison it spells. The same run showed that arithmetic on a truth value gives no number: `1 > 0 + 1` stored `9999` after an internal error dialog (see the [truth-grouping error](#comparison-with-a-truth-value-on-its-left-error)). What happens when the operand after the `not` and the other side of the ordering are both truth values is unverified (not verified on an installed 2021 build). The manual writes the negation of a whole expression as `not (expression)` ("Logical operators," p. 1-63).
+**Observed in CALYPSO:** `v033 = not 1 > 2` stored `9999`, not `true` ([record](/docs/evidence/lint.md#not-before-a-comparison)).
 
-Default because the written line works on a negated operand, never the whole expression it spells, and the fix costs only parentheses.
+The manual writes the negation of a whole expression as `not (expression)` (2021 manual, p. 1-63).
+
+- `+`, `-`, `*`, `/` and `**` after the value draw it too, as in `not foo + 1`.
+- `not (foo > 2)`, `(not foo) > 2` and `not a and b` are silent.
+- `==` and `<>` get the [warning below](/docs/lint.md#not-before-an-equality-warning) instead.
+
+**Not verified:** What CALYPSO does with a `not` before the other operators.
 
 ### `not` before an equality (warning)
 
 Check name: `not-before-comparison`
 
-A `not` writes its negation onto the one operand after it, so `not count == 1` negates `count` first and then tests the result for equality. The check reads the same slots and reports a `not` whose operand is the left side of `==` or `<>`:
+A `not` stands directly before a value that is compared with `==` or `<>`. `pcm-lint` reads it as negating that value only. Put the comparison in parentheses after `not`.
 
 ```pcm
-if not count == 1 then
+// Wrong: not takes only foo
+foo = 2
+if not foo == 1 then
+    display(foo)
 endif
-x = not offset <> limit
-x = not (count == 1)
 ```
 
 ```text
-job:1: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0). [not-before-comparison]
-job:3: warning: The not on this line negates only the operand after it, so the <> then works on that result. Write the negation around the whole expression, as in not (x <> 0). [not-before-comparison]
+job:3: warning: The not on this line negates only the operand after it, so the == then works on that result. Write the negation around the whole expression, as in not (x == 0). [not-before-comparison]
 ```
 
-The parenthesized negation `not (count == 1)` is silent, and so is a parenthesized `not` on the left, `(not ready) == done`. A `not` before an ordering comparison or arithmetic is the [error above](#not-before-an-ordering-comparison-or-arithmetic-error). A line with this warning and [quirk 76's error](#comparison-with-a-truth-value-on-its-left-error) reports both.
+```pcm
+// Right
+foo = 2
+if not (foo == 1) then
+    display(foo)  // 2
+endif
+```
 
-**Linter-only:** the grouping model applies a unary `not` to the single operand after it, as the [precedence and grouping](grammar.md#precedence-and-grouping) section states, and a run showed that CALYPSO binds it the same way (see the [error above](#not-before-an-ordering-comparison-or-arithmetic-error)). The manual writes the negation of a whole expression as `not (expression)` ("Logical operators," p. 1-63), so the parenthesized form is the documented one. What an equality does with the negated operand is unverified (not verified on an installed 2021 build).
+**Linter-only:** `pcm-lint` negates only the value right after `not`.
 
-Default because the shape is a common way to misplace a negation and the fix is one pair of parentheses. It is a warning rather than an error because `(not ready) == done` is a valid test when `ready` and `done` hold truth values, so the line can be what the author meant.
+The manual writes the negation of a whole expression as `not (expression)` (2021 manual, p. 1-63).
+
+- It's a warning because `(not foo) == bar` can be what you mean when both hold a *Boolean*. Write the parentheses to say so.
+- `<`, `>`, arithmetic and the like get the [error above](/docs/lint.md#not-before-an-ordering-comparison-or-arithmetic-error).
+
+**Not verified:** What CALYPSO does with `not foo == 1`.
 
 ### Logical word glued on its left (error)
 
 Check name: `glued-logical-word`
 
-An `and` or `or` is an operator only when a space comes before it. A word glued to the text on its left, such as a closing parenthesis, a closing bracket, a closing quote, or a tab, is not read as a logical word, so the text around it is not two operands. The check reads the same expression slots as the [`not` after an operator](#not-after-an-operator-error) check, and reports the first glued word on each line:
+No space stands before `and` or `or`. It follows a `)`, `]`, a quote or a tab directly, so `pcm-lint` doesn't read it as a logical word. Put a space before it.
 
 ```pcm
-if (a > 0)and(b > 0) then
-endif
-x = (a > 0) and(b > 0)
-total = (a)or b
+// Wrong: and touches the parenthesis
+foo = (1 > 0)and(2 > 0)
 ```
 
 ```text
-job:1: error: The and is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and. [glued-logical-word]
-job:4: error: The or is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the or. [glued-logical-word]
+job:2: error: The and is glued to the ) on its left, so it is not a logical word: and and or are operators only after a space. Put a space before the and. [glued-logical-word]
 ```
 
-A word glued only on its right, as on line 3, is silent, and so is a spaced word in any case, such as `a AND b`. A name that holds a logical word, such as `sand`, is one name. The message names the word as written, so `(a)OR(b)` names `OR`. A `not` glued to an operator, as in `a ==not b`, draws the [`not` after an operator](#not-after-an-operator-error) error instead.
+```pcm
+// Right
+foo = (1 > 0) and (2 > 0)
+display(foo)  // true
+```
 
-**Documented:** the manual writes the logical operators as separate words between parenthesized expressions, `(Expression1) and (Expression2)` ("Logical operators," pp. 1-62–1-63). The linter reads `and` and `or` as operators only after a space ([Operators and logical words](grammar.md#operators-and-logical-words)), so it reports a glued word rather than guess at its meaning. A run showed one shape (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): `x = (1>0)and(2>0)` warned `Second bracket missid at:  (2>0` (the build's spelling, two blanks), showed an internal error dialog, and stored `9999`. The other shapes are unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** `v035 = (1>0)and(2>0)` warned `Second bracket missed at:  (2>0` and stored `9999` ([record](/docs/evidence/lint.md#and-without-a-space-before-it)).
 
-Default because the line is outside the grouping the linter reads, and the fix costs one space.
+The manual writes `and` and `or` between two expressions in parentheses, with spaces (2021 manual, pp. 1-62–1-63).
+
+- A space before the word is enough. `a AND(b)` is silent, in capitals and with no space after it.
+- A name that only holds the word, such as `sand`, is one name.
+- A `not` stuck to an operator, as in `a ==not b`, gets [`not` after an operator](/docs/lint.md#not-after-an-operator-error).
+
+**Not verified:** What CALYPSO does with `or`, or with a tab, a `]` or a quote before the word.
 
 ### Second bracket pair on a name (error)
 
 Check name: `second-index`
 
-A name takes one index in square brackets. A second bracket pair, as in `grid[1][2]`, does not make a two-level element. The check reads the same expression slots as the [glued logical word](#logical-word-glued-on-its-left-error) check, plus the assignment target, and reports the first such name on each line:
+A name has two pairs of square brackets, as in `foo[1][2]`. The manual shows one index for each name. Use one index.
 
 ```pcm
-grid[1][2] = 5
-x = grid[1][2] + 1
-x = grid[1] + grid[2]
-x = offsets[grid[3]]
+// Wrong: two indexes on one name
+foo[1][2] = 5
+bar = foo[1][2] + 1
 ```
 
 ```text
-job:1: error: The name grid has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
-job:2: error: The name grid has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
+job:2: error: The name foo has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
+job:3: error: The name foo has a second bracket pair, so it is not a two-level element: a name takes one index in square brackets. Write the element with one index. [second-index]
 ```
 
-One bracket pair is silent, and so is an index that holds an indexed name, as on line 4. Three pairs, as in `grid[1][2][3]`, are one finding. A target is written first, so `grid[1][2] = cell[3][4]` names `grid`. A comparison line such as `grid[1][2] == 3` keeps the [first-`=` split](#first--split-error) error alone. Two pairs after a call draw the [bracket pair after a call](#bracket-pair-after-a-call-error) error instead.
+```pcm
+// Right
+foo[1] = 5
+bar = foo[1] + 1
+display(bar)  // 6
+```
 
-**Documented:** the manual's indexed parameters take one index in square brackets, `name[index]` ("Variables in PCM," pp. 1-60–1-61). The linter reads one index per name ([Operands](grammar.md#operands)), so it reports a second pair rather than guess at an element. A run showed that CALYPSO does not build a two-level element either (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). `m[1][2] = 5` warned that a bracket is missing at `[2` and that `m[1]` is not defined, and a later read of `m[1][2]` gave the same two warnings and returned 5: the write and the read made the same garbled key. What it keys for other shapes is unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** `v044[1][2] = 5` and reading it back warned that a bracket is missing at `[2` and that `v044[1]` is not defined. The read gave `5` ([record](/docs/evidence/lint.md#two-indexes-on-one-name)).
 
-Default because the line is outside the indexing the linter reads, and a second dimension has no documented form.
+The manual shows one index in square brackets (2021 manual, pp. 1-60–1-61).
+
+- An index that holds an indexed name is fine, as in `foo[bar[3]]`.
+- A comparison such as `foo[1][2] == 3` on a line of its own gets [first-`=` split](/docs/lint.md#first--split-error) instead.
+- Two pairs after a call get the [next error](/docs/lint.md#bracket-pair-after-a-call-error) instead.
+
+**Not verified:** What CALYPSO does with other lines of this kind, such as three pairs or an index worked out from a parameter.
 
 ### Bracket pair after a call (error)
 
 Check name: `index-after-call`
 
-An index applies to a name, not to the result of a call. A bracket pair written right after a call's closing parenthesis, as in `max(a, b)[1]`, is not an index into what the call returns. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such call on each line:
+Square brackets follow the closing parenthesis of a call, as in `max(1, 2)[1]`. `pcm-lint` reads an index only after a name, not after what a call returns. Take the brackets off the call.
 
 ```pcm
-x = max(a, b)[1]
-if list(5, 6)[1] > 0 then
-endif
-x = offsets[max(a, b)]
-best = max(a, b)
+// Wrong: the index follows a call
+foo = max(1, 2)[1]
 ```
 
 ```text
-job:1: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]
-job:2: error: The bracket pair after the call to list is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]
+job:2: error: The bracket pair after the call to max is not an index into the call's result: only a name takes an index. Assign the result to a name first, then index that name. [index-after-call]
 ```
 
-A call inside an index, as on line 4, is silent, and so is an indexed name passed to a call, such as `message(offsets[1])`. A case match list splits at every comma, so in a case part only a call with one argument, such as `case abs(n)[1]`, can carry this shape.
+```pcm
+// Right
+foo = max(1, 2)
+display(foo)  // 2
+```
 
-**Documented:** a function's arguments are written in parentheses after its name ("PCM syntax," p. 1-60), and an indexed access is written `name[index]` ("Variables in PCM," pp. 1-60–1-61). The linter reads an index only on a name ([Operands](grammar.md#operands)), so it reports a pair after a call rather than guess at its meaning. A run showed one shape (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): `x = max(1,2)[1]` warned `Second bracket missid at:  [1` (the build's spelling, two blanks) and stored 2, so the trailing `[1]` changed nothing visible. Other calls are unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** `v043 = max(1,2)[1]` warned `Second bracket missed at:  [1` and stored `2`. The `[1]` changed nothing you could see ([record](/docs/evidence/lint.md#an-index-after-a-call)).
 
-Default because the line is outside the indexing the linter reads, and the fix is one assignment.
+The manual writes an index after the name of an array (2021 manual, pp. 1-60–1-61).
+
+- A call inside an index is fine, as in `foo[max(1, 2)]`, and so is an indexed name as an argument, as in `message(foo[1])`.
+- In a `case` line, only a call with one argument can draw it, as in `case abs(n)[1]`.
+
+**Not verified:** What CALYPSO does with an index after other calls, such as `list`. The message says to store the result and index that name, but nothing shows that this gets you one value out of a *List*.
 
 ### Text operand of arithmetic (error)
 
 Check name: `text-in-arithmetic`
 
-Quoted text is text, not a number. Of the arithmetic operators, only `+` takes text, and it joins the two sides as text. A `-`, `*`, `/`, or `**` with a text operand has nothing to compute with. A leading minus counts, since it subtracts its operand from zero. A `+` with text on either side gives text, so arithmetic written after the join, as in `"Count: " + n - 1`, has a text operand too: the line groups from left to right, and the join comes first. A leading `+` directly before quoted text, as the whole of a slot or the whole of a call's argument, is the check's second shape: it gives neither the number nor the text. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such shape on each line:
+A *String* stands where a calculation needs a *Number*. `pcm-lint` accepts a *String* beside `+` only, which joins the two sides. Write the *Number* without quotes. To calculate and then join, put the calculation in parentheses.
 
 ```pcm
-label = "Count: " + n - 1
-total = "5" * 2
-label = "Count: " + (n - 1)
-total = 5 * 2
-total = +"5"
-message(+"a")
+// Wrong: each line calculates with a String
+foo = 5
+bar = "Count: " + foo - 1
+bar = "5" * 2
+bar = +"5"
 ```
 
 ```text
-job:1: error: The - has text as an operand, ("Count: " + n), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
-job:2: error: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+job:3: error: The - has text as an operand, ("Count: " + foo), and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
+job:4: error: The * has text as an operand, "5", and text is never converted to a number, so the arithmetic gives no value. Write the number without quotes, or put arithmetic that follows joined text in parentheses. [text-in-arithmetic]
 job:5: error: The + before the quoted text "5" gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number. [text-in-arithmetic]
-job:6: error: The + before the quoted text "a" gives a value that is neither the number nor the text. Drop the + to keep the text, or the quotes to get the number. [text-in-arithmetic]
 ```
 
-The message shows a joined operand in the fully parenthesized form the linter reads. A `+` that joins, as in `1 + "5"`, is silent, and so is arithmetic in parentheses after the join, as on line 3, or before it, as in `n - 1 + "a"`. The leading-plus message states the result and names no cause, since why the value comes out as it does is not known. An argument counts in any call, at any depth, as in `x = 1 + abs(+"5")`. Only the whole shape is reported: a leading `+` on a number, on a group, or inside a longer expression or argument, such as `message(+"5" + "a")`, is not this shape. A plus after an operator, as in `1 * +"5"`, draws the [sign after an operator](#sign-after-an-operator-error) error instead. Only text the line itself writes is checked: a parameter that holds text, and a call that returns it, are not statically visible. A quoted operand in a target index puts a quote before the `=`, so that line keeps [quirk 42's error](#first--split-error).
+```pcm
+// Right
+foo = 5
+bar = "Count: " + (foo - 1)
+bar = 5 * 2
+bar = 5
+display(bar)  // 5
+```
 
-**Observed in CALYPSO:** `x = "a" - 1` stored no number, and no dialog appeared, while `x = "5" + 1` stored the joined text `51`. `x = +"5"` stored `0.05`, neither the number `5` nor the text `"5"`, also with no dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The check reports a call's argument on the reading that an argument is evaluated like any other expression before the call receives it. What value a call receives for `+"5"` is unverified (not verified on an installed 2021 build), and so are the other operators: `*`, `/`, `**`, and a leading minus. The manual says that quoted text is text ("What are variables and parameters in PCM?", pp. 1-10–1-11) but states no rule for arithmetic on text.
+**Observed in CALYPSO:** What lines with a quoted *String* stored ([record](/docs/evidence/lint.md#strings-in-a-calculation)).
 
-Default because the shape makes no usable value however the script runs, the run gives no sign of it, and the fix is to drop the quotes, drop the `+`, or add one pair of parentheses.
+- `v038 = "a" - 1` stored a description of an internal object, not a *Number*.
+- `r5 = +"5"` stored `0.05`, neither the *Number* `5` nor the *String* `"5"`.
+- `v010 = "5" + 1` joined and stored `51`. `pcm-lint` says nothing about that line.
+
+The manual calls the characters in quotes a string (2021 manual, p. 1-11). It gives no rule for calculating with one.
+
+- `-`, `*`, `/`, `**` and a leading minus draw it.
+- A `+` in front of a quoted *String* draws it only when that is the whole value or the whole argument, as in `abs(+"5")`. After another operator, as in `1 * +"5"`, you get [sign after an operator](/docs/lint.md#sign-after-an-operator-error).
+- Only a *String* written on the line counts. A parameter or a call that holds a *String* is silent, so check those yourself.
+- You get this error once for each line.
+
+**Not verified:** What CALYPSO does with `*`, `/`, `**` or a leading minus and a *String*, and what a call receives for `+"5"`.
 
 ### Number spelling inside an expression (error)
 
 Check name: `number-spelling`
 
-A PCM number is digits with at most one decimal point. Two other spellings come apart inside a longer expression. A signed exponent such as `1e-5` is split at its sign, so the line holds `1e`, the `-`, and `5`, not one small number. A number that starts with its decimal point, such as `.5`, is no number at all. The check reads the same slots as the [second bracket pair](#second-bracket-pair-on-a-name-error) check, and reports the first such spelling on each line:
+A *Number* is written as `1e-5` or `.5` inside a longer expression, or as `1e+5` anywhere. `pcm-lint` takes only digits with at most one decimal point as a *Number*, so these fall apart. Write `0.00001`, `0.5` or `100000`.
 
 ```pcm
-tolerance = 1e-5 + offset
-tolerance = 1e-5
-half = .5 + offset
-half = .5
-limit = 1e+5
+// Wrong: none of these is read as one Number
+foo = 1e-5 + 1
+bar = .5 + 1
+baz = 1e+5
 ```
 
 ```text
-job:1: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001. [number-spelling]
+job:2: error: The number 1e-5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the - splits it into 1e and 5. Write the plain decimal 0.00001. [number-spelling]
 job:3: error: The number .5 starts with its decimal point, but a PCM number starts with a digit. Write 0.5. [number-spelling]
-job:5: error: The number 1e+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1e and 5. Write the plain decimal 100000. [number-spelling]
+job:4: error: The number 1e+5 is written with an exponent, but a PCM number is digits with at most one decimal point, so the + splits it into 1e and 5. Write the plain decimal 100000. [number-spelling]
 ```
 
-The exponent letter is `e` or `d`, in either case, and the sign is `-` or `+`. A spelling that stands alone is read as one number: as a whole value, as on lines 2 and 4, or alone inside a group, a call argument, an index, or an exact case value such as `case 1e-5`, with or without a leading minus. So a whole `-` exponent and a whole leading-dot number are silent. A `+` exponent is never read as one number, so it is reported wherever it stands, as on line 5. An exponent with no sign (`1e5`), a spaced sign (`1e - 5`), and a dot after a name (`a.5`) are not this shape; the `1e` before a spaced sign is a [digit-leading operand](#digit-leading-operand-error). On a line with an exponent, the exponent's sign is not judged as a subtraction or addition, so the comparison grouping checks leave it to this finding.
+```pcm
+// Right
+foo = 0.00001 + 1
+bar = 0.5 + 1
+baz = 100000
+display(bar)  // 1.5
+```
 
-**Observed in CALYPSO:** inside a longer expression, `1e-5 + 1` evaluated to `-3`, and `.5 + 1` evaluated to `10000` with a warning that a parameter with a blank name is not defined. Standing alone, `x = 1e-5` stored `0.00001` and `x = .5` stored `0.5`, while `x = 1e+5` stored `6`, all three without a dialog. An exponent with no sign is one number, since `1e5 + 1` evaluated to `100001`, and `case 1e-5` matched `0.00001` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The manual writes numbers with a point as the decimal separator and shows no exponent form ("PCM syntax", p. 1-60).
+**Observed in CALYPSO:** The first three lines gave a wrong value, and the others were read as written ([record](/docs/evidence/lint.md#numbers-written-with-an-exponent-or-a-leading-point)).
 
-Default because CALYPSO reads a value other than the one written, and the fix is to write the plain decimal.
+- `v025 = 1e-5 + 1` stored `-3`.
+- `v023 = .5 + 1` stored `10000`.
+- `v027 = 1e+5` stored `6`, although nothing else was on the line.
+- `v026 = 1e-5` stored `0.00001`, and `v024 = .5` stored `0.5`. Nothing else was on those lines.
+- `v028 = 1e5 + 1` stored `100001`, and `case 1e-5` matched `0.00001`.
+
+The manual writes the decimal point as a period and shows no exponent form (2021 manual, p. 1-60).
+
+- The letter can be `e` or `d`, in capitals or not.
+- `.5` or `1e-5` as the whole value is silent. So is either one alone in parentheses, as an argument or as a single `case` value.
+- As an index, `1e-5` is silent, and `.5` gets [fractional literal index](/docs/lint.md#fractional-literal-index-warning).
+- A `+` exponent is reported wherever it stands.
+- `1e5`, without a sign, is silent. `1e - 5`, with spaces, gets [digit-leading operand](/docs/lint.md#digit-leading-operand-error).
+- You get this error once for each line.
+
+**Not verified:** What CALYPSO does with `d` in place of `e`, and with a lone `-.5` or `-1e-5`.
 
 ### Unknown function name (error)
 
 Check name: `unknown-function`
 
-A call names no function in the builtin catalog. The name is compared exactly as written, so a misspelled name, a name from another tool, and a word that is not a function all count:
+A call names no function that `pcm-lint` knows. Check the spelling and the capitals, since `pcm-lint` compares names exactly. A function your script defines is called with `executeFunctionNamed`.
 
 ```pcm
-total = nosuch(1)
-area = sqared(2)
-both = and(ready, done)
+// Wrong: no function has these names
+foo = nosuch(1)
+bar = squareRoot(4)
+baz = and(foo, bar)
 ```
 
 ```text
-job:1: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented. [unknown-function]
-job:2: error: sqared is a DMIS preprocessor name, not a PCM function name. Write the function as squared. [unknown-function]
-job:3: error: and is a logical operator, not a PCM function name. Write it between two operands, as in a and b. [unknown-function]
+job:2: error: nosuch is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented. [unknown-function]
+job:3: error: squareRoot is not a PCM function name. Call a function from the documented catalog, spelled exactly as documented. [unknown-function]
+job:4: error: and is a logical operator, not a PCM function name. Write it between two operands, as in a and b. [unknown-function]
 ```
 
-**Documented:** a call uses each function's documented spelling and signature ("PCM syntax," p. 1-60), so a name outside the documented catalog is not a function. A function the script defines between `defineFunctionStart` and `defineFunctionEnd` is called with `executeFunctionNamed` and its name ("PCM functions: Measurement-specific and measurement plan-specific functions," pp. 1-85–1-87). `and` and `or` are logical operators ("Logical operators," pp. 1-62–1-63). Assigned to a name, a call to an unknown name leaves that name undefined, not holding empty text: after an assignment of `nosuch(1)`, a read of the target warned that the parameter is not defined and returned `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The call itself warned `Function: nosuch not defined`, after its arguments had been evaluated, and a statement-level `nosuch(1)` drew the same warning. The manual's spelling behaved the same way: `calculatePointOnHelx(1,2,3,4,5)` warned `Function: calculatePointOnHelx not defined`. `and(true,false)` drew no function warning at all: the run read its parenthesized text as a parameter named `true,false`, warned that it is not defined, and then raised an internal error (same run). See [Call and expression mistakes](reference/core-syntax.md#mistakes-in-a-call).
+```pcm
+// Right
+foo = sqrt(4)
+display(foo)  // 2
+```
 
-The catalog is the [built-in functions](reference/functions/) with the [other names](reference/other-names.md) that CALYPSO recognizes: the linter's table is generated from them. Where the catalog records a name as easily taken for a function, the message says why and names the fix: the manual's spelling `calculatePointOnHelx` names `calculatePointOnHelix`; the DMIS preprocessor names `error`, `P1`, `setProbe`, and `sqared` (with `squared` for the last); `defineCFAttribute`, which is listed outside the function tables; and `and` or `or` in any case. A name the script defines with a quoted literal, as in `defineFunctionStart("SUM")`, draws its own message wherever the direct call stands in the script:
+**Observed in CALYPSO:** A call with an unknown name warned that the function is not defined ([record](/docs/evidence/lint.md#calls-with-an-unknown-name)). [Mistakes in a call](/docs/reference/core-syntax.md#mistakes-in-a-call) has more.
+
+- `v025 = nosuch(1)` warned `Function: nosuch not defined` and left `v025` with no value.
+- `nosuch(1)` on its own line drew the same warning.
+- The argument ran all the same: `v026 = nosuch(addToFile(...))` wrote its line to the file.
+- The manual's spelling `calculatePointOnHelx` warned too. The function is `calculatePointOnHelix`.
+- `and(true,false)` gave no such warning. It warned that the parameter `true,false` is not defined.
+
+The manual calls a function you defined with `executeFunctionNamed` and its name (2021 manual, pp. 1-86–1-87). This script gets a message of its own:
 
 ```pcm
+// Wrong: SUM is a function of this script
 defineFunctionStart("SUM")
-C = A + B
-defineFunctionEnd(C)
-ERG = SUM(1)
+foo = bar + 1
+defineFunctionEnd("foo")
+bar = 1
+baz = SUM(1)
 ```
 
 ```text
-job:4: error: SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM"). [unknown-function]
+job:6: error: SUM is a function this script defines with defineFunctionStart, not a PCM function name. Call it with executeFunctionNamed("SUM"). [unknown-function]
 ```
 
-A name followed by `(` is a call, with or without blanks before the parenthesis, so `sin (0)` is the call `sin`. A bare name is a parameter read, never a call: `sin = 3` and `total = sin + 1` are silent. CALYPSO reads both the same way: `sin (0)` returned `0`, and after `sin = 5`, a read of `sin` gave `5` while `sin(0)` still returned `0` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). Quoted text is never read, so `message("nosuch(1)")` is silent. A listed name with no handler behind it, such as `deleteTechnologyPoints`, is catalog data: it is neither reported nor suggested. A call to a function the script defines, written `executeFunctionNamed("SUM")`, is silent; its target is a value, so it is not resolved.
+```pcm
+// Right
+defineFunctionStart("SUM")
+foo = bar + 1
+defineFunctionEnd("foo")
+bar = 1
+baz = executeFunctionNamed("SUM")
+display(baz)  // 2
+```
 
-The check reads every call on a command line that parses, in written order, and the calls in an `if`, `until`, or `selectCase` condition, in the `for` header's start, end, and step, and in each `case` match: an exact value, both bounds of a range, and the comparison after `is`, so `case 1 to Sqrt(16)` is reported. In those header slots, `and`, `or`, and `not` before a parenthesis are operators. A line that starts with `next` or `until` is a loop closer to the [block scan](#missing-block-terminator-error), so its text is not read as a call. A case line with a match that does not parse, a `goto` destination, and a command line that does not parse are not read either. A call whose name is written after a period, as in `a.b(1)`, is not checked.
+- Names with a [function page](/docs/reference/functions/) or among the [other names](/docs/reference/other-names.md) are known, such as `deleteTechnologyPoints`, unless the list's **Callable** column says otherwise.
+- Space before the parenthesis changes nothing: `sin (0)` is a call. A name without parentheses is a parameter, so `sin = 3` is silent. In CALYPSO, `sin (0)` gave `0`, and after `sin = 5`, `sin` read `5` while `sin(0)` still gave `0` ([record](/docs/evidence/lint.md#a-function-name-with-and-without-parentheses)).
+- Calls in conditions, `for` lines and `case` lines are checked too.
+- A name in quotes is not checked, as in `message("nosuch(1)")`, and neither is the name you give `executeFunctionNamed`.
+- A call after a period, such as `a.b(1)`, is not checked.
 
-Default because the written name decides it, compared exactly against the catalog the linter ships.
+**Not verified:** What CALYPSO does with a direct call such as `SUM(1)`.
 
 ### Miscased function name (error)
 
 Check name: `miscased-function`
 
-A call spells a catalog function in another case:
+A function name has the wrong capitals. PCM tells capitals apart, so `SIN` is not `sin`. Write the name as its page does.
 
 ```pcm
-angle = SIN(0)
-if Sqrt(total) > 1 then
-endif
+// Wrong: the capitals don't match
+foo = SIN(0)
+bar = Sqrt(4)
 ```
 
 ```text
-job:1: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin. [miscased-function]
-job:2: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt. [miscased-function]
+job:2: error: SIN is not a PCM function name, and PCM names are case-sensitive. Write the function as sin. [miscased-function]
+job:3: error: Sqrt is not a PCM function name, and PCM names are case-sensitive. Write the function as sqrt. [miscased-function]
 ```
 
-**Documented:** PCM names are case-sensitive ("What are variables and parameters in PCM?", p. 1-10, and "PCM syntax," p. 1-60), and a call uses the function's documented spelling (p. 1-60), so a differently cased spelling is a different name. A run showed both: `angle = SIN(0)` warned `Function: SIN not defined` and left `angle` undefined, so a later read warned that the parameter is not defined and returned `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+```pcm
+// Right
+foo = sin(0)
+bar = sqrt(4)
+display(bar)  // 2
+```
 
-The check reads the same calls as the [unknown-name](#unknown-function-name-error) check. Only a name a call reaches a handler through is suggested; a case variant of any other catalog name is reported as an unknown name. A name the catalog records as easily taken for a function keeps that message, and a case variant of a name the script defines is an unknown name.
+**Observed in CALYPSO:** `v024 = SIN(0)` warned `Function: SIN not defined`, and `v024` got no value: reading it warned that it is not defined and gave `9999` ([record](/docs/evidence/lint.md#a-function-name-in-capitals)).
 
-Default because the written name decides it: no two catalog names differ only in case.
+The manual says that names are case-sensitive (2021 manual, p. 1-60).
+
+- A function your script defines gets no such hint. With `SUM` defined, `Sum(1)` gets [unknown function name](/docs/lint.md#unknown-function-name-error) instead.
 
 ## Extra warnings (`--extra-warnings`)
 

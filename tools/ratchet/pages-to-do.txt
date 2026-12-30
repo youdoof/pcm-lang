@@ -13,23 +13,6 @@
 # comments mean nothing to the checks.
 
 # The linter guide
-docs/lint.md#unbalanced-group-error
-docs/lint.md#quoted-opening-parenthesis-in-a-group-error
-docs/lint.md#quoted-bracket-in-a-group-warning
-docs/lint.md#surplus-closer-warning
-docs/lint.md#comparison-with-unparenthesized--or---warning
-docs/lint.md#comparison-with-a-truth-value-on-its-left-error
-docs/lint.md#case-bound-with-an-unparenthesized-operator-error
-docs/lint.md#not-after-an-operator-error
-docs/lint.md#not-before-an-ordering-comparison-or-arithmetic-error
-docs/lint.md#not-before-an-equality-warning
-docs/lint.md#logical-word-glued-on-its-left-error
-docs/lint.md#second-bracket-pair-on-a-name-error
-docs/lint.md#bracket-pair-after-a-call-error
-docs/lint.md#text-operand-of-arithmetic-error
-docs/lint.md#number-spelling-inside-an-expression-error
-docs/lint.md#unknown-function-name-error
-docs/lint.md#miscased-function-name-error
 docs/lint.md#extra-warnings---extra-warnings
 docs/lint.md#case-twin-names-warning
 docs/lint.md#andor-mixing-warning
