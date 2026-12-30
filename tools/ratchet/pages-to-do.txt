@@ -21,32 +21,9 @@
 # Functions: the list
 
 # Functions: Mathematical Functions
-docs/reference/functions/abs.md
-docs/reference/functions/angle.md
-docs/reference/functions/arccos.md
-docs/reference/functions/arcsin.md
-docs/reference/functions/arctan.md
-docs/reference/functions/arctan2.md
 docs/reference/functions/bitAnd.md
 docs/reference/functions/bitOr.md
 docs/reference/functions/bitXor.md
-docs/reference/functions/cos.md
-docs/reference/functions/deg.md
-docs/reference/functions/exp.md
-docs/reference/functions/int.md
-docs/reference/functions/ln.md
-docs/reference/functions/log.md
-docs/reference/functions/max.md
-docs/reference/functions/min.md
-docs/reference/functions/mod.md
-docs/reference/functions/ord.md
-docs/reference/functions/round.md
-docs/reference/functions/sign.md
-docs/reference/functions/signWithZero.md
-docs/reference/functions/sin.md
-docs/reference/functions/sqrt.md
-docs/reference/functions/squared.md
-docs/reference/functions/tan.md
 
 # Functions: String Handling
 docs/reference/functions/asc.md
