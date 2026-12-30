@@ -1072,26 +1072,29 @@
     {
       "name": "deleteFile",
       "calls": [
-        "deleteFile(fileName)"
+        "deleteFile(path)"
       ],
       "arguments": [
         {
-          "name": "fileName",
-          "type": "",
-          "text": ""
+          "name": "path",
+          "type": "String",
+          "text": "The file to delete. A bare file name means a file in the measurement plan's folder."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-71",
-      "evidence": "",
-      "description": "Deletes a file.",
+      "evidence": "docs/evidence/functions/deleteFile.md",
+      "description": "Deletes a file, or a whole folder, for good.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
-      "citation": "“PCM functions: File commands” (p. 1-71)",
-      "status": "Observed in CALYPSO",
-      "warning": "",
+      "citation": "p. 1-71",
+      "status": "Known from use",
+      "warning": "This deletes a file for good. You cannot get it back. If you give it the path of a folder, it deletes the whole folder with everything in it.",
       "notes": "",
       "read_more": [
         {
@@ -1467,22 +1470,28 @@
       "arguments": [
         {
           "name": "number",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to turn into a String."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-65",
-      "evidence": "",
-      "description": "Number as text.",
+      "returns": {
+        "type": "String",
+        "text": "The characters of the Number, such as `\"42\"` for `42`."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-65–1-66",
+      "evidence": "docs/evidence/functions/format.md",
+      "description": "Turns a Number into a String.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
-      "citation": "“Character string functions in PCM” (p. 1-65)",
+      "citation": "pp. 1-65–1-66",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual’s example `format(3278,45)` (p. 1-66) writes a decimal comma, although its syntax rules make the point the decimal separator (p. 1-60).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1493,32 +1502,38 @@
       "arguments": [
         {
           "name": "number",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to turn into a String."
         },
         {
           "name": "length",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The minimum number of characters, not counting the decimal point. A shorter result is filled with spaces on the right. Give `0` for no minimum."
         },
         {
           "name": "places",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of decimal places. If you give only `number`, you get four."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-65",
+      "returns": {
+        "type": "String",
+        "text": "The rounded Number, left-aligned, with spaces on the right if it is shorter than `length`."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-65–1-66",
       "evidence": "",
-      "description": "Number rounded to a set number of decimal places, as left-aligned text of a minimum length.",
+      "description": "Rounds a Number to a set number of decimal places and gives it to you as a left-aligned String.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
-      "citation": "“Character string functions in PCM” (p. 1-65)",
-      "status": "Documented",
+      "citation": "pp. 1-65–1-66",
+      "status": "Known from use",
       "warning": "",
-      "notes": "`places` can only follow `length`. The decimal point does not count toward `length`.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -1542,32 +1557,38 @@
       "arguments": [
         {
           "name": "number",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to turn into a String."
         },
         {
           "name": "length",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The minimum number of characters, not counting the decimal point. A shorter result is filled with spaces on the left. Give `0` for no minimum."
         },
         {
           "name": "places",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of decimal places. If you give only `number`, you get four."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-65",
+      "returns": {
+        "type": "String",
+        "text": "The rounded Number, right-aligned, with spaces on the left if it is shorter than `length`."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-65–1-66",
       "evidence": "",
-      "description": "Number rounded to a set number of decimal places, as right-aligned text of a minimum length.",
+      "description": "Rounds a Number to a set number of decimal places and gives it to you as a right-aligned String.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
-      "citation": "“Character string functions in PCM” (p. 1-65)",
-      "status": "Documented",
+      "citation": "pp. 1-65–1-66",
+      "status": "Known from use",
       "warning": "",
-      "notes": "`places` can only follow `length`. The decimal point does not count toward `length`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2851,34 +2872,40 @@
     {
       "name": "inStr",
       "calls": [
-        "inStr([startIndex], text, search)"
+        "inStr([startIndex], string, search)"
       ],
       "arguments": [
         {
           "name": "startIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The position after which the search starts. If you leave it out, the search starts at the first character."
         },
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "string",
+          "type": "String",
+          "text": "The String to search in."
         },
         {
           "name": "search",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The String to look for."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-65",
-      "evidence": "",
-      "description": "Position of the first match of one text in another.",
+      "returns": {
+        "type": "Number",
+        "text": "The position of the first match. It is always counted from the first character of `string`, also with `startIndex`."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-65–1-66",
+      "evidence": "docs/evidence/functions/inStr.md",
+      "description": "Finds one String inside another and gives you its position.",
       "group": "String Handling",
       "task": "Search and cut Strings",
-      "citation": "“Character string functions in PCM” (p. 1-65)",
+      "citation": "pp. 1-65–1-66",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -2918,27 +2945,33 @@
       "arguments": [
         {
           "name": "title",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The title of the menu."
         },
         {
           "name": "item",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The items to choose from. Add as many as you need, with commas between them."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-67",
+      "returns": {
+        "type": "String",
+        "text": "The text of the chosen item. You get `\"\"` if the operator clicks Cancel, or clicks OK without choosing."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-67–1-68",
       "evidence": "",
-      "description": "Shows a menu and returns the text of the chosen item.",
+      "description": "Shows a menu and gives you the item the operator chooses.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-67)",
-      "status": "Documented",
+      "citation": "pp. 1-67–1-68",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual’s example (p. 1-68) ends the list with a comma, which its syntax line does not have.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3190,24 +3223,30 @@
     {
       "name": "len",
       "calls": [
-        "len(text)"
+        "len(string)"
       ],
       "arguments": [
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "string",
+          "type": "String",
+          "text": "The String to measure."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-65",
-      "evidence": "",
-      "description": "Number of characters in a text.",
+      "returns": {
+        "type": "Number",
+        "text": "The number of characters."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-65–1-66",
+      "evidence": "docs/evidence/functions/len.md",
+      "description": "Counts the characters in a String.",
       "group": "String Handling",
       "task": "Search and cut Strings",
-      "citation": "“Character string functions in PCM” (p. 1-65)",
+      "citation": "pp. 1-65–1-66",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3560,34 +3599,40 @@
     {
       "name": "mid",
       "calls": [
-        "mid(text, startIndex, [length])"
+        "mid(string, startIndex, [length])"
       ],
       "arguments": [
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "string",
+          "type": "String",
+          "text": "The String to cut from."
         },
         {
           "name": "startIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The position of the first character you want. The first character of `string` is number 1."
         },
         {
           "name": "length",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How many characters you want. If you leave it out, you get everything up to the end."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-65",
-      "evidence": "",
-      "description": "Part of a text from a start position, up to a given length or to the end.",
+      "returns": {
+        "type": "String",
+        "text": "The piece of `string`."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-65–1-66",
+      "evidence": "docs/evidence/functions/mid.md",
+      "description": "Cuts a number of characters out of a String, from a start position.",
       "group": "String Handling",
       "task": "Search and cut Strings",
-      "citation": "“Character string functions in PCM” (p. 1-65)",
+      "citation": "pp. 1-65–1-66",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -5827,70 +5872,82 @@
     {
       "name": "strElement",
       "calls": [
-        "strElement(index, separator, text)"
+        "strElement(index, separator, string)"
       ],
       "arguments": [
         {
           "name": "index",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which piece you want. The first one is number 1."
         },
         {
           "name": "separator",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The one character that stands between the pieces."
         },
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "string",
+          "type": "String",
+          "text": "The String to split."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The piece you asked for, without the separators around it."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-66",
-      "evidence": "",
-      "description": "One element of a text that a separator divides, chosen by its position.",
+      "evidence": "docs/evidence/functions/strElement.md",
+      "description": "Splits a String at a separator and gives you one of the pieces.",
       "group": "String Handling",
       "task": "Search and cut Strings",
-      "citation": "“Character string functions in PCM” (p. 1-66)",
-      "status": "Observed in CALYPSO",
+      "citation": "p. 1-66",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual’s second example, `strElement(4,\"e\",\"here,we,are,again\")`, prints `ar` (p. 1-66). This page counts `,ar` as the fourth element, because splitting at every `e` gives `h`, `r`, `,w`, `,ar`, and `,again`.",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "subStr",
       "calls": [
-        "subStr(text, startIndex, endIndex)"
+        "subStr(string, startIndex, endIndex)"
       ],
       "arguments": [
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "string",
+          "type": "String",
+          "text": "The String to cut from."
         },
         {
           "name": "startIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The position of the first character you want. The first character of `string` is number 1."
         },
         {
           "name": "endIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The position of the last character you want. That character is included."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The piece of `string`, with both end characters."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-66",
-      "evidence": "",
-      "description": "Part of a text from one position to another, both included.",
+      "evidence": "docs/evidence/functions/subStr.md",
+      "description": "Cuts a piece out of a String, from one position to another.",
       "group": "String Handling",
       "task": "Search and cut Strings",
-      "citation": "“Character string functions in PCM” (p. 1-66)",
+      "citation": "p. 1-66",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -6060,32 +6117,38 @@
       "arguments": [
         {
           "name": "value1",
-          "type": "",
-          "text": ""
+          "type": "String, Number or Boolean",
+          "text": "The first value."
         },
         {
           "name": "value2",
-          "type": "",
-          "text": ""
+          "type": "String, Number or Boolean",
+          "text": "A value to add after the first one. Leave it out if you have only one."
         },
         {
           "name": "value3",
-          "type": "",
-          "text": ""
+          "type": "String, Number or Boolean",
+          "text": "A value to add after the second one. Leave it out if you have only two."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "All the values in one String, with nothing between them."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-66",
-      "evidence": "",
-      "description": "All given values joined into one text.",
+      "evidence": "docs/evidence/functions/text.md",
+      "description": "Turns values into Strings and joins them into one.",
       "group": "String Handling",
       "task": "Join and build Strings",
-      "citation": "“Character string functions in PCM” (p. 1-66)",
+      "citation": "p. 1-66",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual brackets `value2` and `value3` together, as one optional group.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -6162,24 +6225,30 @@
     {
       "name": "val",
       "calls": [
-        "val(text)"
+        "val(string)"
       ],
       "arguments": [
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "string",
+          "type": "String",
+          "text": "The String to turn into a Number. The decimal separator can be a point or a comma."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The Number that the String stands for."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-66",
-      "evidence": "",
-      "description": "Number that a text represents.",
+      "evidence": "docs/evidence/functions/val.md",
+      "description": "Turns a String that holds a number into a Number.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
-      "citation": "“Character string functions in PCM” (p. 1-66)",
+      "citation": "p. 1-66",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",

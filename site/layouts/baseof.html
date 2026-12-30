@@ -40,9 +40,9 @@
 {{- if not .IsHome }}
 {{ partial "contents.html" . }}
 {{- end }}
-{{- /* The results of the search say "(undocumented)" after the title of such a function. */}}
+{{- /* The results of the search say "(undocumented)" after the title of such a function. The filter puts the page of a function first for its exact name. */}}
 {{- $undocumented := eq "Undocumented functions" (index (.Params.function | default dict) "group") }}
-<main id="page-text" tabindex="-1"{{ if $undocumented }} data-pagefind-meta="undocumented:yes"{{ end }}>
+<main id="page-text" tabindex="-1"{{ if $undocumented }} data-pagefind-meta="undocumented:yes"{{ end }}{{ if .Params.function }} data-pagefind-filter="function:{{ lower .Title }}"{{ end }}>
 {{ block "main" . }}{{ end }}
 </main>
 {{ partial "footer.html" . }}

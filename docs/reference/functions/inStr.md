@@ -2,32 +2,48 @@
 name: inStr
 group: String Handling
 task: Search and cut Strings
-description: "Position of the first match of one text in another."
+description: Finds one String inside another and gives you its position.
 calls:
-  - inStr([startIndex], text, search)
+  - inStr([startIndex], string, search)
 arguments:
   - name: startIndex
-  - name: text
+    type: Number
+    text: The position after which the search starts. If you leave it out, the search starts at the first character.
+  - name: string
+    type: String
+    text: The String to search in.
   - name: search
+    type: String
+    text: The String to look for.
+returns:
+  type: Number
+  text: The position of the first match. It is always counted from the first character of `string`, also with `startIndex`.
 labels: [Documented, Observed in CALYPSO]
-manual: p. 1-65
-old_citation: "“Character string functions in PCM” (p. 1-65)"
+manual: pp. 1-65–1-66
 ---
 
 ## Example
 
 ```pcm
-// Search the whole text
-first = inStr("abcdef", "cd")
-
-// Start at the fourth character
-later = inStr(4, "abcabc", "bc")
+foo = "abcabc"
+display(inStr(foo, "bc"))     // 2
+display(inStr(4, foo, "bc"))  // 5
 ```
 
-**Observed in CALYPSO:** the first call returns `3` and the second returns `5` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). Both results count from the first character of the text.
+## Common mistake
 
-## Behavior
+```pcm
+// Wrong
+display(inStr("abcabc", "bc", 4))  // 9999
 
-**Documented:** the manual’s string-function table gives `inStr([startIndex,] character string1, character string2)` — the position of the first occurrence of `string2` within `string1` after the `startIndex`-th character, or from the first character when no start index is given. The printed examples are `inStr(3,"Position","o") = 7` and `inStr("Position","o") = 2`. See the CALYPSO 2021 PCM manual, “Character string functions in PCM” (pp. 1-65–1-66).
+// Right
+display(inStr(4, "abcabc", "bc"))  // 5
+```
 
-**Observed in CALYPSO:** the start index comes first, as the manual’s table shows: `inStr(4,"abcabc","bc")` returned `5`, and the same search written with the start index last — `inStr("abcabc","bc",4)` — returned the error fallback `9999` instead of searching. Two-argument `inStr("abcdef","cd")` returned `3`, and a search that finds no occurrence returned `0` — not the error fallback (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). If a three-argument `inStr` returns `9999`, check that the start index is the first argument.
+`startIndex` comes first. In the last place, as in the wrong line, it gave `9999`. That looks like a position, but it is not one.
+
+## Notes
+
+- **Observed in CALYPSO:** If there is no match, you get `0`, not `9999`: `inStr("abc","z")` gave `0`. Check for `0` before you use the position.
+- **Known from use:** CALYPSO's own help shows `string` and `search` the wrong way round. The order on this page is the manual's, and it is the right one.
+- **Not verified:** Whether a match that begins exactly at `startIndex` is found. The manual says the search looks after that character.

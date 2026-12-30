@@ -88,23 +88,12 @@ docs/reference/functions/vector.md
 docs/reference/functions/asc.md
 docs/reference/functions/chr.md
 docs/reference/functions/cr.md
-docs/reference/functions/format.md
-docs/reference/functions/formatL.md
-docs/reference/functions/formatR.md
-docs/reference/functions/inStr.md
-docs/reference/functions/len.md
-docs/reference/functions/mid.md
 docs/reference/functions/qm.md
-docs/reference/functions/strElement.md
-docs/reference/functions/subStr.md
-docs/reference/functions/text.md
-docs/reference/functions/val.md
 
 # Functions: Input / Output
 docs/reference/functions/confirm.md
 docs/reference/functions/display.md
 docs/reference/functions/inquire.md
-docs/reference/functions/inquireList.md
 docs/reference/functions/inquireNumber.md
 docs/reference/functions/inquireParameterList.md
 docs/reference/functions/inquirePasswordText.md
@@ -117,7 +106,6 @@ docs/reference/functions/redrawCAD.md
 # Functions: File Handling
 docs/reference/functions/addToFile.md
 docs/reference/functions/copyFile.md
-docs/reference/functions/deleteFile.md
 docs/reference/functions/directoryPath.md
 docs/reference/functions/exportCharacteristicsHierarchy.md
 docs/reference/functions/exportPoints.md
