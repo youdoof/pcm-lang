@@ -1060,3 +1060,265 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Date:** 2026-12-17
 - **Result:** A warning said `The number 12,5 contains a comma instead of a decimal point`. Reading `v020` warned `Parameter: v020 is not defined.` and gave `9999`.
 - **Run by:** the maintainer
+
+## A missing closing parenthesis
+
+- **Claim:** `1 + (2` warns about the bracket and stores `9999`.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v042 = 1 + (2
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The warning `Second bracket missed at:  (2`, and `v042` read back as `9999`. Internal errors came up in this script. None of them names a line.
+- **Run by:** the maintainer
+
+## An opening parenthesis in quotes
+
+- **Claim:** A `(` in a quoted *String* inside a call leaves the call without a value.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v047 = len("a(b")
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The warnings `Second bracket missed at:  ("a(b")` and `Parameter: v047 is not defined.`, and `v047` read back as `9999`.
+- **Run by:** the maintainer
+
+## A closing bracket in quotes
+
+- **Claim:** A `)` or `]` in a quoted *String* inside a call does not cut the *String*.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v046 = len("a)")
+  v048 = len("a]")
+  message("a)")
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v046` and `v048` were `2`, and the message window showed `a)`. The warning `Second exclamation mark missed at:  )` came up twice in this script. Which line raised which warning is not recorded.
+- **Run by:** the maintainer
+
+## Comparisons and arithmetic without parentheses
+
+- **Claim:** On these lines, CALYPSO does not work out each side of a comparison, `and` or `or` first. In `0 + 1 > 0`, the sum comes first.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v008 = 1 == 1 or 2 == 3
+  v009 = 0 + 1 > 0
+  v036 = 1 > 2 and 2 > 1
+  v037 = 1 > 0 + 1
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v008` was `false`, `v009` was `true`, and `v036` and `v037` were `9999`. Internal errors came up in this script. None of them names a line.
+- **Run by:** the maintainer
+
+## A sum in a case line
+
+- **Claim:** `case 1 to v073 - 1` and `case u4a + 1` warn and do not match, although the tested value fits.
+- **Script:** excerpts from two longer test scripts, one for each `selectCase`. Each value was then written to a file.
+
+  ```text
+  v073 = 5
+  v074 = 0
+  selectCase 2
+  case 1 to v073 - 1
+  v074 = 1
+  endSelect
+  u4a = 2
+  r4a = 0
+  selectCase 3
+  case u4a + 1
+  r4a = 1
+  endSelect
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v074` and `r4a` stayed `0`. The warnings `'case  1 to v073 - 1' has been used incorrectly.` and `'case  u4a + 1' has been used incorrectly.` came up.
+- **Run by:** the maintainer
+
+## `not` after another operator
+
+- **Claim:** The line stores `9999`.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v032 = true and not false
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v032` was `9999`. Warnings with no name in them and internal errors came up in this script. None of them names a line.
+- **Run by:** the maintainer
+
+## `not` before a comparison
+
+- **Claim:** `not 1 > 2` stores `9999`, not `true`.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v033 = not 1 > 2
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v033` was `9999`. Internal errors came up in this script. None of them names a line.
+- **Run by:** the maintainer
+
+## `and` without a space before it
+
+- **Claim:** The line warns about a bracket and stores `9999`.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v035 = (1>0)and(2>0)
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The warning `Second bracket missed at:  (2>0`, and `v035` read back as `9999`. Internal errors came up in this script. None of them names a line.
+- **Run by:** the maintainer
+
+## Two indexes on one name
+
+- **Claim:** `v044[1][2]` warns when it is written and when it is read, and still gives back the value.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v044[1][2] = 5
+  v045 = v044[1][2]
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The warnings `Second bracket missed at:  [2` and `Parameter: v044[1] is not defined.`, each twice, and `v045` was `5`.
+- **Run by:** the maintainer
+
+## An index after a call
+
+- **Claim:** The index after the call changes nothing that can be seen.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v043 = max(1,2)[1]
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The warning `Second bracket missed at:  [1`, and `v043` was `2`.
+- **Run by:** the maintainer
+
+## Strings in a calculation
+
+- **Claim:** `-` and a leading `+` do not turn a quoted *String* into a *Number*, and `+` joins.
+- **Script:** excerpts from two longer test scripts. Each value was then written to a file.
+
+  ```text
+  v010 = "5" + 1
+  v038 = "a" - 1
+  r5 = +"5"
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v010` was `51`. For `v038`, the file held the name of an internal object, not a *Number*. `r5` was `0.05`. No warning named these lines. Internal errors came up in the script that held `v010` and `v038`, and none of them names a line.
+- **Run by:** the maintainer
+
+## Numbers written with an exponent or a leading point
+
+- **Claim:** `.5` and `1e-5` in a sum, and `1e+5` alone, give another value than the one written. `.5` and `1e-5` alone, `1e5` in a sum, and `1e-5` as a `case` value are read as written.
+- **Script:** excerpts from two longer test scripts. Each value was then written to a file.
+
+  ```text
+  v023 = .5 + 1
+  v024 = .5
+  v025 = 1e-5 + 1
+  v026 = 1e-5
+  v027 = 1e+5
+  v028 = 1e5 + 1
+  v069 = 0
+  selectCase 0.00001
+  case 1e-5
+  v069 = 1
+  endSelect
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v023` was `10000`, `v024` `0.500000000000000`, `v025` `-3`, `v026` `0.000010000000000`, `v027` `6`, `v028` `100001` and `v069` `1`. Warnings with no name in them and internal errors came up in these scripts. None of them names a line.
+- **Run by:** the maintainer
+
+## Calls with an unknown name
+
+- **Claim:** A call with an unknown name warns, and an assignment of `nosuch(1)` or of `calculatePointOnHelx` leaves no value.
+- **Script:** excerpt from a longer test script. `outFile` is the path of the results file.
+
+  ```text
+  nosuch(1)
+  v025 = nosuch(1)
+  v026 = nosuch(addToFile(outFile,"T1-01-21|present"))
+  v033 = and(true,false)
+  v034 = calculatePointOnHelx(1,2,3,4,5)
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The warnings `Function: nosuch not defined` for each `nosuch` line and `Function: calculatePointOnHelx not defined`. The `and` line warned `Parameter: true,false is not defined.` Reading `v025`, `v026` and `v034` warned that each is not defined. `text` wrote `9999` for them and for `v033`. The line `T1-01-21|present` was in the results file, so the argument of `nosuch` ran. Internal errors came up in these scripts. None of them names a line.
+- **Run by:** the maintainer
+
+## A function name with and without parentheses
+
+- **Claim:** A parameter named `sin` and the function `sin` do not get in each other's way here.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v009 = sin(0)
+  v010 = sin (0)
+  sin = 5
+  v011 = sin
+  v012 = sin(0)
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v009`, `v010` and `v012` were `0`, and `v011` was `5`.
+- **Run by:** the maintainer
+
+## A function name in capitals
+
+- **Claim:** `SIN` is not found.
+- **Script:** excerpt from a longer test script. Earlier in it, `sin = 5` ran. Each value was then written to a file.
+
+  ```text
+  v024 = SIN(0)
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The warnings `Function: SIN not defined` and `Parameter: v024 is not defined.`, and `v024` read back as `9999`.
+- **Run by:** the maintainer
