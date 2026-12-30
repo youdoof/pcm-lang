@@ -1899,7 +1899,9 @@ endif
 job:1: warning: and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit. [mixed-and-or]
 ```
 
-The manual's "Logical operators" section (pp. 1-62–1-63) lists `and`, `or`, and `not` and shows them with parenthesized expressions, but states no precedence. The check treats the two binary operators as one precedence level, so the grouping follows from reading order, not from the words. A run showed that CALYPSO does the same (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): `true or false and false` stored false, where `and` binding first gives true.
+The manual's "Logical operators" section (pp. 1-62–1-63) lists `and`, `or`, and `not` and shows them with parenthesized expressions, but states no precedence. The check treats the two binary operators as one precedence level, so the grouping follows from reading order, not from the words.
+
+**Observed in CALYPSO:** `true or false and false` stored false, where `and` binding first gives true, so CALYPSO read this line from left to right too (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
 
 When a comparison in the group is not in parentheses, as in `ready and count > 0 or pieces > 2`, the line is also the default [comparison-with-a-truth-value](#comparison-with-a-truth-value-on-its-left-error) error.
 

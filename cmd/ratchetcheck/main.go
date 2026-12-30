@@ -15,6 +15,8 @@
 //   - the settings of a linter or of mypy turn off a rule, or leave out a file, that they did
 //     not before, or no longer turn on a set of rules
 //   - there are more suppressions of one kind, such as skipped tests
+//   - tools/ratchet/pages-to-do.txt names a page that a commit of the branch took
+//     off it, or, when REF has the list, one that it did not name there
 //
 // It does not see a loosening inside a gate, such as a case deleted from a test.
 //
@@ -38,6 +40,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"pcm-lang/internal/todo"
 )
 
 const (
@@ -276,7 +280,58 @@ func (t tree) faults() ([]fault, error) {
 			add("suppression "+s.name, "there are %d, and there were %d. Find them with: git grep --untracked -nE '%s'", is, was, s.pattern)
 		}
 	}
+
+	pages, err := t.pagesBack()
+	if err != nil {
+		return nil, err
+	}
+	for _, page := range pages {
+		add("page to do "+page, "it is on %s again, or new there, so its checks are off. Delete the line and repair the page.", todo.Path)
+	}
 	return faults, nil
+}
+
+// pagesBack returns the entries that the list of pages to do must not hold.
+func (t tree) pagesBack() ([]string, error) {
+	before, after, err := t.both(todo.Path)
+	if err != nil {
+		return nil, err
+	}
+	// Merges have no diff of their own here. Each line that a branch took off
+	// stands in the commit that did so, and --full-history shows it although the
+	// merge undid it.
+	log, err := t.git("log", "--full-history", "--format=%x00", "-p", "-U0", "--no-ext-diff", "--no-color", t.base+"..HEAD", "--", todo.Path)
+	if err != nil {
+		return nil, err
+	}
+	takenOff := map[string]bool{}
+	for _, commit := range strings.Split(log, "\x00") {
+		_, hunks, _ := strings.Cut(commit, "\n@@")
+		var minus, plus strings.Builder
+		for _, line := range strings.Split(hunks, "\n") {
+			if text, ok := strings.CutPrefix(line, "-"); ok {
+				minus.WriteString(text + "\n")
+			} else if text, ok := strings.CutPrefix(line, "+"); ok {
+				plus.WriteString(text + "\n")
+			}
+		}
+		moved, _ := todo.Entries(plus.String())
+		gone, _ := todo.Entries(minus.String())
+		for _, entry := range gone {
+			if !slices.Contains(moved, entry) {
+				takenOff[entry] = true
+			}
+		}
+	}
+	old, _ := todo.Entries(before)
+	now, _ := todo.Entries(after)
+	var back []string
+	for _, entry := range now {
+		if takenOff[entry] || before != "" && !slices.Contains(old, entry) {
+			back = append(back, entry)
+		}
+	}
+	return back, nil
 }
 
 // settings returns what the groups of re match in text, comments left out. A

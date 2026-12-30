@@ -1,5 +1,5 @@
-// Command docscheck checks the two user guides, and the published examples,
-// against the code.
+// Command docscheck checks the two user guides and the published examples
+// against the code, and the published pages against the rules of evidence.
 //
 // For the linter guide it asserts the document shape: every
 // rule section names a finding kind from the fixed set and declares exactly
@@ -19,6 +19,10 @@
 // marker accounts for, and pcm-lint must find only what the script's markers
 // name and print what a block marked as its output shows. See published.go for
 // the markers.
+//
+// With --pages it checks every published page that is already rewritten: run
+// dates, build numbers, labels and the links to the evidence files. See pages.go
+// for the rules.
 package main
 
 import (
@@ -30,6 +34,7 @@ import (
 	"strings"
 
 	"pcm-lang/internal/lint"
+	"pcm-lang/internal/markdown"
 )
 
 // unverifiedClause ends a statement that nothing backs, in the form that the
@@ -37,7 +42,6 @@ import (
 const unverifiedClause = "(not verified on an installed 2021 build)"
 
 var (
-	headingRe  = regexp.MustCompile(`^### (.+)$`)
 	trailingRe = regexp.MustCompile(`\(([^()]*)\)\s*$`)
 	kindRe     = regexp.MustCompile(`^[a-z]+$`)
 	evidenceRe = regexp.MustCompile(`\*\*(?:Documented|Observed in CALYPSO|Known from use|Linter-only):\*\*`)
@@ -48,29 +52,23 @@ var (
 // checkDocs parses a Markdown document and returns one failure per rule
 // section that violates the shape contract. A "###" heading is a rule
 // section when its trailing parenthetical is a bare kind word; the section
-// body runs to the next heading. CRLF line endings read like LF.
+// body runs to the next heading that is not smaller. CRLF line endings read
+// like LF.
 func checkDocs(filename, doc string) []string {
 	var failures []string
-	lines := strings.Split(strings.ReplaceAll(doc, "\r\n", "\n"), "\n")
-	for i := 0; i < len(lines); i++ {
-		match := headingRe.FindStringSubmatch(lines[i])
-		if match == nil {
-			continue
-		}
-		title := match[1]
+	for _, unit := range markdown.Units(doc) {
+		title := unit.Sections[0].Heading
 		paren := trailingRe.FindStringSubmatch(title)
-		if paren == nil || !kindRe.MatchString(paren[1]) {
+		if unit.Sections[0].Level != 3 || paren == nil || !kindRe.MatchString(paren[1]) {
 			continue
 		}
-		kind := paren[1]
-		sectionLine := i + 1
-		i++
-		start := i
-		for i < len(lines) && !strings.HasPrefix(lines[i], "##") {
-			i++
+		var body []string
+		for _, section := range unit.Sections {
+			for _, line := range section.Lines {
+				body = append(body, line.Text)
+			}
 		}
-		body := strings.Join(lines[start:i], "\n")
-		failures = append(failures, checkSection(filename, sectionLine, title, kind, body)...)
+		failures = append(failures, checkSection(filename, unit.Sections[0].Line, title, paren[1], strings.Join(body, "\n"))...)
 	}
 	return failures
 }
@@ -105,12 +103,21 @@ func checkTable() []string {
 func main() {
 	lintExe := flag.String("exe", "", "pcm-lint binary to run the linter guide's example pairs, or the published examples, against")
 	fmtExe := flag.String("fmt", "", "pcm-fmt binary to run the formatter guide's examples, or the published examples, against")
+	root := flag.String("pages", "", "the repository's root folder, to check its published pages against the rules for a rewritten page")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: docscheck [--exe PCM-LINT] LINTER-GUIDE.md\n       docscheck --fmt PCM-FMT FORMATTER-GUIDE.md\n       docscheck --exe PCM-LINT --fmt PCM-FMT DIRECTORY...")
+		fmt.Fprintln(os.Stderr, "Usage: docscheck [--exe PCM-LINT] LINTER-GUIDE.md\n       docscheck --fmt PCM-FMT FORMATTER-GUIDE.md\n       docscheck --exe PCM-LINT --fmt PCM-FMT DIRECTORY...\n       docscheck --pages ROOT")
 	}
 	flag.Parse()
+	if *root != "" && flag.NArg() == 0 && *lintExe+*fmtExe == "" {
+		failures, matched, err := checkPages(*root)
+		if err != nil {
+			fatal(err)
+		}
+		report(failures, matched)
+		return
+	}
 	published := *lintExe != "" && *fmtExe != ""
-	if flag.NArg() == 0 || flag.NArg() > 1 && !published {
+	if *root != "" || flag.NArg() == 0 || flag.NArg() > 1 && !published {
 		flag.Usage()
 		os.Exit(2)
 	}

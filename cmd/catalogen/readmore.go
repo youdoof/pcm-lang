@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"pcm-lang/internal/markdown"
 	"pcm-lang/internal/vocabulary"
 )
 
@@ -91,13 +92,13 @@ func readMore(pages []topicPage, names []string, attributes []vocabulary.Attribu
 	}
 	for _, page := range pages {
 		title := ""
-		for _, s := range pageSections(page.content) {
-			link := siteSection{Page: page.path, Anchor: s.anchor, Section: s.heading}
-			if s.level == 1 {
-				title, link.Anchor, link.Section = s.heading, "", ""
+		for _, s := range markdown.Sections(page.content) {
+			link := siteSection{Page: page.path, Anchor: s.Anchor, Section: s.Heading}
+			if s.Level == 1 {
+				title, link.Anchor, link.Section = s.Heading, "", ""
 			}
 			link.Title = title
-			for _, name := range usedNames(s.lines, isAttribute) {
+			for _, name := range usedNames(s.Lines, isAttribute) {
 				if slices.Contains(names, name) && !slices.Contains(uses[name], link) {
 					uses[name] = append(uses[name], link)
 				}
@@ -109,13 +110,13 @@ func readMore(pages []topicPage, names []string, attributes []vocabulary.Attribu
 
 // usedNames returns the names that the lines call, and the code spans that may
 // be a name alone.
-func usedNames(lines []pageLine, isAttribute map[string]bool) []string {
+func usedNames(lines []markdown.Line, isAttribute map[string]bool) []string {
 	var names []string
 	for _, line := range lines {
-		code := []string{line.text}
-		if !line.inCode {
+		code := []string{line.Text}
+		if !line.InCode {
 			code = nil
-			for _, span := range codeSpanRe.FindAllStringSubmatch(ownFileLinkRe.ReplaceAllString(line.text, ""), -1) {
+			for _, span := range codeSpanRe.FindAllStringSubmatch(ownFileLinkRe.ReplaceAllString(line.Text, ""), -1) {
 				code = append(code, span[1])
 				if !isAttribute[span[1]] {
 					names = append(names, span[1])

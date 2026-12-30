@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"pcm-lang/internal/todo"
 	"pcm-lang/internal/vocabulary"
 )
 
@@ -49,7 +50,11 @@ func functionClasses(t *testing.T) map[string]Class {
 	if err != nil {
 		t.Fatal(err)
 	}
-	set, err := vocabulary.ReadFunctionSet("../../docs", keywords, vocabulary.Warned, vocabulary.UntilTheRewriteEnds)
+	unfinished, err := todo.Read("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := vocabulary.ReadFunctionSet("../../docs", keywords, vocabulary.Warned, unfinished.Functions())
 	if err != nil {
 		t.Fatal(err)
 	}

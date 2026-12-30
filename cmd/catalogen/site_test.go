@@ -65,7 +65,7 @@ func TestSiteGroups(t *testing.T) {
 	for name, content := range docs {
 		windows[name] = strings.ReplaceAll(content, "\n", "\r\n")
 	}
-	p, err := readPages(writeDocs(t, windows), nil)
+	p, err := readPages(writeDocs(t, windows), nil, unfinished)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,7 +162,7 @@ func TestCheckParts(t *testing.T) {
 	}
 	for _, tt := range tests {
 		const file = "reference/functions/asc.md"
-		_, err := readPages(writeDocs(t, map[string]string{file: docs[file] + tt.body}), nil)
+		_, err := readPages(writeDocs(t, map[string]string{file: docs[file] + tt.body}), nil, unfinished)
 		if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(filepath.ToSlash(err.Error()), file+": "+tt.want)) {
 			t.Errorf("%s: err = %v, want %q", tt.name, err, tt.want)
 		}
