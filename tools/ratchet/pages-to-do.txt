@@ -57,11 +57,3 @@ docs/reference/functions/writeUserAttributes.md
 # Functions: CAD
 
 # Functions: Undocumented functions
-docs/reference/functions/changeStylusNo.md
-docs/reference/functions/changeStylusSystem.md
-docs/reference/functions/getRackPorts.md
-docs/reference/functions/rotateAbsolute.md
-docs/reference/functions/rotateReference.md
-docs/reference/functions/rotateWithDriveFree.md
-docs/reference/functions/setNewGeoStatToActualProbe.md
-docs/reference/functions/setNewRadiusToActualProbe.md
