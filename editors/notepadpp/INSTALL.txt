@@ -111,7 +111,7 @@ some things look wrong although your script is fine:
 - Function names, keywords and attribute names have their color everywhere,
   also as a parameter name or after a dot. The attribute .len has the function
   color, because len is also a function.
-- An attribute that the CALYPSO manual doesn't list looks like a parameter,
+- An attribute that the Reference doesn't list looks like a parameter,
   and so do jump labels and names that start with a digit, such as 5KM.
 - Only the documented spelling gets its color: for, not FOR.
 - In numbers, the dot of 2.5 and the e of 1e-5 have other colors than the

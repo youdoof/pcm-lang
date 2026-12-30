@@ -1,15 +1,17 @@
 {{- /*
   The badge of an evidence label, and a note that shows on hover, tap or keyboard
   focus, by assets/css/badge.css: what the label means, and a link to About. Its
-  context is a label of data/evidence.toml.
+  context is a dict: the label, one of data/evidence.toml, and the page.
 */ -}}
-{{- $label := . -}}
+{{- $label := .label -}}
+{{- $path := .page.Path -}}
 {{- $about := site.GetPage "/about" -}}
 {{- $found := false -}}
 {{- range hugo.Data.evidence.labels -}}
   {{- if eq .label $label -}}
     {{- $found = true -}}
-    <span class="badge-box"><button type="button" class="badge badge-{{ .label | anchorize }}" aria-description="{{ .means | markdownify | plainify | htmlUnescape }}">{{ .label }}</button><span class="badge-note" data-pagefind-ignore>{{ .means | markdownify }} <a href="{{ $about.RelPermalink }}#{{ anchorize .label }}">About this label</a></span></span>
+    {{- $means := index (.on | default dict) $path | default .means -}}
+    <span class="badge-box"><button type="button" class="badge badge-{{ .label | anchorize }}" aria-description="{{ $means | markdownify | plainify | htmlUnescape }}">{{ .label }}</button><span class="badge-note" data-pagefind-ignore>{{ $means | markdownify }} <a href="{{ $about.RelPermalink }}#{{ anchorize .label }}">About this label</a></span></span>
   {{- end -}}
 {{- end -}}
 {{- if not $found }}{{ errorf "badge.html: %q is no evidence label of data/evidence.toml" $label }}{{ end -}}

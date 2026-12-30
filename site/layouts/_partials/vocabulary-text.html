@@ -5,4 +5,4 @@
 */ -}}
 {{- $text := .text -}}
 {{- $text = partial "reference-links.html" $text -}}
-{{- partial "badges.html" ($text | .page.RenderString) -}}
+{{- partial "badges.html" (dict "html" ($text | .page.RenderString) "page" .page) -}}

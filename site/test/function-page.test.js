@@ -192,7 +192,7 @@ test("the last row of the card has the labels, the manual page and the record of
     "Documented",
     "Observed in CALYPSO",
     "2021 manual, pp. 1-65–1-66",
-    "How we checked this",
+    "How this was checked",
     about,
   ]);
   assert.deepEqual(evidenceOf(madeUpMain("abs")), ["Documented", "2021 manual, p. 1-63", about]);

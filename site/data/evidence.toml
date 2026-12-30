@@ -1,5 +1,6 @@
 # The evidence badges: the label, and what it means in one sentence. Each label
-# is a heading on /about/ (content/about.md), where a badge leads.
+# is a heading on /about/ (content/about.md), where a badge leads. "on" gives
+# another sentence for the page at an address.
 [[labels]]
 label = "Documented"
 means = "The CALYPSO 2021 manual says this, on the page given."
@@ -15,6 +16,7 @@ means = "The maintainer has used this in CALYPSO 2021 and it worked as described
 [[labels]]
 label = "Not tested"
 means = "CALYPSO 2021 has a function with this name. We don't know how to call it or what it does."
+on = { "/reference/attributes" = "Only the name of this attribute is known, not what it gives." }
 
 [[labels]]
 label = "Linter-only"

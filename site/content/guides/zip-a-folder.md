@@ -122,5 +122,6 @@ If it says that there is no zip file, the script has deleted nothing.
 
 - **Not verified:** Whether `addToFile` makes a folder that does not exist yet. The manual says only that it makes the file (p. 1-71). The script depends on this.
 - **Not verified:** Whether `fileExists` finds a folder. The manual speaks only of files (p. 1-73). That's why the script looks for its files too. If it finds none of them, it goes on, even when `pcm-example` is already there with other files in it. It does not change or delete those.
+- **Not verified:** Whether `display` starts a new line at `cr()`. The manual shows `cr()` only in `message`.
 - **Not verified:** How `dateInNumbers` writes the date on your computer. If it uses a character that `cleanName` does not replace, add that character to `"/.: "`.
 - **Not verified:** Whether the files are directly in the `.zip` file or inside a folder in it.

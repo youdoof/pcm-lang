@@ -28,6 +28,8 @@ The maintainer has used this in CALYPSO 2021 and it worked as described. There i
 
 CALYPSO 2021 has a function with this name. The manual doesn't mention it and we haven't tried it. We don't know how to call it or what it does.
 
+On an attribute, the label means that only its name is known, not what it gives.
+
 ### Not verified
 
 Nothing backs a statement that starts with "Not verified:". Try it in a measurement plan made for testing before you rely on it.

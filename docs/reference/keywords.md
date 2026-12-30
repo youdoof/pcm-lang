@@ -2,11 +2,11 @@
 
 This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart from the [built-in functions](functions/). Names a script author chooses, such as parameter names, are not here.
 
-**Documented:** write every word exactly as listed. PCM is case-sensitive (“PCM syntax,” p. 1-60). Exact case is not the same as lower case: `selectCase`, `caseElse` and `endSelect` each hold a capital letter. **Observed in CALYPSO:** an `IF … ENDIF` block did not close and stopped the run, and `SELECTCASE` and `ENDSELECT` each warned and named the listed spelling (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The build tolerates some other spellings, which are not part of the vocabulary; [Control flow](control-flow.md) and [`true`, `false` and `pi`](core-syntax.md#true-false-and-pi) record them.
+**Documented:** write every word exactly as listed. PCM is case-sensitive (“PCM syntax,” p. 1-60). Exact case is not the same as lower case: `selectCase`, `caseElse` and `endSelect` each hold a capital letter. **Observed in CALYPSO:** an `IF … ENDIF` block did not close and stopped the run, and `SELECTCASE` and `ENDSELECT` each warned and named the listed spelling ([record](../evidence/control-flow.md#if--endif-in-capitals-and-a-missing-endif), [record](../evidence/control-flow.md#for-repeat-and-selectcase-in-capitals)). The build tolerates some other spellings, which are not part of the vocabulary; [Control flow](control-flow.md) and [`true`, `false` and `pi`](core-syntax.md#true-false-and-pi) record them.
 
 ## How to read the tables
 
-- **Evidence status** uses the [evidence labels](README.md#evidence-labels). The check is stated once here for all rows: **Observed in CALYPSO** means the word or symbol worked in its listed role in a run on an installed CALYPSO 2021 build, **Compute** on an idle scratch plan, 2026-12-08, or on build 7.2.20, 2026-12-17. **Documented** means the manual gives it and no such run is recorded here.
+- **Evidence status** uses the [evidence labels](README.md#evidence-labels). **Observed in CALYPSO** means the word or symbol worked in its listed role in a run ([control flow](../evidence/control-flow.md), [core syntax](../evidence/core-syntax.md)). **Documented** means the manual gives it and no such run is recorded.
 - **Manual citation** names the section and printed page of the CALYPSO 2021 PCM manual. A dash means the manual does not describe the word.
 - **See** links to the page that explains the behavior.
 - **The generator reads this page.** `cmd/catalogen` checks every row and builds the VS Code extension's highlighting grammar and completion data, the Notepad++ language and completion files, and the word table of the Pygments lexer, from the tables. A Go test fails when those files are out of date, and another when the tables and the word lists of the parser and linter disagree. Run `make generate` after editing the page.
@@ -62,7 +62,7 @@ This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart 
 | `or` | Logical | True when at least one side is true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Combine conditions](core-syntax.md#combine-conditions) |
 | `not` | Logical | Turns true into false and false into true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Combine conditions](core-syntax.md#combine-conditions) |
 
-`and`, `or` and `not` also have [rows of their own](other-names.md), which record what the build's function tables hold. They are operators, not functions.
+`and`, `or` and `not` also have [rows of their own](other-names.md). They are operators, not functions.
 
 ## Built-in values
 

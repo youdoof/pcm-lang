@@ -1,11 +1,11 @@
 # Names without a page
 
-The PCM names that ZEISS CALYPSO 2021 recognizes and that have no [function file](functions/): functions that nobody has written up yet and the manual does not document, DMIS names, word operators, and block names. The names come from the 2021 build’s function tables, unless a note says otherwise.
+The PCM names that ZEISS CALYPSO 2021 recognizes and that have no [function file](functions/): functions that nobody has written up yet and the manual does not document, DMIS names, word operators, and block names.
 
 - **Description** says in one sentence what the name does. A dash means that nothing is recorded here. The [keywords page](keywords.md) describes the word operators and the words that the block names are made of.
-- **Evidence status** is an [evidence label](README.md#evidence-labels), and describes the name alone. **Observed in CALYPSO** means that the name ran on an installed CALYPSO 2021 build, with **Compute** on an idle scratch plan: in the combined [test coupon](../../GLOSSARY.md) run of 2026-12-08, unless its notes name another run. **Not tested** means that the manual does not document the name and that no run has exercised it.
+- **Evidence status** is an [evidence label](README.md#evidence-labels), and describes the name alone. **Observed in CALYPSO** means that the name ran in CALYPSO 2021. Its notes link to the record. **Not tested** means that the manual does not document the name and that no run has exercised it.
 - **Callable** is `no` when no call reaches the name, and `DMIS preprocessor only` when only the DMIS preprocessor has it. A dash means that nothing recorded here speaks against a call.
-- **Notes** say what else is known. “The build …” states what the 2021 build’s function tables hold, and nothing about behavior. “This page …” marks this page’s own reading, which no run has checked.
+- **Notes** say what else is known.
 
 A table without one of these columns says the same for every row: Not tested as the evidence status, and a dash in the other two.
 
@@ -26,7 +26,7 @@ A table without one of these columns says the same for every row: Not tested as 
 | `cmmInquire` | — | Not tested | — | — |
 | `computeId` | — | Not tested | — | — |
 | `deactivateRTsquareCaaCorr` | — | Not tested | — | — |
-| `defineCFAttribute` | — | Not tested | no | The build has it only in a flat CMM-relevance table, outside the category tables. |
+| `defineCFAttribute` | — | Not tested | no | — |
 | `defineFunction` | — | Not tested | — | — |
 | `deleteCharacteristic` | — | Not tested | — | — |
 | `deleteFeature` | — | Not tested | — | — |
@@ -41,7 +41,7 @@ A table without one of these columns says the same for every row: Not tested as 
 | `extractCADPoints` | — | Not tested | — | — |
 | `getActualCurveMaxSegDev` | — | Not tested | — | — |
 | `getActualCurveMinSegDev` | — | Not tested | — | — |
-| `getActualCurvePoint` | Returns 9999 when the given feature name does not exist. | Observed in CALYPSO | — | The build has no function-table row for it. Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** the call ran without the `Function: … not defined` dialog. The description comes from that run too: the call named a feature that does not exist, warned that a parameter is not defined, and returned `9999`. What the function returns for an existing feature is not known. |
+| `getActualCurvePoint` | Returns 9999 when the given feature name does not exist. | Observed in CALYPSO | — | **Observed in CALYPSO:** The call ran without the `Function: … not defined` dialog and gave `9999` ([record](../evidence/functions/getActual.md#getactualcurvepoint-with-a-name-that-is-not-in-the-plan)). What the function returns for an existing feature is not known. |
 | `getActualProfilePointCoord` | — | Not tested | — | — |
 | `getActualProfilePointDev` | — | Not tested | — | — |
 | `getCFNames` | — | Not tested | — | — |
@@ -127,22 +127,22 @@ A table without one of these columns says the same for every row: Not tested as 
 | `error` | DMIS preprocessor only | — |
 | `P1` | DMIS preprocessor only | The manual’s examples use P1 as an ordinary parameter name (e.g. p. 1-68); it is not documented as a function. |
 | `setProbe` | DMIS preprocessor only | — |
-| `sqared` | DMIS preprocessor only | The build has it only in the DMIS preprocessor’s tables. This page reads it as a misspelled duplicate of `squared`. |
+| `sqared` | DMIS preprocessor only | **Not verified:** The name may be a misspelling of `squared`. |
 
 ## Word operators
 
 | Name | Evidence status | Callable | Notes |
 | --- | --- | --- | --- |
-| `and` | Observed in CALYPSO | no | The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Which operator goes first](core-syntax.md#which-operator-goes-first). |
-| `not` | Observed in CALYPSO | — | The manual lists it as a logical operator (p. 1-63). The build’s math table lists it among its functions. |
-| `or` | Observed in CALYPSO | no | The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Which operator goes first](core-syntax.md#which-operator-goes-first). |
+| `and` | Observed in CALYPSO | no | **Observed in CALYPSO:** `true or false and false` stored `false` ([record](../evidence/core-syntax.md#which-operator-goes-first)), and `true and 5` stored `5` ([record](../evidence/core-syntax.md#and-and-or-with-numbers)). |
+| `not` | Observed in CALYPSO | — | The manual lists it as a logical operator (p. 1-63). **Observed in CALYPSO:** `(not false)` gave `true` ([record](../evidence/core-syntax.md#spaces-that-change-the-result)). |
+| `or` | Observed in CALYPSO | no | **Observed in CALYPSO:** `true or false and false` stored `false` ([record](../evidence/core-syntax.md#which-operator-goes-first)), and `5 or 3` stored `7` ([record](../evidence/core-syntax.md#and-and-or-with-numbers)). |
 
 ## Block names
 
 | Name | Evidence status | Notes |
 | --- | --- | --- |
-| `for_next` | Observed in CALYPSO | — |
-| `if_else_endif` | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
-| `if_endif` | Observed in CALYPSO | Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). |
-| `repeat_until` | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
-| `selectCase_endSelect` | Observed in CALYPSO | Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). |
+| `for_next` | Observed in CALYPSO | [Record](../evidence/control-flow.md#the-end-value-is-read-once) |
+| `if_else_endif` | Observed in CALYPSO | [Record](../evidence/control-flow.md#an-until-condition-that-is-not-a-boolean) |
+| `if_endif` | Observed in CALYPSO | [Record](../evidence/control-flow.md#a-jump-back-to-a-label-outside-any-block) |
+| `repeat_until` | Observed in CALYPSO | [Record](../evidence/control-flow.md#for-repeat-and-selectcase-in-capitals) |
+| `selectCase_endSelect` | Observed in CALYPSO | [Record](../evidence/core-syntax.md#spaces-that-change-the-result) |
