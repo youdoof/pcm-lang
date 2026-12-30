@@ -15,9 +15,9 @@ Records behind the **Observed in CALYPSO** statements on [Where code goes and wh
 ## A path made with getRESULTS
 
 - **Claim:** `getRESULTS()` joined with `\` and a file name gives a path that `addToFile` can use.
-- **Script:** the expression `getRESULTS()+"\coupon-out.txt"`, used as the file name of `addToFile`; excerpt from a longer test script
+- **Script:** `outFile = getRESULTS()+"\coupon-final-out.txt"`, then `deleteFile(outFile)`, then `addToFile(outFile,…)` calls, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021; build number not recorded
 - **Date:** 2026-12-08
-- **Result:** `addToFile` created the output file with this path and added lines to it. No dialog appeared.
+- **Result:** `addToFile` wrote its lines to the file at this path. Other lines of the script drew warnings and errors. None of them named these calls.
 - **Run by:** the maintainer

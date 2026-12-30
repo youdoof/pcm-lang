@@ -172,7 +172,7 @@
       "calls": [
         "addToFile(fileName, value, ...)"
       ],
-      "description": "Adds the given values to a file as one line, creating the file if needed."
+      "description": "Adds a line to a text file, and creates the file if it is not there."
     },
     {
       "name": "angle",
@@ -408,9 +408,9 @@
     {
       "name": "directoryPath",
       "calls": [
-        "directoryPath(directoryName)"
+        "directoryPath(name)"
       ],
-      "description": "Path of a CALYPSO directory, given its symbolic name."
+      "description": "Gives the path of a CALYPSO folder that you name."
     },
     {
       "name": "display",
@@ -480,7 +480,7 @@
       "calls": [
         "fileExists(fileName)"
       ],
-      "description": "Whether there is a file at a given path."
+      "description": "Tells you whether a file is there."
     },
     {
       "name": "format",
@@ -572,7 +572,7 @@
       "calls": [
         "getActualInspectionDir()"
       ],
-      "description": "Directory where the current measurement plan is stored."
+      "description": "Gives the folder of the current measurement plan."
     },
     {
       "name": "getActualSide",
@@ -689,49 +689,49 @@
       "calls": [
         "getProbeRadiusFromActual(feature, [pointIndex], [featureIndex])"
       ],
-      "description": "Radius in mm of the stylus that measured a point of a feature."
+      "description": "Gives you the current stylus radius, in mm, for a measured point of a feature."
     },
     {
       "name": "getRESULTS",
       "calls": [
         "getRESULTS()"
       ],
-      "description": "Directory that holds the results of the measurement plan."
+      "description": "Gives the folder for the results of the measurement plan."
     },
     {
       "name": "getRTData",
       "calls": [
         "getRTData(property)"
       ],
-      "description": "One property of the rotary table."
+      "description": "Gives you one property of the rotary table."
     },
     {
       "name": "getRTOffset",
       "calls": [
         "getRTOffset()"
       ],
-      "description": "Difference between the rotary table positions in the measurement plan and in machine coordinates."
+      "description": "Gives you the offset between the rotary table position in the measurement plan and in machine coordinates."
     },
     {
       "name": "getRTPosition",
       "calls": [
         "getRTPosition()"
       ],
-      "description": "Last position of the rotary table, as a relative value."
+      "description": "Gives you the last position of the rotary table, as a relative value."
     },
     {
       "name": "getRTPositionCMM",
       "calls": [
         "getRTPositionCMM()"
       ],
-      "description": "Where the rotary table is, in the absolute coordinates of the machine."
+      "description": "Gives you the position of the rotary table in absolute machine coordinates."
     },
     {
       "name": "getRackAssignment",
       "calls": [
         "getRackAssignment()"
       ],
-      "description": "Active rack assignment."
+      "description": "Gives you the active rack assignment."
     },
     {
       "name": "getRecHdForFil",
@@ -773,7 +773,7 @@
       "calls": [
         "getRunMode(state)"
       ],
-      "description": "Whether the CMM is in a given run state."
+      "description": "Tells you whether the CMM is in a given run state."
     },
     {
       "name": "getStartSetting",
@@ -787,14 +787,14 @@
       "calls": [
         "getTemperatureCorrection().attribute"
       ],
-      "description": "One property of the temperature correction."
+      "description": "Gives you one property of the temperature correction."
     },
     {
       "name": "getWD",
       "calls": [
         "getWD()"
       ],
-      "description": "Current directory."
+      "description": "Gives the current directory."
     },
     {
       "name": "inStr",
@@ -864,7 +864,7 @@
       "calls": [
         "isManProbeChange()"
       ],
-      "description": "Whether the stylus system is changed manually."
+      "description": "Tells you whether the stylus system is changed by hand."
     },
     {
       "name": "isParameterDefined",
@@ -1125,7 +1125,7 @@
       "calls": [
         "readActualWPTemperature([sensors])"
       ],
-      "description": "Average current temperature of the chosen workpiece sensors, in degrees Celsius."
+      "description": "Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius."
     },
     {
       "name": "readCTFile",
@@ -1139,14 +1139,14 @@
       "calls": [
         "readListFile(fileName)"
       ],
-      "description": "List made from the lines of a text file."
+      "description": "Makes a list from the lines of a text file."
     },
     {
       "name": "readPCMFile",
       "calls": [
         "readPCMFile(fileName, ...)"
       ],
-      "description": "Reads in a PCM file, whose parameters replace current ones of the same name."
+      "description": "Loads the parameters in a file, and they replace current ones of the same name."
     },
     {
       "name": "readUserAttributes",
@@ -1160,7 +1160,7 @@
       "calls": [
         "readWPTemperature()"
       ],
-      "description": "Reads and applies the workpiece temperature now instead of just before the first feature."
+      "description": "Reads and applies the workpiece temperature now, instead of just before the first feature is probed."
     },
     {
       "name": "redrawCAD",
@@ -1188,21 +1188,21 @@
       "calls": [
         "rtAxisDefinition(mode)"
       ],
-      "description": "Overrides whether the rotary table axis is loaded or qualified."
+      "description": "Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis."
     },
     {
       "name": "rtPositionOffset",
       "calls": [
         "rtPositionOffset(angle)"
       ],
-      "description": "Sets an offset angle for the rotary table, kept with the measurement plan."
+      "description": "Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan."
     },
     {
       "name": "runPCMFile",
       "calls": [
         "runPCMFile(fileName)"
       ],
-      "description": "Runs the PCM commands in a text file and returns 0 on success or 9999 on an error."
+      "description": "Runs the PCM commands in a text file, where you call it."
     },
     {
       "name": "saveViewToFile",
@@ -1216,14 +1216,14 @@
       "calls": [
         "searchDistance(distance)"
       ],
-      "description": "Sets how far before the nominal point the probe starts to search."
+      "description": "Sets how far the probe searches before it reaches the nominal point."
     },
     {
       "name": "selectFileDialog",
       "calls": [
         "selectFileDialog([directory], [filter], [title], [returnMode])"
       ],
-      "description": "Lets the user choose a file in a dialog and returns its path or name."
+      "description": "Lets the operator choose a file in a dialog and gives you its path or name."
     },
     {
       "name": "setCF",
@@ -1245,7 +1245,7 @@
       "calls": [
         "setCNCMode(mode)"
       ],
-      "description": "Switches the CMM between manual and CNC travel."
+      "description": "Switches the CMM between manual travel and CNC travel."
     },
     {
       "name": "setElementStrategy",
@@ -1294,7 +1294,7 @@
       "calls": [
         "setMTMValue(inertia)"
       ],
-      "description": "Gives CALYPSO the mass moment of inertia to use for the rotary table with its load."
+      "description": "Sets the mass moment of inertia that CALYPSO uses for the loaded rotary table."
     },
     {
       "name": "setMissingBore",
@@ -1308,7 +1308,7 @@
       "calls": [
         "setNavigationPath(direction, path)"
       ],
-      "description": "Chooses the travel path to or from the stylus system changer."
+      "description": "Sets the travel path to or from the transfer point of the stylus system changer."
     },
     {
       "name": "setOutlier",
@@ -1385,7 +1385,7 @@
       "calls": [
         "setWPTemperature(temperature)"
       ],
-      "description": "Replaces the workpiece temperature in use with a given value."
+      "description": "Replaces the workpiece temperature in use with a value that you give."
     },
     {
       "name": "setWireframe",

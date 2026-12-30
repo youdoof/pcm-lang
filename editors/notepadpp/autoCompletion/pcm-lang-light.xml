@@ -48,7 +48,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="addToFile" func="yes">
-      <Overload retVal="" descr="Adds the given values to a file as one line, creating the file if needed.">
+      <Overload retVal="" descr="Adds a line to a text file, and creates the file if it is not there.">
         <Param name="fileName" />
         <Param name="value" />
         <Param name="..." />
@@ -258,8 +258,8 @@
       </Overload>
     </KeyWord>
     <KeyWord name="directoryPath" func="yes">
-      <Overload retVal="" descr="Path of a CALYPSO directory, given its symbolic name.">
-        <Param name="directoryName" />
+      <Overload retVal="" descr="Gives the path of a CALYPSO folder that you name.">
+        <Param name="name" />
       </Overload>
     </KeyWord>
     <KeyWord name="display" func="yes">
@@ -323,7 +323,7 @@
     </KeyWord>
     <KeyWord name="false" />
     <KeyWord name="fileExists" func="yes">
-      <Overload retVal="" descr="Whether there is a file at a given path.">
+      <Overload retVal="" descr="Tells you whether a file is there.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
@@ -429,7 +429,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getActualInspectionDir" func="yes">
-      <Overload retVal="" descr="Directory where the current measurement plan is stored.">
+      <Overload retVal="" descr="Gives the folder of the current measurement plan.">
       </Overload>
     </KeyWord>
     <KeyWord name="getActualSide" func="yes">
@@ -534,35 +534,35 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getProbeRadiusFromActual" func="yes">
-      <Overload retVal="" descr="Radius in mm of the stylus that measured a point of a feature.">
+      <Overload retVal="" descr="Gives you the current stylus radius, in mm, for a measured point of a feature.">
         <Param name="feature" />
         <Param name="[pointIndex]" />
         <Param name="[featureIndex]" />
       </Overload>
     </KeyWord>
     <KeyWord name="getRESULTS" func="yes">
-      <Overload retVal="" descr="Directory that holds the results of the measurement plan.">
+      <Overload retVal="" descr="Gives the folder for the results of the measurement plan.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRTData" func="yes">
-      <Overload retVal="" descr="One property of the rotary table.">
+      <Overload retVal="" descr="Gives you one property of the rotary table.">
         <Param name="property" />
       </Overload>
     </KeyWord>
     <KeyWord name="getRTOffset" func="yes">
-      <Overload retVal="" descr="Difference between the rotary table positions in the measurement plan and in machine coordinates.">
+      <Overload retVal="" descr="Gives you the offset between the rotary table position in the measurement plan and in machine coordinates.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRTPosition" func="yes">
-      <Overload retVal="" descr="Last position of the rotary table, as a relative value.">
+      <Overload retVal="" descr="Gives you the last position of the rotary table, as a relative value.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRTPositionCMM" func="yes">
-      <Overload retVal="" descr="Where the rotary table is, in the absolute coordinates of the machine.">
+      <Overload retVal="" descr="Gives you the position of the rotary table in absolute machine coordinates.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRackAssignment" func="yes">
-      <Overload retVal="" descr="Active rack assignment.">
+      <Overload retVal="" descr="Gives you the active rack assignment.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRecHdForFil" func="yes">
@@ -589,7 +589,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRunMode" func="yes">
-      <Overload retVal="" descr="Whether the CMM is in a given run state.">
+      <Overload retVal="" descr="Tells you whether the CMM is in a given run state.">
         <Param name="state" />
       </Overload>
     </KeyWord>
@@ -599,11 +599,11 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getTemperatureCorrection" func="yes">
-      <Overload retVal="" descr="getTemperatureCorrection().attribute&#xA;One property of the temperature correction.">
+      <Overload retVal="" descr="getTemperatureCorrection().attribute&#xA;Gives you one property of the temperature correction.">
       </Overload>
     </KeyWord>
     <KeyWord name="getWD" func="yes">
-      <Overload retVal="" descr="Current directory.">
+      <Overload retVal="" descr="Gives the current directory.">
       </Overload>
     </KeyWord>
     <KeyWord name="goto" />
@@ -668,7 +668,7 @@
     <KeyWord name="is" />
     <KeyWord name="isBoolean" />
     <KeyWord name="isManProbeChange" func="yes">
-      <Overload retVal="" descr="Whether the stylus system is changed manually.">
+      <Overload retVal="" descr="Tells you whether the stylus system is changed by hand.">
       </Overload>
     </KeyWord>
     <KeyWord name="isNumber" />
@@ -916,7 +916,7 @@
     <KeyWord name="radius" />
     <KeyWord name="radiusD2" />
     <KeyWord name="readActualWPTemperature" func="yes">
-      <Overload retVal="" descr="Average current temperature of the chosen workpiece sensors, in degrees Celsius.">
+      <Overload retVal="" descr="Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius.">
         <Param name="[sensors]" />
       </Overload>
     </KeyWord>
@@ -926,12 +926,12 @@
       </Overload>
     </KeyWord>
     <KeyWord name="readListFile" func="yes">
-      <Overload retVal="" descr="List made from the lines of a text file.">
+      <Overload retVal="" descr="Makes a list from the lines of a text file.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
     <KeyWord name="readPCMFile" func="yes">
-      <Overload retVal="" descr="Reads in a PCM file, whose parameters replace current ones of the same name.">
+      <Overload retVal="" descr="Loads the parameters in a file, and they replace current ones of the same name.">
         <Param name="fileName" />
         <Param name="..." />
       </Overload>
@@ -942,7 +942,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="readWPTemperature" func="yes">
-      <Overload retVal="" descr="Reads and applies the workpiece temperature now instead of just before the first feature.">
+      <Overload retVal="" descr="Reads and applies the workpiece temperature now, instead of just before the first feature is probed.">
       </Overload>
     </KeyWord>
     <KeyWord name="redrawCAD" func="yes">
@@ -968,17 +968,17 @@
       </Overload>
     </KeyWord>
     <KeyWord name="rtAxisDefinition" func="yes">
-      <Overload retVal="" descr="Overrides whether the rotary table axis is loaded or qualified.">
+      <Overload retVal="" descr="Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis.">
         <Param name="mode" />
       </Overload>
     </KeyWord>
     <KeyWord name="rtPositionOffset" func="yes">
-      <Overload retVal="" descr="Sets an offset angle for the rotary table, kept with the measurement plan.">
+      <Overload retVal="" descr="Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan.">
         <Param name="angle" />
       </Overload>
     </KeyWord>
     <KeyWord name="runPCMFile" func="yes">
-      <Overload retVal="" descr="Runs the PCM commands in a text file and returns 0 on success or 9999 on an error.">
+      <Overload retVal="" descr="Runs the PCM commands in a text file, where you call it.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
@@ -989,14 +989,14 @@
       </Overload>
     </KeyWord>
     <KeyWord name="searchDistance" func="yes">
-      <Overload retVal="" descr="Sets how far before the nominal point the probe starts to search.">
+      <Overload retVal="" descr="Sets how far the probe searches before it reaches the nominal point.">
         <Param name="distance" />
       </Overload>
     </KeyWord>
     <KeyWord name="second" />
     <KeyWord name="selectCase" />
     <KeyWord name="selectFileDialog" func="yes">
-      <Overload retVal="" descr="Lets the user choose a file in a dialog and returns its path or name.">
+      <Overload retVal="" descr="Lets the operator choose a file in a dialog and gives you its path or name.">
         <Param name="[directory]" />
         <Param name="[filter]" />
         <Param name="[title]" />
@@ -1019,7 +1019,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setCNCMode" func="yes">
-      <Overload retVal="" descr="Switches the CMM between manual and CNC travel.">
+      <Overload retVal="" descr="Switches the CMM between manual travel and CNC travel.">
         <Param name="mode" />
       </Overload>
     </KeyWord>
@@ -1061,7 +1061,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setMTMValue" func="yes">
-      <Overload retVal="" descr="Gives CALYPSO the mass moment of inertia to use for the rotary table with its load.">
+      <Overload retVal="" descr="Sets the mass moment of inertia that CALYPSO uses for the loaded rotary table.">
         <Param name="inertia" />
       </Overload>
     </KeyWord>
@@ -1072,7 +1072,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setNavigationPath" func="yes">
-      <Overload retVal="" descr="Chooses the travel path to or from the stylus system changer.">
+      <Overload retVal="" descr="Sets the travel path to or from the transfer point of the stylus system changer.">
         <Param name="direction" />
         <Param name="path" />
       </Overload>
@@ -1150,7 +1150,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setWPTemperature" func="yes">
-      <Overload retVal="" descr="Replaces the workpiece temperature in use with a given value.">
+      <Overload retVal="" descr="Replaces the workpiece temperature in use with a value that you give.">
         <Param name="temperature" />
       </Overload>
     </KeyWord>

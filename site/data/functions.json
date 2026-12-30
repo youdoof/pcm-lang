@@ -119,24 +119,27 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write to. A bare file name means a file in the measurement plan's folder."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Any",
+          "text": "What to write on the line. You can give more than one value, with commas between them."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-71",
-      "evidence": "",
-      "description": "Adds the given values to a file as one line, creating the file if needed.",
+      "evidence": "docs/evidence/functions/addToFile.md",
+      "description": "Adds a line to a text file, and creates the file if it is not there.",
       "group": "File Handling",
       "task": "Read and write text files",
-      "citation": "“PCM functions: File commands” (p. 1-71)",
+      "citation": "p. 1-71",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -1231,27 +1234,33 @@
     {
       "name": "directoryPath",
       "calls": [
-        "directoryPath(directoryName)"
+        "directoryPath(name)"
       ],
       "arguments": [
         {
-          "name": "directoryName",
-          "type": "",
-          "text": ""
+          "name": "name",
+          "type": "String",
+          "text": "The name of the folder, in quotes, such as `\"results\"`. The table below lists the names."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-71",
+      "returns": {
+        "type": "String",
+        "text": "The path of that folder."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-71–1-72",
       "evidence": "",
-      "description": "Path of a CALYPSO directory, given its symbolic name.",
+      "description": "Gives the path of a CALYPSO folder that you name.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-71)",
-      "status": "Documented",
+      "citation": "pp. 1-71–1-72",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual lists the names, such as `actuals`, `results` and `workarea` (p. 1-72), without quotes and gives no example call.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1484,16 +1493,19 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-72",
       "evidence": "",
       "description": "Writes all characteristics of the measurement plan to a text file, indented by group.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-72)",
-      "status": "Documented",
+      "citation": "p. 1-72",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The file is always `cfHierarchy.txt` in the measurement plan directory.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1555,20 +1567,26 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The path and name of the file. A path can start from the folder of the measurement plan."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the file is there, `false` if not."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-73",
       "evidence": "",
-      "description": "Whether there is a file at a given path.",
+      "description": "Tells you whether a file is there.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-73)",
-      "status": "Documented",
+      "citation": "p. 1-73",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -2096,15 +2114,21 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The path of the folder where the current measurement plan is stored."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-73",
       "evidence": "",
-      "description": "Directory where the current measurement plan is stored.",
+      "description": "Gives the folder of the current measurement plan.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-73)",
-      "status": "Documented",
+      "citation": "p. 1-73",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -2608,32 +2632,37 @@
       "arguments": [
         {
           "name": "feature",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature."
         },
         {
           "name": "pointIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which measuring point of the feature. It is 1 if you leave it out."
         },
         {
           "name": "featureIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which feature of a pattern. You can give it only after `pointIndex`."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-111",
+      "returns": {
+        "type": "Number",
+        "text": "The stylus radius in mm."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-111–1-112",
       "evidence": "",
-      "description": "Radius in mm of the stylus that measured a point of a feature.",
+      "description": "Gives you the current stylus radius, in mm, for a measured point of a feature.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-111)",
+      "citation": "pp. 1-111–1-112",
       "status": "Documented",
       "warning": "",
-      "notes": "`featureIndex` can only follow `pointIndex`. `pointIndex` is 1 by default; `featureIndex` selects a feature of a pattern.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2643,14 +2672,20 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The path of the folder where the results are stored."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-96",
-      "evidence": "",
-      "description": "Directory that holds the results of the measurement plan.",
+      "evidence": "docs/evidence/functions/getRESULTS.md",
+      "description": "Gives the folder for the results of the measurement plan.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
+      "citation": "p. 1-96",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -2671,22 +2706,27 @@
       "arguments": [
         {
           "name": "property",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the property, such as `\"rtId\"`. The names are listed under Notes."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the property you ask for."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-112",
       "evidence": "",
-      "description": "One property of the rotary table.",
+      "description": "Gives you one property of the rotary table.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-112)",
+      "citation": "p. 1-112",
       "status": "Documented",
       "warning": "",
-      "notes": "`property` is a text such as `\"rtId\"`. The manual’s text says that the function returns data to the rotary table, but its table lists values read from it.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2696,14 +2736,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The difference between the relative position in the plan and the absolute position of the machine."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-113",
       "evidence": "",
-      "description": "Difference between the rotary table positions in the measurement plan and in machine coordinates.",
+      "description": "Gives you the offset between the rotary table position in the measurement plan and in machine coordinates.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
+      "citation": "p. 1-113",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2716,17 +2761,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The last position of the rotary table."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-113",
       "evidence": "",
-      "description": "Last position of the rotary table, as a relative value.",
+      "description": "Gives you the last position of the rotary table, as a relative value.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
+      "citation": "p. 1-113",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual relates the value to features in the measurement plan and says that it can be set, but gives no way to set it here. It differs from the machine position, `getRTPositionCMM`, by the offset that `getRTOffset` returns (p. 1-113).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2736,17 +2786,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The position of the rotary table in machine coordinates."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-113",
       "evidence": "",
-      "description": "Where the rotary table is, in the absolute coordinates of the machine.",
+      "description": "Gives you the position of the rotary table in absolute machine coordinates.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
+      "citation": "p. 1-113",
       "status": "Documented",
       "warning": "",
-      "notes": "Read-only, unlike the value of `getRTPosition`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2756,14 +2811,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The active rack assignment."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-112",
       "evidence": "",
-      "description": "Active rack assignment.",
+      "description": "Gives you the active rack assignment.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-112)",
+      "citation": "p. 1-112",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2927,22 +2987,27 @@
       "arguments": [
         {
           "name": "state",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the state, such as `\"simulation\"`. The names are listed under Notes."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the CMM is in that state."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-113",
       "evidence": "",
-      "description": "Whether the CMM is in a given run state.",
+      "description": "Tells you whether the CMM is in a given run state.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
+      "citation": "p. 1-113",
       "status": "Documented",
       "warning": "",
-      "notes": "`state` is a text such as `\"simulation\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2978,17 +3043,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-113",
+      "returns": {
+        "type": "unknown",
+        "text": "The value of the attribute you name after the dot. `temperatureCorrection` gives a Boolean."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-113–1-114",
       "evidence": "",
-      "description": "One property of the temperature correction.",
+      "description": "Gives you one property of the temperature correction.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
+      "citation": "pp. 1-113–1-114",
       "status": "Documented",
       "warning": "",
-      "notes": "Four of the table temperatures exist only on certain machines with a thermal bending correction option (p. 1-114).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -3005,14 +3075,20 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The path of the current directory."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-73",
-      "evidence": "",
-      "description": "Current directory.",
+      "evidence": "docs/evidence/functions/getWD.md",
+      "description": "Gives the current directory.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-73)",
+      "citation": "p. 1-73",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3322,14 +3398,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the stylus system is changed by hand, otherwise `false`."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-114",
       "evidence": "",
-      "description": "Whether the stylus system is changed manually.",
+      "description": "Tells you whether the stylus system is changed by hand.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-114)",
+      "citation": "p. 1-114",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -3639,16 +3720,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-115",
       "evidence": "",
       "description": "Switches off the measuring area lighting of an O-INSPECT machine.",
       "group": "CMM Access",
       "task": "Lighting",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
+      "citation": "p. 1-115",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual recommends using it in the parameters of a feature.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3659,16 +3742,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-115",
       "evidence": "",
       "description": "Switches on the measuring area lighting of an O-INSPECT machine.",
       "group": "CMM Access",
       "task": "Lighting",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
+      "citation": "p. 1-115",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual recommends using it in the parameters of a feature.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4534,22 +4619,27 @@
       "arguments": [
         {
           "name": "sensors",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The sensor numbers, such as `\"1\"`, `\"1+2\"` or `\"1,3-5\"`. If you leave it out, the sensors selected in the dialog are read."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The average temperature in degrees Celsius."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-116",
       "evidence": "",
-      "description": "Average current temperature of the chosen workpiece sensors, in degrees Celsius.",
+      "description": "Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-116)",
+      "citation": "p. 1-116",
       "status": "Documented",
       "warning": "",
-      "notes": "`sensors` is a text of sensor numbers, such as `\"1+2\"` or `\"1,3-5\"`. Without it, the call uses the sensors chosen in the dialog.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4586,22 +4676,28 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to read. For a bare file name, CALYPSO looks in the measurement plan's folder first."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "List",
+        "text": "A list with one String for each line of the file."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-74",
       "evidence": "",
-      "description": "List made from the lines of a text file.",
+      "description": "Makes a list from the lines of a text file.",
       "group": "File Handling",
       "task": "Read and write text files",
-      "citation": "“PCM functions: File commands” (p. 1-74)",
-      "status": "Documented",
+      "citation": "p. 1-74",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The example on p. 1-74 writes the file name without quotes; those on pp. 1-55 and 1-119 pass it as text.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4612,22 +4708,28 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to load. You can give the name in pieces, which CALYPSO joins into one."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, `9999` if not."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-74",
       "evidence": "",
-      "description": "Reads in a PCM file, whose parameters replace current ones of the same name.",
+      "description": "Loads the parameters in a file, and they replace current ones of the same name.",
       "group": "File Handling",
       "task": "Run or load PCM files",
-      "citation": "“PCM functions: File commands” (p. 1-74)",
-      "status": "Documented",
+      "citation": "p. 1-74",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Several values are joined into one file name. The manual’s examples (p. 1-74) have blanks inside the quoted names, and the second and third have no backslash after `c:`.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -4683,16 +4785,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Reads and applies the workpiece temperature now instead of just before the first feature.",
+      "description": "Reads and applies the workpiece temperature now, instead of just before the first feature is probed.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
+      "citation": "p. 1-117",
       "status": "Documented",
       "warning": "",
-      "notes": "Needs active temperature compensation. The manual allows it only once in a measurement plan.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4725,27 +4829,30 @@
       "arguments": [
         {
           "name": "oldName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to rename. A bare file name means a file in the measurement plan's folder."
         },
         {
           "name": "newName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The new name of the file."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-75",
-      "evidence": "",
+      "evidence": "docs/evidence/functions/renameFile.md",
       "description": "Gives a file a new name.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
-      "citation": "“PCM functions: File commands” (p. 1-75)",
-      "status": "Observed in CALYPSO",
+      "citation": "p. 1-75",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -4885,22 +4992,24 @@
       "arguments": [
         {
           "name": "mode",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"load\"` or `\"measure\"`."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Overrides whether the rotary table axis is loaded or qualified.",
+      "description": "Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
+      "citation": "p. 1-117",
       "status": "Documented",
       "warning": "",
-      "notes": "`mode` is `\"load\"` or `\"measure\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4911,22 +5020,24 @@
       "arguments": [
         {
           "name": "angle",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The offset angle in radians. Write `rad(10)` for 10 degrees."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Sets an offset angle for the rotary table, kept with the measurement plan.",
+      "description": "Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
+      "citation": "p. 1-117",
       "status": "Documented",
       "warning": "",
-      "notes": "`angle` is in radians. The manual describes the call in two ways: here it “moves” the rotary table to a position, but its example (pp. 1-56–1-57) puts the call in the presettings and says that the offset angle is saved in the measurement plan, even after the function is deleted. This page follows the example. The rotary table must be homed before the CNC run (p. 1-57).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4937,22 +5048,28 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to run. A bare file name means a file in the measurement plan's folder."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-75",
-      "evidence": "",
-      "description": "Runs the PCM commands in a text file and returns 0 on success or 9999 on an error.",
+      "returns": {
+        "type": "Number",
+        "text": "`0` after a successful call, `9999` after an error."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-75–1-76",
+      "evidence": "docs/evidence/functions/runPCMFile.md",
+      "description": "Runs the PCM commands in a text file, where you call it.",
       "group": "File Handling",
       "task": "Run or load PCM files",
-      "citation": "“PCM functions: File commands” (p. 1-75)",
+      "citation": "pp. 1-75–1-76",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual first says that a missing file stops the CNC run, then that the result is 9999 when the file does not exist (p. 1-76).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -5007,22 +5124,24 @@
       "arguments": [
         {
           "name": "distance",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The search distance in units of 0.1 mm, so `10` means 1 mm."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Sets how far before the nominal point the probe starts to search.",
+      "description": "Sets how far the probe searches before it reaches the nominal point.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
+      "citation": "p. 1-117",
       "status": "Documented",
       "warning": "",
-      "notes": "`distance` is in units of 0.1 mm: `searchDistance(10.000)` sets 1 mm. The setting lasts until another call replaces it or a reset cancels it.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5033,37 +5152,43 @@
       "arguments": [
         {
           "name": "directory",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The folder the dialog shows, as a path or a name such as `\"results\"`. If blank, the folder of the measurement plan."
         },
         {
           "name": "filter",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which files the dialog offers, such as `\"*.pdf\"`. You can leave it out."
         },
         {
           "name": "title",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The text in the title bar of the dialog. You can leave it out."
         },
         {
           "name": "returnMode",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "What you get back. `0` or blank is the full path, `1` the file name, `2` the folder and `3` a file object."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-76",
+      "returns": {
+        "type": "Any",
+        "text": "The path, file name or folder of the chosen file, as `returnMode` says. With `3` you get an object."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-76–1-77",
       "evidence": "",
-      "description": "Lets the user choose a file in a dialog and returns its path or name.",
+      "description": "Lets the operator choose a file in a dialog and gives you its path or name.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-76)",
-      "status": "Documented",
+      "citation": "pp. 1-76–1-77",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Each parameter can only follow the one before it. `directory` is a path or a symbolic name (p. 1-77); left blank, it is the measurement plan directory. `returnMode` 0 or blank returns the full path, 1 the file name, 2 the directory and 3 a file object, which can be read with `.head`, `.tail` and `.asString`. The manual’s syntax line closes the parenthesis too early, after `directory name`.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -5150,22 +5275,24 @@
       "arguments": [
         {
           "name": "mode",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"manual\"` for manual travel, or `\"cnc\"` for CNC travel."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Switches the CMM between manual and CNC travel.",
+      "description": "Switches the CMM between manual travel and CNC travel.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
+      "citation": "p. 1-117",
       "status": "Documented",
       "warning": "",
-      "notes": "`mode` is `\"manual\"` or `\"cnc\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5350,22 +5477,24 @@
       "arguments": [
         {
           "name": "speed",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The speed in mm/s."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-118",
       "evidence": "",
       "description": "Sets the speed for travel between features.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
+      "citation": "p. 1-118",
       "status": "Documented",
       "warning": "",
-      "notes": "`speed` is in mm/s and cannot exceed the speed set at CNC start.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5402,22 +5531,24 @@
       "arguments": [
         {
           "name": "inertia",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The mass moment of inertia of the rotary table with its load, in kg·m²."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-118",
       "evidence": "",
-      "description": "Gives CALYPSO the mass moment of inertia to use for the rotary table with its load.",
+      "description": "Sets the mass moment of inertia that CALYPSO uses for the loaded rotary table.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
+      "citation": "p. 1-118",
       "status": "Documented",
       "warning": "",
-      "notes": "`inertia` is in kg·m².",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5459,27 +5590,29 @@
       "arguments": [
         {
           "name": "direction",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"fromProbeChange\"` for the way from the transfer point, or `\"toProbeChange\"` for the way to it."
         },
         {
           "name": "path",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a path that is already defined."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-118",
       "evidence": "",
-      "description": "Chooses the travel path to or from the stylus system changer.",
+      "description": "Sets the travel path to or from the transfer point of the stylus system changer.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
+      "citation": "p. 1-118",
       "status": "Documented",
       "warning": "",
-      "notes": "`direction` is `\"fromProbeChange\"` or `\"toProbeChange\"`; `path` is the name of a defined path. If no path has that name, CALYPSO determines the path itself.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5918,22 +6051,24 @@
       "arguments": [
         {
           "name": "temperature",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The temperature in degrees Celsius."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-118",
       "evidence": "",
-      "description": "Replaces the workpiece temperature in use with a given value.",
+      "description": "Replaces the workpiece temperature in use with a value that you give.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
+      "citation": "p. 1-118",
       "status": "Documented",
       "warning": "",
-      "notes": "`temperature` is in °C. The command works only in the measurement plan defaults, with temperature compensation enabled there.",
+      "notes": "",
       "read_more": []
     },
     {
