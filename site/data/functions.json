@@ -161,32 +161,38 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The degrees of the angle."
         },
         {
           "name": "minutes",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The minutes of the angle."
         },
         {
           "name": "seconds",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The seconds of the angle."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle in decimal degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Angle in degrees, minutes, and seconds as decimal degrees.",
+      "evidence": "docs/evidence/functions/angle.md",
+      "description": "Turns an angle in degrees, minutes and seconds into decimal degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Mathematical functions in PCM” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](core-syntax.md#numbers-as-strings) used that form.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -204,20 +210,26 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the arc cosine of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc cosine of a number, in degrees.",
+      "description": "Gives you the arc cosine of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -230,19 +242,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the arc sine of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Arc sine of a number, in degrees.",
+      "evidence": "docs/evidence/functions/arcsin.md",
+      "description": "Gives you the arc sine of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -256,19 +274,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the arc tangent of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Arc tangent of a number, in degrees.",
+      "evidence": "docs/evidence/functions/arctan.md",
+      "description": "Gives you the arc tangent of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -282,24 +306,30 @@
       "arguments": [
         {
           "name": "dividend",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to be divided."
         },
         {
           "name": "divisor",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to divide by."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Arc tangent of the quotient of two numbers, in degrees.",
+      "evidence": "docs/evidence/functions/arctan2.md",
+      "description": "Gives you the arc tangent of one Number divided by another, in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -652,17 +682,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the option can be used, otherwise `false`."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-109",
       "evidence": "",
-      "description": "Whether VAST navigator is usable on this CMM.",
+      "description": "Tells you whether the VAST navigator option can be used.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
+      "citation": "p. 1-109",
       "status": "Documented",
       "warning": "",
-      "notes": "True when the CMM is suitable and has the option. The manual adds simulation mode as an alternative, but does not make clear whether the CMM must be suitable then too.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -691,16 +726,19 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-109",
       "evidence": "",
-      "description": "Stops the CNC run.",
+      "description": "Stops the CNC run without creating printouts.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
-      "status": "Documented",
+      "citation": "p. 1-109",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual says elsewhere (p. 1-25) that no printouts are generated.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -826,20 +864,26 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The cosine of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Cosine of an angle in degrees.",
+      "description": "Gives you the cosine of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -1079,19 +1123,25 @@
       "arguments": [
         {
           "name": "radians",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in radians."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle in decimal degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Angle in radians as decimal degrees.",
+      "evidence": "docs/evidence/functions/deg.md",
+      "description": "Turns an angle in radians into decimal degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Mathematical functions in PCM” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -1238,17 +1288,23 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-109",
+      "returns": {
+        "type": "unknown",
+        "text": "The most recently displayed coordinates, after the operator clicks OK."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-109–1-110",
       "evidence": "",
-      "description": "Opens the Position window and returns the machine coordinates it last showed.",
+      "description": "Opens the Position window and gives you the coordinates it showed last.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
-      "status": "Documented",
+      "citation": "pp. 1-109–1-110",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The user can set coordinates to zero in the window; the values shown after that are relative to the zero position.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2080,15 +2136,21 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The current clearance plane, such as `+Z`."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-110",
       "evidence": "",
-      "description": "Current clearance plane.",
+      "description": "Gives you the current clearance plane.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
-      "status": "Documented",
+      "citation": "p. 1-110",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -2183,17 +2245,23 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "`\"manual\"` or `\"cnc\"`."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-110",
       "evidence": "",
-      "description": "How the CMM travels: manually or under CNC control.",
+      "description": "Tells you how the CMM travels: manually or under CNC control.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
-      "status": "Documented",
+      "citation": "p. 1-110",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The value is `\"manual\"` or `\"cnc\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2349,14 +2417,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The name of the next stylus system required."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-110",
       "evidence": "",
-      "description": "Name of the stylus system needed for the next stylus system change.",
+      "description": "Gives you the name of the next stylus system that a stylus system change needs.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
+      "citation": "p. 1-110",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2497,15 +2570,21 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The current position of the probe in machine coordinates."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-110",
       "evidence": "",
-      "description": "Where the probe is now, in machine coordinates.",
+      "description": "Gives you the position of the probe in machine coordinates.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
-      "status": "Documented",
+      "citation": "p. 1-110",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -2513,32 +2592,40 @@
     {
       "name": "getProbe",
       "calls": [
-        "getProbe([stylus], [plate]).attribute"
+        "getProbe().attribute",
+        "getProbe(stylus).attribute",
+        "getProbe(stylus, plate).attribute"
       ],
       "arguments": [
         {
           "name": "stylus",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the stylus. If you leave the parentheses empty, you get the current stylus."
         },
         {
           "name": "plate",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the plate. If you give only a stylus name, the stylus is looked up in the active stylus system."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-110",
+      "returns": {
+        "type": "Any",
+        "text": "The value of the attribute you name after the dot."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-110–1-111",
       "evidence": "",
-      "description": "One property of a stylus.",
+      "description": "Gives you one property of a stylus, such as its radius or its name.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
-      "status": "Documented",
+      "citation": "pp. 1-110–1-111",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual’s syntax line shows both names as required, but its text lets you omit the current stylus name, and its examples (p. 1-111) call `getProbe()` and `getProbe(\"probe_+Y\")`. No example gives a plate without a stylus.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -3521,19 +3608,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Numbers to compare, with commas between them."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The largest of the values."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Largest of the given values.",
+      "evidence": "docs/evidence/functions/max.md",
+      "description": "Gives you the largest of the Numbers you pass.",
       "group": "Mathematical Functions",
       "task": "Compare values",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3784,19 +3877,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Numbers to compare, with commas between them."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The smallest of the values."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Smallest of the given values.",
+      "evidence": "docs/evidence/functions/min.md",
+      "description": "Gives you the smallest of the Numbers you pass.",
       "group": "Mathematical Functions",
       "task": "Compare values",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -5907,22 +6006,28 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The sine of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Sine of an angle in degrees.",
+      "evidence": "docs/evidence/functions/sin.md",
+      "description": "Gives you the sine of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Observed in CALYPSO",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -6279,20 +6384,26 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The tangent of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Tangent of an angle in degrees.",
+      "description": "Gives you the tangent of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []

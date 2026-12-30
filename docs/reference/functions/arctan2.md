@@ -2,19 +2,38 @@
 name: arctan2
 group: Mathematical Functions
 task: Angles in degrees
-description: "Arc tangent of the quotient of two numbers, in degrees."
+description: Gives you the arc tangent of one Number divided by another, in degrees.
 calls:
   - arctan2(dividend, divisor)
 arguments:
   - name: dividend
+    type: Number
+    text: The Number to be divided.
   - name: divisor
+    type: Number
+    text: The Number to divide by.
+returns:
+  type: Number
+  text: The angle, in degrees.
 labels: [Documented, Observed in CALYPSO]
 manual: p. 1-62
-old_citation: "“Trigonometric Functions” (p. 1-62)"
 ---
 
-## Behavior
+## Example
 
-**Documented:** `arctan2(value1,value2)` returns the arc tangent of the quotient `value1/value2` in degrees. See the CALYPSO 2021 PCM manual, “Trigonometric Functions” (p. 1-62).
+```pcm
+foo = arctan2(1, 1)   // foo is now 45
+bar = arctan2(1, -1)  // bar is now -45
+display(foo)
+display(bar)
+```
 
-**Observed in CALYPSO:** the quotient decides the result and no quadrant fix follows: `arctan2(1,1)` returned `45`, and `arctan2(1,-1)` returned `-45`, not `135` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). Do not assume the two-argument arc tangent convention of a standard math library here. A one-argument call is an error, not a shortcut: `arctan2(1)` raised an internal error and returned the fallback `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+## Notes
+
+- **Observed in CALYPSO:** The call `arctan2(1, -1)` gave `-45`, not 135.
+- `arctan2(-1, 1)` and `arctan2(1, -1)` have the same quotient, so by the manual's definition they give the same angle. The same goes for `arctan2(-1, -1)` and `arctan2(1, 1)`. So the angle can't tell you which Number was negative, or whether both were.
+- **Observed in CALYPSO:** Give both values: `arctan2(1)` gave `9999`.
+- If you need the angle in radians, use [`radArctan2`](/docs/reference/functions/radArctan2.md).
+- **Observed in CALYPSO:** The call `text(arctan2(1, 1))` gave `45.0d`. If people will read the result, use [`formatL`](/docs/reference/functions/formatL.md).
+- **Not verified:** What you get if `divisor` is 0.
+- **Not verified:** Whether `arctan2(1)` also causes an internal error. One came up near it, but the window does not name a line.

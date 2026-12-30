@@ -56,7 +56,7 @@
     </KeyWord>
     <KeyWord name="and" />
     <KeyWord name="angle" func="yes">
-      <Overload retVal="" descr="Angle in degrees, minutes, and seconds as decimal degrees.">
+      <Overload retVal="" descr="Turns an angle in degrees, minutes and seconds into decimal degrees.">
         <Param name="degrees" />
         <Param name="minutes" />
         <Param name="seconds" />
@@ -70,22 +70,22 @@
     <KeyWord name="apexAngle" />
     <KeyWord name="apexAngleHalf" />
     <KeyWord name="arccos" func="yes">
-      <Overload retVal="" descr="Arc cosine of a number, in degrees.">
+      <Overload retVal="" descr="Gives you the arc cosine of a number, as an angle in degrees.">
         <Param name="value" />
       </Overload>
     </KeyWord>
     <KeyWord name="arcsin" func="yes">
-      <Overload retVal="" descr="Arc sine of a number, in degrees.">
+      <Overload retVal="" descr="Gives you the arc sine of a number, as an angle in degrees.">
         <Param name="value" />
       </Overload>
     </KeyWord>
     <KeyWord name="arctan" func="yes">
-      <Overload retVal="" descr="Arc tangent of a number, in degrees.">
+      <Overload retVal="" descr="Gives you the arc tangent of a number, as an angle in degrees.">
         <Param name="value" />
       </Overload>
     </KeyWord>
     <KeyWord name="arctan2" func="yes">
-      <Overload retVal="" descr="Arc tangent of the quotient of two numbers, in degrees.">
+      <Overload retVal="" descr="Gives you the arc tangent of one Number divided by another, in degrees.">
         <Param name="dividend" />
         <Param name="divisor" />
       </Overload>
@@ -162,11 +162,11 @@
       </Overload>
     </KeyWord>
     <KeyWord name="cmmCanUseNavigator" func="yes">
-      <Overload retVal="" descr="Whether VAST navigator is usable on this CMM.">
+      <Overload retVal="" descr="Tells you whether the VAST navigator option can be used.">
       </Overload>
     </KeyWord>
     <KeyWord name="cncBreak" func="yes">
-      <Overload retVal="" descr="Stops the CNC run.">
+      <Overload retVal="" descr="Stops the CNC run without creating printouts.">
       </Overload>
     </KeyWord>
     <KeyWord name="coefficientPart" />
@@ -191,7 +191,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="cos" func="yes">
-      <Overload retVal="" descr="Cosine of an angle in degrees.">
+      <Overload retVal="" descr="Gives you the cosine of an angle in degrees.">
         <Param name="degrees" />
       </Overload>
     </KeyWord>
@@ -240,7 +240,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="deg" func="yes">
-      <Overload retVal="" descr="Angle in radians as decimal degrees.">
+      <Overload retVal="" descr="Turns an angle in radians into decimal degrees.">
         <Param name="radians" />
       </Overload>
     </KeyWord>
@@ -268,7 +268,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="displayPositionCMM" func="yes">
-      <Overload retVal="" descr="Opens the Position window and returns the machine coordinates it last showed.">
+      <Overload retVal="" descr="Opens the Position window and gives you the coordinates it showed last.">
       </Overload>
     </KeyWord>
     <KeyWord name="doubleQuoted" />
@@ -432,7 +432,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getActualSide" func="yes">
-      <Overload retVal="" descr="Current clearance plane.">
+      <Overload retVal="" descr="Gives you the current clearance plane.">
       </Overload>
     </KeyWord>
     <KeyWord name="getCFAttribute" func="yes">
@@ -452,7 +452,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getCNCMode" func="yes">
-      <Overload retVal="" descr="How the CMM travels: manually or under CNC control.">
+      <Overload retVal="" descr="Tells you how the CMM travels: manually or under CNC control.">
       </Overload>
     </KeyWord>
     <KeyWord name="getCamLift" />
@@ -492,7 +492,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getNextStylusSystemName" func="yes">
-      <Overload retVal="" descr="Name of the stylus system needed for the next stylus system change.">
+      <Overload retVal="" descr="Gives you the name of the next stylus system that a stylus system change needs.">
       </Overload>
     </KeyWord>
     <KeyWord name="getNominal" func="yes">
@@ -518,13 +518,18 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getPositionCMM" func="yes">
-      <Overload retVal="" descr="Where the probe is now, in machine coordinates.">
+      <Overload retVal="" descr="Gives you the position of the probe in machine coordinates.">
       </Overload>
     </KeyWord>
     <KeyWord name="getProbe" func="yes">
-      <Overload retVal="" descr="getProbe([stylus], [plate]).attribute&#xA;One property of a stylus.">
-        <Param name="[stylus]" />
-        <Param name="[plate]" />
+      <Overload retVal="" descr="getProbe().attribute&#xA;Gives you one property of a stylus, such as its radius or its name.">
+      </Overload>
+      <Overload retVal="" descr="getProbe(stylus).attribute&#xA;Gives you one property of a stylus, such as its radius or its name.">
+        <Param name="stylus" />
+      </Overload>
+      <Overload retVal="" descr="getProbe(stylus, plate).attribute&#xA;Gives you one property of a stylus, such as its radius or its name.">
+        <Param name="stylus" />
+        <Param name="plate" />
       </Overload>
     </KeyWord>
     <KeyWord name="getProbeRadiusFromActual" func="yes">
@@ -717,7 +722,7 @@
     </KeyWord>
     <KeyWord name="materialDetected" />
     <KeyWord name="max" func="yes">
-      <Overload retVal="" descr="Largest of the given values.">
+      <Overload retVal="" descr="Gives you the largest of the Numbers you pass.">
         <Param name="value" />
         <Param name="..." />
       </Overload>
@@ -774,7 +779,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="min" func="yes">
-      <Overload retVal="" descr="Smallest of the given values.">
+      <Overload retVal="" descr="Gives you the smallest of the Numbers you pass.">
         <Param name="value" />
         <Param name="..." />
       </Overload>
@@ -1170,7 +1175,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="sin" func="yes">
-      <Overload retVal="" descr="Sine of an angle in degrees.">
+      <Overload retVal="" descr="Gives you the sine of an angle in degrees.">
         <Param name="degrees" />
       </Overload>
     </KeyWord>
@@ -1239,7 +1244,7 @@
     </KeyWord>
     <KeyWord name="tail" />
     <KeyWord name="tan" func="yes">
-      <Overload retVal="" descr="Tangent of an angle in degrees.">
+      <Overload retVal="" descr="Gives you the tangent of an angle in degrees.">
         <Param name="degrees" />
       </Overload>
     </KeyWord>

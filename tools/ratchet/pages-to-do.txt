@@ -21,20 +21,9 @@
 # Functions: the list
 
 # Functions: Mathematical Functions
-docs/reference/functions/angle.md
-docs/reference/functions/arccos.md
-docs/reference/functions/arcsin.md
-docs/reference/functions/arctan.md
-docs/reference/functions/arctan2.md
 docs/reference/functions/bitAnd.md
 docs/reference/functions/bitOr.md
 docs/reference/functions/bitXor.md
-docs/reference/functions/cos.md
-docs/reference/functions/deg.md
-docs/reference/functions/max.md
-docs/reference/functions/min.md
-docs/reference/functions/sin.md
-docs/reference/functions/tan.md
 
 # Functions: String Handling
 docs/reference/functions/asc.md
@@ -118,14 +107,6 @@ docs/reference/functions/setRoughnessValue.md
 docs/reference/functions/setRunID.md
 
 # Functions: CMM Access
-docs/reference/functions/cmmCanUseNavigator.md
-docs/reference/functions/cncBreak.md
-docs/reference/functions/displayPositionCMM.md
-docs/reference/functions/getActualSide.md
-docs/reference/functions/getCNCMode.md
-docs/reference/functions/getNextStylusSystemName.md
-docs/reference/functions/getPositionCMM.md
-docs/reference/functions/getProbe.md
 docs/reference/functions/getProbeRadiusFromActual.md
 docs/reference/functions/getRTData.md
 docs/reference/functions/getRTOffset.md
