@@ -110,19 +110,19 @@
       </Overload>
     </KeyWord>
     <KeyWord name="bitAnd" func="yes">
-      <Overload retVal="" descr="Bitwise AND of two integers.">
+      <Overload retVal="" descr="Returns the bitwise AND of two whole numbers.">
         <Param name="number1" />
         <Param name="number2" />
       </Overload>
     </KeyWord>
     <KeyWord name="bitOr" func="yes">
-      <Overload retVal="" descr="Bitwise OR of two integers.">
+      <Overload retVal="" descr="Returns the bitwise OR of two whole numbers.">
         <Param name="number1" />
         <Param name="number2" />
       </Overload>
     </KeyWord>
     <KeyWord name="bitXor" func="yes">
-      <Overload retVal="" descr="Bitwise exclusive OR of two integers.">
+      <Overload retVal="" descr="Returns the bitwise exclusive OR of two whole numbers.">
         <Param name="number1" />
         <Param name="number2" />
       </Overload>
@@ -311,7 +311,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="exportPoints" func="yes">
-      <Overload retVal="" descr="Exports the points of a feature to a file.">
+      <Overload retVal="" descr="Saves the points of a feature to a file.">
         <Param name="feature" />
         <Param name="fileName" />
       </Overload>
@@ -363,7 +363,7 @@
     </KeyWord>
     <KeyWord name="gap" />
     <KeyWord name="generateTableColumn" func="yes">
-      <Overload retVal="" descr="Adds a column to the characteristics table file and fills it with the results of a PCM function.">
+      <Overload retVal="" descr="Adds a column to the characteristics table file and fills it with what a function returns.">
         <Param name="column" />
         <Param name="functionName" />
       </Overload>
@@ -614,7 +614,7 @@
     </KeyWord>
     <KeyWord name="inclinationAngle" />
     <KeyWord name="inquire" func="yes">
-      <Overload retVal="" descr="Asks the user for a number in a dialog.">
+      <Overload retVal="" descr="Asks the operator for a number in a dialog and returns it.">
         <Param name="prompt" />
       </Overload>
     </KeyWord>
@@ -926,7 +926,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="readUserAttributes" func="yes">
-      <Overload retVal="" descr="Reads characteristic attributes from a tab-separated text file.">
+      <Overload retVal="" descr="Reads characteristic attributes from a text file with tabs between the columns.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
@@ -1307,43 +1307,54 @@
       </Overload>
     </KeyWord>
     <KeyWord name="waitForFile" func="yes">
-      <Overload retVal="" descr="Stops the run until a file is available, a waiting time is over or the directory proves missing.">
+      <Overload retVal="" descr="Stops the run until a file is there, a waiting time is over, or the folder proves to be missing.">
         <Param name="fileName" />
-        <Param name="[message]" />
-        <Param name="[showName]" />
-        <Param name="[timeout]" />
-        <Param name="[reportText]" />
-        <Param name="[checkDirectory]" />
+      </Overload>
+      <Overload retVal="" descr="Stops the run until a file is there, a waiting time is over, or the folder proves to be missing.">
+        <Param name="fileName" />
+        <Param name="message" />
+        <Param name="showName" />
+        <Param name="timeout" />
+        <Param name="reportText" />
+        <Param name="checkDirectory" />
       </Overload>
     </KeyWord>
     <KeyWord name="writeActualsToFile" func="yes">
-      <Overload retVal="" descr="Saves filtered actual values to a file and returns whether that worked.">
+      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file and tells you whether that worked.">
         <Param name="[characteristic]" />
-        <Param name="[surfacePoints]" />
+        <Param name="surfacePoints" />
         <Param name="[alignment]" />
+        <Param name="fileName" />
+      </Overload>
+      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file and tells you whether that worked.">
+        <Param name="[characteristic]" />
         <Param name="fileName" />
       </Overload>
     </KeyWord>
     <KeyWord name="writeActualsToVDA" func="yes">
-      <Overload retVal="" descr="Saves filtered actual values to a file in VDA format and returns whether that worked.">
+      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.">
         <Param name="[characteristic]" />
-        <Param name="[surfacePoints]" />
+        <Param name="surfacePoints" />
         <Param name="[alignment]" />
+        <Param name="fileName" />
+      </Overload>
+      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.">
+        <Param name="[characteristic]" />
         <Param name="fileName" />
       </Overload>
     </KeyWord>
     <KeyWord name="writeBliskFinishFile" func="yes">
-      <Overload retVal="" descr="Writes the finish file for BLADE PRO.">
+      <Overload retVal="" descr="Writes the finish file for BLADE PRO, `bliskfinish.xml`.">
         <Param name="bliskName" />
       </Overload>
     </KeyWord>
     <KeyWord name="writeBliskStartFile" func="yes">
-      <Overload retVal="" descr="Writes the start file for BLADE PRO.">
+      <Overload retVal="" descr="Writes the start file for BLADE PRO, `bliskstartup.xml`.">
         <Param name="bliskName" />
       </Overload>
     </KeyWord>
     <KeyWord name="writeCurveDistanceAsPlaneToFile" func="yes">
-      <Overload retVal="" descr="Writes the distances between two curves to a file as the points of a virtual plane.">
+      <Overload retVal="" descr="Writes the distances of a curve distance characteristic to a file, as the points of a virtual plane.">
         <Param name="characteristic" />
         <Param name="axis" />
         <Param name="fileName" />
@@ -1351,7 +1362,7 @@
     </KeyWord>
     <KeyWord name="writeDiffCoordSysToFile" func="yes">
       <Overload retVal="" descr="Writes the difference matrix of two coordinate systems to a file.">
-        <Param name="[name1]" />
+        <Param name="name1" />
         <Param name="[index1]" />
         <Param name="[actual1]" />
         <Param name="name2" />
@@ -1359,15 +1370,21 @@
         <Param name="[actual2]" />
         <Param name="fileName" />
       </Overload>
+      <Overload retVal="" descr="Writes the difference matrix of two coordinate systems to a file.">
+        <Param name="name2" />
+        <Param name="[index2]" />
+        <Param name="[actual2]" />
+        <Param name="fileName" />
+      </Overload>
     </KeyWord>
     <KeyWord name="writePointsCloudToFile" func="yes">
-      <Overload retVal="" descr="Saves a point cloud to a session file.">
+      <Overload retVal="" descr="Saves the points of a point cloud to a session file.">
         <Param name="[pointCloud]" />
         <Param name="fileName" />
       </Overload>
     </KeyWord>
     <KeyWord name="writeUserAttributes" func="yes">
-      <Overload retVal="" descr="Writes characteristic attributes with their values to a tab-separated text file.">
+      <Overload retVal="" descr="Writes characteristic attributes and their values to a text file with tabs between the columns.">
         <Param name="[fileName]" />
         <Param name="[attribute]" />
         <Param name="..." />

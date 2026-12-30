@@ -2,16 +2,31 @@
 name: writeActualsToVDA
 group: File Handling
 task: Export results and points
-description: "Saves filtered actual values to a file in VDA format and returns whether that worked."
+description: Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.
 calls:
-  - writeActualsToVDA([characteristic], [surfacePoints], [alignment], fileName)
+  - writeActualsToVDA([characteristic], surfacePoints, [alignment], fileName)
+  - writeActualsToVDA([characteristic], fileName)
 arguments:
   - name: characteristic
+    type: String
+    text: The name of the characteristic. If you leave it out, the current characteristic is used.
   - name: surfacePoints
+    type: Boolean
+    text: "`true` writes surface points, `false` writes stylus center points. If you leave it out, you get stylus center points."
   - name: alignment
+    type: unknown
+    text: The alignment to use. You can give it only after `surfacePoints`. If you leave it out, the base alignment is used.
   - name: fileName
+    type: String
+    text: The file to write.
+returns:
+  type: Boolean
+  text: "`true` as soon as the file is saved, `false` otherwise."
 labels: [Documented]
-manual: p. 1-79
-old_notes: "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. One of the manual’s short forms (p. 1-79) puts the comma after `characteristic` outside the brackets, unlike its syntax line."
-old_citation: "“PCM functions: File commands” (p. 1-79)"
+manual: pp. 1-79–1-80
 ---
+
+## Notes
+
+- **Not verified:** Which folder a bare file name goes to. The manual's examples give a full path.
+- **Not verified:** What happens if a file with that name already exists.

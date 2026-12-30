@@ -356,27 +356,33 @@
       "arguments": [
         {
           "name": "number1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first whole number."
         },
         {
           "name": "number2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second whole number."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise AND of the two."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-63",
-      "evidence": "",
-      "description": "Bitwise AND of two integers.",
+      "evidence": "docs/evidence/functions/bitAnd.md",
+      "description": "Returns the bitwise AND of two whole numbers.",
       "group": "Mathematical Functions",
       "task": "Bits",
-      "citation": "“Bit operations” (p. 1-63)",
+      "citation": "p. 1-63",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -387,27 +393,33 @@
       "arguments": [
         {
           "name": "number1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first whole number."
         },
         {
           "name": "number2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second whole number."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise OR of the two."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-63",
-      "evidence": "",
-      "description": "Bitwise OR of two integers.",
+      "evidence": "docs/evidence/functions/bitOr.md",
+      "description": "Returns the bitwise OR of two whole numbers.",
       "group": "Mathematical Functions",
       "task": "Bits",
-      "citation": "“Bit operations” (p. 1-63)",
+      "citation": "p. 1-63",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual has it under “Bit operations” (p. 1-63), and its example spells it “bitOR”. The build lists it among its internal functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -418,27 +430,33 @@
       "arguments": [
         {
           "name": "number1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first whole number."
         },
         {
           "name": "number2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second whole number."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise exclusive OR of the two."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-63",
-      "evidence": "",
-      "description": "Bitwise exclusive OR of two integers.",
+      "evidence": "docs/evidence/functions/bitXor.md",
+      "description": "Returns the bitwise exclusive OR of two whole numbers.",
       "group": "Mathematical Functions",
       "task": "Bits",
-      "citation": "“Bit operations” (p. 1-63)",
+      "citation": "p. 1-63",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1393,27 +1411,29 @@
       "arguments": [
         {
           "name": "feature",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write, with a full path or a path that starts at the measurement plan's folder."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-72",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-72–1-73",
       "evidence": "",
-      "description": "Exports the points of a feature to a file.",
+      "description": "Saves the points of a feature to a file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-72)",
+      "citation": "pp. 1-72–1-73",
       "status": "Documented",
       "warning": "",
-      "notes": "The feature’s own export settings decide the format and content.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1599,27 +1619,29 @@
       "arguments": [
         {
           "name": "column",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The ID of the new column."
         },
         {
           "name": "functionName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the function whose return value goes into the column."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-73",
       "evidence": "",
-      "description": "Adds a column to the characteristics table file and fills it with the results of a PCM function.",
+      "description": "Adds a column to the characteristics table file and fills it with what a function returns.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-73)",
+      "citation": "p. 1-73",
       "status": "Documented",
       "warning": "",
-      "notes": "The syntax line (p. 1-73) shows no quotes; the examples pass both values as text (p. 1-55).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2919,22 +2941,27 @@
       "arguments": [
         {
           "name": "prompt",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The text of the dialog."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The number that the operator enters."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-67",
       "evidence": "",
-      "description": "Asks the user for a number in a dialog.",
+      "description": "Asks the operator for a number in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-67)",
+      "citation": "p. 1-67",
       "status": "Documented",
       "warning": "",
-      "notes": "Kept only for compatibility; the manual describes it as the same as `inquireNumber`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4303,22 +4330,24 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file that holds the data set."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-73",
       "evidence": "",
       "description": "Loads a CT data set.",
       "group": "File Handling",
       "task": "CT and blade data",
-      "citation": "“PCM functions: File commands” (p. 1-73)",
+      "citation": "p. 1-73",
       "status": "Documented",
       "warning": "",
-      "notes": "Needs the Metrotomography option.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4400,19 +4429,21 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to read."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-75",
       "evidence": "",
-      "description": "Reads characteristic attributes from a tab-separated text file.",
+      "description": "Reads characteristic attributes from a text file with tabs between the columns.",
       "group": "File Handling",
       "task": "Characteristic attributes",
-      "citation": "“PCM functions: File commands” (p. 1-75)",
+      "citation": "p. 1-75",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4687,27 +4718,29 @@
       "arguments": [
         {
           "name": "viewName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the CAD view."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-76",
       "evidence": "",
       "description": "Saves a stored CAD view as a JPEG file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-76)",
+      "citation": "p. 1-76",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s text says the file takes the view’s name, but its syntax line has a separate file name (p. 1-76).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6339,134 +6372,152 @@
     {
       "name": "waitForFile",
       "calls": [
-        "waitForFile(fileName, [message], [showName], [timeout], [reportText], [checkDirectory])"
+        "waitForFile(fileName)",
+        "waitForFile(fileName, message, showName, timeout, reportText, checkDirectory)"
       ],
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to wait for, with a full or a relative path."
         },
         {
           "name": "message",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The text on the screen while the run waits."
         },
         {
           "name": "showName",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "`1` shows the file name, `0` does not."
         },
         {
           "name": "timeout",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The longest time to wait, in seconds."
         },
         {
           "name": "reportText",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The message in the report when the waiting time is over."
         },
         {
           "name": "checkDirectory",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "`1` checks that the folder exists, `0` does not."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-77",
+      "returns": {
+        "type": "Number",
+        "text": "`0` if the file is there, `1` if the waiting time is over, `2` if the folder does not exist."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-77–1-78",
       "evidence": "",
-      "description": "Stops the run until a file is available, a waiting time is over or the directory proves missing.",
+      "description": "Stops the run until a file is there, a waiting time is over, or the folder proves to be missing.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "“PCM functions: File commands” (p. 1-77)",
+      "citation": "pp. 1-77–1-78",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual brackets the last five parameters together, as one optional group (p. 1-78). `showName` and `checkDirectory` are 0 for no and 1 for yes; `timeout` is in seconds. Returns 0 when the file is available, 1 when the time is over and 2 when the directory does not exist.",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "writeActualsToFile",
       "calls": [
-        "writeActualsToFile([characteristic], [surfacePoints], [alignment], fileName)"
+        "writeActualsToFile([characteristic], surfacePoints, [alignment], fileName)",
+        "writeActualsToFile([characteristic], fileName)"
       ],
       "arguments": [
         {
           "name": "characteristic",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. If you leave it out, the current characteristic is used."
         },
         {
           "name": "surfacePoints",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` writes surface points, `false` writes stylus center points. If you leave it out, you get stylus center points."
         },
         {
           "name": "alignment",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The alignment to use. You can give it only after `surfacePoints`. If you leave it out, the base alignment is used."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-78",
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` as soon as the file is saved, `false` otherwise."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-78–1-79",
       "evidence": "",
-      "description": "Saves filtered actual values to a file and returns whether that worked.",
+      "description": "Saves the filtered actual values of a characteristic to a file and tells you whether that worked.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-78)",
+      "citation": "pp. 1-78–1-79",
       "status": "Documented",
       "warning": "",
-      "notes": "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. A Curve Form characteristic takes only `characteristic` and `fileName`, and always gives surface points (p. 1-79).",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "writeActualsToVDA",
       "calls": [
-        "writeActualsToVDA([characteristic], [surfacePoints], [alignment], fileName)"
+        "writeActualsToVDA([characteristic], surfacePoints, [alignment], fileName)",
+        "writeActualsToVDA([characteristic], fileName)"
       ],
       "arguments": [
         {
           "name": "characteristic",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. If you leave it out, the current characteristic is used."
         },
         {
           "name": "surfacePoints",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` writes surface points, `false` writes stylus center points. If you leave it out, you get stylus center points."
         },
         {
           "name": "alignment",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The alignment to use. You can give it only after `surfacePoints`. If you leave it out, the base alignment is used."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-79",
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` as soon as the file is saved, `false` otherwise."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-79–1-80",
       "evidence": "",
-      "description": "Saves filtered actual values to a file in VDA format and returns whether that worked.",
+      "description": "Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-79)",
+      "citation": "pp. 1-79–1-80",
       "status": "Documented",
       "warning": "",
-      "notes": "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. One of the manual’s short forms (p. 1-79) puts the comma after `characteristic` outside the brackets, unlike its syntax line.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6477,22 +6528,24 @@
       "arguments": [
         {
           "name": "bliskName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Any name for the blisk. Use the same one in `writeBliskStartFile`."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-80",
       "evidence": "",
-      "description": "Writes the finish file for BLADE PRO.",
+      "description": "Writes the finish file for BLADE PRO, `bliskfinish.xml`.",
       "group": "File Handling",
       "task": "CT and blade data",
-      "citation": "“PCM functions: File commands” (p. 1-80)",
+      "citation": "p. 1-80",
       "status": "Documented",
       "warning": "",
-      "notes": "The file is `bliskfinish.xml`. Use the same `bliskName` as in `writeBliskStartFile`. For a Turbine Blade element in a loop, call it in the postsettings.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6503,22 +6556,24 @@
       "arguments": [
         {
           "name": "bliskName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Any name for the blisk. Use the same one in `writeBliskFinishFile`."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-80",
       "evidence": "",
-      "description": "Writes the start file for BLADE PRO.",
+      "description": "Writes the start file for BLADE PRO, `bliskstartup.xml`.",
       "group": "File Handling",
       "task": "CT and blade data",
-      "citation": "“PCM functions: File commands” (p. 1-80)",
+      "citation": "p. 1-80",
       "status": "Documented",
       "warning": "",
-      "notes": "The file is `bliskstartup.xml`. Use the same `bliskName` as in `writeBliskFinishFile`. For a Turbine Blade element in a loop, call it in the presettings.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6529,88 +6584,93 @@
       "arguments": [
         {
           "name": "characteristic",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve distance characteristic."
         },
         {
           "name": "axis",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The axis that gets the distances: `1` for X, `2` for Y, `3` for Z."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-80",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-80–1-81",
       "evidence": "",
-      "description": "Writes the distances between two curves to a file as the points of a virtual plane.",
+      "description": "Writes the distances of a curve distance characteristic to a file, as the points of a virtual plane.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-80)",
+      "citation": "pp. 1-80–1-81",
       "status": "Documented",
       "warning": "",
-      "notes": "`axis` is 1, 2 or 3 for X, Y or Z.",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "writeDiffCoordSysToFile",
       "calls": [
-        "writeDiffCoordSysToFile([name1], [index1], [actual1], name2, [index2], [actual2], fileName)"
+        "writeDiffCoordSysToFile(name1, [index1], [actual1], name2, [index2], [actual2], fileName)",
+        "writeDiffCoordSysToFile(name2, [index2], [actual2], fileName)"
       ],
       "arguments": [
         {
           "name": "name1",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the first coordinate system. If you leave it out, the base alignment is used."
         },
         {
           "name": "index1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the first coordinate system. You can give it only with `name1`. If you leave it out, the current loop index is used."
         },
         {
           "name": "actual1",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` for the actual system, `false` for the nominal one. You can give it only with `name1`. If you leave it out, it is `true`."
         },
         {
           "name": "name2",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the second coordinate system."
         },
         {
           "name": "index2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the second coordinate system. If you leave it out, the current loop index is used."
         },
         {
           "name": "actual2",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` for the actual system, `false` for the nominal one. If you leave it out, it is `true`."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write. A relative path starts at the measurement plan's folder for actual values."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-81",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-81–1-82",
       "evidence": "",
       "description": "Writes the difference matrix of two coordinate systems to a file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-81)",
+      "citation": "pp. 1-81–1-82",
       "status": "Documented",
       "warning": "",
-      "notes": "`index1` and `actual1` can only follow `name1`; without `name1`, the base alignment is used. An index is the loop index, by default the current one. `actual1` and `actual2` are `true` (the default) for the actual system and `false` for the nominal one. The manual’s table prints `actual1` as `Actual` (p. 1-82).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6621,27 +6681,29 @@
       "arguments": [
         {
           "name": "pointCloud",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a point set or a graphic point set. If you leave it out, the current feature is used."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-82",
       "evidence": "",
-      "description": "Saves a point cloud to a session file.",
+      "description": "Saves the points of a point cloud to a session file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "“PCM functions: File commands” (p. 1-82)",
+      "citation": "p. 1-82",
       "status": "Documented",
       "warning": "",
-      "notes": "Without `pointCloud`, the current feature is used, which only makes sense in the postsettings of a point cloud.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6652,27 +6714,29 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write. With no arguments at all, you get `userattributes.txt` in the measurement plan's folder."
         },
         {
           "name": "attribute",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of an attribute to write. With no arguments at all, you get all of them."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-82",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-82–1-83",
       "evidence": "",
-      "description": "Writes characteristic attributes with their values to a tab-separated text file.",
+      "description": "Writes characteristic attributes and their values to a text file with tabs between the columns.",
       "group": "File Handling",
       "task": "Characteristic attributes",
-      "citation": "“PCM functions: File commands” (p. 1-82)",
+      "citation": "pp. 1-82–1-83",
       "status": "Documented",
       "warning": "",
-      "notes": "With no parameters, it writes all attributes to `userattributes.txt` in the measurement plan directory. The manual describes `attribute` only after a `fileName`, although its syntax line brackets the two separately (p. 1-82).",
+      "notes": "",
       "read_more": []
     },
     {
