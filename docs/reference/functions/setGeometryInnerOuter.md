@@ -2,13 +2,18 @@
 name: setGeometryInnerOuter
 group: Measurement Functions
 task: Change how a feature is measured or evaluated
-description: "Defines a feature as an inner or outer element."
+description: Makes the current feature an inner or an outer element.
 calls:
-  - setGeometryInnerOuter(featureId)
+  - setGeometryInnerOuter(innerOrOuter)
 arguments:
-  - name: featureId
+  - name: innerOrOuter
+    type: String
+    text: "`\"INNER\"` for an inner element or `\"OUTER\"` for an outer one. The manual calls this value the feature ID, but it is not the name of a feature."
 labels: [Documented]
 manual: p. 1-104
-old_notes: "`featureId` is the text `INNER` or `OUTER`, not the name of a feature. The call acts only on the feature whose input parameters contain it."
-old_citation: "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)"
 ---
+
+## Notes
+
+- The call acts only on the feature whose [pre settings](/docs/reference/where-code-goes.md#pre-settings-and-post-settings) contain it.
+- To choose at run time, pass a parameter that holds `"INNER"` or `"OUTER"`.

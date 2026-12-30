@@ -47,24 +47,6 @@ docs/reference/functions/writePointsCloudToFile.md
 docs/reference/functions/writeUserAttributes.md
 
 # Functions: Measurement Functions
-docs/reference/functions/defineRecheckPartNumber.md
-docs/reference/functions/differenceSystem.md
-docs/reference/functions/getCFAttribute.md
-docs/reference/functions/getCFGroupname.md
-docs/reference/functions/getCFGroupname2.md
-docs/reference/functions/getCornerPointFromCAD.md
-docs/reference/functions/getFunctionObjectName.md
-docs/reference/functions/getRecheckMode.md
-docs/reference/functions/measuringForce.md
-docs/reference/functions/outputMultiQdas.md
-docs/reference/functions/setCFAttribute.md
-docs/reference/functions/setElementStrategy.md
-docs/reference/functions/setFilter.md
-docs/reference/functions/setGeometryInnerOuter.md
-docs/reference/functions/setInspectionStrategy.md
-docs/reference/functions/setMissingBore.md
-docs/reference/functions/setOutlier.md
-docs/reference/functions/setRoughnessValue.md
 
 # Functions: CMM Access
 
