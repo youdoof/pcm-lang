@@ -711,7 +711,7 @@
     <KeyWord name="lowTolAtMaxDev" />
     <KeyWord name="lowTolAtMinDev" />
     <KeyWord name="lowerableRT" func="yes">
-      <Overload retVal="" descr="Raises or lowers a lowerable rotary table, or tells you which of the two it is.">
+      <Overload retVal="" descr="Raises or lowers a lowerable rotary table, or tells you whether it is up or down.">
         <Param name="action" />
       </Overload>
     </KeyWord>

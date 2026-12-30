@@ -3406,7 +3406,7 @@
       ],
       "manual": "pp. 1-114–1-115",
       "evidence": "",
-      "description": "Raises or lowers a lowerable rotary table, or tells you which of the two it is.",
+      "description": "Raises or lowers a lowerable rotary table, or tells you whether it is up or down.",
       "group": "CMM Access",
       "task": "Rotary table",
       "citation": "pp. 1-114–1-115",
@@ -5488,7 +5488,7 @@
         {
           "name": "reset",
           "type": "Number",
-          "text": "`1` resets all part numbers, and `0` does not. Do not use `1`, because it can delete a results folder."
+          "text": "`0` leaves the part numbers alone. `1` resets all of them: do not use it, as the warning says."
         },
         {
           "name": "maximum",

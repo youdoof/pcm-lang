@@ -2,7 +2,7 @@
 name: lowerableRT
 group: CMM Access
 task: Rotary table
-description: Raises or lowers a lowerable rotary table, or tells you which of the two it is.
+description: Raises or lowers a lowerable rotary table, or tells you whether it is up or down.
 calls:
   - lowerableRT(action)
 arguments:

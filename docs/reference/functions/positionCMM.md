@@ -35,8 +35,8 @@ warning: This moves the machine. It ignores clearance planes, and it does not kn
 ```pcm
 display(getPositionCMM())  // where the probe is now
 
-// The next line moves the machine to X 400, Y -150, Z -250,
-// in Z first, then in Y, then in X.
+// The next line moves the machine to X 400, Y -150, Z -250
+// (in mm), in Z first, then in Y, then in X.
 // Uncomment the line below only if you know what you are doing.
 // positionCMM(400, -150, -250)
 
@@ -49,7 +49,8 @@ display(getPositionCMM())  // where the probe is now
 ## Notes
 
 - Name all three axes or none.
-- **Known from use:** The position is where the tip of the active stylus goes.
+- **Known from use:** The position is where the tip of the active stylus goes. The manual says only "the probe".
 - **Known from use:** The numbers are millimeters, even if the measurement plan uses inches.
+- **Not verified:** Whether the machine finishes one axis before it starts the next. The manual gives the order of the axes, but it also says that the probe moves directly to the position.
 - **Not verified:** Whether the numbers from [`getPositionCMM`](/docs/reference/functions/getPositionCMM.md) can go back into `positionCMM` as they are. In a plan that uses inches they may be inches, and they may belong to a point other than the stylus tip.
 - **Not verified:** What the machine does if you name only one or two axes.

@@ -11,7 +11,7 @@ arguments:
     text: "`1` turns repeat measurements on, and `0` turns them off."
   - name: reset
     type: Number
-    text: "`1` resets all part numbers, and `0` does not. Do not use `1`, because it can delete a results folder."
+    text: "`0` leaves the part numbers alone. `1` resets all of them: do not use it, as the warning says."
   - name: maximum
     type: Number
     text: The largest number of repeat measurements. `0` means no limit.

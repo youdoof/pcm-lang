@@ -38,5 +38,7 @@ warning: This moves the machine. Check that the path is clear. Run at a low spee
 
 ## Notes
 
-- To move by a distance from where the probe is now, use [`stepRS`](/docs/reference/functions/stepRS.md). To give machine coordinates, use [`positionCMM`](/docs/reference/functions/positionCMM.md).
+- Name the alignment and the stylus together, or neither.
+- To move by a distance from where the probe is now, use [`stepRS`](/docs/reference/functions/stepRS.md). To give machine coordinates, use [`positionCMM`](/docs/reference/functions/positionCMM.md), which ignores the clearance planes.
 - **Not verified:** How to write the alignment and the stylus, such as a name in quotes. The manual shows no example of either.
+- **Not verified:** Which stylus goes to the position if you name none, and which unit `x`, `y` and `z` are in. The manual does not say.
