@@ -97,7 +97,7 @@ On a page that is not on the list:
 
 The facts about functions stand in three places in `docs/reference/`:
 
-- **`functions/<name>.md`** holds everything about one function: the facts in a YAML block, and an example and its behavior below. Every function that the manual documents has such a file, and so do some undocumented ones.
+- **`functions/<name>.md`** holds everything about one function: the facts in a YAML block, and an example, a common mistake and notes below. Every function that the manual documents has such a file, and so do some undocumented ones.
 - **`other-names.md`** holds a row for every other name that CALYPSO recognizes: the other undocumented functions, DMIS names, `and`, `or` and `not`, and block names such as `for_next`. The top of the page explains the columns.
 - **`function-groups.md`** holds the groups, in the order in which the docs site lists them. The text about all groups stands above them. The docs site shows it from the comment there on. Each heading is a group, with one sentence about it below and then its tasks in order, one on each line that starts with `- `. So its text cannot hold such a list, and nothing may stand below the tasks. Each task needs a function that names it. The page names no function.
 
@@ -164,7 +164,15 @@ Quotes never hurt around a value that is text. Inside them, write `\"` for a dou
 
 ### Below the block
 
-The text below the block has no title. It holds `## Example`, `## Behavior`, both in that order, or nothing. The docs site shows it on the function's page. The example of a function that needs a warning must not call that function: write `//` in front of the call.
+The text below the block has no title. It holds these parts in this order, and leaves out what it does not need:
+
+- `## Example`: a script, with each result beside it as a comment.
+- `## Common mistake`: the wrong way and the right way in one script, then one line that says why.
+- `## Notes`: bullets. Those that start with `**Not verified:**` come last.
+
+On a wide window the docs site shows the first two beside the card, and the notes below it. The card holds what the block says: the call forms, the arguments, the return value under a double line, and a last row with the labels, the manual page and a link to the evidence file, `docs/evidence/functions/<name>.md`, if there is one. The type `unknown` shows as "Not known". A `warning` stands in a box below the card and gives it a red border.
+
+The example of a function that needs a warning must not call that function: write `//` in front of the call.
 
 Links here are relative to `docs/reference/functions/`. Links in the block, in `function-groups.md` and in `other-names.md` are relative to `docs/reference/`.
 
@@ -175,12 +183,11 @@ The facts came from a table that did not have all of these fields, so most files
 - an undocumented function with only `name`, `group` and `task`. The docs site shows it as Not tested. As soon as the file says more, it needs `description`, `calls` and `labels`
 - a missing `warning` or `type`, and an argument without a `text`
 - `Observed in CALYPSO` without an evidence file, `docs/evidence/functions/<name>.md`
-- `old_notes`, the notes from the table. The docs site shows them as the function's notes. Correct a mistake there, but put new behavior under `## Behavior`
-- `old_citation`, the section title and pages from the table. The docs site shows it as the citation. Its pages must be those of `manual`, so change both
+- `old_notes`, the notes from the table. The docs site shows them under Notes. The file can't have `## Notes` too
+- `old_citation`, the section title and pages from the table. The docs site shows only the pages, from `manual`. Its pages must be those of `manual`, so change both
+- `## Behavior`, the old text about the function, between `## Common mistake` and `## Notes`
 
-It also still refuses two parts that the format will have below the block, `## Common mistake` and `## Notes`.
-
-Give a new file neither `old_notes` nor `old_citation`. The docs site lists each function under its `task`, and marks one with a `warning` there. Neither its function pages nor the editors show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet.
+Give a new file neither `old_notes` nor `old_citation`. The docs site lists each function under its `task`, and marks one with a `warning` there. The editors do not show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet.
 
 ## Add a page
 

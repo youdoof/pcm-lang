@@ -77,7 +77,7 @@ function checkStatus(box, means, name) {
   );
 }
 
-test("the badge of a function says what its status covers, on its page and in the list", () => {
+test("the badge of a function says what its status covers, in the list and on a page that is not rewritten", () => {
   const list = readPage("reference/functions/");
   assert.ok(list.getElementById("evidence-statuses"));
   const listed = new Map(
@@ -94,8 +94,19 @@ test("the badge of a function says what its status covers, on its page and in th
   for (const row of vocabularyRows()) {
     const inList = listed.get(row.Name).querySelector("td:last-child .badge-box");
     if (hasOwnPage(row)) {
-      const onPage = readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelector(".evidence .badge-box");
-      for (const box of [inList, onPage]) {
+      const onPage = [
+        ...readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelectorAll(".evidence .badge-box"),
+      ];
+      if (row.coversCard) {
+        assert.deepEqual(
+          onPage.map((box) => box.querySelector(".badge").getAttribute("aria-description")),
+          row.labels.map((label) => explanations[label]),
+          row.Name,
+        );
+      } else {
+        assert.equal(onPage.length, 1, row.Name);
+      }
+      for (const box of row.coversCard ? [inList] : [inList, ...onPage]) {
         if (status(row)) {
           checkStatus(box, status(row), row.Name);
         } else {

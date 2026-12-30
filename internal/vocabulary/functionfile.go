@@ -36,6 +36,7 @@ type FunctionFile struct {
 	Warning     Field  // may be missing
 	OldNotes    Field  // may be missing; the notes of the function's row in the old table
 	OldCitation Field  // may be missing; the row's citation: the manual's section and the pages of Manual
+	Evidence    string // the path of its evidence file in the docs folder, if there is one; ReadFunctionSet sets it
 	Body        string // everything below the block, unchanged, line ends included
 	BodyLine    int    // the line of the file on which Body starts
 }
