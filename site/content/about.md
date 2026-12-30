@@ -4,6 +4,8 @@ The PCM Language Reference describes Parameter Coded Measurement (PCM), the scri
 
 ## Not a ZEISS product
 
+This is not an official ZEISS product.
+
 This is an independent project. It is not made, endorsed or supported by ZEISS. ZEISS and CALYPSO are trademarks of their respective owners.
 
 ## Evidence labels
