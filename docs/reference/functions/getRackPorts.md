@@ -18,13 +18,12 @@ labels: [Known from use]
 ```pcm
 // the stylus systems of all rack places, sorted
 foo = getRackPorts().values.asSet.asList.sort
-foo.removeFirst  // takes off the first item, here the empty entry
+foo.removeFirst  // takes off the first item
 display(foo)
 ```
 
 ## Notes
 
 - `.values` gives you the stylus systems without the rack places.
-- Keep `foo.removeFirst` on a line of its own, as in the example.
-- [`removeFirst`](/docs/reference/attributes.md#lists) takes off the first item, whatever it is.
-- **Not verified:** What the first item is if no rack place is empty. You might lose a stylus system from your list.
+- [`.removeFirst`](/docs/reference/attributes.md#lists) takes off the first item. Keep it on a line of its own, as in the example.
+- **Not verified:** Whether the first item is always the `""` of an empty place. If it is not, you lose a stylus system from your list.

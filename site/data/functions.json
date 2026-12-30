@@ -548,7 +548,7 @@
       ],
       "manual": "",
       "evidence": "",
-      "description": "Makes another stylus tip the active one, chosen by its number.",
+      "description": "Changes the active stylus tip to the one with the number you give.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
@@ -4824,7 +4824,7 @@
       ],
       "manual": "",
       "evidence": "",
-      "description": "Turns the rotary table. You give the angle in radians.",
+      "description": "Turns the rotary table, with the angle in radians.",
       "group": "Undocumented functions",
       "task": "Rotary table",
       "citation": "",
@@ -5484,18 +5484,31 @@
     },
     {
       "name": "setNewGeoStatToActualProbe",
-      "calls": [],
-      "arguments": [],
+      "calls": [
+        "setNewGeoStatToActualProbe(notKnown)"
+      ],
+      "arguments": [
+        {
+          "name": "notKnown",
+          "type": "unknown",
+          "text": "This only holds the place. Which values the function takes, and in what order, is not known."
+        }
+      ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The offsets."
+      },
+      "labels": [
+        "Known from use"
+      ],
       "manual": "",
       "evidence": "",
-      "description": "",
+      "description": "Overwrites the offsets and the direction of the active stylus for good.",
       "group": "Undocumented functions",
       "task": "Styli",
       "citation": "",
-      "status": "Neither label",
+      "status": "Known from use",
       "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses.",
       "notes": "",
       "read_more": []

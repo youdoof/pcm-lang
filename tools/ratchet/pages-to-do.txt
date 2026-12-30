@@ -189,6 +189,5 @@ docs/reference/functions/executeCode.md
 docs/reference/functions/executeWS.md
 docs/reference/functions/setCoordSysVisible.md
 docs/reference/functions/setFit.md
-docs/reference/functions/setNewGeoStatToActualProbe.md
 docs/reference/functions/unzipFile.md
 docs/reference/functions/zipDir.md

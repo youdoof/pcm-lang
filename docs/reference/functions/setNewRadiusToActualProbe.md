@@ -32,5 +32,5 @@ display(getProbe().radius)
 - CALYPSO logs the change.
 - **Known from use:** In a plan that runs automatically, the post settings of a feature are a good place for this call. The stylus that measured the feature is then the active one.
 - **Known from use:** [`changeStylusNo`](/docs/reference/functions/changeStylusNo.md) is another way to make a stylus the active one.
-- **Known from use:** [`setNewGeoStatToActualProbe`](/docs/reference/functions/setNewGeoStatToActualProbe.md) overwrites the offsets and the direction of the active stylus in the same way.
+- **Known from use:** [`setNewGeoStatToActualProbe`](/docs/reference/functions/setNewGeoStatToActualProbe.md) overwrites the offsets and the direction of the active stylus.
 - **Not verified:** These may expect millimeters even in an inch plan.

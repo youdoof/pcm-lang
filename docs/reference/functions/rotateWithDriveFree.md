@@ -2,7 +2,7 @@
 name: rotateWithDriveFree
 group: Undocumented functions
 task: Rotary table
-description: Turns the rotary table. You give the angle in radians.
+description: Turns the rotary table, with the angle in radians.
 calls:
   - rotateWithDriveFree(angle)
 arguments:
