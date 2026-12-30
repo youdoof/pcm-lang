@@ -2607,32 +2607,37 @@
       "arguments": [
         {
           "name": "feature",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature."
         },
         {
           "name": "pointIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which measuring point of the feature. It is 1 if you leave it out."
         },
         {
           "name": "featureIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which feature of a pattern. You can give it only after `pointIndex`."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-111",
+      "returns": {
+        "type": "Number",
+        "text": "The stylus radius in mm."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-111–1-112",
       "evidence": "",
-      "description": "Radius in mm of the stylus that measured a point of a feature.",
+      "description": "Gives you the current stylus radius, in mm, for a measured point of a feature.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-111)",
+      "citation": "pp. 1-111–1-112",
       "status": "Documented",
       "warning": "",
-      "notes": "`featureIndex` can only follow `pointIndex`. `pointIndex` is 1 by default; `featureIndex` selects a feature of a pattern.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2670,22 +2675,27 @@
       "arguments": [
         {
           "name": "property",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the property, such as `\"rtId\"`. The names are listed under Notes."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the property you ask for."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-112",
       "evidence": "",
-      "description": "One property of the rotary table.",
+      "description": "Gives you one property of the rotary table.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-112)",
+      "citation": "p. 1-112",
       "status": "Documented",
       "warning": "",
-      "notes": "`property` is a text such as `\"rtId\"`. The manual’s text says that the function returns data to the rotary table, but its table lists values read from it.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2695,14 +2705,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The difference between the relative position in the plan and the absolute position of the machine."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-113",
       "evidence": "",
-      "description": "Difference between the rotary table positions in the measurement plan and in machine coordinates.",
+      "description": "Gives you the offset between the rotary table position in the measurement plan and in machine coordinates.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
+      "citation": "p. 1-113",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2715,17 +2730,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The last position of the rotary table."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-113",
       "evidence": "",
-      "description": "Last position of the rotary table, as a relative value.",
+      "description": "Gives you the last position of the rotary table, as a relative value.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
+      "citation": "p. 1-113",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual relates the value to features in the measurement plan and says that it can be set, but gives no way to set it here. It differs from the machine position, `getRTPositionCMM`, by the offset that `getRTOffset` returns (p. 1-113).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2735,17 +2755,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The position of the rotary table in machine coordinates."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-113",
       "evidence": "",
-      "description": "Where the rotary table is, in the absolute coordinates of the machine.",
+      "description": "Gives you the position of the rotary table in absolute machine coordinates.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
+      "citation": "p. 1-113",
       "status": "Documented",
       "warning": "",
-      "notes": "Read-only, unlike the value of `getRTPosition`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2755,14 +2780,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The active rack assignment."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-112",
       "evidence": "",
-      "description": "Active rack assignment.",
+      "description": "Gives you the active rack assignment.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-112)",
+      "citation": "p. 1-112",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2919,22 +2949,27 @@
       "arguments": [
         {
           "name": "state",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the state, such as `\"simulation\"`. The names are listed under Notes."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the CMM is in that state."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-113",
       "evidence": "",
-      "description": "Whether the CMM is in a given run state.",
+      "description": "Tells you whether the CMM is in a given run state.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
+      "citation": "p. 1-113",
       "status": "Documented",
       "warning": "",
-      "notes": "`state` is a text such as `\"simulation\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2970,17 +3005,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-113",
+      "returns": {
+        "type": "unknown",
+        "text": "The value of the attribute you name after the dot. `temperatureCorrection` gives a Boolean."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-113–1-114",
       "evidence": "",
-      "description": "One property of the temperature correction.",
+      "description": "Gives you one property of the temperature correction.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
+      "citation": "pp. 1-113–1-114",
       "status": "Documented",
       "warning": "",
-      "notes": "Four of the table temperatures exist only on certain machines with a thermal bending correction option (p. 1-114).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -3319,14 +3359,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the stylus system is changed by hand, otherwise `false`."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-114",
       "evidence": "",
-      "description": "Whether the stylus system is changed manually.",
+      "description": "Tells you whether the stylus system is changed by hand.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-114)",
+      "citation": "p. 1-114",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -3636,16 +3681,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-115",
       "evidence": "",
       "description": "Switches off the measuring area lighting of an O-INSPECT machine.",
       "group": "CMM Access",
       "task": "Lighting",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
+      "citation": "p. 1-115",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual recommends using it in the parameters of a feature.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3656,16 +3703,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-115",
       "evidence": "",
       "description": "Switches on the measuring area lighting of an O-INSPECT machine.",
       "group": "CMM Access",
       "task": "Lighting",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
+      "citation": "p. 1-115",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual recommends using it in the parameters of a feature.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4531,22 +4580,27 @@
       "arguments": [
         {
           "name": "sensors",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The sensor numbers, such as `\"1\"`, `\"1+2\"` or `\"1,3-5\"`. If you leave it out, the sensors selected in the dialog are read."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The average temperature in degrees Celsius."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-116",
       "evidence": "",
-      "description": "Average current temperature of the chosen workpiece sensors, in degrees Celsius.",
+      "description": "Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-116)",
+      "citation": "p. 1-116",
       "status": "Documented",
       "warning": "",
-      "notes": "`sensors` is a text of sensor numbers, such as `\"1+2\"` or `\"1,3-5\"`. Without it, the call uses the sensors chosen in the dialog.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4684,16 +4738,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Reads and applies the workpiece temperature now instead of just before the first feature.",
+      "description": "Reads and applies the workpiece temperature now, instead of just before the first feature is probed.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
+      "citation": "p. 1-117",
       "status": "Documented",
       "warning": "",
-      "notes": "Needs active temperature compensation. The manual allows it only once in a measurement plan.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4862,22 +4918,24 @@
       "arguments": [
         {
           "name": "mode",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"load\"` or `\"measure\"`."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Overrides whether the rotary table axis is loaded or qualified.",
+      "description": "Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
+      "citation": "p. 1-117",
       "status": "Documented",
       "warning": "",
-      "notes": "`mode` is `\"load\"` or `\"measure\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4888,22 +4946,24 @@
       "arguments": [
         {
           "name": "angle",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The offset angle in radians. Write `rad(10)` for 10 degrees."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Sets an offset angle for the rotary table, kept with the measurement plan.",
+      "description": "Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
+      "citation": "p. 1-117",
       "status": "Documented",
       "warning": "",
-      "notes": "`angle` is in radians. The manual describes the call in two ways: here it “moves” the rotary table to a position, but its example (pp. 1-56–1-57) puts the call in the presettings and says that the offset angle is saved in the measurement plan, even after the function is deleted. This page follows the example. The rotary table must be homed before the CNC run (p. 1-57).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4986,22 +5046,24 @@
       "arguments": [
         {
           "name": "distance",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The search distance in units of 0.1 mm, so `10` means 1 mm."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Sets how far before the nominal point the probe starts to search.",
+      "description": "Sets how far the probe searches before it reaches the nominal point.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
+      "citation": "p. 1-117",
       "status": "Documented",
       "warning": "",
-      "notes": "`distance` is in units of 0.1 mm: `searchDistance(10.000)` sets 1 mm. The setting lasts until another call replaces it or a reset cancels it.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5129,22 +5191,24 @@
       "arguments": [
         {
           "name": "mode",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"manual\"` for manual travel, or `\"cnc\"` for CNC travel."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Switches the CMM between manual and CNC travel.",
+      "description": "Switches the CMM between manual travel and CNC travel.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
+      "citation": "p. 1-117",
       "status": "Documented",
       "warning": "",
-      "notes": "`mode` is `\"manual\"` or `\"cnc\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5329,22 +5393,24 @@
       "arguments": [
         {
           "name": "speed",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The speed in mm/s."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-118",
       "evidence": "",
       "description": "Sets the speed for travel between features.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
+      "citation": "p. 1-118",
       "status": "Documented",
       "warning": "",
-      "notes": "`speed` is in mm/s and cannot exceed the speed set at CNC start.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5381,22 +5447,24 @@
       "arguments": [
         {
           "name": "inertia",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The mass moment of inertia of the rotary table with its load, in kg·m²."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-118",
       "evidence": "",
-      "description": "Gives CALYPSO the mass moment of inertia to use for the rotary table with its load.",
+      "description": "Sets the mass moment of inertia that CALYPSO uses for the loaded rotary table.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
+      "citation": "p. 1-118",
       "status": "Documented",
       "warning": "",
-      "notes": "`inertia` is in kg·m².",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5438,27 +5506,29 @@
       "arguments": [
         {
           "name": "direction",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"fromProbeChange\"` for the way from the transfer point, or `\"toProbeChange\"` for the way to it."
         },
         {
           "name": "path",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a path that is already defined."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-118",
       "evidence": "",
-      "description": "Chooses the travel path to or from the stylus system changer.",
+      "description": "Sets the travel path to or from the transfer point of the stylus system changer.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
+      "citation": "p. 1-118",
       "status": "Documented",
       "warning": "",
-      "notes": "`direction` is `\"fromProbeChange\"` or `\"toProbeChange\"`; `path` is the name of a defined path. If no path has that name, CALYPSO determines the path itself.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5871,22 +5941,24 @@
       "arguments": [
         {
           "name": "temperature",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The temperature in degrees Celsius."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-118",
       "evidence": "",
-      "description": "Replaces the workpiece temperature in use with a given value.",
+      "description": "Replaces the workpiece temperature in use with a value that you give.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
+      "citation": "p. 1-118",
       "status": "Documented",
       "warning": "",
-      "notes": "`temperature` is in °C. The command works only in the measurement plan defaults, with temperature compensation enabled there.",
+      "notes": "",
       "read_more": []
     },
     {
