@@ -9,8 +9,9 @@ This is an independent project. It is not made, endorsed or supported by ZEISS. 
 ## What it does
 
 - **Highlighting** in the colors of your own theme. CALYPSO's undocumented functions carry the mark that themes use for deprecated names.
-- **Completion** of keywords, the built-in functions that ZEISS's manual documents, and the parameter names already used in the file. After a dot, as in `getActual("Circle1").`, it lists attributes.
-- **Call hints** inside the brackets of a function call: the call form, the current argument in bold, and a short description. A function with several call forms lets you switch with the up and down arrow keys.
+- **Completion** of keywords, the built-in functions that ZEISS's manual documents, and the parameter names already used in the file. Beside a function you see what it does, a warning if it is risky, and what it returns. Functions that the manual doesn't document are never suggested.
+- **Attributes** after a dot, as in `getActual("Circle1").`. The list also has attributes that are missing from the manual but known from use. Their description starts with "Not in the manual."
+- **Call hints** inside the brackets of a function call: the call form, a short description, and the current argument in bold with its type and what it means. A function with several call forms lets you switch with the up and down arrow keys. Some undocumented functions have a hint too, which starts with "Not in the manual."
 - **Snippets** for the PCM blocks: `if`, `ifelse`, `for`, `forstep`, `repeat`, `selectCase` and `function`. Type the word, choose the snippet from the list, and press Tab to move between the parts to fill in.
 - **Error checking** as you type. The extension includes [`pcm-lint`](../../docs/lint.md), underlines what it finds and lists it in the Problems panel. Each finding links to its explanation. No finding means that no check fired, not that the script is correct.
 - **Formatting** of the indentation and the spaces in a script, with "Format Document" or each time you save. The extension includes [`pcm-fmt`](../../docs/fmt.md) for it. See [Formatting](#formatting).

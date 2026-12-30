@@ -193,7 +193,7 @@ func TestListsAreSortedByName(t *testing.T) {
 	}
 	catalog, outside, _ := strings.Cut(render(renderCatalog), "var builtinOutsideTables")
 	_, completionFunctions, _ := strings.Cut(render(renderCompletion), `"functions": [`)
-	completionFunctions, _, _ = strings.Cut(completionFunctions, `"attributes": [`)
+	completionFunctions, _, _ = strings.Cut(completionFunctions, `"undocumented": [`)
 	// The groups of the site's list keep the order of the pages.
 	siteFunctionData, _, _ := strings.Cut(render(renderSiteFunctions), `"groups": [`)
 	documented := []string{"Big", "asc", "val"}

@@ -107,7 +107,10 @@ class CompletionItem {
 }
 
 class ParameterInformation {
-  constructor(readonly label: string | [number, number]) {}
+  constructor(
+    readonly label: string | [number, number],
+    readonly documentation?: string | MarkdownString,
+  ) {}
 }
 
 class SignatureInformation {
