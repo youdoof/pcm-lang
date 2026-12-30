@@ -119,8 +119,6 @@ site/content/_index.md
 site/content/about.md
 site/content/getting-started.md
 site/content/guides/_index.md
-site/content/guides/ask-for-a-value.md
-site/content/guides/choose-what-to-run.md
 site/content/guides/pattern-order.md
 site/content/tools/_index.md
 site/content/why.md
