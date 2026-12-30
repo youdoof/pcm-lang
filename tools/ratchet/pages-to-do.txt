@@ -46,7 +46,6 @@ site/content/why.md
 site/content/reference/functions/_index.md
 
 # Functions: Mathematical Functions
-docs/reference/functions/abs.md
 docs/reference/functions/angle.md
 docs/reference/functions/arccos.md
 docs/reference/functions/arcsin.md
@@ -59,27 +58,16 @@ docs/reference/functions/calculatePointOnHelix.md
 docs/reference/functions/cos.md
 docs/reference/functions/cosRad.md
 docs/reference/functions/deg.md
-docs/reference/functions/exp.md
-docs/reference/functions/int.md
-docs/reference/functions/ln.md
-docs/reference/functions/log.md
 docs/reference/functions/max.md
 docs/reference/functions/min.md
-docs/reference/functions/mod.md
-docs/reference/functions/ord.md
 docs/reference/functions/point.md
 docs/reference/functions/rad.md
 docs/reference/functions/radArccos.md
 docs/reference/functions/radArcsin.md
 docs/reference/functions/radArctan.md
 docs/reference/functions/radArctan2.md
-docs/reference/functions/round.md
-docs/reference/functions/sign.md
-docs/reference/functions/signWithZero.md
 docs/reference/functions/sin.md
 docs/reference/functions/sinRad.md
-docs/reference/functions/sqrt.md
-docs/reference/functions/squared.md
 docs/reference/functions/tan.md
 docs/reference/functions/tanRad.md
 docs/reference/functions/vector.md
