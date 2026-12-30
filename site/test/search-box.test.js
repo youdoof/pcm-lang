@@ -47,6 +47,28 @@ function open({ load = async () => pagefind } = {}) {
   };
 }
 
+/** Returns what the box must say for a text, from the number of pages that Pagefind finds, however many that is. */
+async function statusFor(text) {
+  const { results } = await pagefind.search(text);
+  return results.length > shown.pages
+    ? `The first ${shown.pages} of ${results.length} pages`
+    : `${results.length} pages found`;
+}
+
+/** Returns a Pagefind that finds these pages for every text. */
+function finding(results) {
+  return { load: async () => ({ search: async (_, options) => ({ results: options ? [] : results }) }) };
+}
+
+/** Returns what Pagefind finds on one page, so that no other page can push it off the list. */
+async function onPage(address, text) {
+  const { results } = await pagefind.search(text);
+  const pages = await Promise.all(results.map((result) => result.data()));
+  const own = results.filter((_, i) => pages[i].url === `/pcm-lang/${address}`);
+  assert.equal(own.length, 1, `${address} for ${text}`);
+  return own;
+}
+
 test("every page offers the search, with a script of its own site", () => {
   for (const address of pageAddresses()) {
     const page = readPage(address);
@@ -73,7 +95,7 @@ test("typing a function's name lists its page first, and says how many there are
   assert.equal(first.getAttribute("href"), "/pcm-lang/reference/functions/instr/");
   assert.equal(textOf(first), "inStr");
   assert.match(textOf(box.panel.querySelector("li p")), /\binStr\b/i);
-  assert.match(textOf(box.status), /^\d+ pages found$/);
+  assert.equal(textOf(box.status), await statusFor("inStr"));
 });
 
 test("the title of an undocumented function says so, and no other title does", async () => {
@@ -98,14 +120,30 @@ test("a long list is cut, and says so", async () => {
   const box = open();
   await box.type("file");
   assert.equal(box.panel.querySelectorAll("ol > li").length, shown.pages);
-  assert.match(textOf(box.status), new RegExp(`^The first ${shown.pages} of \\d+ pages$`));
+  assert.equal(textOf(box.status), await statusFor("file"));
+});
+
+test("the box says how many pages there are, up to its limit and above it", async () => {
+  const { results } = await pagefind.search(null); // all pages
+  for (const [count, status] of /** @type {[number, string][]} */ ([
+    [1, "1 page found"],
+    [2, "2 pages found"],
+    [shown.pages, "10 pages found"],
+    [shown.pages + 1, "The first 10 of 11 pages"],
+  ])) {
+    const box = open(finding(results.slice(0, count)));
+    await box.type("any text");
+    assert.equal(textOf(box.status), status);
+    assert.equal(box.panel.querySelectorAll("ol > li").length, Math.min(count, shown.pages));
+  }
 });
 
 test("a match in a long page leads to its section", async () => {
-  const box = open();
+  let box = open(finding(await onPage("tools/pcm-lint/", "bare-line-feed")));
   await box.type("bare-line-feed");
   const links = box.links().map((link) => link.getAttribute("href"));
   assert.ok(links.includes("/pcm-lang/tools/pcm-lint/#bare-line-feed-error"), links.join(" "));
+  box = open(finding(await onPage("reference/attributes/", "attributes")));
   await box.type("attributes"); // the title of a page is no section of it
   assert.deepEqual(
     box

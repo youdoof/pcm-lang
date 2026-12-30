@@ -249,7 +249,7 @@
       "calls": [
         "calculatePointOnHelix(radius, index, lead, trapezoidAngle, coneAngle)"
       ],
-      "description": "Point on a cylindrical or conical helix or a tapered thread."
+      "description": "Gives you a point on the surface of a cylinder or cone, or on a tapered thread."
     },
     {
       "name": "chr",
@@ -326,7 +326,7 @@
       "calls": [
         "cosRad(radians)"
       ],
-      "description": "Cosine of an angle in radians."
+      "description": "Gives you the cosine of an angle in radians."
     },
     {
       "name": "cr",
@@ -1036,9 +1036,10 @@
     {
       "name": "point",
       "calls": [
-        "point(x, y, z, [normalX], [normalY], [normalZ])"
+        "point(x, y, z)",
+        "point(x, y, z, normalX, normalY, normalZ)"
       ],
-      "description": "Point at given coordinates, with an optional normal vector."
+      "description": "Gives you a point from its coordinates, with a normal vector if you add one."
     },
     {
       "name": "positionCMM",
@@ -1089,35 +1090,35 @@
       "calls": [
         "rad(degrees)"
       ],
-      "description": "Angle in degrees as radians."
+      "description": "Turns an angle in degrees into radians."
     },
     {
       "name": "radArccos",
       "calls": [
         "radArccos(value)"
       ],
-      "description": "Arc cosine of a number, in radians."
+      "description": "Gives you the arc cosine of a number, as an angle in radians."
     },
     {
       "name": "radArcsin",
       "calls": [
         "radArcsin(value)"
       ],
-      "description": "Arc sine of a number, in radians."
+      "description": "Gives you the arc sine of a number, as an angle in radians."
     },
     {
       "name": "radArctan",
       "calls": [
         "radArctan(value)"
       ],
-      "description": "Arc tangent of a number, in radians."
+      "description": "Gives you the arc tangent of a number, as an angle in radians."
     },
     {
       "name": "radArctan2",
       "calls": [
         "radArctan2(dividend, divisor)"
       ],
-      "description": "Arc tangent of the quotient of two numbers, in radians."
+      "description": "Gives you the arc tangent of one number divided by another, as an angle in radians."
     },
     {
       "name": "readActualWPTemperature",
@@ -1419,7 +1420,7 @@
       "calls": [
         "sinRad(radians)"
       ],
-      "description": "Sine of an angle in radians."
+      "description": "Gives you the sine of an angle in radians."
     },
     {
       "name": "sqrt",
@@ -1497,7 +1498,7 @@
       "calls": [
         "tanRad(radians)"
       ],
-      "description": "Tangent of an angle in radians."
+      "description": "Gives you the tangent of an angle in radians."
     },
     {
       "name": "text",
@@ -1532,7 +1533,7 @@
       "calls": [
         "vector(x, y, z)"
       ],
-      "description": "Vector with given components."
+      "description": "Gives you a vector with the x, y and z values that you give."
     },
     {
       "name": "wait",

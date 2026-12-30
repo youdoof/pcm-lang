@@ -129,7 +129,7 @@
     </KeyWord>
     <KeyWord name="boreIsMissing" />
     <KeyWord name="calculatePointOnHelix" func="yes">
-      <Overload retVal="" descr="Point on a cylindrical or conical helix or a tapered thread.">
+      <Overload retVal="" descr="Gives you a point on the surface of a cylinder or cone, or on a tapered thread.">
         <Param name="radius" />
         <Param name="index" />
         <Param name="lead" />
@@ -196,7 +196,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="cosRad" func="yes">
-      <Overload retVal="" descr="Cosine of an angle in radians.">
+      <Overload retVal="" descr="Gives you the cosine of an angle in radians.">
         <Param name="radians" />
       </Overload>
     </KeyWord>
@@ -822,13 +822,18 @@
     <KeyWord name="pi" />
     <KeyWord name="piecesCutWhereCamelCase" />
     <KeyWord name="point" func="yes">
-      <Overload retVal="" descr="Point at given coordinates, with an optional normal vector.">
+      <Overload retVal="" descr="Gives you a point from its coordinates, with a normal vector if you add one.">
         <Param name="x" />
         <Param name="y" />
         <Param name="z" />
-        <Param name="[normalX]" />
-        <Param name="[normalY]" />
-        <Param name="[normalZ]" />
+      </Overload>
+      <Overload retVal="" descr="Gives you a point from its coordinates, with a normal vector if you add one.">
+        <Param name="x" />
+        <Param name="y" />
+        <Param name="z" />
+        <Param name="normalX" />
+        <Param name="normalY" />
+        <Param name="normalZ" />
       </Overload>
     </KeyWord>
     <KeyWord name="positionCMM" func="yes">
@@ -886,27 +891,27 @@
       </Overload>
     </KeyWord>
     <KeyWord name="rad" func="yes">
-      <Overload retVal="" descr="Angle in degrees as radians.">
+      <Overload retVal="" descr="Turns an angle in degrees into radians.">
         <Param name="degrees" />
       </Overload>
     </KeyWord>
     <KeyWord name="radArccos" func="yes">
-      <Overload retVal="" descr="Arc cosine of a number, in radians.">
+      <Overload retVal="" descr="Gives you the arc cosine of a number, as an angle in radians.">
         <Param name="value" />
       </Overload>
     </KeyWord>
     <KeyWord name="radArcsin" func="yes">
-      <Overload retVal="" descr="Arc sine of a number, in radians.">
+      <Overload retVal="" descr="Gives you the arc sine of a number, as an angle in radians.">
         <Param name="value" />
       </Overload>
     </KeyWord>
     <KeyWord name="radArctan" func="yes">
-      <Overload retVal="" descr="Arc tangent of a number, in radians.">
+      <Overload retVal="" descr="Gives you the arc tangent of a number, as an angle in radians.">
         <Param name="value" />
       </Overload>
     </KeyWord>
     <KeyWord name="radArctan2" func="yes">
-      <Overload retVal="" descr="Arc tangent of the quotient of two numbers, in radians.">
+      <Overload retVal="" descr="Gives you the arc tangent of one number divided by another, as an angle in radians.">
         <Param name="dividend" />
         <Param name="divisor" />
       </Overload>
@@ -1180,7 +1185,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="sinRad" func="yes">
-      <Overload retVal="" descr="Sine of an angle in radians.">
+      <Overload retVal="" descr="Gives you the sine of an angle in radians.">
         <Param name="radians" />
       </Overload>
     </KeyWord>
@@ -1254,7 +1259,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="tanRad" func="yes">
-      <Overload retVal="" descr="Tangent of an angle in radians.">
+      <Overload retVal="" descr="Gives you the tangent of an angle in radians.">
         <Param name="radians" />
       </Overload>
     </KeyWord>
@@ -1310,7 +1315,7 @@
     </KeyWord>
     <KeyWord name="valueA" />
     <KeyWord name="vector" func="yes">
-      <Overload retVal="" descr="Vector with given components.">
+      <Overload retVal="" descr="Gives you a vector with the x, y and z values that you give.">
         <Param name="x" />
         <Param name="y" />
         <Param name="z" />
