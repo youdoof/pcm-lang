@@ -315,7 +315,7 @@ Part 5: .txt files
 ------------------
 
 26. Copy samples\loops.para to loops.txt and open the copy. Follow the first
-   paragraph of "Which files are coloured" in INSTALL.txt.
+   paragraph of "Which files get colors" in INSTALL.txt.
    Expect: the file has no PCM colours until you choose the language, and all
    of them after.
    [ ] pass   [ ] fail   Notes:
