@@ -15,4 +15,4 @@ warning: This sends commands straight to the machine's control software. A wrong
 
 ## Notes
 
-- `cmmosCommand` sends two-letter commands to the machine's control software. This site does not list them.
+- `cmmosCommand` sends two-letter commands to the machine's control software. This site doesn't list them.

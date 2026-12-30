@@ -36,4 +36,4 @@ display(bar)
 - If you need the angle in radians, use [`radArctan2`](/docs/reference/functions/radArctan2.md).
 - **Observed in CALYPSO:** The call `text(arctan2(1, 1))` gave `45.0d`. If people will read the result, use [`formatL`](/docs/reference/functions/formatL.md).
 - **Not verified:** What you get if `divisor` is 0.
-- **Not verified:** Whether `arctan2(1)` also causes an internal error. One came up near it, but the window does not name a line.
+- **Not verified:** Whether `arctan2(1)` also causes an internal error. One came up near it, but the window doesn't name a line.

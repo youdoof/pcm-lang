@@ -22,5 +22,5 @@ warning: Do not use 1 as the second value. It can delete a results folder.
 
 ## Notes
 
-- To set a maximum, give `0` as the second value, so that no part numbers are reset. The manual does not show how to leave the second value out and still give a maximum.
+- To set a maximum, give `0` as the second value, so that no part numbers are reset. The manual doesn't show how to leave the second value out and still give a maximum.
 - **Documented:** [`getRecheckMode`](/docs/reference/functions/getRecheckMode.md) tells you whether repeat measurements are on: `1` for on, `0` for off (p. 1-96).

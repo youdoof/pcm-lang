@@ -31,6 +31,6 @@ display(bar)
 ## Notes
 
 - To cut the decimals off without rounding, use [`int`](/docs/reference/functions/int.md).
-- **Observed in CALYPSO:** These halves went away from zero: `round(2.5)` gave `3`, `round(-2.5)` gave `-3`, and `round(0.125,2)` gave `0.13`. The manual does not say which way a half goes.
-- **Observed in CALYPSO:** Rounding does not decide how the Number looks as a *String*. `pi` rounded to 5 places showed as `3.141590000000000` with `text`, and `text(round(35.335,2))` gave `35.34d`. To choose how it looks, use [`formatL`](/docs/reference/functions/formatL.md).
+- **Observed in CALYPSO:** These halves went away from zero: `round(2.5)` gave `3`, `round(-2.5)` gave `-3`, and `round(0.125,2)` gave `0.13`. The manual doesn't say which way a half goes.
+- **Observed in CALYPSO:** Rounding doesn't decide how the Number looks as a *String*. `pi` rounded to 5 places showed as `3.141590000000000` with `text`, and `text(round(35.335,2))` gave `35.34d`. To choose how it looks, use [`formatL`](/docs/reference/functions/formatL.md).
 - **Observed in CALYPSO:** Give no more than two values: `round(1,1,2)`, shown as a *String*, was the name of an internal object and not a *Number*.

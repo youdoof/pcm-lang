@@ -40,7 +40,7 @@ display(inStr("abcabc", "bc", 4))  // 9999
 display(inStr(4, "abcabc", "bc"))  // 5
 ```
 
-`startIndex` comes first. In the last place, as in the wrong line, it gave `9999`. That looks like a position, but it is not one.
+`startIndex` comes first. In the last place, as in the wrong line, it gave `9999`. That looks like a position, but it isn't one.
 
 ## Notes
 

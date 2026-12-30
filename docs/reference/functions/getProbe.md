@@ -43,7 +43,7 @@ display(getProbe("Foo").radius)
   - `.probeVector`: the offsets of the stylus, in `.x`, `.y` and `.z`
   - `.shaftDirection`: the direction of the shaft, in `.x`, `.y` and `.z`
   - `.stdProbeDev`: the sigma of the qualification
-- **Known from use:** These attributes are not in the manual:
+- **Known from use:** These attributes aren't in the manual:
   - `.ident`: the number of the stylus
   - `.openingAngle`: the sphere coverage at qualification, such as `180`
   - `.probeType`: `sphere`, `disc`, `cylinder` or `temptip`

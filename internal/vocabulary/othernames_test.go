@@ -65,7 +65,7 @@ func TestParseOtherNamesStatus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i, want := range []Status{NotTested, KnownFromUse, NotTested} {
+	for i, want := range []Label{NotTested, KnownFromUse, NotTested} {
 		if got.Names[i].Status != want {
 			t.Errorf("status of %s = %q, want %q", got.Names[i].Name.Text, got.Names[i].Status, want)
 		}

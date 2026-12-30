@@ -13,17 +13,16 @@ labels: [Known from use]
 
 ## Example
 
-<!-- docscheck-expect: 4: advisory [external-parameter-read] -->
+<!-- docscheck-expect: 3: advisory [external-parameter-read] -->
 
 ```pcm
 // the stylus systems of all rack places, sorted
 foo = getRackPorts().values.asSet.asList.sort
-foo.removeFirst  // takes off the first item
 display(foo)
 ```
 
 ## Notes
 
 - `.values` gives you the stylus systems without the rack places.
-- [`.removeFirst`](/docs/reference/attributes.md#lists) takes off the first item. Keep it on a line of its own, as in the example.
-- **Not verified:** Whether the first item is always the `""` of an empty place. If it is not, you lose a stylus system from your list.
+- An empty place adds a `""` to the *List*.
+- **Not verified:** Whether that `""` is always the first item, and whether [`.removeFirst`](/docs/reference/attributes.md#lists) takes it off `foo` itself.

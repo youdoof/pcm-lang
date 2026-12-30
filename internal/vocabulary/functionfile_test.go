@@ -54,7 +54,7 @@ var fooWant = FunctionFile{
 		{Name: Field{"list", 16}, Type: Field{"unknown", 17}, Text: Field{"All values at once.", 18}},
 	},
 	Returns:  &Returns{Line: 19, Type: Field{"String", 20}, Text: Field{"`\"\"` or a path such as C:\\foo.", 21}},
-	Labels:   []Label{LabelDocumented, LabelKnownFromUse},
+	Labels:   []Label{Documented, KnownFromUse},
 	Manual:   Field{"pp. 1-67–1-68", 23},
 	Warning:  Field{"This makes a mess.", 24},
 	Body:     "\n## Example\n\nText: with # anything, and a line of\n---\n",

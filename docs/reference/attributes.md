@@ -10,7 +10,7 @@ them are fixed; internal/vocabulary/attributes.go has the rules for a row.
 An attribute is a name you write after a value with a dot between them. It gives you a part of that value, or a new value worked out from it.
 
 - [What the dot does](#what-the-dot-does): how attributes work, and how to keep the result.
-- [Attributes that are not in the manual](#attributes-that-are-not-in-the-manual): change, cut, convert or check a value you have.
+- [Attributes that aren't in the manual](#attributes-that-are-not-in-the-manual): change, cut, convert or check a value you have.
 - [Attributes in the manual](#attributes-in-the-manual): read a value from a feature, a stylus or an alignment.
 
 ## What the dot does
@@ -37,7 +37,7 @@ An attribute can also follow a function call, as `.diameter` follows `getActual(
 
 ### Keep the result
 
-CALYPSO does not keep what an attribute gives you. Assign it to a parameter, or use it right away as a value in a function call.
+CALYPSO doesn't keep what an attribute gives you. Assign it to a parameter, or use it right away as a value in a function call.
 
 ```pcm
 foo = "bar"
@@ -59,7 +59,7 @@ The wrong line works out `BAR`, but nothing keeps it, so `foo` still holds `bar`
 
 ## Attributes that are not in the manual
 
-The attributes in these tables are not in the manual. The one exception is `.asString`, which the manual gives only for `selectFileDialog`.
+The attributes in these tables aren't in the manual. The one exception is `.asString`, which the manual gives only for `selectFileDialog`.
 
 **Known from use:** They work as the tables say, except where a row says **Not tested** or **Not verified:**.
 
@@ -152,7 +152,7 @@ These four give a *Boolean* that tells you what kind of value you have.
 
 - **Functions** names the [functions](/docs/reference/functions/) whose result has the attribute. A name that means something else for another function has a row for each meaning.
 - **Notes** says what the manual leaves unclear.
-- A name the manual passes in quotes is not an attribute, such as `"Radius"` in `getActualCurvePointCoord` (p. 1-91) and `"inTolerance"` in `inspectionToleranceState` (p. 1-97).
+- A name the manual passes in quotes isn't an attribute, such as `"Radius"` in `getActualCurvePointCoord` (p. 1-91) and `"inTolerance"` in `inspectionToleranceState` (p. 1-97).
 
 ### Features, alignments, and bore patterns
 
@@ -174,7 +174,7 @@ These four give a *Boolean* that tells you what kind of value you have.
 | `diameter` | `getActual`, `getNominal`, `measure` | Diameter. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-88) | Documented | — |
 | `diameter2` | `getActual`, `getNominal`, `measure` | Second diameter of an ellipse. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-88) | Documented | — |
 | `Distance` | `getActual`, `getNominal`, `measure` | A symmetry point's distance. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-88) | Documented | Printed with a capital. See [the note on capitals](#capital-letters). |
-| `elementIsMissing` | `getActual`, `getNominal`, `measure` | `true` when the feature could not be measured, `false` when it was measured. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-88) | Documented | — |
+| `elementIsMissing` | `getActual`, `getNominal`, `measure` | `true` when the feature couldn't be measured, `false` when it was measured. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-88) | Documented | — |
 | `endAngleUAxis` | `getActual`, `getNominal`, `measure` | Angle of the second touch point, for a circle in a contour best fit. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-88) | Documented | — |
 | `endPointA` | `getActual`, `getNominal`, `measure` | Polar angle of the end point. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-88) | Documented | — |
 | `endPointH` | `getActual`, `getNominal`, `measure` | Height along Z of the end point, in polar coordinates. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-88) | Documented | — |
@@ -203,7 +203,7 @@ These four give a *Boolean* that tells you what kind of value you have.
 | `getCamLiftAngleAccPnt` | `getActual`, `getNominal`, `measure` | Polar angle of the largest cam lift, counted from the first nominal point in ascending direction. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | — |
 | `getCamLiftIndex` | `getActual`, `getNominal`, `measure` | Number of the nominal point that has the largest curve lift. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | — |
 | `getOffsetKind` | `getActual`, `getNominal`, `measure` | Tolerance offset of the zone shape. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | The name suggests a kind, but the manual's entry mentions an offset. The entries of `getOffsetKind` and `getOffsetValue` may be swapped. |
-| `getOffsetValue` | `getActual`, `getNominal`, `measure` | Zone shape of the curve form. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | The name suggests an offset value, but the manual's entry does not mention one. The entries of `getOffsetKind` and `getOffsetValue` may be swapped. |
+| `getOffsetValue` | `getActual`, `getNominal`, `measure` | Zone shape of the curve form. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | The name suggests an offset value, but the manual's entry doesn't mention one. The entries of `getOffsetKind` and `getOffsetValue` may be swapped. |
 | `inclinationAngle` | `getActual`, `getNominal`, `measure` | Inclination angle. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | — |
 | `len` | `getActual`, `getNominal`, `measure` | Length. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | The built-in function `len` is a different thing: it counts the characters of a *String*. |
 | `length` | `getActual`, `getNominal`, `measure` | Curve length. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | — |
@@ -220,7 +220,7 @@ These four give a *Boolean* that tells you what kind of value you have.
 | `rotX` | `getActual`, `getNominal`, `measure` | Rotation about the X axis. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | — |
 | `rotY` | `getActual`, `getNominal`, `measure` | Rotation about the Y axis. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | — |
 | `rotZ` | `getActual`, `getNominal`, `measure` | Rotation about the Z axis. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | — |
-| `sigma` | `getActual`, `getNominal`, `measure` | Deviation. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | The manual does not say which deviation. |
+| `sigma` | `getActual`, `getNominal`, `measure` | Deviation. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-89) | Documented | The manual doesn't say which deviation. |
 | `transX` | `getActual`, `getNominal`, `measure` | Shift along X. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-90) | Documented | — |
 | `transY` | `getActual`, `getNominal`, `measure` | Shift along Y. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-90) | Documented | — |
 | `transZ` | `getActual`, `getNominal`, `measure` | Shift along Z. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-90) | Documented | — |
@@ -246,13 +246,13 @@ These four give a *Boolean* that tells you what kind of value you have.
 
 | Attribute | Functions | Description | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `actual` | `getActual` | Actual value of a characteristic; the example reads a roundness. | “Example for PCM: Rechecking characteristic in case of deviation from tolerance” (p. 1-47) | Documented | Only in an example. The table of `getActual` attributes does not list it. |
+| `actual` | `getActual` | Actual value of a characteristic; the example reads a roundness. | “Example for PCM: Rechecking characteristic in case of deviation from tolerance” (p. 1-47) | Documented | Only in an example. The table of `getActual` attributes doesn't list it. |
 
 ### Surface measurement with ROTOS
 
 **Documented:** The manual gives this table and the next one for `getActual`, each for one ROTOS feature (2021 manual, pp. 1-90–1-91).
 
-**Not verified:** Whether they also work with `getNominal` and `measure`. The manual sends you to “the table above” for those two and does not say if these are included.
+**Not verified:** Whether they also work with `getNominal` and `measure`. The manual sends you to “the table above” for those two and doesn't say if these are included.
 
 | Attribute | Functions | Description | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -302,14 +302,14 @@ These four give a *Boolean* that tells you what kind of value you have.
 | `x` | `baseSystem` | X value of the base alignment. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84) | Documented | — |
 | `y` | `baseSystem` | Y value of the base alignment. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84) | Documented | — |
 | `z` | `baseSystem` | Z value of the base alignment. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84) | Documented | — |
-| `valueA` | `baseSystem` | `valueA` value of the base alignment. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84) | Documented | The manual does not say what `valueA` measures. |
+| `valueA` | `baseSystem` | `valueA` value of the base alignment. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84) | Documented | The manual doesn't say what `valueA` measures. |
 | `euler1` | `baseSystem` | Angle of inclination `euler1` of the base alignment, in radians. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84) | Documented | — |
 | `euler2` | `baseSystem` | Angle of inclination `euler2` of the base alignment, in radians. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84) | Documented | — |
 | `euler3` | `baseSystem` | Angle of inclination `euler3` of the base alignment, in radians. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84) | Documented | — |
 | `x` | `differenceSystem` | Difference between the last two X values. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86) | Documented | — |
 | `y` | `differenceSystem` | Difference between the last two Y values. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86) | Documented | — |
 | `z` | `differenceSystem` | Difference between the last two Z values. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86) | Documented | — |
-| `valueA` | `differenceSystem` | Difference between the last two `valueA` values. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86) | Documented | The manual does not say what `valueA` measures. |
+| `valueA` | `differenceSystem` | Difference between the last two `valueA` values. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86) | Documented | The manual doesn't say what `valueA` measures. |
 | `euler1` | `differenceSystem` | Difference between the last two `euler1` angles of inclination, in radians. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86) | Documented | — |
 | `euler2` | `differenceSystem` | Difference between the last two `euler2` angles of inclination, in radians. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86) | Documented | — |
 | `euler3` | `differenceSystem` | Difference between the last two `euler3` angles of inclination, in radians. | “PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86) | Documented | — |
@@ -374,6 +374,6 @@ These four give a *Boolean* that tells you what kind of value you have.
 
 | Attribute | Functions | Description | Manual citation | Evidence status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `head` | `selectFileDialog` | One of the three queries on the returned file object. | “PCM functions: File commands” (p. 1-77) | Documented | The manual names the query and does not explain it. |
-| `tail` | `selectFileDialog` | One of the three queries on the returned file object. | “PCM functions: File commands” (p. 1-77) | Documented | The manual names the query and does not explain it. |
-| `asString` | `selectFileDialog` | One of the three queries on the returned file object. | “PCM functions: File commands” (p. 1-77) | Documented | The manual names the query and does not explain it. |
+| `head` | `selectFileDialog` | One of the three queries on the returned file object. | “PCM functions: File commands” (p. 1-77) | Documented | The manual names the query and doesn't explain it. |
+| `tail` | `selectFileDialog` | One of the three queries on the returned file object. | “PCM functions: File commands” (p. 1-77) | Documented | The manual names the query and doesn't explain it. |
+| `asString` | `selectFileDialog` | One of the three queries on the returned file object. | “PCM functions: File commands” (p. 1-77) | Documented | The manual names the query and doesn't explain it. |

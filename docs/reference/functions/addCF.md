@@ -19,7 +19,7 @@ manual: p. 1-83
 
 ## Notes
 
-- The characteristics you add are always checked, even if they are not selected at CNC start.
+- The characteristics you add are always checked, even if they aren't selected at CNC start.
 - To replace the selection instead of adding to it, use [`setCF`](/docs/reference/functions/setCF.md).
 - **Documented:** The manual builds the List from a file with [`readListFile`](/docs/reference/functions/readListFile.md) and then passes it to `addCF` (p. 1-74).
 - **Documented:** An example in the manual calls `addCF` from a script that goes in the [pre settings of the measurement plan](/docs/reference/where-code-goes.md#pre-settings-and-post-settings) or in the file `inspection_start_pcm.txt` (p. 1-55).

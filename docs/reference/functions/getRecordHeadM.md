@@ -18,4 +18,4 @@ manual: p. 1-124
 
 ## Notes
 
-- **Not verified:** Which measurement is the corresponding one, and which type the value has. The manual does not say.
+- **Not verified:** Which measurement is the corresponding one, and which type the value has. The manual doesn't say.

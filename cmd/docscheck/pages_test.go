@@ -159,9 +159,7 @@ func TestEveryKindOfPage(t *testing.T) {
 		"editors/vscode/README.md", "editors/notepadpp/INSTALL.txt", "lexers/pygments/README.md",
 	} {
 		for _, fault := range faults {
-			got := pageFailures(t, map[string]string{
-				page: site[page] + "\n## More\n\n" + fault.text + "\n", "tools/ratchet/pages-to-do.txt": page + "\n",
-			})
+			got := pageFailures(t, map[string]string{page: site[page] + "\n## More\n\n" + fault.text + "\n"})
 			if len(got) != 1 || !strings.HasPrefix(got[0], page+":") || !strings.Contains(got[0], fault.want) {
 				t.Errorf("%s with %q: failures = %q, want one with %q", page, fault.text, got, fault.want)
 			}

@@ -57,6 +57,17 @@ test("each badge can take the focus, and holds its explanation and a link to Abo
   }
 });
 
+test("Not tested says something else of an attribute than of a function", () => {
+  const page = readPage("reference/attributes/");
+  const badges = [...page.querySelectorAll(".badge-box")].filter((box) => textOf(box) === "Not tested");
+  assert.ok(badges.length > 5);
+  const known = "Only the name of this attribute is known, not what it gives.";
+  for (const box of badges) {
+    assert.equal(box.querySelector(".badge").getAttribute("aria-description"), known);
+    assert.ok(textOf(box.querySelector(".badge-note")).startsWith(known));
+  }
+});
+
 test("the card of every function has the badges of its labels, which cover all of the card", () => {
   for (const row of vocabularyRows().filter(hasOwnPage)) {
     const boxes = [...readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelectorAll(".card .badge-box")];

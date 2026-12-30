@@ -24,4 +24,4 @@ endif
 - The stop light turns red.
 - **Documented:** The CMM stops and no printouts are created (p. 1-25).
 - **Documented:** If you want the reports, use [`endInspection`](/docs/reference/functions/endInspection.md). It finishes the current feature or characteristic first (p. 1-86).
-- **Known from use:** The CMM stops at once and does not drive to the clearance cube.
+- **Known from use:** The CMM stops at once and doesn't drive to the clearance cube.

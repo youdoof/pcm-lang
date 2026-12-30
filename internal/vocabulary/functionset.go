@@ -123,8 +123,8 @@ func (s FunctionSet) checkFile(f FunctionFile, keywords Keywords, warned []strin
 		return f.Errorf(f.Task.Line, "the group %q has no task %q in %s", f.Group.Text, f.Task.Text, filepath.Base(s.Groups.Path))
 	case keywords.holds(name):
 		return f.Errorf(f.Name.Line, "%q is also in keywords.md", name)
-	case slices.Contains(f.Labels, LabelObserved) && f.Evidence == "":
-		return f.Errorf(f.LabelsLine, "the label %s needs the evidence file docs/%s", LabelObserved, evidencePath(name))
+	case slices.Contains(f.Labels, Observed) && f.Evidence == "":
+		return f.Errorf(f.LabelsLine, "the label %s needs the evidence file docs/%s", Observed, evidencePath(name))
 	case !slices.Contains(warned, name):
 		if !f.Warning.Missing() {
 			return f.Errorf(f.Warning.Line, "%q is not one of the functions with a warning", name)

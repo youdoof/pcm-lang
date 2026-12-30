@@ -32,7 +32,7 @@ display(baz)  // 0 if it worked
 - **Documented:** To let the operator choose the file, ask for its name in a dialog and pass the answer to `readPCMFile`. The manual does this with [`inquireList`](/docs/reference/functions/inquireList.md) (pp. 1-48–1-49).
 - **Known from use:** The file can have any ending.
 - **Known from use:** To run commands from a file, use [`runPCMFile`](/docs/reference/functions/runPCMFile.md). `readPCMFile` is for parameters.
-- **Not verified:** Whether CALYPSO puts a `\` between the pieces of a name. Join the path and name into one *String* with `+` if you are not sure.
-- **Not verified:** What happens to a line that is not `name = value`, or to a line inside an `if` whose condition is false.
+- **Not verified:** Whether CALYPSO puts a `\` between the pieces of a name. Join the path and name into one *String* with `+` if you aren't sure.
+- **Not verified:** What happens to a line that isn't `name = value`, or to a line inside an `if` whose condition is false.
 - **Not verified:** Whether a *String* value that holds a `=`, such as `bar = "a=b"`, comes through unchanged.
 - **Not verified:** Whether a failure also stops the run.

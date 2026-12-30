@@ -1,9 +1,10 @@
 {{- /*
   Returns HTML made from Markdown with a badge for each bold evidence label. A
-  colon or full stop inside the label goes with it. Its context is the HTML.
+  colon or full stop inside the label goes with it. Its context is a dict: the HTML, and the page.
 */ -}}
-{{- $html := . -}}
+{{- $html := .html -}}
+{{- $page := .page -}}
 {{- range hugo.Data.evidence.labels -}}
-  {{- $html = replaceRE (printf `<strong>%s[:.]?</strong>` .label) (partialCached "badge.html" .label .label) $html -}}
+  {{- $html = replaceRE (printf `<strong>%s[:.]?</strong>` .label) (partialCached "badge.html" (dict "label" .label "page" $page) .label (index (.on | default dict) $page.Path | default "")) $html -}}
 {{- end -}}
 {{- return ($html | safeHTML) -}}

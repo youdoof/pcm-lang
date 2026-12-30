@@ -20,7 +20,7 @@ type OtherName struct {
 	Kind        FunctionKind
 	Group       string // the section it stands in; undocumentedSection is also a group in function-groups.md
 	Description string // "" when nobody knows what it does
-	Status      Status
+	Status      Label
 	Notes       string // Markdown; its links are relative to docs/reference/
 	Outside     bool   // no call reaches it, because the main function tables lack it
 }
@@ -129,7 +129,7 @@ func parseOtherName(table Table, row Row) (OtherName, error) {
 		Name:        Field{text, row.Line},
 		Group:       table.Section,
 		Description: textOf(description),
-		Status:      Status(optional("Evidence status", string(NotTested))),
+		Status:      Label(optional("Evidence status", string(NotTested))),
 		Notes:       textOf(row.Cell("Notes")),
 	}
 	switch name.Status {

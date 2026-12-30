@@ -36,7 +36,7 @@ display("|" + bar + "|")
 ## Notes
 
 - To set `places`, you have to give `length` too. With `0`, as in the first example, only `places` has an effect.
-- `length` is a minimum, so a longer result is not cut off. The manual's `formatR(12345.67,10,6)` gives all of `12345.670000`.
+- `length` is a minimum, so a longer result isn't cut off. The manual's `formatR(12345.67,10,6)` gives all of `12345.670000`.
 - For left alignment, use [`formatL`](/docs/reference/functions/formatL.md).
 - **Not verified:** Whether the call works with `length` but without `places`, as the manual's syntax allows, and how many decimal places you get then.
-- **Not verified:** Whether the decimal point counts toward `length`. The manual says it does not (p. 1-65), and its examples agree. If it does count, you get one space fewer, so test it before you line up columns.
+- **Not verified:** Whether the decimal point counts toward `length`. The manual says it doesn't (p. 1-65), and its examples agree. If it does count, you get one space fewer, so test it before you line up columns.

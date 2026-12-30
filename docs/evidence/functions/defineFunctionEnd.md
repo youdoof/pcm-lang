@@ -3,7 +3,7 @@
 ## An end inside an `if`
 
 - **Claim:** `defineFunctionEnd` inside an `if` does not close the function.
-- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set the path of the output file.
+- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set `outFile` to the path of the output file.
 
   ```text
   v090 = 0
@@ -12,12 +12,12 @@
   defineFunctionEnd(0)
   endif
   v090 = 7
-  addToFile(…)
+  addToFile(outFile,"T2-11-02|"+text(v090))
 
   // the next script
-  addToFile(…)
+  addToFile(outFile,"T2-12-01|present")
   defineFunctionEnd("v091")
-  addToFile(…)
+  addToFile(outFile,"T2-12-02|"+text(v090))
   ```
 
 - **Run with:** **Compute**, one script right after the other, on the same idle scratch plan

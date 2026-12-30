@@ -72,12 +72,9 @@ func headingAnchor(heading string) string {
 	}, strings.TrimSpace(heading))
 }
 
-// Unit is a heading of level 1 to 3 with everything up to the next one. The
-// checks look at a page in these parts.
-type Unit struct {
-	Anchor   string    // "" for the lines above the first heading
-	Sections []Section // the heading's own section, and those of the smaller headings below it
-}
+// Unit is a heading of level 1 to 3 with everything up to the next one: the
+// heading's own section, and those of the smaller headings below it.
+type Unit []Section
 
 // Units returns the units of a page, in page order.
 func Units(page string) []Unit {
@@ -85,10 +82,10 @@ func Units(page string) []Unit {
 	for _, s := range Sections(page) {
 		if s.Level > 3 {
 			last := &units[len(units)-1]
-			last.Sections = append(last.Sections, s)
+			*last = append(*last, s)
 			continue
 		}
-		units = append(units, Unit{s.Anchor, []Section{s}})
+		units = append(units, Unit{s})
 	}
 	return units
 }

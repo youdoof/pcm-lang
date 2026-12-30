@@ -16,7 +16,7 @@ type Attribute struct {
 	Functions   []string // names of built-in functions; none when the manual lacks it
 	Description string
 	Citation    string // "" when the manual lacks it, as Status and Notes
-	Status      Status
+	Status      Label
 	Notes       string // "" when the cell holds a dash
 	Values      string // one of valueSections, or "" for a row of the manual's
 	Unsure      bool   // the row says Not tested or Not verified; without that, Values are known from use
@@ -43,7 +43,7 @@ var (
 )
 
 // notTested is all that What it gives says in a row nobody has tried.
-const notTested = "**Not tested**"
+const notTested = "**" + string(NotTested) + "**"
 
 // ParseAttributes returns the rows of every table of the attributes page, in
 // page order, or an error that names the line of the first malformed one. It

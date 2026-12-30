@@ -89,7 +89,7 @@ func TestParseKeywordsRejects(t *testing.T) {
 			t.Errorf("%s: err = %v, want it to contain %q", tt.name, err, tt.want)
 		}
 	}
-	for _, status := range []Status{KnownFromUse, NotTested} {
+	for _, status := range []Label{KnownFromUse, NotTested} {
 		keywords, err := ParseKeywords(strings.Replace(keywordsFixture, "| Observed in CALYPSO | [Jump]", "| "+string(status)+" | [Jump]", 1))
 		if err != nil {
 			t.Error(err)

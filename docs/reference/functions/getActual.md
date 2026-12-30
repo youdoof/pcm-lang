@@ -42,5 +42,5 @@ display(foo)  // the actual diameter of the feature Foo
 - **Documented:** Coordinate values always refer to the base alignment of the current feature (2021 manual, p. 1-83).
 - **Observed in CALYPSO:** `getActual("no_such_feature")`, without an attribute, gave `9999` with **Compute**. Check the spelling of the name if you get that.
 - **Not verified:** Whether that call also shows a warning, what you get if you add an attribute, and whether CALYPSO asks to stop when this happens during a run.
-- **Not verified:** Whether you can get the value of an earlier run if the feature has not been measured in this one and the results were not cleared.
-- **Not verified:** Whether, with **Compute** on a feature that has not been measured, the number you see comes from a measurement. It may be the nominal value.
+- **Not verified:** Whether you can get the value of an earlier run if the feature hasn't been measured in this one and the results weren't cleared.
+- **Not verified:** Whether, with **Compute** on a feature that hasn't been measured, the number you see comes from a measurement. It may be the nominal value.

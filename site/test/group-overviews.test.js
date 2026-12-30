@@ -67,7 +67,7 @@ test("an overview shows no call form, no badge of a function and no page of the 
   }
 });
 
-// The texts are those that were agreed, word for word.
+// The warning and the text above the names are those that were agreed, word for word.
 test("the overview of the undocumented functions warns, and lists the names that have no page as not tested", () => {
   const main = overview(undocumented);
   assert.equal(
@@ -76,7 +76,7 @@ test("the overview of the undocumented functions warns, and lists the names that
   );
   const list = main.querySelector("ul.names");
   const text = list.previousElementSibling;
-  assert.equal(textOf(text.previousElementSibling), "Names we have not tested");
+  assert.equal(textOf(text.previousElementSibling), "Names that are not tested");
   assert.equal(
     textOf(text),
     "Not tested CALYPSO knows these names. We don't know what they do. If you find one in a plan, find out why it is there before you remove it.",

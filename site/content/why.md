@@ -30,7 +30,7 @@ x = "a" - 1
 
 The quotes are the mistake. A name with a value, such as `a`, is a *parameter*. In quotes, `"a"` is a *String*: here, the letter itself. You can't subtract from a letter.
 
-**Observed in CALYPSO:** For `"a" - 1`, CALYPSO [stored something that is not a number](/docs/lint.md#text-operand-of-arithmetic-error), and the script went on to the next line ([record](/docs/evidence/lint.md#strings-in-a-calculation)).
+**Observed in CALYPSO:** For `"a" - 1`, CALYPSO [stored something that isn't a number](/docs/lint.md#text-operand-of-arithmetic-error), and the script went on to the next line ([record](/docs/evidence/lint.md#strings-in-a-calculation)).
 
 ## What other programs add
 

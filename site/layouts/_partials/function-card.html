@@ -35,11 +35,11 @@
 {{- end }}
 <p class="evidence">
 {{- range $function.labels }}
-{{ partial "badge.html" . }}
+{{ partial "badge.html" (dict "label" . "page" $page) }}
 {{- end }}
 <span>{{ with $function.manual }}2021 manual, {{ . }}{{ else }}Not in the manual{{ end }}</span>
 {{- with $function.evidence }}
-<a href="{{ partial "repo-link.html" . }}" data-pagefind-ignore>How we checked this</a>
+<a href="{{ partial "repo-link.html" . }}" data-pagefind-ignore>How this was checked</a>
 {{- end }}
 {{ partial "describes.html" . }}
 </p>

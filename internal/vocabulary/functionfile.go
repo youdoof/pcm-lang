@@ -32,7 +32,7 @@ type FunctionFile struct {
 	Returns     *Returns // nil when it returns nothing or nobody knows
 	Labels      []Label  // one or two
 	LabelsLine  int
-	Manual      Field  // the pages; missing exactly when LabelDocumented is
+	Manual      Field  // the pages; missing exactly when Documented is
 	Warning     Field  // may be missing
 	Evidence    string // the path of its evidence file in the docs folder, if there is one; ReadFunctionSet sets it
 	Body        string // everything below the block, unchanged, line ends included
@@ -62,15 +62,6 @@ type Returns struct {
 	Type Field
 	Text Field
 }
-
-// Label says where the facts of a function file come from.
-type Label string
-
-const (
-	LabelDocumented   Label = "Documented"
-	LabelObserved     Label = "Observed in CALYPSO"
-	LabelKnownFromUse Label = "Known from use"
-)
 
 // Errorf returns an error that names the file and a line of it. For a field
 // that is missing, pass the line of what lacks it, such as its argument's Name.
@@ -153,14 +144,14 @@ func (f *FunctionFile) check() error {
 			return err
 		}
 	}
-	documented := slices.Contains(f.Labels, LabelDocumented)
+	documented := slices.Contains(f.Labels, Documented)
 	switch {
 	case f.Repeats != 0 && f.Name.Text != repeatsFunction:
 		return lineErrorf(f.RepeatsLine, "repeats goes only with %s", repeatsFunction)
 	case documented && f.Manual.Missing():
-		return lineErrorf(f.LabelsLine, "the label %s needs the field manual", LabelDocumented)
+		return lineErrorf(f.LabelsLine, "the label %s needs the field manual", Documented)
 	case !documented && !f.Manual.Missing():
-		return lineErrorf(f.Manual.Line, "manual goes only with the label %s", LabelDocumented)
+		return lineErrorf(f.Manual.Line, "manual goes only with the label %s", Documented)
 	case documented && !manualRe.MatchString(f.Manual.Text):
 		return lineErrorf(f.Manual.Line, "manual: want p. 1-N or pp. 1-N–1-M, got %q", f.Manual.Text)
 	case strings.HasPrefix(f.Warning.Text, "Warning:"):
@@ -574,7 +565,7 @@ func (field blockField) labels() ([]Label, error) {
 	m := labelsRe.FindStringSubmatch(field.inline)
 	if m == nil || len(field.below) > 0 {
 		return nil, lineErrorf(field.line, "labels: want one or two labels on this line, as [%s] or [%s, %s]",
-			LabelDocumented, LabelDocumented, LabelObserved)
+			Documented, Documented, Observed)
 	}
 	var labels []Label
 	for _, text := range m[1:] {
@@ -582,9 +573,9 @@ func (field blockField) labels() ([]Label, error) {
 		switch label {
 		case "":
 			continue
-		case LabelDocumented, LabelObserved, LabelKnownFromUse:
+		case Documented, Observed, KnownFromUse:
 		default:
-			return nil, lineErrorf(field.line, "unknown label %q; want %s, %s or %s", text, LabelDocumented, LabelObserved, LabelKnownFromUse)
+			return nil, lineErrorf(field.line, "unknown label %q; want %s, %s or %s", text, Documented, Observed, KnownFromUse)
 		}
 		if slices.Contains(labels, label) {
 			return nil, lineErrorf(field.line, "the label %q is there twice", text)

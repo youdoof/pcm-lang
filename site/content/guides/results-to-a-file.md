@@ -15,7 +15,7 @@ You measure one part after another and want a few results from all of them in on
 2. Make sure that the run measures both.
 3. Find out which printout header variable holds your serial number. The script reads `partnbinc`. If yours is another one, change the name in the script.
 
-The PCM manual does not list the header variables. It sends you to “Printout header data” in the operating instructions for the base module.
+The PCM manual doesn't list the header variables. It sends you to “Printout header data” in the operating instructions for the base module.
 
 ## Add the script
 
@@ -45,7 +45,7 @@ addToFile(path, row)
 - [`getRESULTS`](/docs/reference/functions/getRESULTS.md) gives the folder for the results of the measurement plan. To see which folder that is, add the line `display(path)` below the line that sets `path`.
 - [`fileExists`](/docs/reference/functions/fileExists.md) looks for the file, so the column names are written only once.
 - [`formatL`](/docs/reference/functions/formatL.md) rounds each diameter. The `4` is the number of decimal places, and the `0` means no minimum length.
-- To add a third feature, add its name to the line with the column names, and copy the line for `Bore2` with the new name in it. Do this before the first run, or move the old file away: the script does not change column names that are already in the file.
+- To add a third feature, add its name to the line with the column names, and copy the line for `Bore2` with the new name in it. Do this before the first run, or move the old file away: the script doesn't change column names that are already in the file.
 - A comma inside a value starts a new column. If your serial number has a comma in it, the row gets one column too many.
 - During a run, a [`getActual`](/docs/reference/functions/getActual.md) call can make CALYPSO measure the feature. Let the run measure both features before the script reads them.
 
@@ -88,7 +88,7 @@ addToFile(path, "Bore1," + formatL(getActual("Bore1").diameter, 0, 4))
 addToFile(path, "Bore2," + formatL(getActual("Bore2").diameter, 0, 4))
 ```
 
-- [`getRecHdForFil`](/docs/reference/functions/getRecHdForFil.md) reads the header variable like [`getRecordHead`](/docs/reference/functions/getRecordHead.md), but replaces the characters that a file name cannot have.
+- [`getRecHdForFil`](/docs/reference/functions/getRecHdForFil.md) reads the header variable like [`getRecordHead`](/docs/reference/functions/getRecordHead.md), but replaces the characters that a file name can't have.
 - If you run the same serial number again, the script adds three more lines to the file that is already there.
 
 **Documented:** Use `getRecHdForFil` when the value becomes part of a file name (2021 manual, p. 1-123).

@@ -15,4 +15,4 @@ manual: p. 1-117
 
 ## Notes
 
-- **Not verified:** What each of the two values does. The manual names them and does not explain them.
+- **Not verified:** What each of the two values does. The manual names them and doesn't explain them.

@@ -23,7 +23,7 @@ The extension doesn't run your scripts or send them anywhere. Everything also wo
 
 Files that end in `.para`, and files whose names end in `_pcm.txt`. Every other `.txt` file stays plain text until you pick PCM for it:
 
-- **For now:** click "Plain Text" at the right of the status bar and choose "PCM". If `�` then shows in the text, do not save. Run "Change File Encoding" from the Command Palette, then "Reopen with Encoding" and "Western (Windows 1252)".
+- **For now:** click "Plain Text" at the right of the status bar and choose "PCM". If `�` then shows in the text, don't save. Run "Change File Encoding" from the Command Palette, then "Reopen with Encoding" and "Western (Windows 1252)".
 - **Every time:** add a pattern to your `settings.json`. This one makes every `.txt` file in a folder named `PCM jobs` a PCM file, and lets the extension pick its encoding too:
 
   ```json
@@ -40,7 +40,7 @@ You need Visual Studio Code 1.100 or later. Download `pcm-lang-X.Y.Z.vsix` from 
 2. Open its "..." menu and choose "Install from VSIX...".
 3. Choose the downloaded file.
 
-Or run `code --install-extension pcm-lang-X.Y.Z.vsix` in a terminal. To update, install the newer file the same way, then close VS Code and open it again. The "Restart Extensions" button that VS Code offers is not enough: settings that are new in a version can stay missing until then.
+Or run `code --install-extension pcm-lang-X.Y.Z.vsix` in a terminal. To update, install the newer file the same way, then close VS Code and open it again. The "Restart Extensions" button that VS Code offers isn't enough: settings that are new in a version can stay missing until then.
 
 Error checking and formatting work on Windows and Linux, each on Intel or AMD 64-bit processors and on ARM ones. On other systems, set `pcm.lint.path` to a `pcm-lint` and `pcm.format.path` to a `pcm-fmt` that you built yourself; everything else works without them.
 
@@ -100,9 +100,9 @@ For PCM files, these replace your general settings. To choose another value for 
 
 ## When something is wrong
 
-- **"… has letters that could not be read":** do not save yet. Run "Change File Encoding" from the Command Palette, then "Reopen with Encoding" and "Western (Windows 1252)". VS Code guesses the encoding from the start of a file, so a long file whose first special letter comes late can open wrongly. If `�` was already saved into the file, reopening can't bring the letter back.
-- **"… was not checked":** `pcm-lint` could not run, and the message says why. A warning stays in the status bar while such a file is open. Click it for the "PCM" log. Highlighting, completion and snippets keep working.
-- **"… was not formatted":** `pcm-fmt` could not run or gave no usable result, and the message says why. The script stays as it was, and a save still goes ahead. "Show log" opens the "PCM" log with the details, and "Open settings" leads to `pcm.format.path`: if you set it, check the path or empty it to run the included `pcm-fmt` again. When formatting on save keeps failing, the message normally comes only once until you restart VS Code; "Format Document" shows it every time. If the message says that the fault is in `pcm-fmt`, please [report it](https://github.com/youdoof/pcm-lang/issues).
+- **"… has letters that could not be read":** don't save yet. Run "Change File Encoding" from the Command Palette, then "Reopen with Encoding" and "Western (Windows 1252)". VS Code guesses the encoding from the start of a file, so a long file whose first special letter comes late can open wrongly. If `�` was already saved into the file, reopening can't bring the letter back.
+- **"… was not checked":** `pcm-lint` couldn't run, and the message says why. A warning stays in the status bar while such a file is open. Click it for the "PCM" log. Highlighting, completion and snippets keep working.
+- **"… was not formatted":** `pcm-fmt` couldn't run or gave no usable result, and the message says why. The script stays as it was, and a save still goes ahead. "Show log" opens the "PCM" log with the details, and "Open settings" leads to `pcm.format.path`: if you set it, check the path or empty it to run the included `pcm-fmt` again. When formatting on save keeps failing, the message normally comes only once until you restart VS Code; "Format Document" shows it every time. If the message says that the fault is in `pcm-fmt`, please [report it](https://github.com/youdoof/pcm-lang/issues).
 
 ## More
 

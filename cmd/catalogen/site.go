@@ -40,40 +40,28 @@ type siteTask struct {
 
 // siteFunction is one function that has a page of its own on the site.
 type siteFunction struct {
-	Name        string             `json:"name"`
-	Calls       []string           `json:"calls"` // in the notation of the function files
-	Arguments   []siteValue        `json:"arguments"`
-	Repeats     int                `json:"repeats"`  // how many arguments a last ... repeats together; 0 for one
-	Returns     *siteValue         `json:"returns"`  // null when it returns nothing or nobody knows
-	Labels      []vocabulary.Label `json:"labels"`   // of the card
-	Manual      string             `json:"manual"`   // the pages; empty when the manual lacks the function
-	Evidence    string             `json:"evidence"` // the repo path of its evidence file, if there is one
-	Description string             `json:"description"`
-	Group       string             `json:"group"`
-	Task        string             `json:"task"`
-	Warning     string             `json:"warning"` // Markdown; its links are relative to docs/reference/
-	ReadMore    []siteSection      `json:"read_more"`
-}
-
-// siteValue is an argument of a function, or what it returns, which has no name.
-type siteValue struct {
-	Name string `json:"name,omitempty"`
-	Type string `json:"type"`
-	Text string `json:"text"` // Markdown, as the warning
+	Name        string                     `json:"name"`
+	Calls       []string                   `json:"calls"` // in the notation of the function files
+	Arguments   []vocabulary.FunctionValue `json:"arguments"`
+	Repeats     int                        `json:"repeats"`  // how many arguments a last ... repeats together; 0 for one
+	Returns     *vocabulary.FunctionValue  `json:"returns"`  // null when it returns nothing or nobody knows
+	Labels      []vocabulary.Label         `json:"labels"`   // of the card
+	Manual      string                     `json:"manual"`   // the pages; empty when the manual lacks the function
+	Evidence    string                     `json:"evidence"` // the repo path of its evidence file, if there is one
+	Description string                     `json:"description"`
+	Group       string                     `json:"group"`
+	Task        string                     `json:"task"`
+	Warning     string                     `json:"warning"` // Markdown; its links are relative to docs/reference/
+	ReadMore    []siteSection              `json:"read_more"`
 }
 
 // setCard fills in the facts of a function's card.
 func (s *siteFunction) setCard(f vocabulary.Function) {
 	// Never nil, which JSON would write as null.
-	s.Calls, s.Arguments, s.Labels = append([]string{}, f.Calls...), []siteValue{}, append([]vocabulary.Label{}, f.Labels...)
-	for _, a := range f.Arguments {
-		s.Arguments = append(s.Arguments, siteValue(a))
-	}
-	if f.Returns != nil {
-		returns := siteValue(*f.Returns)
-		s.Returns = &returns
-	}
-	s.Repeats, s.Manual = f.Repeats, f.Manual
+	s.Calls = append([]string{}, f.Calls...)
+	s.Arguments = append([]vocabulary.FunctionValue{}, f.Arguments...)
+	s.Labels = append([]vocabulary.Label{}, f.Labels...)
+	s.Returns, s.Repeats, s.Manual = f.Returns, f.Repeats, f.Manual
 	if f.Evidence != "" {
 		s.Evidence = "docs/" + f.Evidence
 	}

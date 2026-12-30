@@ -22,5 +22,5 @@ display(foo)  // true or false
 ## Notes
 
 - You get `true` if the CMM is suitable for the option and the option is available.
-- In Simulation mode you can get `true` even if the option is not available.
+- In Simulation mode you can get `true` even if the option isn't available.
 - **Not verified:** Whether the CMM must be suitable in Simulation mode too. The manual's sentence can be read both ways.

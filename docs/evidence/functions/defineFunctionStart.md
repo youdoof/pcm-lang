@@ -23,18 +23,18 @@
 ## A function with no end
 
 - **Claim:** The lines after `defineFunctionStart` do not run, not even those of the next script, until a `defineFunctionEnd` line.
-- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set the path of the output file.
+- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set `outFile` to the path of the output file.
 
   ```text
   v065 = 0
   defineFunctionStart("FnA")
   v065 = 1
-  addToFile(…)
+  addToFile(outFile,"T1-10-02|"+text(v065))
 
   // the next script
-  addToFile(…)
+  addToFile(outFile,"T1-11-01|present")
   defineFunctionEnd("v065")
-  addToFile(…)
+  addToFile(outFile,"T1-11-02|"+text(v065))
   ```
 
 - **Run with:** **Compute**, one script right after the other, on the same idle scratch plan

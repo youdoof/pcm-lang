@@ -42,7 +42,7 @@ display(foo.nz)  // 1
 
 ## Notes
 
-- **Documented:** The normal vector must have the length 1 (p. 1-11). `0, 0, 1` has it, `0, 0, 5` does not.
+- **Documented:** The normal vector must have the length 1 (p. 1-11). `0, 0, 1` has it, `0, 0, 5` doesn't.
 - **Documented:** Read the coordinates with `.x`, `.y` and `.z`, and the normal vector with `.nx`, `.ny` and `.nz` (p. 1-12).
 - **Not verified:** What the normal vector of a point is if you leave it out.
 - **Not verified:** What you get from five numbers. A table in the manual has two such calls (p. 1-5), and both may be misprints.

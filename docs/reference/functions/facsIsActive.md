@@ -14,4 +14,4 @@ manual: p. 1-120
 
 ## Notes
 
-- **Not verified:** What you get for active and for not active. The manual does not say.
+- **Not verified:** What you get for active and for not active. The manual doesn't say.

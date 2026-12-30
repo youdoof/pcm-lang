@@ -31,6 +31,6 @@ display(bar)  // the first line of foo.txt
 - **Documented:** You can hand the list to [`addCF`](/docs/reference/functions/addCF.md), for example to choose what to measure from a file (p. 1-74).
 - **Documented:** Put the file name in quotes. One example in the manual leaves them out (p. 1-74), others have them (pp. 1-55, 1-119).
 - **Known from use:** If reading fails, you get `9999`. Check with [`fileExists`](/docs/reference/functions/fileExists.md) that the file is there before you read it.
-- **Not verified:** Whether files that are not plain ASCII, such as UTF-8, are read correctly. The manual says ASCII.
+- **Not verified:** Whether files that aren't plain ASCII, such as UTF-8, are read correctly. The manual says ASCII.
 - **Not verified:** Whether a failure also stops the run.
 - **Not verified:** What happens if you give a folder and a file name with a comma between them. Join them into one *String* with `+`, as in the example.
