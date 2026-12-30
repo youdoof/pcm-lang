@@ -2,6 +2,7 @@ import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import type * as vscode from "vscode";
 import { attributeItem, completeNames } from "../src/completion";
+import { vocabulary } from "../src/vocabulary";
 import { registeredProvider } from "./support/provider";
 import { textDocument } from "./support/vscode";
 
@@ -63,9 +64,11 @@ test("a word shows what it means in each block", () => {
 });
 
 test("a function shows its call forms and its description", () => {
+  const { calls, description } = vocabulary.functions.find(({ name }) => name === "measure")!;
+  assert.ok(calls.length > 1);
   const measure = item("|", "measure");
-  assert.equal(measure.detail, "measure() or measure(featureName, [loopIndex]).attribute");
-  assert.match(documentation(measure), /\.$/);
+  assert.equal(measure.detail, calls.join(" or "));
+  assert.equal(documentation(measure), description);
 });
 
 test("the names in the file are offered as plain words", () => {

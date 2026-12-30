@@ -2,7 +2,7 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
-import { buildVariant } from "./support/variant.js";
+import { buildVariant, madeUpFunctions } from "./support/variant.js";
 import { hasOwnPage, vocabularyRows } from "./support/vocabulary.js";
 
 // The wording the badges show, next to the label.
@@ -134,19 +134,13 @@ test("the new labels are badges, on a claim and as a status", (t) => {
   ];
   const { read } = buildVariant(t, {
     "docs/reference/core-syntax.md": (text) => `${text}\n## New labels\n\n${claims.join("\n\n")}\n`,
-    "site/data/functions.json": (text) => {
-      const data = JSON.parse(text);
-      const set = (name, fields) =>
-        Object.assign(
-          data.functions.find((one) => one.name === name),
-          fields,
-        );
-      set("abs", { status: "Known from use" });
-      set("sin", { status: "Known from use", citation: "" });
-      set("zipDir", { status: "Observed in CALYPSO" });
-      set("convert", { status: "Not tested" });
-      return JSON.stringify(data);
-    },
+    ...madeUpFunctions({
+      abs: { status: "Known from use", citation: "“Functions” (p. 1-63)" },
+      sin: { status: "Known from use" },
+      zipDir: { status: "Observed in CALYPSO" },
+      convert: { status: "Not tested" },
+      unzipFile: { status: "Neither label" },
+    }),
   });
 
   const paragraphs = [...read("reference/core-syntax/").querySelectorAll("#new-labels ~ p")];

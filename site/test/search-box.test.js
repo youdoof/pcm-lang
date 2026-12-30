@@ -72,7 +72,7 @@ test("typing a function's name lists its page first, and says how many there are
   const [first] = box.links();
   assert.equal(first.getAttribute("href"), "/pcm-lang/reference/functions/instr/");
   assert.equal(textOf(first), "inStr");
-  assert.match(textOf(box.panel.querySelector("li")), /Position of the first match of one text in another/);
+  assert.match(textOf(box.panel.querySelector("li p")), /\binStr\b/i);
   assert.match(textOf(box.status), /^\d+ pages found$/);
 });
 

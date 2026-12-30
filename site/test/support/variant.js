@@ -36,3 +36,37 @@ export function buildVariant(t, changes) {
   runHugo(path.join(copy, "site"), publicDir);
   return { publicDir, read: (address) => readPage(address, publicDir) };
 }
+
+/** The facts of a function in site/data/functions.json that has none. */
+const noFacts = {
+  ...{ calls: [], arguments: [], repeats: 0, returns: null, labels: [], manual: "", evidence: "", description: "" },
+  ...{ citation: "", status: "Neither label", warning: "", notes: "", read_more: [] },
+};
+
+/**
+ * Returns the changes for buildVariant that replace all that the site knows about
+ * some functions, but their group and task. "functions" gives for each name its
+ * facts as in site/data/functions.json, and in "body" the text below the block
+ * of its file. What is not given is empty, so that a test does not depend on
+ * what the real page says.
+ */
+export function madeUpFunctions(functions) {
+  const bodies = Object.entries(functions).map(([name, { body = "" }]) => [
+    `docs/reference/functions/${name}.md`,
+    () => `---\nname: ${name}\n---\n${body}`,
+  ]);
+  return {
+    "site/data/functions.json": (text) => {
+      const data = JSON.parse(text);
+      for (const [name, { body, ...facts }] of Object.entries(functions)) {
+        Object.assign(
+          data.functions.find((one) => one.name === name),
+          noFacts,
+          facts,
+        );
+      }
+      return JSON.stringify(data);
+    },
+    ...Object.fromEntries(bodies),
+  };
+}
