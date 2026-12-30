@@ -1,0 +1,9 @@
+{{- /*
+  The front page: a search box, then the text of content/_index.md. The box in the
+  side list stands first on a wide window, so home.css shows this one only on a
+  narrow window, where that list is closed.
+*/ -}}
+{{ define "main" }}
+{{ partial "search.html" . }}
+{{ partial "article.html" . }}
+{{ end }}
