@@ -106,7 +106,7 @@
     </KeyWord>
     <KeyWord name="average" />
     <KeyWord name="baseSystem" func="yes">
-      <Overload retVal="" descr="baseSystem().attribute&#xA;Reads a value of the base alignment, such as its `x` value or an angle.">
+      <Overload retVal="" descr="baseSystem().attribute&#xA;Reads a value of the base alignment, such as its x value or an angle.">
       </Overload>
     </KeyWord>
     <KeyWord name="bitAnd" func="yes">
@@ -177,7 +177,7 @@
     </KeyWord>
     <KeyWord name="confName" />
     <KeyWord name="confirm" func="yes">
-      <Overload retVal="" descr="Asks a yes-or-no question and returns `true` for Yes and `false` for No.">
+      <Overload retVal="" descr="Asks a yes-or-no question and returns true for Yes and false for No.">
         <Param name="question" />
       </Overload>
     </KeyWord>
@@ -185,7 +185,7 @@
     <KeyWord name="coordPolHeight" />
     <KeyWord name="coordPolRadius" />
     <KeyWord name="copyFile" func="yes">
-      <Overload retVal="" descr="Copies a file, and replaces a file that already has the new name without asking.">
+      <Overload retVal="" descr="Copies a file, and replaces a file that already has the new name without asking.&#xA;Warning: This replaces a file that already has the new name, without asking. Check with fileExists&#xA;first.">
         <Param name="fileName" />
         <Param name="copyName" />
       </Overload>
@@ -248,7 +248,7 @@
     </KeyWord>
     <KeyWord name="degreesToRadians" />
     <KeyWord name="deleteFile" func="yes">
-      <Overload retVal="" descr="Deletes a file, or a whole folder, for good.">
+      <Overload retVal="" descr="Deletes a file, or a whole folder, for good.&#xA;Warning: This deletes a file for good. You cannot get it back. If you give it the path of a folder,&#xA;it deletes the whole folder with everything in it.">
         <Param name="path" />
       </Overload>
     </KeyWord>
@@ -472,14 +472,14 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getMaxActual" func="yes">
-      <Overload retVal="" descr="getMaxActual(bestFitName).deviation&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
+      <Overload retVal="" descr="getMaxActual(bestFitName).deviation&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width,&#xA;or the angle of the maximum diameter.">
         <Param name="bestFitName" />
       </Overload>
-      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).actual&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
+      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).actual&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width,&#xA;or the angle of the maximum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
-      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
+      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width,&#xA;or the angle of the maximum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
@@ -552,7 +552,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRTOffset" func="yes">
-      <Overload retVal="" descr="Gives you the offset between the rotary table position in the measurement plan and in machine coordinates.">
+      <Overload retVal="" descr="Gives you the offset between the rotary table position in the measurement plan and in machine&#xA;coordinates.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRTPosition" func="yes">
@@ -658,7 +658,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="inspectionToleranceState" func="yes">
-      <Overload retVal="" descr="Counts the characteristics or alignments with a given status, or gives you the tolerance status of the whole measurement plan.">
+      <Overload retVal="" descr="Counts the characteristics or alignments with a given status, or gives you the tolerance status of&#xA;the whole measurement plan.">
         <Param name="[toleranceStatus]" />
       </Overload>
     </KeyWord>
@@ -719,7 +719,7 @@
     <KeyWord name="lowTolAtMaxDev" />
     <KeyWord name="lowTolAtMinDev" />
     <KeyWord name="lowerableRT" func="yes">
-      <Overload retVal="" descr="Raises or lowers a lowerable rotary table, or tells you whether it is up or down.">
+      <Overload retVal="" descr="Raises or lowers a lowerable rotary table, or tells you whether it is up or down.&#xA;Warning: This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and&#xA;keep a hand on the speed knob.">
         <Param name="action" />
       </Overload>
     </KeyWord>
@@ -754,7 +754,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="measureMTMValue" func="yes">
-      <Overload retVal="" descr="Moves the rotary table to measure its mass moment of inertia, load included.">
+      <Overload retVal="" descr="Moves the rotary table to measure its mass moment of inertia, load included.&#xA;Warning: This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and&#xA;keep a hand on the speed knob.">
       </Overload>
     </KeyWord>
     <KeyWord name="measuringForce" func="yes">
@@ -848,12 +848,12 @@
       </Overload>
     </KeyWord>
     <KeyWord name="positionCMM" func="yes">
-      <Overload retVal="" descr="Moves the machine to a position in machine coordinates, ignoring the clearance planes.">
+      <Overload retVal="" descr="Moves the machine to a position in machine coordinates, ignoring the clearance planes.&#xA;Warning: This moves the machine. It ignores clearance planes, and it does not know your base&#xA;alignment or your clearance cube. Run at a low speed, and keep a hand on the speed knob.">
         <Param name="machineX" />
         <Param name="machineY" />
         <Param name="machineZ" />
       </Overload>
-      <Overload retVal="" descr="Moves the machine to a position in machine coordinates, ignoring the clearance planes.">
+      <Overload retVal="" descr="Moves the machine to a position in machine coordinates, ignoring the clearance planes.&#xA;Warning: This moves the machine. It ignores clearance planes, and it does not know your base&#xA;alignment or your clearance cube. Run at a low speed, and keep a hand on the speed knob.">
         <Param name="machineX" />
         <Param name="machineY" />
         <Param name="machineZ" />
@@ -863,12 +863,12 @@
       </Overload>
     </KeyWord>
     <KeyWord name="positionRS" func="yes">
-      <Overload retVal="" descr="Moves the machine to a position in an alignment, which is the base alignment if you name none.">
+      <Overload retVal="" descr="Moves the machine to a position in an alignment, which is the base alignment if you name none.&#xA;Warning: This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand&#xA;on the speed knob.">
         <Param name="x" />
         <Param name="y" />
         <Param name="z" />
       </Overload>
-      <Overload retVal="" descr="Moves the machine to a position in an alignment, which is the base alignment if you name none.">
+      <Overload retVal="" descr="Moves the machine to a position in an alignment, which is the base alignment if you name none.&#xA;Warning: This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand&#xA;on the speed knob.">
         <Param name="x" />
         <Param name="y" />
         <Param name="z" />
@@ -931,7 +931,7 @@
     <KeyWord name="radius" />
     <KeyWord name="radiusD2" />
     <KeyWord name="readActualWPTemperature" func="yes">
-      <Overload retVal="" descr="Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius.">
+      <Overload retVal="" descr="Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees&#xA;Celsius.">
         <Param name="[sensors]" />
       </Overload>
     </KeyWord>
@@ -988,7 +988,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="rtPositionOffset" func="yes">
-      <Overload retVal="" descr="Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan.">
+      <Overload retVal="" descr="Moves the rotary table to the position you give as an offset angle, which is saved in the&#xA;measurement plan.">
         <Param name="angle" />
       </Overload>
     </KeyWord>
@@ -1137,7 +1137,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setRecheckMode" func="yes">
-      <Overload retVal="" descr="Turns repeat measurements on or off for the measurement plan. A 1 as the second value can delete a results folder.">
+      <Overload retVal="" descr="Turns repeat measurements on or off for the measurement plan. A 1 as the second value can delete a&#xA;results folder.&#xA;Warning: Do not use 1 as the second value. It can delete a results folder.">
         <Param name="recheck" />
         <Param name="[reset]" />
         <Param name="[maximum]" />
@@ -1227,12 +1227,12 @@
     <KeyWord name="stdProbeDev" />
     <KeyWord name="step" />
     <KeyWord name="stepRS" func="yes">
-      <Overload retVal="" descr="Moves the machine by a distance along each axis of an alignment, starting where the probe is now.">
+      <Overload retVal="" descr="Moves the machine by a distance along each axis of an alignment, starting where the probe is now.&#xA;Warning: This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand&#xA;on the speed knob.">
         <Param name="x" />
         <Param name="y" />
         <Param name="z" />
       </Overload>
-      <Overload retVal="" descr="Moves the machine by a distance along each axis of an alignment, starting where the probe is now.">
+      <Overload retVal="" descr="Moves the machine by a distance along each axis of an alignment, starting where the probe is now.&#xA;Warning: This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand&#xA;on the speed knob.">
         <Param name="x" />
         <Param name="y" />
         <Param name="z" />
@@ -1373,24 +1373,24 @@
       </Overload>
     </KeyWord>
     <KeyWord name="writeActualsToVDA" func="yes">
-      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.">
+      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether&#xA;that worked.">
         <Param name="[characteristic]" />
         <Param name="surfacePoints" />
         <Param name="[alignment]" />
         <Param name="fileName" />
       </Overload>
-      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.">
+      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether&#xA;that worked.">
         <Param name="[characteristic]" />
         <Param name="fileName" />
       </Overload>
     </KeyWord>
     <KeyWord name="writeBliskFinishFile" func="yes">
-      <Overload retVal="" descr="Writes the finish file for BLADE PRO, `bliskfinish.xml`.">
+      <Overload retVal="" descr="Writes the finish file for BLADE PRO, bliskfinish.xml.">
         <Param name="bliskName" />
       </Overload>
     </KeyWord>
     <KeyWord name="writeBliskStartFile" func="yes">
-      <Overload retVal="" descr="Writes the start file for BLADE PRO, `bliskstartup.xml`.">
+      <Overload retVal="" descr="Writes the start file for BLADE PRO, bliskstartup.xml.">
         <Param name="bliskName" />
       </Overload>
     </KeyWord>

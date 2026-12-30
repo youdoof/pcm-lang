@@ -1,7 +1,7 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import type * as vscode from "vscode";
-import { attributeItem, completeNames } from "../src/completion";
+import { attributeItem, completeNames, functionItem } from "../src/completion";
 import { vocabulary } from "../src/vocabulary";
 import { registeredProvider } from "./support/provider";
 import { textDocument } from "./support/vscode";
@@ -53,7 +53,15 @@ test("the vocabulary is offered", () => {
 
 test("undocumented functions, block names and attributes are not offered", () => {
   const got = labels("|");
-  for (const name of ["rotateCADModel", "defineFunction", "getActualCurvePoint", "for_next", "diameter"]) {
+  const undocumented = vocabulary.undocumented.map(({ name }) => name);
+  for (const name of [
+    ...undocumented,
+    "rotateCADModel",
+    "defineFunction",
+    "getActualCurvePoint",
+    "for_next",
+    "diameter",
+  ]) {
     assert.ok(!got.includes(name), name);
   }
 });
@@ -63,12 +71,33 @@ test("a word shows what it means in each block", () => {
   assert.match(documentation(to), /Stands before the end value\.\n\nJoins the lower and upper end/);
 });
 
-test("a function shows its call forms and its description", () => {
-  const { calls, description } = vocabulary.functions.find(({ name }) => name === "measure")!;
-  assert.ok(calls.length > 1);
-  const measure = item("|", "measure");
-  assert.equal(measure.detail, calls.join(" or "));
-  assert.equal(documentation(measure), description);
+test("a function shows its call forms, then its description, its warning and what it returns", () => {
+  const drive = {
+    name: "drive",
+    calls: ["drive()", "drive(place)"],
+    description: "Drives to a place.",
+    arguments: [{ name: "place", type: "String", text: "The place." }],
+    returns: { type: "Boolean", text: "`true` if it arrived." },
+    warning: "This moves the machine.",
+  };
+  const item = functionItem(drive, false);
+  assert.equal(item.detail, "drive() or drive(place)");
+  assert.equal(
+    documentation(item),
+    "Drives to a place.\n\n**Warning:** This moves the machine.\n\n**Returns:** *Boolean*. `true` if it arrived.",
+  );
+  const unknown = { ...drive, warning: undefined, returns: { type: "unknown", text: "A place." } };
+  assert.equal(
+    documentation(functionItem(unknown, false)),
+    "Drives to a place.\n\n**Returns:** *Type not known*. A place.",
+  );
+  assert.equal(documentation(functionItem({ ...unknown, returns: undefined }, false)), "Drives to a place.");
+});
+
+test("each function of the vocabulary is offered with its own facts", () => {
+  for (const builtIn of vocabulary.functions) {
+    assert.deepEqual(item("|", builtIn.name), functionItem(builtIn, false));
+  }
 });
 
 test("the names in the file are offered as plain words", () => {
