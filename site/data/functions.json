@@ -56,27 +56,29 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "A characteristic or a group of characteristics. Add as many as you need, with commas between them."
         },
         {
           "name": "list",
-          "type": "",
-          "text": ""
+          "type": "List",
+          "text": "A List of those names."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-83",
       "evidence": "",
-      "description": "Includes further characteristics in the run.",
+      "description": "Adds characteristics, or whole groups, to the scope of measurement.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-83)",
+      "citation": "p. 1-83",
       "status": "Documented",
       "warning": "",
-      "notes": "`characteristicName` can also name a group. The added characteristics are checked even when they are not selected at CNC start.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -87,22 +89,24 @@
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a feature. Add as many as you need, with commas between them."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-83",
       "evidence": "",
-      "description": "Includes further features in the run.",
+      "description": "Adds features to the scope of measurement.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-83)",
+      "citation": "p. 1-83",
       "status": "Documented",
       "warning": "",
-      "notes": "Only takes effect when **Order of run** is set to **From Feature List**.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -937,27 +941,30 @@
     {
       "name": "defineFunctionEnd",
       "calls": [
-        "defineFunctionEnd(returnValue)"
+        "defineFunctionEnd(resultName)"
       ],
       "arguments": [
         {
-          "name": "returnValue",
-          "type": "",
-          "text": ""
+          "name": "resultName",
+          "type": "String",
+          "text": "The parameter that holds the result, by name, in quotes."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-85",
-      "evidence": "",
-      "description": "Ends the definition of a function and sets the value it returns.",
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-85–1-87",
+      "evidence": "docs/evidence/functions/defineFunctionEnd.md",
+      "description": "Ends a function of your own and sets the value it returns.",
       "group": "Measurement Functions",
       "task": "Define your own functions",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
+      "citation": "pp. 1-85–1-87",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual’s example (p. 1-87) passes the name of a parameter in quotation marks: `defineFunctionEnd(\"C\")`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -968,19 +975,22 @@
       "arguments": [
         {
           "name": "functionName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name you give the function."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-85",
-      "evidence": "",
-      "description": "Starts the definition of a function.",
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-85–1-87",
+      "evidence": "docs/evidence/functions/defineFunctionStart.md",
+      "description": "Starts a function of your own, which you run later by its name.",
       "group": "Measurement Functions",
       "task": "Define your own functions",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
+      "citation": "pp. 1-85–1-87",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -1276,19 +1286,25 @@
       "arguments": [
         {
           "name": "functionName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name you gave the function in `defineFunctionStart`."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-86",
-      "evidence": "",
-      "description": "Runs a function that the script defined earlier and returns its value.",
+      "returns": {
+        "type": "Any",
+        "text": "The value of the parameter that `defineFunctionEnd` names."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-86–1-87",
+      "evidence": "docs/evidence/functions/executeFunctionNamed.md",
+      "description": "Runs a function that your script defined earlier and gives you its value.",
       "group": "Measurement Functions",
       "task": "Define your own functions",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86)",
+      "citation": "pp. 1-86–1-87",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -1722,37 +1738,42 @@
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "coordinate",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which value you want: `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"` or `\"Height\"`."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The coordinate of that point."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-91",
       "evidence": "",
-      "description": "One actual coordinate of a curve point, Cartesian or polar.",
+      "description": "Gives one actual coordinate of one point on a curve.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-91)",
+      "citation": "p. 1-91",
       "status": "Documented",
       "warning": "",
-      "notes": "`coordinate` is `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"`, or `\"Height\"`.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -1770,29 +1791,34 @@
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-91",
+      "returns": {
+        "type": "Number",
+        "text": "The deviation at that point."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-91–1-92",
       "evidence": "",
-      "description": "Deviation of a curve at one point.",
+      "description": "Gives the deviation of a curve at one point.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-91)",
+      "citation": "pp. 1-91–1-92",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -1806,29 +1832,34 @@
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation in the X direction."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-92",
       "evidence": "",
-      "description": "How far one curve point deviates along X.",
+      "description": "Gives the deviation of one curve point in the X direction.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
+      "citation": "p. 1-92",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -1842,29 +1873,34 @@
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation in the Y direction."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-92",
       "evidence": "",
-      "description": "How far one curve point deviates along Y.",
+      "description": "Gives the deviation of one curve point in the Y direction.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
+      "citation": "p. 1-92",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -1878,29 +1914,34 @@
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The deviation in the Z direction."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-92",
       "evidence": "",
-      "description": "How far one curve point deviates along Z.",
+      "description": "Gives the deviation of one curve point in the Z direction.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
+      "citation": "p. 1-92",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -1914,29 +1955,34 @@
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The lower tolerance at that point."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-92",
       "evidence": "",
-      "description": "Lower tolerance of a curve at one point.",
+      "description": "Gives the lower tolerance of a curve at one point.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
+      "citation": "p. 1-92",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -1950,32 +1996,37 @@
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the curve. You can leave it out."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-92",
+      "returns": {
+        "type": "Number",
+        "text": "The upper tolerance at that point."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-92–1-93",
       "evidence": "",
-      "description": "Upper tolerance of a curve at one point.",
+      "description": "Gives the upper tolerance of a curve at one point.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
+      "citation": "pp. 1-92–1-93",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s syntax line (p. 1-93) prints the name `getActualCurvePointLowTol` by mistake; its examples use `getActualCurvePointUppTol`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2177,32 +2228,37 @@
       "arguments": [
         {
           "name": "bestFitName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the best fit of a bore pattern."
         },
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the 2-point diameter or width, without the `^Max` suffix."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the characteristic. You can leave it out."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The value that the attribute after the call names."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-94",
       "evidence": "",
-      "description": "Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.",
+      "description": "Gives the largest deviation of a bore pattern best fit, or the maximum of a 2-point diameter or width, or its angle.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-94)",
+      "citation": "p. 1-94",
       "status": "Documented",
       "warning": "",
-      "notes": "`.actual` reads a two-point diameter or width; `.angleOfRadiusPoint` reads the angle of a two-point diameter. The manual prints one pair of quotation marks around the name and the loop index together, `\"element_name[,loop_index]\"`. This page reads them as two parameters, as in `getActual`. Give the characteristic’s name without its `^Max` suffix.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -2227,27 +2283,32 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the 2-point diameter or width, without the `^Min` suffix."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the characteristic. You can leave it out."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The value that the attribute after the call names."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-94",
       "evidence": "",
-      "description": "Minimum of a two-point diameter or width, or the angle of the minimum diameter.",
+      "description": "Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-94)",
+      "citation": "p. 1-94",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual prints one pair of quotation marks around the name and the loop index together, `\"element_name[,loop_index]\"`. This page reads them as two parameters, as in `getActual`. Give the characteristic’s name without its `^Min` suffix.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -2334,32 +2395,37 @@
       "arguments": [
         {
           "name": "curveName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve."
         },
         {
           "name": "coordinate",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which value you want: `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"` or `\"Height\"`."
         },
         {
           "name": "pointNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of the point on the curve."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The coordinate of that point."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-95",
       "evidence": "",
-      "description": "One nominal coordinate of a curve point, Cartesian or polar.",
+      "description": "Gives one nominal coordinate of one point on a curve.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)",
+      "citation": "p. 1-95",
       "status": "Documented",
       "warning": "",
-      "notes": "`coordinate` is `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"`, or `\"Height\"`. Unlike `getActualCurvePointCoord`, the manual shows no loop index.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2757,14 +2823,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The name of the mini-plan."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-96",
       "evidence": "",
-      "description": "Mini-plan chosen for the CNC start, by name.",
+      "description": "Gives you the name of the mini-plan selected for the CNC start.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
+      "citation": "p. 1-96",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2804,22 +2875,27 @@
       "arguments": [
         {
           "name": "setting",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the setting, from the table in the notes."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-96",
+      "returns": {
+        "type": "String or Boolean",
+        "text": "The value of that setting."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-96–1-97",
       "evidence": "",
-      "description": "Value of one CNC start setting.",
+      "description": "Gives you the value of one CNC start setting.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
+      "citation": "pp. 1-96–1-97",
       "status": "Documented",
       "warning": "",
-      "notes": "`setting` is a name from the manual’s table (pp. 1-96–1-97), such as `\"runMode\"`. The table prints Boolean return values both as `True` and as `TRUE`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3742,27 +3818,32 @@
       "arguments": [
         {
           "name": "curveFormName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve form."
         },
         {
           "name": "referenceValue",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The value that each deviation is compared with."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The number of points."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-100",
       "evidence": "",
-      "description": "Number of curve points whose deviation is greater than a reference value.",
+      "description": "Counts the curve points whose deviation is greater than a reference value.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100)",
+      "citation": "p. 1-100",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s example passes `0.025`, but its explanation says 0.0025.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3773,24 +3854,29 @@
       "arguments": [
         {
           "name": "curveFormName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve form."
         },
         {
           "name": "referenceValue",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The value that each deviation is compared with."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The number of points."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-100",
       "evidence": "",
-      "description": "Number of curve points whose deviation is smaller than a reference value.",
+      "description": "Counts the curve points whose deviation is smaller than a reference value.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100)",
+      "citation": "p. 1-100",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4799,27 +4885,29 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "A characteristic or a group of characteristics. Add as many as you need, with commas between them."
         },
         {
           "name": "list",
-          "type": "",
-          "text": ""
+          "type": "List",
+          "text": "A List of those names."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-101",
       "evidence": "",
-      "description": "Replaces the scope of measurement with the given characteristics.",
+      "description": "Replaces the scope of measurement with the characteristics you give.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
+      "citation": "p. 1-101",
       "status": "Documented",
       "warning": "",
-      "notes": "`characteristicName` can also name a group.",
+      "notes": "",
       "read_more": []
     },
     {
