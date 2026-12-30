@@ -36,9 +36,9 @@ func evidencePath(function string) string {
 // reference/other-names.md. It checks them alone and together, and against the
 // keywords and the evidence files. The error names the file and the line of the
 // first fault. The functions in warned need a warning, and no other has one: the
-// generator gives Warned. The exemptions say which checks are off, and for which
-// functions.
-func ReadFunctionSet(docs string, keywords Keywords, warned []string, exemptions Exemptions) (FunctionSet, error) {
+// generator gives Warned. The files of the functions in unfinished need not be
+// complete yet: the list in tools/ratchet/pages-to-do.txt names them.
+func ReadFunctionSet(docs string, keywords Keywords, warned, unfinished []string) (FunctionSet, error) {
 	reference := filepath.Join(docs, "reference")
 	var set FunctionSet
 	var err error
@@ -49,9 +49,6 @@ func ReadFunctionSet(docs string, keywords Keywords, warned []string, exemptions
 		return FunctionSet{}, err
 	}
 	if set.Files, err = readFunctionFiles(filepath.Join(reference, "functions")); err != nil {
-		return FunctionSet{}, err
-	}
-	if err := exemptions.check(set.Files); err != nil {
 		return FunctionSet{}, err
 	}
 	if err := set.checkWarned(warned); err != nil {
@@ -65,8 +62,10 @@ func ReadFunctionSet(docs string, keywords Keywords, warned []string, exemptions
 		if err := set.checkFile(f, keywords, warned); err != nil {
 			return FunctionSet{}, err
 		}
-		if err := exemptions.checkComplete(f, warned, evidence == nil); err != nil {
-			return FunctionSet{}, err
+		if !slices.Contains(unfinished, f.Name.Text) {
+			if err := f.checkComplete(warned, evidence == nil); err != nil {
+				return FunctionSet{}, err
+			}
 		}
 	}
 	if err := set.checkOthers(keywords); err != nil {

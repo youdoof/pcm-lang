@@ -34,7 +34,7 @@ func TestReadPagesChecksAttributes(t *testing.T) {
 			t.Errorf("%s: the page lost %q", tt.name, tt.old)
 			continue
 		}
-		_, err := readPages(writeDocs(t, map[string]string{file: strings.Replace(docs[file], tt.old, tt.new, 1)}), nil)
+		_, err := readPages(writeDocs(t, map[string]string{file: strings.Replace(docs[file], tt.old, tt.new, 1)}), nil, unfinished)
 		if err == nil || !strings.Contains(err.Error(), tt.want) {
 			t.Errorf("%s: err = %v, want it to contain %q", tt.name, err, tt.want)
 		}

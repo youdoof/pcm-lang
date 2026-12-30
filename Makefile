@@ -18,11 +18,13 @@ with-tools = tmp=$$(mktemp -d); pcm_lint="$$tmp/pcm-lint"; pcm_fmt="$$tmp/pcm-fm
 # fresh build and fail on any output that differs from the guide's, exactly.
 # Then check the published examples: each script in examples/ and docs/reference/
 # is formatted and draws no finding but those its markers name (the markers are
-# described in cmd/docscheck/published.go).
+# described in cmd/docscheck/published.go). Last, check the labels and evidence
+# links of each page that tools/ratchet/pages-to-do.txt does not name.
 check-docs:
 	@$(call with-tools,go run ./cmd/docscheck --exe "$$pcm_lint" docs/lint.md && \
 		go run ./cmd/docscheck --fmt "$$pcm_fmt" docs/fmt.md && \
 		go run ./cmd/docscheck --exe "$$pcm_lint" --fmt "$$pcm_fmt" examples docs/reference site/content)
+	@go run ./cmd/docscheck --pages .
 
 # node_modules and .venv are not ours: packages may ship Go files.
 check-fmt:

@@ -83,6 +83,36 @@ func TestClauseBesideBoldLabelIsNotASecondLabel(t *testing.T) {
 	}
 }
 
+// Each rule section is checked, also right after another, and to its end: a
+// smaller heading does not end it, and a line of code is no heading.
+func TestEverySectionIsReadToItsEnd(t *testing.T) {
+	const bare, label = "Text.\n\n", "**Documented:** yes.\n\n"
+	const small, code = "#### What CALYPSO does\n\n", "```sh\n## a comment\n```\n\n"
+	tests := []struct {
+		name string
+		doc  string
+		want []string
+	}{
+		{"three without a label", "### A (error)\n" + bare + "### B (error)\n" + bare + "### C (warning)\n" + bare, []string{":1:", ":4:", ":7:"}},
+		{"a label below a smaller heading", "### A (error)\n" + bare + small + label, nil},
+		{"a second label there", "### A (error)\n" + label + small + label, []string{":1:"}},
+		{"a label below code", "### A (error)\n" + code + label, nil},
+		{"a label of the next section", "### A (error)\n" + bare + "### Other\n" + label, []string{":1:"}},
+	}
+	for _, test := range tests {
+		failures := checkDocs("test.md", test.doc)
+		if len(failures) != len(test.want) {
+			t.Errorf("%s: checkDocs() = %q, want %d failures", test.name, failures, len(test.want))
+			continue
+		}
+		for i, line := range test.want {
+			if !strings.HasPrefix(failures[i], "test.md"+line) {
+				t.Errorf("%s: failure %q, want one at %s", test.name, failures[i], line)
+			}
+		}
+	}
+}
+
 func TestNewLabelAndNewMarkerPass(t *testing.T) {
 	const marker = "**Not verified:** the loop may run once.\n"
 	tests := []struct {

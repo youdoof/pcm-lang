@@ -34,8 +34,8 @@ type FunctionFile struct {
 	LabelsLine  int
 	Manual      Field  // the pages; missing exactly when LabelDocumented is
 	Warning     Field  // may be missing
-	OldNotes    Field  // may be missing; the exemption OldNotes says why it is there
-	OldCitation Field  // may be missing; the manual's section and the pages of Manual
+	OldNotes    Field  // may be missing; the notes of the function's row in the old table
+	OldCitation Field  // may be missing; the row's citation: the manual's section and the pages of Manual
 	Body        string // everything below the block, unchanged, line ends included
 	BodyLine    int    // the line of the file on which Body starts
 }
