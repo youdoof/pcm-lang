@@ -104,24 +104,12 @@ docs/reference/functions/print.md
 docs/reference/functions/redrawCAD.md
 
 # Functions: File Handling
-docs/reference/functions/addToFile.md
 docs/reference/functions/copyFile.md
-docs/reference/functions/directoryPath.md
-docs/reference/functions/exportCharacteristicsHierarchy.md
 docs/reference/functions/exportPoints.md
-docs/reference/functions/fileExists.md
 docs/reference/functions/generateTableColumn.md
-docs/reference/functions/getActualInspectionDir.md
-docs/reference/functions/getRESULTS.md
-docs/reference/functions/getWD.md
 docs/reference/functions/readCTFile.md
-docs/reference/functions/readListFile.md
-docs/reference/functions/readPCMFile.md
 docs/reference/functions/readUserAttributes.md
-docs/reference/functions/renameFile.md
-docs/reference/functions/runPCMFile.md
 docs/reference/functions/saveViewToFile.md
-docs/reference/functions/selectFileDialog.md
 docs/reference/functions/waitForFile.md
 docs/reference/functions/writeActualsToFile.md
 docs/reference/functions/writeActualsToVDA.md

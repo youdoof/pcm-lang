@@ -172,7 +172,7 @@
       "calls": [
         "addToFile(fileName, value, ...)"
       ],
-      "description": "Adds the given values to a file as one line, creating the file if needed."
+      "description": "Adds a line to a text file, and creates the file if it is not there."
     },
     {
       "name": "angle",
@@ -408,9 +408,9 @@
     {
       "name": "directoryPath",
       "calls": [
-        "directoryPath(directoryName)"
+        "directoryPath(name)"
       ],
-      "description": "Path of a CALYPSO directory, given its symbolic name."
+      "description": "Gives the path of a CALYPSO folder that you name."
     },
     {
       "name": "display",
@@ -480,7 +480,7 @@
       "calls": [
         "fileExists(fileName)"
       ],
-      "description": "Whether there is a file at a given path."
+      "description": "Tells you whether a file is there."
     },
     {
       "name": "format",
@@ -572,7 +572,7 @@
       "calls": [
         "getActualInspectionDir()"
       ],
-      "description": "Directory where the current measurement plan is stored."
+      "description": "Gives the folder of the current measurement plan."
     },
     {
       "name": "getActualSide",
@@ -694,7 +694,7 @@
       "calls": [
         "getRESULTS()"
       ],
-      "description": "Directory that holds the results of the measurement plan."
+      "description": "Gives the folder for the results of the measurement plan."
     },
     {
       "name": "getRTData",
@@ -792,7 +792,7 @@
       "calls": [
         "getWD()"
       ],
-      "description": "Current directory."
+      "description": "Gives the current directory."
     },
     {
       "name": "inStr",
@@ -1136,14 +1136,14 @@
       "calls": [
         "readListFile(fileName)"
       ],
-      "description": "List made from the lines of a text file."
+      "description": "Makes a list from the lines of a text file."
     },
     {
       "name": "readPCMFile",
       "calls": [
         "readPCMFile(fileName, ...)"
       ],
-      "description": "Reads in a PCM file, whose parameters replace current ones of the same name."
+      "description": "Loads the parameters in a file, and they replace current ones of the same name."
     },
     {
       "name": "readUserAttributes",
@@ -1199,7 +1199,7 @@
       "calls": [
         "runPCMFile(fileName)"
       ],
-      "description": "Runs the PCM commands in a text file and returns 0 on success or 9999 on an error."
+      "description": "Runs the PCM commands in a text file, where you call it."
     },
     {
       "name": "saveViewToFile",
@@ -1220,7 +1220,7 @@
       "calls": [
         "selectFileDialog([directory], [filter], [title], [returnMode])"
       ],
-      "description": "Lets the user choose a file in a dialog and returns its path or name."
+      "description": "Lets the operator choose a file in a dialog and gives you its path or name."
     },
     {
       "name": "setCF",
