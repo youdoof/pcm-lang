@@ -33,16 +33,16 @@
     </KeyWord>
     <KeyWord name="actual" />
     <KeyWord name="addCF" func="yes">
-      <Overload retVal="" descr="Includes further characteristics in the run.">
+      <Overload retVal="" descr="Adds characteristics, or whole groups, to the scope of measurement.">
         <Param name="characteristicName" />
         <Param name="..." />
       </Overload>
-      <Overload retVal="" descr="Includes further characteristics in the run.">
+      <Overload retVal="" descr="Adds characteristics, or whole groups, to the scope of measurement.">
         <Param name="list" />
       </Overload>
     </KeyWord>
     <KeyWord name="addME" func="yes">
-      <Overload retVal="" descr="Includes further features in the run.">
+      <Overload retVal="" descr="Adds features to the scope of measurement.">
         <Param name="featureName" />
         <Param name="..." />
       </Overload>
@@ -220,12 +220,12 @@
     </KeyWord>
     <KeyWord name="decimalString" />
     <KeyWord name="defineFunctionEnd" func="yes">
-      <Overload retVal="" descr="Ends the definition of a function and sets the value it returns.">
-        <Param name="returnValue" />
+      <Overload retVal="" descr="Ends a function of your own and sets the value it returns.">
+        <Param name="resultName" />
       </Overload>
     </KeyWord>
     <KeyWord name="defineFunctionStart" func="yes">
-      <Overload retVal="" descr="Starts the definition of a function.">
+      <Overload retVal="" descr="Starts a function of your own, which you run later by its name.">
         <Param name="functionName" />
       </Overload>
     </KeyWord>
@@ -294,7 +294,7 @@
     <KeyWord name="euler2" />
     <KeyWord name="euler3" />
     <KeyWord name="executeFunctionNamed" func="yes">
-      <Overload retVal="" descr="Runs a function that the script defined earlier and returns its value.">
+      <Overload retVal="" descr="Runs a function that your script defined earlier and gives you its value.">
         <Param name="functionName" />
       </Overload>
     </KeyWord>
@@ -381,7 +381,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointCoord" func="yes">
-      <Overload retVal="" descr="One actual coordinate of a curve point, Cartesian or polar.">
+      <Overload retVal="" descr="Gives one actual coordinate of one point on a curve.">
         <Param name="curveName" />
         <Param name="coordinate" />
         <Param name="[loopIndex]" />
@@ -389,42 +389,42 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointDev" func="yes">
-      <Overload retVal="" descr="Deviation of a curve at one point.">
+      <Overload retVal="" descr="Gives the deviation of a curve at one point.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointDevX" func="yes">
-      <Overload retVal="" descr="How far one curve point deviates along X.">
+      <Overload retVal="" descr="Gives the deviation of one curve point in the X direction.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointDevY" func="yes">
-      <Overload retVal="" descr="How far one curve point deviates along Y.">
+      <Overload retVal="" descr="Gives the deviation of one curve point in the Y direction.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointDevZ" func="yes">
-      <Overload retVal="" descr="How far one curve point deviates along Z.">
+      <Overload retVal="" descr="Gives the deviation of one curve point in the Z direction.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointLowTol" func="yes">
-      <Overload retVal="" descr="Lower tolerance of a curve at one point.">
+      <Overload retVal="" descr="Gives the lower tolerance of a curve at one point.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointUppTol" func="yes">
-      <Overload retVal="" descr="Upper tolerance of a curve at one point.">
+      <Overload retVal="" descr="Gives the upper tolerance of a curve at one point.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
@@ -472,24 +472,24 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getMaxActual" func="yes">
-      <Overload retVal="" descr="getMaxActual(bestFitName).deviation&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.">
+      <Overload retVal="" descr="getMaxActual(bestFitName).deviation&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
         <Param name="bestFitName" />
       </Overload>
-      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).actual&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.">
+      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).actual&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
-      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.">
+      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
     </KeyWord>
     <KeyWord name="getMinActual" func="yes">
-      <Overload retVal="" descr="getMinActual(characteristicName, [loopIndex]).actual&#xA;Minimum of a two-point diameter or width, or the angle of the minimum diameter.">
+      <Overload retVal="" descr="getMinActual(characteristicName, [loopIndex]).actual&#xA;Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
-      <Overload retVal="" descr="getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Minimum of a two-point diameter or width, or the angle of the minimum diameter.">
+      <Overload retVal="" descr="getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
@@ -506,7 +506,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getNominalCurvePointCoord" func="yes">
-      <Overload retVal="" descr="One nominal coordinate of a curve point, Cartesian or polar.">
+      <Overload retVal="" descr="Gives one nominal coordinate of one point on a curve.">
         <Param name="curveName" />
         <Param name="coordinate" />
         <Param name="pointNumber" />
@@ -587,7 +587,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRunID" func="yes">
-      <Overload retVal="" descr="Mini-plan chosen for the CNC start, by name.">
+      <Overload retVal="" descr="Gives you the name of the mini-plan selected for the CNC start.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRunMode" func="yes">
@@ -596,7 +596,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getStartSetting" func="yes">
-      <Overload retVal="" descr="Value of one CNC start setting.">
+      <Overload retVal="" descr="Gives you the value of one CNC start setting.">
         <Param name="setting" />
       </Overload>
     </KeyWord>
@@ -798,13 +798,13 @@
     <KeyWord name="next" />
     <KeyWord name="not" />
     <KeyWord name="numberOfPointDistanceExceed" func="yes">
-      <Overload retVal="" descr="Number of curve points whose deviation is greater than a reference value.">
+      <Overload retVal="" descr="Counts the curve points whose deviation is greater than a reference value.">
         <Param name="curveFormName" />
         <Param name="referenceValue" />
       </Overload>
     </KeyWord>
     <KeyWord name="numberOfPointDistanceLessThan" func="yes">
-      <Overload retVal="" descr="Number of curve points whose deviation is smaller than a reference value.">
+      <Overload retVal="" descr="Counts the curve points whose deviation is smaller than a reference value.">
         <Param name="curveFormName" />
         <Param name="referenceValue" />
       </Overload>
@@ -1016,11 +1016,11 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setCF" func="yes">
-      <Overload retVal="" descr="Replaces the scope of measurement with the given characteristics.">
+      <Overload retVal="" descr="Replaces the scope of measurement with the characteristics you give.">
         <Param name="characteristicName" />
         <Param name="..." />
       </Overload>
-      <Overload retVal="" descr="Replaces the scope of measurement with the given characteristics.">
+      <Overload retVal="" descr="Replaces the scope of measurement with the characteristics you give.">
         <Param name="list" />
       </Overload>
     </KeyWord>

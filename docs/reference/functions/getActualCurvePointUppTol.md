@@ -2,15 +2,28 @@
 name: getActualCurvePointUppTol
 group: Measurement Functions
 task: Read curve points
-description: "Upper tolerance of a curve at one point."
+description: Gives the upper tolerance of a curve at one point.
 calls:
   - getActualCurvePointUppTol(curveName, [loopIndex], pointNumber)
 arguments:
   - name: curveName
+    type: String
+    text: The name of the curve.
   - name: loopIndex
+    type: Number
+    text: The loop index of the curve. You can leave it out.
   - name: pointNumber
+    type: Number
+    text: The number of the point on the curve.
+returns:
+  type: Number
+  text: The upper tolerance at that point.
 labels: [Documented]
-manual: p. 1-92
-old_notes: "The manual’s syntax line (p. 1-93) prints the name `getActualCurvePointLowTol` by mistake; its examples use `getActualCurvePointUppTol`."
-old_citation: "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)"
+manual: pp. 1-92–1-93
 ---
+
+## Notes
+
+- With a loop index, it stands before the point number.
+- [`getActualCurvePointLowTol`](/docs/reference/functions/getActualCurvePointLowTol.md) gives the lower tolerance.
+- **Documented:** The manual's syntax line for this function says `getActualCurvePointLowTol` by mistake. Its examples use `getActualCurvePointUppTol` (p. 1-93).

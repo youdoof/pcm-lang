@@ -158,14 +158,14 @@
         "addCF(characteristicName, ...)",
         "addCF(list)"
       ],
-      "description": "Includes further characteristics in the run."
+      "description": "Adds characteristics, or whole groups, to the scope of measurement."
     },
     {
       "name": "addME",
       "calls": [
         "addME(featureName, ...)"
       ],
-      "description": "Includes further features in the run."
+      "description": "Adds features to the scope of measurement."
     },
     {
       "name": "addToFile",
@@ -359,16 +359,16 @@
     {
       "name": "defineFunctionEnd",
       "calls": [
-        "defineFunctionEnd(returnValue)"
+        "defineFunctionEnd(resultName)"
       ],
-      "description": "Ends the definition of a function and sets the value it returns."
+      "description": "Ends a function of your own and sets the value it returns."
     },
     {
       "name": "defineFunctionStart",
       "calls": [
         "defineFunctionStart(functionName)"
       ],
-      "description": "Starts the definition of a function."
+      "description": "Starts a function of your own, which you run later by its name."
     },
     {
       "name": "defineProtocol",
@@ -438,7 +438,7 @@
       "calls": [
         "executeFunctionNamed(functionName)"
       ],
-      "description": "Runs a function that the script defined earlier and returns its value."
+      "description": "Runs a function that your script defined earlier and gives you its value."
     },
     {
       "name": "exp",
@@ -523,49 +523,49 @@
       "calls": [
         "getActualCurvePointCoord(curveName, coordinate, [loopIndex], pointNumber)"
       ],
-      "description": "One actual coordinate of a curve point, Cartesian or polar."
+      "description": "Gives one actual coordinate of one point on a curve."
     },
     {
       "name": "getActualCurvePointDev",
       "calls": [
         "getActualCurvePointDev(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Deviation of a curve at one point."
+      "description": "Gives the deviation of a curve at one point."
     },
     {
       "name": "getActualCurvePointDevX",
       "calls": [
         "getActualCurvePointDevX(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "How far one curve point deviates along X."
+      "description": "Gives the deviation of one curve point in the X direction."
     },
     {
       "name": "getActualCurvePointDevY",
       "calls": [
         "getActualCurvePointDevY(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "How far one curve point deviates along Y."
+      "description": "Gives the deviation of one curve point in the Y direction."
     },
     {
       "name": "getActualCurvePointDevZ",
       "calls": [
         "getActualCurvePointDevZ(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "How far one curve point deviates along Z."
+      "description": "Gives the deviation of one curve point in the Z direction."
     },
     {
       "name": "getActualCurvePointLowTol",
       "calls": [
         "getActualCurvePointLowTol(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Lower tolerance of a curve at one point."
+      "description": "Gives the lower tolerance of a curve at one point."
     },
     {
       "name": "getActualCurvePointUppTol",
       "calls": [
         "getActualCurvePointUppTol(curveName, [loopIndex], pointNumber)"
       ],
-      "description": "Upper tolerance of a curve at one point."
+      "description": "Gives the upper tolerance of a curve at one point."
     },
     {
       "name": "getActualInspectionDir",
@@ -630,7 +630,7 @@
         "getMaxActual(characteristicName, [loopIndex]).actual",
         "getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
-      "description": "Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle."
+      "description": "Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter."
     },
     {
       "name": "getMinActual",
@@ -638,7 +638,7 @@
         "getMinActual(characteristicName, [loopIndex]).actual",
         "getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
-      "description": "Minimum of a two-point diameter or width, or the angle of the minimum diameter."
+      "description": "Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter."
     },
     {
       "name": "getNextStylusSystemName",
@@ -659,7 +659,7 @@
       "calls": [
         "getNominalCurvePointCoord(curveName, coordinate, pointNumber)"
       ],
-      "description": "One nominal coordinate of a curve point, Cartesian or polar."
+      "description": "Gives one nominal coordinate of one point on a curve."
     },
     {
       "name": "getParameterNamed",
@@ -766,7 +766,7 @@
       "calls": [
         "getRunID()"
       ],
-      "description": "Mini-plan chosen for the CNC start, by name."
+      "description": "Gives you the name of the mini-plan selected for the CNC start."
     },
     {
       "name": "getRunMode",
@@ -780,7 +780,7 @@
       "calls": [
         "getStartSetting(setting)"
       ],
-      "description": "Value of one CNC start setting."
+      "description": "Gives you the value of one CNC start setting."
     },
     {
       "name": "getTemperatureCorrection",
@@ -1005,14 +1005,14 @@
       "calls": [
         "numberOfPointDistanceExceed(curveFormName, referenceValue)"
       ],
-      "description": "Number of curve points whose deviation is greater than a reference value."
+      "description": "Counts the curve points whose deviation is greater than a reference value."
     },
     {
       "name": "numberOfPointDistanceLessThan",
       "calls": [
         "numberOfPointDistanceLessThan(curveFormName, referenceValue)"
       ],
-      "description": "Number of curve points whose deviation is smaller than a reference value."
+      "description": "Counts the curve points whose deviation is smaller than a reference value."
     },
     {
       "name": "openSocket",
@@ -1233,7 +1233,7 @@
         "setCF(characteristicName, ...)",
         "setCF(list)"
       ],
-      "description": "Replaces the scope of measurement with the given characteristics."
+      "description": "Replaces the scope of measurement with the characteristics you give."
     },
     {
       "name": "setCFAttribute",
