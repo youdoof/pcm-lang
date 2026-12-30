@@ -778,19 +778,24 @@
       "arguments": [
         {
           "name": "question",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The question to show."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-66",
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the operator clicks Yes, `false` for No."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-66–1-67",
       "evidence": "",
-      "description": "Shows a yes-or-no question and returns true for Yes and false for No.",
+      "description": "Asks a yes-or-no question and returns `true` for Yes and `false` for No.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-66)",
+      "citation": "pp. 1-66–1-67",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -1229,27 +1234,30 @@
     {
       "name": "display",
       "calls": [
-        "display(text)"
+        "display(value, ...)"
       ],
       "arguments": [
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "value",
+          "type": "Any",
+          "text": "What to show. Several values are joined with nothing between them, so add a `\" \"` or a `cr()` where you need one. Three special *Strings* are commands, listed below."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-67",
       "evidence": "",
-      "description": "Shows text in a window without stopping the CNC run.",
+      "description": "Shows values in a window without stopping the CNC run.",
       "group": "Input / Output",
       "task": "Show something",
-      "citation": "“PCM functions: Input and output” (p. 1-67)",
-      "status": "Documented",
+      "citation": "p. 1-67",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Three texts are commands instead (p. 1-67): `#displayCLOSE` closes all of these windows, `#displayOFF` ignores further `display` calls, and `#displayON` allows them again.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -3088,27 +3096,32 @@
     {
       "name": "inquireNumber",
       "calls": [
-        "inquireNumber(text, ...)"
+        "inquireNumber(line, ...)"
       ],
       "arguments": [
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "line",
+          "type": "String or Number",
+          "text": "What the dialog says. Add more with commas, such as a `cr()` to start a new line or a number to show."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-68",
+      "returns": {
+        "type": "Number",
+        "text": "The number the operator types."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-68–1-69",
       "evidence": "",
-      "description": "Asks for a number in a dialog and returns it.",
+      "description": "Asks the operator for a number in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-68)",
+      "citation": "pp. 1-68–1-69",
       "status": "Documented",
       "warning": "",
-      "notes": "`cr()` between two texts breaks the line. The manual’s syntax lines (p. 1-68) list only texts and `cr()`, but its examples also pass a number variable.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3119,27 +3132,30 @@
       "arguments": [
         {
           "name": "parameterName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a parameter, in quotes."
         },
         {
           "name": "comment",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The explanation shown beside it. Add a name and a comment for each further parameter."
         }
       ],
       "repeats": 2,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-69",
       "evidence": "",
-      "description": "Lets the user enter several parameters in one list.",
+      "description": "Shows a list in which you can enter several parameters at once.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-69)",
-      "status": "Documented",
+      "citation": "p. 1-69",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Repeat the two together: a parameter name, then its comment, both as text. The dialog opens when the user selects the line in the settings and chooses **Calculate**.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3150,19 +3166,24 @@
       "arguments": [
         {
           "name": "title",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The text in the title bar of the dialog."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "What the operator typed."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-69",
       "evidence": "",
-      "description": "Asks for text in a dialog that masks the input, and returns the text.",
+      "description": "Asks for text in a dialog that hides what is typed, and returns the text.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-69)",
+      "citation": "p. 1-69",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -3171,27 +3192,32 @@
     {
       "name": "inquireText",
       "calls": [
-        "inquireText(text, ...)"
+        "inquireText(line, ...)"
       ],
       "arguments": [
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "line",
+          "type": "String",
+          "text": "What the dialog says. Add more with commas, and put `cr()` between two to start a new line."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "What the operator typed."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-69",
       "evidence": "",
       "description": "Asks for text in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-69)",
+      "citation": "p. 1-69",
       "status": "Documented",
       "warning": "",
-      "notes": "`cr()` between two texts breaks the line.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3377,22 +3403,28 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Any",
+          "text": "An item of the List. Add as many as you need, with commas between them."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "List",
+        "text": "The values, in the order you gave them."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-70",
       "evidence": "",
-      "description": "List of the given values.",
+      "description": "Makes a List of the values you give it.",
       "group": "Input / Output",
       "task": "Make a list",
-      "citation": "“PCM functions: Input and output” (p. 1-70)",
-      "status": "Documented",
+      "citation": "p. 1-70",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The syntax line (p. 1-70) names features as the values; other examples also list numbers (p. 1-11) and variables (p. 1-60).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -3713,22 +3745,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Any",
+          "text": "What to show. Put `cr()` between two values to start a new line."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-70",
-      "evidence": "",
-      "description": "Shows one or more values in a message on the screen.",
+      "evidence": "docs/evidence/functions/message.md",
+      "description": "Shows one or more values in a message window with an OK button.",
       "group": "Input / Output",
       "task": "Show something",
-      "citation": "“PCM functions: Input and output” (p. 1-70)",
+      "citation": "p. 1-70",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** `cr()` as a value breaks the line (p. 1-70).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4236,22 +4271,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Any",
+          "text": "What to print. Put commas between several values."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-70",
       "evidence": "",
-      "description": "Adds the given values to the printout.",
+      "description": "Adds values to the printout, once you have switched on the print command.",
       "group": "Input / Output",
       "task": "Print",
-      "citation": "“PCM functions: Input and output” (p. 1-70)",
-      "status": "Documented",
+      "citation": "p. 1-70",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual’s syntax line and second example separate the values with semicolons (p. 1-70), but its other examples use commas (pp. 1-40, 1-47), as does its general rule for parameters (p. 1-60). The call works only while the print command is activated in the PCM test settings.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4635,13 +4673,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-70",
       "evidence": "",
-      "description": "Computes the features again and refreshes the CAD window.",
+      "description": "Computes all features again and updates the CAD window.",
       "group": "Input / Output",
       "task": "Show something",
-      "citation": "“PCM functions: Input and output” (p. 1-70)",
+      "citation": "p. 1-70",
       "status": "Documented",
       "warning": "",
       "notes": "",

@@ -32,17 +32,7 @@ docs/reference/functions/cr.md
 docs/reference/functions/qm.md
 
 # Functions: Input / Output
-docs/reference/functions/confirm.md
-docs/reference/functions/display.md
 docs/reference/functions/inquire.md
-docs/reference/functions/inquireNumber.md
-docs/reference/functions/inquireParameterList.md
-docs/reference/functions/inquirePasswordText.md
-docs/reference/functions/inquireText.md
-docs/reference/functions/list.md
-docs/reference/functions/message.md
-docs/reference/functions/print.md
-docs/reference/functions/redrawCAD.md
 
 # Functions: File Handling
 docs/reference/functions/addToFile.md
