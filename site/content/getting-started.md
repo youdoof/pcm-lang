@@ -47,7 +47,7 @@ The message with the deviation should not appear. Instead, expect a warning like
 
 > The if condition cannot be calculated without the 'endif' expression.
 
-We saw CALYPSO 2021 show [this warning](/docs/lint.md#miscased-if-word-warning) for a very similar mistake. It had run the lines before the `if`, and [then it stopped](/docs/reference/control-flow.md#branch-with-if).
+We saw CALYPSO 2021 show [this warning](/docs/lint.md#miscased-if-word-warning) for a very similar mistake. It had run the lines before the `if`, and [then it stopped](/docs/reference/control-flow.md#if).
 
 Close the warning.
 

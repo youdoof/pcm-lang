@@ -4,7 +4,7 @@ The run behind the **Observed in CALYPSO** statement in this guide. The guide's 
 
 ## A String and a Number
 
-- **Claim:** `+` joins a *String* and a *Number* into one *String*.
+- **Claim:** `+` joins a *String* and a *Number*: `"5" + 1` gives `51`.
 - **Script:** excerpt from a longer test script: `v010 = "5" + 1`, then `text(v010)`
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
