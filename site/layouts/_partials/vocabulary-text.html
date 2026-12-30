@@ -1,8 +1,8 @@
 {{- /*
-  Prints a text of data/functions.json, such as a function's notes, on the page
+  Prints a text of data/functions.json, such as a function's warning, on the page
   given. Its links are relative to docs/reference/, not to the page's own source,
-  so they are made to start at the root of the repository. With "display" "block", the text stands in paragraphs.
+  so they are made to start at the root of the repository.
 */ -}}
 {{- $text := .text -}}
 {{- $text = partial "reference-links.html" $text -}}
-{{- partial "badges.html" ($text | .page.RenderString (dict "display" (.display | default "inline"))) -}}
+{{- partial "badges.html" ($text | .page.RenderString) -}}

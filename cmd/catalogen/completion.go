@@ -15,7 +15,7 @@ type completion struct {
 	Words     []completionWord     `json:"words"` // statement words and word operators
 	Values    []completionWord     `json:"values"`
 	Functions []completionFunction `json:"functions"`
-	// The undocumented functions with a call form. No editor offers them, and VS
+	// The undocumented functions with a page. No editor offers them, and VS
 	// Code shows their call hints.
 	Undocumented []completionFunction  `json:"undocumented"`
 	Attributes   []completionAttribute `json:"attributes"`
@@ -117,7 +117,7 @@ func readCompletion(p pages) completion {
 		switch {
 		case offered(f):
 			c.Functions = append(c.Functions, functionFacts(f))
-		case f.Kind == vocabulary.UndocumentedFunction && len(f.Calls) > 0:
+		case f.Kind == vocabulary.UndocumentedFunction && f.OwnFile:
 			c.Undocumented = append(c.Undocumented, functionFacts(f))
 		}
 	}

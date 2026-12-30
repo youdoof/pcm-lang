@@ -69,17 +69,11 @@ func TestTwoBoldLabelsFail(t *testing.T) {
 	}
 }
 
-func TestUnverifiedClauseAlonePasses(t *testing.T) {
+// The old clause was evidence enough once.
+func TestOldClauseIsNoEvidence(t *testing.T) {
 	doc := "### Example rule (warning)\n\nThe behavior is unverified (not verified on an installed 2021 build).\n"
-	if failures := checkDocs("test.md", doc); len(failures) != 0 {
-		t.Errorf("checkDocs() = %v, want no failures", failures)
-	}
-}
-
-func TestClauseBesideBoldLabelIsNotASecondLabel(t *testing.T) {
-	doc := "### Example rule (error)\n\n**Documented:** the manual says so. The outcome is unverified (not verified on an installed 2021 build).\n"
-	if failures := checkDocs("test.md", doc); len(failures) != 0 {
-		t.Errorf("checkDocs() = %v, want no failures", failures)
+	if failures := checkDocs("test.md", doc); len(failures) != 1 || !strings.Contains(failures[0], "declares no evidence") {
+		t.Errorf("checkDocs() = %v, want one failure: no evidence", failures)
 	}
 }
 

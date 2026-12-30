@@ -8,8 +8,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"pcm-lang/internal/todo"
 )
 
 // TestMain drops Git's own variables. In a pre-commit hook they name the index of
@@ -181,82 +179,4 @@ func TestVerifyRunsTheRatchet(t *testing.T) {
 	if !slices.Contains(verifyGates(string(text)), "ratchet") {
 		t.Error("`make verify` does not run the gate ratchet")
 	}
-}
-
-// A page that left the list of pages to do does not come back, and once the list
-// is on the base branch, no page joins it. Until then a new page may.
-func TestPagesToDo(t *testing.T) {
-	const before = "# pages\na.md\nb.md#one\nc.md\n"
-	const key = "page to do "
-	for _, tt := range []struct {
-		name   string
-		inBase bool     // the list is on the base branch
-		lists  []string // the list in each commit of the branch, then in the working tree
-		want   []string
-	}{
-		{"shorter, and in another order", true, []string{"c.md\na.md\n"}, nil},
-		{"gone", true, []string{""}, nil},
-		{"longer", true, []string{before + "d.md\n"}, []string{key + "d.md"}},
-		{"back after a commit", true, []string{"c.md\n", before}, []string{key + "a.md", key + "b.md#one"}},
-		{"a new list, and a page more", false, []string{before, before + "d.md\n"}, nil},
-		{"a new list, moved lines", false, []string{before, "# x\nc.md\nb.md#one\na.md\n"}, nil},
-		{"a new list, a page back", false, []string{before, "a.md\n", "a.md\nc.md\n"}, []string{key + "c.md"}},
-		{"a new list, taken off in two commits", false, []string{before, "a.md\nc.md\n", "a.md\n", before}, []string{key + "b.md#one", key + "c.md"}},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			files := base()
-			if tt.inBase {
-				files[todo.Path] = before
-			}
-			dir := repo(t, files)
-			for i, list := range tt.lists {
-				write(t, dir, map[string]string{todo.Path: strings.ReplaceAll(list, "\n", "\r\n")})
-				if i < len(tt.lists)-1 {
-					commit(t, dir)
-				}
-			}
-			if got := failedKeys(t, dir); !slices.Equal(got, tt.want) {
-				t.Errorf("faults %q, want %q", got, tt.want)
-			}
-		})
-	}
-}
-
-// Two branches take pages off, and the merge brings one back.
-func TestPageToDoBackInAMerge(t *testing.T) {
-	dir := repo(t, base())
-	list := func(text string) {
-		write(t, dir, map[string]string{todo.Path: text})
-		commit(t, dir)
-	}
-	list("a.md\nb.md\nc.md\n")
-	git(t, dir, "branch", "other")
-	list("b.md\nc.md\n")
-	git(t, dir, "checkout", "-q", "other")
-	list("a.md\nb.md\n")
-	git(t, dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "merge", "-q", "-s", "ours", "--no-edit", "-")
-	if got, want := failedKeys(t, dir), []string{"page to do a.md"}; !slices.Equal(got, want) {
-		t.Errorf("faults %q, want %q", got, want)
-	}
-}
-
-func commit(t *testing.T, dir string) {
-	t.Helper()
-	git(t, dir, "add", "-A")
-	git(t, dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "--no-verify", "-m", "next")
-}
-
-// failedKeys runs the check and returns the key of each fault.
-func failedKeys(t *testing.T, dir string) []string {
-	t.Helper()
-	var out, errs strings.Builder
-	if status := run([]string{"--root", dir}, &out, &errs); status == 2 {
-		t.Fatal(errs.String())
-	}
-	var keys []string
-	for _, m := range regexp.MustCompile(`(?m)^FAIL (.+?): `).FindAllStringSubmatch(errs.String(), -1) {
-		keys = append(keys, m[1])
-	}
-	return keys
 }

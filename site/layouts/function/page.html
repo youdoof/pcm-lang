@@ -26,15 +26,6 @@
 {{- end }}
 {{- end }}
 {{- end }}
-{{- with $function.notes }}
-{{- /* Notes of a page that is not rewritten yet. In long ones, an evidence label starts a paragraph. */}}
-{{- $notes := . }}
-{{- range hugo.Data.evidence.labels }}
-{{- $label := printf "**%s:**" .label }}
-{{- $notes = replace $notes (printf ". %s" $label) (printf ".\n\n%s" $label) }}
-{{- end }}
-{{- $text = printf "%s<h2 id=\"notes\">Notes</h2>\n%s" $text (partial "vocabulary-text.html" (dict "text" $notes "page" $ "display" "block")) }}
-{{- end }}
 <h1>{{ .Title }}</h1>
 {{- with $function.description }}
 <p class="description">{{ partial "vocabulary-text.html" (dict "text" . "page" $) }}</p>

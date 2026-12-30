@@ -58,8 +58,8 @@ These cut *Strings*, see the [keywords](keywords.md).
 
 | Name | Description | Evidence status | Callable | Notes |
 | --- | --- | --- | --- | --- |
-| ` + "`unknownOne`" + ` | — | — | — | See ` + "`val`" + `. |
-| ` + "`lost`" + ` | — | — | no | — |
+| ` + "`unknownOne`" + ` | — | Not tested | — | See ` + "`val`" + `. |
+| ` + "`lost`" + ` | — | Not tested | no | — |
 | ` + "`ran`" + ` | Did run. | Observed in CALYPSO | — | It ran once. |
 
 ## Word operators
@@ -78,7 +78,7 @@ These cut *Strings*, see the [keywords](keywords.md).
 	"reference/functions/val.md":  functionFile("val"),
 	"reference/functions/asc.md":  functionFile("asc"),
 	"reference/functions/Big.md":  functionFile("Big"),
-	"reference/functions/pack.md": "---\nname: pack\ngroup: Undocumented functions\ntask: Pack files\n---\n",
+	"reference/functions/pack.md": "---\nname: pack\ngroup: Undocumented functions\ntask: Pack files\ndescription: Packs.\ncalls:\n  - pack()\nlabels: [Known from use]\n---\n",
 	"reference/keywords.md":       readFile("../../docs/reference/keywords.md"),
 	"reference/attributes.md": `# Attributes
 
@@ -87,9 +87,6 @@ These cut *Strings*, see the [keywords](keywords.md).
 | ` + "`x` | `val`" + ` | X value. | “A section” (p. 1-87) | Documented | — |
 `,
 }
-
-// unfinished are the functions of docs, whose files hold no more than a test needs.
-var unfinished = []string{"Big", "asc", "pack", "val"}
 
 // readFile returns the content of a file, with LF line ends on every system.
 func readFile(path string) string {
@@ -116,7 +113,7 @@ func TestReadFileOfAWindowsCheckout(t *testing.T) {
 // functionFile returns the file of a function that the manual documents.
 func functionFile(name string) string {
 	return "---\nname: " + name + "\ngroup: String Handling\ntask: Cut Strings\ndescription: Does it.\ncalls:\n  - " + name + "()\n" +
-		"labels: [Documented]\nmanual: p. 1-64\nold_citation: “A section” (p. 1-64)\n---\n"
+		"labels: [Documented]\nmanual: p. 1-64\n---\n"
 }
 
 // writeDocs writes docs to a folder of its own, with the content of some files
@@ -161,7 +158,7 @@ func TestCatalogRows(t *testing.T) {
 
 func TestReadPagesMissingPage(t *testing.T) {
 	for _, page := range []string{"function-groups.md", "other-names.md", "keywords.md", "attributes.md"} {
-		_, err := readPages(writeDocs(t, map[string]string{"reference/" + page: ""}), nil, unfinished)
+		_, err := readPages(writeDocs(t, map[string]string{"reference/" + page: ""}), nil)
 		if !errors.Is(err, fs.ErrNotExist) || !strings.Contains(err.Error(), page) {
 			t.Errorf("without %s: err = %v", page, err)
 		}
@@ -171,7 +168,7 @@ func TestReadPagesMissingPage(t *testing.T) {
 // The generated lists that take names from the files about functions are sorted
 // by name, in byte order, wherever the names stand.
 func TestListsAreSortedByName(t *testing.T) {
-	p, err := readPages(writeDocs(t, nil), nil, unfinished)
+	p, err := readPages(writeDocs(t, nil), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

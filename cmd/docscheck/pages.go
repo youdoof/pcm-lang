@@ -12,15 +12,13 @@ import (
 	"strings"
 
 	"pcm-lang/internal/markdown"
-	"pcm-lang/internal/todo"
+	"pcm-lang/internal/sitepages"
 )
 
-// The rules for a rewritten page, which is every published page that
-// tools/ratchet/pages-to-do.txt does not name:
+// The rules for every page of the docs site. No list takes a page out:
 //
 //   - It holds no run date and no build number: those stand in the evidence
 //     files. A date in code passes, because a script may show one.
-//   - It does not hold the old clause for a statement that nothing backs.
 //   - Each label "Observed in CALYPSO" has a link to an evidence file after it,
 //     before the next label or heading. So one link can serve a group of
 //     statements. A function's page needs no such link when the function has an
@@ -30,7 +28,11 @@ import (
 //     page links by itself, so it must carry the label instead.
 //
 // An evidence file has the path of its page, below docs/evidence/. What a
-// function file must hold besides is checked in internal/vocabulary/complete.go.
+// function file must hold besides is checked in internal/vocabulary.
+//
+// checkOldForms looks further, at what only GitHub shows too: nowhere may the old
+// label, the old clause for a statement that nothing backs, or an old field of a
+// function file come back.
 
 const (
 	evidenceFolder = "docs/evidence/"
@@ -58,6 +60,71 @@ var (
 	evidenceLinkRe = regexp.MustCompile(`(?:^|/)evidence/`)
 )
 
+// The forms that are gone, and what to write instead.
+var oldForms = []struct {
+	re      *regexp.Regexp
+	message string
+}{
+	{regexp.MustCompile(`(?i)\(not verified on an installed 2021 build\)`), "the old clause %q: start the statement with **Not verified:** instead"},
+	{regexp.MustCompile(`\bNeither label\b`), "the old label %q: write Not tested instead"},
+	{regexp.MustCompile(`\bold_(?:notes|citation)\b`), "the old field %q of a function file: write ## Notes, or the field manual"},
+}
+
+// oldFormFolders are where checkOldForms looks, besides the files at the root.
+var oldFormFolders = []string{".github", "docs", "editors", "examples", "lexers", "site", "tools"}
+
+// grammarPage keeps its proof in place, and so its text with the old clause.
+const grammarPage = "docs/grammar.md"
+
+// checkOldForms returns a failure for each old form in a Markdown or text file of
+// the repository at root, but for grammarPage.
+func checkOldForms(root string) (failures []string, err error) {
+	files := os.DirFS(root)
+	check := func(name string) error {
+		if ext := path.Ext(name); ext != ".md" && ext != ".txt" || name == grammarPage {
+			return nil
+		}
+		text, err := fs.ReadFile(files, name)
+		if err != nil {
+			return err
+		}
+		for i, line := range strings.Split(string(text), "\n") {
+			for _, form := range oldForms {
+				if found := form.re.FindString(line); found != "" {
+					failures = append(failures, fmt.Sprintf("%s:%d: ", name, i+1)+fmt.Sprintf(form.message, found))
+				}
+			}
+		}
+		return nil
+	}
+	top, err := fs.ReadDir(files, ".")
+	if err != nil {
+		return nil, err
+	}
+	for _, entry := range top {
+		switch {
+		case !entry.IsDir():
+			err = check(entry.Name())
+		case slices.Contains(oldFormFolders, entry.Name()):
+			err = fs.WalkDir(files, entry.Name(), func(name string, entry fs.DirEntry, err error) error {
+				switch {
+				case err != nil:
+					return err
+				case !entry.IsDir():
+					return check(name)
+				case slices.Contains([]string{"node_modules", ".venv", "public"}, entry.Name()):
+					return fs.SkipDir // packages, and the built site
+				}
+				return nil
+			})
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	return failures, nil
+}
+
 // evidenceFiles maps the path of each file in docs/evidence/ to the anchors of
 // its headings.
 type evidenceFiles map[string][]string
@@ -84,11 +151,7 @@ func readEvidence(root string) (evidenceFiles, error) {
 // checkPages checks the published pages of the repository at root against the
 // rules above. It returns the failures, and what to print when there are none.
 func checkPages(root string) (failures []string, matched string, err error) {
-	list, err := todo.Read(root)
-	if err != nil {
-		return nil, "", err
-	}
-	pages, err := todo.Pages(root)
+	pages, err := sitepages.List(root)
 	if err != nil {
 		return nil, "", err
 	}
@@ -96,19 +159,19 @@ func checkPages(root string) (failures []string, matched string, err error) {
 	if err != nil {
 		return nil, "", err
 	}
-	checked := map[string]*rewrittenPage{}
+	if failures, err = checkOldForms(root); err != nil {
+		return nil, "", err
+	}
+	checked := map[string]*sitePage{}
 	for _, name := range pages {
-		if list.Has(name, "") {
-			continue
-		}
 		text, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(name)))
 		if err != nil {
 			return nil, "", err
 		}
-		page := &rewrittenPage{name: name, text: string(text), evidence: evidence}
+		page := &sitePage{name: name, text: string(text), evidence: evidence}
 		for _, unit := range markdown.Units(page.text) {
 			for _, section := range unit.Sections {
-				page.checkSection(section, list.Has(name, unit.Anchor))
+				page.checkSection(section)
 			}
 		}
 		failures = append(failures, page.failures...)
@@ -116,22 +179,22 @@ func checkPages(root string) (failures []string, matched string, err error) {
 	}
 	for _, file := range slices.Sorted(maps.Keys(evidence)) {
 		if file != evidenceReadme {
-			failures = append(failures, checkEvidenceFile(file, pages, checked)...)
+			failures = append(failures, checkEvidenceFile(file, checked)...)
 		}
 	}
-	return failures, fmt.Sprintf("%d of %d published pages are held to the rules for a rewritten page, at least in part\n", len(checked), len(pages)), nil
+	return failures, fmt.Sprintf("%d pages of the docs site keep the rules of evidence\n", len(pages)), nil
 }
 
 // checkEvidenceFile checks that an evidence file belongs to a page, and that the
-// page leads to it. Checked holds the pages that are not still to be rewritten.
-func checkEvidenceFile(file string, pages []string, checked map[string]*rewrittenPage) []string {
+// page leads to it. Pages holds every page, checked.
+func checkEvidenceFile(file string, pages map[string]*sitePage) []string {
 	for _, folder := range pageFolders {
 		name := folder + strings.TrimPrefix(file, evidenceFolder)
-		page := checked[name]
+		page := pages[name]
 		switch {
-		case !slices.Contains(pages, name):
+		case page == nil:
 			continue
-		case page == nil || page.links[file]:
+		case page.links[file]:
 			return nil
 		case page.isFunction() && strings.Contains(page.text, "Observed in CALYPSO"):
 			return nil
@@ -143,31 +206,28 @@ func checkEvidenceFile(file string, pages []string, checked map[string]*rewritte
 	return []string{fmt.Sprintf("%s: no published page has this path below %s", file, strings.Join(pageFolders, ", "))}
 }
 
-// rewrittenPage is a page under check.
-type rewrittenPage struct {
+// sitePage is a page under check.
+type sitePage struct {
 	name, text string
 	evidence   evidenceFiles
 	links      map[string]bool // the evidence files it links to
 	failures   []string
 }
 
-func (p *rewrittenPage) isFunction() bool {
+func (p *sitePage) isFunction() bool {
 	return strings.HasPrefix(p.name, "docs/reference/functions/")
 }
 
 // ownEvidence reports whether the page is a function's and has an evidence file.
-func (p *rewrittenPage) ownEvidence() bool {
+func (p *sitePage) ownEvidence() bool {
 	_, ok := p.evidence[evidenceFolder+strings.TrimPrefix(p.name, "docs/reference/")]
 	return ok && p.isFunction()
 }
 
-// checkSection checks the text below one heading. Of a section that is still to
-// be rewritten it only notes the links.
-func (p *rewrittenPage) checkSection(section markdown.Section, toDo bool) {
+// checkSection checks the text below one heading.
+func (p *sitePage) checkSection(section markdown.Section) {
 	fail := func(line int, format string, args ...any) {
-		if !toDo {
-			p.failures = append(p.failures, fmt.Sprintf("%s:%d: ", p.name, line)+fmt.Sprintf(format, args...))
-		}
+		p.failures = append(p.failures, fmt.Sprintf("%s:%d: ", p.name, line)+fmt.Sprintf(format, args...))
 	}
 	lines := append([]markdown.Line{{Number: section.Line, Text: section.Heading}}, section.Lines...)
 	var prose []string // the text of each of the lines, without code
@@ -182,9 +242,6 @@ func (p *rewrittenPage) checkSection(section markdown.Section, toDo bool) {
 		}
 		if build := buildRe.FindString(line.Text); build != "" {
 			fail(line.Number, "%q looks like a build number: it belongs in the evidence file", build)
-		}
-		if strings.Contains(line.Text, unverifiedClause) {
-			fail(line.Number, "the old clause %q: start the statement with **Not verified:** instead", unverifiedClause)
 		}
 	}
 	text := strings.Join(prose, "\n")
@@ -229,7 +286,7 @@ func (p *rewrittenPage) checkSection(section markdown.Section, toDo bool) {
 
 // evidenceTarget returns the file and the anchor of a link to an evidence file,
 // and false for any other link and for one to the whole folder.
-func (p *rewrittenPage) evidenceTarget(link string) (file, anchor string, ok bool) {
+func (p *sitePage) evidenceTarget(link string) (file, anchor string, ok bool) {
 	link, anchor, _ = strings.Cut(link, "#")
 	switch {
 	case strings.HasPrefix(link, masterURL):
