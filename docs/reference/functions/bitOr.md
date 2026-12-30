@@ -23,4 +23,3 @@ manual: p. 1-63
 
 - **Observed in CALYPSO:** `bitOr(12,4)` gave `12`, as in the manual.
 - **Not verified:** Whether `bitOR`, as the manual's example spells it, works too.
-- **Not verified:** What you get with a number that has decimals, or with a negative one. The manual describes these functions for whole numbers.

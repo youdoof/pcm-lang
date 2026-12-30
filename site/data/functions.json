@@ -5013,7 +5013,7 @@
       "arguments": [
         {
           "name": "viewName",
-          "type": "String",
+          "type": "unknown",
           "text": "The name of the CAD view."
         },
         {
@@ -6979,7 +6979,7 @@
       "arguments": [
         {
           "name": "name1",
-          "type": "String",
+          "type": "unknown",
           "text": "The name of the first coordinate system. If you leave it out, the base alignment is used."
         },
         {
@@ -6994,7 +6994,7 @@
         },
         {
           "name": "name2",
-          "type": "String",
+          "type": "unknown",
           "text": "The name of the second coordinate system."
         },
         {
@@ -7037,7 +7037,7 @@
       "arguments": [
         {
           "name": "pointCloud",
-          "type": "String",
+          "type": "unknown",
           "text": "The name of a point set or a graphic point set. If you leave it out, the current feature is used."
         },
         {
@@ -7071,12 +7071,12 @@
         {
           "name": "fileName",
           "type": "String",
-          "text": "The file to write. With no arguments at all, you get `userattributes.txt` in the measurement plan's folder."
+          "text": "The file to write, with or without a path. With no arguments at all, you get `userattributes.txt` in the measurement plan's folder."
         },
         {
           "name": "attribute",
-          "type": "String",
-          "text": "The name of an attribute to write. With no arguments at all, you get all of them."
+          "type": "unknown",
+          "text": "An attribute to write. Add as many as you need. With no arguments at all, you get all of them."
         }
       ],
       "repeats": 0,

@@ -23,4 +23,5 @@ manual: pp. 1-80–1-81
 
 - **Documented:** The distances belong to the nominal points of the inner curve. The calculation method is the one set in the characteristic.
 - **Documented:** For each point, the chosen axis gets the curve distance. The other two coordinates are those of the nominal point on the inner curve.
+- **Not verified:** Which folder a bare file name goes to. The manual's example gives a full path.
 - **Not verified:** What happens if a file with that name already exists.

@@ -18,5 +18,5 @@ manual: p. 1-67
 
 ## Notes
 
-- **Documented:** CALYPSO keeps `inquire` only so that old scripts still run. It corresponds to [`inquireNumber`](/docs/reference/functions/inquireNumber.md), so use that in a new script.
-- **Not verified:** What you get if the operator clicks Cancel or enters nothing.
+- **Documented:** CALYPSO has `inquire` only for compatibility. It corresponds to [`inquireNumber`](/docs/reference/functions/inquireNumber.md), so use that in a new script.
+- **Not verified:** Whether you get `0` if the operator clicks **Cancel** or enters nothing, as with `inquireNumber`.

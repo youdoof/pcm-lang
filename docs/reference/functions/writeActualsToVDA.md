@@ -28,5 +28,6 @@ manual: pp. 1-79–1-80
 
 ## Notes
 
+- **Not verified:** How you write `alignment`, for example as a name in quotes. No example in the manual uses it.
 - **Not verified:** Which folder a bare file name goes to. The manual's examples give a full path.
 - **Not verified:** What happens if a file with that name already exists.

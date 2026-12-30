@@ -22,4 +22,3 @@ manual: p. 1-63
 ## Notes
 
 - **Observed in CALYPSO:** `bitAnd(12,4)` gave `4`, as in the manual.
-- **Not verified:** What you get with a number that has decimals, or with a negative one. The manual describes these functions for whole numbers.

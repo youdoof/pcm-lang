@@ -30,5 +30,6 @@ manual: pp. 1-78–1-79
 
 - **Documented:** Each line of the file holds the coordinates and the nominal vector of a point, the stylus radius and a status. A status that is not `0` marks an outlier.
 - **Documented:** For a Curve Form characteristic, give only its name and the file name. You get surface points, in the coordinate system of the curve.
+- **Not verified:** How you write `alignment`, for example as a name in quotes. No example in the manual uses it.
 - **Not verified:** Which folder a bare file name goes to. The manual's examples give a full path.
 - **Not verified:** What happens if a file with that name already exists.

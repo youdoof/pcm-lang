@@ -15,6 +15,7 @@ manual: p. 1-75
 
 ## Notes
 
+- **Documented:** After the call, you can use the attributes in CALYPSO.
 - **Documented:** Put tabs between the columns. The first line holds the headings: the identifier in the first column, then one attribute keyword in each column. Each line after that holds the name of a characteristic and its values.
 - **Documented:** If you edit the file in a spreadsheet program, save it as plain ASCII text with tabs as separators.
 - **Documented:** To edit the attributes in CALYPSO afterwards, the file `userattributes.ini` needs entries with the same keywords.
