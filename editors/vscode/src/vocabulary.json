@@ -4945,7 +4945,7 @@
             "getNominal",
             "measure"
           ],
-          "description": "`true` when the feature could not be measured, `false` when it was measured."
+          "description": "`true` when the feature couldn't be measured, `false` when it was measured."
         }
       ]
     },

@@ -20,5 +20,5 @@ manual: pp. 1-85–1-87
 - **Documented:** The manual's example (pp. 1-86–1-87) defines `SUM` with the line `C=A+B` and ends it with `defineFunctionEnd("C")`. With `A=13` and `B=5`, `executeFunctionNamed("SUM")` gives `18`.
 - **Observed in CALYPSO:** A function shares its parameters with the script that calls it. It read a value set before the call, and a value set inside it was still there afterwards. Pick names inside the function that your script doesn't use.
 - **Observed in CALYPSO:** A second definition with the same name replaced the first.
-- **Observed in CALYPSO:** Without a `defineFunctionEnd`, the lines after `defineFunctionStart` did not run, and no warning appeared. This went on in the next script in the same measurement plan, until its `defineFunctionEnd` line.
+- **Observed in CALYPSO:** Without a `defineFunctionEnd`, the lines after `defineFunctionStart` didn't run, and no warning appeared. This went on in the next script in the same measurement plan, until its `defineFunctionEnd` line.
 - **Documented:** The manual also passes the name of such a function to [`generateTableColumn`](/docs/reference/functions/generateTableColumn.md) (p. 1-55).

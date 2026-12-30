@@ -55,10 +55,10 @@ Spaces make a script easier to read, and in most places they change nothing. Put
 
 | You write | What happened | Write instead |
 | --- | --- | --- |
-| `case foo + 1` | The case did not match a value equal to `foo + 1`. CALYPSO warned `'case  foo + 1' has been used incorrectly.` | `case foo+1` |
+| `case foo + 1` | The case didn't match a value equal to `foo + 1`. CALYPSO warned `'case  foo + 1' has been used incorrectly.` | `case foo+1` |
 | `for foo = -1 to 1` | The loop never ran. | `for foo=-1 to 1` |
 | `( not false)` | The result was `9999`. | `(not false)` |
-| A tab before or after `and` | The result was `9999`, after a warning that a parameter with the name `foo and bar` is not defined. | A space on each side |
+| A tab before or after `and` | The result was `9999`, after a warning that a parameter with the name `foo and bar` isn't defined. | A space on each side |
 | `( 1e-5 )` | The result was `-4`. | `0.00001` |
 | `( .5 )` | The result was `9999`. | `0.5` |
 
@@ -87,7 +87,7 @@ foo_bar = 12
 **Documented:** (2021 manual, pp. 1-10 and 1-60)
 
 - Use letters and digits. The first character must not be a digit.
-- Do not use spaces. Some names in the manual's examples have them anyway. Do not copy those.
+- Don't use spaces. Some names in the manual's examples have them anyway. Don't copy those.
 - Capitals count: `foo` and `Foo` are two different names. The same goes for functions and for words such as `if`.
 
 An underscore `_` is safe: the manual uses it in `radius_1`. For what you see after a wrong name, go to [What goes wrong](/docs/reference/parameters.md#what-goes-wrong) on the Parameters page.
@@ -113,7 +113,7 @@ A *Boolean* is the answer to a yes/no question. You get one when you [compare](#
 
 CALYPSO knows these three without your help. Write them in small letters.
 
-**Observed in CALYPSO:** `pi` gives the number π, without quotes and without parentheses. `TRUE` also gave `true`. After `PI = 4`, `PI` gave 4 and `pi` still gave π, so do not use any of the three as a name. ([record](/docs/evidence/core-syntax.md#pi-and-true-in-capitals))
+**Observed in CALYPSO:** `pi` gives the number π, without quotes and without parentheses. `TRUE` also gave `true`. After `PI = 4`, `PI` gave 4 and `pi` still gave π, so don't use any of the three as a name. ([record](/docs/evidence/core-syntax.md#pi-and-true-in-capitals))
 
 ### A quotation mark in a String
 
@@ -192,9 +192,9 @@ if foo == 5 then
 endif
 ```
 
-- **Observed in CALYPSO:** With a single `=`, neither the lines after `if` nor those after `else` ran, and CALYPSO warned that the condition `does not supply a boolean value`. The reverse is silent: `foo == 2` on a line of its own does not change `foo`, and nothing warns you. ([record](/docs/evidence/core-syntax.md#one-equals-sign-and-two))
+- **Observed in CALYPSO:** With a single `=`, neither the lines after `if` nor those after `else` ran, and CALYPSO warned that the condition `does not supply a boolean value`. The reverse is silent: `foo == 2` on a line of its own doesn't change `foo`, and nothing warns you. ([record](/docs/evidence/core-syntax.md#one-equals-sign-and-two))
 - **Documented:** Some of the manual's examples compare with a single `=` (2021 manual, p. 1-63). Its table of operators has `==` (p. 1-61).
-- **Observed in CALYPSO:** A *String* and a *Number* are not equal, even with the same digits: `"5" == 5` gave `false`. `"a" < "B"` gave `true`, so the small letter came before the capital one. ([record](/docs/evidence/core-syntax.md#comparing-strings))
+- **Observed in CALYPSO:** A *String* and a *Number* aren't equal, even with the same digits: `"5" == 5` gave `false`. `"a" < "B"` gave `true`, so the small letter came before the capital one. ([record](/docs/evidence/core-syntax.md#comparing-strings))
 - **Known from use:** `==` and `<>` also compare two *Booleans*.
 
 ### Combine conditions
@@ -209,12 +209,12 @@ These three work on *Booleans*. Put each condition in parentheses.
 | `or` | At least one side is true | `(foo > 1) or (foo > 8)` | `true` |
 | `not` | The condition after it is false | `not (foo > 8)` | `true` |
 
-- **Observed in CALYPSO:** `and` and `or` also give a result when a side is not a *Boolean*, and it is of no use to you: `5 or 3` gave `7`, and `true and 5` gave `5`. ([record](/docs/evidence/core-syntax.md#and-and-or-with-numbers))
+- **Observed in CALYPSO:** `and` and `or` also give a result when a side isn't a *Boolean*, and it is of no use to you: `5 or 3` gave `7`, and `true and 5` gave `5`. ([record](/docs/evidence/core-syntax.md#and-and-or-with-numbers))
 - **Not verified:** Whether `and` and `or` work out both sides even when the first one already decides the result. If the second side only makes sense when the first is true, use two `if` blocks, one inside the other.
 
 ### Which operator goes first
 
-Put parentheses around each part that belongs together. Then the order below does not matter to you, or to the next person who reads the script.
+Put parentheses around each part that belongs together. Then the order below doesn't matter to you, or to the next person who reads the script.
 
 ```pcm
 display(2 + 3 * 4)  // 14
@@ -223,7 +223,7 @@ display((2 + 3) * 4)  // 20
 
 **Documented:** `*` and `/` come before `+` and `-` (2021 manual, p. 1-60).
 
-**Observed in CALYPSO:** Without parentheses, these gave the results in the table. Do not count on CALYPSO to compare first and combine later. ([record](/docs/evidence/core-syntax.md#which-operator-goes-first))
+**Observed in CALYPSO:** Without parentheses, these gave the results in the table. Don't count on CALYPSO to compare first and combine later. ([record](/docs/evidence/core-syntax.md#which-operator-goes-first))
 
 | You write | Result | A reading that fits |
 | --- | --- | --- |
@@ -248,9 +248,9 @@ display((2 + 3) * 4)  // 20
 | `true and not false` | `9999` | `true and (not false)` |
 | `not 1 > 2` | `9999` | `not (1 > 2)` |
 | `(1>0)and(2>0)` | `Second bracket missed at:  (2>0` and `9999` | `(1 > 0) and (2 > 0)` |
-| `1/0` | An internal error about a zero denominator, and `9999` | Check that the divisor is not 0 first. |
+| `1/0` | An internal error about a zero denominator, and `9999` | Check that the divisor isn't 0 first. |
 
-**Not verified:** Which of the other lines cause a warning or an internal error. The test script showed several, among them `Parameter:  is not defined.` with no name in it, but those windows do not name a line.
+**Not verified:** Which of the other lines cause a warning or an internal error. The test script showed several, among them `Parameter:  is not defined.` with no name in it, but those windows don't name a line.
 
 **Linter-only:** `pcm-lint` reports a [sign after an operator](/docs/lint.md#sign-after-an-operator-error), a [number such as `.5` or `1e-5` in a calculation](/docs/lint.md#number-spelling-inside-an-expression-error), a misplaced [`not`](/docs/lint.md#not-after-an-operator-error) and a [glued `and` or `or`](/docs/lint.md#logical-word-glued-on-its-left-error) before you run the script.
 
@@ -274,7 +274,7 @@ display(max(foo, 1 + 6))  // 7
 
 ### Mistakes in a call
 
-If CALYPSO cannot work out a value, you often get `9999` in its place. When you see a `9999` that you did not expect, look for the first warning, not the last one.
+If CALYPSO can't work out a value, you often get `9999` in its place. When you see a `9999` that you didn't expect, look for the first warning, not the last one.
 
 **Observed in CALYPSO:** What you get from `foo = …` with a mistake in the call. ([record](/docs/evidence/core-syntax.md#mistakes-in-a-call))
 
@@ -291,11 +291,11 @@ If CALYPSO cannot work out a value, you often get `9999` in its place. When you 
 
 All of these lines except `1 + (2` ran in a script that had set a parameter named `sin` before. In that script, `sin(0)` still gave `0`.
 
-A result such as the last two looks fine and is not. Compare the number of arguments with the page of the function.
+A result such as the last two looks fine and isn't. Compare the number of arguments with the page of the function.
 
 **Not verified:** Whether the wrong calls of `sin` give the same in a script without a parameter named `sin`.
 
-**Not verified:** Which of these lines cause an internal error. The test scripts showed several near the lines that gave `9999`, and one near `mod(7)` and `sin(0, 90)`, but the windows do not name a line.
+**Not verified:** Which of these lines cause an internal error. The test scripts showed several near the lines that gave `9999`, and one near `mod(7)` and `sin(0, 90)`, but the windows don't name a line.
 
 **Linter-only:** `pcm-lint` reports an [unknown name](/docs/lint.md#unknown-function-name-error), [wrong capitals](/docs/lint.md#miscased-function-name-error) and a [missing parenthesis](/docs/lint.md#unbalanced-group-error).
 
@@ -316,4 +316,4 @@ When you turn a *Number* into a *String*, it may not look the way you wrote it.
 | `7/2`, selected in the editor, then **Compute** | `3.500000` |
 
 - If people will read the result, use [`formatL`](/docs/reference/functions/formatL.md) and choose the number of decimal places.
-- **Not verified:** What decides whether you get a `d` or extra zeros. Do not cut off the last character to get rid of a `d`: when there is none, you lose a digit.
+- **Not verified:** What decides whether you get a `d` or extra zeros. Don't cut off the last character to get rid of a `d`: when there is none, you lose a digit.

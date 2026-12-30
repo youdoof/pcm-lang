@@ -84,7 +84,7 @@ Less common cases:
 - **Observed in CALYPSO:** When you read, an index with decimals was rounded down in both cases tried: `foo[2.9]` gave the value of `foo[2]`, and `foo[-0.5]` gave that of `foo[-1]`. Use whole numbers. ([record](/docs/evidence/parameters.md#an-index-with-decimals))
 - **Linter-only:** `pcm-lint` reports an index [in quotes](/docs/lint.md#string-literal-as-index-error) and one [with decimals](/docs/lint.md#fractional-literal-index-warning).
 - **Not verified:** Whether an index with decimals is also rounded down when you set a value.
-- **Not verified:** Whether setting `foo[1]` gives `foo` itself a value. Numbered parameters are not a [*List*](/docs/reference/functions/list.md), which is one value that holds several.
+- **Not verified:** Whether setting `foo[1]` gives `foo` itself a value. Numbered parameters aren't a [*List*](/docs/reference/functions/list.md), which is one value that holds several.
 
 ## Which parameters a script can see
 
@@ -117,7 +117,7 @@ If a script needs a value, set it in the pre settings of the plan. They run befo
 | --- | --- |
 | `Parameter: foo is not defined.` The value is `9999`. | Nothing has set `foo` yet, or the line that should have set it failed. Look for an earlier warning, then compare the capitals in both places. |
 | `Parameter: foo[9] is not defined.` The value is `9999`. | Nothing has set the number 9 of `foo`. |
-| `Invalid parameter name!` with a name, an arrow and a value | The name on the left of `=` is not allowed, such as `5 foo`. The value was worked out but not stored. You see this each time the line runs. |
+| `Invalid parameter name!` with a name, an arrow and a value | The name on the left of `=` isn't allowed, such as `5 foo`. The value was worked out but not stored. You see this each time the line runs. |
 | `Parameter: foo is not defined.` in a script that has a line `foo =` | Nothing stands on the right of `=`, so `foo` has no value. Write a value there. |
 
-**Linter-only:** With `--external-params`, `pcm-lint` lists [parameters that the script reads but may not have set](/docs/lint.md#the-external-parameter-advisory---external-params). It stops looking at the first call of nearly any function, so a parameter that is not in the list can still have no value. With `--extra-warnings`, it reports [two names that differ only in capitals](/docs/lint.md#case-twin-names-warning).
+**Linter-only:** With `--external-params`, `pcm-lint` lists [parameters that the script reads but may not have set](/docs/lint.md#the-external-parameter-advisory---external-params). It stops looking at the first call of nearly any function, so a parameter that isn't in the list can still have no value. With `--extra-warnings`, it reports [two names that differ only in capitals](/docs/lint.md#case-twin-names-warning).

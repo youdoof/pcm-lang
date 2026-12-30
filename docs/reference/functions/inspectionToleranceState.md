@@ -31,9 +31,9 @@ display(foo)  // how many characteristics are out of tolerance
   - `inTolerance`: characteristics within tolerance
   - `outOfLimit`: characteristics over the warning limit
   - `outOfTolerance`: characteristics out of tolerance
-  - `noResult`: characteristics that are not calculated
+  - `noResult`: characteristics that aren't calculated
   - `wpSystem`: alignments
-  - `wpSystemNoResult`: alignments that are not calculated
+  - `wpSystemNoResult`: alignments that aren't calculated
 - Without a word, you get one of these statuses:
   - `#notDefined`: there is no status yet
   - `#inTolerance`: every feature is within its tolerances

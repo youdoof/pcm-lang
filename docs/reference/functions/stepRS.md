@@ -28,4 +28,4 @@ warning: This moves the machine. Check that the path is clear. Run at a low spee
 
 - To move to a position instead of by a distance, use [`positionRS`](/docs/reference/functions/positionRS.md).
 - **Not verified:** How to write the alignment, such as a name in quotes. The manual shows no example.
-- **Not verified:** Which unit `x`, `y` and `z` are in. The manual does not say.
+- **Not verified:** Which unit `x`, `y` and `z` are in. The manual doesn't say.

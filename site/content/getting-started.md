@@ -8,7 +8,7 @@ Here you find a mistake in a small PCM program and repair it. You need ZEISS CAL
 
 ## Before you start
 
-1. Open a measurement plan made for testing. Do not use one that you need for real parts.
+1. Open a measurement plan made for testing. Don't use one that you need for real parts.
 2. Install `pcm-lint`, the program that finds the mistake. The [install page](/docs/install.md#install-on-windows) shows how. Come back here when it prints its version.
 
 None of these steps has a command that moves the machine.
@@ -132,7 +132,7 @@ Now use it in the plan. An expression in a field is called a *formula*:
 
 1. In your test plan, open a feature that you can change without harm, such as a circle.
 2. Right-click the field of its nominal diameter and choose **Formula**.
-3. Type `25+2` and confirm. Leave no spaces in it: the CALYPSO manual [does not allow them in formulas](/docs/reference/core-syntax.md#spaces-and-empty-lines).
+3. Type `25+2` and confirm. Leave no spaces in it: the CALYPSO manual [doesn't allow them in formulas](/docs/reference/core-syntax.md#spaces-and-empty-lines).
 
 The nominal diameter should become `27`. For more about formulas, see [Formula box](/docs/reference/where-code-goes.md#formula-box).
 

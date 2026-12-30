@@ -14,4 +14,4 @@ manual: p. 1-120
 
 ## Notes
 
-- **Not verified:** When the counter starts, and which type the value has. The manual does not say.
+- **Not verified:** When the counter starts, and which type the value has. The manual doesn't say.

@@ -2,12 +2,12 @@
 
 This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart from the [built-in functions](functions/). Names a script author chooses, such as parameter names, are not here.
 
-**Documented:** write every word exactly as listed. PCM is case-sensitive (“PCM syntax,” p. 1-60). Exact case is not the same as lower case: `selectCase`, `caseElse` and `endSelect` each hold a capital letter. **Observed in CALYPSO:** an `IF … ENDIF` block did not close and stopped the run, and `SELECTCASE` and `ENDSELECT` each warned and named the listed spelling ([record](../evidence/control-flow.md#if--endif-in-capitals-and-a-missing-endif), [record](../evidence/control-flow.md#for-repeat-and-selectcase-in-capitals)). The build tolerates some other spellings, which are not part of the vocabulary; [Control flow](control-flow.md) and [`true`, `false` and `pi`](core-syntax.md#true-false-and-pi) record them.
+**Documented:** write every word exactly as listed. PCM is case-sensitive (“PCM syntax,” p. 1-60). Exact case isn't the same as lower case: `selectCase`, `caseElse` and `endSelect` each hold a capital letter. **Observed in CALYPSO:** an `IF … ENDIF` block didn't close and stopped the run, and `SELECTCASE` and `ENDSELECT` each warned and named the listed spelling ([record](../evidence/control-flow.md#if--endif-in-capitals-and-a-missing-endif), [record](../evidence/control-flow.md#for-repeat-and-selectcase-in-capitals)). The build tolerates some other spellings, which aren't part of the vocabulary; [Control flow](control-flow.md) and [`true`, `false` and `pi`](core-syntax.md#true-false-and-pi) record them.
 
 ## How to read the tables
 
 - **Evidence status** uses the [evidence labels](README.md#evidence-labels). **Observed in CALYPSO** means the word or symbol worked in its listed role in a run ([control flow](../evidence/control-flow.md), [core syntax](../evidence/core-syntax.md)). **Documented** means the manual gives it and no such run is recorded.
-- **Manual citation** names the section and printed page of the CALYPSO 2021 PCM manual. A dash means the manual does not describe the word.
+- **Manual citation** names the section and printed page of the CALYPSO 2021 PCM manual. A dash means the manual doesn't describe the word.
 - **See** links to the page that explains the behavior.
 - **The generator reads this page.** `cmd/catalogen` checks every row and builds the VS Code extension's highlighting grammar and completion data, the Notepad++ language and completion files, and the word table of the Pygments lexer, from the tables. A Go test fails when those files are out of date, and another when the tables and the word lists of the parser and linter disagree. Run `make generate` after editing the page.
 
@@ -40,7 +40,7 @@ This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart 
 | `endSelect` | `selectCase` | closes | Ends the `selectCase` block. | “PCM functions: Conditions/Loops” (p. 1-128) | Observed in CALYPSO | [`selectCase`](control-flow.md#selectcase) |
 | `goto` | — | stands alone | Jumps to a label. | — | Observed in CALYPSO | [`goto`](control-flow.md#goto) |
 
-**Documented:** to test another condition, nest an `if` inside `else` (“PCM functions: Conditions/Loops,” pp. 1-126–1-127). `elseif` is not a documented form, so it has no row; see the linter's [`elseif` check](../lint.md#elseif-line-error).
+**Documented:** to test another condition, nest an `if` inside `else` (“PCM functions: Conditions/Loops,” pp. 1-126–1-127). `elseif` isn't a documented form, so it has no row; see the linter's [`elseif` check](../lint.md#elseif-line-error).
 
 ## Operators
 

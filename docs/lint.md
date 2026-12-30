@@ -23,7 +23,7 @@ written, with LF line ends.
 
 Every script on this page, one in a list too, is tagged ```pcm, all output is
 tagged ```text, and commands go in ```sh blocks; any other tag fails. Text that
-is none of these, such as a file that is not PCM, goes in a ```text block with
+is none of these, such as a file that isn't PCM, goes in a ```text block with
 this marker right above it:
 
     <!- - docscheck-not-a-script: the reason - ->
@@ -52,7 +52,7 @@ It gives the file, the line number, the kind of finding, the message and the **c
 - `error`: The line or block breaks a rule in this guide, so it can't be what you meant.
 - `warning`: The line may be allowed, but it is probably not what you meant.
 - `advisory`: `pcm-lint` can only guess here. You get these with `--external-params`.
-- `note`: What `pcm-lint` read or could not check, after the findings of a file. You get these with `--external-params` or `--verbose`. A note is not a finding and has no check name.
+- `note`: What `pcm-lint` read or couldn't check, after the findings of a file. You get these with `--external-params` or `--verbose`. A note isn't a finding and has no check name.
 
 If `pcm-lint` prints nothing, no check found a problem. That doesn't prove that the script is correct, or that the file is a PCM script at all. The [coverage notes](/docs/lint.md#coverage-notes---verbose) show what it read.
 
@@ -62,7 +62,7 @@ When the run ends, the exit status tells other programs the result:
 | --- | --- |
 | `0` | No errors. There may be warnings, advisories or notes. |
 | `1` | At least one error in at least one file. |
-| `2` | An option was wrong, or a file could not be read. The message goes to stderr, the error output. |
+| `2` | An option was wrong, or a file couldn't be read. The message goes to stderr, the error output. |
 
 ## Compatibility
 
@@ -127,7 +127,7 @@ The script is right as soon as the same lines are saved with CR LF.
 
 **Observed in CALYPSO:** With only an LF between them, `v = 1` and `w = 2` ran as one statement ([record](/docs/evidence/lint.md#two-lines-with-only-a-line-feed-between-them)).
 
-- `v` got a value that is not a *Number*, `w` got none, and no warning appeared.
+- `v` got a value that isn't a *Number*, `w` got none, and no warning appeared.
 - With a CR in front of the LF, the two lines ran one after the other.
 - Text with only LF between the lines did the same when it was pasted and run with **Compute** ([record](/docs/evidence/lint.md#pasted-lines-with-only-a-line-feed-between-them)).
 
@@ -238,7 +238,7 @@ display(foo)  // 3
 
 Check name: `next-index-mismatch`
 
-The name after `next` is not the index of the loop. The index is the name after `for`. Write the same name in both places, with the same capitals.
+The name after `next` isn't the index of the loop. The index is the name after `for`. Write the same name in both places, with the same capitals.
 
 ```pcm
 // Wrong: the loop counts with foo
@@ -315,8 +315,8 @@ display(bar)  // 6
 
 **Observed in CALYPSO:** A `next` without the index ends the whole run, not only the loop.
 
-- CALYPSO warned that the index is not defined, and then showed an unhandled-exception error. The lines after the loop did not run. In a second run, the message came back until the run was canceled ([record](/docs/evidence/lint.md#a-bare-next)).
-- `nextstep=0` closed a `for` loop, and all passes ran. The index was lost: reading it after the loop gave a warning that it is not defined, and the value `9999` ([record](/docs/evidence/lint.md#text-stuck-to-next)).
+- CALYPSO warned that the index isn't defined, and then showed an unhandled-exception error. The lines after the loop didn't run. In a second run, the message came back until the run was canceled ([record](/docs/evidence/lint.md#a-bare-next)).
+- `nextstep=0` closed a `for` loop, and all passes ran. The index was lost: reading it after the loop gave a warning that it isn't defined, and the value `9999` ([record](/docs/evidence/lint.md#text-stuck-to-next)).
 - Outside any loop, the run went on after `nextstep=0`, and no warning named that line ([record](/docs/evidence/lint.md#a-name-that-starts-with-next-outside-a-loop)).
 
 **Not verified:** What CALYPSO does with more text after a space, as in `next foo bar`.
@@ -484,7 +484,7 @@ next foo
 
 **Observed in CALYPSO:** CALYPSO cuts the first two lines below in the middle of a name too ([record](/docs/evidence/lint.md#for-line-cut-inside-a-name)). It reads the third one as you would expect, although it has no spaces ([record](/docs/evidence/lint.md#for-line-without-spaces)).
 
-- With `for foo = 1 to maxSteps`, it warns that `max` and `s` are not defined. The loop runs once instead of three times.
+- With `for foo = 1 to maxSteps`, it warns that `max` and `s` aren't defined. The loop runs once instead of three times.
 - With `for total = 1 to 3`, it warns `Parameter: tal is not defined.` The loop never runs. The same script also gave `Error in 'for' loop: incorrect start value  .` This message names no loop, but no other loop in the script failed to run.
 - `for i=1to5step2` runs three times, the same as with spaces.
 
@@ -756,7 +756,7 @@ endif
 foo = 0
 ```
 
-**Observed in CALYPSO:** The text after `else` did not run. In an `if` with a false condition, the line `else v039 = 0` left `v039` at 7, and no warning named the line ([record](/docs/evidence/lint.md#text-after-else)).
+**Observed in CALYPSO:** The text after `else` didn't run. In an `if` with a false condition, the line `else v039 = 0` left `v039` at 7, and no warning named the line ([record](/docs/evidence/lint.md#text-after-else)).
 
 - If the `until` is on the `repeat` line, and no later line has one, the loop is never closed, and you also get [missing block terminator](/docs/lint.md#missing-block-terminator-error).
 - `pcm-lint` doesn't look for other mistakes in the text after the word. Run it again after you move the text.
@@ -895,7 +895,7 @@ job:3: error: This selection has no case branch, so only its caseElse can run. A
 
 #### What CALYPSO does
 
-**Observed in CALYPSO:** A `case` after `caseElse` was not a branch any more ([record](/docs/evidence/lint.md#a-case-after-caseelse)). The value was 1, so the lines of `caseElse` ran. Then CALYPSO went on into the `case 2` line, warned `Parameter: case 2 is not defined.` and ran the line below it too.
+**Observed in CALYPSO:** A `case` after `caseElse` wasn't a branch any more ([record](/docs/evidence/lint.md#a-case-after-caseelse)). The value was 1, so the lines of `caseElse` ran. Then CALYPSO went on into the `case 2` line, warned `Parameter: case 2 is not defined.` and ran the line below it too.
 
 **Not verified:** What CALYPSO does with the other mistakes in this section.
 
@@ -1005,11 +1005,11 @@ selectCase foo
 endSelect
 ```
 
-**Observed in CALYPSO:** `case >= 5` did not match the value 7, and CALYPSO warned `'case  >= 5' has been used incorrectly.` With `case is >= 5`, the lines ran ([record](/docs/evidence/lint.md#a-case-comparison-with-no-is)).
+**Observed in CALYPSO:** `case >= 5` didn't match the value 7, and CALYPSO warned `'case  >= 5' has been used incorrectly.` With `case is >= 5`, the lines ran ([record](/docs/evidence/lint.md#a-case-comparison-with-no-is)).
 
 - The manual allows three forms after `case`: a value, a range with `to`, and a comparison with `is` (2021 manual, p. 1-128).
 - The message names only the first such comparison in a line. Run `pcm-lint` again after you fix it.
-- `pcm-lint` says nothing about an operator inside quotes. But `case "a=b"` did not match the *String* `"a=b"` in CALYPSO, and gave the same kind of warning ([record](/docs/evidence/lint.md#an-equals-sign-in-a-quoted-case-value)).
+- `pcm-lint` says nothing about an operator inside quotes. But `case "a=b"` didn't match the *String* `"a=b"` in CALYPSO, and gave the same kind of warning ([record](/docs/evidence/lint.md#an-equals-sign-in-a-quoted-case-value)).
 - **Not verified:** What CALYPSO does with a `case` that starts with `<` or `=`.
 
 ### Quoted comma in a case list (warning)
@@ -1041,7 +1041,7 @@ selectCase foo
 endSelect
 ```
 
-**Observed in CALYPSO:** With `selectCase "a,b"`, the lines below `case "a,b"` did not run. CALYPSO warned about both sides of the comma: `Second exclamation mark missed at:  a` and `Parameter: b" is not defined.` The same block with `"ab"` ran its lines ([record](/docs/evidence/lint.md#a-comma-in-a-quoted-case-value)).
+**Observed in CALYPSO:** With `selectCase "a,b"`, the lines below `case "a,b"` didn't run. CALYPSO warned about both sides of the comma: `Second exclamation mark missed at:  a` and `Parameter: b" is not defined.` The same block with `"ab"` ran its lines ([record](/docs/evidence/lint.md#a-comma-in-a-quoted-case-value)).
 
 - A comma between two *Strings*, as in `case "a", "b"`, is fine.
 - A *String* with a comma inside a function call in the `case` line draws the warning too, as in `case len("a,b")`.
@@ -1373,7 +1373,7 @@ endif
 
 A label in the `else` part of the same `if`, in another `case` or in another block draws the warning. So does a label further up in the same `if`.
 
-**Observed in CALYPSO:** A `goto` inside an `if` landed on the label after it in the same `if`. It did not use the label with the same name after `endif` ([record](/docs/evidence/lint.md#a-goto-inside-an-if)).
+**Observed in CALYPSO:** A `goto` inside an `if` landed on the label after it in the same `if`. It didn't use the label with the same name after `endif` ([record](/docs/evidence/lint.md#a-goto-inside-an-if)).
 
 **Not verified:** CALYPSO may never look inside a block that it skips. The manual doesn't describe `goto`.
 
@@ -1411,7 +1411,7 @@ endif
 display(foo)  // 3
 ```
 
-**Observed in CALYPSO:** A `goto` back to a label outside any block ran the lines from the label again. The lines above the label did not run again ([record](/docs/evidence/lint.md#a-goto-back-to-an-earlier-label)). That script had the label only once.
+**Observed in CALYPSO:** A `goto` back to a label outside any block ran the lines from the label again. The lines above the label didn't run again ([record](/docs/evidence/lint.md#a-goto-back-to-an-earlier-label)). That script had the label only once.
 
 - The same label twice draws no warning if every `goto` to it jumps forward. `pcm-lint` expects each one to land on the next label with that name.
 - **Not verified:** With two labels of the same name, CALYPSO may land on the first.
@@ -1568,10 +1568,10 @@ bar = 4
 display(executeFunctionNamed("double"))  // 8
 ```
 
-**Observed in CALYPSO:** The lines after `defineFunctionStart` did not run, and no warning appeared ([record](/docs/evidence/lint.md#a-function-with-no-end)).
+**Observed in CALYPSO:** The lines after `defineFunctionStart` didn't run, and no warning appeared ([record](/docs/evidence/lint.md#a-function-with-no-end)).
 
-- This went on in the next script in the same measurement plan. The lines above its `defineFunctionEnd` did not run either. The line after that one ran.
-- Two functions ended with a name without quotes. Both returned the right value, but CALYPSO warned that the two parameters are not defined ([record](/docs/evidence/fmt.md#an-indented-function-body)). The warnings name no line, so the run does not show that the missing quotes caused them.
+- This went on in the next script in the same measurement plan. The lines above its `defineFunctionEnd` didn't run either. The line after that one ran.
+- Two functions ended with a name without quotes. Both returned the right value, but CALYPSO warned that the two parameters aren't defined ([record](/docs/evidence/fmt.md#an-indented-function-body)). The warnings name no line, so the run doesn't show that the missing quotes caused them.
 - A `defineFunctionEnd` without parentheses, with other capitals or behind `//` doesn't count for `pcm-lint`.
 - If the end is there but inside an `if` or a loop, you get [the next error](/docs/lint.md#function-end-inside-a-block-error) instead.
 - If a second function starts before the first one ends, `pcm-lint` takes the next `defineFunctionEnd` as the end of the first. You get no error for the second.
@@ -1610,7 +1610,7 @@ display(executeFunctionNamed("half"))  // 2
 
 If the return value depends on a condition, set a parameter inside the `if` and return that parameter at the end.
 
-**Observed in CALYPSO:** With `defineFunctionEnd(0)` inside an `if`, the lines after `endif` did not run, and no warning appeared ([record](/docs/evidence/lint.md#a-function-end-inside-an-if)). With the end after `endif`, they ran ([record](/docs/evidence/lint.md#a-function-end-after-an-if)).
+**Observed in CALYPSO:** With `defineFunctionEnd(0)` inside an `if`, the lines after `endif` didn't run, and no warning appeared ([record](/docs/evidence/lint.md#a-function-end-inside-an-if)). With the end after `endif`, they ran ([record](/docs/evidence/lint.md#a-function-end-after-an-if)).
 
 - The function also stayed open for the next script in the same measurement plan, as with [a missing end](/docs/lint.md#unclosed-function-definition-error).
 - **Not verified:** An end inside a loop or a `case` may do the same as one inside an `if`.
@@ -1638,7 +1638,7 @@ foo2 = 4
 display(foo2)  // 4
 ```
 
-**Documented:** A parameter name cannot start with a digit (2021 manual, p. 1-10).
+**Documented:** A parameter name can't start with a digit (2021 manual, p. 1-10).
 
 These lines draw the finding too:
 
@@ -1663,7 +1663,7 @@ These get another finding instead:
 
 Check name: `digit-led-operand`
 
-A value or condition has something that starts with digits and runs straight into a letter or `_`, such as `2bar`. It is not a *Number*, and it can't be the name of a parameter. Write the *Number* alone, or start the name with a letter.
+A value or condition has something that starts with digits and runs straight into a letter or `_`, such as `2bar`. It isn't a *Number*, and it can't be the name of a parameter. Write the *Number* alone, or start the name with a letter.
 
 ```pcm
 // Wrong: 2bar is no number and no name
@@ -1681,7 +1681,7 @@ foo = bar2 + 1
 display(foo)  // 5
 ```
 
-**Observed in CALYPSO:** An assignment of `2offset` stored `2` ([record](/docs/evidence/lint.md#a-value-that-starts-with-digits-and-goes-on-with-letters)). The manual says that a name cannot start with a digit (2021 manual, p. 1-10).
+**Observed in CALYPSO:** An assignment of `2offset` stored `2` ([record](/docs/evidence/lint.md#a-value-that-starts-with-digits-and-goes-on-with-letters)). The manual says that a name can't start with a digit (2021 manual, p. 1-10).
 
 These lines draw the finding too:
 
@@ -1740,7 +1740,7 @@ display(foo_bar)  // 3
 
 Check name: `multi-token-target`
 
-The text to the left of `=` starts with a digit and has a blank in it, such as `5 KM`. It is not a parameter name, so nothing is stored. Use one name that starts with a letter.
+The text to the left of `=` starts with a digit and has a blank in it, such as `5 KM`. It isn't a parameter name, so nothing is stored. Use one name that starts with a letter.
 
 ```pcm
 // Wrong: "5 KM" is not a name
@@ -1763,10 +1763,10 @@ next foo
 
 **Observed in CALYPSO:** CALYPSO still works out the value, but stores nothing.
 
-- `5 KM=K*10` in a loop of three passes warned `Invalid parameter name!` with `5 KM -> 20`, then `40`, then `70`. No parameter `KM` came into being: reading it warned that it is not defined and gave `9999` ([record](/docs/evidence/lint.md#a-target-with-a-blank-in-a-loop)).
+- `5 KM=K*10` in a loop of three passes warned `Invalid parameter name!` with `5 KM -> 20`, then `40`, then `70`. No parameter `KM` came into being: reading it warned that it isn't defined and gave `9999` ([record](/docs/evidence/lint.md#a-target-with-a-blank-in-a-loop)).
 - A function on the right still runs. `5 KM=addToFile(…)` wrote to the file and warned about the name ([record](/docs/evidence/lint.md#a-line-that-starts-with-a-digit)).
 
-The manual says that a name cannot start with a digit (2021 manual, p. 1-10) and has no blanks (pp. 1-10 and 1-60).
+The manual says that a name can't start with a digit (2021 manual, p. 1-10) and has no blanks (pp. 1-10 and 1-60).
 
 - Without a blank anywhere, as in `5KM=1`, `pcm-lint` reads the line as a label for `goto`, and you get [label that looks like an assignment](/docs/lint.md#label-that-looks-like-an-assignment-error).
 - With `--external-params`, a later read of `KM` can be [listed](/docs/lint.md#the-external-parameter-advisory---external-params), because this line gave it no value.
@@ -1835,7 +1835,7 @@ endif
 
 **Observed in CALYPSO:** A comparison on a line of its own changed nothing, and a line with two `=` stored the wrong thing. No warning named these lines.
 
-- `v001 == 2` did not change `v001`, and `v002 >= 1` did not change `v002` ([record](/docs/evidence/lint.md#a-comparison-or-a-second-equals-sign-on-a-line-of-its-own)).
+- `v001 == 2` didn't change `v001`, and `v002 >= 1` didn't change `v002` ([record](/docs/evidence/lint.md#a-comparison-or-a-second-equals-sign-on-a-line-of-its-own)).
 - `v005 = v006 = 3` stored a description of an internal object, not a *Number*, in `v005`. `v006` kept its old value.
 
 These draw none, or another finding:
@@ -1871,11 +1871,11 @@ foo = "A/" + "/B"
 display(foo)  // A//B
 ```
 
-**Observed in CALYPSO:** CALYPSO warns that a second *exclamation* mark is missing, and means the quote. The script goes on, and in these runs the parameter did not hold what was written.
+**Observed in CALYPSO:** CALYPSO warns that a second *exclamation* mark is missing, and means the quote. The script goes on, and in these runs the parameter didn't hold what was written.
 
 - `"A//B"` gave an empty *String*, with the warning `Second exclamation mark missed at:  A` ([record](/docs/evidence/lint.md#two-slashes-inside-quotes)).
 - `"Trial plate`, with no closing quote, stored `Trial plat`. The warning, shown twice, named `Trial plate` ([record](/docs/evidence/lint.md#a-string-with-no-closing-quote)).
-- A lone quote, as in `v022 = "`, read back as `9999`, with no warning that the parameter is not defined ([record](/docs/evidence/lint.md#a-lone-quotation-mark)).
+- A lone quote, as in `v022 = "`, read back as `9999`, with no warning that the parameter isn't defined ([record](/docs/evidence/lint.md#a-lone-quotation-mark)).
 
 The manual writes a *String* in quotes and says that everything after `//` is ignored (2021 manual, p. 1-60).
 
@@ -2049,7 +2049,7 @@ The manual asks for a whole number where the index is a parameter (2021 manual, 
 
 Check name: `malformed-value`
 
-The line has nothing after the `=`, or something that is not one value. A line without `=` that isn't one value or call draws it too. Write one value, or one call.
+The line has nothing after the `=`, or something that isn't one value. A line without `=` that isn't one value or call draws it too. Write one value, or one call.
 
 ```pcm
 // Wrong: nothing, half a sum, and two words
@@ -2073,7 +2073,7 @@ display(bar)  // 2
 
 **Observed in CALYPSO:** What happened depended on what was wrong with the value.
 
-- After `v007 =`, with a parameter that had no value before, reading `v007` warned that it is not defined ([record](/docs/evidence/lint.md#nothing-after-the-equals-sign)).
+- After `v007 =`, with a parameter that had no value before, reading `v007` warned that it isn't defined ([record](/docs/evidence/lint.md#nothing-after-the-equals-sign)).
 - `v005 = * 3` stored `0`, although the message for such a line says that nothing is assigned ([record](/docs/evidence/lint.md#a-value-that-starts-with-an-operator)).
 
 The manual gives the form `name=value` (2021 manual, pp. 1-10 and 1-60).
@@ -2095,7 +2095,7 @@ If another check explains the line, such as a [missing bracket](/docs/lint.md#un
 
 Check name: `merged-operator`
 
-Two signs stand together with no blank, such as `*-` or `+=`, and they are not an operator. PCM has five two-character operators: `**`, `==`, `<=`, `>=` and `<>`. Write one operator, and put a negative value in parentheses.
+Two signs stand together with no blank, such as `*-` or `+=`, and they aren't an operator. PCM has five two-character operators: `**`, `==`, `<=`, `>=` and `<>`. Write one operator, and put a negative value in parentheses.
 
 ```pcm
 // Wrong
@@ -2203,7 +2203,7 @@ endif
 display(foo)  // 12.5
 ```
 
-**Observed in CALYPSO:** `v020 = 12,5` warned `The number 12,5 contains a comma instead of a decimal point` and stored nothing. Reading `v020` then warned that it is not defined and gave `9999` ([record](/docs/evidence/lint.md#a-number-with-a-comma)).
+**Observed in CALYPSO:** `v020 = 12,5` warned `The number 12,5 contains a comma instead of a decimal point` and stored nothing. Reading `v020` then warned that it isn't defined and gave `9999` ([record](/docs/evidence/lint.md#a-number-with-a-comma)).
 
 The manual says that the decimal separator is the period (2021 manual, p. 1-60).
 
@@ -2219,7 +2219,7 @@ foo[1,5] = 3            in an index
 ```
 
 - Commas between the values of a call or a `case` line are fine: `max(1,5)` and `case 1,5` each give two values. So is a comma inside quotes, as in `val("3,75")`.
-- A name with a comma, such as `offset,5`, is not a *Number* ([malformed value](/docs/lint.md#malformed-value-expression-error)).
+- A name with a comma, such as `offset,5`, isn't a *Number* ([malformed value](/docs/lint.md#malformed-value-expression-error)).
 - You get one finding for each line, for the first such *Number*.
 
 ### Unbalanced group (error)
@@ -2276,7 +2276,7 @@ foo = len(bar)
 display(foo)  // 3
 ```
 
-**Observed in CALYPSO:** `v047 = len("a(b")` warned `Second bracket missed at:  ("a(b")`, and `v047` got no value: reading it warned that it is not defined and gave `9999` ([record](/docs/evidence/lint.md#an-opening-parenthesis-in-quotes)).
+**Observed in CALYPSO:** `v047 = len("a(b")` warned `Second bracket missed at:  ("a(b")`, and `v047` got no value: reading it warned that it isn't defined and gave `9999` ([record](/docs/evidence/lint.md#an-opening-parenthesis-in-quotes)).
 
 The manual states no rule for a bracket inside quotes.
 
@@ -2646,7 +2646,7 @@ bar = foo[1] + 1
 display(bar)  // 6
 ```
 
-**Observed in CALYPSO:** `v044[1][2] = 5` and reading it back warned that a bracket is missing at `[2` and that `v044[1]` is not defined. The read gave `5` ([record](/docs/evidence/lint.md#two-indexes-on-one-name)).
+**Observed in CALYPSO:** `v044[1][2] = 5` and reading it back warned that a bracket is missing at `[2` and that `v044[1]` isn't defined. The read gave `5` ([record](/docs/evidence/lint.md#two-indexes-on-one-name)).
 
 The manual shows one index in square brackets (2021 manual, pp. 1-60–1-61).
 
@@ -2801,13 +2801,13 @@ foo = sqrt(4)
 display(foo)  // 2
 ```
 
-**Observed in CALYPSO:** A call with an unknown name warned that the function is not defined ([record](/docs/evidence/lint.md#calls-with-an-unknown-name)). [Mistakes in a call](/docs/reference/core-syntax.md#mistakes-in-a-call) has more.
+**Observed in CALYPSO:** A call with an unknown name warned that the function isn't defined ([record](/docs/evidence/lint.md#calls-with-an-unknown-name)). [Mistakes in a call](/docs/reference/core-syntax.md#mistakes-in-a-call) has more.
 
 - `v025 = nosuch(1)` warned `Function: nosuch not defined` and left `v025` with no value.
 - `nosuch(1)` on its own line drew the same warning.
 - The argument ran all the same: `v026 = nosuch(addToFile(...))` wrote its line to the file.
 - The manual's spelling `calculatePointOnHelx` warned too. The function is `calculatePointOnHelix`.
-- `and(true,false)` gave no such warning. It warned that the parameter `true,false` is not defined.
+- `and(true,false)` gave no such warning. It warned that the parameter `true,false` isn't defined.
 
 The manual calls a function you defined with `executeFunctionNamed` and its name (2021 manual, pp. 1-86–1-87). This script gets a message of its own:
 
@@ -2837,8 +2837,8 @@ display(baz)  // 2
 - Names with a [function page](/docs/reference/functions/) or among the [other names](/docs/reference/other-names.md) are known, such as `deleteTechnologyPoints`, unless the list's **Callable** column says otherwise.
 - Space before the parenthesis changes nothing: `sin (0)` is a call. A name without parentheses is a parameter, so `sin = 3` is silent. In CALYPSO, `sin (0)` gave `0`, and after `sin = 5`, `sin` read `5` while `sin(0)` still gave `0` ([record](/docs/evidence/lint.md#a-function-name-with-and-without-parentheses)).
 - Calls in conditions, `for` lines and `case` lines are checked too.
-- A name in quotes is not checked, as in `message("nosuch(1)")`, and neither is the name you give `executeFunctionNamed`.
-- A call after a period, such as `a.b(1)`, is not checked.
+- A name in quotes isn't checked, as in `message("nosuch(1)")`, and neither is the name you give `executeFunctionNamed`.
+- A call after a period, such as `a.b(1)`, isn't checked.
 
 **Not verified:** What CALYPSO does with a direct call such as `SUM(1)`.
 
@@ -2846,7 +2846,7 @@ display(baz)  // 2
 
 Check name: `miscased-function`
 
-A function name has the wrong capitals. PCM tells capitals apart, so `SIN` is not `sin`. Write the name as its page does.
+A function name has the wrong capitals. PCM tells capitals apart, so `SIN` isn't `sin`. Write the name as its page does.
 
 ```pcm
 // Wrong: the capitals don't match
@@ -2866,7 +2866,7 @@ bar = sqrt(4)
 display(bar)  // 2
 ```
 
-**Observed in CALYPSO:** `v024 = SIN(0)` warned `Function: SIN not defined`, and `v024` got no value: reading it warned that it is not defined and gave `9999` ([record](/docs/evidence/lint.md#a-function-name-in-capitals)).
+**Observed in CALYPSO:** `v024 = SIN(0)` warned `Function: SIN not defined`, and `v024` got no value: reading it warned that it isn't defined and gave `9999` ([record](/docs/evidence/lint.md#a-function-name-in-capitals)).
 
 The manual says that names are case-sensitive (2021 manual, p. 1-60).
 
@@ -2980,7 +2980,7 @@ foo = 1
 
 **Observed in CALYPSO:** A name that starts with `next` can close a `for` loop.
 
-- Inside a loop, `nextstep=0` closed it. All passes ran, and the index was not defined afterwards ([record](/docs/evidence/lint.md#text-stuck-to-next)).
+- Inside a loop, `nextstep=0` closed it. All passes ran, and the index wasn't defined afterwards ([record](/docs/evidence/lint.md#text-stuck-to-next)).
 - Outside any loop, the script went on after `nextstep=0`, and no warning named that line ([record](/docs/evidence/lint.md#a-name-that-starts-with-next-outside-a-loop)).
 
 What `pcm-lint` does with other names:
@@ -3077,7 +3077,7 @@ foo = 0
 foo = foo + 1
 ```
 
-`pcm-lint` stops at the first call of any function but `message`, even `display` or `isParameterDefined`, because it can't know what the function changes. It checks what stands before the call and in its parentheses, but not the lines that run after it, and says so in a [note](/docs/lint.md#notes-what-the-advisory-did-not-check). So if a read is not listed, that doesn't mean that the parameter has a value.
+`pcm-lint` stops at the first call of any function but `message`, even `display` or `isParameterDefined`, because it can't know what the function changes. It checks what stands before the call and in its parentheses, but not the lines that run after it, and says so in a [note](/docs/lint.md#notes-what-the-advisory-did-not-check). So if a read isn't listed, that doesn't mean that the parameter has a value.
 
 `pcm-lint` follows the flow of your script to decide whether a name has a value:
 
@@ -3126,7 +3126,7 @@ bar = foo[9]  // 7
 
 ### Reads the advisory does not report
 
-An element with a parameter or a calculation as the index, such as `foo[baz]`, is not listed. The index itself is checked.
+An element with a parameter or a calculation as the index, such as `foo[baz]`, isn't listed. The index itself is checked.
 
 ```pcm
 foo[2] = 1
@@ -3141,7 +3141,7 @@ job:2: advisory: This script may read baz before assigning it. Check that a valu
 
 ### Notes: what the advisory did not check
 
-A `note` names a line that `pcm-lint` could not check. Most notes don't say why.
+A `note` names a line that `pcm-lint` couldn't check. Most notes don't say why.
 
 ```pcm
 display(foo)
@@ -3153,14 +3153,14 @@ job:1: advisory: This script may read foo before assigning it. Check that a valu
 job: note: External-parameter analysis did not check the statement at line 1; reads there may be missed.
 ```
 
-Here `baz` is not listed, because `display` ends the check.
+Here `baz` isn't listed, because `display` ends the check.
 
 Common reasons for a note:
 
 - A call of a function other than `message`. The rest of that path isn't checked, and you get no further note for it. A path that goes around the call is still checked. If the call is inside an `if` or a `for` loop, `pcm-lint` goes on after `endif` or `next`, because those lines may be skipped.
-- A line that `pcm-lint` can't read, such as one with a missing quote, a value that is not one expression, a name after a dot (`foo.bar`), or a second index (`foo[1][2]`). Only that line is skipped, and a name that it sets doesn't count.
-- A lowercase `if` with no `endif`, or an `if` whose condition is not one expression, such as `if foo > then`. The lines in the block aren't checked either.
-- A `for` header that [`pcm-lint` cuts inside a name](/docs/lint.md#for-header-split-warning). The note can then say that the loop's lines were not checked:
+- A line that `pcm-lint` can't read, such as one with a missing quote, a value that isn't one expression, a name after a dot (`foo.bar`), or a second index (`foo[1][2]`). Only that line is skipped, and a name that it sets doesn't count.
+- A lowercase `if` with no `endif`, or an `if` whose condition isn't one expression, such as `if foo > then`. The lines in the block aren't checked either.
+- A `for` header that [`pcm-lint` cuts inside a name](/docs/lint.md#for-header-split-warning). The note can then say that the loop's lines weren't checked:
 
 ```pcm
 for tool = 2 to 8
@@ -3191,7 +3191,7 @@ job: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.
 
 - The first note counts the lines that were read, without blank lines and comments. A line with a missing quote is counted as skipped, because only the missing quote is checked there.
 - The second note counts the blocks that have both their first and their last line.
-- A third note counts the blocks that `pcm-lint` could not pair for certain, as when a `for` line is malformed or closing words cross:
+- A third note counts the blocks that `pcm-lint` couldn't pair for certain, as when a `for` line is malformed or closing words cross:
 
 ```pcm
 if ready then

@@ -15,4 +15,4 @@ manual: p. 1-122
 
 ## Notes
 
-- The program cannot read the measured data of the current measurement plan. If it has to, use [`systemCallForResultAccess`](/docs/reference/functions/systemCallForResultAccess.md).
+- The program can't read the measured data of the current measurement plan. If it has to, use [`systemCallForResultAccess`](/docs/reference/functions/systemCallForResultAccess.md).

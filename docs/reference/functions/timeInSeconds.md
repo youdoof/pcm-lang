@@ -14,4 +14,4 @@ manual: p. 1-123
 
 ## Notes
 
-- **Not verified:** When the count starts. The manual does not say.
+- **Not verified:** When the count starts. The manual doesn't say.

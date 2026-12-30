@@ -41,7 +41,7 @@ endif
 4. Click **OK**.
 
 - `good` is true when the answer has 6 characters. For another length, change the 6 in that line and in both texts.
-- [`len`](/docs/reference/functions/len.md) counts every character, spaces included. It does not know whether the order exists: `ABCDEF` passes too.
+- [`len`](/docs/reference/functions/len.md) counts every character, spaces included. It doesn't know whether the order exists: `ABCDEF` passes too.
 - [`confirm`](/docs/reference/functions/confirm.md) asks a question and gives true for **Yes** and false for **No**.
 - [`repeat`](/docs/reference/control-flow.md#repeat) runs its lines again until the condition after `until` is true. Here it ends when `again` is false: after a good answer, or after **No**.
 - [`setRecordHead`](/docs/reference/functions/setRecordHead.md) puts the answer in the header variable. To fill another one, change `"order"`.

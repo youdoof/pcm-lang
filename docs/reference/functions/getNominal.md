@@ -37,4 +37,4 @@ display(foo)  // the nominal diameter of the feature Foo
 - To give `stepNumber` without `loopIndex`, keep the empty place between the commas, as in `getNominal("Foo",,4).diameter`. The manual shows this for `getActual`, which has the same call form (p. 1-87).
 - **Documented:** Coordinate values always refer to the base alignment of the current feature (2021 manual, p. 1-83).
 - **Not verified:** Whether you can call it before the feature has been measured.
-- **Not verified:** What you get for a name that is not in the plan. It may be `9999`, so check the spelling if you see that.
+- **Not verified:** What you get for a name that isn't in the plan. It may be `9999`, so check the spelling if you see that.

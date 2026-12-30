@@ -44,6 +44,6 @@ Without quotes, CALYPSO takes the value of `foo` as the name.
 
 ## Notes
 
-- **Known from use:** If the parameter does not exist yet, this creates it. With a `loopIndex`, it becomes a *List*.
+- **Known from use:** If the parameter doesn't exist yet, this creates it. With a `loopIndex`, it becomes a *List*.
 - **Known from use:** A *Number* that you put into a *List* this way is stored as a *String*. Use [`val`](/docs/reference/functions/val.md) if you need a *Number*.
 - **Known from use:** Places that you skip in a *List* hold `nil`.

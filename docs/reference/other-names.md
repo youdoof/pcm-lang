@@ -3,7 +3,7 @@
 The PCM names that ZEISS CALYPSO 2021 recognizes and that have no [function file](functions/): functions that nobody has written up yet and the manual does not document, DMIS names, word operators, and block names.
 
 - **Description** says in one sentence what the name does. A dash means that nothing is recorded here. The [keywords page](keywords.md) describes the word operators and the words that the block names are made of.
-- **Evidence status** is an [evidence label](README.md#evidence-labels), and describes the name alone. **Observed in CALYPSO** means that the name ran in CALYPSO 2021. Its notes link to the record. **Not tested** means that the manual does not document the name and that no run has exercised it.
+- **Evidence status** is an [evidence label](README.md#evidence-labels), and describes the name alone. **Observed in CALYPSO** means that the name ran in CALYPSO 2021. Its notes link to the record. **Not tested** means that the manual doesn't document the name and that no run has exercised it.
 - **Callable** is `no` when no call reaches the name, and `DMIS preprocessor only` when only the DMIS preprocessor has it. A dash means that nothing recorded here speaks against a call.
 - **Notes** say what else is known.
 
@@ -41,7 +41,7 @@ A table without one of these columns says the same for every row: Not tested as 
 | `extractCADPoints` | — | Not tested | — | — |
 | `getActualCurveMaxSegDev` | — | Not tested | — | — |
 | `getActualCurveMinSegDev` | — | Not tested | — | — |
-| `getActualCurvePoint` | Returns 9999 when the given feature name does not exist. | Observed in CALYPSO | — | **Observed in CALYPSO:** The call ran without the `Function: … not defined` dialog and gave `9999` ([record](../evidence/functions/getActual.md#getactualcurvepoint-with-a-name-that-is-not-in-the-plan)). What the function returns for an existing feature is not known. |
+| `getActualCurvePoint` | Returns 9999 when the given feature name doesn't exist. | Observed in CALYPSO | — | **Observed in CALYPSO:** The call ran without the `Function: … not defined` dialog and gave `9999` ([record](../evidence/functions/getActual.md#getactualcurvepoint-with-a-name-that-is-not-in-the-plan)). What the function returns for an existing feature isn't known. |
 | `getActualProfilePointCoord` | — | Not tested | — | — |
 | `getActualProfilePointDev` | — | Not tested | — | — |
 | `getCFNames` | — | Not tested | — | — |
@@ -125,7 +125,7 @@ A table without one of these columns says the same for every row: Not tested as 
 | `goHome` | — | — |
 | `inquireTextDMIS` | — | — |
 | `error` | DMIS preprocessor only | — |
-| `P1` | DMIS preprocessor only | The manual’s examples use P1 as an ordinary parameter name (e.g. p. 1-68); it is not documented as a function. |
+| `P1` | DMIS preprocessor only | The manual’s examples use P1 as an ordinary parameter name (e.g. p. 1-68); it isn't documented as a function. |
 | `setProbe` | DMIS preprocessor only | — |
 | `sqared` | DMIS preprocessor only | **Not verified:** The name may be a misspelling of `squared`. |
 

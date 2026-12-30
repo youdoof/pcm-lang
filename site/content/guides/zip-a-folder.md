@@ -97,7 +97,7 @@ endif
 - Before it writes anything, the script looks for the folder and for each file that it would write or delete. If it finds one, it stops. That protects a file of yours that has the same name.
 - `"\foo" + n + ".txt"` gives `\foo1.txt`, then `\foo2.txt` and `\foo3.txt`.
 - [`zipDir`](/docs/reference/functions/zipDir.md) is **not in the manual**. It packs a folder into a `.zip` file with the same name. The script then looks for that file beside the folder.
-- [`deleteFile`](/docs/reference/functions/deleteFile.md) deletes for good. Here it runs only if the `.zip` file exists, and it names only the three files that the script made. The check finds the `.zip` file but does not look inside it. If you change the script to zip your own files, take out the lines with `deleteFile`. Open the `.zip` file yourself before you delete an original.
+- [`deleteFile`](/docs/reference/functions/deleteFile.md) deletes for good. Here it runs only if the `.zip` file exists, and it names only the three files that the script made. The check finds the `.zip` file but doesn't look inside it. If you change the script to zip your own files, take out the lines with `deleteFile`. Open the `.zip` file yourself before you delete an original.
 
 **Documented:** A function stands between `defineFunctionStart` and `defineFunctionEnd`, and `executeFunctionNamed` runs it (2021 manual, pp. 1-85 to 1-87). `dateInNumbers()` gives a date such as `12/07/03` (p. 1-120).
 
@@ -120,8 +120,8 @@ If it says that there is no zip file, the script has deleted nothing.
 
 ## What is not verified
 
-- **Not verified:** Whether `addToFile` makes a folder that does not exist yet. The manual says only that it makes the file (p. 1-71). The script depends on this.
-- **Not verified:** Whether `fileExists` finds a folder. The manual speaks only of files (p. 1-73). That's why the script looks for its files too. If it finds none of them, it goes on, even when `pcm-example` is already there with other files in it. It does not change or delete those.
+- **Not verified:** Whether `addToFile` makes a folder that doesn't exist yet. The manual says only that it makes the file (p. 1-71). The script depends on this.
+- **Not verified:** Whether `fileExists` finds a folder. The manual speaks only of files (p. 1-73). That's why the script looks for its files too. If it finds none of them, it goes on, even when `pcm-example` is already there with other files in it. It doesn't change or delete those.
 - **Not verified:** Whether `display` starts a new line at `cr()`.
-- **Not verified:** How `dateInNumbers` writes the date on your computer. If it uses a character that `cleanName` does not replace, add that character to `"/.: "`.
+- **Not verified:** How `dateInNumbers` writes the date on your computer. If it uses a character that `cleanName` doesn't replace, add that character to `"/.: "`.
 - **Not verified:** Whether the files are directly in the `.zip` file or inside a folder in it.

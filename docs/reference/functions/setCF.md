@@ -20,4 +20,4 @@ manual: p. 1-101
 ## Notes
 
 - Your characteristics replace all that were selected before. To keep those and add more, use [`addCF`](/docs/reference/functions/addCF.md).
-- **Not verified:** Where the call has to stand to take effect. The manual does not say.
+- **Not verified:** Where the call has to stand to take effect. The manual doesn't say.

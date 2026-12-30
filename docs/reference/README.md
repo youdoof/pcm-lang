@@ -23,7 +23,7 @@ When a recorded run contradicts the manual, the page describes what the run show
 
 ### Evidence for the built-in functions
 
-Each function that the manual documents has a [file of its own](functions/), and so do 16 functions that it does not document. The other names that CALYPSO 2021 recognizes are in `docs/reference/other-names.md`, which states its own checks.
+Each function that the manual documents has a [file of its own](functions/), and so do 16 functions that it doesn't document. The other names that CALYPSO 2021 recognizes are in `docs/reference/other-names.md`, which states its own checks.
 
 A function whose card is Observed in CALYPSO has an [evidence file](../evidence/README.md), `docs/evidence/functions/<name>.md`, with the record of the run.
 

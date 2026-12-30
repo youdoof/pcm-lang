@@ -27,6 +27,6 @@ warning: This moves the machine if the stylus system is in the rack. Check that 
 
 ## Notes
 
-- If the stylus system is in the rack, the change is automatic. If it is not, you change it by hand.
+- If the stylus system is in the rack, the change is automatic. If it isn't, you change it by hand.
 - To see what is in the rack, use [`getRackPorts`](/docs/reference/functions/getRackPorts.md).
 - **Not verified:** What you get back if that stylus system is already the active one.

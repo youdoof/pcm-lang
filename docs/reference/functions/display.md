@@ -25,5 +25,5 @@ display("foo is " + foo)  // foo is 42
 - **Documented:** Each call with something to show opens a new window (2021 manual, p. 1-67).
 - **Documented:** `display("#displayCLOSE")` closes all of these windows (p. 1-67).
 - **Documented:** After `display("#displayOFF")`, CALYPSO ignores every `display` until `display("#displayON")`. This switches off all your test output with one line (p. 1-67).
-- **Known from use:** If a call holds one of these three *Strings*, anything else in the same call is not shown. Give the command a line of its own.
+- **Known from use:** If a call holds one of these three *Strings*, anything else in the same call isn't shown. Give the command a line of its own.
 - For a window with an **OK** button, use [`message`](/docs/reference/functions/message.md).

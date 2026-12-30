@@ -39,13 +39,13 @@ else
 endif
 ```
 
-It changes only spaces and tabs, and leaves them alone wherever there is reason to think that a change could alter what the script does. It is not a repair tool. If the spacing itself is the fault, `pcm-fmt` keeps it, and [`pcm-lint`](/docs/lint.md) can report it.
+It changes only spaces and tabs, and leaves them alone wherever there is reason to think that a change could alter what the script does. It isn't a repair tool. If the spacing itself is the fault, `pcm-fmt` keeps it, and [`pcm-lint`](/docs/lint.md) can report it.
 
 ## The guarantee
 
 Your files stay as they are unless you add `--write`.
 
-A **neutral gap** is a place where changing the spaces and tabs does not change what the script does. `pcm-fmt` has a fixed list of these places, given under [What it changes](#what-it-changes). On every run, before it writes anything, it checks three things:
+A **neutral gap** is a place where changing the spaces and tabs doesn't change what the script does. `pcm-fmt` has a fixed list of these places, given under [What it changes](#what-it-changes). On every run, before it writes anything, it checks three things:
 
 - The output differs from your script only at places on the list.
 - Every statement is still the same kind of statement, and each of its parts, such as a target, a value or a condition, still holds the same words and symbols.
@@ -53,7 +53,7 @@ A **neutral gap** is a place where changing the spaces and tabs does not change 
 
 If a check fails, `pcm-fmt` writes nothing for that file, prints an error that names the line, and exits with status `2`. That is a fault in `pcm-fmt`, not in your script.
 
-These checks compare text. They cannot show that CALYPSO ignores the spacing at a place on the list. Runs in CALYPSO have shown that for most of the rules. Each rule below says what is not verified.
+These checks compare text. They can't show that CALYPSO ignores the spacing at a place on the list. Runs in CALYPSO have shown that for most of the rules. Each rule below says what isn't verified.
 
 ## Command line
 
@@ -77,7 +77,7 @@ Then rewrite the files that change. `--write` replaces their old content, so kee
 pcm-fmt --write foo.txt bar.txt
 ```
 
-Name each file; any suffix will do. Put a path that holds spaces in quotes. You cannot use `--write` and `--check` together.
+Name each file; any suffix will do. Put a path that holds spaces in quotes. You can't use `--write` and `--check` together.
 
 | Other options | What they do |
 | --- | --- |
@@ -85,7 +85,7 @@ Name each file; any suffix will do. Put a path that holds spaces in quotes. You 
 | `--help` | Prints the help and exits. |
 | `--version` | Prints the version and exits: the release tag, or `dev` for a local build. |
 | `--` | Ends the options, so a file name after it may start with a dash. |
-| `-` | In place of a file name, reads standard input, as in `pcm-fmt - < foo.txt` on Linux. `--check` lists it as `-`. Does not work with `--write`. |
+| `-` | In place of a file name, reads standard input, as in `pcm-fmt - < foo.txt` on Linux. `--check` lists it as `-`. Doesn't work with `--write`. |
 
 When it ends, `pcm-fmt` gives an exit status, which a batch file can read:
 
@@ -95,7 +95,7 @@ When it ends, `pcm-fmt` gives an exit status, which a batch file can read:
 | `1` | `--check` found a file that would change. |
 | `2` | A usage or input failure, or a failed check of [the guarantee](#the-guarantee). It wins over `1`. |
 
-With several files, one that fails does not stop the others. While `--write` replaces a file, a copy of the old content stands beside it. The copy is removed afterwards, unless the write failed and could not be undone; the error then names the copy.
+With several files, one that fails doesn't stop the others. While `--write` replaces a file, a copy of the old content stands beside it. The copy is removed afterwards, unless the write failed and couldn't be undone; the error then names the copy.
 
 ## What it changes
 
@@ -103,7 +103,7 @@ Spacing inside a line changes only when `pcm-fmt` can read the whole line. The e
 
 `pcm-fmt` never adds, removes, breaks or joins lines, so line numbers stay valid. Line ends, a byte order mark and the encoding (UTF-8 or Windows-1252) stay as they are.
 
-**Observed in CALYPSO:** In the recorded runs, the changes described here altered no result. The [evidence file](/docs/evidence/fmt.md) lists the spacings that ran, and "Not verified" below names those that did not.
+**Observed in CALYPSO:** In the recorded runs, the changes described here altered no result. The [evidence file](/docs/evidence/fmt.md) lists the spacings that ran, and "Not verified" below names those that didn't.
 
 ### Assignments and operators
 
@@ -127,9 +127,9 @@ foo = bar - 12
 foo = -12
 ```
 
-**Documented:** Blanks are not permitted in names and formulas, yet the manual then shows assignments written with spaces (2021 manual, p. 1-60).
+**Documented:** Blanks aren't permitted in names and formulas, yet the manual then shows assignments written with spaces (2021 manual, p. 1-60).
 
-**Not verified:** Spacings around operators that are not in the evidence file, such as several spaces around `-` or `*`, or tabs around `/`.
+**Not verified:** Spacings around operators that aren't in the evidence file, such as several spaces around `-` or `*`, or tabs around `/`.
 
 ### Calls and brackets
 
@@ -178,7 +178,7 @@ next foo
 
 **Not verified:**
 
-- Splitting a `to` or `step` from a quote, a square bracket, a plus sign, or a number that is not whole, such as `1.5`, `.5` or `1e-5`.
+- Splitting a `to` or `step` from a quote, a square bracket, a plus sign, or a number that isn't whole, such as `1.5`, `.5` or `1e-5`.
 - Splitting a `then` from a quote or a square bracket.
 - A tab in a header, except straight after `if`, `until` or `selectCase`.
 
@@ -224,7 +224,7 @@ defineFunctionEnd("baz")
 
 **Not verified:** An indented `repeat` body, and a label or a function body indented by a tab.
 
-If the blocks do not pair, `pcm-fmt` cannot know the levels. The whole file then keeps its indentation, and one note names a line at fault. The other rules still apply.
+If the blocks don't pair, `pcm-fmt` can't know the levels. The whole file then keeps its indentation, and one note names a line at fault. The other rules still apply.
 
 ```pcm
 if foo then
@@ -286,7 +286,7 @@ These keep the whitespace they have, while the rest of the line is formatted. Th
 - **The padding around some numbers** that are all there is in the brackets or in one argument of a call: a signed number, a number with a signed exponent, or one that starts with its decimal point, as in `( -5 )`, `( 1e-5 )` and `max( .5 , 2)`. The gap before a comma counts as padding; the one after it becomes one space.
 - **The gap between an opening bracket and a number that starts with its decimal point**, even if more follows, as in `( .5 + 1)`.
 - **Both gaps around the `=` of a `for` header** whose start value begins with a sign, a `not` or a decimal point, or is one number with a signed exponent, as in `for i=-1 to 1`.
-- **The gap between a name and its `[`**, and the gaps around a dot inside a name or an access, such as `foo . bar`. The dot of a number such as `.5` does not count: the number gets the normal space after `=`, a comma or a block word.
+- **The gap between a name and its `[`**, and the gaps around a dot inside a name or an access, such as `foo . bar`. The dot of a number such as `.5` doesn't count: the number gets the normal space after `=`, a comma or a block word.
 - **The gap after `goto`**, and after a `next` with no loop to close.
 
 ```pcm
@@ -352,13 +352,13 @@ selectCase foo
 endSelect
 ```
 
-**Observed in CALYPSO:** Spaces can change whether a `case` matches. With `n` at 20, `case n+1` matched under `selectCase n + 1`, and `case n + 1` did not ([record](/docs/evidence/fmt.md#spacing-in-a-case-value)).
+**Observed in CALYPSO:** Spaces can change whether a `case` matches. With `n` at 20, `case n+1` matched under `selectCase n + 1`, and `case n + 1` didn't ([record](/docs/evidence/fmt.md#spacing-in-a-case-value)).
 
 ### Lines left alone, with a note
 
 On these lines nothing inside the line changes, and a note says why. They still lose the whitespace at their end, and are still indented unless the whole file keeps its indentation.
 
-- **A line `pcm-fmt` cannot read in full**, or one with a character such as a no-break space where a gap should be. In a `for` header, this includes a `to` or `step` glued to a letter or found inside a name, as in `for i=1ton` and `for i = 1 to maxSteps`. `pcm-lint` [reports such a header](/docs/lint.md#for-header-split-warning).
+- **A line `pcm-fmt` can't read in full**, or one with a character such as a no-break space where a gap should be. In a `for` header, this includes a `to` or `step` glued to a letter or found inside a name, as in `for i=1ton` and `for i = 1 to maxSteps`. `pcm-lint` [reports such a header](/docs/lint.md#for-header-split-warning).
 - **An assignment to a name that starts with `goto`, `repeat` or `selectCase`**, in any letter case, and any other command that starts that way. With `repeat` or `selectCase`, the whole file keeps its indentation.
 - **An ordinary command that starts with `next`, `until`, `case` or `endSelect`**, when the whole file keeps its indentation.
 - **A command that starts with a digit and holds a blank.** Without its blanks it could become a jump label, which runs nothing.
@@ -399,7 +399,7 @@ job:3: note: This line ends inside a quote. The spacing inside it is left as wri
 
 <!-- docscheck-line-ends: lf -->
 
-Windows ends a line with two characters, CR LF. A line feed (LF) without the carriage return (CR) does not end a line in CALYPSO. `pcm-fmt` leaves the text on both sides of one exactly as written, and gives the file one note. Save the file with CR LF line ends, then format it.
+Windows ends a line with two characters, CR LF. A line feed (LF) without the carriage return (CR) doesn't end a line in CALYPSO. `pcm-fmt` leaves the text on both sides of one exactly as written, and gives the file one note. Save the file with CR LF line ends, then format it.
 
 ```pcm
 foo=1
@@ -419,7 +419,7 @@ job:1: note: A line feed with no carriage return before it does not end a line, 
 
 ## Notes
 
-A note tells you what `pcm-fmt` left as written. It is one line on stderr, the error output: `path:line: note: message`. In the examples above, the file is named `job`. Notes never change the exit status, and one line can draw more than one. Blocks that do not pair get one note for the whole file, and so do bare line feeds. Errors go to stderr too, as `path: error: message`.
+A note tells you what `pcm-fmt` left as written. It is one line on stderr, the error output: `path:line: note: message`. In the examples above, the file is named `job`. Notes never change the exit status, and one line can draw more than one. Blocks that don't pair get one note for the whole file, and so do bare line feeds. Errors go to stderr too, as `path: error: message`.
 
 ## Compatibility
 

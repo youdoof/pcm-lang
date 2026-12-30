@@ -33,4 +33,4 @@ addToFile(foo, "baz")
 - **Documented:** The old lines stay, so the file grows each time the script runs (p. 1-71).
 - **Not verified:** What CALYPSO writes between two values on the same line. If it matters, join them into one *String* with `+` and put the separator in yourself.
 - **Not verified:** How a *Number* that you give as a value is written. Turn it into a *String* yourself, for example with [`formatL`](/docs/reference/functions/formatL.md), to choose its decimal places.
-- **Not verified:** Whether `addToFile` creates a folder that is not there yet. The manual speaks only of the file.
+- **Not verified:** Whether `addToFile` creates a folder that isn't there yet. The manual speaks only of the file.
