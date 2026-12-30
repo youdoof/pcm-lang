@@ -2,12 +2,27 @@
 name: cos
 group: Mathematical Functions
 task: Angles in degrees
-description: "Cosine of an angle in degrees."
+description: Gives you the cosine of an angle in degrees.
 calls:
   - cos(degrees)
 arguments:
   - name: degrees
-labels: [Documented]
+    type: Number
+    text: The angle, in degrees.
+returns:
+  type: Number
+  text: The cosine of the angle.
+labels: [Documented, Known from use]
 manual: p. 1-62
-old_citation: "“Trigonometric Functions” (p. 1-62)"
 ---
+
+## Example
+
+```pcm
+foo = cos(60)
+display(foo)  // 0.5
+```
+
+## Notes
+
+- If your angle is in radians, use [`cosRad`](/docs/reference/functions/cosRad.md).
