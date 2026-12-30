@@ -2,16 +2,45 @@
 name: clearParameter
 group: Measurement Functions
 task: Work with parameters
-description: "Deletes the named variables, or all variables that were not entered directly."
+description: Deletes the parameters you name, or all that are not set in the Parameter window of the plan.
 calls:
   - clearParameter([parameterName], ...)
 arguments:
   - name: parameterName
-labels: [Documented]
+    type: String
+    text: The name of a parameter to delete, in quotes. Add as many as you need. Leave it out to delete all but the parameters in the plan's Parameter window.
+labels: [Documented, Known from use]
 manual: p. 1-84
-old_citation: "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84)"
 ---
 
-## Behavior
+## Example
 
-`clearParameter()` clears temporary values and normally keeps stored plan definitions. A plan configured to use older behavior can lose its stored plan definitions as well; that compatibility case is unverified (not verified on an installed 2021 build). The CALYPSO 2021 PCM manual says the no-argument call keeps parameters entered directly in the plan; see “PCM functions: Measurement-specific and measurement plan-specific functions” (`clearParameter`, p. 1-84).
+```pcm
+foo = 8
+bar = 9
+clearParameter("foo")
+display(isParameterDefined("foo"))  // false
+display(isParameterDefined("bar"))  // true
+```
+
+## Common mistake
+
+```pcm
+foo = "bar"
+bar = 9
+
+// Wrong: deletes bar, not foo
+clearParameter(foo)
+
+// Right: deletes foo
+clearParameter("foo")
+```
+
+**Known from use:** Without quotes, CALYPSO takes the value of `foo` as the name.
+
+## Notes
+
+- Without a name, it clears every parameter except those set under **Plan > Advanced > Parameter**.
+- A script that reads a deleted parameter gets the same warning as for one that was never set.
+- Clear parameters that must not carry an old value. Values left over from another plan or file can cause trouble.
+- **Not verified:** Whether a measurement plan that is set to behave like an older version of CALYPSO also loses the parameters from the Parameter window.

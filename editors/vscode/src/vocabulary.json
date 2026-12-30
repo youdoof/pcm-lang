@@ -221,7 +221,7 @@
       "calls": [
         "baseSystem().attribute"
       ],
-      "description": "One value of the base alignment, such as an origin coordinate or a rotation angle."
+      "description": "Reads a value of the base alignment, such as its `x` value or an angle."
     },
     {
       "name": "bitAnd",
@@ -270,7 +270,7 @@
       "calls": [
         "clearParameter([parameterName], ...)"
       ],
-      "description": "Deletes the named variables, or all variables that were not entered directly."
+      "description": "Deletes the parameters you name, or all that are not set in the Parameter window of the plan."
     },
     {
       "name": "closeSocket",
@@ -298,7 +298,7 @@
       "calls": [
         "compute(expression)"
       ],
-      "description": "Value of an expression or parameter name that is given as text."
+      "description": "Works out an expression, or a parameter name, that you give as a String."
     },
     {
       "name": "confirm",
@@ -431,7 +431,7 @@
       "calls": [
         "endInspection()"
       ],
-      "description": "Ends the measurement plan run after the current characteristic or feature and creates the reports."
+      "description": "Ends the run after the current feature or characteristic, and creates the reports."
     },
     {
       "name": "executeFunctionNamed",
@@ -516,7 +516,7 @@
         "getActual()",
         "getActual(featureName, [loopIndex], [stepNumber]).attribute"
       ],
-      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
+      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic."
     },
     {
       "name": "getActualCurvePointCoord",
@@ -652,7 +652,7 @@
       "calls": [
         "getNominal(featureName, [loopIndex], [stepNumber]).attribute"
       ],
-      "description": "One of a feature’s nominal values."
+      "description": "Reads one of the nominal values of a feature."
     },
     {
       "name": "getNominalCurvePointCoord",
@@ -666,7 +666,7 @@
       "calls": [
         "getParameterNamed(parameterName, [index])"
       ],
-      "description": "Value of a parameter that is looked up by its name."
+      "description": "Reads a parameter whose name is in a String, or one item of a List."
     },
     {
       "name": "getPositionCMM",
@@ -850,7 +850,7 @@
       "calls": [
         "inspectionToleranceState([toleranceStatus])"
       ],
-      "description": "Number of characteristics or alignments with a given status, or the tolerance status of the whole plan."
+      "description": "Counts the characteristics or alignments with a given status, or gives you the tolerance status of the whole measurement plan."
     },
     {
       "name": "int",
@@ -871,7 +871,7 @@
       "calls": [
         "isParameterDefined(parameterName, [loopIndex])"
       ],
-      "description": "Whether a variable, or one component of a list, is defined."
+      "description": "Tells you whether a parameter, or one item of a List, has a value."
     },
     {
       "name": "language",
@@ -949,7 +949,7 @@
         "measure()",
         "measure(featureName, [loopIndex]).attribute"
       ],
-      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
+      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic."
     },
     {
       "name": "measureMTMValue",
@@ -1322,7 +1322,7 @@
       "calls": [
         "setParameterNamed(parameterName, value, [loopIndex])"
       ],
-      "description": "Assigns a value to the variable whose name is given."
+      "description": "Gives a value to a parameter whose name is in a String."
     },
     {
       "name": "setProtocolOutput",

@@ -50,16 +50,11 @@ docs/reference/functions/writeUserAttributes.md
 # Functions: Measurement Functions
 docs/reference/functions/addCF.md
 docs/reference/functions/addME.md
-docs/reference/functions/baseSystem.md
-docs/reference/functions/clearParameter.md
-docs/reference/functions/compute.md
 docs/reference/functions/defineFunctionEnd.md
 docs/reference/functions/defineFunctionStart.md
 docs/reference/functions/defineRecheckPartNumber.md
 docs/reference/functions/differenceSystem.md
-docs/reference/functions/endInspection.md
 docs/reference/functions/executeFunctionNamed.md
-docs/reference/functions/getActual.md
 docs/reference/functions/getActualCurvePointCoord.md
 docs/reference/functions/getActualCurvePointDev.md
 docs/reference/functions/getActualCurvePointDevX.md
@@ -74,15 +69,10 @@ docs/reference/functions/getCornerPointFromCAD.md
 docs/reference/functions/getFunctionObjectName.md
 docs/reference/functions/getMaxActual.md
 docs/reference/functions/getMinActual.md
-docs/reference/functions/getNominal.md
 docs/reference/functions/getNominalCurvePointCoord.md
-docs/reference/functions/getParameterNamed.md
 docs/reference/functions/getRecheckMode.md
 docs/reference/functions/getRunID.md
 docs/reference/functions/getStartSetting.md
-docs/reference/functions/inspectionToleranceState.md
-docs/reference/functions/isParameterDefined.md
-docs/reference/functions/measure.md
 docs/reference/functions/measuringForce.md
 docs/reference/functions/numberOfPointDistanceExceed.md
 docs/reference/functions/numberOfPointDistanceLessThan.md
@@ -95,10 +85,8 @@ docs/reference/functions/setGeometryInnerOuter.md
 docs/reference/functions/setInspectionStrategy.md
 docs/reference/functions/setMissingBore.md
 docs/reference/functions/setOutlier.md
-docs/reference/functions/setParameterNamed.md
 docs/reference/functions/setRecheckMode.md
 docs/reference/functions/setRoughnessValue.md
-docs/reference/functions/setRunID.md
 
 # Functions: CMM Access
 docs/reference/functions/lowerableRT.md
