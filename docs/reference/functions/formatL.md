@@ -29,7 +29,8 @@ foo = formatL(12.3456, 0, 2)
 display(foo)  // 12.35
 
 bar = formatL(12.3456, 10, 2)
-display("|" + bar + "|")  // 12.35 with spaces after it, between the two bars
+// 12.35 with spaces after it, between the two bars
+display("|" + bar + "|")
 ```
 
 ## Notes
