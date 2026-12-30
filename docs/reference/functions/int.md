@@ -2,18 +2,30 @@
 name: int
 group: Mathematical Functions
 task: Round and convert numbers
-description: "Whole-number part of a number."
+description: Gives you the whole-number part of a Number, without rounding.
 calls:
   - int(value)
 arguments:
   - name: value
+    type: Number
+    text: The Number to take the whole part of.
+returns:
+  type: Number
+  text: The part of `value` before the decimal point.
 labels: [Documented, Observed in CALYPSO]
 manual: p. 1-64
-old_citation: "“Other functions” (p. 1-64)"
 ---
 
-## Behavior
+## Example
 
-**Documented:** `int(value)` returns the integral proportion of the value. The manual’s example is `int(34.5674) = 34`. See the CALYPSO 2021 PCM manual, “Other functions” (pp. 1-63–1-64).
+```pcm
+foo = int(34.5674)  // foo is now 34, not 35
+bar = int(-2.7)     // bar is now -2, not -3
+display(foo)
+display(bar)
+```
 
-The manual states no sign convention for negative values. **Observed in CALYPSO:** `int` truncates toward zero — `int(34.5674)` returned `34` and `int(-2.7)` returned `-2` (all checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08).
+## Notes
+
+- `int` cuts the decimals off. To go to the nearest whole number, use [`round`](/docs/reference/functions/round.md).
+- **Observed in CALYPSO:** With a minus number, `int` also drops the decimals: `int(-2.7)` gave `-2`. The manual shows no minus number.
