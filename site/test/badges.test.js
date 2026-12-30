@@ -47,7 +47,7 @@ test("a label at the start of a paragraph loses its colon, and its claim keeps i
 });
 
 test("each badge can take the focus, and holds its explanation and a link to About", () => {
-  for (const address of ["reference/", "reference/expressions/", "reference/functions/instr/"]) {
+  for (const address of ["reference/core-syntax/", "reference/functions/instr/"]) {
     const boxes = [...readPage(address).querySelectorAll(".badge-box")].filter((box) => !box.closest(".evidence"));
     assert.ok(boxes.length > 0);
     for (const box of boxes) {
@@ -114,7 +114,7 @@ test("the badge of a function says what its status covers, on its page and in th
 });
 
 test("a claim that is not verified stays plain words", () => {
-  const claims = [...readPage("reference/expressions/").querySelectorAll("p")].filter((p) =>
+  const claims = [...readPage("reference/core-syntax/").querySelectorAll("p")].filter((p) =>
     textOf(p).includes("(not verified on an installed 2021 build)"),
   );
   assert.ok(claims.length > 0);
@@ -141,8 +141,8 @@ test("the new labels are badges, on a claim and as a status", (t) => {
     "**Not verified:** It may work.",
     "It may work (not verified on an installed 2021 build).",
   ];
-  const read = buildVariant(t, {
-    "docs/reference/expressions.md": (text) => `${text}\n## New labels\n\n${claims.join("\n\n")}\n`,
+  const { read } = buildVariant(t, {
+    "docs/reference/core-syntax.md": (text) => `${text}\n## New labels\n\n${claims.join("\n\n")}\n`,
     "site/data/functions.json": (text) => {
       const data = JSON.parse(text);
       const set = (name, fields) =>
@@ -165,7 +165,7 @@ test("the new labels are badges, on a claim and as a status", (t) => {
     },
   });
 
-  const paragraphs = [...read("reference/expressions/").querySelectorAll("#new-labels ~ p")];
+  const paragraphs = [...read("reference/core-syntax/").querySelectorAll("#new-labels ~ p")];
   assert.deepEqual(
     paragraphs.map((p) => [textOf(p), p.querySelector(".badge")?.textContent]),
     [

@@ -55,7 +55,6 @@ test("the text of every page is searched, but not what frames it or stands on ma
       textOf(readPage("reference/functions/instr/").querySelector(part)),
     ),
     textOf(readPage("tools/pcm-fmt/").querySelector(".development-version")),
-    textOf(readPage("examples/if-missing-endif/").querySelector(".download")),
     textOf(readPage("about/").querySelector("nav.contents")),
     "About this label",
     "About this status",

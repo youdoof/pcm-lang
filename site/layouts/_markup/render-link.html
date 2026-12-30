@@ -19,8 +19,8 @@
     {{- $folder := path.Dir (partial "source.html" .Page) -}}
     {{- $target = printf "%s%s" (path.Join $folder $target) (cond (strings.HasSuffix $target "/") "/" "") -}}
   {{- end -}}
+  {{- with $url.Fragment }}{{ $target = printf "%s#%s" $target . }}{{ end -}}
   {{- $href = partial "repo-link.html" $target -}}
-  {{- with $url.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end -}}
 {{- end -}}
 <a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
 {{- /**/ -}}

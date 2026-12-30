@@ -80,12 +80,12 @@ test("a match in a long page leads to its section", async () => {
   await box.type("bare-line-feed");
   const links = box.links().map((link) => link.getAttribute("href"));
   assert.ok(links.includes("/pcm-lang/tools/pcm-lint/#bare-line-feed-error"), links.join(" "));
-  await box.type("omit endif"); // the title of a page is no section of it
+  await box.type("attributes"); // the title of a page is no section of it
   assert.deepEqual(
     box
       .links()
       .map(textOf)
-      .filter((title) => title === "Omit the closing endif").length,
+      .filter((title) => title === "Attributes").length,
     1,
   );
 });

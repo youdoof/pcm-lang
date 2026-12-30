@@ -47,20 +47,20 @@ This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart 
 | Operator | Group | Description | Manual citation | Evidence status | See |
 | --- | --- | --- | --- | --- | --- |
 | `=` | Assignment | Stores the value on its right under the name on its left. | “PCM syntax” (p. 1-60) | Observed in CALYPSO | [Assigning a value](parameters.md#assigning-a-value) |
-| `+` | Arithmetic | Sum. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `-` | Arithmetic | Difference. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `*` | Arithmetic | Product. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `/` | Arithmetic | Quotient. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `**` | Arithmetic | Power. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `==` | Comparison | True when both sides are equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `<>` | Comparison | True when the sides differ. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `<` | Comparison | True when the left side is smaller. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `>` | Comparison | True when the left side is larger. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `<=` | Comparison | True when the left side is smaller or equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `>=` | Comparison | True when the left side is larger or equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `and` | Logical | True when both sides are true. | “Logical operators” (p. 1-62) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `or` | Logical | True when at least one side is true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
-| `not` | Logical | Turns true into false and false into true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Operator precedence](expressions.md#operator-precedence-and-parentheses) |
+| `+` | Arithmetic | Sum. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `-` | Arithmetic | Difference. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `*` | Arithmetic | Product. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `/` | Arithmetic | Quotient. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `**` | Arithmetic | Power. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `==` | Comparison | True when both sides are equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `<>` | Comparison | True when the sides differ. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `<` | Comparison | True when the left side is smaller. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `>` | Comparison | True when the left side is larger. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `<=` | Comparison | True when the left side is smaller or equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `>=` | Comparison | True when the left side is larger or equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `and` | Logical | True when both sides are true. | “Logical operators” (p. 1-62) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `or` | Logical | True when at least one side is true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `not` | Logical | Turns true into false and false into true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
 
 `and`, `or` and `not` also have [rows of their own](other-names.md), which record what the build's function tables hold. They are operators, not functions.
 

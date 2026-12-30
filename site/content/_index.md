@@ -29,20 +29,23 @@ A *function* is a ready-made command that you use by its name. For example, `inS
 
 A list of PCM instructions is called a *script*. These pages show how to write one:
 
-- [Core syntax](/docs/reference/core-syntax.md): how to write names, numbers and text, and *comments*, which are notes that CALYPSO skips.
+- [Core syntax](/docs/reference/core-syntax.md): how to write names, numbers and text, and *comments*, which are notes that CALYPSO skips. An *expression* is something that CALYPSO can work out to one value, such as `25 + 2`.
+- [Where code goes and when it runs](/docs/reference/where-code-goes.md): the places for a script in a measurement plan, and scripts in files outside it.
 - [Parameters](/docs/reference/parameters.md): a *parameter* is a name with a value, such as `nominal = 25`.
-- [Expressions](/docs/reference/expressions.md): an *expression* is something that CALYPSO can work out to one value, such as `nominal + 2`.
 - [Control flow](/docs/reference/control-flow.md): run lines only when a *condition* is true, such as `nominal > 20`, or repeat them. Repeated lines are called a *loop*.
-- [Keywords](/docs/reference/keywords.md): *keywords* are the fixed words of the language, such as `if` and `endif`.
 - [Attributes](/docs/reference/attributes.md): an *attribute* is a named part of a value, written after a dot, such as `.diameter`.
-- [Scripts and measurement plans](/docs/reference/measurement-plan-context.md): when a script runs, and how it reads nominal and actual values.
-- [PCM files](/docs/reference/pcm-files.md): scripts and parameter values in files outside the measurement plan.
 
-The [examples](/examples/README.md) are scripts to copy. The [Reference's own front page](/docs/reference/README.md) says how to read these pages, and [About](/site/content/about.md) explains the labels that show where a statement comes from.
+[PCM language](/site/content/reference/_index.md) lists the same pages. The [examples on GitHub](/examples/README.md) are scripts to copy. [About](/site/content/about.md) explains the labels that show where a statement comes from.
+
+## How-to guides
+
+Each [guide](/site/content/guides/_index.md) solves one task:
+
+{{% guides-list %}}
 
 ## Tools
 
-None of these needs CALYPSO, and none runs your script.
+None of the [tools](/site/content/tools/_index.md) needs CALYPSO, and none runs your script.
 
 - [pcm-lint](/docs/lint.md) reads a script and names the lines with mistakes. [Install it](/docs/install.md) on Windows or Linux.
 - [pcm-fmt](/docs/fmt.md) tidies the spaces in a script.

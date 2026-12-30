@@ -4,7 +4,7 @@ The groups of the built-in functions, and the tasks in each. A [function file](f
 
 <!-- The docs site shows the text from here to the first group. -->
 
-Every group except the last has the name that the PCM editor gives it under **Edit > Function**. The editor has more groups: its operators, conditions and loops are on the [keywords page](keywords.md), and the manual documents no name in its groups Edit and Service. The editor may list a function in another group.
+Every group except the last has the name that the PCM editor gives it under **Edit > Function**. The editor has more groups: its operators are in [Core syntax](core-syntax.md), its conditions and loops in [Control flow](control-flow.md), and the manual documents no name in its groups Edit and Service. The editor may list a function in another group.
 
 ## Mathematical Functions
 

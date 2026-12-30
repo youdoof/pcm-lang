@@ -105,7 +105,7 @@ test("a link inside the notes leads to the page of the site", () => {
     link.getAttribute("href"),
   );
   assert.ok(
-    links.some((link) => link.startsWith("/pcm-lang/reference/expressions/#")),
+    links.some((link) => link.startsWith("/pcm-lang/reference/core-syntax/#")),
     links.join(" "),
   );
 });
@@ -127,15 +127,15 @@ const readMore = (name) => {
 test("Read more comes last, and leads to the sections of the Reference that use the function", () => {
   assert.deepEqual([...mainOf("round").querySelectorAll("h2")].map(textOf), ["Behavior", "Read more"]);
   assert.deepEqual(readMore("round"), [
-    [
-      "Expressions and function calls: How computed values display",
-      "/pcm-lang/reference/expressions/#how-computed-values-display",
-    ],
+    ["Core syntax: How computed values display", "/pcm-lang/reference/core-syntax/#how-computed-values-display"],
   ]);
   assert.deepEqual(readMore("message"), [
     ["Control flow: Jump with goto", "/pcm-lang/reference/control-flow/#jump-with-goto"],
   ]);
-  assert.deepEqual(readMore("readpcmfile")[1], ["PCM files in a measurement plan", "/pcm-lang/reference/pcm-files/"]);
+  assert.deepEqual(readMore("readpcmfile")[1], [
+    "Where code goes and when it runs: Paths in explicit calls",
+    "/pcm-lang/reference/where-code-goes/#paths-in-explicit-calls",
+  ]);
 });
 
 test("a function that no other section uses has no Read more", () => {

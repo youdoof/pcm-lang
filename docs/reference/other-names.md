@@ -133,9 +133,9 @@ A table without one of these columns would have a dash there in every row.
 
 | Name | Evidence status | Callable | Notes |
 | --- | --- | --- | --- |
-| `and` | Observed in CALYPSO | no | The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Operator precedence](expressions.md#operator-precedence-and-parentheses). |
+| `and` | Observed in CALYPSO | no | The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Operator precedence](core-syntax.md#operator-precedence-and-parentheses). |
 | `not` | Observed in CALYPSO | — | The manual lists it as a logical operator (p. 1-63). The build’s math table lists it among its functions. |
-| `or` | Observed in CALYPSO | no | The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Operator precedence](expressions.md#operator-precedence-and-parentheses). |
+| `or` | Observed in CALYPSO | no | The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Operator precedence](core-syntax.md#operator-precedence-and-parentheses). |
 
 ## Block names
 

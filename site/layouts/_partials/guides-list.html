@@ -1,0 +1,13 @@
+{{- /*
+  Returns the how-to guides of the site as a Markdown list, or its full examples
+  with "full" true, in the order of their "weight". It is empty when there is
+  none. Hugo leaves out a page with "draft: true" in its front matter.
+*/ -}}
+{{- $list := "" -}}
+{{- range (site.GetPage "/guides").RegularPages -}}
+  {{- if eq $.full (.Params.full_example | default false) -}}
+    {{- if not .Description }}{{ errorf "%s has no description in its front matter" (partial "source.html" .) }}{{ end -}}
+    {{- $list = printf "%s- [%s](/%s): %s\n" $list (partial "title.html" .) (partial "source.html" .) .Description -}}
+  {{- end -}}
+{{- end -}}
+{{- return $list -}}
