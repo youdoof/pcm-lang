@@ -19,10 +19,10 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `layouts/all.html` | a page made from one Markdown file, when its type has no layout |
 | `layouts/<type>/` | the layout of one page type, such as `function/`. For the pages below one address, use its path: `layouts/reference/functions/section.html` |
 | `layouts/_markup/` | how one kind of Markdown element is printed: a link, and a quotation. One that starts with `**Warning:**` is a warning box |
-| `layouts/_shortcodes/` | pieces that a page in `content/` puts in its text. From `functions.json`, `function-groups.html` lists the groups, `functions-a-to-z.html` every function with a page, and `functions-by-task.html` makes the overview of a group. `tasks.html` lists the groups with their tasks on the front page. `guides-list.html` lists the how-to guides, and `full-examples.html` prints the section of the full examples |
+| `layouts/_shortcodes/` | pieces that a page in `content/` puts in its text. From `functions.json`, `function-groups.html` lists the groups, `functions-a-to-z.html` every function with a page, and `functions-by-task.html` makes the overview of a group. `tasks.html` lists the groups with their tasks on the front page. `guides-list.html` lists the how-to guides, `full-examples.html` prints the section of the full examples, and `groove.html` draws the two measuring orders in a groove |
 | `layouts/_partials/` | pieces that several layouts share, one file each |
 | `assets/css/` * | `base.css` for colours and text, `frame.css` for the header, the side list, the contents list and the end of a page, and what lies above what, `code.css` for code, then one file for each page type or concern. They are joined in name order |
-| `assets/js/` * | what a page can do with JavaScript, one file each: the copy buttons, closing the note of a badge with Esc, scrolling the side list to the page. Each is a module that runs once the page is read |
+| `assets/js/` * | what a page can do with JavaScript, one file each: the copy buttons, closing the note of a badge with Esc, scrolling the side list to the page, playing the drawing of the groove. Each is a module that runs once the page is read |
 | `assets/light-dark.js` | the light/dark switch. It runs before the page is drawn |
 | `assets/images/` | the icon of the tab and the image of link previews |
 | `social-preview.svg` | the source of `assets/images/social-preview.png`. After a change, export it at 1280×640, for example with `firefox --headless --window-size=1280,640 --screenshot` |
