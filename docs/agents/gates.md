@@ -51,6 +51,6 @@ What is still loose. **Green** means observed on a real run: CI, a release run, 
 - **Pages still to be rewritten:** the pages in `tools/ratchet/pages-to-do.txt` are not held to the evidence rules, and the function files there may be incomplete and hold `old_notes` and `old_citation` (route: the file and `internal/todo` go once it is empty).
 - **That list can grow until it is on `master`:** `ratchet` refuses a page that a commit of the branch took off, in a merge too, and, once `origin/master` has the list, every new entry. Until then a new entry passes, so that a page can move or be added. Review one by eye.
 - **Run dates and build numbers:** found by their form. A month without a day, a date in a script and a build number of another CALYPSO release without the word "build" pass (route: review).
-- **Parts of a function file:** only `## Example` and `## Behavior` may stand below the block. `## Common mistake` and `## Notes` belong to the format too, but the generator refuses them until the docs site is ready for them (route: `functionFileParts` in `cmd/catalogen/site.go`).
+- **Parts of a function file:** a file on that list may also have the old part `## Behavior` below its block (route: `oldFileParts` in `cmd/catalogen/site.go` goes with the list).
 - **Shell format:** not checked (route: `shfmt` in `tools/lint/`, once the user approves it).
 - **Coverage of `cmd/` and `tools/highlight/`:** no floors. `cmd/pcm-lint` shows 0% because its tests run the built program (route: a floor for each other package, in `tools/ratchet/coverage-floors.txt`).

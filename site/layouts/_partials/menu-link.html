@@ -8,7 +8,7 @@
 {{- with .page }}{{ with site.GetPage . }}{{ $address = .RelPermalink }}{{ else }}{{ errorf "menu-link.html: the site has no page %s" . }}{{ end }}{{ end -}}
 {{- $isCurrent := false -}}
 {{- with .current }}{{ $isCurrent = eq $address .RelPermalink }}{{ end -}}
-<a href="{{ $address }}"{{ if $isCurrent }} aria-current="page"{{ end }}>
+<a href="{{ $address }}"{{ with .overview }} class="overview"{{ end }}{{ if $isCurrent }} aria-current="page"{{ end }}>
 {{- with .overview }}Overview<span class="unseen"> of {{ . }}</span>{{ end }}
 {{- with .name }}{{ . }}{{ end }}
 {{- with .function }}<code>{{ . }}</code>{{ end }}
