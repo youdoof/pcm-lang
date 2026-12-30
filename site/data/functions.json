@@ -4372,7 +4372,7 @@
       "repeats": 0,
       "returns": {
         "type": "List",
-        "text": "A list with one item for each line of the file."
+        "text": "A list with one String for each line of the file."
       },
       "labels": [
         "Documented",

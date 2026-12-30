@@ -27,7 +27,7 @@ addToFile(foo, "baz")
 
 ## Notes
 
-- **Observed in CALYPSO:** Each call added one line, in the order of the calls, to a file that the script had deleted before the first call.
+- **Observed in CALYPSO:** In one script, each call added one line, in the order of the calls. The script had called [`deleteFile`](/docs/reference/functions/deleteFile.md) for that file first, so the first `addToFile` created it.
 - **Documented:** A bare file name means a file in the folder of the measurement plan. A path without a drive name starts from the [current directory](/docs/reference/functions/getWD.md) (2021 manual, p. 1-71).
 - Give the full path. With only a file name, the file still gets written, and then you get to look for it.
 - **Documented:** The old lines stay, so the file grows each time the script runs (p. 1-71).

@@ -41,6 +41,6 @@ display(foo)  // the path of the results folder
   | `results` | Results, as set by the user |
   | `workarea` | The workarea |
 
-- **Documented:** The manual describes `"actualInspection"` with the same words as [`getActualInspectionDir`](/docs/reference/functions/getActualInspectionDir.md): the folder of the current measurement plan (pp. 1-72–1-73).
+- **Known from use:** `directoryPath("actualInspection")` gives the same folder as [`getActualInspectionDir`](/docs/reference/functions/getActualInspectionDir.md).
 - **Known from use:** Most of these paths need a `\` before a file name that you add to them. Show the path with `display` first, to see whether it already ends in one.
 - **Not verified:** Whether `directoryPath("results")` and [`getRESULTS`](/docs/reference/functions/getRESULTS.md) always give the same folder.

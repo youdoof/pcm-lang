@@ -13,10 +13,10 @@
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `v056` was `1`, `v057` was `2` and `v060` was `0`. No message appeared.
+- **Result:** `v056` was `1`, `v057` was `2` and `v060` was `0`. No message appeared. The file, read afterwards, held a carriage return and two line feeds between the lines.
 - **Run by:** the maintainer
 
-## A line feed alone does not end a line
+## With only a line feed, the second line did not run
 
 - **Claim:** In a file with only a line feed between two assignments, the second was not set, and the call still gave `0`.
 - **Script:** excerpt from a longer test script. `v058` and `v059` were set to 0 before.
