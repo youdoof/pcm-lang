@@ -60,7 +60,7 @@ next n
 if taken then
     display("The folder is already there. Rename it, then try again:", cr(), work)
 else
-    // addToFile makes the folder if it does not exist yet.
+    // addToFile has to make the folder too. The manual does not say whether it does.
     addToFile(folder + "\about.txt", "Copies of foo1, foo2 and foo3")
     for n = 1 to 3
         name = "\foo" + n + ".txt"
