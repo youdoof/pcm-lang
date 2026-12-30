@@ -11,7 +11,7 @@ Here you find a mistake in a small PCM program and repair it. You need ZEISS CAL
 1. Open a measurement plan made for testing. Do not use one that you need for real parts.
 2. Install `pcm-lint`, the program that finds the mistake. The [install page](/docs/install.md#install-on-windows) shows how. Come back here when it prints its version.
 
-None of the scripts here has a command that moves the machine.
+None of these steps has a command that moves the machine.
 
 **Not verified:** Whether you need a part, a connected machine or a green traffic light for the machine.
 
