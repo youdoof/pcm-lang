@@ -11,7 +11,7 @@ arguments:
     text: The value to convert.
   - name: kind
     type: String
-    text: The kind of unit, which is `"length"`, `"temperature"` or `"angle"`.
+    text: The kind of unit, which is length, temperature or angle. The exact words are not verified, see the notes.
   - name: fromUnit
     type: String
     text: The unit that `value` is in. The names are in the notes.
@@ -42,5 +42,6 @@ display(bar)
 - The units of temperature are `"celsius"` and `"fahrenheit"`.
 - `"Input"` and `"Protocol"` also work as units.
 - **Documented:** For angles, the manual has [`deg`](/docs/reference/functions/deg.md), which turns radians into degrees, and [`rad`](/docs/reference/functions/rad.md), which turns degrees into radians (p. 1-62).
+- **Not verified:** The exact words for `kind`. The example uses `"length"` and `"temperature"`, and an angle may need `"angle"`. Check the result with a value you know.
 - **Not verified:** What `"Input"` and `"Protocol"` stand for.
 - **Not verified:** Whether the units of angle are `"degree"` and `"radiant"`, or `"degrees"` and `"radiants"`.

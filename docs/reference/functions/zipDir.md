@@ -30,7 +30,8 @@ display(fileExists(foo + ".zip"))  // true if foo.zip is beside foo
 
 ## Notes
 
-- You can unpack a `.zmp` file with [`unzipFile`](/docs/reference/functions/unzipFile.md) and pack the folder again with `zipDir`, into a file that ends in `.zmp`.
+- `file` can end in `.zmp`. That way you can pack a `.zmp` file again after you unpack it with [`unzipFile`](/docs/reference/functions/unzipFile.md).
 - Give the full path, as in the example.
 - **Not verified:** Which folder CALYPSO uses for a name without a path.
+- **Not verified:** Where the zip file is if you leave out `file`. The last line of the example checks whether it is beside the folder.
 - **Not verified:** Whether the files are directly in the zip file or inside a folder in it.

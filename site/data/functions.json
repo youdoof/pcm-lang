@@ -782,7 +782,7 @@
         {
           "name": "kind",
           "type": "String",
-          "text": "The kind of unit, which is `\"length\"`, `\"temperature\"` or `\"angle\"`."
+          "text": "The kind of unit, which is length, temperature or angle. The exact words are not verified, see the notes."
         },
         {
           "name": "fromUnit",
@@ -1368,8 +1368,8 @@
       "arguments": [
         {
           "name": "file",
-          "type": "String",
-          "text": "The path of the file to run. Its code is not PCM."
+          "type": "unknown",
+          "text": "The file to run. Its code is not PCM."
         }
       ],
       "repeats": 0,
