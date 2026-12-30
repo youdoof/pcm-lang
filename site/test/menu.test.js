@@ -200,7 +200,7 @@ test("every page stands in the menu, or in the list on another page", () => {
 test("a long page has a contents list of its headings, and the page of a function has none", () => {
   const headings = (address) =>
     [...readPage(address).querySelectorAll("main :is(h2, h3)")].map((heading) => [textOf(heading), `#${heading.id}`]);
-  assert.equal(headings("reference/control-flow/").length, 5);
+  assert.equal(headings("reference/control-flow/").length, 7);
   assert.equal(headings(groupAddress("File Handling").slice("/pcm-lang/".length)).length, 7);
   const functionPages = vocabularyRows()
     .filter(hasOwnPage)
