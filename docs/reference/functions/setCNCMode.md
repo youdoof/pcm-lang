@@ -8,7 +8,7 @@ calls:
 arguments:
   - name: mode
     type: String
-    text: "`\"manual\"` or `\"cnc\"`."
+    text: "`\"manual\"` for manual travel, or `\"cnc\"` for CNC travel."
 labels: [Documented]
 manual: p. 1-117
 ---

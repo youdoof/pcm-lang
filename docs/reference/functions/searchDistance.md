@@ -16,4 +16,4 @@ manual: p. 1-117
 ## Notes
 
 - The number is in tenths of a millimeter, not in millimeters: `searchDistance(60)` sets 6 mm.
-- The setting stays until another call replaces it, or a reset cancels it. A reset is when the stop light goes from green to red and back to green.
+- The setting stays until it is overwritten, or until a reset cancels it. In a reset, the stop light goes from green to red and then back to green.

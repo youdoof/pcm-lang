@@ -24,5 +24,5 @@ manual: pp. 1-111–1-112
 
 ## Notes
 
-- To pick a feature of a pattern, give both numbers, such as `getProbeRadiusFromActual("CiRiTop", 1, 4)` for the first point of the fourth feature.
+- To pick a feature of a pattern, give both numbers: `getProbeRadiusFromActual("foo", 1, 4)` gives you the radius for the first point of the fourth feature in the pattern `foo`.
 - **Not verified:** Which feature of a pattern is used if you leave out `featureIndex`.

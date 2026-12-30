@@ -2565,7 +2565,7 @@
       "arguments": [],
       "repeats": 0,
       "returns": {
-        "type": "Number",
+        "type": "unknown",
         "text": "The difference between the relative position in the plan and the absolute position of the machine."
       },
       "labels": [
@@ -2590,7 +2590,7 @@
       "arguments": [],
       "repeats": 0,
       "returns": {
-        "type": "Number",
+        "type": "unknown",
         "text": "The last position of the rotary table."
       },
       "labels": [
@@ -2615,7 +2615,7 @@
       "arguments": [],
       "repeats": 0,
       "returns": {
-        "type": "Number",
+        "type": "unknown",
         "text": "The position of the rotary table in machine coordinates."
       },
       "labels": [
@@ -2865,8 +2865,8 @@
       "arguments": [],
       "repeats": 0,
       "returns": {
-        "type": "Boolean or Number",
-        "text": "The value of the attribute after the dot."
+        "type": "unknown",
+        "text": "The value of the attribute you name after the dot. `temperatureCorrection` gives a Boolean."
       },
       "labels": [
         "Documented"
@@ -4327,7 +4327,7 @@
         {
           "name": "sensors",
           "type": "String",
-          "text": "Sensor numbers joined with `+`, `-` or a comma, such as `\"1+2\"` or `\"1,3-5\"`. If you leave it out, the sensors selected in the dialog are read."
+          "text": "The sensor numbers, such as `\"1\"`, `\"1+2\"` or `\"1,3-5\"`. If you leave it out, the sensors selected in the dialog are read."
         }
       ],
       "repeats": 0,
@@ -4340,7 +4340,7 @@
       ],
       "manual": "p. 1-116",
       "evidence": "",
-      "description": "Reads the workpiece temperature sensors and gives you the average in degrees Celsius.",
+      "description": "Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius.",
       "group": "CMM Access",
       "task": "Temperature",
       "citation": "p. 1-116",
@@ -4663,7 +4663,7 @@
       ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Overrides the setting for loading or qualifying the rotary table axis.",
+      "description": "Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis.",
       "group": "CMM Access",
       "task": "Rotary table",
       "citation": "p. 1-117",
@@ -4691,7 +4691,7 @@
       ],
       "manual": "p. 1-117",
       "evidence": "",
-      "description": "Sets an offset angle for the rotary table, which is saved in the measurement plan.",
+      "description": "Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan.",
       "group": "CMM Access",
       "task": "Rotary table",
       "citation": "p. 1-117",
@@ -4924,7 +4924,7 @@
         {
           "name": "mode",
           "type": "String",
-          "text": "`\"manual\"` or `\"cnc\"`."
+          "text": "`\"manual\"` for manual travel, or `\"cnc\"` for CNC travel."
         }
       ],
       "repeats": 0,
@@ -5244,7 +5244,7 @@
         {
           "name": "path",
           "type": "String",
-          "text": "The name of a path that you defined before."
+          "text": "The name of a path that is already defined."
         }
       ],
       "repeats": 0,

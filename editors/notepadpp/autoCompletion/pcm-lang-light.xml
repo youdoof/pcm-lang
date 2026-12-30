@@ -905,7 +905,7 @@
     <KeyWord name="radius" />
     <KeyWord name="radiusD2" />
     <KeyWord name="readActualWPTemperature" func="yes">
-      <Overload retVal="" descr="Reads the workpiece temperature sensors and gives you the average in degrees Celsius.">
+      <Overload retVal="" descr="Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius.">
         <Param name="[sensors]" />
       </Overload>
     </KeyWord>
@@ -957,12 +957,12 @@
       </Overload>
     </KeyWord>
     <KeyWord name="rtAxisDefinition" func="yes">
-      <Overload retVal="" descr="Overrides the setting for loading or qualifying the rotary table axis.">
+      <Overload retVal="" descr="Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis.">
         <Param name="mode" />
       </Overload>
     </KeyWord>
     <KeyWord name="rtPositionOffset" func="yes">
-      <Overload retVal="" descr="Sets an offset angle for the rotary table, which is saved in the measurement plan.">
+      <Overload retVal="" descr="Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan.">
         <Param name="angle" />
       </Overload>
     </KeyWord>

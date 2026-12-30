@@ -1122,7 +1122,7 @@
       "calls": [
         "readActualWPTemperature([sensors])"
       ],
-      "description": "Reads the workpiece temperature sensors and gives you the average in degrees Celsius."
+      "description": "Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius."
     },
     {
       "name": "readCTFile",
@@ -1185,14 +1185,14 @@
       "calls": [
         "rtAxisDefinition(mode)"
       ],
-      "description": "Overrides the setting for loading or qualifying the rotary table axis."
+      "description": "Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis."
     },
     {
       "name": "rtPositionOffset",
       "calls": [
         "rtPositionOffset(angle)"
       ],
-      "description": "Sets an offset angle for the rotary table, which is saved in the measurement plan."
+      "description": "Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan."
     },
     {
       "name": "runPCMFile",

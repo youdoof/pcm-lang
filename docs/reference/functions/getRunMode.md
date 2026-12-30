@@ -18,12 +18,12 @@ manual: p. 1-113
 
 ## Notes
 
-- These are the names for `state`, and when each one gives `true`:
-  - `"inspectionRunning"`: a measurement plan runs automatically
+- These are the names for `state`, with the state each one stands for:
+  - `"inspectionRunning"`: automatic run of a measurement plan
   - `"cmmCNC"`: CMM CNC
   - `"autoRun"`: AutoRun
   - `"aai"`: AAI
-  - `"F9Start"`: the run was started with F9 on the control console
+  - `"F9Start"`: F9 start from the control console
   - `"subsequentEvaluation"`: Subsequent Evaluation
   - `"simulation"`: Simulation
   - `"manCNC"`: manual CNC mode

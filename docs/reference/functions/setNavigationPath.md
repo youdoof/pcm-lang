@@ -11,11 +11,11 @@ arguments:
     text: "`\"fromProbeChange\"` for the way from the transfer point, or `\"toProbeChange\"` for the way to it."
   - name: path
     type: String
-    text: The name of a path that you defined before.
+    text: The name of a path that is already defined.
 labels: [Documented]
 manual: p. 1-118
 ---
 
 ## Notes
 
-- If no path has the name you give, CALYPSO works out a path itself. Check the spelling, or the machine may not travel the way you planned.
+- If no path has the name you give, CALYPSO works out the path itself. Check the spelling, or the machine may take a different path from yours.

@@ -17,3 +17,4 @@ manual: p. 1-118
 
 - The value replaces the one from the sensors, or the one entered after CNC start.
 - The call is evaluated only in the measurement plan defaults. It takes effect only if temperature compensation is enabled there.
+- **Not verified:** Whether the manual means the pre settings of the plan by "measurement plan defaults".

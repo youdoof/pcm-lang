@@ -2,7 +2,7 @@
 name: rtAxisDefinition
 group: CMM Access
 task: Rotary table
-description: Overrides the setting for loading or qualifying the rotary table axis.
+description: Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis.
 calls:
   - rtAxisDefinition(mode)
 arguments:
@@ -15,4 +15,4 @@ manual: p. 1-117
 
 ## Notes
 
-- The call overrides what is set in the Rotary Table window.
+- **Not verified:** What each of the two values does. The manual names them and does not explain them.

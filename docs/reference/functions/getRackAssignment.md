@@ -14,4 +14,4 @@ manual: p. 1-112
 
 ## Notes
 
-- **Not verified:** What form the result takes, so check it before your script uses it.
+- **Not verified:** The type of the result, and what it looks like. Look at it with [`display`](/docs/reference/functions/display.md) before your script uses it.

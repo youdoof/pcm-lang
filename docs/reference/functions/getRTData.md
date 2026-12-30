@@ -33,3 +33,4 @@ manual: p. 1-112
   - `"wobble"`: the wobble angle of the rotary table axis
   - `"eccentricity"`: the eccentricity of the axis in mm
   - `"angleToMainAxis"`: the angle between the axis and the main axis
+- **Not verified:** The unit of the two angles, `"wobble"` and `"angleToMainAxis"`.
