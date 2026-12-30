@@ -9,19 +9,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number whose sign you want to drop."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The absolute value of `value`: how far it is from 0."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Absolute value of a number.",
+      "evidence": "docs/evidence/functions/abs.md",
+      "description": "Gives you a Number without its minus sign.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -1348,19 +1354,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The power."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-63",
-      "evidence": "",
-      "description": "The number e raised to a given power.",
+      "returns": {
+        "type": "Number",
+        "text": "The number e, about 2.718, raised to `value`."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-63–1-64",
+      "evidence": "docs/evidence/functions/exp.md",
+      "description": "Raises the number e to a power.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "“Other functions” (p. 1-63)",
+      "citation": "pp. 1-63–1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3212,19 +3224,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the whole part of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The part of `value` before the decimal point."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Whole-number part of a number.",
+      "evidence": "docs/evidence/functions/int.md",
+      "description": "Gives you the whole-number part of a Number, without rounding.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3387,19 +3405,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the logarithm of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The logarithm of `value` to the base e."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Natural logarithm of a number.",
+      "evidence": "docs/evidence/functions/ln.md",
+      "description": "Gives you the natural logarithm of a Number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3439,19 +3463,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the logarithm of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The logarithm of `value` to the base 10."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Base-10 logarithm of a number.",
+      "evidence": "docs/evidence/functions/log.md",
+      "description": "Gives you the base-10 logarithm of a Number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3780,24 +3810,30 @@
       "arguments": [
         {
           "name": "dividend",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to divide."
         },
         {
           "name": "divisor",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to divide by."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "What is left over after the division."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Remainder after dividing one number by another.",
+      "evidence": "docs/evidence/functions/mod.md",
+      "description": "Gives you the remainder of a division.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3922,19 +3958,25 @@
       "arguments": [
         {
           "name": "boolean",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "A true or false value, such as a comparison."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`1` for true, `0` for false."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Boolean value as a number: 1 for true, 0 for false.",
+      "evidence": "docs/evidence/functions/ord.md",
+      "description": "Turns a Boolean into a Number: 1 for true, 0 for false.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -4692,27 +4734,33 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to round."
         },
         {
           "name": "places",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How many decimal places to keep. If you leave it out, you get a whole number."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The rounded Number."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Number rounded to a set number of decimal places.",
+      "evidence": "docs/evidence/functions/round.md",
+      "description": "Rounds a Number to a set number of decimal places.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "Without `places`, the result has no decimal places.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -5785,27 +5833,33 @@
       "arguments": [
         {
           "name": "number",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number that gets the sign. If you leave it out, `1` is used."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number whose sign counts."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`number` if `value` is 0 or more, and `number` times `-1` if `value` is below 0."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Number multiplied by the sign of a value, where zero counts as positive.",
+      "evidence": "docs/evidence/functions/sign.md",
+      "description": "Multiplies a Number by the sign of a value, and counts zero as positive.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "Without `number`, 1 is used.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5816,27 +5870,33 @@
       "arguments": [
         {
           "name": "number",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number that gets the sign. If you leave it out, `1` is used."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number whose sign counts."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`number` if `value` is above 0, `0` if `value` is 0, and `number` times `-1` if `value` is below 0."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Number multiplied by the sign of a value, or zero when the value is zero.",
+      "evidence": "docs/evidence/functions/signWithZero.md",
+      "description": "Multiplies a Number by the sign of a value, and gives 0 when that value is 0.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual’s table row is hyphen-wrapped as “signWith-Zero” (p. 1-64). The build’s table has the name unbroken. Without `number`, 1 is used.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5912,19 +5972,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the root of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-63",
-      "evidence": "",
-      "description": "Square root of a number.",
+      "returns": {
+        "type": "Number",
+        "text": "The square root of `value`."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-63–1-64",
+      "evidence": "docs/evidence/functions/sqrt.md",
+      "description": "Gives you the square root of a Number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "“Other functions” (p. 1-63)",
+      "citation": "pp. 1-63–1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -5945,19 +6011,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to square."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-63",
-      "evidence": "",
-      "description": "Square of a number.",
+      "returns": {
+        "type": "Number",
+        "text": "`value` times `value`."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-63–1-64",
+      "evidence": "docs/evidence/functions/squared.md",
+      "description": "Multiplies a Number by itself.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "“Other functions” (p. 1-63)",
+      "citation": "pp. 1-63–1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",

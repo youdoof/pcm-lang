@@ -143,7 +143,7 @@
       "calls": [
         "abs(value)"
       ],
-      "description": "Absolute value of a number."
+      "description": "Gives you a Number without its minus sign."
     },
     {
       "name": "actCalypsoWindowName",
@@ -445,7 +445,7 @@
       "calls": [
         "exp(value)"
       ],
-      "description": "The number e raised to a given power."
+      "description": "Raises the number e to a power."
     },
     {
       "name": "expandCalypso",
@@ -855,7 +855,7 @@
       "calls": [
         "int(value)"
       ],
-      "description": "Whole-number part of a number."
+      "description": "Gives you the whole-number part of a Number, without rounding."
     },
     {
       "name": "isManProbeChange",
@@ -897,7 +897,7 @@
       "calls": [
         "ln(value)"
       ],
-      "description": "Natural logarithm of a number."
+      "description": "Gives you the natural logarithm of a Number."
     },
     {
       "name": "loadCADFile",
@@ -911,7 +911,7 @@
       "calls": [
         "log(value)"
       ],
-      "description": "Base-10 logarithm of a number."
+      "description": "Gives you the base-10 logarithm of a Number."
     },
     {
       "name": "lowerableRT",
@@ -996,7 +996,7 @@
       "calls": [
         "mod(dividend, divisor)"
       ],
-      "description": "Remainder after dividing one number by another."
+      "description": "Gives you the remainder of a division."
     },
     {
       "name": "numberOfPointDistanceExceed",
@@ -1024,7 +1024,7 @@
       "calls": [
         "ord(boolean)"
       ],
-      "description": "Boolean value as a number: 1 for true, 0 for false."
+      "description": "Turns a Boolean into a Number: 1 for true, 0 for false."
     },
     {
       "name": "outputMultiQdas",
@@ -1179,7 +1179,7 @@
       "calls": [
         "round(value, [places])"
       ],
-      "description": "Number rounded to a set number of decimal places."
+      "description": "Rounds a Number to a set number of decimal places."
     },
     {
       "name": "rtAxisDefinition",
@@ -1397,14 +1397,14 @@
       "calls": [
         "sign([number], value)"
       ],
-      "description": "Number multiplied by the sign of a value, where zero counts as positive."
+      "description": "Multiplies a Number by the sign of a value, and counts zero as positive."
     },
     {
       "name": "signWithZero",
       "calls": [
         "signWithZero([number], value)"
       ],
-      "description": "Number multiplied by the sign of a value, or zero when the value is zero."
+      "description": "Multiplies a Number by the sign of a value, and gives 0 when that value is 0."
     },
     {
       "name": "sin",
@@ -1425,14 +1425,14 @@
       "calls": [
         "sqrt(value)"
       ],
-      "description": "Square root of a number."
+      "description": "Gives you the square root of a Number."
     },
     {
       "name": "squared",
       "calls": [
         "squared(value)"
       ],
-      "description": "Square of a number."
+      "description": "Multiplies a Number by itself."
     },
     {
       "name": "stepRS",
