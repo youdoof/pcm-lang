@@ -284,14 +284,14 @@
       "calls": [
         "cmmCanUseNavigator()"
       ],
-      "description": "Whether VAST navigator is usable on this CMM."
+      "description": "Tells you whether the VAST navigator option can be used."
     },
     {
       "name": "cncBreak",
       "calls": [
         "cncBreak()"
       ],
-      "description": "Stops the CNC run."
+      "description": "Breaks off the CNC run. You get no printouts."
     },
     {
       "name": "compute",
@@ -424,7 +424,7 @@
       "calls": [
         "displayPositionCMM()"
       ],
-      "description": "Opens the Position window and returns the machine coordinates it last showed."
+      "description": "Opens the Position window and gives you the coordinates it showed last."
     },
     {
       "name": "endInspection",
@@ -579,7 +579,7 @@
       "calls": [
         "getActualSide()"
       ],
-      "description": "Current clearance plane."
+      "description": "Gives you the current clearance plane."
     },
     {
       "name": "getCFAttribute",
@@ -607,7 +607,7 @@
       "calls": [
         "getCNCMode()"
       ],
-      "description": "How the CMM travels: manually or under CNC control."
+      "description": "Tells you how the CMM travels: manually or under CNC control."
     },
     {
       "name": "getCornerPointFromCAD",
@@ -645,7 +645,7 @@
       "calls": [
         "getNextStylusSystemName()"
       ],
-      "description": "Name of the stylus system needed for the next stylus system change."
+      "description": "Gives you the name of the next stylus system that a stylus system change needs."
     },
     {
       "name": "getNominal",
@@ -673,14 +673,16 @@
       "calls": [
         "getPositionCMM()"
       ],
-      "description": "Where the probe is now, in machine coordinates."
+      "description": "Gives you the position of the probe in machine coordinates."
     },
     {
       "name": "getProbe",
       "calls": [
-        "getProbe([stylus], [plate]).attribute"
+        "getProbe().attribute",
+        "getProbe(stylus).attribute",
+        "getProbe(stylus, plate).attribute"
       ],
-      "description": "One property of a stylus."
+      "description": "Gives you one property of a stylus, such as its radius or its name."
     },
     {
       "name": "getProbeRadiusFromActual",
