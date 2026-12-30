@@ -19,19 +19,19 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `layouts/all.html` | a page made from one Markdown file, when its type has no layout |
 | `layouts/<type>/` | the layout of one page type, such as `function/`. For the pages below one address, use its path: `layouts/reference/functions/section.html` |
 | `layouts/_markup/` | how one kind of Markdown element is printed, such as a link. |
-| `layouts/_shortcodes/` | pieces that a page in `content/` puts in its text. `functions-list.html` makes the groups of the list of all functions from `functions.json`. `guides-list.html` lists the how-to guides, and `full-examples.html` prints the section of the full examples |
+| `layouts/_shortcodes/` | pieces that a page in `content/` puts in its text. `functions-list.html` makes the groups of the list of all functions from `functions.json`. `tasks.html` lists the groups with their tasks on the front page, from the same file. `guides-list.html` lists the how-to guides, and `full-examples.html` prints the section of the full examples |
 | `layouts/_partials/` | pieces that several layouts share, one file each |
 | `assets/css/` * | `base.css` for colours and text, `frame.css` for the header, the side list, the contents list and the end of a page, and what lies above what, `code.css` for code, then one file for each page type or concern. They are joined in name order |
 | `assets/js/` * | what a page can do with JavaScript, one file each: the copy buttons, closing the note of a badge with Esc, scrolling the side list to the page. Each is a module that runs once the page is read |
 | `assets/light-dark.js` | the light/dark switch. It runs before the page is drawn |
 | `assets/images/` | the icon of the tab and the image of link previews |
 | `social-preview.svg` | the source of `assets/images/social-preview.png`. After a change, export it at 1280×640, for example with `firefox --headless --window-size=1280,640 --screenshot` |
-| `assets/search/` | the search. `settings.js` holds every setting, for the index and for the results; `box.js` is the search box, and `main.js` starts it. `layouts/_partials/search.html` prints it, on top of the side list |
+| `assets/search/` | the search. `settings.js` holds every setting, for the index and for the results; `box.js` is the search box, and `main.js` starts it. `layouts/_partials/search.html` prints it, on top of the side list and in the text of the front page. `baseof.html` loads the script |
 | `content/reference/functions/_index.md` | the list of all functions, `/reference/functions/`: how to read it and the evidence statuses. Its groups, and the text about them, come from `functions.json`. Hugo does not render `docs/reference/function-groups.md` and `other-names.md`, which `make generate` reads |
 | `content/reference/_index.md` | the start page of the language, with one line for each page. It stands for `docs/reference/README.md`: a link to that file leads here, but a link to one of its headings leads to GitHub |
 | `content/guides/` * | the how-to guides and the full examples, one file each. `_index.md` is their start page |
 | `content/tools/_index.md` | the start page of the tools |
-| `content/_index.md` | the front page. Its `<body>` has the class `home` |
+| `content/_index.md` | the front page: its title asks a question, and the front matter names the site for the tab. `layouts/home.html` puts the search box first, which only a narrow window shows. Its `<body>` has the class `home` |
 | `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. `90-search-index.js` must stay last: Pagefind reads the finished pages and writes `pagefind/` |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
 | `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `openIndex` the search with the built index, `vocabularyRows` a row for each name in the function files and `other-names.md`, `groupTexts` the text of each group in `function-groups.md`, `groupTasks` its tasks with their functions, `groupAddress` the address of its overview, and `groupsIntro` its text about all of them, all read without the generator. `readLinks` checks the links of a built site, `buildVariant` builds a changed copy of the site, and `liveGuides` holds the guides that no mark takes off |
@@ -102,7 +102,7 @@ The tests check every page the site holds, so a new page is covered at once: lin
 
 ## Search
 
-Each page has one search box, and Pagefind searches in the reader's browser. Only the text in `<main>` is searched. A line that says the same on many pages goes into `excludeSelectors` in `assets/search/settings.js`.
+Each page has a search box on top of the side list. The front page has a second one in its text, for a narrow window, where the list is closed. Pagefind searches in the reader's browser. Only the text in `<main>` is searched. A line that says the same on many pages goes into `excludeSelectors` in `assets/search/settings.js`.
 
 `test/search.test.js` searches the built site as a browser does, and expects the page of each function first for its exact name. When another search disappoints, add it to `searches` there as one line: what the reader types, and the address that must come first. Then change the settings until all of them pass.
 
