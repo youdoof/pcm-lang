@@ -52,7 +52,7 @@ It gives the file, the line number, the kind of finding, the message and the **c
 - `error`: The line or block breaks a rule in this guide, so it can't be what you meant.
 - `warning`: The line may be allowed, but it is probably not what you meant.
 - `advisory`: `pcm-lint` can only guess here. You get these with `--external-params`.
-- `note`: What `pcm-lint` read or could not check, after the findings of a file. You get these with `--external-params` and `--verbose`. A note is not a finding and has no check name.
+- `note`: What `pcm-lint` read or could not check, after the findings of a file. You get these with `--external-params` or `--verbose`. A note is not a finding and has no check name.
 
 If `pcm-lint` prints nothing, no check found a problem. That doesn't prove that the script is correct, or that the file is a PCM script at all. The [coverage notes](/docs/lint.md#coverage-notes---verbose) show what it read.
 
@@ -190,7 +190,7 @@ The second message comes from another check, [miscased `if` word](/docs/lint.md#
 
 #### `repeat` on one line
 
-`until` closes the loop only at the start of its own line. The manual shows the syntax as `repeat DEFINITION until CONDITION`, but it also says to separate the lines with line breaks (2021 manual, p. 1-127).
+`pcm-lint` takes `until` as the closing word only at the start of its own line. The manual shows the syntax as `repeat DEFINITION until CONDITION`, but it also says to separate the lines with line breaks (2021 manual, p. 1-127).
 
 ```pcm
 // Wrong
@@ -216,14 +216,14 @@ display(foo)  // 3
 #### When you don't get this error
 
 - `pcm-lint` takes any line that starts with `next` or `until` as the closing word, even `nextfoo`. If the name after `next` is wrong, you get [index mismatch](/docs/lint.md#fornext-index-mismatch-error) or [malformed `next`](/docs/lint.md#malformed-next-closer-error) instead.
-- If a `for` is inside an `if` and the `endif` comes before the `next`, you get [stray closer](/docs/lint.md#stray-or-wrong-kind-closer-error) instead.
+- If a `for` is inside an `if` and the `endif` comes before any `next`, you get [stray closer](/docs/lint.md#stray-or-wrong-kind-closer-error) instead. A `next` below that `endif` is then reported too.
 
 #### What CALYPSO does
 
 **Observed in CALYPSO:** How much gets skipped depends on where the block is.
 
 - An `IF` block in capitals, outside any other block, stopped the run with `The if condition cannot be calculated without the 'endif' expression.` The lines above it had run, and nothing after it did ([record](/docs/evidence/lint.md#an-if-block-in-capitals)).
-- A `repeat` with `until` on the same line, and no later `until`, stopped the run in the same way, with `The repeat loop cannot be calculated without the 'until' expression.` ([record](/docs/evidence/lint.md#repeat-and-until-on-one-line)).
+- A `repeat` with `until` on the same line, also outside any other block and with no later `until`, stopped the run in the same way, with `The repeat loop cannot be calculated without the 'until' expression.` ([record](/docs/evidence/lint.md#repeat-and-until-on-one-line)).
 - A `for` with no `next` inside an `if` gave the warning `The for loop cannot be calculated without the 'next' expression.` CALYPSO skipped the rest of that `if`, and the script went on after `endif` ([record](/docs/evidence/lint.md#a-for-with-no-next-inside-an-if)).
 - `FOR`, `REPEAT` and `SELECTCASE` blocks in capitals do close. The `SELECTCASE` and `ENDSELECT` lines each warn `Incorrect syntax`, and the run goes on ([record](/docs/evidence/lint.md#for-repeat-and-selectcase-in-capitals)).
 
@@ -376,9 +376,9 @@ next foo
 
 If you wrote a positive step, as in `for foo = 10 to 2 step 2`, the message names it.
 
-**Observed in CALYPSO:** The lines in the loop did not run, and the script went on after `next`.
+**Observed in CALYPSO:** With the start above the end, the lines in the loop ran only when the step was negative.
 
-- `for i=5 to 1` ran no pass ([record](/docs/evidence/lint.md#a-start-above-the-end-without-a-step)).
+- `for i=5 to 1` ran no pass, and the script went on after `next` ([record](/docs/evidence/lint.md#a-start-above-the-end-without-a-step)).
 - `for i = 5 to 1 step 2` ran none either, and no warning appeared ([record](/docs/evidence/lint.md#a-start-above-the-end-with-a-positive-step)).
 - `for i = 8 to 2 step -3` counted down and ran three passes ([record](/docs/evidence/lint.md#counting-down)).
 
@@ -414,7 +414,7 @@ endif
 `pcm-lint` ignores the extra `next` and still pairs the `endif` with its `if`.
 
 - If the `if` is itself inside a `for` loop, the `next` gets a [stray closer](/docs/lint.md#stray-or-wrong-kind-closer-error) error instead.
-- `next = 1` outside a loop sets a parameter called `next`, so it draws no error. With `--extra-warnings` you get [keyword used as a name](/docs/lint.md#keyword-used-as-a-name-warning).
+- `pcm-lint` reads `next = 1` outside a loop as setting a parameter called `next`, so it draws no error. With `--extra-warnings` you get [keyword used as a name](/docs/lint.md#keyword-used-as-a-name-warning).
 
 **Observed in CALYPSO:** Outside any block, CALYPSO reads such a line as the name of a parameter and goes on with the next line ([record](/docs/evidence/lint.md#next-with-no-for)). A `next` alone gives the warning `Parameter: next is not defined.` With a name after it, the warning names the whole line.
 
@@ -804,7 +804,7 @@ The first message comes from the next check, [case structure](/docs/lint.md#case
 
 Check name: `case-structure`
 
-The lines of a `selectCase` block are in the wrong order, or one of them is incomplete. The order is `selectCase`, then each `case` with its lines, then `caseElse` with its lines if you need it, then `endSelect` (2021 manual, pp. 1-128–1-129).
+The lines of a `selectCase` block are in the wrong order, or one of them has too little or too much in it. The order is `selectCase`, then each `case` with its lines, then `caseElse` with its lines if you need it, then `endSelect` (2021 manual, pp. 1-128–1-129).
 
 #### A `case` after `caseElse`
 

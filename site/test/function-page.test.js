@@ -133,8 +133,8 @@ test("Read more comes last, and leads to the sections of the Reference that use 
     ["Control flow: Jump with goto", "/pcm-lang/reference/control-flow/#jump-with-goto"],
   ]);
   assert.deepEqual(readMore("readpcmfile")[1], [
-    "Where code goes and when it runs: Paths in explicit calls",
-    "/pcm-lang/reference/where-code-goes/#paths-in-explicit-calls",
+    "Where code goes and when it runs: A file name without a path",
+    "/pcm-lang/reference/where-code-goes/#a-file-name-without-a-path",
   ]);
 });
 

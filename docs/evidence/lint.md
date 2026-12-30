@@ -6,7 +6,7 @@ The records are moving here from the guide. Until the record of a check is here,
 
 ## Two lines with only a line feed between them
 
-- **Claim:** Two assignments with only a line feed between them run as one statement. With a carriage return before the line feed, they run as two.
+- **Claim:** Two assignments with only a line feed between them run as one statement. With a carriage return and two line feeds between them, they run as two.
 - **Script:** excerpt from a longer test script, which wrote two files and ran each with `runPCMFile`. All four parameters were set to 0 before.
 
   ```text
@@ -19,7 +19,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** After the first file, `v056` was `1` and `v057` was `2`. After the second, `v058` held something that is not a Number, and `v059` was still `0`. Both calls returned `0`, and no message appeared. The first file held a carriage return and two line feeds between the lines, because `addToFile` wrote its own line feed after the carriage return.
+- **Result:** After the first file, `v056` was `1` and `v057` was `2`. After the second, `v058` held something that is not a Number, and `v059` was still `0`. Both calls returned `0`, and no message appeared. The first file, read afterwards, held a carriage return and two line feeds between the lines.
 - **Run by:** the maintainer
 
 ## Pasted lines with only a line feed between them
@@ -117,7 +117,7 @@ The records are moving here from the guide. Until the record of a check is here,
 ## A bare `next`
 
 - **Claim:** A `for` loop closed by `next` alone loses its index, and the run stops with an error.
-- **Script:** excerpt from a longer test script. The first run's loop is not recorded in full. The second run had this one:
+- **Script:** excerpt from a longer test script. This loop ran in the second of two runs. The loop of the first one is not recorded in full.
 
   ```text
   W1=0
@@ -129,7 +129,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021; build number not recorded
 - **Date:** 2026-12-08
-- **Result:** In the first run, a warning said that the index was not defined. Reading the index then gave an unhandled-exception error, which stopped the whole run, so the lines after the loop did not run. In the second run, the message came back again and again until the run was canceled, and the line after the loop was never written.
+- **Result:** In the first run, a warning said that the index was not defined. Then an error dialog reported an unhandled exception and the whole run stopped, so the lines after the loop did not run. The second run gave the warning `Parameter: ww is not defined.` and an error dialog that starts with `Unhandled exception`. A dialog came back again and again until the run was canceled, and the line after the loop was never written.
 - **Run by:** the maintainer
 
 ## Text stuck to `next`
@@ -288,17 +288,32 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** The first loop warned `Parameter: tal is not defined.` and `Error in 'for' loop: incorrect start value  .` (two blanks, as shown), and `v075` was still `0`. The second warned `Parameter: max is not defined.` and `Parameter: s is not defined.`, and `v076` was `1`.
+- **Result:** The first loop warned `Parameter: tal is not defined.` and `Error in 'for' loop: incorrect start value  .` (with a gap before the period, as shown), and `v075` was still `0`. The second warned `Parameter: max is not defined.` and `Parameter: s is not defined.`, and `v076` was `1`.
 - **Run by:** the maintainer
 
 ## `for` line without spaces
 
 - **Claim:** CALYPSO reads `to` and `step` with no space beside a whole number, a round bracket, or a following minus sign.
-- **Script:** `for i=1to5step2`, `for i = (1)to(5)step(2)` and `for i = 1 to-1 step-1`, and the same lines with spaces, as an excerpt from a longer test script
+- **Script:** excerpt from a longer test script. Each of the counters `v128`, `v120` and `v140` was set to 0 before its loop. The same loops with spaces ran beside them, as `for v127 = 1 to 5 step 2`, `for v118 = 1 to 5 step 2` and `for v138 = 1 to -1 step -1`.
+
+  ```text
+  for v127=1to5step2
+  v128 = v128 + 1
+  next v127
+
+  for v118 = (1)to(5)step(2)
+  v120 = v120 + 1
+  next v118
+
+  for v138 = 1 to-1 step-1
+  v140 = v140 + 1
+  next v138
+  ```
+
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23
-- **Result:** Each loop ran three passes, as the ones with spaces did.
+- **Result:** `v128`, `v120` and `v140` were `3`. The loops with spaces ran three passes too.
 - **Run by:** the maintainer
 
 ## `if` with nothing before the operator

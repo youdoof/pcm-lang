@@ -63,9 +63,9 @@
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
-          "anchor": "create-copy-and-delete-files-from-pcm",
+          "anchor": "a-file-name-without-a-path",
           "title": "Where code goes and when it runs",
-          "section": "Create, copy, and delete files from PCM"
+          "section": "A file name without a path"
         },
         {
           "page": "docs/reference/control-flow.md",
@@ -321,7 +321,14 @@
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
       "status": "Documented",
       "notes": "The manual says elsewhere (p. 1-25) that no printouts are generated.",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "stop-a-script-or-a-run",
+          "title": "Where code goes and when it runs",
+          "section": "Stop a script or a run"
+        }
+      ]
     },
     {
       "name": "compute",
@@ -370,9 +377,9 @@
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
-          "anchor": "create-copy-and-delete-files-from-pcm",
+          "anchor": "a-file-name-without-a-path",
           "title": "Where code goes and when it runs",
-          "section": "Create, copy, and delete files from PCM"
+          "section": "A file name without a path"
         }
       ]
     },
@@ -535,9 +542,9 @@
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
-          "anchor": "create-copy-and-delete-files-from-pcm",
+          "anchor": "a-file-name-without-a-path",
           "title": "Where code goes and when it runs",
-          "section": "Create, copy, and delete files from PCM"
+          "section": "A file name without a path"
         }
       ]
     },
@@ -582,7 +589,32 @@
       "citation": "“PCM functions: Input and output” (p. 1-67)",
       "status": "Documented",
       "notes": "Three texts are commands instead (p. 1-67): `#displayCLOSE` closes all of these windows, `#displayOFF` ignores further `display` calls, and `#displayON` allows them again.",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "pre-settings-and-post-settings",
+          "title": "Where code goes and when it runs",
+          "section": "Pre settings and post settings"
+        },
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "try-code-with-compute",
+          "title": "Where code goes and when it runs",
+          "section": "Try code with Compute"
+        },
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "files-that-run-by-themselves",
+          "title": "Where code goes and when it runs",
+          "section": "Files that run by themselves"
+        },
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "a-file-name-without-a-path",
+          "title": "Where code goes and when it runs",
+          "section": "A file name without a path"
+        }
+      ]
     },
     {
       "name": "displayPositionCMM",
@@ -606,7 +638,14 @@
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86)",
       "status": "Observed in CALYPSO",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "stop-a-script-or-a-run",
+          "title": "Where code goes and when it runs",
+          "section": "Stop a script or a run"
+        }
+      ]
     },
     {
       "name": "executeCode",
@@ -788,9 +827,9 @@
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
-          "anchor": "nominal-and-actual-values",
+          "anchor": "pre-settings-and-post-settings",
           "title": "Where code goes and when it runs",
-          "section": "Nominal and actual values"
+          "section": "Pre settings and post settings"
         },
         {
           "page": "docs/reference/attributes.md",
@@ -1088,12 +1127,6 @@
       "notes": "The manual’s syntax line brackets `loopIndex` and `stepNumber` as it does for `getActual`, but no example here leaves one out. This page takes the empty place for a missing `loopIndex` from the `getActual` example (p. 1-87).",
       "read_more": [
         {
-          "page": "docs/reference/where-code-goes.md",
-          "anchor": "nominal-and-actual-values",
-          "title": "Where code goes and when it runs",
-          "section": "Nominal and actual values"
-        },
-        {
           "page": "docs/reference/attributes.md",
           "anchor": "features-alignments-and-bore-patterns",
           "title": "Attributes",
@@ -1184,7 +1217,14 @@
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
       "status": "Observed in CALYPSO",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "a-file-name-without-a-path",
+          "title": "Where code goes and when it runs",
+          "section": "A file name without a path"
+        }
+      ]
     },
     {
       "name": "getRTData",
@@ -1290,7 +1330,14 @@
       "citation": "“PCM functions: Custom printout” (p. 1-123)",
       "status": "Documented",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "files-that-run-by-themselves",
+          "title": "Where code goes and when it runs",
+          "section": "Files that run by themselves"
+        }
+      ]
     },
     {
       "name": "getRecordHeadM",
@@ -2053,21 +2100,15 @@
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
-          "anchor": "pcm-files-in-a-measurement-plan",
+          "anchor": "external-files",
           "title": "Where code goes and when it runs",
-          "section": "PCM files in a measurement plan"
+          "section": "External files"
         },
         {
           "page": "docs/reference/where-code-goes.md",
-          "anchor": "paths-in-explicit-calls",
+          "anchor": "a-file-name-without-a-path",
           "title": "Where code goes and when it runs",
-          "section": "Paths in explicit calls"
-        },
-        {
-          "page": "docs/reference/where-code-goes.md",
-          "anchor": "diagnostics-and-return-values",
-          "title": "Where code goes and when it runs",
-          "section": "Diagnostics and return values"
+          "section": "A file name without a path"
         },
         {
           "page": "docs/reference/parameters.md",
@@ -2123,7 +2164,14 @@
       "citation": "“PCM functions: File commands” (p. 1-75)",
       "status": "Observed in CALYPSO",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/where-code-goes.md",
+          "anchor": "a-file-name-without-a-path",
+          "title": "Where code goes and when it runs",
+          "section": "A file name without a path"
+        }
+      ]
     },
     {
       "name": "rotateAbsolute",
@@ -2211,21 +2259,15 @@
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
-          "anchor": "pcm-files-in-a-measurement-plan",
+          "anchor": "external-files",
           "title": "Where code goes and when it runs",
-          "section": "PCM files in a measurement plan"
+          "section": "External files"
         },
         {
           "page": "docs/reference/where-code-goes.md",
-          "anchor": "paths-in-explicit-calls",
+          "anchor": "a-file-name-without-a-path",
           "title": "Where code goes and when it runs",
-          "section": "Paths in explicit calls"
-        },
-        {
-          "page": "docs/reference/where-code-goes.md",
-          "anchor": "diagnostics-and-return-values",
-          "title": "Where code goes and when it runs",
-          "section": "Diagnostics and return values"
+          "section": "A file name without a path"
         },
         {
           "page": "docs/reference/control-flow.md",
