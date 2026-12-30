@@ -4,8 +4,12 @@ import (
 	"bytes"
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
+
+	"pcm-lang/internal/vocabulary"
 )
 
 // renderNotepadppCompletion returns a renderer of the Notepad++ completion
@@ -21,9 +25,11 @@ func renderNotepadppCompletion(language string) func(pages) ([]byte, error) {
     <Environment ignoreCase="no" startFunc="(" stopFunc=")" paramSeparator="," />
 `, generatedNote, language)
 		c := readCompletion(p)
-		functions := map[string]completionFunction{}
-		for _, f := range c.Functions {
-			functions[f.Name] = f
+		functions := map[string]vocabulary.Function{}
+		for _, f := range p.functions {
+			if offered(f) {
+				functions[f.Name] = f
+			}
 		}
 		for _, name := range notepadppNames(c) {
 			f := functions[name]
@@ -78,21 +84,58 @@ type callTip struct {
 
 // callTips returns the call tips of a function, one for each call form.
 // Notepad++ can show nothing after the closing bracket, so a form that goes on
-// there stands in full above the description.
-func callTips(f completionFunction) []callTip {
+// there stands in full above the description. The warning of a function ends
+// each tip, because the user sees one at a time.
+func callTips(f vocabulary.Function) []callTip {
+	text := breakLines(plainText(f.Description))
+	if f.Warning != "" {
+		text += "\n" + breakLines(plainText("Warning: "+f.Warning))
+	}
 	var tips []callTip
 	for _, call := range f.Calls {
 		list, after, _ := strings.Cut(strings.TrimPrefix(call, f.Name+"("), ")")
-		tip := callTip{description: f.Description}
+		tip := callTip{description: text}
 		if list != "" {
 			tip.parameters = strings.Split(list, ", ")
 		}
 		if after != "" {
-			tip.description = call + "\n" + f.Description
+			tip.description = call + "\n" + text
 		}
 		tips = append(tips, tip)
 	}
 	return tips
+}
+
+// markRe finds text in backticks or asterisks, the marks of Markdown.
+var markRe = regexp.MustCompile("`([^`]+)`" + `|\*+([^\s*](?:[^*]*[^\s*])?)\*+`)
+
+// plainText returns the text of a function file without its Markdown, which a
+// call tip would show as it stands.
+func plainText(text string) string {
+	return markRe.ReplaceAllString(linkRe.ReplaceAllString(text, "$1"), "$1$2")
+}
+
+// maxCallTipLine is how many characters a line of text in a call tip holds.
+// Notepad++ does not wrap it, so a longer one could run off the screen.
+const maxCallTipLine = 100
+
+// breakLines breaks text between words into lines of at most maxCallTipLine
+// characters. A longer word gets a line of its own.
+func breakLines(text string) string {
+	var lines []string
+	line := ""
+	for word := range strings.FieldsSeq(text) {
+		switch {
+		case line == "":
+			line = word
+		case utf8.RuneCountInString(line+" "+word) > maxCallTipLine:
+			lines = append(lines, line)
+			line = word
+		default:
+			line += " " + word
+		}
+	}
+	return strings.Join(append(lines, line), "\n")
 }
 
 // maxCallTipBytes is what the Notepad++ manual allows for all the text of one
