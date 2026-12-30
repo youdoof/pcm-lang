@@ -917,7 +917,7 @@
       ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "Gives you today's date as a String, written for your country's language.",
+      "description": "Gives you today's date as a String, in your country's language.",
       "group": "System Access",
       "task": "Date and time",
       "citation": "p. 1-120",

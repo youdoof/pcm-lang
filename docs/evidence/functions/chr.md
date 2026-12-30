@@ -12,7 +12,7 @@
 
 ## Codes from 1 to 4096
 
-- **Claim:** For each code from 1 to 4096, `chr` gives the character with that number in Unicode. So 34, 176, 177, 181, 216 and 256 give `"`, `°`, `±`, `µ`, `Ø` and `Ā`, and 128 to 159 give control characters.
+- **Claim:** For each code from 1 to 4096, `chr` gives the character with that number in Unicode. So 34, 176, 177, 181, 216 and 256 give `"`, `°`, `±`, `µ`, `Ø` and `Ā`, and 128 to 159 give control characters. `addToFile` writes `!` for 128 to 159 and for 256 to 4096; `addToFileUtf8` writes the characters.
 - **Script:** each character was added to two files as one line:
 
   ```pcm
@@ -24,7 +24,7 @@
 - **Run with:** not recorded
 - **Build:** CALYPSO 2021; build number not recorded
 - **Date:** 2026-12-17
-- **Result:** line by line, the UTF-8 file held the Unicode characters 1 to 4096 in order. Code 13 appeared as a line end of two characters.
+- **Result:** line by line, the UTF-8 file held the Unicode characters 1 to 4096 in order. Code 13 stood in the file as a line end of two characters, 13 and 10. In the other file, 128 to 159 and 256 to 4096 each stood as `!`.
 - **Run by:** the maintainer
 
 ## 9 is a tab

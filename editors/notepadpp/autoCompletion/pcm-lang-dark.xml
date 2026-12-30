@@ -205,7 +205,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="date" func="yes">
-      <Overload retVal="" descr="Gives you today's date as a String, written for your country's language.">
+      <Overload retVal="" descr="Gives you today's date as a String, in your country's language.">
         <Param name="[format]" />
       </Overload>
     </KeyWord>

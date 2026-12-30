@@ -340,7 +340,7 @@
       "calls": [
         "date([format])"
       ],
-      "description": "Gives you today's date as a String, written for your country's language."
+      "description": "Gives you today's date as a String, in your country's language."
     },
     {
       "name": "dateAndTime",
