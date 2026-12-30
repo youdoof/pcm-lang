@@ -106,7 +106,7 @@ The tests check every page the site holds, so a new page is covered at once: lin
 
 Each page has a search box on top of the side list, and the key `/` leads to it. The front page has a second one in its text, for a narrow window, where the list is closed. Typing in the first does two things. `assets/js/menu.js` narrows the side list to the names that hold every word of the text; below the name of a group or a task that does, everything stays. Pagefind searches the pages in the reader's browser, and `assets/search/box.js` shows what it finds beside the list. Only the text in `<main>` is searched. A line that says the same on many pages goes into `excludeSelectors` in `assets/search/settings.js`. `baseof.html` marks the page of each undocumented function for the index, and the results say "(undocumented)" after its title.
 
-`test/search.test.js` searches the built site as a browser does, and expects the page of each function first for its exact name. When another search disappoints, add it to `searches` there as one line: what the reader types, and the address that must come first. Then change the settings until all of them pass.
+`test/search.test.js` searches the built site as a browser does, and expects the page of each function first for its exact name. That does not depend on the texts of the pages or on a setting: `baseof.html` gives the index the name of each function, and `box.js` puts the page with that name before the other results. When another search disappoints, add it to `searches` there as one line: what the reader types, and the address that must come first. Then change the settings until all of them pass.
 
 ## Rules
 
