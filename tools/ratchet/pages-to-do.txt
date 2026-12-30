@@ -31,7 +31,6 @@ docs/reference/functions/bitXor.md
 docs/reference/functions/inquire.md
 
 # Functions: File Handling
-docs/reference/functions/copyFile.md
 docs/reference/functions/exportPoints.md
 docs/reference/functions/generateTableColumn.md
 docs/reference/functions/readCTFile.md
@@ -85,15 +84,9 @@ docs/reference/functions/setGeometryInnerOuter.md
 docs/reference/functions/setInspectionStrategy.md
 docs/reference/functions/setMissingBore.md
 docs/reference/functions/setOutlier.md
-docs/reference/functions/setRecheckMode.md
 docs/reference/functions/setRoughnessValue.md
 
 # Functions: CMM Access
-docs/reference/functions/lowerableRT.md
-docs/reference/functions/measureMTMValue.md
-docs/reference/functions/positionCMM.md
-docs/reference/functions/positionRS.md
-docs/reference/functions/stepRS.md
 
 # Functions: System Access
 docs/reference/functions/actCalypsoWindowName.md
