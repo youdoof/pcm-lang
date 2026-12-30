@@ -37,6 +37,6 @@ display(foo)  // the full path of the file you chose
 - **Documented:** You can stop after any argument. To give a later one, such as `title`, you write the ones before it first (2021 manual, p. 1-76).
 - **Documented:** The names you can use for `directory` are the same as for [`directoryPath`](/docs/reference/functions/directoryPath.md) (p. 1-77).
 - **Documented:** With `returnMode` 3, you can ask the object for `.head`, `.tail` and `.asString`. The manual doesn't say what each gives (p. 1-77). See [Selected file](/docs/reference/attributes.md#selected-file).
-- **Known from use:** If the operator clicks Cancel or closes the dialog, you get `9999`. Check for it before you use the answer.
+- **Known from use:** If the operator clicks Cancel, you get `9999`. Check for it before you use the answer.
 - **Not verified:** How to skip an argument in the middle and still give a later one.
 - **Not verified:** How to offer more than one type of file in `filter`.
