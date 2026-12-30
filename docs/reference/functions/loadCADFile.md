@@ -1,6 +1,7 @@
 ---
 name: loadCADFile
 group: CAD
+task: Load and show the model
 description: "Loads a CAD file of type SAB or SAT."
 calls:
   - loadCADFile(path)

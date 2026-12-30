@@ -1,6 +1,7 @@
 ---
 name: getRESULTS
 group: File Handling
+task: Find folders and files
 description: "Directory that holds the results of the measurement plan."
 calls:
   - getRESULTS()

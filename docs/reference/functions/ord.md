@@ -1,6 +1,7 @@
 ---
 name: ord
 group: Mathematical Functions
+task: Round and convert numbers
 description: "Boolean value as a number: 1 for true, 0 for false."
 calls:
   - ord(boolean)

@@ -97,9 +97,9 @@ On a page that is not on the list:
 
 The facts about functions stand in three places in `docs/reference/`:
 
-- **`functions/<name>.md`** holds everything about one function that the manual documents: the facts in a YAML block, and an example and its behavior below.
-- **`other-names.md`** holds a row for every other name that CALYPSO recognizes: undocumented functions, DMIS names, `and`, `or` and `not`, and block names such as `for_next`. The top of the page explains the columns.
-- **`function-groups.md`** holds the groups, in the order in which the docs site lists them. The text about all groups stands above them. The docs site shows it from the comment there on. Each `##` or `###` heading is a group, with its text below. A group can end with a list of tasks, one on each line that starts with `- `. So its text cannot hold such a list, and nothing may stand below the tasks. Each task needs a function that names it.
+- **`functions/<name>.md`** holds everything about one function: the facts in a YAML block, and an example and its behavior below. Every function that the manual documents has such a file, and so do some undocumented ones.
+- **`other-names.md`** holds a row for every other name that CALYPSO recognizes: the other undocumented functions, DMIS names, `and`, `or` and `not`, and block names such as `for_next`. The top of the page explains the columns.
+- **`function-groups.md`** holds the groups, in the order in which the docs site lists them. The text about all groups stands above them. The docs site shows it from the comment there on. Each heading is a group, with one sentence about it below and then its tasks in order, one on each line that starts with `- `. So its text cannot hold such a list, and nothing may stand below the tasks. Each task needs a function that names it. The page names no function.
 
 A name stands in only one of the first two. Behavior that several functions share stays on a topic page, such as `docs/reference/core-syntax.md`, and links to the functions.
 
@@ -113,6 +113,7 @@ A complete file starts like this:
 ---
 name: round
 group: Mathematical Functions
+task: Round and convert numbers
 description: Number rounded to a set number of decimal places.
 calls:
   - round(value, [places])
@@ -134,8 +135,8 @@ manual: p. 1-64
 | Field | Rule |
 | --- | --- |
 | `name` | The same as the file name. |
-| `group` | A heading of `function-groups.md`. |
-| `task` | One of that group's tasks. No group has tasks yet. |
+| `group` | A heading of `function-groups.md`. It is `Undocumented functions` exactly when the manual doesn't document the function. |
+| `task` | One of that group's tasks. Two groups can have a task of the same name. |
 | `description` | One sentence with a full stop. |
 | `calls` | One or more call forms, as described below. |
 | `arguments` | Every name in the call forms, without brackets, in the order in which they first appear. Each has a `name`, a `type` and a `text`. Leave the field out when no call form has an argument. |
@@ -171,7 +172,8 @@ Links here are relative to `docs/reference/functions/`. Links in the block, in `
 
 The facts came from a table that did not have all of these fields, so most files are not complete yet. For a file on the [list of pages still to do](#take-a-rewritten-page-off-the-list), `make generate` accepts:
 
-- a missing `task`, `warning` or `type`, and an argument without a `text`
+- an undocumented function with only `name`, `group` and `task`. The docs site shows it as Not tested. As soon as the file says more, it needs `description`, `calls` and `labels`
+- a missing `warning` or `type`, and an argument without a `text`
 - `Observed in CALYPSO` without an evidence file, `docs/evidence/functions/<name>.md`
 - `old_notes`, the notes from the table. The docs site shows them as the function's notes. Correct a mistake there, but put new behavior under `## Behavior`
 - `old_citation`, the section title and pages from the table. The docs site shows it as the citation. Its pages must be those of `manual`, so change both

@@ -1,6 +1,7 @@
 ---
 name: rad
 group: Mathematical Functions
+task: Angles in radians
 description: "Angle in degrees as radians."
 calls:
   - rad(degrees)

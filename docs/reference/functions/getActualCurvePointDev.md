@@ -1,6 +1,7 @@
 ---
 name: getActualCurvePointDev
 group: Measurement Functions
+task: Read curve points
 description: "Deviation of a curve at one point."
 calls:
   - getActualCurvePointDev(curveName, [loopIndex], pointNumber)

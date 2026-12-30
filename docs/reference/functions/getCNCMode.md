@@ -1,6 +1,7 @@
 ---
 name: getCNCMode
 group: CMM Access
+task: Run state
 description: "How the CMM travels: manually or under CNC control."
 calls:
   - getCNCMode()

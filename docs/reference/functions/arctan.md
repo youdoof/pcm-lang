@@ -1,6 +1,7 @@
 ---
 name: arctan
 group: Mathematical Functions
+task: Angles in degrees
 description: "Arc tangent of a number, in degrees."
 calls:
   - arctan(value)

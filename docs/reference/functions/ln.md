@@ -1,6 +1,7 @@
 ---
 name: ln
 group: Mathematical Functions
+task: Powers, roots and logarithms
 description: "Natural logarithm of a number."
 calls:
   - ln(value)

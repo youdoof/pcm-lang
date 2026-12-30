@@ -1,6 +1,7 @@
 ---
 name: signWithZero
 group: Mathematical Functions
+task: Round and convert numbers
 description: "Number multiplied by the sign of a value, or zero when the value is zero."
 calls:
   - signWithZero([number], value)

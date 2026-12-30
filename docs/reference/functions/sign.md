@@ -1,6 +1,7 @@
 ---
 name: sign
 group: Mathematical Functions
+task: Round and convert numbers
 description: "Number multiplied by the sign of a value, where zero counts as positive."
 calls:
   - sign([number], value)

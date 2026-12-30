@@ -1,6 +1,7 @@
 ---
 name: arccos
 group: Mathematical Functions
+task: Angles in degrees
 description: "Arc cosine of a number, in degrees."
 calls:
   - arccos(value)

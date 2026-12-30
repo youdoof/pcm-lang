@@ -1,6 +1,7 @@
 ---
 name: cr
 group: String Handling
+task: Join and build Strings
 description: "Line break as text."
 calls:
   - cr()

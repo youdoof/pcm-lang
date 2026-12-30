@@ -1,6 +1,7 @@
 ---
 name: getRTPosition
 group: CMM Access
+task: Rotary table
 description: "Last position of the rotary table, as a relative value."
 calls:
   - getRTPosition()

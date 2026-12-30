@@ -127,9 +127,8 @@ site/content/guides/script-did-nothing.md
 site/content/tools/_index.md
 site/content/why.md
 
-# Functions: the list, and the texts about the groups
+# Functions: the list
 site/content/reference/functions/_index.md
-docs/reference/function-groups.md
 
 # Functions: Mathematical Functions
 docs/reference/functions/abs.md
@@ -356,3 +355,21 @@ docs/reference/functions/clearCAD.md
 docs/reference/functions/loadCADFile.md
 docs/reference/functions/setShaded.md
 docs/reference/functions/setWireframe.md
+
+# Functions: Undocumented functions
+docs/reference/functions/changeStylusNo.md
+docs/reference/functions/changeStylusSystem.md
+docs/reference/functions/cmmosCommand.md
+docs/reference/functions/convert.md
+docs/reference/functions/executeCode.md
+docs/reference/functions/executeWS.md
+docs/reference/functions/getRackPorts.md
+docs/reference/functions/rotateAbsolute.md
+docs/reference/functions/rotateReference.md
+docs/reference/functions/rotateWithDriveFree.md
+docs/reference/functions/setCoordSysVisible.md
+docs/reference/functions/setFit.md
+docs/reference/functions/setNewGeoStatToActualProbe.md
+docs/reference/functions/setNewRadiusToActualProbe.md
+docs/reference/functions/unzipFile.md
+docs/reference/functions/zipDir.md

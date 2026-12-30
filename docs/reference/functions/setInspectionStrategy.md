@@ -1,6 +1,7 @@
 ---
 name: setInspectionStrategy
 group: Measurement Functions
+task: Change how a feature is measured or evaluated
 description: "Selects the strategy for the whole measurement plan."
 calls:
   - setInspectionStrategy(strategyName)

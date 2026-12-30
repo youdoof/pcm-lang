@@ -1,6 +1,7 @@
 ---
 name: deleteFile
 group: File Handling
+task: Copy, rename and delete files
 description: "Deletes a file."
 calls:
   - deleteFile(fileName)

@@ -1,6 +1,7 @@
 ---
 name: writeCurveDistanceAsPlaneToFile
 group: File Handling
+task: Export results and points
 description: "Writes the distances between two curves to a file as the points of a virtual plane."
 calls:
   - writeCurveDistanceAsPlaneToFile(characteristic, axis, fileName)

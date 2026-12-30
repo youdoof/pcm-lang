@@ -1,6 +1,7 @@
 ---
 name: bitOr
-group: Internal
+group: Mathematical Functions
+task: Bits
 description: "Bitwise OR of two integers."
 calls:
   - bitOr(number1, number2)

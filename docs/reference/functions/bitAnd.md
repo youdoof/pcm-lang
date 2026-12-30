@@ -1,6 +1,7 @@
 ---
 name: bitAnd
-group: Internal
+group: Mathematical Functions
+task: Bits
 description: "Bitwise AND of two integers."
 calls:
   - bitAnd(number1, number2)

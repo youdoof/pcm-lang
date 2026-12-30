@@ -1,6 +1,7 @@
 ---
 name: inquire
-group: Internal
+group: Input / Output
+task: Ask the operator
 description: "Asks the user for a number in a dialog."
 calls:
   - inquire(prompt)

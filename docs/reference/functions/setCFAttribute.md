@@ -1,6 +1,7 @@
 ---
 name: setCFAttribute
 group: Measurement Functions
+task: "Characteristics: names and attributes"
 description: "Sets an attribute of the current characteristic to a value."
 calls:
   - setCFAttribute(attributeName, value)

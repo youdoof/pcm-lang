@@ -1,6 +1,7 @@
 ---
 name: setWireframe
 group: CAD
+task: Load and show the model
 description: "Shows the CAD model as a wireframe."
 calls:
   - setWireframe()

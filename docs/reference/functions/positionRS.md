@@ -1,6 +1,7 @@
 ---
 name: positionRS
 group: CMM Access
+task: Position and movement
 description: "Moves the probe with a given stylus to a position in an alignment."
 calls:
   - positionRS(x, y, z, [coordinateSystem], [stylus])

@@ -89,25 +89,26 @@ test("the badge of a function says what its status covers, on its page and in th
     "Known from use": usedAndManual,
   };
   const status = (row) => means[row["Evidence status"]];
+  const checkNotTested = (box, name) =>
+    assert.equal(box.querySelector(".badge").getAttribute("aria-description"), explanations["Not tested"], name);
   for (const row of vocabularyRows()) {
     const inList = listed.get(row.Name).querySelector("td:last-child .badge-box");
     if (hasOwnPage(row)) {
-      checkStatus(inList, status(row), row.Name);
-      checkStatus(
-        readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelector(".evidence .badge-box"),
-        status(row),
-        row.Name,
-      );
+      const onPage = readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelector(".evidence .badge-box");
+      for (const box of [inList, onPage]) {
+        if (status(row)) {
+          checkStatus(box, status(row), row.Name);
+        } else {
+          assert.equal(row.group, "Undocumented functions", row.Name);
+          checkNotTested(box, row.Name);
+        }
+      }
     } else if (isStatementWord(row)) {
       checkStatus(inList, ranElsewhere, row.Name);
     } else if (row.Name === "getActualCurvePoint") {
       checkStatus(inList, ranAlone, row.Name); // it has no page, but it ran
     } else {
-      assert.equal(
-        inList.querySelector(".badge").getAttribute("aria-description"),
-        explanations["Not tested"],
-        row.Name,
-      );
+      checkNotTested(inList, row.Name);
     }
   }
 });

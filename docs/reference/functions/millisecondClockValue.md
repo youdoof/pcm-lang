@@ -1,6 +1,7 @@
 ---
 name: millisecondClockValue
 group: System Access
+task: Date and time
 description: "Current value of the CALYPSO millisecond counter."
 calls:
   - millisecondClockValue()

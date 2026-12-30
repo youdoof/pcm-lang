@@ -22,15 +22,15 @@ function functionFiles() {
         fields[field] = value.startsWith('"') ? JSON.parse(value) : value;
       }
     }
-    const labels = fields.labels.replace(/^\[|\]$/g, "").split(", ");
+    const labels = fields.labels?.replace(/^\[|\]$/g, "").split(", ") ?? [];
     return {
       Name: fields.name,
       group: fields.group,
-      Description: fields.description,
+      Description: fields.description ?? "—",
       Notes: fields.old_notes ?? "—",
-      "Evidence status": ["Observed in CALYPSO", "Known from use", "Documented"].find((label) =>
-        labels.includes(label),
-      ),
+      "Evidence status":
+        ["Observed in CALYPSO", "Known from use", "Documented"].find((label) => labels.includes(label)) ??
+        "Neither label",
       labels,
       ownPage: true,
     };
@@ -41,20 +41,22 @@ function functionFiles() {
 function otherNames() {
   const rows = [];
   let columns;
+  let section;
   for (const line of linesOf("other-names.md")) {
     if (!line.startsWith("|")) {
       columns = undefined;
+      section = line.match(/^## (.*)/)?.[1] ?? section;
       continue;
     }
     const cells = line.replace(/^\| | \|$/g, "").split(" | ");
     if (!columns) {
       columns = cells;
     } else if (!cells[0].startsWith("---")) {
-      const { Group, ...row } = Object.fromEntries(columns.map((column, i) => [column, cells[i]]));
+      const row = Object.fromEntries(columns.map((column, i) => [column, cells[i]]));
       const status = row["Evidence status"] ?? "—";
       rows.push({
         ...row,
-        group: Group,
+        group: section,
         Name: row.Name.replaceAll("`", ""),
         "Evidence status": status.replace("—", "Neither label"),
         labels: status === "—" ? [] : [status],
@@ -68,25 +70,27 @@ function otherNames() {
 /**
  * Returns a row for every name, in the order of the list on the site: the groups
  * as in function-groups.md, and the names of each from A to Z, capitals first. The
- * DMIS preprocessor's names keep the order of other-names.md.
+ * names that are in no group follow, in the sections and the order of
+ * other-names.md.
  */
 export function vocabularyRows() {
   const rows = [...functionFiles(), ...otherNames()];
-  return groupTexts().flatMap(([group]) => {
-    const names = rows.filter((row) => row.group === group);
-    return group === "DMIS Preprocessor" ? names : names.sort((a, b) => (a.Name < b.Name ? -1 : 1));
-  });
+  const groups = groupTexts().map(([group]) => group);
+  const inGroups = groups.flatMap((group) =>
+    rows.filter((row) => row.group === group).sort((a, b) => (a.Name < b.Name ? -1 : 1)),
+  );
+  return [...inGroups, ...rows.filter((row) => !groups.includes(row.group))];
 }
 
 /**
  * Returns the text of each group in docs/reference/function-groups.md, in page
- * order: [group, text]. A group without names is one with smaller groups.
+ * order and without its tasks: [group, text].
  */
 export function groupTexts() {
   const [, ...groups] = linesOf("function-groups.md").join("\n").split(/^##+ /m);
   return groups.map((group) => {
     const [heading, ...lines] = group.split("\n");
-    return [heading, plainText(lines.join("\n"))];
+    return [heading, plainText(lines.filter((line) => !line.startsWith("- ")).join("\n"))];
   });
 }
 
@@ -108,15 +112,16 @@ export function groupsIntro() {
 export function plainText(markdown) {
   return markdown
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/<\/?sub>|`/g, "")
+    .replace(/`/g, "")
     .replace(/\*\*(.*?):?\*\*/g, "$1") // the badge of a label drops its colon
+    .replace(/\*([^*]+)\*/g, "$1")
     .replace(/\s+/g, " ")
     .trim();
 }
 
 /** Whether the row's name is no function: an operator word, or a block name such as for_next. Keywords and Control flow describe these. */
 export function isStatementWord(row) {
-  return ["and", "or", "not"].includes(row.Name) || row.group === "Conditions / Loops";
+  return ["Word operators", "Block names"].includes(row.group);
 }
 
 /** Whether a name has a page of its own: a function with a file. */

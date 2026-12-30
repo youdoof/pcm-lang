@@ -1,6 +1,7 @@
 ---
 name: runPCMFile
 group: File Handling
+task: Run or load PCM files
 description: "Runs the PCM commands in a text file and returns 0 on success or 9999 on an error."
 calls:
   - runPCMFile(fileName)

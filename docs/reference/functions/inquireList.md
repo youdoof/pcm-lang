@@ -1,6 +1,7 @@
 ---
 name: inquireList
 group: Input / Output
+task: Ask the operator
 description: "Shows a menu and returns the text of the chosen item."
 calls:
   - inquireList(title, item, ...)

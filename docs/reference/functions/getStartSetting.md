@@ -1,6 +1,7 @@
 ---
 name: getStartSetting
 group: Measurement Functions
+task: Choose what runs, or stop
 description: "Value of one CNC start setting."
 calls:
   - getStartSetting(setting)

@@ -1,6 +1,7 @@
 ---
 name: saveViewToFile
 group: File Handling
+task: Export results and points
 description: "Saves a stored CAD view as a JPEG file."
 calls:
   - saveViewToFile(viewName, fileName)

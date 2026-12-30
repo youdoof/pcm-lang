@@ -1,6 +1,7 @@
 ---
 name: setWPTemperature
 group: CMM Access
+task: Temperature
 description: "Replaces the workpiece temperature in use with a given value."
 calls:
   - setWPTemperature(temperature)

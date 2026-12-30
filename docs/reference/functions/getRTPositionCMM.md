@@ -1,6 +1,7 @@
 ---
 name: getRTPositionCMM
 group: CMM Access
+task: Rotary table
 description: "Where the rotary table is, in the absolute coordinates of the machine."
 calls:
   - getRTPositionCMM()

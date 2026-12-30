@@ -1,6 +1,7 @@
 ---
 name: inquireParameterList
 group: Input / Output
+task: Ask the operator
 description: "Lets the user enter several parameters in one list."
 calls:
   - inquireParameterList(parameterName, comment, ...)

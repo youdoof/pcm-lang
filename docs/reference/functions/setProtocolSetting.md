@@ -1,6 +1,7 @@
 ---
 name: setProtocolSetting
 group: Protocol Access
+task: Report output
 description: "Sets the output format or an attached page of the custom printout."
 calls:
   - setProtocolSetting(setting, value)

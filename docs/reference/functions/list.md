@@ -1,6 +1,7 @@
 ---
 name: list
 group: Input / Output
+task: Make a list
 description: "List of the given values."
 calls:
   - list(value, ...)

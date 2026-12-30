@@ -1,6 +1,7 @@
 ---
 name: addToFile
 group: File Handling
+task: Read and write text files
 description: "Adds the given values to a file as one line, creating the file if needed."
 calls:
   - addToFile(fileName, value, ...)

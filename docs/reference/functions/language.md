@@ -1,6 +1,7 @@
 ---
 name: language
 group: System Access
+task: CALYPSO itself
 description: "Short code of the user interface language, such as de for German."
 calls:
   - language()

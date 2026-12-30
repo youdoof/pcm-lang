@@ -1,6 +1,7 @@
 ---
 name: getRecHdForFil
 group: Protocol Access
+task: Report header
 description: "Value of a printout header variable, with characters unsuitable for file names replaced."
 calls:
   - getRecHdForFil(variable)

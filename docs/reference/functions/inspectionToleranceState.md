@@ -1,6 +1,7 @@
 ---
 name: inspectionToleranceState
 group: Measurement Functions
+task: Read results and nominal values
 description: "Number of characteristics or alignments with a given status, or the tolerance status of the whole plan."
 calls:
   - inspectionToleranceState([toleranceStatus])

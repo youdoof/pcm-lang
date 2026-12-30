@@ -1,6 +1,7 @@
 ---
 name: cmmCanUseNavigator
 group: CMM Access
+task: Run state
 description: "Whether VAST navigator is usable on this CMM."
 calls:
   - cmmCanUseNavigator()

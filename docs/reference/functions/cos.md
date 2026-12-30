@@ -1,6 +1,7 @@
 ---
 name: cos
 group: Mathematical Functions
+task: Angles in degrees
 description: "Cosine of an angle in degrees."
 calls:
   - cos(degrees)

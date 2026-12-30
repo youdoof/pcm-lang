@@ -1,6 +1,7 @@
 ---
 name: addCF
 group: Measurement Functions
+task: Choose what runs, or stop
 description: "Includes further characteristics in the run."
 calls:
   - addCF(characteristicName, ...)

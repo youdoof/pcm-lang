@@ -1,6 +1,7 @@
 ---
 name: asc
 group: String Handling
+task: Character codes
 description: "ASCII code of a character."
 calls:
   - asc(character)

@@ -1,6 +1,7 @@
 ---
 name: dateAndTime
 group: System Access
+task: Date and time
 description: "Current system date and time as text."
 calls:
   - dateAndTime()

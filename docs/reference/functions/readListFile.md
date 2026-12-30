@@ -1,6 +1,7 @@
 ---
 name: readListFile
 group: File Handling
+task: Read and write text files
 description: "List made from the lines of a text file."
 calls:
   - readListFile(fileName)

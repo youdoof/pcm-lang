@@ -1,6 +1,7 @@
 ---
 name: setProtocolOutput
 group: Protocol Access
+task: Report output
 description: "Sets whether a type of printout is listed or printed, overriding the CNC start settings."
 calls:
   - setProtocolOutput(printoutType, output)

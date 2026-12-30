@@ -18,7 +18,7 @@ type OtherNames struct {
 type OtherName struct {
 	Name        Field
 	Kind        FunctionKind
-	Group       string // one of the groups in function-groups.md
+	Group       string // the section it stands in; undocumentedSection is also a group in function-groups.md
 	Description string // "" when nobody knows what it does
 	Status      Status
 	Notes       string // Markdown; its links are relative to docs/reference/
@@ -30,7 +30,8 @@ func (o OtherNames) Errorf(line int, format string, args ...any) error {
 	return pageErrorf(o.Path, line, format, args...)
 }
 
-// The sections of the page. Each says what kind of names its tables hold.
+// The sections of the page. Each says what kind of names its tables hold. The
+// undocumented functions that have a file are in a group of the same name.
 const (
 	undocumentedSection = "Undocumented functions"
 	dmisNamesSection    = "DMIS names"
@@ -45,7 +46,7 @@ var otherSections = []string{undocumentedSection, dmisNamesSection, wordOperator
 // status has no labels, and one without Callable holds nothing that speaks against
 // a call.
 var (
-	otherColumns         = []string{"Name", "Group", "Notes"}
+	otherColumns         = []string{"Name", "Notes"}
 	otherOptionalColumns = []string{"Description", "Evidence status", "Callable"}
 )
 
@@ -126,7 +127,7 @@ func parseOtherName(table Table, row Row) (OtherName, error) {
 	description := optional("Description", None)
 	name := OtherName{
 		Name:        Field{text, row.Line},
-		Group:       row.Cell("Group"),
+		Group:       table.Section,
 		Description: textOf(description),
 		Status:      Status(optional("Evidence status", None)),
 		Notes:       textOf(row.Cell("Notes")),
@@ -157,8 +158,6 @@ func parseOtherName(table Table, row Row) (OtherName, error) {
 	switch {
 	case !nameRe.MatchString(text):
 		return OtherName{}, row.errorf("%q is not a name", text)
-	case name.Group == "" || name.Group == None:
-		return OtherName{}, row.errorf("Group: want the name of a group")
 	case row.Cell("Notes") == "":
 		return OtherName{}, row.errorf("Notes: the cell is empty")
 	case description != None && !strings.HasSuffix(description, "."):

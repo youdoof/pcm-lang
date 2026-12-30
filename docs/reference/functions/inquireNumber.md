@@ -1,6 +1,7 @@
 ---
 name: inquireNumber
 group: Input / Output
+task: Ask the operator
 description: "Asks for a number in a dialog and returns it."
 calls:
   - inquireNumber(text, ...)

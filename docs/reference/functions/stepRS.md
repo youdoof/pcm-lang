@@ -1,6 +1,7 @@
 ---
 name: stepRS
 group: CMM Access
+task: Position and movement
 description: "Moves the probe by a distance along each axis of an alignment, from its current position."
 calls:
   - stepRS(x, y, z, [coordinateSystem])

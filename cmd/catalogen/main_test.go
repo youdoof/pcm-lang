@@ -42,49 +42,44 @@ For GitHub.
 
 An introduction.
 
-## Operators
-
-<sub>In the manual: “Logical operators”</sub>
-
-See the [keywords](keywords.md).
-
 ## String Handling
 
-## Conditions / Loops
+These cut *Strings*, see the [keywords](keywords.md).
 
-## Not in the List
+- Cut Strings
 
-No group.
+## Undocumented functions
 
-### Private
+- Pack files
 `,
 	"reference/other-names.md": `# Names without a page
 
 ## Undocumented functions
 
-| Name | Group | Description | Evidence status | Callable | Notes |
-| --- | --- | --- | --- | --- | --- |
-| ` + "`unknownOne`" + ` | String Handling | — | — | — | See ` + "`val`" + `. |
-| ` + "`lost`" + ` | Private | — | — | no | — |
-| ` + "`ran`" + ` | Private | Did run. | Observed in CALYPSO | — | It ran once. |
+| Name | Description | Evidence status | Callable | Notes |
+| --- | --- | --- | --- | --- |
+| ` + "`unknownOne`" + ` | — | — | — | See ` + "`val`" + `. |
+| ` + "`lost`" + ` | — | — | no | — |
+| ` + "`ran`" + ` | Did run. | Observed in CALYPSO | — | It ran once. |
 
 ## Word operators
 
-| Name | Group | Evidence status | Callable | Notes |
-| --- | --- | --- | --- | --- |
-| ` + "`or`" + ` | Operators | Observed in CALYPSO | no | — |
-| ` + "`not`" + ` | Operators | Observed in CALYPSO | — | A note. |
+| Name | Evidence status | Callable | Notes |
+| --- | --- | --- | --- |
+| ` + "`or`" + ` | Observed in CALYPSO | no | — |
+| ` + "`not`" + ` | Observed in CALYPSO | — | A note. |
 
 ## Block names
 
-| Name | Group | Evidence status | Notes |
-| --- | --- | --- | --- |
-| ` + "`for_next`" + ` | Conditions / Loops | Documented | — |
+| Name | Evidence status | Notes |
+| --- | --- | --- |
+| ` + "`for_next`" + ` | Documented | — |
 `,
-	"reference/functions/val.md": functionFile("val", "String Handling"),
-	"reference/functions/asc.md": functionFile("asc", "Private"),
-	"reference/functions/Big.md": functionFile("Big", "Private"),
-	"reference/keywords.md":      readFile("../../docs/reference/keywords.md"),
+	"reference/functions/val.md":  functionFile("val"),
+	"reference/functions/asc.md":  functionFile("asc"),
+	"reference/functions/Big.md":  functionFile("Big"),
+	"reference/functions/pack.md": "---\nname: pack\ngroup: Undocumented functions\ntask: Pack files\n---\n",
+	"reference/keywords.md":       readFile("../../docs/reference/keywords.md"),
 	"reference/attributes.md": `# Attributes
 
 | Attribute | Functions | Description | Manual citation | Evidence status | Notes |
@@ -94,7 +89,7 @@ No group.
 }
 
 // unfinished are the functions of docs, whose files hold no more than a test needs.
-var unfinished = []string{"Big", "asc", "val"}
+var unfinished = []string{"Big", "asc", "pack", "val"}
 
 // readFile returns the content of a file, with LF line ends on every system.
 func readFile(path string) string {
@@ -119,8 +114,8 @@ func TestReadFileOfAWindowsCheckout(t *testing.T) {
 }
 
 // functionFile returns the file of a function that the manual documents.
-func functionFile(name, group string) string {
-	return "---\nname: " + name + "\ngroup: " + group + "\ndescription: Does it.\ncalls:\n  - " + name + "()\n" +
+func functionFile(name string) string {
+	return "---\nname: " + name + "\ngroup: String Handling\ntask: Cut Strings\ndescription: Does it.\ncalls:\n  - " + name + "()\n" +
 		"labels: [Documented]\nmanual: p. 1-64\nold_citation: “A section” (p. 1-64)\n---\n"
 }
 
@@ -206,10 +201,10 @@ func TestListsAreSortedByName(t *testing.T) {
 		name      string
 		got, want []string
 	}{
-		{"the linter's catalog", names(catalog, `\{name: "(\w+)"`), []string{"Big", "asc", "for_next", "not", "ran", "unknownOne", "val"}},
+		{"the linter's catalog", names(catalog, `\{name: "(\w+)"`), []string{"Big", "asc", "for_next", "not", "pack", "ran", "unknownOne", "val"}},
 		{"the names outside the tables", names(outside, `"(\w+)"`), []string{"lost", "or"}},
 		{"the completion data", names(completionFunctions, `"name": "(\w+)"`), documented},
-		{"the site's function data", names(siteFunctionData, `"name": "(\w+)"`), documented},
+		{"the site's function data", names(siteFunctionData, `"name": "(\w+)"`), []string{"Big", "asc", "pack", "val"}},
 	} {
 		if !slices.Equal(list.got, list.want) {
 			t.Errorf("%s: got %v, want %v", list.name, list.got, list.want)

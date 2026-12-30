@@ -18,8 +18,8 @@ type siteFunctions struct {
 	Groups    []siteGroup    `json:"groups"`       // the list of all functions, in its order
 }
 
-// siteGroup is a group of the list of all functions. A group with smaller
-// groups below it has no names of its own.
+// siteGroup is a group of the list of all functions, or a section of
+// other-names.md whose names are in no group.
 type siteGroup struct {
 	Name  string     `json:"name"`
 	Level int        `json:"level"` // of its heading
@@ -51,7 +51,7 @@ var describedElsewhere = map[vocabulary.FunctionKind]string{
 // siteFunction is one function that has a page of its own on the site.
 type siteFunction struct {
 	Name        string            `json:"name"`
-	Calls       []string          `json:"calls"` // in the notation of the function files
+	Calls       []string          `json:"calls"` // in the notation of the function files; empty when nobody knows how to call it
 	Description string            `json:"description"`
 	Group       string            `json:"group"`
 	Citation    string            `json:"citation"`
@@ -71,15 +71,19 @@ func listedName(f vocabulary.Function) siteName {
 		if f.Citation == "" {
 			name.From = withoutManual(f.Status)
 		}
-	case !f.Status.Untested():
+	default:
 		name.From = withoutManual(f.Status)
 	}
 	return name
 }
 
-// withoutManual returns where a text comes from that the manual does not have.
+// withoutManual returns where a text comes from that the manual does not have, ""
+// when nothing is behind it.
 func withoutManual(status vocabulary.Status) string {
-	if status == vocabulary.KnownFromUse {
+	switch {
+	case status.Untested():
+		return ""
+	case status == vocabulary.KnownFromUse:
 		return "use"
 	}
 	return "run"
@@ -100,7 +104,7 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 		if f.OwnFile {
 			data.Functions = append(data.Functions, siteFunction{
 				Name:        f.Name,
-				Calls:       f.Calls,
+				Calls:       append([]string{}, f.Calls...), // never nil, which JSON would write as null
 				Description: f.Description,
 				Group:       f.Group,
 				Citation:    f.Citation,

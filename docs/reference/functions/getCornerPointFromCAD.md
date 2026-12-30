@@ -1,6 +1,7 @@
 ---
 name: getCornerPointFromCAD
 group: Measurement Functions
+task: Alignments and CAD corners
 description: "Vector to the minimum or maximum corner of the CAD model, relative to the base alignment."
 calls:
   - getCornerPointFromCAD(extremum)

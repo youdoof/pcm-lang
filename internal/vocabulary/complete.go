@@ -8,8 +8,8 @@ import "slices"
 // evidence file for this one.
 func (f FunctionFile) checkComplete(warned []string, hasEvidence bool) error {
 	name := f.Name.Text
-	if f.Task.Missing() {
-		return f.Errorf(f.Name.Line, "the field task is missing")
+	if !f.HasCard() {
+		return f.Errorf(f.Name.Line, "the file does not say how to call the function: description, calls and labels are missing")
 	}
 	for _, a := range f.Arguments {
 		if a.Type.Missing() {

@@ -1,6 +1,7 @@
 ---
 name: bitXor
-group: Internal
+group: Mathematical Functions
+task: Bits
 description: "Bitwise exclusive OR of two integers."
 calls:
   - bitXor(number1, number2)

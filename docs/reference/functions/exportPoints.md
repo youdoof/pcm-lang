@@ -1,6 +1,7 @@
 ---
 name: exportPoints
 group: File Handling
+task: Export results and points
 description: "Exports the points of a feature to a file."
 calls:
   - exportPoints(feature, fileName)

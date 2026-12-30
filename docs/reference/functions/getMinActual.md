@@ -1,6 +1,7 @@
 ---
 name: getMinActual
 group: Measurement Functions
+task: Read results and nominal values
 description: "Minimum of a two-point diameter or width, or the angle of the minimum diameter."
 calls:
   - getMinActual(characteristicName, [loopIndex]).actual

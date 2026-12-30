@@ -1,6 +1,7 @@
 ---
 name: dateInNumbers
 group: System Access
+task: Date and time
 description: "Current date in figures."
 calls:
   - dateInNumbers()

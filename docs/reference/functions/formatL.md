@@ -1,6 +1,7 @@
 ---
 name: formatL
 group: String Handling
+task: Turn Numbers into Strings, and back
 description: "Number rounded to a set number of decimal places, as left-aligned text of a minimum length."
 calls:
   - formatL(number, [length], [places])

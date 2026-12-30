@@ -1,6 +1,7 @@
 ---
 name: squared
 group: Mathematical Functions
+task: Powers, roots and logarithms
 description: "Square of a number."
 calls:
   - squared(value)

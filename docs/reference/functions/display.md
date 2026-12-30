@@ -1,6 +1,7 @@
 ---
 name: display
 group: Input / Output
+task: Show something
 description: "Shows text in a window without stopping the CNC run."
 calls:
   - display(text)

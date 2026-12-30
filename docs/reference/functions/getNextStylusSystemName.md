@@ -1,6 +1,7 @@
 ---
 name: getNextStylusSystemName
 group: CMM Access
+task: Styli and probes
 description: "Name of the stylus system needed for the next stylus system change."
 calls:
   - getNextStylusSystemName()

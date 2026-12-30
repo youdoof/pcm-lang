@@ -1,6 +1,7 @@
 ---
 name: inStr
 group: String Handling
+task: Search and cut Strings
 description: "Position of the first match of one text in another."
 calls:
   - inStr([startIndex], text, search)

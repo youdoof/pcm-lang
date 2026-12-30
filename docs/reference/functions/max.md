@@ -1,6 +1,7 @@
 ---
 name: max
 group: Mathematical Functions
+task: Compare values
 description: "Largest of the given values."
 calls:
   - max(value, ...)

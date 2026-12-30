@@ -1,6 +1,7 @@
 ---
 name: numberOfPointDistanceLessThan
 group: Measurement Functions
+task: Read curve points
 description: "Number of curve points whose deviation is smaller than a reference value."
 calls:
   - numberOfPointDistanceLessThan(curveFormName, referenceValue)

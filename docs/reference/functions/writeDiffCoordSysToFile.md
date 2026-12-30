@@ -1,6 +1,7 @@
 ---
 name: writeDiffCoordSysToFile
 group: File Handling
+task: Export results and points
 description: "Writes the difference matrix of two coordinate systems to a file."
 calls:
   - writeDiffCoordSysToFile([name1], [index1], [actual1], name2, [index2], [actual2], fileName)

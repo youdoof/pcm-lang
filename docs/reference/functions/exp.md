@@ -1,6 +1,7 @@
 ---
 name: exp
 group: Mathematical Functions
+task: Powers, roots and logarithms
 description: "The number e raised to a given power."
 calls:
   - exp(value)

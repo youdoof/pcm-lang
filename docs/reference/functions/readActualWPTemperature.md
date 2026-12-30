@@ -1,6 +1,7 @@
 ---
 name: readActualWPTemperature
 group: CMM Access
+task: Temperature
 description: "Average current temperature of the chosen workpiece sensors, in degrees Celsius."
 calls:
   - readActualWPTemperature([sensors])

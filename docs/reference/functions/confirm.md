@@ -1,6 +1,7 @@
 ---
 name: confirm
 group: Input / Output
+task: Ask the operator
 description: "Shows a yes-or-no question and returns true for Yes and false for No."
 calls:
   - confirm(question)

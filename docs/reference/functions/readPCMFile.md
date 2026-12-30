@@ -1,6 +1,7 @@
 ---
 name: readPCMFile
 group: File Handling
+task: Run or load PCM files
 description: "Reads in a PCM file, whose parameters replace current ones of the same name."
 calls:
   - readPCMFile(fileName, ...)

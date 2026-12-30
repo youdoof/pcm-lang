@@ -1,6 +1,7 @@
 ---
 name: getRunID
 group: Measurement Functions
+task: Choose what runs, or stop
 description: "Mini-plan chosen for the CNC start, by name."
 calls:
   - getRunID()

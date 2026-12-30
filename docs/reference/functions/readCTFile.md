@@ -1,6 +1,7 @@
 ---
 name: readCTFile
 group: File Handling
+task: CT and blade data
 description: "Loads a CT data set."
 calls:
   - readCTFile(fileName)

@@ -1,6 +1,7 @@
 ---
 name: setOutlier
 group: Measurement Functions
+task: Change how a feature is measured or evaluated
 description: "Sets the outlier elimination for a feature, characteristic, or alignment."
 calls:
   - setOutlier(name, [subelement], innerFactor, [outerFactor], [dataReduction], [pointCount], [toFeature], [iterations], [criterion], [limit1], [limit2])

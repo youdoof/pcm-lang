@@ -1,6 +1,7 @@
 ---
 name: getTemperatureCorrection
 group: CMM Access
+task: Temperature
 description: "One property of the temperature correction."
 calls:
   - getTemperatureCorrection().attribute

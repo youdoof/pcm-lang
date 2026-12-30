@@ -1,6 +1,7 @@
 ---
 name: radArcsin
 group: Mathematical Functions
+task: Angles in radians
 description: "Arc sine of a number, in radians."
 calls:
   - radArcsin(value)

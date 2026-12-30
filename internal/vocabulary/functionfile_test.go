@@ -358,6 +358,35 @@ func TestParseFunctionFileMissingFields(t *testing.T) {
 	}
 }
 
+// A function that nobody knows how to call has a file without a card. A part of
+// a card is still a mistake.
+func TestParseFunctionFileWithoutACard(t *testing.T) {
+	const bare = "---\nname: foo\ngroup: Made-up Functions\ntask: Try things out\n---\n"
+	got, err := ParseFunctionFile("foo.md", bare)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.HasCard() {
+		t.Errorf("HasCard = true for %+v", got)
+	}
+	if !fooWant.HasCard() {
+		t.Error("HasCard = false for a complete file")
+	}
+	for _, tt := range []struct{ add, want string }{
+		{"description: Foos.\n", "line 6: the field calls is missing"},
+		{"calls:\n  - foo()\n", "line 7: the field description is missing"},
+		{"labels: [Known from use]\n", "line 6: the field description is missing"},
+		{"manual: p. 1-64\n", "line 6: the field description is missing"},
+		{"returns:\n  text: Foo.\n", "line 7: the field description is missing"},
+		{"arguments:\n  - name: first\n", "line 7: the field description is missing"},
+	} {
+		_, err := ParseFunctionFile("foo.md", strings.Replace(bare, "task: Try things out\n", "task: Try things out\n"+tt.add, 1))
+		if want := "foo.md: " + tt.want; err == nil || err.Error() != want {
+			t.Errorf("with %q: err = %v, want %s", tt.add, err, want)
+		}
+	}
+}
+
 func TestReadFunctionFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "foo.md")
 	if err := os.WriteFile(path, []byte(fooFile), 0o644); err != nil {

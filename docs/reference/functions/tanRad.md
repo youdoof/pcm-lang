@@ -1,6 +1,7 @@
 ---
 name: tanRad
 group: Mathematical Functions
+task: Angles in radians
 description: "Tangent of an angle in radians."
 calls:
   - tanRad(radians)

@@ -1,6 +1,7 @@
 ---
 name: compute
 group: Measurement Functions
+task: Work with parameters
 description: "Value of an expression or parameter name that is given as text."
 calls:
   - compute(expression)

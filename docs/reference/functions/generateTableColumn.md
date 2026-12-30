@@ -1,6 +1,7 @@
 ---
 name: generateTableColumn
 group: File Handling
+task: Export results and points
 description: "Adds a column to the characteristics table file and fills it with the results of a PCM function."
 calls:
   - generateTableColumn(column, functionName)

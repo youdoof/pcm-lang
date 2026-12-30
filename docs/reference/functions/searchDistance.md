@@ -1,6 +1,7 @@
 ---
 name: searchDistance
 group: CMM Access
+task: Position and movement
 description: "Sets how far before the nominal point the probe starts to search."
 calls:
   - searchDistance(distance)

@@ -1,6 +1,7 @@
 ---
 name: lowerableRT
 group: CMM Access
+task: Rotary table
 description: "Raises or lowers the lowerable rotary table, or returns its status."
 calls:
   - lowerableRT(action)

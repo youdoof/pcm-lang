@@ -1,6 +1,7 @@
 ---
 name: setRoughnessValue
 group: Measurement Functions
+task: Change how a feature is measured or evaluated
 description: "Sets the nominal value and the upper and lower values of one roughness parameter."
 calls:
   - setRoughnessValue(characteristicName, roughnessParameter, nominal, upperValue, [lowerValue])

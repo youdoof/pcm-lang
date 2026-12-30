@@ -1,6 +1,7 @@
 ---
 name: selectFileDialog
 group: File Handling
+task: Find folders and files
 description: "Lets the user choose a file in a dialog and returns its path or name."
 calls:
   - selectFileDialog([directory], [filter], [title], [returnMode])

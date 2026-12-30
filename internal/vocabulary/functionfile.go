@@ -18,9 +18,9 @@ type FunctionFile struct {
 	Path        string
 	Name        Field // the same as the file name
 	Group       Field
-	Task        Field   // may be missing
-	Description Field   // ends with a full stop
-	Calls       []Field // the call forms; at least one
+	Task        Field   // missing only in a file that ReadFunctionSet refuses
+	Description Field   // ends with a full stop; missing without a card
+	Calls       []Field // the call forms; at least one, or none without a card
 
 	// Arguments has one entry for each name in the call forms, in the order in
 	// which the forms first name them.
@@ -30,7 +30,7 @@ type FunctionFile struct {
 	Repeats     int // how many arguments a last ... repeats together; 0 when the file does not say
 	RepeatsLine int
 	Returns     *Returns // nil when it returns nothing or nobody knows
-	Labels      []Label  // one or two
+	Labels      []Label  // one or two, or none without a card
 	LabelsLine  int
 	Manual      Field  // the pages; missing exactly when LabelDocumented is
 	Warning     Field  // may be missing
@@ -49,6 +49,13 @@ type Field struct {
 
 // Missing reports whether the file leaves the field out.
 func (f Field) Missing() bool { return f.Line == 0 }
+
+// HasCard reports whether the file says anything about how to call the function.
+// Without a card the function is not tested.
+func (f FunctionFile) HasCard() bool {
+	return !f.Description.Missing() || len(f.Calls) > 0 || len(f.Arguments) > 0 || f.Returns != nil ||
+		len(f.Labels) > 0 || !f.Manual.Missing()
+}
 
 // Argument is one argument of a function. Name is always there.
 type Argument struct {
@@ -123,8 +130,11 @@ func (f *FunctionFile) parse(content string) error {
 // check checks what the fields must be, alone and together.
 func (f *FunctionFile) check() error {
 	present := map[string]bool{
-		"name": !f.Name.Missing(), "group": !f.Group.Missing(), "description": !f.Description.Missing(),
-		"calls": len(f.Calls) > 0, "labels": len(f.Labels) > 0,
+		"name": !f.Name.Missing(), "group": !f.Group.Missing(),
+	}
+	card := f.HasCard()
+	if card {
+		present["description"], present["calls"], present["labels"] = !f.Description.Missing(), len(f.Calls) > 0, len(f.Labels) > 0
 	}
 	for _, field := range blockFields {
 		if there, required := present[field]; required && !there {
@@ -134,7 +144,7 @@ func (f *FunctionFile) check() error {
 	if file := filepath.Base(f.Path); f.Name.Text+".md" != file {
 		return lineErrorf(f.Name.Line, "the name %q is not the file's name, %q", f.Name.Text, strings.TrimSuffix(file, ".md"))
 	}
-	if !strings.HasSuffix(f.Description.Text, ".") {
+	if card && !strings.HasSuffix(f.Description.Text, ".") {
 		return lineErrorf(f.Description.Line, "description: want a full stop at the end")
 	}
 	if err := f.checkCalls(); err != nil {

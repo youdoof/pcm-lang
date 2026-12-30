@@ -1,6 +1,7 @@
 ---
 name: time
 group: System Access
+task: Date and time
 description: "Time of day in hours, minutes, and seconds."
 calls:
   - time()

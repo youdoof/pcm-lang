@@ -1,6 +1,7 @@
 ---
 name: arctan2
 group: Mathematical Functions
+task: Angles in degrees
 description: "Arc tangent of the quotient of two numbers, in degrees."
 calls:
   - arctan2(dividend, divisor)

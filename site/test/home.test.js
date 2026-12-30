@@ -3,6 +3,7 @@ import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { newWords, usedTooEarly } from "./support/new-words.js";
 import { readPage, textOf } from "./support/site.js";
+import { groupTexts } from "./support/vocabulary.js";
 
 const page = readPage("");
 const main = page.querySelector("main");
@@ -33,17 +34,11 @@ test("the page says which CALYPSO it was checked against", () => {
 });
 
 test("the groups of functions are those of the list, in its order", () => {
-  const list = readPage("reference/functions/").querySelector("main");
-  const groups = [];
-  let heading;
-  for (const element of list.querySelectorAll("h2, table.functions")) {
-    if (element.localName === "h2") {
-      heading = element;
-    } else if (heading && groups.at(-1) !== `/pcm-lang/reference/functions/#${heading.id}`) {
-      groups.push(`/pcm-lang/reference/functions/#${heading.id}`);
-    }
-  }
-  assert.equal(groups.length, 14);
+  const headings = [...readPage("reference/functions/").querySelectorAll("main h2")];
+  const groups = groupTexts().map(
+    ([group]) => `/pcm-lang/reference/functions/#${headings.find((h2) => textOf(h2) === group).id}`,
+  );
+  assert.equal(groups.length, 10);
   assert.deepEqual(
     links.filter((link) => link.startsWith("/pcm-lang/reference/functions/#")),
     groups,

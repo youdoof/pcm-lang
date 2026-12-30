@@ -1,6 +1,7 @@
 ---
 name: rtAxisDefinition
 group: CMM Access
+task: Rotary table
 description: "Overrides whether the rotary table axis is loaded or qualified."
 calls:
   - rtAxisDefinition(mode)

@@ -1,6 +1,7 @@
 ---
 name: format
 group: String Handling
+task: Turn Numbers into Strings, and back
 description: "Number as text."
 calls:
   - format(number)

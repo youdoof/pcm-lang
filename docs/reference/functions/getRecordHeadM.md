@@ -1,6 +1,7 @@
 ---
 name: getRecordHeadM
 group: Protocol Access
+task: Report header
 description: "Printout header value that belongs to the corresponding measurement."
 calls:
   - getRecordHeadM(variable)
