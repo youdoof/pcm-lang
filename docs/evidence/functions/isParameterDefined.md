@@ -7,5 +7,5 @@
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `false` for `u1a.b` and `true` for `u1c$d`
+- **Result:** `false` for `u1a.b` and `true` for `u1c$d`. The warning `Parameter: u1a is not defined.` appeared in the same script, which also read `u1a.b` later. The warning names no line.
 - **Run by:** the maintainer

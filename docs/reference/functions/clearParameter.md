@@ -36,7 +36,7 @@ clearParameter(foo)
 clearParameter("foo")
 ```
 
-Without quotes, CALYPSO takes the value of `foo` as the name.
+**Known from use:** Without quotes, CALYPSO takes the value of `foo` as the name.
 
 ## Notes
 

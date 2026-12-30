@@ -40,10 +40,10 @@ display(getParameterNamed(foo))  // 9999
 display(getParameterNamed("foo"))  // bar
 ```
 
-Without quotes, CALYPSO takes the value of `foo` as the name. Do that only when the value is the name you want, as in the manual's example below.
+**Known from use:** Without quotes, CALYPSO takes the value of `foo` as the name. Here nothing is named `bar`, so you get `9999`. Leave the quotes out only when the value is the name you want, as in the manual's example below.
 
 ## Notes
 
-- A *List* works with or without quotes: `getParameterNamed(foo, 1)` or `getParameterNamed("foo", 1)`.
+- **Known from use:** A *List* works with or without quotes: `getParameterNamed(foo, 1)` or `getParameterNamed("foo", 1)`.
 - **Documented:** The manual (p. 1-96) builds the name in a parameter and passes it without quotes: `ParameterName = "diameter" + text(i)`, then `getParameterNamed(ParameterName)`.
 - **Documented:** The manual (p. 1-119) reads an item of a *List* from [`readListFile`](/docs/reference/functions/readListFile.md) with `getParameterNamed(ALIST,1)`.

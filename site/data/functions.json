@@ -3530,7 +3530,7 @@
         {
           "name": "featureName",
           "type": "String",
-          "text": "The name of the feature, alignment or bore pattern. Leave the brackets empty to read the current characteristic."
+          "text": "The name of the feature, alignment or bore pattern, in quotes, as it appears in the plan. Leave the brackets empty to read the current characteristic."
         },
         {
           "name": "loopIndex",

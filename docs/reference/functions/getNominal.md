@@ -34,7 +34,7 @@ display(foo)  // the nominal diameter of the feature Foo
 ## Notes
 
 - Which attributes you can ask for is the same as for [`getActual`](/docs/reference/functions/getActual.md). See [the attributes of features](/docs/reference/attributes.md#features-alignments-and-bore-patterns).
-- To give `stepNumber` without `loopIndex`, keep the empty place between the commas, as in `getNominal("Foo",,4).diameter`.
+- To give `stepNumber` without `loopIndex`, keep the empty place between the commas, as in `getNominal("Foo",,4).diameter`. The manual shows this for `getActual`, which has the same call form (p. 1-87).
 - **Documented:** Coordinate values always refer to the base alignment of the current feature (2021 manual, p. 1-83).
 - **Not verified:** Whether you can call it before the feature has been measured.
-- **Not verified:** What you get for a name that is not in the plan. It may be `9999` with a warning, and during a run CALYPSO may ask to stop.
+- **Not verified:** What you get for a name that is not in the plan. It may be `9999`, so check the spelling if you see that.
