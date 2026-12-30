@@ -379,3 +379,330 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Date:** 2026-12-17
 - **Result:** the warning `Parameter: case 2 is not defined.` `v046` was `1` and `v047` was `2`.
 - **Run by:** the maintainer
+
+## A `case` comparison with no `is`
+
+- **Claim:** `case >= 5` does not match 7 and gives a warning. `case is >= 5` matches.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  v042 = 0
+  selectCase 7
+  case >= 5
+  v042 = 1
+  endSelect
+
+  v043 = 0
+  selectCase 7
+  case is >= 5
+  v043 = 1
+  endSelect
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v042` was still `0`, with the warning `'case  >= 5' has been used incorrectly.` (with a gap after `case`, as shown). `v043` was `1`. The same script also gave the warning `The selectCase condition cannot be calculated without the expression 'case ...'`. Which of its `selectCase` blocks caused that one is not recorded.
+- **Run by:** the maintainer
+
+## An equals sign in a quoted `case` value
+
+- **Claim:** `case "a=b"` does not match the String `"a=b"` and gives a warning.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  r4b = 0
+  selectCase "a=b"
+  case "a=b"
+  r4b = 1
+  endSelect
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `r4b` was still `0`, with the warning `'case  "a=b"' has been used incorrectly.`
+- **Run by:** the maintainer
+
+## A comma in a quoted `case` value
+
+- **Claim:** CALYPSO splits the values after `case` at a comma inside quotes, so `case "a,b"` does not match the String `"a,b"`.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  v044 = 0
+  selectCase "a,b"
+  case "a,b"
+  v044 = 1
+  endSelect
+
+  v045 = 0
+  selectCase "ab"
+  case "ab"
+  v045 = 1
+  endSelect
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v044` was still `0`, with three warnings: `Second exclamation mark missed at:  a`, `Second exclamation mark missed at:  [End of Line]` and `Parameter: b" is not defined.` `v045` was `1`.
+- **Run by:** the maintainer
+
+## Block words as parameter names
+
+- **Claim:** Outside any block, `until = 3` stores 3, and `case`, `caseElse`, `else`, `endif`, `endSelect`, `next` and `then` each store 1.
+- **Script:** excerpt from a longer test script. After each line, another one wrote the value to a file.
+
+  ```text
+  case = 1
+  until = 3
+  else = 1
+  endif = 1
+  then = 1
+  caseElse = 1
+  endSelect = 1
+  next = 1
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `until` was `3` and the other seven were `1`, with no message.
+- **Run by:** the maintainer
+
+## `ELSE` in capitals
+
+- **Claim:** `ELSE` starts no branch. The lines below it run as part of the first branch.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  v040 = 0
+  if 1 == 1 then
+  v040 = 1
+  ELSE
+  v040 = 2
+  endif
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v040` was `2`, with the warning `Parameter: ELSE is not defined.`
+- **Run by:** the maintainer
+
+## `Then` with a capital
+
+- **Claim:** With a true condition, `if 1 == 1 Then` runs its lines, after a warning.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  v041 = 0
+  if 1 == 1 Then
+  v041 = 1
+  endif
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v041` was `1`. The warning said that a parameter is not defined, with only blanks where its name belongs. It came after the warning about the block above this one and before the warning about the block below it.
+- **Run by:** the maintainer
+
+## A label with an equals sign in it
+
+- **Claim:** `u2i=5:` does not set a parameter `u2i`.
+- **Script:** `u2i=5:`, then `isParameterDefined("u2i")`, as an excerpt from a longer test script
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `false`, with no message.
+- **Run by:** the maintainer
+
+## A line that starts with a digit
+
+- **Claim:** `5KM=…`, without a blank, runs nothing. With a blank, `5 KM=…` runs its value and gives a warning.
+- **Script:** `5KM=addToFile(…)`, then `5 KM=addToFile(…)`, as an excerpt from a longer test script. The arguments are left out here.
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The first line wrote nothing to the file and gave no message. The second wrote its text, with the warning `Invalid parameter name! 5 KM  ->  0`.
+- **Run by:** the maintainer
+
+## A `goto` inside an `if`
+
+- **Claim:** It lands on the label after it in the same `if`, not on the same label after `endif`.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  v085 = 0
+  if 1 == 1 then
+  goto v086
+  v085 = 1
+  v086:
+  v085 = v085 + 2
+  endif
+  v086:
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v085` was `2`, so `v085 = 1` was skipped and the line after the first label ran.
+- **Run by:** the maintainer
+
+## A `goto` back to an earlier label
+
+- **Claim:** The lines from the label run again. The lines above the label do not.
+- **Script:** excerpt from a longer test script. A line above the label wrote to a file. A line between `v001 = v001 + 1` and the `if` wrote `v001` to it.
+
+  ```text
+  v084:
+  v001 = v001 + 1
+  if v001 < 3 then
+  goto v084
+  endif
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The line above the label wrote once. The line after it wrote `1`, `2` and `3`. Then the script went on after `endif`.
+- **Run by:** the maintainer
+
+## A `goto` out of a `for`
+
+- **Claim:** After a jump on the first pass, the index has the end value.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  for v087 = 1 to 3
+  goto v088
+  next v087
+  v088:
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The line after the label ran, and `v087` was `3`.
+- **Run by:** the maintainer
+
+## A `goto` back inside a `for`
+
+- **Claim:** A jump back to a label at the top of the loop goes on in the next pass.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  v094 = 0
+  for v095 = 1 to 3
+  v096:
+  v094 = v094 + 1
+  if v094 == 1 then
+  goto v096
+  endif
+  next v095
+  v096:
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v094` was `3`, so the lines ran three times in all, not four.
+- **Run by:** the maintainer
+
+## A `goto` back on the last pass
+
+- **Claim:** The jump leaves the loop and lands on a label with the same name after it.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  v097 = 0
+  v098 = 0
+  for v099 = 1 to 2
+  v100:
+  v097 = v097 + 1
+  if v097 == 2 then
+  goto v100
+  endif
+  next v099
+  v098 = 1
+  v100:
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v097` was `2` and `v098` was still `0`, so the line between the loop and the second label was skipped.
+- **Run by:** the maintainer
+
+## A function with no end
+
+- **Claim:** The lines after `defineFunctionStart` do not run, not even those of the next script, until a `defineFunctionEnd` line.
+- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set the path of the output file.
+
+  ```text
+  v065 = 0
+  defineFunctionStart("FnA")
+  v065 = 1
+  addToFile(…)
+  ```
+
+  ```text
+  addToFile(…)
+  defineFunctionEnd("v065")
+  addToFile(…)
+  ```
+
+- **Run with:** **Compute**, one script right after the other, on the same idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The first two `addToFile` lines wrote nothing. The third wrote `v065`, which was still `0`. No message appeared.
+- **Run by:** the maintainer
+
+## A function end inside an `if`
+
+- **Claim:** `defineFunctionEnd` inside an `if` does not close the function.
+- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set the path of the output file.
+
+  ```text
+  v090 = 0
+  defineFunctionStart("FnB")
+  if 1 == 1 then
+  defineFunctionEnd(0)
+  endif
+  v090 = 7
+  addToFile(…)
+  ```
+
+  ```text
+  addToFile(…)
+  defineFunctionEnd("v091")
+  addToFile(…)
+  ```
+
+- **Run with:** **Compute**, one script right after the other, on the same idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** The first two `addToFile` lines wrote nothing. The third wrote `v090`, which was still `0`. No message appeared.
+- **Run by:** the maintainer
+
+## A function end after an `if`
+
+- **Claim:** With `defineFunctionEnd` after `endif`, the function closes and the lines below run.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  v089 = 0
+  defineFunctionStart("FnA")
+  if 1 == 1 then
+  endif
+  defineFunctionEnd(0)
+  v089 = 7
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v089` was `7`, with no message.
+- **Run by:** the maintainer

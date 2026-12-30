@@ -938,451 +938,679 @@ endSelect
 
 Check name: `duplicate-case-value`
 
-A literal value an earlier case in the same selection already matches:
+The value after this `case` already stands in an earlier `case` of the same `selectCase` block. The first `case` that matches runs, so this one never runs for that value. Remove the value from one of the two.
 
 ```pcm
-selectCase size
-case 1, 2
-    result = 1
-case 2, 3
-    result = 2
+// Wrong: 2 stands in both
+foo = 2
+selectCase foo
+    case 1, 2
+        display("low")
+    case 2, 3
+        display("high")
 endSelect
 ```
 
 ```text
-job:4: warning: The case value 2 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate. [duplicate-case-value]
+job:6: warning: The case value 2 is already matched by an earlier case in this selection, and only the first match runs. Remove the duplicate. [duplicate-case-value]
 ```
 
-**Documented:** cases are tried in order and only the first match runs (`selectCase_endSelect`, pp. 1-128–1-129), so the later duplicate can never match — it is legal, hence a warning.
+```pcm
+// Right
+foo = 2
+selectCase foo
+    case 1, 2
+        display("low")  // low
+    case 3
+        display("high")
+endSelect
+```
 
-The values are compared as written: plain numbers and quoted strings, exactly, case-sensitively for text. A nested selection keeps its own value set.
+**Documented:** If a value fits more than one `case`, only the lines of the first match run (2021 manual, p. 1-128).
+
+- The same value twice in one `case` line draws the warning too.
+- The message names only the first repeated value in a line. Run `pcm-lint` again after you fix it.
+- `pcm-lint` compares only plain numbers and quoted *Strings*, exactly as you wrote them. It says nothing about `case 1` and `case 1.0`, about `case "a"` and `case "A"`, or about ranges that overlap.
 
 ### Case comparison without `is` (error)
 
 Check name: `case-comparison-without-is`
 
-A `case` match starts with a comparison operator, `<`, `>`, or `=`, but has no `is` before it:
+The value after `case` starts with `<`, `>` or `=`, but `is` is missing in front of it. Write `case is >= 5`. To test for one exact value, write only the value, as in `case 3`.
 
 ```pcm
-selectCase weight
-case >= 5
-    result = 1
-case = 3
-    result = 2
+// Wrong: no is
+foo = 7
+selectCase foo
+    case >= 5
+        display("high")
+    case = 3
+        display("three")
 endSelect
 ```
 
 ```text
-job:2: error: This case match >= 5 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is >= 5. [case-comparison-without-is]
-job:4: error: This case match = 3 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 3. [case-comparison-without-is]
+job:4: error: This case match >= 5 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is >= 5. [case-comparison-without-is]
+job:6: error: This case match = 3 starts with a comparison operator but has no is, so it is not written as a comparison. Write it as is == 3. [case-comparison-without-is]
 ```
 
-**Documented:** a case's matches are exact values, ranges written with `to`, or comparisons written with `is`, such as `is >= 5` (`selectCase_endSelect`, pp. 1-128–1-129). A match that starts with a comparison operator is none of the three. A run showed that such a match never matches: in `selectCase 7`, the branch under `case >= 5` did not run, and the run warned `'case  >= 5' has been used incorrectly.` (two blanks, as shown), while the same block written `case is >= 5` ran its branch (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). What CALYPSO does with a match that starts with `<` or `=` is unverified (not verified on an installed 2021 build).
+```pcm
+// Right
+foo = 7
+selectCase foo
+    case is >= 5
+        display("high")  // high
+    case 3
+        display("three")
+endSelect
+```
 
-The fix writes the comparison with `is`. A lone `=` becomes `==`, the equality operator, so `case = 3` is fixed to `is == 3`; writing the value alone, `case 3`, matches the same way. Inside an open `selectCase`, `case = 1` is a case line with the match `= 1`, so it draws this error; outside one, it is an assignment (see [keyword used as a name](#keyword-used-as-a-name-warning)). The check reports the first such match on a case line. An `is` comparison is silent in any case of `is`, and so is an operator inside quoted text, as in `case "<5"`. A match whose operator characters spell no operator, such as `case >< 3`, keeps the [merged-operator](#merged-operator-characters-error) error alone.
+**Observed in CALYPSO:** `case >= 5` did not match the value 7, and CALYPSO warned `'case  >= 5' has been used incorrectly.` With `case is >= 5`, the lines ran ([record](/docs/evidence/lint.md#a-case-comparison-with-no-is)).
 
-Default because the written characters decide it: the documented comparison form is written with `is`.
+- The manual allows three forms after `case`: a value, a range with `to`, and a comparison with `is` (2021 manual, p. 1-128).
+- The message names only the first such comparison in a line. Run `pcm-lint` again after you fix it.
+- `pcm-lint` says nothing about an operator inside quotes. But `case "a=b"` did not match the *String* `"a=b"` in CALYPSO, and gave the same kind of warning ([record](/docs/evidence/lint.md#an-equals-sign-in-a-quoted-case-value)).
+- **Not verified:** What CALYPSO does with a `case` that starts with `<` or `=`.
 
 ### Quoted comma in a case list (warning)
 
 Check name: `quoted-comma-in-case`
 
-Quoted text in a `case` match list holds a comma:
+A *String* after `case` has a comma in it. CALYPSO takes that comma as the end of one value and the start of the next, even inside quotes. Put the *String* in a parameter above `selectCase`, and write the parameter after `case`.
 
 ```pcm
-selectCase code
-case "a,b"
-    result = 1
+// Wrong: a comma inside the quotes
+foo = "a,b"
+selectCase foo
+    case "a,b"
+        display("found")
 endSelect
 ```
 
 ```text
-job:2: warning: The quoted text "a,b" in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = "a,b", and match the parameter. [quoted-comma-in-case]
+job:4: warning: The quoted text "a,b" in this case's match list holds a comma, which separates two matches when quoted characters are counted. Put the text in a parameter before the selectCase, as in text = "a,b", and match the parameter. [quoted-comma-in-case]
 ```
 
-**Linter-only:** the parser splits a case's match list at commas outside quoted text ([selectCase](grammar.md#selectcase-case-caseelse-endselect)), so `"a,b"` is one match here. The check reports a list that has that reading only because its quoted commas are skipped, and that is checkable in this repository. The manual separates a case's matches with commas but states no rule for a comma inside quoted text, so the defect claim cannot be stated against it, and the check ships as a warning. A run showed that CALYPSO splits the list at the quoted comma too: in `selectCase "a,b"`, the branch under `case "a,b"` did not run, and the run warned twice that a closing quote is missing (once at `a`, once at the end of the line) and once that a parameter named `b"` is not defined. The same block written with `"ab"` ran its branch (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+```pcm
+// Right
+foo = "a,b"
+bar = "a,b"
+selectCase foo
+    case bar
+        display("found")
+endSelect
+```
 
-Quoted matches without a comma, such as `case "a", "b"`, are silent, and so is quoted text with a comma outside a case list, such as `label = "a,b"`: that is the shape the message's fix writes. A quoted comma inside a call in the list, as in `case len("a,b")`, is reported too. The check reports the first such literal on a case line, after the line's errors.
+**Observed in CALYPSO:** With `selectCase "a,b"`, the lines below `case "a,b"` did not run. CALYPSO warned twice that a quote is missing, once with `Second exclamation mark missed at:  a`, and then `Parameter: b" is not defined.` The same block with `"ab"` ran its lines ([record](/docs/evidence/lint.md#a-comma-in-a-quoted-case-value)).
 
-Default because the written characters decide it, and quoted text without a comma stays silent.
+- A comma between two *Strings*, as in `case "a", "b"`, is fine.
+- A *String* with a comma inside a function call in the `case` line draws the warning too, as in `case len("a,b")`.
+- The message names only the first such *String* in a line.
+- **Not verified:** Whether CALYPSO matches the *String* once it is in a parameter, as in the script above.
 
 ### Stray or wrong-kind closer (error)
 
 Check name: `stray-closer`
 
-A closer or branch keyword that closes no open block, or closes a block of another kind. The parsed nesting names both sides:
+The line closes a block that isn't open, or it closes the wrong one. `else`, `case` and `caseElse` count here too: they need an open block of their own kind. Each block has its own closing word (2021 manual, pp. 1-125–1-129), and the block you opened last must be closed first.
 
 ```pcm
-if ready then
-for bin = 1 to 2
+// Wrong: endif comes before next
+foo = 1
+if foo == 1 then
+    for bar = 1 to 2
+        display(bar)
 endif
-next bin
+next bar
 ```
 
 ```text
-job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]
-job:4: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]
+job:6: error: This endif closes the for block opened at line 4. Close each block with its own closing keyword. [stray-closer]
+job:7: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]
 ```
 
-Once the `endif` has closed the `for`, no `for` is open, so the `next` closes nothing and draws the [`next` with no open `for` error](#next-with-no-open-for-error), wherever it falls in the script. It never closes the `if` around it.
+```pcm
+// Right
+foo = 1
+if foo == 1 then
+    for bar = 1 to 2
+        display(bar)  // 1, then 2
+    next bar
+endif
+```
 
-A closer with nothing open at all names itself instead:
+The second message comes from [`next` with no open `for`](/docs/lint.md#next-with-no-open-for-error). One wrong closing word often leads to more errors below it, so fix the first one and run `pcm-lint` again.
+
+#### No block to close
+
+Remove the line, or add the block that it belongs to.
 
 ```pcm
+// Wrong: no if above it
+foo = 1
+display(foo)
 endif
 ```
 
 ```text
-job:1: error: This endif closes no open block. Remove it or add the block it should close. [stray-closer]
+job:4: error: This endif closes no open block. Remove it or add the block it should close. [stray-closer]
 ```
 
-The same check covers an `else` with no open `if`, a second `else` for one `if`, an `endSelect` or `until` with no open block of their own kind, and a `case` or `caseElse` with no open `selectCase`.
+These lines draw the error too:
 
-A closing or branch word followed by a lone `=` is a closer only while a block of its own kind is open. Otherwise the line is an ordinary assignment, and this check stays silent on it:
-
-```pcm
-until = 3
-if ready then
-    case = 1
-endif
-```
-
-Neither line is a stray closer: no `repeat` is open at line 1 and no `selectCase` at line 3, so the linter reads both as assignments to parameters named `until` and `case`. CALYPSO read such lines the same way at the top level of a script: with no block open, `until = 3` stored `3`, and `case = 1`, `next = 1`, `else = 1`, `endif = 1`, `then = 1`, `caseElse = 1` and `endSelect = 1` each stored `1`, with no dialog (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). A closing word assigned inside a block of another kind, such as `case = 1` inside an `if`, was not part of that run. The [keyword-used-as-a-name](#keyword-used-as-a-name-warning) warning flags such names behind `-x`. A bare stray closer, or one carrying a condition or a match list (`endif`, `until x > 3`, `case 1`), is still reported here.
-
-An `until` with no open `repeat` closes no open block whether it is bare or carries a condition, and the bare shape is also the [malformed-header check](#malformed-block-header-error)'s fourth form — so that one line draws both findings:
-
-```pcm
-until
-```
-
+<!-- docscheck-not-a-script: single lines from different blocks -->
 ```text
-job:1: error: The until statement is missing its condition. [malformed-block-header]
-job:1: error: This until closes no open block. Remove it or add the block it should close. [stray-closer]
+else             no if above it, or the if already has an else
+case 1           no selectCase above it
+caseElse         no selectCase above it
+endSelect        no selectCase above it
+until foo > 3    no repeat above it
 ```
 
-An `until` that pairs with its own `repeat` — even bare — draws the missing-condition error alone, and an `until` closing a block of another kind is named as the wrong-kind closer. A `next` with no open `for` has [its own check](#next-with-no-open-for-error).
+- If you can see the `if`, look at its capitals. An `If` or `IF` doesn't count, and you also get [missing block terminator](/docs/lint.md#missing-block-terminator-error).
+- A `next` without its `for` draws [its own error](/docs/lint.md#next-with-no-open-for-error).
+- An `until` with no condition and no `repeat` also draws [malformed block header](/docs/lint.md#malformed-block-header-error).
 
-**Documented:** each block is opened and closed by its own keywords ("PCM functions: Conditions/Loops", pp. 1-125–1-129). That CALYPSO reports a crossed closer is unverified (not verified on an installed 2021 build); the message names the block the closer consumed, which the linter's own parse determines.
+#### A parameter with the name of a closing word
 
-Default because the parsed nesting decides it: the tree records which closer consumed which block.
+`until = 3` or `case = 1` draws no error where no block of that kind is open, because it can only set a parameter there. Inside its own block, `pcm-lint` reads the same line as part of the block. Use another name. With `--extra-warnings`, `pcm-lint` [reports such names](/docs/lint.md#keyword-used-as-a-name-warning).
+
+#### What CALYPSO does
+
+**Observed in CALYPSO:** Outside any block, these words worked as names. `until = 3` stored 3, and `case = 1`, `caseElse = 1`, `else = 1`, `endif = 1`, `endSelect = 1`, `next = 1` and `then = 1` each stored 1, with no warning ([record](/docs/evidence/lint.md#block-words-as-parameter-names)).
+
+**Not verified:**
+
+- What CALYPSO does with a closing word that has no block, or closes another kind of block.
+- `case = 1` and the others may not work as names inside a block of another kind, such as an `if`.
 
 ### `elseif` line (error)
 
 Check name: `elseif-line`
 
-A line that leads with `elseif`:
+PCM has no `elseif`. To test a second condition, put a whole `if` with its own `endif` below `else`.
 
 ```pcm
-if ready then
-    pack = true
-elseif count > 1 then
-    pack = false
+// Wrong
+foo = 2
+if foo == 1 then
+    display("one")
+elseif foo == 2 then
+    display("two")
 endif
 ```
 
 ```text
-job:3: error: PCM has no elseif; nest an if inside else to test another condition in the alternative branch. [elseif-line]
+job:5: error: PCM has no elseif; nest an if inside else to test another condition in the alternative branch. [elseif-line]
 ```
 
-**Documented:** to test another condition in the alternative branch, nest a separate `if` inside `else` (`if_else_endif`, pp. 1-126–1-127); `elseif` is not a documented form.
+```pcm
+// Right
+foo = 2
+if foo == 1 then
+    display("one")
+else
+    if foo == 2 then
+        display("two")  // two
+    endif
+endif
+```
 
-Default because the shape cannot be what the author meant under the documented control flow.
+**Documented:** The manual gives an `if` one optional `else`, and its example tests a second condition with an `if` inside `else` (2021 manual, pp. 1-126–1-127). It never mentions `elseif`.
+
+- If you compare one value with several others, [`selectCase`](/docs/reference/control-flow.md) is shorter.
+- `else if` on one line draws [text after a block word](/docs/lint.md#text-after-a-block-word-error) instead.
+- **Not verified:** What CALYPSO does with an `elseif` line.
 
 ### Miscased `if` word (warning)
 
 Check name: `miscased-if-word`
 
-A word of the `if` block written in another case: an `EndIf` or `ENDIF`, an `Else` or `ELSE`, or a `Then` or `THEN` in an `if` header. The linter reads `if`, `then`, `else` and `endif` only in exact lower case, so each spelling misses what its author meant:
+`then`, `else` or `endif` has a capital letter in it. `pcm-lint` reads these words only in lowercase, so the line doesn't do what you meant. Write it in lowercase.
 
 ```pcm
-if ready Then
-    total = 1
-ELSE
-    total = 2
+// Wrong
+foo = 1
+if foo == 1 Then
+    display("one")
+Else
+    display("other")
 EndIf
-endif
 ```
 
 ```text
-job:1: warning: This Then is not read as then: if, then, else and endif are recognized only in lower case, so the condition runs on to the end of the line. Write then. [miscased-if-word]
-job:3: warning: This ELSE is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else. [miscased-if-word]
-job:5: warning: This EndIf is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif. [miscased-if-word]
+job:3: error: Missing endif for this if block. [unclosed-block]
+job:3: warning: This Then is not read as then: if, then, else and endif are recognized only in lower case, so the condition runs on to the end of the line. Write then. [miscased-if-word]
+job:5: warning: This Else is not read as else: if, then, else and endif are recognized only in lower case, so it starts no else branch. Write else. [miscased-if-word]
+job:7: warning: This EndIf is not read as endif: if, then, else and endif are recognized only in lower case, so it closes no block. Write endif. [miscased-if-word]
 ```
 
-The `ELSE` line starts no branch, so `total = 2` stays in the first branch. The `EndIf` closes nothing, so the `endif` on line 6 closes the `if`. A miscased `then` is reported only when it is a whole word outside quoted text: `if a == "THEN"` and `if Thenceforth` are silent.
+```pcm
+// Right
+foo = 1
+if foo == 1 then
+    display("one")  // one
+else
+    display("other")
+endif
+```
 
-**Linter-only:** the parser reads the four words only in exact lower case and every other block word in any casing ([Statement forms](grammar.md#statement-forms)), and that is checkable in this repository. The manual describes PCM syntax as case-sensitive ("PCM syntax", p. 1-60) but states no rule for these spellings, so the check ships as a warning.
+The error about line 3 comes from [missing block terminator](/docs/lint.md#missing-block-terminator-error), because `EndIf` closes nothing. You get that error, and not this warning, for an `If` or `IF`.
 
-A run showed what three of the spellings do (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). An `ELSE` between `if 1 == 1 then` and `endif` started no branch: the line under it ran as part of the true branch, and the `ELSE` line warned that a parameter named `ELSE` is not defined. An `IF true THEN` block closed by `ENDIF` stopped the run when the block was reached, with the dialog `The if condition cannot be calculated without the 'endif' expression.`, after the lines before the block had run. And `if 1 == 1 Then` ran its body after one warning that a parameter with an empty name is not defined, so a miscased `then` does not by itself make the condition false. What CALYPSO does with a `Then` after a false condition, or with an `EndIf` closing a lower-case `if`, is unverified (not verified on an installed 2021 build).
+**Observed in CALYPSO:** The manual says that PCM is case-sensitive (2021 manual, p. 1-60). What happened depends on the word.
 
-A miscased `else` or `endif` line is a command line to the parser, so it draws this warning alone: `ENDIF extra` and `Else total = 0` are not also judged as expressions or assignments. A miscased `if` opener draws the [missing-terminator](#missing-block-terminator-error) error instead, because it never pairs. A miscased word followed by a lone `=`, such as `ENDIF = 1`, is an assignment to a name and stays silent here. The `-x` [keyword-prefix](#keyword-prefix-name-warning) warning names the overlap.
+- `ELSE` started no branch. In an `if` with a true condition, the lines below `ELSE` ran too, after the warning `Parameter: ELSE is not defined.` ([record](/docs/evidence/lint.md#else-in-capitals)).
+- `if 1 == 1 Then` ran its lines, after a warning that a parameter with no name is not defined ([record](/docs/evidence/lint.md#then-with-a-capital)).
+- An `IF` block closed by `ENDIF` stopped the run ([record](/docs/evidence/lint.md#an-if-block-in-capitals)).
 
-Default because the written spelling decides it, and the lower-case words stay silent.
+**Not verified:**
+
+- `Then` may give another result when the condition is false.
+- `EndIf` may not close an `if` in lowercase.
 
 ### `goto` without one destination (warning)
 
 Check name: `malformed-goto`
 
-A `goto` line that carries no destination, or more than one token after the keyword:
+`goto` needs one label or number after it. Yours has nothing after it, or more than one word. Write the name of the label, without its colon.
 
 ```pcm
-goto
+// Wrong: goto where?
+foo = 0
+bar:
+foo = foo + 1
+if foo < 3 then
+    goto
+endif
+display(foo)
 ```
 
 ```text
-job:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]
+job:6: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]
 ```
 
-**Linter-only:** the manual does not describe `goto`; the [control-flow reference](reference/control-flow.md#jump-with-goto) describes the forms, and the defect claim cannot yet be stated against the manual, so the check ships as a warning.
+```pcm
+// Right
+foo = 0
+bar:
+foo = foo + 1
+if foo < 3 then
+    goto bar
+endif
+display(foo)  // 3
+```
 
-The destination is label text, never an expression: any one token with no blank in it, punctuation included. A `goto` with more than one such token draws this warning alone. A one-token destination such as `goto list(1` or `goto list["x"]` is never read for grouping, index, or call-name findings; when no label spells it, it draws [`goto` with no label](#goto-with-no-label-error) instead.
+**Linter-only:** `pcm-lint` takes everything up to the next blank as the label, and reports whatever comes after it. The manual doesn't describe `goto`. [Control flow](/docs/reference/control-flow.md) shows how to use it.
 
-Default-on because the shape is unambiguous; the warning kind follows the missing manual rule, not the certainty of the shape.
+- `goto foo bar` and `goto = 1` draw the warning too.
+- One word that isn't a label in the script draws [`goto` with no label](/docs/lint.md#goto-with-no-label-error) instead.
+- **Not verified:** What CALYPSO does with a `goto` like these.
 
 ### `goto` with no label (error)
 
 Check name: `unknown-label`
 
-A `goto` names a destination that no label in the script spells exactly. Matching includes case and leading zeros, so `goto Done` does not find `done:`, and `goto 020` does not find `20`:
+No label in the script has the name after `goto`. Often one letter is different: the name must be the same in both places, with the same capitals.
 
 ```pcm
-state = "Ready"
-goto packdone
-state = "Waiting"
-packDone:
-message(state)
+// Wrong: Bar and bar
+foo = 0
+bar:
+foo = foo + 1
+if foo < 3 then
+    goto Bar
+endif
+display(foo)
 ```
 
 ```text
-job:2: error: This goto names packdone, but the label at line 4 is packDone, and a jump matches label text exactly, case included. Write goto packDone, or rename the label. [unknown-label]
+job:6: error: This goto names Bar, but the label at line 3 is bar, and a jump matches label text exactly, case included. Write goto bar, or rename the label. [unknown-label]
 ```
 
-Labels take the reference's two forms (see the [grammar](grammar.md#goto-and-labels)), so `goto 5KM` finds the label `5KM` and `goto i=5` finds `i=5:`. When no label differs only in case, the message says that no label has the text: `This goto names done, but no label in the script has that text. Add the label at the top level, or correct the destination.`
+```pcm
+// Right
+foo = 0
+bar:
+foo = foo + 1
+if foo < 3 then
+    goto bar
+endif
+display(foo)  // 3
+```
 
-**Linter-only:** the [control-flow reference](reference/control-flow.md#jump-with-goto) defines a jump's target as a label with exactly the destination's text, so a destination that no label spells is outside that form. The finding rests on the text alone and makes no claim about the run. What CALYPSO does with such a jump is unverified (not verified on an installed 2021 build).
+If no label differs only in its capitals, the message ends with `no label in the script has that text. Add the label at the top level, or correct the destination.` "Top level" means outside every block.
 
-Labels are searched at every depth: a destination whose label exists only inside a block draws the [label-in-a-block](#goto-to-a-label-in-a-block-warning) warning instead. A `goto` with no destination or more than one draws only [`goto` without one destination](#goto-without-one-destination-warning).
+**Linter-only:** `pcm-lint` compares the two names letter by letter. It reads two kinds of label: one word with a colon at the end, such as `bar:`, and one word that starts with a digit, such as `200`.
 
-Default because the written destination and labels decide it.
+These lines draw the error too:
+
+<!-- docscheck-not-a-script: single goto lines, with the label beside each -->
+```text
+goto bar:     the label is bar: and its name is bar
+goto "bar"    the label is bar:
+goto 020      the label is 20
+```
+
+- If the label is there but stands inside a block, you may get [`goto` to a label in a block](/docs/lint.md#goto-to-a-label-in-a-block-warning) instead.
+- **Not verified:** What CALYPSO does when there is no such label.
 
 ### Label that looks like an assignment (error)
 
 Check name: `assignment-shaped-label`
 
-A jump label whose text holds an `=`. The line reads like an assignment, but it is a label, so it runs nothing and stores nothing. Both label forms count: one word before a final colon, as in `i=5:`, which is the label `i=5`, and one token with no blank in it that starts with a digit, as in `5KM=K*10`, which is one label kept whole:
+The line looks as if it gives a parameter a value, but it is a label for `goto`. It stores nothing. There are two ways to write one by accident:
+
+- The line is one word and ends with a colon. Remove the colon.
+- The line starts with a digit and has no blanks. Use a name that starts with a letter.
 
 ```pcm
-i=5:
-5KM=K*10
-goto j=2
-j=2:
+// Wrong
+foo=5:
+2foo=foo*10
 ```
 
 ```text
-job:1: error: This line is the jump label i=5, so it assigns nothing. To assign, drop the colon. [assignment-shaped-label]
-job:2: error: This line is the jump label 5KM=K*10, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]
+job:2: error: This line is the jump label foo=5, so it assigns nothing. To assign, drop the colon. [assignment-shaped-label]
+job:3: error: This line is the jump label 2foo=foo*10, so it assigns nothing: a parameter name cannot start with a digit. To assign, use a target name that starts with a letter. [assignment-shaped-label]
 ```
 
-A `goto` anywhere in the script that spells the label exactly, as `goto j=2` does on line 3, shows the label is meant, and the check yields. A `goto` that differs in case does not: it draws [`goto` with no label](#goto-with-no-label-error), and the label still draws this error. Labels with other punctuation, such as `a[1]:` or `x.y:`, stay silent (see the [grammar](grammar.md#goto-and-labels)). A digit-led line with a blank in it, such as `5 KM = K * 10`, is an assignment, and takes the [invalid assignment target](#invalid-assignment-target-error) error instead.
+```pcm
+// Right
+foo = 5
+bar = foo * 10
+display(bar)  // 50
+```
 
-**Observed in CALYPSO:** `u2i=5:` ran without a dialog and left no parameter `u2i` defined, and `5KM=addToFile(…)` wrote nothing, while `5 KM=addToFile(…)` ran its value and warned (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+**Observed in CALYPSO:** Neither kind of line stored or ran anything, and no warning appeared.
 
-Default because the line cannot store what it spells however the script runs, and the fix is one character or one name.
+- After `u2i=5:`, there was no parameter `u2i` ([record](/docs/evidence/lint.md#a-label-with-an-equals-sign-in-it)).
+- `5KM=addToFile(…)` wrote nothing. With a blank, `5 KM=addToFile(…)` did write to the file, but CALYPSO warned about the name ([record](/docs/evidence/lint.md#a-line-that-starts-with-a-digit)).
+
+You get other findings for lines that are close to these:
+
+- With a blank in the name, as in `5 KM = 10`: [two-name assignment target](/docs/lint.md#two-name-assignment-target-error).
+- With blanks and a colon, as in `foo = 5:`: [malformed value expression](/docs/lint.md#malformed-value-expression-error).
+- If a `goto` in the script names exactly this label, such as `goto foo=5`, you get no error.
 
 ### `goto` to a label in a block (warning)
 
 Check name: `goto-into-block`
 
-A `goto` names a label that exists, but every label with that text sits inside a block the jump cannot reach:
+The label is inside a block, such as an `if` or a loop, and the `goto` can't get there. Move the label out of all blocks, or put the `goto` above it in the same block.
 
 ```pcm
-goto retry
-for i = 1 to 3
-    retry:
-    x = i
-next i
+// Wrong: the label is inside the if
+foo = 1
+goto bar
+if foo == 1 then
+    foo = 2
+    bar:
+    display(foo)
+endif
 ```
 
 ```text
-job:1: warning: The label retry at line 3 is inside the for at line 2, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block. [goto-into-block]
+job:3: warning: The label bar at line 6 is inside the if at line 4, so this goto cannot reach it: a jump finds a label after it in its own block or an enclosing one, or at the top level. Move the label to the top level, or put the jump before it in the same block. [goto-into-block]
 ```
 
-A pending jump skips statements until a label with its text, and it does not enter a block it skips. It finds the first such label after it in its own block or in a block that encloses it, then on a later pass an earlier label in the loop body it runs in, and otherwise the first top-level label, by starting the script again. A label in the other branch of the jump's `if`, in another `case` branch, or in a sibling block cannot catch it. The message names the first label with the destination's text, and the outermost block holding it that the `goto` is not inside.
+```pcm
+// Right
+foo = 1
+if foo == 1 then
+    goto bar
+    foo = 2
+    bar:
+    display(foo)  // 1
+endif
+```
 
-**Linter-only:** the linter's jump model follows the [control-flow reference](reference/control-flow.md#jump-with-goto). A run confirmed one part of it: a `goto` inside an `if` body landed on the label after it in that same body, not on a label with the same text after the `endif` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). That a pending jump does not enter a block to look for a label is stated there as unverified. The manual does not describe jumps, so the check ships as a warning (not verified on an installed 2021 build).
+`pcm-lint` expects a `goto` to find these labels:
 
-A forward jump to a label later in the same branch, and a jump back to a label earlier in the same loop body, are silent. When a block holding the label never reaches its closer, the [missing-terminator error](#missing-block-terminator-error) reports that block and this warning stays silent, because the nesting is not the one the author wrote.
+- one that comes after it, in the same block or in a block around it
+- one that comes before it in the same loop and stands directly in the loop, but only on [the next pass](/docs/lint.md#goto-back-inside-a-loop-body-warning)
+- one outside every block, before or after it
 
-Default because the written nesting decides it.
+A label in the `else` part of the same `if`, in another `case` or in another block draws the warning. So does a label further up in the same `if`.
+
+**Observed in CALYPSO:** A `goto` inside an `if` landed on the label after it in the same `if`. It did not use the label with the same name after `endif` ([record](/docs/evidence/lint.md#a-goto-inside-an-if)).
+
+**Not verified:** CALYPSO may never look inside a block that it skips. The manual doesn't describe `goto`.
 
 ### `goto` misread by a repeated label (warning)
 
 Check name: `goto-repeated-label`
 
-A `goto` jumps back to a label written more than once at the top level, and the copy it lands on is not the nearest one:
+The script has the same label twice, and this `goto` jumps back. `pcm-lint` expects it to land on the first of them, not on the nearer one. Give each label its own name.
 
 ```pcm
-count = 0
-loop:
-count = count + 1
-if count > 2 then
-    goto finish
+// Wrong: bar stands there twice
+foo = 0
+bar:
+foo = foo + 1
+bar:
+if foo < 3 then
+    goto bar
 endif
-loop:
-goto loop
-finish:
+display(foo)
 ```
 
 ```text
-job:8: warning: This goto lands on the label loop at line 2, not the nearer one at line 7: a jump back finds the first label with that text. Give the two labels different names. [goto-repeated-label]
+job:7: warning: This goto lands on the label bar at line 3, not the nearer one at line 5: a jump back finds the first label with that text. Give the two labels different names. [goto-repeated-label]
 ```
 
-A jump with no matching label after it starts the script again and stops at the first label with its text, so a copy written between that label and the `goto` is passed over. The message names the copy nearest the `goto`.
+```pcm
+// Right
+foo = 0
+bar:
+foo = foo + 1
+baz:
+if foo < 3 then
+    goto bar
+endif
+display(foo)  // 3
+```
 
-**Linter-only:** the restart from the top is the [control-flow reference](reference/control-flow.md#jump-with-goto)'s account of a jump to an earlier label. A run confirmed the restart: a jump back to a top-level label ran the lines from that label again, and the lines before the label did not run again (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). That the jump stops at the first of two copies is unverified (not verified on an installed 2021 build), and the manual does not describe jumps, so the check ships as a warning.
+**Observed in CALYPSO:** A `goto` back to a label outside any block ran the lines from the label again. The lines above the label did not run again ([record](/docs/evidence/lint.md#a-goto-back-to-an-earlier-label)). That script had the label only once.
 
-A repeated label that only forward jumps use is silent: each forward jump finds the next copy. A nearer copy inside a block is not counted, because a jump from outside the block does not reach it.
-
-Default because the order of the written labels decides it.
+- The same label twice draws no warning if every `goto` to it jumps forward. `pcm-lint` expects each one to land on the next label with that name.
+- **Not verified:** With two labels of the same name, CALYPSO may land on the first.
 
 ### Backward `goto` with no way out (warning)
 
 Check name: `goto-back-without-exit`
 
-A top-level `goto` jumps back to an earlier top-level label, and no other `goto` sits anywhere between the label and the jump:
+This `goto` jumps back every time, and nothing between the label and the `goto` can leave these lines. The script may never end. Put the `goto` inside an `if`, so that it jumps back only as long as you need it.
 
 ```pcm
-n = 0
-ready:
-n = n + 1
-message(n)
-goto ready
+// Wrong: jumps back every time
+foo = 0
+bar:
+foo = foo + 1
+display(foo)
+goto bar
 ```
 
 ```text
-job:5: warning: This goto jumps back to the label ready at line 2 with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump. [goto-back-without-exit]
+job:6: warning: This goto jumps back to the label bar at line 3 with no other goto between them, so nothing can leave the lines between them. Add a conditional goto between them that leaves the loop, or remove the jump. [goto-back-without-exit]
 ```
 
-The usual loop written with jumps has a conditional `goto` between the label and the jump back, such as `if n > 3 then` / `goto done` / `endif`. Any `goto` with a destination, at any depth between the two lines, counts as a way out, because conditions are not evaluated.
+```pcm
+// Right
+foo = 0
+bar:
+foo = foo + 1
+display(foo)  // 1, then 2, then 3
+if foo < 3 then
+    goto bar
+endif
+```
 
-**Linter-only:** the [control-flow reference](reference/control-flow.md#jump-with-goto) says that a jump to an earlier label starts a new pass and skips statements until that label. A run confirmed that with a way out: a conditional `goto` back to a top-level label ran the lines from the label three times, while the lines before it ran once (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). A run that never ends is no safe check on an installed build, so that the loop without a way out never ends is unverified (not verified on an installed 2021 build), and the check ships as a warning.
+A second `goto` between the two lines, to a label below them, is a way out too. A [`for` or `repeat` loop](/docs/reference/control-flow.md) does the same job and is easier to read.
 
-A backward `goto` inside an `if`, a loop body, or a `case` branch is silent, and so is one that no path reaches. A call that runs a function the script defines with `defineFunctionStart` is the one way out the check cannot see, if that function's body holds a jump.
+**Observed in CALYPSO:** With the `goto` inside an `if`, as in the right script, the lines ran three times and the script went on ([record](/docs/evidence/lint.md#a-goto-back-to-an-earlier-label)).
 
-Default because the written lines between the label and the jump decide it.
+- `pcm-lint` doesn't work out conditions. An `if` whose condition is always true hides the problem from it.
+- **Not verified:** Without a way out, the script may repeat these lines without end. **Ctrl+Y** stops a running script (known from use).
 
 ### `goto` out of a `repeat` body (warning)
 
 Check name: `goto-out-of-repeat`
 
-A `goto` inside a `repeat` body names a label that no line of that body can catch:
+This `goto` jumps from inside a `repeat` loop to a label outside it. The jump may not end the loop: `until` can still be tested after each pass, and the lines that would make its condition true are skipped. Put the reason to stop into the `until` line.
 
 ```pcm
-n = 0
+// Wrong: leaves the loop with goto
+foo = 0
 repeat
-    n = n + 1
-    goto out
-until n > 3
-out:
+    foo = foo + 1
+    if foo == 2 then
+        goto bar
+    endif
+until foo > 3
+bar:
+display(foo)
 ```
 
 ```text
-job:4: warning: This goto leaves the repeat at line 2: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition. [goto-out-of-repeat]
+job:6: warning: This goto leaves the repeat at line 3: every later pass skips the body, but the until condition is still tested after each pass, so the loop never ends unless that condition is already true. Put the label after the goto inside the repeat body, or end the loop with its until condition. [goto-out-of-repeat]
 ```
 
-A pending jump skips the rest of the body, but the `until` condition is still tested at the end of the pass. If the condition is false, the next pass starts with the jump still pending, so the whole body is skipped again and nothing it would change can change. Whether the condition is already true at that test is decided at run time, so the warning names the risk, not a certain hang. The message names the innermost `repeat` the jump leaves.
+```pcm
+// Right
+foo = 0
+repeat
+    foo = foo + 1
+until (foo == 2) or (foo > 3)
+display(foo)  // 2
+```
 
-**Linter-only:** the manual says that a `repeat` loop tests its condition after the definition runs and ends when the condition is fulfilled ("PCM functions: Conditions/Loops," `repeat_until`, p. 1-127). That the test still runs while a jump skips the body is not verified on an installed 2021 build. A run that never ends is no safe check, so the check ships as a warning.
+If you only want to skip the rest of one pass, keep the `goto` and put the label inside the loop, right above `until`.
 
-A label later in the same body, or inside a block of the body after the `goto`, catches the jump and is silent. A label earlier in the same body keeps the jump inside the loop, so this check is silent and [`goto` back inside a loop body](#goto-back-inside-a-loop-body-warning) speaks instead. A jump out of a `for` body is silent, and so is a `goto` that no path reaches. A `goto` whose destination no label spells draws [`goto` with no label](#goto-with-no-label-error) alone.
+**Documented:** The condition after `until` is tested after each pass, and the loop goes on until it is true (2021 manual, p. 1-127). The manual doesn't describe `goto`.
 
-Default because the written nesting of the jump and its labels decides it.
+- A `goto` out of a `for` loop draws no warning. In CALYPSO, a jump on the first pass of `for v087 = 1 to 3` still left `v087` at 3 after the loop ([record](/docs/evidence/lint.md#a-goto-out-of-a-for)).
+- **Not verified:** After such a `goto`, CALYPSO may skip the lines in every later pass and still test `until`. If the condition is false at that moment, the loop never ends. **Ctrl+Y** stops a running script (known from use).
 
 ### `goto` back inside a loop body (warning)
 
 Check name: `goto-back-in-loop-body`
 
-A `goto` inside a `for` or `repeat` body names a label that sits earlier in a loop body around it, and no label later in the same pass catches it:
+Inside a `for` or `repeat` loop, this `goto` names a label further up in the same loop. It doesn't repeat the lines in this pass: the rest of the pass is skipped, and the script goes on from the label in the next pass. To repeat lines within one pass, put a `repeat` loop around them.
 
 ```pcm
-n = 0
-for i = 1 to 3
-again:
-    n = n + 1
-    if n < 2 then
-        goto again
+// Wrong: meant to run foo = foo + 1 again in the first pass
+foo = 0
+for bar = 1 to 3
+    baz:
+    foo = foo + 1
+    if foo == 1 then
+        goto baz
     endif
-next i
+next bar
+display(foo)
 ```
 
 ```text
-job:6: warning: This goto lands on the label again at line 3 only on the next pass of the for at line 2: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass. [goto-back-in-loop-body]
+job:7: warning: This goto lands on the label baz at line 4 only on the next pass of the for at line 3: the rest of this pass is skipped, and the index steps before the label runs. On the last pass the jump leaves the loop, and no label outside the loop can catch it, so the script starts again with the jump still pending, skips every line, and may never end. To stay in this pass, put the label after the goto, and add a label after the loop to catch the last pass. [goto-back-in-loop-body]
 ```
-
-A pending jump only looks forward through the running lines, so it never goes back within the pass. The rest of the body is skipped, the loop advances (a `for` steps its index; a `repeat` tests its `until` condition), and the next pass starts at the label. That happens on every pass that runs the jump. On the last pass no pass is left, so the jump leaves the loop still pending. The message names the loop whose body holds the label, and adds the last-pass sentences only when no label outside that loop body can catch the jump. A label with the same text at the top level, before or after the loop, counts as a catch:
 
 ```pcm
-for i = 1 to 3
-again:
-    goto again
-next i
-again:
+// Right
+foo = 0
+for bar = 1 to 3
+    repeat
+        foo = foo + 1
+    until foo >= 2
+next bar
+display(foo)  // 4
 ```
 
-```text
-job:3: warning: This goto lands on the label again at line 2 only on the next pass of the for at line 1: the rest of this pass is skipped, and the index steps before the label runs. To stay in this pass, put the label after the goto. [goto-back-in-loop-body]
-```
+The second half of the message is about the last pass, when no next pass is left. The jump then leaves the loop and looks for the label elsewhere. If a label with the same name stands outside every block, that part of the message is missing.
 
-**Linter-only:** the manual describes `for` and `repeat` loops ("PCM functions: Conditions/Loops," `for_next` and `repeat_until`, pp. 1-125–1-127) but not jumps, and the [control-flow reference](reference/control-flow.md#jump-with-goto) says that a pending jump skips statements until a label with its text. A run showed both (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). In `for i = 1 to 3`, a jump back to a label at the top of the body, taken once on the first pass, left the body running three times in all, not four: the jump resumed on the next pass. In `for i = 1 to 2`, the same jump taken on the last pass left the loop and landed on a top-level label after it, skipping the line between the loop and that label. That the last pass's jump never ends when no label catches it is unverified (not verified on an installed 2021 build). Whether the jump runs on the last pass is decided at run time, and a run that never ends is no safe check, so the check ships as a warning.
+**Observed in CALYPSO:** Two `for` loops, each with a label at the top and one jump back to it.
 
-A label later in the same body, or in a block of the body after the `goto`, catches the jump in the same pass and is silent. So is a jump back to a top-level label only, a `goto` that no path reaches, and a `goto` inside a `repeat` that leaves that `repeat` for an earlier label in a loop around it, which [`goto` out of a `repeat` body](#goto-out-of-a-repeat-body-warning) reports alone.
+- With the jump on the first of 3 passes, the lines ran 3 times in all, not 4 ([record](/docs/evidence/lint.md#a-goto-back-inside-a-for)).
+- With the jump on the last pass, the script left the loop and went on at a label with the same name below it. The line between was skipped ([record](/docs/evidence/lint.md#a-goto-back-on-the-last-pass)).
 
-Default because the written nesting of the jump and its labels decides it.
+**Not verified:**
+
+- If there is no such label outside the loop, the script may never end. **Ctrl+Y** stops a running script (known from use).
+- A `repeat` loop may do the same as the two `for` loops.
+
+If the loop has a label with that name below the `goto` too, the jump lands there and you get no warning.
 
 ### Unclosed function definition (error)
 
 Check name: `unclosed-function`
 
-A `defineFunctionStart` line opens a function definition that no later `defineFunctionEnd` line closes:
+A function of your own starts with `defineFunctionStart` and ends with `defineFunctionEnd` (2021 manual, pp. 1-85–1-87). The end is missing. Add `defineFunctionEnd` with the return value, on its own line after the last line of the function.
 
 ```pcm
-defineFunctionStart("SUM")
-C = A + B
+// Wrong: no defineFunctionEnd
+defineFunctionStart("double")
+foo = bar * 2
+bar = 4
+display(executeFunctionNamed("double"))
 ```
 
 ```text
-job:1: error: Missing defineFunctionEnd for this function definition; close it with defineFunctionEnd(value) on a line after the function body. [unclosed-function]
+job:2: error: Missing defineFunctionEnd for this function definition; close it with defineFunctionEnd(value) on a line after the function body. [unclosed-function]
 ```
 
-**Documented:** a script defines its own function between `defineFunctionStart(FunctionName)` and `defineFunctionEnd(ReturnValue)` ("PCM functions: Measurement-specific and measurement plan-specific functions," pp. 1-85–1-87), so a definition with no end does not have the documented form. A run showed that CALYPSO collects them, and for longer than the script: after an unclosed `defineFunctionStart("F37")`, the assignment and file write that followed it never ran, and no dialog appeared. The first line of the next script computed in the same plan was collected too, until that script's `defineFunctionEnd` line closed the definition (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+```pcm
+// Right
+defineFunctionStart("double")
+foo = bar * 2
+defineFunctionEnd(foo)
+bar = 4
+display(executeFunctionNamed("double"))  // 8
+```
 
-The linter reads an opener as a command line whose value calls `defineFunctionStart`, spelled exactly so, and pairs it with the first later command line whose value calls `defineFunctionEnd` on the opener's own statement level or a level that encloses it. A definition opened inside an `if` and ended after its `endif` is paired. While a definition is open, a second `defineFunctionStart` belongs to its body and is not reported on its own. A `defineFunctionEnd` with no open definition is silent, and so is quoted text that spells either name.
+**Observed in CALYPSO:** The lines after `defineFunctionStart` did not run, and no warning appeared. CALYPSO took them as part of the function ([record](/docs/evidence/lint.md#a-function-with-no-end)).
 
-Default because the written lines decide the pairing.
+- This went on in the next script in the same measurement plan. The lines above its `defineFunctionEnd` did not run either. That `defineFunctionEnd` closed the function, and the line after it ran.
+- A `defineFunctionEnd` without parentheses, with other capitals or behind `//` doesn't count for `pcm-lint`.
+- If the end is there but inside an `if` or a loop, you get [the next error](/docs/lint.md#function-end-inside-a-block-error) instead.
+- If a second function starts before the first one ends, `pcm-lint` takes the next `defineFunctionEnd` as the end of the first. You get no error for the second.
 
 ### Function end inside a block (error)
 
 Check name: `function-end-in-block`
 
-A function definition's only later `defineFunctionEnd` sits inside a block the definition's body holds, such as an `if` or its `else` branch, a loop, or a case branch, instead of on the definition's own level:
+The only `defineFunctionEnd` after this `defineFunctionStart` is inside an `if`, a loop or a `case`. The end must stand outside all blocks of the function. Move it below the last line of that block.
 
 ```pcm
-defineFunctionStart("HALF")
-if A > 0 then
-    E = A / 2
-    defineFunctionEnd(E)
+// Wrong: the end is inside the if
+defineFunctionStart("half")
+foo = 0
+if bar > 0 then
+    foo = bar / 2
+    defineFunctionEnd(foo)
 endif
 ```
 
 ```text
-job:1: error: The defineFunctionEnd at line 4 is inside the if at line 2, so it never closes the function definition opened here, and the lines after it are collected into the function instead of running. Write defineFunctionEnd(value) on the definition's own level instead. [function-end-in-block]
+job:2: error: The defineFunctionEnd at line 6 is inside the if at line 4, so it never closes the function definition opened here, and the lines after it are collected into the function instead of running. Write defineFunctionEnd(value) on the definition's own level instead. [function-end-in-block]
 ```
 
-**Observed in CALYPSO:** a `defineFunctionEnd` inside a block never closed the definition, and every later line was collected instead of run (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). After `defineFunctionStart("F26b")` and an `if 1 == 1 then` block holding `defineFunctionEnd(0)`, the assignment and file write after the `endif` never ran, with no dialog, and the first line of the next script computed in the same plan was collected too, so the definition stayed open after the run. The same definition with its end after the `endif` closed, and the lines after it ran. The manual's example writes the end after the body on the definition's own level (pp. 1-85–1-87) but states no rule for an end inside a block. That is why the message states what the run showed: no line after the opener runs, the same outcome as an [unclosed definition](#unclosed-function-definition-error).
+```pcm
+// Right
+defineFunctionStart("half")
+foo = 0
+if bar > 0 then
+    foo = bar / 2
+endif
+defineFunctionEnd(foo)
+bar = 4
+display(executeFunctionNamed("half"))  // 2
+```
 
-The message names the first such end and the outermost block holding it that the opener does not share: an opener in an `if` whose end sits in the `else` branch draws "the else branch of the if", and an end in another case branch names that `case`. An end on the definition's own level after a nested one pairs the definition, and nothing is reported. When the block holding the end never reaches its own closer, the [missing-terminator error](#missing-block-terminator-error) reports that block as well.
+If the return value depends on a condition, set a parameter inside the `if` and return that parameter at the end.
 
-Default because the written nesting decides it.
+**Observed in CALYPSO:** With `defineFunctionEnd(0)` inside an `if`, the lines after `endif` did not run, and no warning appeared ([record](/docs/evidence/lint.md#a-function-end-inside-an-if)). With the end after `endif`, they ran ([record](/docs/evidence/lint.md#a-function-end-after-an-if)).
+
+- The function also stayed open for the next script in the same measurement plan, as with [a missing end](/docs/lint.md#unclosed-function-definition-error).
+- **Not verified:** An end inside a loop or a `case` may do the same as one inside an `if`.
 
 ## Assignments and names
 
