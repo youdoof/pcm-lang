@@ -87,7 +87,11 @@ const readMore = (name) => {
 test("Read more comes last, and leads to the sections of the Reference that use the function", () => {
   assert.deepEqual([...mainOf("val").querySelectorAll("h2")].map(textOf), ["Behavior", "Read more"]);
   assert.deepEqual(readMore("val"), [["Core syntax: Calculate", "/pcm-lang/reference/core-syntax/#calculate"]]);
-  assert.deepEqual(readMore("qm")[1], ["Attributes: Strings", "/pcm-lang/reference/attributes/#strings"]);
+  // The second one calls it inside another call: text(qm() == chr(34)).
+  assert.deepEqual(readMore("qm").slice(1), [
+    ["Core syntax: Calling functions", "/pcm-lang/reference/core-syntax/#calling-functions"],
+    ["Attributes: Strings", "/pcm-lang/reference/attributes/#strings"],
+  ]);
   assert.deepEqual(readMore("readpcmfile")[1], [
     "Where code goes and when it runs: A file name without a path",
     "/pcm-lang/reference/where-code-goes/#a-file-name-without-a-path",
