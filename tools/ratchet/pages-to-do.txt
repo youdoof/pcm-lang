@@ -127,14 +127,6 @@ docs/reference/functions/setRoughnessValue.md
 docs/reference/functions/setRunID.md
 
 # Functions: CMM Access
-docs/reference/functions/cmmCanUseNavigator.md
-docs/reference/functions/cncBreak.md
-docs/reference/functions/displayPositionCMM.md
-docs/reference/functions/getActualSide.md
-docs/reference/functions/getCNCMode.md
-docs/reference/functions/getNextStylusSystemName.md
-docs/reference/functions/getPositionCMM.md
-docs/reference/functions/getProbe.md
 docs/reference/functions/getProbeRadiusFromActual.md
 docs/reference/functions/getRTData.md
 docs/reference/functions/getRTOffset.md

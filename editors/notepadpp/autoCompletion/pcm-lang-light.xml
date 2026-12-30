@@ -162,11 +162,11 @@
       </Overload>
     </KeyWord>
     <KeyWord name="cmmCanUseNavigator" func="yes">
-      <Overload retVal="" descr="Whether VAST navigator is usable on this CMM.">
+      <Overload retVal="" descr="Tells you whether the VAST navigator option can be used.">
       </Overload>
     </KeyWord>
     <KeyWord name="cncBreak" func="yes">
-      <Overload retVal="" descr="Stops the CNC run.">
+      <Overload retVal="" descr="Stops the CNC run without creating printouts.">
       </Overload>
     </KeyWord>
     <KeyWord name="coefficientPart" />
@@ -268,7 +268,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="displayPositionCMM" func="yes">
-      <Overload retVal="" descr="Opens the Position window and returns the machine coordinates it last showed.">
+      <Overload retVal="" descr="Opens the Position window and gives you the coordinates it showed last.">
       </Overload>
     </KeyWord>
     <KeyWord name="doubleQuoted" />
@@ -432,7 +432,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getActualSide" func="yes">
-      <Overload retVal="" descr="Current clearance plane.">
+      <Overload retVal="" descr="Gives you the current clearance plane.">
       </Overload>
     </KeyWord>
     <KeyWord name="getCFAttribute" func="yes">
@@ -452,7 +452,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getCNCMode" func="yes">
-      <Overload retVal="" descr="How the CMM travels: manually or under CNC control.">
+      <Overload retVal="" descr="Tells you how the CMM travels: manually or under CNC control.">
       </Overload>
     </KeyWord>
     <KeyWord name="getCamLift" />
@@ -492,7 +492,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getNextStylusSystemName" func="yes">
-      <Overload retVal="" descr="Name of the stylus system needed for the next stylus system change.">
+      <Overload retVal="" descr="Gives you the name of the next stylus system that a stylus system change needs.">
       </Overload>
     </KeyWord>
     <KeyWord name="getNominal" func="yes">
@@ -518,13 +518,18 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getPositionCMM" func="yes">
-      <Overload retVal="" descr="Where the probe is now, in machine coordinates.">
+      <Overload retVal="" descr="Gives you the position of the probe in machine coordinates.">
       </Overload>
     </KeyWord>
     <KeyWord name="getProbe" func="yes">
-      <Overload retVal="" descr="getProbe([stylus], [plate]).attribute&#xA;One property of a stylus.">
-        <Param name="[stylus]" />
-        <Param name="[plate]" />
+      <Overload retVal="" descr="getProbe().attribute&#xA;Gives you one property of a stylus, such as its radius or its name.">
+      </Overload>
+      <Overload retVal="" descr="getProbe(stylus).attribute&#xA;Gives you one property of a stylus, such as its radius or its name.">
+        <Param name="stylus" />
+      </Overload>
+      <Overload retVal="" descr="getProbe(stylus, plate).attribute&#xA;Gives you one property of a stylus, such as its radius or its name.">
+        <Param name="stylus" />
+        <Param name="plate" />
       </Overload>
     </KeyWord>
     <KeyWord name="getProbeRadiusFromActual" func="yes">
