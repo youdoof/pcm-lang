@@ -2,13 +2,27 @@
 name: message
 group: Input / Output
 task: Show something
-description: "Shows one or more values in a message on the screen."
+description: Shows one or more values in a message window with an OK button.
 calls:
   - message(value, ...)
 arguments:
   - name: value
+    type: Any
+    text: What to show. Put `cr()` between two values to start a new line.
 labels: [Documented, Observed in CALYPSO]
 manual: p. 1-70
-old_notes: "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** `cr()` as a value breaks the line (p. 1-70)."
-old_citation: "“PCM functions: Input and output” (p. 1-70)"
 ---
+
+## Example
+
+```pcm
+foo = 42
+bar = "baz"
+message("foo is ", foo, cr(), "bar is ", bar)
+```
+
+## Notes
+
+- **Observed in CALYPSO:** `message("a)")` opened a window titled **PCM-User message** that showed `a)`, with an **OK** button.
+- To show a value without stopping the CNC run, use [`display`](/docs/reference/functions/display.md).
+- **Known from use:** A script gets no sign of whether **OK** was clicked or the window was closed.
