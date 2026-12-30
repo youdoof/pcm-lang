@@ -8,7 +8,7 @@ The reason to do so is simple: other programs can check the script before CALYPS
 
 ## What the PCM editor does
 
-The PCM editor works inside your measurement plan. Select some lines and choose **Compute**, and CALYPSO [runs them at once](/docs/reference/where-code-goes.md#scripts-formulas-and-compute), with the values that the plan has at that moment. No tool on this site can do that. Its window **Edit > Function** also offers the *functions* of PCM, which are ready-made commands, [in groups](/docs/reference/functions/#the-groups).
+The PCM editor works inside your measurement plan. Select some lines and choose **Compute**, and CALYPSO [runs them at once](/docs/reference/where-code-goes.md#try-code-with-compute), with the values that the plan has at that moment. No tool on this site can do that. Its window **Edit > Function** also offers the *functions* of PCM, which are ready-made commands, [in groups](/docs/reference/functions/#the-groups).
 
 ## Some mistakes are hard to see
 
@@ -49,7 +49,7 @@ The `1` is the number of the line. Then comes what is wrong, and at the end how 
 There are two ways:
 
 - **Paste it.** Copy the script into the PCM editor, select it and choose **Compute**.
-- **Leave it in its file.** The command [`runPCMFile("setup.txt")`](/docs/reference/functions/runPCMFile.md) runs the script in the file `setup.txt`. It needs the option PCM Technology. CALYPSO also [looks for files with certain names](/docs/reference/where-code-goes.md#let-calypso-pick-up-a-script-automatically), such as `inspection_start_pcm.txt` at the beginning of a run.
+- **Leave it in its file.** The command [`runPCMFile("setup.txt")`](/docs/reference/functions/runPCMFile.md) runs the script in the file `setup.txt`. It needs the option PCM Technology. CALYPSO also [looks for files with certain names](/docs/reference/where-code-goes.md#files-that-run-by-themselves), such as `inspection_start_pcm.txt` at the beginning of a run.
 
 One thing to watch: a text file marks the end of each line with characters that you do not see. Windows uses two, called CR LF. Some programs write only the second one, LF, and then CALYPSO [reads two lines as one](/docs/lint.md#bare-line-feed-error). `pcm-lint` reports this. The VS Code extension uses CR LF for every new PCM file.
 

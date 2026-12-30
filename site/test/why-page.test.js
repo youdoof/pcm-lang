@@ -15,11 +15,11 @@ test("the page has the title that the site plan gives it", () => {
 
 test("what the page says about CALYPSO leads to its evidence", () => {
   for (const address of [
-    "reference/where-code-goes/#scripts-formulas-and-compute",
+    "reference/where-code-goes/#try-code-with-compute",
     "reference/core-syntax/#common-literal-mistakes",
     "reference/control-flow/#branch-with-if",
     "reference/functions/runpcmfile/",
-    "reference/where-code-goes/#let-calypso-pick-up-a-script-automatically",
+    "reference/where-code-goes/#files-that-run-by-themselves",
     "tools/pcm-lint/#bare-line-feed-error",
   ]) {
     assert.ok(links.includes(`/pcm-lang/${address}`), address);
