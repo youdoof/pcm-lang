@@ -40,9 +40,18 @@
 {{- if not .IsHome }}
 {{ partial "contents.html" . }}
 {{- end }}
-{{- /* The results of the search say "(undocumented)" after the title of such a function. The filter puts the page of a function first for its exact name. */}}
+{{- /* The results of the search say "(undocumented)" after the title of such a function. */}}
 {{- $undocumented := eq "Undocumented functions" (index (.Params.function | default dict) "group") }}
-<main id="page-text" tabindex="-1"{{ if $undocumented }} data-pagefind-meta="undocumented:yes"{{ end }}{{ if .Params.function }} data-pagefind-filter="function:{{ lower .Title }}"{{ end }}>
+<main id="page-text" tabindex="-1"{{ if $undocumented }} data-pagefind-meta="undocumented:yes"{{ end }}>
+{{- /* What puts a page first in the search for exactly these words: the name of a function, and those in data/search.toml. */}}
+{{- $first := slice }}
+{{- if .Params.function }}{{ $first = $first | append (lower .Title) }}{{ end }}
+{{- range $address, $words := hugo.Data.search }}
+{{- if eq (relURL $address) $.RelPermalink }}{{ $first = $first | append $words }}{{ end }}
+{{- end }}
+{{- range $first }}
+<span data-pagefind-filter="first:{{ . }}" hidden></span>
+{{- end }}
 {{ block "main" . }}{{ end }}
 </main>
 {{ partial "footer.html" . }}
