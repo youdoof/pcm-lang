@@ -6629,12 +6629,12 @@
         {
           "name": "index1",
           "type": "Number",
-          "text": "The loop index of the first coordinate system. You can give it only with `name1`. If you leave it out, the current loop index is used."
+          "text": "The loop index of the first coordinate system. You can give it only with `name1`. If you leave it out, you get the current one."
         },
         {
           "name": "actual1",
           "type": "Boolean",
-          "text": "`true` for the actual system, `false` for the nominal one. You can give it only with `name1`. If you leave it out, it is `true`."
+          "text": "`true` uses the actual system, `false` the nominal one. You can give it only with `name1`. If you leave it out, it is `true`."
         },
         {
           "name": "name2",
@@ -6644,12 +6644,12 @@
         {
           "name": "index2",
           "type": "Number",
-          "text": "The loop index of the second coordinate system. If you leave it out, the current loop index is used."
+          "text": "The loop index of the second coordinate system. If you leave it out, you get the current one."
         },
         {
           "name": "actual2",
           "type": "Boolean",
-          "text": "`true` for the actual system, `false` for the nominal one. If you leave it out, it is `true`."
+          "text": "`true` uses the actual system, `false` the nominal one. If you leave it out, it is `true`."
         },
         {
           "name": "fileName",

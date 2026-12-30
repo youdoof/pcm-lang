@@ -12,19 +12,19 @@ arguments:
     text: The name of the first coordinate system. If you leave it out, the base alignment is used.
   - name: index1
     type: Number
-    text: The loop index of the first coordinate system. You can give it only with `name1`. If you leave it out, the current loop index is used.
+    text: The loop index of the first coordinate system. You can give it only with `name1`. If you leave it out, you get the current one.
   - name: actual1
     type: Boolean
-    text: "`true` for the actual system, `false` for the nominal one. You can give it only with `name1`. If you leave it out, it is `true`."
+    text: "`true` uses the actual system, `false` the nominal one. You can give it only with `name1`. If you leave it out, it is `true`."
   - name: name2
     type: String
     text: The name of the second coordinate system.
   - name: index2
     type: Number
-    text: The loop index of the second coordinate system. If you leave it out, the current loop index is used.
+    text: The loop index of the second coordinate system. If you leave it out, you get the current one.
   - name: actual2
     type: Boolean
-    text: "`true` for the actual system, `false` for the nominal one. If you leave it out, it is `true`."
+    text: "`true` uses the actual system, `false` the nominal one. If you leave it out, it is `true`."
   - name: fileName
     type: String
     text: The file to write. A relative path starts at the measurement plan's folder for actual values.
