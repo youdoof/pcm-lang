@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 	"regexp"
-	"strings"
-	"unicode"
+
+	"pcm-lang/internal/markdown"
 )
 
 // section is where the linter guide explains one check.
@@ -15,12 +15,7 @@ type section struct {
 	anchor string // the fragment GitHub gives the section's heading
 }
 
-var (
-	// The whole line, because prose in the guide may start with "```text".
-	guideFenceRe   = regexp.MustCompile("^```[a-z]*$")
-	guideHeadingRe = regexp.MustCompile(`^#{1,6} +(.+)$`)
-	checkNameRe    = regexp.MustCompile("^Check name: `([^`]+)`$")
-)
+var checkNameRe = regexp.MustCompile("^Check name: `([^`]+)`$")
 
 // readGuide returns the sections of the linter guide that name a check.
 func readGuide(path string) ([]section, error) {
@@ -35,69 +30,14 @@ func readGuide(path string) ([]section, error) {
 // docscheck holds the guide to one such section for each check.
 func guideSections(guide string) []section {
 	var sections []section
-	for _, s := range pageSections(guide) {
-		for _, line := range s.lines {
-			if name := checkNameRe.FindStringSubmatch(line.text); name != nil && !line.inCode {
-				sections = append(sections, section{name[1], s.anchor})
+	for _, s := range markdown.Sections(guide) {
+		for _, line := range s.Lines {
+			if name := checkNameRe.FindStringSubmatch(line.Text); name != nil && !line.InCode {
+				sections = append(sections, section{name[1], s.Anchor})
 			}
 		}
 	}
 	return sections
-}
-
-// pageSection is a heading of a Markdown page with the lines up to the next
-// heading, of any level.
-type pageSection struct {
-	level   int    // 0 for the lines above the first heading
-	heading string // Markdown
-	anchor  string // the fragment GitHub gives the heading
-	line    int    // its line on the page, from 1
-	lines   []pageLine
-}
-
-type pageLine struct {
-	number int // from 1
-	text   string
-	inCode bool // the line is in a code block, or opens one
-}
-
-// pageSections returns the sections of a Markdown page, in page order.
-func pageSections(page string) []pageSection {
-	sections := []pageSection{{}}
-	uses := map[string]int{}
-	inCode := false
-	for i, line := range strings.Split(strings.ReplaceAll(page, "\r\n", "\n"), "\n") {
-		if guideFenceRe.MatchString(line) {
-			inCode = !inCode
-		}
-		if heading := guideHeadingRe.FindStringSubmatch(line); heading != nil && !inCode {
-			anchor := headingAnchor(heading[1])
-			uses[anchor]++
-			if n := uses[anchor]; n > 1 {
-				anchor = fmt.Sprintf("%s-%d", anchor, n-1)
-			}
-			level := strings.IndexByte(line, ' ')
-			sections = append(sections, pageSection{level: level, heading: heading[1], anchor: anchor, line: i + 1})
-			continue
-		}
-		last := &sections[len(sections)-1]
-		last.lines = append(last.lines, pageLine{i + 1, line, inCode})
-	}
-	return sections
-}
-
-// headingAnchor returns the fragment GitHub gives the first heading with this
-// text on a page.
-func headingAnchor(heading string) string {
-	return strings.Map(func(r rune) rune {
-		switch {
-		case r == ' ':
-			return '-'
-		case r == '-' || r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r):
-			return unicode.ToLower(r)
-		}
-		return -1
-	}, strings.TrimSpace(heading))
 }
 
 // renderGuideAnchors returns the VS Code extension's table from check names to

@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"pcm-lang/internal/markdown"
 	"pcm-lang/internal/vocabulary"
 	"pcm-lang/tools/highlight"
 )
@@ -173,24 +174,24 @@ func checkParts(f vocabulary.FunctionFile) error {
 		return f.Errorf(f.BodyLine+line-1, "%q: %s %q", text, why, functionFileParts)
 	}
 	const only, once = "the text holds only the parts", "each part stands once, in this order:"
-	sections := pageSections(f.Body)
-	for _, line := range sections[0].lines {
-		if strings.TrimSpace(line.text) != "" {
-			return refuse(line.number, line.text, only)
+	sections := markdown.Sections(f.Body)
+	for _, line := range sections[0].Lines {
+		if strings.TrimSpace(line.Text) != "" {
+			return refuse(line.Number, line.Text, only)
 		}
 	}
 	next := 0
 	for _, s := range sections[1:] {
-		if s.level > 2 && next > 0 {
+		if s.Level > 2 && next > 0 {
 			continue // a smaller heading within a part
 		}
-		heading := strings.Repeat("#", s.level) + " " + s.heading
+		heading := strings.Repeat("#", s.Level) + " " + s.Heading
 		part := slices.Index(functionFileParts, heading)
 		if part < 0 {
-			return refuse(s.line, heading, only)
+			return refuse(s.Line, heading, only)
 		}
 		if part < next {
-			return refuse(s.line, heading, once)
+			return refuse(s.Line, heading, once)
 		}
 		next = part + 1
 	}

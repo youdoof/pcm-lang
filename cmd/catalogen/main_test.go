@@ -88,6 +88,9 @@ These cut *Strings*, see the [keywords](keywords.md).
 `,
 }
 
+// unfinished are the functions of docs, whose files hold no more than a test needs.
+var unfinished = []string{"Big", "asc", "pack", "val"}
+
 // readFile returns the content of a file, with LF line ends on every system.
 func readFile(path string) string {
 	content, err := os.ReadFile(path)
@@ -158,7 +161,7 @@ func TestCatalogRows(t *testing.T) {
 
 func TestReadPagesMissingPage(t *testing.T) {
 	for _, page := range []string{"function-groups.md", "other-names.md", "keywords.md", "attributes.md"} {
-		_, err := readPages(writeDocs(t, map[string]string{"reference/" + page: ""}), nil)
+		_, err := readPages(writeDocs(t, map[string]string{"reference/" + page: ""}), nil, unfinished)
 		if !errors.Is(err, fs.ErrNotExist) || !strings.Contains(err.Error(), page) {
 			t.Errorf("without %s: err = %v", page, err)
 		}
@@ -168,7 +171,7 @@ func TestReadPagesMissingPage(t *testing.T) {
 // The generated lists that take names from the files about functions are sorted
 // by name, in byte order, wherever the names stand.
 func TestListsAreSortedByName(t *testing.T) {
-	p, err := readPages(writeDocs(t, nil), nil)
+	p, err := readPages(writeDocs(t, nil), nil, unfinished)
 	if err != nil {
 		t.Fatal(err)
 	}

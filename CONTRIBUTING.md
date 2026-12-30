@@ -66,19 +66,32 @@ If you have an installed CALYPSO 2021 build, use the smallest non-measuring snip
 - The entry point, including what was selected for **Compute**, and any measurement-plan context needed to repeat the check.
 - The observed behavior, any diagnostic as shown, and any returned or displayed value. State when there was no diagnostic or numeric result.
 
-The page itself carries no build and no date: only the label, with a link to the record. Use the Reference's [evidence rules](docs/reference/README.md#evidence-labels) when a run, the manual and experience disagree.
+The page itself carries no build and no date: only the label, with a link to the record. [Take a rewritten page off the list](#take-a-rewritten-page-off-the-list) says which form of link `make verify` accepts. Use the Reference's [evidence rules](docs/reference/README.md#evidence-labels) when a run, the manual and experience disagree.
 
 ## Write a rule's evidence once
 
 A rule's evidence is written once, in its `docs/lint.md` section: exactly one of four bold labels, `**Documented:**`, `**Observed in CALYPSO:**`, `**Known from use:**` or `**Linter-only:**`, or a `**Not verified:**` bullet when none applies. The proof is in [`docs/evidence/lint.md`](docs/evidence/lint.md). A decision ticket cites the section heading and does not restate the label; the guide section stays the single home for the label.
 
-Until every section of the guide is rewritten, a statement that ends with the old clause `(not verified on an installed 2021 build)` counts like a "Not verified:" bullet. Don't write a new one.
+In a section that is not rewritten yet, a statement that ends with the old clause `(not verified on an installed 2021 build)` counts like a "Not verified:" bullet. Don't write a new one.
 
 `make check-docs` (part of `make verify`) checks this shape. Whether a label is *adequate* for the claim it supports stays a review judgement, checked by people, not by the gate.
 
 Tag a PCM script ` ```pcm `, the output of a tool ` ```text `, and a command ` ```sh ` or ` ```powershell `. `make check-docs` checks the tags of scripts and output in `docs/lint.md`, `docs/fmt.md`, `docs/reference/`, `examples/` and `site/content/`. In the two guides, a command takes `sh` only. The check ignores the tag of a block that is marked as not a script in the other places, and it does not read `docs/install.md`.
 
 `make check-docs` also runs the examples in `docs/lint.md` and `docs/fmt.md`, and both tools over every script in `examples/`, `docs/reference/` and `site/content/`. `pcm-fmt` must leave a script there unchanged and print no note, and `pcm-lint` must find nothing. To publish an example with a mistake on purpose, or a code block that is not a script, mark it with an HTML comment. Another comment marks a block that shows what `pcm-lint` prints for the script before it, and the check compares the two. The comment at the top of [`cmd/docscheck/published.go`](cmd/docscheck/published.go) describes the markers.
+
+## Take a rewritten page off the list
+
+[`tools/ratchet/pages-to-do.txt`](tools/ratchet/pages-to-do.txt) names the published pages that do not follow the evidence rules yet. `make verify` holds every other page to them, a new page too. When you have rewritten a page, delete its line in the same commit. The linter guide stands there in parts, one line for each heading of level 1 to 3: `docs/lint.md#step-0-warning` is the section "`step 0` (warning)", with the smaller headings below it. A deleted line can't come back. If a check then fails, repair the page.
+
+On a page that is not on the list:
+
+- **No run date and no build number.** Both belong in the evidence file. A date in code passes, because a script may show one.
+- **A link behind each Observed in CALYPSO.** It leads to an evidence file and stands after the label, before the next label or heading, so one link can serve a group of statements: `([record](/docs/evidence/control-flow.md#heading))`. A path from the root of the repository and one from the page's folder both work. A function's page needs no link in its text, only its evidence file: its card links there.
+- **Links that work.** The evidence file and the heading must exist.
+- **No evidence file without its page.** The page links to it, or, for a function, uses the label Observed in CALYPSO. `docs/evidence/guides/foo.md` belongs to `site/content/guides/foo.md`, and `docs/evidence/parameters.md` to `docs/reference/parameters.md`.
+- **No old clause.** Write a statement that starts with `**Not verified:**`.
+- **A complete function file.** Nothing under [What is temporary](#what-is-temporary) is accepted.
 
 ## Say more about one function
 
@@ -157,7 +170,7 @@ Links here are relative to `docs/reference/functions/`. Links in the block, in `
 
 ### What is temporary
 
-The facts came from a table that did not have all of these fields, so most files are not complete yet. Until they are, `make generate` accepts:
+The facts came from a table that did not have all of these fields, so most files are not complete yet. For a file on the [list of pages still to do](#take-a-rewritten-page-off-the-list), `make generate` accepts:
 
 - an undocumented function with only `name`, `group` and `task`. The docs site shows it as Not tested. As soon as the file says more, it needs `description`, `calls` and `labels`
 - a missing `warning` or `type`, and an argument without a `text`
@@ -167,7 +180,7 @@ The facts came from a table that did not have all of these fields, so most files
 
 It also still refuses two parts that the format will have below the block, `## Common mistake` and `## Notes`.
 
-Give a new file neither `old_notes` nor `old_citation`. The docs site lists each function under its `task`, and marks one with a `warning` there. Neither its function pages nor the editors show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet. `internal/vocabulary/exemptions.go` lists what is accepted, and switches each check on for one function or for all.
+Give a new file neither `old_notes` nor `old_citation`. The docs site lists each function under its `task`, and marks one with a `warning` there. Neither its function pages nor the editors show `task`, `warning`, `repeats`, `returns`, or the types and texts of arguments yet.
 
 ## Add a page
 
