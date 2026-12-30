@@ -29,4 +29,4 @@ display(foo.y)  // 12
 ## Notes
 
 - **Documented:** Read the values with `.x`, `.y` and `.z` (p. 1-12).
-- **Documented:** A vector and a point are two different kinds of value (pp. 1-10–1-11). For a point, use [`point`](/docs/reference/functions/point.md).
+- **Documented:** A vector and a point are two different kinds of value (p. 1-10). For a point, use [`point`](/docs/reference/functions/point.md).

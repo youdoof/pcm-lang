@@ -38,7 +38,7 @@ display(foo.x)
 
 ## Notes
 
-- You will most likely use it for a 3D Curve, in the window called Parameter Data.
-- **Documented:** The manual spells the name `calculatePointOnHelx`, without the i (p. 1-65).
-- **Observed in CALYPSO:** The manual's spelling warned `Function: calculatePointOnHelx not defined`. Write `calculatePointOnHelix`.
+- Its typical place is a 3D Curve, in the window called Parameter Data.
+- Write `calculatePointOnHelix`, with an i before the x. The manual leaves the i out (p. 1-65).
+- **Observed in CALYPSO:** The manual's spelling, `calculatePointOnHelx`, gave the warning `Function: calculatePointOnHelx not defined`.
 - **Not verified:** What `index` counts, and which unit `trapezoidAngle` and `coneAngle` take.

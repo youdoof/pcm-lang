@@ -27,5 +27,4 @@ display(foo)
 ## Notes
 
 - To get the angle in degrees, use [`arcsin`](/docs/reference/functions/arcsin.md), or turn the result into degrees with [`deg`](/docs/reference/functions/deg.md).
-- `value` has to be from -1 to 1.
 - **Not verified:** What you get if `value` is less than -1 or more than 1.
