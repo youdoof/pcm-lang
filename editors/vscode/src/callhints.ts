@@ -1,15 +1,17 @@
 import * as vscode from "vscode";
 import { reserved, scanLine, type Token } from "./scan";
-import { vocabulary } from "./vocabulary";
+import { vocabulary, type BuiltInFunction } from "./vocabulary";
 
-/** Shows the documented call forms while the cursor is inside the brackets of a function call. */
-export function showCallHints(context: vscode.ExtensionContext): void {
+/** Shows the call forms of the functions while the cursor is inside the brackets of a call. */
+export function showCallHints(context: vscode.ExtensionContext, functions = vocabulary.functions): void {
+  const byName = new Map(functions.map((builtIn) => [builtIn.name, builtIn]));
+  const provideSignatureHelp: vscode.SignatureHelpProvider["provideSignatureHelp"] = (...request) =>
+    hintAt(byName, ...request);
   context.subscriptions.push(vscode.languages.registerSignatureHelpProvider("pcm", { provideSignatureHelp }, "(", ","));
 }
 
-const functions = new Map(vocabulary.functions.map((builtIn) => [builtIn.name, builtIn]));
-
-function provideSignatureHelp(
+function hintAt(
+  functions: ReadonlyMap<string, BuiltInFunction>,
   document: vscode.TextDocument,
   position: vscode.Position,
   _token: vscode.CancellationToken,
