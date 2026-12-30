@@ -9,19 +9,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number whose sign you want to drop."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The absolute value of `value`: how far it is from 0."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Absolute value of a number.",
+      "evidence": "docs/evidence/functions/abs.md",
+      "description": "Gives you a Number without its minus sign.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -151,32 +157,38 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The degrees of the angle."
         },
         {
           "name": "minutes",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The minutes of the angle."
         },
         {
           "name": "seconds",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The seconds of the angle."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle in decimal degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Angle in degrees, minutes, and seconds as decimal degrees.",
+      "evidence": "docs/evidence/functions/angle.md",
+      "description": "Turns an angle in degrees, minutes and seconds into decimal degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Mathematical functions in PCM” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](core-syntax.md#numbers-as-strings) used that form.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -194,20 +206,26 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the arc cosine of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc cosine of a number, in degrees.",
+      "description": "Gives you the arc cosine of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -220,19 +238,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the arc sine of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Arc sine of a number, in degrees.",
+      "evidence": "docs/evidence/functions/arcsin.md",
+      "description": "Gives you the arc sine of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -246,19 +270,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the arc tangent of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Arc tangent of a number, in degrees.",
+      "evidence": "docs/evidence/functions/arctan.md",
+      "description": "Gives you the arc tangent of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -272,24 +302,30 @@
       "arguments": [
         {
           "name": "dividend",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to be divided."
         },
         {
           "name": "divisor",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to divide by."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Arc tangent of the quotient of two numbers, in degrees.",
+      "evidence": "docs/evidence/functions/arctan2.md",
+      "description": "Gives you the arc tangent of one Number divided by another, in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -467,42 +503,48 @@
       "arguments": [
         {
           "name": "radius",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The radius."
         },
         {
           "name": "index",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The manual does not say what this counts."
         },
         {
           "name": "lead",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The lead."
         },
         {
           "name": "trapezoidAngle",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The trapezoid angle."
         },
         {
           "name": "coneAngle",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The cone angle."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Point",
+        "text": "A point with x, y and z values."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-65",
-      "evidence": "",
-      "description": "Point on a cylindrical or conical helix or a tapered thread.",
+      "evidence": "docs/evidence/functions/calculatePointOnHelix.md",
+      "description": "Gives you a point on the surface of a cylinder or cone, or on a tapered thread.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
-      "citation": "“Generating functions” (p. 1-65)",
-      "status": "Documented",
+      "citation": "p. 1-65",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual spells it “calculatePointOnHelx” (p. 1-65). The build’s table spells it with “-li-”. The manual describes the result as “points”, does not say what `index` counts, and names no unit for the angles.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -654,17 +696,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the option can be used, otherwise `false`."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-109",
       "evidence": "",
-      "description": "Whether VAST navigator is usable on this CMM.",
+      "description": "Tells you whether the VAST navigator option can be used.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
+      "citation": "p. 1-109",
       "status": "Documented",
       "warning": "",
-      "notes": "True when the CMM is suitable and has the option. The manual adds simulation mode as an alternative, but does not make clear whether the CMM must be suitable then too.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -693,16 +740,19 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-109",
       "evidence": "",
-      "description": "Stops the CNC run.",
+      "description": "Stops the CNC run without creating printouts.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
-      "status": "Documented",
+      "citation": "p. 1-109",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual says elsewhere (p. 1-25) that no printouts are generated.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -746,19 +796,24 @@
       "arguments": [
         {
           "name": "question",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The question to show."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-66",
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the operator clicks Yes, `false` for No."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-66–1-67",
       "evidence": "",
-      "description": "Shows a yes-or-no question and returns true for Yes and false for No.",
+      "description": "Asks a yes-or-no question and returns `true` for Yes and `false` for No.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-66)",
+      "citation": "pp. 1-66–1-67",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -828,20 +883,26 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The cosine of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Cosine of an angle in degrees.",
+      "description": "Gives you the cosine of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -854,20 +915,26 @@
       "arguments": [
         {
           "name": "radians",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in radians."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The cosine of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Cosine of an angle in radians.",
+      "description": "Gives you the cosine of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -1069,19 +1136,25 @@
       "arguments": [
         {
           "name": "radians",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in radians."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle in decimal degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Angle in radians as decimal degrees.",
+      "evidence": "docs/evidence/functions/deg.md",
+      "description": "Turns an angle in radians into decimal degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Mathematical functions in PCM” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -1179,27 +1252,30 @@
     {
       "name": "display",
       "calls": [
-        "display(text)"
+        "display(value, ...)"
       ],
       "arguments": [
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "value",
+          "type": "Any",
+          "text": "What to show. Several values are joined with nothing between them, so add a `\" \"` or a `cr()` where you need one. Three special *Strings* are commands, listed below."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-67",
       "evidence": "",
-      "description": "Shows text in a window without stopping the CNC run.",
+      "description": "Shows values in a window without stopping the CNC run.",
       "group": "Input / Output",
       "task": "Show something",
-      "citation": "“PCM functions: Input and output” (p. 1-67)",
-      "status": "Documented",
+      "citation": "p. 1-67",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Three texts are commands instead (p. 1-67): `#displayCLOSE` closes all of these windows, `#displayOFF` ignores further `display` calls, and `#displayON` allows them again.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -1228,17 +1304,23 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-109",
+      "returns": {
+        "type": "unknown",
+        "text": "The most recently displayed coordinates, after the operator clicks OK."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-109–1-110",
       "evidence": "",
-      "description": "Opens the Position window and returns the machine coordinates it last showed.",
+      "description": "Opens the Position window and gives you the coordinates it showed last.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
-      "status": "Documented",
+      "citation": "pp. 1-109–1-110",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The user can set coordinates to zero in the window; the values shown after that are relative to the zero position.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1338,19 +1420,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The power."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-63",
-      "evidence": "",
-      "description": "The number e raised to a given power.",
+      "returns": {
+        "type": "Number",
+        "text": "The number e, about 2.718, raised to `value`."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-63–1-64",
+      "evidence": "docs/evidence/functions/exp.md",
+      "description": "Raises the number e to a power.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "“Other functions” (p. 1-63)",
+      "citation": "pp. 1-63–1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -2027,15 +2115,21 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The current clearance plane, such as `+Z`."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-110",
       "evidence": "",
-      "description": "Current clearance plane.",
+      "description": "Gives you the current clearance plane.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
-      "status": "Documented",
+      "citation": "p. 1-110",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -2130,17 +2224,23 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "`\"manual\"` or `\"cnc\"`."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-110",
       "evidence": "",
-      "description": "How the CMM travels: manually or under CNC control.",
+      "description": "Tells you how the CMM travels: manually or under CNC control.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
-      "status": "Documented",
+      "citation": "p. 1-110",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The value is `\"manual\"` or `\"cnc\"`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2286,14 +2386,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The name of the next stylus system required."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-110",
       "evidence": "",
-      "description": "Name of the stylus system needed for the next stylus system change.",
+      "description": "Gives you the name of the next stylus system that a stylus system change needs.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
+      "citation": "p. 1-110",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2429,15 +2534,21 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The current position of the probe in machine coordinates."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-110",
       "evidence": "",
-      "description": "Where the probe is now, in machine coordinates.",
+      "description": "Gives you the position of the probe in machine coordinates.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
-      "status": "Documented",
+      "citation": "p. 1-110",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -2445,32 +2556,40 @@
     {
       "name": "getProbe",
       "calls": [
-        "getProbe([stylus], [plate]).attribute"
+        "getProbe().attribute",
+        "getProbe(stylus).attribute",
+        "getProbe(stylus, plate).attribute"
       ],
       "arguments": [
         {
           "name": "stylus",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the stylus. If you leave the parentheses empty, you get the current stylus."
         },
         {
           "name": "plate",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the plate. If you give only a stylus name, the stylus is looked up in the active stylus system."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-110",
+      "returns": {
+        "type": "Any",
+        "text": "The value of the attribute you name after the dot."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-110–1-111",
       "evidence": "",
-      "description": "One property of a stylus.",
+      "description": "Gives you one property of a stylus, such as its radius or its name.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
-      "status": "Documented",
+      "citation": "pp. 1-110–1-111",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual’s syntax line shows both names as required, but its text lets you omit the current stylus name, and its examples (p. 1-111) call `getProbe()` and `getProbe(\"probe_+Y\")`. No example gives a plate without a stylus.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -3004,27 +3123,32 @@
     {
       "name": "inquireNumber",
       "calls": [
-        "inquireNumber(text, ...)"
+        "inquireNumber(line, ...)"
       ],
       "arguments": [
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "line",
+          "type": "String or Number",
+          "text": "What the dialog says. Add more with commas, such as a `cr()` to start a new line or a number to show."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-68",
+      "returns": {
+        "type": "Number",
+        "text": "The number the operator types."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-68–1-69",
       "evidence": "",
-      "description": "Asks for a number in a dialog and returns it.",
+      "description": "Asks the operator for a number in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-68)",
+      "citation": "pp. 1-68–1-69",
       "status": "Documented",
       "warning": "",
-      "notes": "`cr()` between two texts breaks the line. The manual’s syntax lines (p. 1-68) list only texts and `cr()`, but its examples also pass a number variable.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3035,27 +3159,30 @@
       "arguments": [
         {
           "name": "parameterName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a parameter, in quotes."
         },
         {
           "name": "comment",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The explanation shown beside it. Add a name and a comment for each further parameter."
         }
       ],
       "repeats": 2,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-69",
       "evidence": "",
-      "description": "Lets the user enter several parameters in one list.",
+      "description": "Shows a list in which you can enter several parameters at once.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-69)",
-      "status": "Documented",
+      "citation": "p. 1-69",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Repeat the two together: a parameter name, then its comment, both as text. The dialog opens when the user selects the line in the settings and chooses **Calculate**.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3066,19 +3193,24 @@
       "arguments": [
         {
           "name": "title",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The text in the title bar of the dialog."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "What the operator typed."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-69",
       "evidence": "",
-      "description": "Asks for text in a dialog that masks the input, and returns the text.",
+      "description": "Asks for text in a dialog that hides what is typed, and returns the text.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-69)",
+      "citation": "p. 1-69",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -3087,27 +3219,32 @@
     {
       "name": "inquireText",
       "calls": [
-        "inquireText(text, ...)"
+        "inquireText(line, ...)"
       ],
       "arguments": [
         {
-          "name": "text",
-          "type": "",
-          "text": ""
+          "name": "line",
+          "type": "String",
+          "text": "What the dialog says. Add more with commas, and put `cr()` between two to start a new line."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "What the operator typed."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-69",
       "evidence": "",
       "description": "Asks for text in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "“PCM functions: Input and output” (p. 1-69)",
+      "citation": "p. 1-69",
       "status": "Documented",
       "warning": "",
-      "notes": "`cr()` between two texts breaks the line.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3151,19 +3288,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the whole part of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The part of `value` before the decimal point."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Whole-number part of a number.",
+      "evidence": "docs/evidence/functions/int.md",
+      "description": "Gives you the whole-number part of a Number, without rounding.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3287,22 +3430,28 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Any",
+          "text": "An item of the List. Add as many as you need, with commas between them."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "List",
+        "text": "The values, in the order you gave them."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-70",
       "evidence": "",
-      "description": "List of the given values.",
+      "description": "Makes a List of the values you give it.",
       "group": "Input / Output",
       "task": "Make a list",
-      "citation": "“PCM functions: Input and output” (p. 1-70)",
-      "status": "Documented",
+      "citation": "p. 1-70",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The syntax line (p. 1-70) names features as the values; other examples also list numbers (p. 1-11) and variables (p. 1-60).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -3326,19 +3475,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the logarithm of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The logarithm of `value` to the base e."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Natural logarithm of a number.",
+      "evidence": "docs/evidence/functions/ln.md",
+      "description": "Gives you the natural logarithm of a Number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3378,19 +3533,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the logarithm of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The logarithm of `value` to the base 10."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Base-10 logarithm of a number.",
+      "evidence": "docs/evidence/functions/log.md",
+      "description": "Gives you the base-10 logarithm of a Number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3430,19 +3591,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Numbers to compare, with commas between them."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The largest of the values."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Largest of the given values.",
+      "evidence": "docs/evidence/functions/max.md",
+      "description": "Gives you the largest of the Numbers you pass.",
       "group": "Mathematical Functions",
       "task": "Compare values",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3605,22 +3772,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Any",
+          "text": "What to show. Put `cr()` between two values to start a new line."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-70",
-      "evidence": "",
-      "description": "Shows one or more values in a message on the screen.",
+      "evidence": "docs/evidence/functions/message.md",
+      "description": "Shows one or more values in a message window with an OK button.",
       "group": "Input / Output",
       "task": "Show something",
-      "citation": "“PCM functions: Input and output” (p. 1-70)",
+      "citation": "p. 1-70",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** `cr()` as a value breaks the line (p. 1-70).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3693,19 +3863,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Numbers to compare, with commas between them."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The smallest of the values."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Smallest of the given values.",
+      "evidence": "docs/evidence/functions/min.md",
+      "description": "Gives you the smallest of the Numbers you pass.",
       "group": "Mathematical Functions",
       "task": "Compare values",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3719,24 +3895,30 @@
       "arguments": [
         {
           "name": "dividend",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to divide."
         },
         {
           "name": "divisor",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to divide by."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "What is left over after the division."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Remainder after dividing one number by another.",
+      "evidence": "docs/evidence/functions/mod.md",
+      "description": "Gives you the remainder of a division.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3851,19 +4033,25 @@
       "arguments": [
         {
           "name": "boolean",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "A true or false value, such as a comparison."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`1` for true, `0` for false."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Boolean value as a number: 1 for true, 0 for false.",
+      "evidence": "docs/evidence/functions/ord.md",
+      "description": "Turns a Boolean into a Number: 1 for true, 0 for false.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3898,52 +4086,58 @@
     {
       "name": "point",
       "calls": [
-        "point(x, y, z, [normalX], [normalY], [normalZ])"
+        "point(x, y, z)",
+        "point(x, y, z, normalX, normalY, normalZ)"
       ],
       "arguments": [
         {
           "name": "x",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The x coordinate."
         },
         {
           "name": "y",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The y coordinate."
         },
         {
           "name": "z",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The z coordinate."
         },
         {
           "name": "normalX",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The x part of the normal vector. Give all three parts or none."
         },
         {
           "name": "normalY",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The y part of the normal vector."
         },
         {
           "name": "normalZ",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The z part of the normal vector."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Point",
+        "text": "The point."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-65",
       "evidence": "",
-      "description": "Point at given coordinates, with an optional normal vector.",
+      "description": "Gives you a point from its coordinates, with a normal vector if you add one.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
-      "citation": "“Generating functions” (p. 1-65)",
+      "citation": "p. 1-65",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual brackets the three normal components together, as one optional group. Two calls in a parameter table (p. 1-5), such as `point(-20.30,40,0,0,1)`, have only five arguments. This page reads the period as a misprinted comma, because `point(-60,30,40,0,0,1)` in the same table has six. The normal vector must have the length 1 (p. 1-11).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -4104,22 +4298,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Any",
+          "text": "What to print. Put commas between several values."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-70",
       "evidence": "",
-      "description": "Adds the given values to the printout.",
+      "description": "Adds values to the printout, once you have switched on the print command.",
       "group": "Input / Output",
       "task": "Print",
-      "citation": "“PCM functions: Input and output” (p. 1-70)",
-      "status": "Documented",
+      "citation": "p. 1-70",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual’s syntax line and second example separate the values with semicolons (p. 1-70), but its other examples use commas (pp. 1-40, 1-47), as does its general rule for parameters (p. 1-60). The call works only while the print command is activated in the PCM test settings.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4169,19 +4366,25 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The same angle, in radians."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Angle in degrees as radians.",
+      "evidence": "docs/evidence/functions/rad.md",
+      "description": "Turns an angle in degrees into radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Mathematical functions in PCM” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -4195,20 +4398,26 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number to take the arc cosine of. From -1 to 1."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc cosine of a number, in radians.",
+      "description": "Gives you the arc cosine of a number, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -4221,20 +4430,26 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number to take the arc sine of. From -1 to 1."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc sine of a number, in radians.",
+      "description": "Gives you the arc sine of a number, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -4247,20 +4462,26 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number to take the arc tangent of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc tangent of a number, in radians.",
+      "description": "Gives you the arc tangent of a number, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -4273,25 +4494,31 @@
       "arguments": [
         {
           "name": "dividend",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number on top of the division."
         },
         {
           "name": "divisor",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number to divide by."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc tangent of the quotient of two numbers, in radians.",
+      "description": "Gives you the arc tangent of one number divided by another, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -4477,13 +4704,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-70",
       "evidence": "",
-      "description": "Computes the features again and refreshes the CAD window.",
+      "description": "Computes all features again and updates the CAD window.",
       "group": "Input / Output",
       "task": "Show something",
-      "citation": "“PCM functions: Input and output” (p. 1-70)",
+      "citation": "p. 1-70",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4589,27 +4818,33 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to round."
         },
         {
           "name": "places",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How many decimal places to keep. If you leave it out, you get a whole number."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The rounded Number."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Number rounded to a set number of decimal places.",
+      "evidence": "docs/evidence/functions/round.md",
+      "description": "Rounds a Number to a set number of decimal places.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "Without `places`, the result has no decimal places.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -5682,27 +5917,33 @@
       "arguments": [
         {
           "name": "number",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number that gets the sign. If you leave it out, `1` is used."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number whose sign counts."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`number` if `value` is 0 or more, and `number` times `-1` if `value` is below 0."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Number multiplied by the sign of a value, where zero counts as positive.",
+      "evidence": "docs/evidence/functions/sign.md",
+      "description": "Multiplies a Number by the sign of a value, and counts zero as positive.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "Without `number`, 1 is used.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5713,27 +5954,33 @@
       "arguments": [
         {
           "name": "number",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number that gets the sign. If you leave it out, `1` is used."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number whose sign counts."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "`number` if `value` is above 0, `0` if `value` is 0, and `number` times `-1` if `value` is below 0."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Number multiplied by the sign of a value, or zero when the value is zero.",
+      "evidence": "docs/evidence/functions/signWithZero.md",
+      "description": "Multiplies a Number by the sign of a value, and gives 0 when that value is 0.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual’s table row is hyphen-wrapped as “signWith-Zero” (p. 1-64). The build’s table has the name unbroken. Without `number`, 1 is used.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5744,22 +5991,28 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The sine of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Sine of an angle in degrees.",
+      "evidence": "docs/evidence/functions/sin.md",
+      "description": "Gives you the sine of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Observed in CALYPSO",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -5777,20 +6030,26 @@
       "arguments": [
         {
           "name": "radians",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in radians."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The sine of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Sine of an angle in radians.",
+      "description": "Gives you the sine of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -5803,19 +6062,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the root of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-63",
-      "evidence": "",
-      "description": "Square root of a number.",
+      "returns": {
+        "type": "Number",
+        "text": "The square root of `value`."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-63–1-64",
+      "evidence": "docs/evidence/functions/sqrt.md",
+      "description": "Gives you the square root of a Number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "“Other functions” (p. 1-63)",
+      "citation": "pp. 1-63–1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -5836,19 +6101,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to square."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-63",
-      "evidence": "",
-      "description": "Square of a number.",
+      "returns": {
+        "type": "Number",
+        "text": "`value` times `value`."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-63–1-64",
+      "evidence": "docs/evidence/functions/squared.md",
+      "description": "Multiplies a Number by itself.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "“Other functions” (p. 1-63)",
+      "citation": "pp. 1-63–1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -6098,20 +6369,26 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The tangent of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Tangent of an angle in degrees.",
+      "description": "Gives you the tangent of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -6124,19 +6401,24 @@
       "arguments": [
         {
           "name": "radians",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in radians."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The tangent of the angle."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Tangent of an angle in radians.",
+      "description": "Gives you the tangent of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6302,29 +6584,31 @@
       "arguments": [
         {
           "name": "x",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The x value of the vector."
         },
         {
           "name": "y",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The y value of the vector."
         },
         {
           "name": "z",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The z value of the vector."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-65",
       "evidence": "",
-      "description": "Vector with given components.",
+      "description": "Gives you a vector with the x, y and z values that you give.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
-      "citation": "“Generating functions” (p. 1-65)",
+      "citation": "p. 1-65",
       "status": "Documented",
       "warning": "",
       "notes": "",
