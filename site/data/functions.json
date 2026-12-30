@@ -455,42 +455,48 @@
       "arguments": [
         {
           "name": "radius",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The radius."
         },
         {
           "name": "index",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The manual does not say what this counts."
         },
         {
           "name": "lead",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The lead."
         },
         {
           "name": "trapezoidAngle",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The trapezoid angle."
         },
         {
           "name": "coneAngle",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The cone angle."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Point",
+        "text": "A point with x, y and z values."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-65",
-      "evidence": "",
-      "description": "Point on a cylindrical or conical helix or a tapered thread.",
+      "evidence": "docs/evidence/functions/calculatePointOnHelix.md",
+      "description": "Gives you a point on the surface of a cylinder or cone, or on a tapered thread.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
-      "citation": "“Generating functions” (p. 1-65)",
-      "status": "Documented",
+      "citation": "p. 1-65",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual spells it “calculatePointOnHelx” (p. 1-65). The build’s table spells it with “-li-”. The manual describes the result as “points”, does not say what `index` counts, and names no unit for the angles.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -851,20 +857,26 @@
       "arguments": [
         {
           "name": "radians",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in radians."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The cosine of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Cosine of an angle in radians.",
+      "description": "Gives you the cosine of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -3922,52 +3934,58 @@
     {
       "name": "point",
       "calls": [
-        "point(x, y, z, [normalX], [normalY], [normalZ])"
+        "point(x, y, z)",
+        "point(x, y, z, normalX, normalY, normalZ)"
       ],
       "arguments": [
         {
           "name": "x",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The x coordinate."
         },
         {
           "name": "y",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The y coordinate."
         },
         {
           "name": "z",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The z coordinate."
         },
         {
           "name": "normalX",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The x part of the normal vector. Give all three parts or none."
         },
         {
           "name": "normalY",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The y part of the normal vector."
         },
         {
           "name": "normalZ",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The z part of the normal vector."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Point",
+        "text": "The point."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-65",
       "evidence": "",
-      "description": "Point at given coordinates, with an optional normal vector.",
+      "description": "Gives you a point from its coordinates, with a normal vector if you add one.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
-      "citation": "“Generating functions” (p. 1-65)",
+      "citation": "p. 1-65",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual brackets the three normal components together, as one optional group. Two calls in a parameter table (p. 1-5), such as `point(-20.30,40,0,0,1)`, have only five arguments. This page reads the period as a misprinted comma, because `point(-60,30,40,0,0,1)` in the same table has six. The normal vector must have the length 1 (p. 1-11).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -4193,19 +4211,25 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The same angle, in radians."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Angle in degrees as radians.",
+      "evidence": "docs/evidence/functions/rad.md",
+      "description": "Turns an angle in degrees into radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Mathematical functions in PCM” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -4219,20 +4243,26 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number to take the arc cosine of. From -1 to 1."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc cosine of a number, in radians.",
+      "description": "Gives you the arc cosine of a number, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -4245,20 +4275,26 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number to take the arc sine of. From -1 to 1."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc sine of a number, in radians.",
+      "description": "Gives you the arc sine of a number, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -4271,20 +4307,26 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number to take the arc tangent of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc tangent of a number, in radians.",
+      "description": "Gives you the arc tangent of a number, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -4297,25 +4339,31 @@
       "arguments": [
         {
           "name": "dividend",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number on top of the division."
         },
         {
           "name": "divisor",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number to divide by."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in radians."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc tangent of the quotient of two numbers, in radians.",
+      "description": "Gives you the arc tangent of one number divided by another, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -5800,20 +5848,26 @@
       "arguments": [
         {
           "name": "radians",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in radians."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The sine of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Sine of an angle in radians.",
+      "description": "Gives you the sine of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -6147,19 +6201,24 @@
       "arguments": [
         {
           "name": "radians",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in radians."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The tangent of the angle."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Tangent of an angle in radians.",
+      "description": "Gives you the tangent of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6325,29 +6384,31 @@
       "arguments": [
         {
           "name": "x",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The x value of the vector."
         },
         {
           "name": "y",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The y value of the vector."
         },
         {
           "name": "z",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The z value of the vector."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-65",
       "evidence": "",
-      "description": "Vector with given components.",
+      "description": "Gives you a vector with the x, y and z values that you give.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
-      "citation": "“Generating functions” (p. 1-65)",
+      "citation": "p. 1-65",
       "status": "Documented",
       "warning": "",
       "notes": "",
