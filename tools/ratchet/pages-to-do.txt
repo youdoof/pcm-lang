@@ -67,7 +67,6 @@ site/content/reference/_index.md
 
 # The other pages of the site
 site/content/guides/_index.md
-site/content/guides/pattern-order.md
 
 # Functions: the list
 site/content/reference/functions/_index.md
