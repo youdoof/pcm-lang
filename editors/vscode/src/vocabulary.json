@@ -161,7 +161,11 @@
       "calls": [
         "actCalypsoWindowName()"
       ],
-      "description": "Window name that CALYPSO has in Windows."
+      "description": "Gives you the name that the CALYPSO window has in Windows.",
+      "returns": {
+        "type": "unknown",
+        "text": "The name of the CALYPSO window."
+      }
     },
     {
       "name": "addCF",
@@ -489,7 +493,7 @@
       "calls": [
         "closeSocket()"
       ],
-      "description": "Closes the channel through which another application reads CALYPSO data."
+      "description": "Closes the channel through which another application takes measurement data from CALYPSO."
     },
     {
       "name": "cmmCanUseNavigator",
@@ -692,17 +696,17 @@
       "calls": [
         "defineProtocol(parameter, value, ...)"
       ],
-      "description": "Sets one output property of the printout.",
+      "description": "Sets one property of a printout, and switches off the printout set up in CALYPSO.",
       "arguments": [
         {
           "name": "parameter",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The property to set, such as `\"#name\"` or `\"#medium\"`."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The value of the property, such as `\"printer\"`. `\"#medium\"` can take several values, with commas between them."
         }
       ]
     },
@@ -851,7 +855,7 @@
       "calls": [
         "expandCalypso()"
       ],
-      "description": "Maximizes the CALYPSO window again or brings it to the front."
+      "description": "Maximizes the CALYPSO window again, or brings it to the front."
     },
     {
       "name": "exportCharacteristicsHierarchy",
@@ -884,7 +888,11 @@
       "calls": [
         "facsIsActive()"
       ],
-      "description": "State of FACS: active or not."
+      "description": "Tells you whether FACS is active.",
+      "returns": {
+        "type": "unknown",
+        "text": "Whether FACS is active."
+      }
     },
     {
       "name": "fileExists",
@@ -1614,14 +1622,18 @@
       "calls": [
         "getRecHdForFil(variable)"
       ],
-      "description": "Value of a printout header variable, with characters unsuitable for file names replaced.",
+      "description": "Gives you the value of a printout header variable in a form you can use in a file name.",
       "arguments": [
         {
           "name": "variable",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the printout header variable, such as `\"dateshort\"`."
         }
-      ]
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The value of the variable. Characters that are forbidden or unwanted in a file name are replaced with permitted ones."
+      }
     },
     {
       "name": "getRecheckMode",
@@ -1653,14 +1665,18 @@
       "calls": [
         "getRecordHeadM(variable)"
       ],
-      "description": "Printout header value that belongs to the corresponding measurement.",
+      "description": "Gives you the value of a printout header variable of the corresponding measurement.",
       "arguments": [
         {
           "name": "variable",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the printout header variable."
         }
-      ]
+      ],
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the variable."
+      }
     },
     {
       "name": "getRunID",
@@ -1945,7 +1961,11 @@
       "calls": [
         "language()"
       ],
-      "description": "Short code of the user interface language, such as de for German."
+      "description": "Gives you the short code for the language of the CALYPSO user interface.",
+      "returns": {
+        "type": "String",
+        "text": "The code of the language, such as `\"de\"` for German."
+      }
     },
     {
       "name": "len",
@@ -2010,8 +2030,8 @@
       "arguments": [
         {
           "name": "path",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The complete path of the `.sab` or `.sat` file."
         }
       ]
     },
@@ -2182,7 +2202,11 @@
       "calls": [
         "millisecondClockValue()"
       ],
-      "description": "Current value of the CALYPSO millisecond counter."
+      "description": "Reads the millisecond counter of CALYPSO, so you can measure time in milliseconds.",
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the counter."
+      }
     },
     {
       "name": "min",
@@ -2276,7 +2300,7 @@
       "calls": [
         "openSocket()"
       ],
-      "description": "Opens the channel through which another application reads CALYPSO data."
+      "description": "Opens the channel through which another application takes measurement data from CALYPSO."
     },
     {
       "name": "ord",
@@ -3130,17 +3154,17 @@
       "calls": [
         "setProtocolOutput(printoutType, output)"
       ],
-      "description": "Sets whether a type of printout is listed or printed, overriding the CNC start settings.",
+      "description": "Sets whether a type of printout is listed or printed, and overrides the CNC start settings.",
       "arguments": [
         {
           "name": "printoutType",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The type of printout: `\"compactProtocol\"`, `\"presentationProtocol\"` or `\"workingProtocol\"`."
         },
         {
           "name": "output",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "What to do with it: `\"list\"` or `\"print\"`."
         }
       ]
     },
@@ -3149,17 +3173,17 @@
       "calls": [
         "setProtocolSetting(setting, value)"
       ],
-      "description": "Sets the output format or an attached page of the custom printout.",
+      "description": "Sets the output format of the custom printout, or attaches a page to it.",
       "arguments": [
         {
           "name": "setting",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "What to set: `\"outputFormat\"` or `\"userDefinedPages\"`."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the output format, or of the page to attach."
         }
       ]
     },
@@ -3260,7 +3284,7 @@
       "calls": [
         "setShaded()"
       ],
-      "description": "Shows the CAD model shaded."
+      "description": "Shows the displayed CAD model shaded."
     },
     {
       "name": "setViewsForProtocol",
@@ -3271,8 +3295,8 @@
       "arguments": [
         {
           "name": "viewName",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The views to print. Add as many as you need, with commas between them."
         }
       ]
     },
@@ -3295,7 +3319,7 @@
       "calls": [
         "setWireframe()"
       ],
-      "description": "Shows the CAD model as a wireframe."
+      "description": "Shows the displayed CAD model as a wireframe."
     },
     {
       "name": "sign",
@@ -3507,12 +3531,12 @@
       "calls": [
         "systemCall(fileName)"
       ],
-      "description": "Runs an executable file while CALYPSO carries on.",
+      "description": "Starts a program or a batch file, and CALYPSO carries on without waiting for it.",
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
         }
       ]
     },
@@ -3521,12 +3545,12 @@
       "calls": [
         "systemCallForResultAccess(command)"
       ],
-      "description": "Runs a command and waits for it, while the started application can read CALYPSO data.",
+      "description": "Starts an application that can read CALYPSO data, and waits until it has finished.",
       "arguments": [
         {
           "name": "command",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "An executable command that starts an `.exe` file."
         }
       ]
     },
@@ -3535,12 +3559,12 @@
       "calls": [
         "systemCallIcon(fileName)"
       ],
-      "description": "Runs an executable file, minimized to an icon, and waits until it has finished.",
+      "description": "Runs a program or a batch file, minimized to an icon, and waits until it has finished.",
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
         }
       ]
     },
@@ -3549,12 +3573,12 @@
       "calls": [
         "systemCallWithWait(fileName)"
       ],
-      "description": "Runs an executable file in a program window and waits until it has finished.",
+      "description": "Runs a program or a batch file in a program window and waits until it has finished.",
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
         }
       ]
     },
@@ -3627,14 +3651,22 @@
       "calls": [
         "time()"
       ],
-      "description": "Time of day in hours, minutes, and seconds."
+      "description": "Gives you the current time of day.",
+      "returns": {
+        "type": "String",
+        "text": "The time as hours, minutes and seconds, such as `\"9:46:28\"`."
+      }
     },
     {
       "name": "timeInSeconds",
       "calls": [
         "timeInSeconds()"
       ],
-      "description": "Time of day, given in seconds."
+      "description": "Gives you the current time, counted in seconds.",
+      "returns": {
+        "type": "String",
+        "text": "The time in seconds, such as `\"35246\"`."
+      }
     },
     {
       "name": "val",
@@ -3683,12 +3715,12 @@
       "calls": [
         "wait(seconds)"
       ],
-      "description": "Stops the measurement plan run for a number of seconds.",
+      "description": "Pauses the measurement plan run for a number of seconds.",
       "arguments": [
         {
           "name": "seconds",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How many seconds to pause, such as `10`."
         }
       ]
     },
@@ -3924,7 +3956,145 @@
       ]
     }
   ],
-  "undocumented": [],
+  "undocumented": [
+    {
+      "name": "cmmosCommand",
+      "calls": [
+        "cmmosCommand(command)"
+      ],
+      "description": "Sends a command to the machine, where a wrong one can move it or change its settings.",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "String",
+          "text": "A command of two letters."
+        }
+      ],
+      "warning": "This sends commands straight to the machine's control software. A wrong one can move the machine or change its settings. Do not experiment with it."
+    },
+    {
+      "name": "convert",
+      "calls": [
+        "convert(value, kind, fromUnit, toUnit)"
+      ],
+      "description": "Converts a value from one unit to another.",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "Number",
+          "text": "The value to convert."
+        },
+        {
+          "name": "kind",
+          "type": "String",
+          "text": "The kind of unit, which is length, temperature or angle. The exact words are not verified, see the notes."
+        },
+        {
+          "name": "fromUnit",
+          "type": "String",
+          "text": "The unit that `value` is in. The names are in the notes."
+        },
+        {
+          "name": "toUnit",
+          "type": "String",
+          "text": "The unit you want. It takes the same names as `fromUnit`."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The value in the new unit."
+      }
+    },
+    {
+      "name": "executeCode",
+      "calls": [
+        "executeCode(code)"
+      ],
+      "description": "Runs a String as code that can change anything in CALYPSO, the machine included.",
+      "arguments": [
+        {
+          "name": "code",
+          "type": "String",
+          "text": "The code to run. It is not PCM."
+        }
+      ],
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does."
+    },
+    {
+      "name": "executeWS",
+      "calls": [
+        "executeWS(file)"
+      ],
+      "description": "Runs a file as code that can change anything in CALYPSO, the machine included.",
+      "arguments": [
+        {
+          "name": "file",
+          "type": "unknown",
+          "text": "The file to run. Its code is not PCM."
+        }
+      ],
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does."
+    },
+    {
+      "name": "setCoordSysVisible",
+      "calls": [
+        "setCoordSysVisible(visible)"
+      ],
+      "description": "Shows or hides the coordinate system in the CAD window.",
+      "arguments": [
+        {
+          "name": "visible",
+          "type": "Boolean",
+          "text": "`true` shows the coordinate system, `false` hides it."
+        }
+      ]
+    },
+    {
+      "name": "setFit",
+      "calls": [
+        "setFit()"
+      ],
+      "description": "Fits the CAD model to the window."
+    },
+    {
+      "name": "unzipFile",
+      "calls": [
+        "unzipFile(file, [folder])"
+      ],
+      "description": "Unpacks a zip file into a folder.",
+      "arguments": [
+        {
+          "name": "file",
+          "type": "String",
+          "text": "The path of the file to unpack."
+        },
+        {
+          "name": "folder",
+          "type": "String",
+          "text": "The folder to unpack into. Left out, a `.zip` file is unpacked into a folder with the same name."
+        }
+      ]
+    },
+    {
+      "name": "zipDir",
+      "calls": [
+        "zipDir(folder, [file])"
+      ],
+      "description": "Packs a folder into a zip file.",
+      "arguments": [
+        {
+          "name": "folder",
+          "type": "String",
+          "text": "The path of the folder to pack."
+        },
+        {
+          "name": "file",
+          "type": "String",
+          "text": "The zip file to make, with any ending. Left out, you get a `.zip` file with the name of the folder."
+        }
+      ]
+    }
+  ],
   "attributes": [
     {
       "name": "asEnglishPlural",
