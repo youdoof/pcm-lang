@@ -28,7 +28,6 @@ import (
 	"slices"
 	"strings"
 
-	"pcm-lang/internal/todo"
 	"pcm-lang/internal/vocabulary"
 	"pcm-lang/tools/highlight"
 )
@@ -72,21 +71,20 @@ type pages struct {
 
 // readPages reads the vocabulary pages in the folder docs and checks them, alone
 // and together. It sorts the functions by name, so that no output depends on
-// where a name stands. The functions in warned need a warning, and the files of
-// those in unfinished need not be complete.
-func readPages(docs string, warned, unfinished []string) (pages, error) {
+// where a name stands. The functions in warned need a warning.
+func readPages(docs string, warned []string) (pages, error) {
 	reference := filepath.Join(docs, "reference")
 	var p pages
 	var err error
 	if p.keywords, err = vocabulary.ReadKeywords(filepath.Join(reference, "keywords.md")); err != nil {
 		return pages{}, err
 	}
-	set, err := vocabulary.ReadFunctionSet(docs, p.keywords, warned, unfinished)
+	set, err := vocabulary.ReadFunctionSet(docs, p.keywords, warned)
 	if err != nil {
 		return pages{}, err
 	}
 	for _, f := range set.Files {
-		if err := checkParts(f, slices.Contains(unfinished, f.Name.Text)); err != nil {
+		if err := checkParts(f); err != nil {
 			return pages{}, err
 		}
 	}
@@ -109,11 +107,7 @@ func readPages(docs string, warned, unfinished []string) (pages, error) {
 // of the repository at root.
 func generate(root string) (map[string][]byte, error) {
 	docs := filepath.Join(root, "docs")
-	unfinished, err := todo.Read(root)
-	if err != nil {
-		return nil, err
-	}
-	p, err := readPages(docs, vocabulary.Warned, unfinished.Functions())
+	p, err := readPages(docs, vocabulary.Warned)
 	if err != nil {
 		return nil, err
 	}

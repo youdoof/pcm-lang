@@ -27,10 +27,7 @@
       "description": "Gives you a Number without its minus sign.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -52,10 +49,7 @@
       "description": "Gives you the name that the CALYPSO window has in Windows.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "p. 1-119",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -86,10 +80,7 @@
       "description": "Adds characteristics, or whole groups, to the scope of measurement.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "p. 1-83",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -114,10 +105,7 @@
       "description": "Adds features to the scope of measurement.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "p. 1-83",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -148,10 +136,7 @@
       "description": "Adds a line to a text file, and creates the file if it is not there.",
       "group": "File Handling",
       "task": "Read and write text files",
-      "citation": "p. 1-71",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -197,10 +182,7 @@
       "description": "Turns an angle in degrees, minutes and seconds into decimal degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "p. 1-62",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -236,10 +218,7 @@
       "description": "Gives you the arc cosine of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "p. 1-62",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -268,10 +247,7 @@
       "description": "Gives you the arc sine of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "p. 1-62",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -300,10 +276,7 @@
       "description": "Gives you the arc tangent of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "p. 1-62",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -337,10 +310,7 @@
       "description": "Gives you the arc tangent of one Number divided by another, in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "p. 1-62",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -369,10 +339,7 @@
       "description": "Gives you the code of a character, as a Number.",
       "group": "String Handling",
       "task": "Character codes",
-      "citation": "pp. 1-65–1-66",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -395,10 +362,7 @@
       "description": "Reads a value of the base alignment, such as its `x` value or an angle.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
-      "citation": "pp. 1-83–1-84",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -439,10 +403,7 @@
       "description": "Returns the bitwise AND of two whole numbers.",
       "group": "Mathematical Functions",
       "task": "Bits",
-      "citation": "p. 1-63",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -476,10 +437,7 @@
       "description": "Returns the bitwise OR of two whole numbers.",
       "group": "Mathematical Functions",
       "task": "Bits",
-      "citation": "p. 1-63",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -513,10 +471,7 @@
       "description": "Returns the bitwise exclusive OR of two whole numbers.",
       "group": "Mathematical Functions",
       "task": "Bits",
-      "citation": "p. 1-63",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -565,10 +520,7 @@
       "description": "Gives you a point on the surface of a cylinder or cone, or on a tapered thread.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
-      "citation": "p. 1-65",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -593,10 +545,7 @@
       "description": "Changes the active stylus tip to the one with the number you give.",
       "group": "Undocumented functions",
       "task": "Styli",
-      "citation": "",
-      "status": "Known from use",
       "warning": "This changes the active stylus tip. The next movement and measurement use the new one.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -624,10 +573,7 @@
       "description": "Changes the stylus system, which can move the machine.",
       "group": "Undocumented functions",
       "task": "Styli",
-      "citation": "",
-      "status": "Known from use",
       "warning": "This moves the machine if the stylus system is in the rack. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -656,10 +602,7 @@
       "description": "Gives you the character that belongs to a code.",
       "group": "String Handling",
       "task": "Character codes",
-      "citation": "pp. 1-65–1-66",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -685,10 +628,7 @@
       "description": "Empties the CAD window.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "p. 1-84",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -714,10 +654,7 @@
       "description": "Deletes the parameters you name, or all that are not set in the Parameter window of the plan.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
-      "citation": "p. 1-84",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/parameters.md",
@@ -743,10 +680,7 @@
       "description": "Closes the channel through which another application takes measurement data from CALYPSO.",
       "group": "System Access",
       "task": "Share data with other programs",
-      "citation": "p. 1-119",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -768,10 +702,7 @@
       "description": "Tells you whether the VAST navigator option can be used.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "p. 1-109",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -796,10 +727,7 @@
       "description": "Sends a command to the machine, where a wrong one can move it or change its settings.",
       "group": "Undocumented functions",
       "task": "Run other code",
-      "citation": "",
-      "status": "Known from use",
       "warning": "This sends commands straight to the machine's control software. A wrong one can move the machine or change its settings. Do not experiment with it.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -819,10 +747,7 @@
       "description": "Stops the CNC run without creating printouts.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "p. 1-109",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -858,10 +783,7 @@
       "description": "Works out an expression, or a parameter name, that you give as a String.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
-      "citation": "p. 1-85",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -889,10 +811,7 @@
       "description": "Asks a yes-or-no question and returns `true` for Yes and `false` for No.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "pp. 1-66–1-67",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -935,10 +854,7 @@
       "description": "Converts a value from one unit to another.",
       "group": "Undocumented functions",
       "task": "Convert units",
-      "citation": "",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -969,10 +885,7 @@
       "description": "Copies a file, and replaces a file that already has the new name without asking.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
-      "citation": "p. 1-71",
-      "status": "Known from use",
       "warning": "This replaces a file that already has the new name, without asking. Check with `fileExists` first.",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -1008,10 +921,7 @@
       "description": "Gives you the cosine of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "p. 1-62",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1040,10 +950,7 @@
       "description": "Gives you the cosine of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "p. 1-62",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1066,10 +973,7 @@
       "description": "Gives you a line break, to put between two texts.",
       "group": "String Handling",
       "task": "Join and build Strings",
-      "citation": "p. 1-65",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1098,10 +1002,7 @@
       "description": "Gives you today's date as a String, in your country's language.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "p. 1-120",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1130,10 +1031,7 @@
       "description": "Gives you the computer's date and time as one String.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "p. 1-120",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1155,10 +1053,7 @@
       "description": "Gives you today's date written in figures.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "p. 1-120",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1184,10 +1079,7 @@
       "description": "Ends a function of your own and sets the value it returns.",
       "group": "Measurement Functions",
       "task": "Define your own functions",
-      "citation": "pp. 1-85–1-87",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1213,10 +1105,7 @@
       "description": "Starts a function of your own, which you run later by its name.",
       "group": "Measurement Functions",
       "task": "Define your own functions",
-      "citation": "pp. 1-85–1-87",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1246,10 +1135,7 @@
       "description": "Sets one property of a printout, and switches off the printout set up in CALYPSO.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "pp. 1-129–1-131",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1274,10 +1160,7 @@
       "description": "Sets your own expression to identify each part for repeat measurements.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
-      "citation": "p. 1-85",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1306,10 +1189,7 @@
       "description": "Turns an angle in radians into decimal degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "p. 1-62",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1335,10 +1215,7 @@
       "description": "Deletes a file, or a whole folder, for good.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
-      "citation": "p. 1-71",
-      "status": "Known from use",
       "warning": "This deletes a file for good. You cannot get it back. If you give it the path of a folder, it deletes the whole folder with everything in it.",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -1367,10 +1244,7 @@
       "description": "Gives you how much one value of an iterative alignment changed between its last two iterations.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
-      "citation": "pp. 1-85–1-86",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -1406,10 +1280,7 @@
       "description": "Gives the path of a CALYPSO folder that you name.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "pp. 1-71–1-72",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1435,10 +1306,7 @@
       "description": "Shows values in a window without stopping the CNC run.",
       "group": "Input / Output",
       "task": "Show something",
-      "citation": "p. 1-67",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -1480,10 +1348,7 @@
       "description": "Opens the Position window and gives you the coordinates it showed last.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "pp. 1-109–1-110",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1503,10 +1368,7 @@
       "description": "Ends the run after the current feature or characteristic, and creates the reports.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "p. 1-86",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -1538,10 +1400,7 @@
       "description": "Runs a String as code that can change anything in CALYPSO, the machine included.",
       "group": "Undocumented functions",
       "task": "Run other code",
-      "citation": "",
-      "status": "Known from use",
       "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1570,10 +1429,7 @@
       "description": "Runs a function that your script defined earlier and gives you its value.",
       "group": "Measurement Functions",
       "task": "Define your own functions",
-      "citation": "pp. 1-86–1-87",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1598,10 +1454,7 @@
       "description": "Runs a file as code that can change anything in CALYPSO, the machine included.",
       "group": "Undocumented functions",
       "task": "Run other code",
-      "citation": "",
-      "status": "Known from use",
       "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1630,10 +1483,7 @@
       "description": "Raises the number e to a power.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "pp. 1-63–1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -1659,10 +1509,7 @@
       "description": "Maximizes the CALYPSO window again, or brings it to the front.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "p. 1-120",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1682,10 +1529,7 @@
       "description": "Writes all characteristics of the measurement plan to a text file, indented by group.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "p. 1-72",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1715,10 +1559,7 @@
       "description": "Saves the points of a feature to a file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "pp. 1-72–1-73",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1740,10 +1581,7 @@
       "description": "Tells you whether FACS is active.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "p. 1-120",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1772,10 +1610,7 @@
       "description": "Tells you whether a file is there.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "p. 1-73",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1804,10 +1639,7 @@
       "description": "Turns a Number into a String.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
-      "citation": "pp. 1-65–1-66",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1846,10 +1678,7 @@
       "description": "Rounds a Number to a set number of decimal places and gives it to you as a left-aligned String.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
-      "citation": "pp. 1-65–1-66",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -1901,10 +1730,7 @@
       "description": "Rounds a Number to a set number of decimal places and gives it to you as a right-aligned String.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
-      "citation": "pp. 1-65–1-66",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1934,10 +1760,7 @@
       "description": "Adds a column to the characteristics table file and fills it with what a function returns.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "p. 1-73",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -1976,10 +1799,7 @@
       "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "pp. 1-87–1-91",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -2077,10 +1897,7 @@
       "description": "Gives one actual coordinate of one point on a curve.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "p. 1-91",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -2125,10 +1942,7 @@
       "description": "Gives the deviation of a curve at one point.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "pp. 1-91–1-92",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2166,10 +1980,7 @@
       "description": "Gives the deviation of one curve point in the X direction.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "p. 1-92",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2207,10 +2018,7 @@
       "description": "Gives the deviation of one curve point in the Y direction.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "p. 1-92",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2248,10 +2056,7 @@
       "description": "Gives the deviation of one curve point in the Z direction.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "p. 1-92",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2289,10 +2094,7 @@
       "description": "Gives the lower tolerance of a curve at one point.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "p. 1-92",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2330,10 +2132,7 @@
       "description": "Gives the upper tolerance of a curve at one point.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "pp. 1-92–1-93",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2356,10 +2155,7 @@
       "description": "Gives the folder of the current measurement plan.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "p. 1-73",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2382,10 +2178,7 @@
       "description": "Gives you the current clearance plane.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "p. 1-110",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2418,10 +2211,7 @@
       "description": "Gives you the current value of an attribute of a characteristic.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "p. 1-93",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2449,10 +2239,7 @@
       "description": "Gives you the name of the highest-level group that a characteristic belongs to.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "p. 1-93",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2480,10 +2267,7 @@
       "description": "Gives you the name of the lowest-level group that a characteristic belongs to.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "p. 1-93",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2506,10 +2290,7 @@
       "description": "Tells you how the CMM travels: manually or under CNC control.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "p. 1-110",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2534,10 +2315,7 @@
       "description": "Gives you the vector to the minimum or maximum corner of the CAD model, in the base alignment.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
-      "citation": "pp. 1-93–1-94",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2559,10 +2337,7 @@
       "description": "Gives you the name of the current characteristic.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "p. 1-94",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2602,10 +2377,7 @@
       "description": "Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "p. 1-94",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -2652,10 +2424,7 @@
       "description": "Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "p. 1-94",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -2684,10 +2453,7 @@
       "description": "Gives you the name of the next stylus system that a stylus system change needs.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "p. 1-110",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2725,10 +2491,7 @@
       "description": "Reads one of the nominal values of a feature.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "p. 1-95",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -2779,10 +2542,7 @@
       "description": "Gives one nominal coordinate of one point on a curve.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "p. 1-95",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2816,10 +2576,7 @@
       "description": "Reads a parameter whose name is in a String, or one item of a List.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
-      "citation": "pp. 1-95–1-96",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/parameters.md",
@@ -2849,10 +2606,7 @@
       "description": "Gives you the position of the probe in machine coordinates.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "p. 1-110",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2888,10 +2642,7 @@
       "description": "Gives you one property of a stylus, such as its radius or its name.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "pp. 1-110–1-111",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -2936,10 +2687,7 @@
       "description": "Gives you the current stylus radius, in mm, for a measured point of a feature.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "pp. 1-111–1-112",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -2962,10 +2710,7 @@
       "description": "Gives the folder for the results of the measurement plan.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "p. 1-96",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -3000,10 +2745,7 @@
       "description": "Gives you one property of the rotary table.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "p. 1-112",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3025,10 +2767,7 @@
       "description": "Gives you the offset between the rotary table position in the measurement plan and in machine coordinates.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "p. 1-113",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3050,10 +2789,7 @@
       "description": "Gives you the last position of the rotary table, as a relative value.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "p. 1-113",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3075,10 +2811,7 @@
       "description": "Gives you the position of the rotary table in absolute machine coordinates.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "p. 1-113",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3100,10 +2833,7 @@
       "description": "Gives you the active rack assignment.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "p. 1-112",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3125,10 +2855,7 @@
       "description": "Gives you each place of the stylus rack with the stylus system in it.",
       "group": "Undocumented functions",
       "task": "Styli",
-      "citation": "",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3156,10 +2883,7 @@
       "description": "Gives you the value of a printout header variable in a form you can use in a file name.",
       "group": "Protocol Access",
       "task": "Report header",
-      "citation": "p. 1-123",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3181,10 +2905,7 @@
       "description": "Tells you whether repeat measurements are on.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
-      "citation": "p. 1-96",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3212,10 +2933,7 @@
       "description": "Gives you what a variable in the report header holds.",
       "group": "Protocol Access",
       "task": "Report header",
-      "citation": "p. 1-123",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -3250,10 +2968,7 @@
       "description": "Gives you the value of a printout header variable of the corresponding measurement.",
       "group": "Protocol Access",
       "task": "Report header",
-      "citation": "p. 1-124",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3275,10 +2990,7 @@
       "description": "Gives you the name of the mini-plan selected for the CNC start.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "p. 1-96",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3306,10 +3018,7 @@
       "description": "Tells you whether the CMM is in a given run state.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "p. 1-113",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3337,10 +3046,7 @@
       "description": "Gives you the value of one CNC start setting.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "pp. 1-96–1-97",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3362,10 +3068,7 @@
       "description": "Gives you one property of the temperature correction.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "pp. 1-113–1-114",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -3395,10 +3098,7 @@
       "description": "Gives the current directory.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "p. 1-73",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3437,10 +3137,7 @@
       "description": "Finds one String inside another and gives you its position.",
       "group": "String Handling",
       "task": "Search and cut Strings",
-      "citation": "pp. 1-65–1-66",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3468,10 +3165,7 @@
       "description": "Asks the operator for a number in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "p. 1-67",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3505,10 +3199,7 @@
       "description": "Shows a menu and gives you the item the operator chooses.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "pp. 1-67–1-68",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3536,10 +3227,7 @@
       "description": "Asks the operator for a number in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "pp. 1-68–1-69",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3570,10 +3258,7 @@
       "description": "Shows a list in which you can enter several parameters at once.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "p. 1-69",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3601,10 +3286,7 @@
       "description": "Asks for text in a dialog that hides what is typed, and returns the text.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "p. 1-69",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3632,10 +3314,7 @@
       "description": "Asks for text in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
-      "citation": "p. 1-69",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3664,10 +3343,7 @@
       "description": "Counts the characteristics or alignments with a given status, or gives you the tolerance status of the whole measurement plan.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "pp. 1-97–1-98",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -3703,10 +3379,7 @@
       "description": "Gives you the whole-number part of a Number, without rounding.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3728,10 +3401,7 @@
       "description": "Tells you whether the stylus system is changed by hand.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "p. 1-114",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3765,10 +3435,7 @@
       "description": "Tells you whether a parameter, or one item of a List, has a value.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
-      "citation": "p. 1-98",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/parameters.md",
@@ -3797,10 +3464,7 @@
       "description": "Gives you the short code for the language of the CALYPSO user interface.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "p. 1-120",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3829,10 +3493,7 @@
       "description": "Counts the characters in a String.",
       "group": "String Handling",
       "task": "Search and cut Strings",
-      "citation": "pp. 1-65–1-66",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3861,10 +3522,7 @@
       "description": "Makes a List of the values you give it.",
       "group": "Input / Output",
       "task": "Make a list",
-      "citation": "p. 1-70",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -3906,10 +3564,7 @@
       "description": "Gives you the natural logarithm of a Number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3934,10 +3589,7 @@
       "description": "Loads a CAD file of type SAB or SAT.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "p. 1-98",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3966,10 +3618,7 @@
       "description": "Gives you the base-10 logarithm of a Number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -3997,10 +3646,7 @@
       "description": "Raises or lowers a lowerable rotary table, or tells you whether it is up or down.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "pp. 1-114–1-115",
-      "status": "Documented",
       "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4029,10 +3675,7 @@
       "description": "Gives you the largest of the Numbers you pass.",
       "group": "Mathematical Functions",
       "task": "Compare values",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -4064,10 +3707,7 @@
       "description": "Switches off the measuring area lighting of an O-INSPECT machine.",
       "group": "CMM Access",
       "task": "Lighting",
-      "citation": "p. 1-115",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4086,10 +3726,7 @@
       "description": "Switches on the measuring area lighting of an O-INSPECT machine.",
       "group": "CMM Access",
       "task": "Lighting",
-      "citation": "p. 1-115",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4123,10 +3760,7 @@
       "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "p. 1-99",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -4158,10 +3792,7 @@
       "description": "Moves the rotary table to measure its mass moment of inertia, load included.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "p. 1-115",
-      "status": "Documented",
       "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4195,10 +3826,7 @@
       "description": "Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "pp. 1-99–1-100",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4224,10 +3852,7 @@
       "description": "Shows one or more values in a message window with an OK button.",
       "group": "Input / Output",
       "task": "Show something",
-      "citation": "p. 1-70",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4266,10 +3891,7 @@
       "description": "Cuts a number of characters out of a String, from a start position.",
       "group": "String Handling",
       "task": "Search and cut Strings",
-      "citation": "pp. 1-65–1-66",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4291,10 +3913,7 @@
       "description": "Reads the millisecond counter of CALYPSO, so you can measure time in milliseconds.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "p. 1-120",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4323,10 +3942,7 @@
       "description": "Gives you the smallest of the Numbers you pass.",
       "group": "Mathematical Functions",
       "task": "Compare values",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4360,10 +3976,7 @@
       "description": "Gives you the remainder of a division.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -4415,10 +4028,7 @@
       "description": "Counts the curve points whose deviation is greater than a reference value.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "p. 1-100",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4451,10 +4061,7 @@
       "description": "Counts the curve points whose deviation is smaller than a reference value.",
       "group": "Measurement Functions",
       "task": "Read curve points",
-      "citation": "p. 1-100",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4473,10 +4080,7 @@
       "description": "Opens the channel through which another application takes measurement data from CALYPSO.",
       "group": "System Access",
       "task": "Share data with other programs",
-      "citation": "p. 1-121",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4505,10 +4109,7 @@
       "description": "Turns a Boolean into a Number: 1 for true, 0 for false.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4533,10 +4134,7 @@
       "description": "Creates a separate Q-DAS evaluation according to a characteristic attribute you name.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "p. 1-100",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4590,10 +4188,7 @@
       "description": "Gives you a point from its coordinates, with a normal vector if you add one.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
-      "citation": "p. 1-65",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -4657,10 +4252,7 @@
       "description": "Moves the machine to a position in machine coordinates, ignoring the clearance planes.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "pp. 1-115–1-116",
-      "status": "Documented",
       "warning": "This moves the machine. It ignores clearance planes, and it does not know your base alignment or your clearance cube. Run at a low speed, and keep a hand on the speed knob.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4706,10 +4298,7 @@
       "description": "Moves the machine to a position in an alignment, which is the base alignment if you name none.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "p. 1-116",
-      "status": "Documented",
       "warning": "This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4728,10 +4317,7 @@
       "description": "Turns the custom printout off.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "p. 1-124",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4750,10 +4336,7 @@
       "description": "Turns the custom printout on.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "p. 1-124",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4779,10 +4362,7 @@
       "description": "Adds values to the printout, once you have switched on the print command.",
       "group": "Input / Output",
       "task": "Print",
-      "citation": "p. 1-70",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4805,10 +4385,7 @@
       "description": "Gives you a double quotation mark as a String.",
       "group": "String Handling",
       "task": "Join and build Strings",
-      "citation": "p. 1-66",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -4856,10 +4433,7 @@
       "description": "Turns an angle in degrees into radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "p. 1-62",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4888,10 +4462,7 @@
       "description": "Gives you the arc cosine of a number, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "p. 1-62",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4920,10 +4491,7 @@
       "description": "Gives you the arc sine of a number, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "p. 1-62",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4952,10 +4520,7 @@
       "description": "Gives you the arc tangent of a number, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "p. 1-62",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -4989,10 +4554,7 @@
       "description": "Gives you the arc tangent of one number divided by another, as an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "p. 1-62",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5020,10 +4582,7 @@
       "description": "Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "p. 1-116",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5048,10 +4607,7 @@
       "description": "Loads a CT data set.",
       "group": "File Handling",
       "task": "CT and blade data",
-      "citation": "p. 1-73",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5080,10 +4636,7 @@
       "description": "Makes a list from the lines of a text file.",
       "group": "File Handling",
       "task": "Read and write text files",
-      "citation": "p. 1-74",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5112,10 +4665,7 @@
       "description": "Loads the parameters in a file, and they replace current ones of the same name.",
       "group": "File Handling",
       "task": "Run or load PCM files",
-      "citation": "p. 1-74",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -5159,10 +4709,7 @@
       "description": "Reads characteristic attributes from a text file with tabs between the columns.",
       "group": "File Handling",
       "task": "Characteristic attributes",
-      "citation": "p. 1-75",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5181,10 +4728,7 @@
       "description": "Reads and applies the workpiece temperature now, instead of just before the first feature is probed.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "p. 1-117",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5203,10 +4747,7 @@
       "description": "Computes all features again and updates the CAD window.",
       "group": "Input / Output",
       "task": "Show something",
-      "citation": "p. 1-70",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5237,10 +4778,7 @@
       "description": "Gives a file a new name.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
-      "citation": "p. 1-75",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -5272,10 +4810,7 @@
       "description": "Turns the rotary table to an angle.",
       "group": "Undocumented functions",
       "task": "Rotary table",
-      "citation": "",
-      "status": "Known from use",
       "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5294,10 +4829,7 @@
       "description": "Moves the rotary table like a homing run and resets its offset.",
       "group": "Undocumented functions",
       "task": "Rotary table",
-      "citation": "",
-      "status": "Known from use",
       "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5322,10 +4854,7 @@
       "description": "Turns the rotary table, with the angle in radians.",
       "group": "Undocumented functions",
       "task": "Rotary table",
-      "citation": "",
-      "status": "Known from use",
       "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5359,10 +4888,7 @@
       "description": "Rounds a Number to a set number of decimal places.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -5394,10 +4920,7 @@
       "description": "Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "p. 1-117",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5422,10 +4945,7 @@
       "description": "Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "p. 1-117",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5454,10 +4974,7 @@
       "description": "Runs the PCM commands in a text file, where you call it.",
       "group": "File Handling",
       "task": "Run or load PCM files",
-      "citation": "pp. 1-75–1-76",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -5500,10 +5017,7 @@
       "description": "Saves a stored CAD view as a JPEG file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "p. 1-76",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5528,10 +5042,7 @@
       "description": "Sets how far the probe searches before it reaches the nominal point.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "p. 1-117",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5575,10 +5086,7 @@
       "description": "Lets the operator choose a file in a dialog and gives you its path or name.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "pp. 1-76–1-77",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -5622,10 +5130,7 @@
       "description": "Replaces the scope of measurement with the characteristics you give.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "p. 1-101",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5655,10 +5160,7 @@
       "description": "Sets an attribute of the current characteristic to a value.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
-      "citation": "p. 1-101",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5683,10 +5185,7 @@
       "description": "Switches the CMM between manual travel and CNC travel.",
       "group": "CMM Access",
       "task": "Run state",
-      "citation": "p. 1-117",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5711,10 +5210,7 @@
       "description": "Shows or hides the coordinate system in the CAD window.",
       "group": "Undocumented functions",
       "task": "CAD window",
-      "citation": "",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5744,10 +5240,7 @@
       "description": "Selects the strategy for a feature.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "p. 1-101",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5766,10 +5259,7 @@
       "description": "Sets which characteristics are printed.",
       "group": "Protocol Access",
       "task": "What the report shows",
-      "citation": "p. 1-124",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5833,10 +5323,7 @@
       "description": "Sets the filter for a feature, characteristic or alignment.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "pp. 1-101–1-104",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5855,10 +5342,7 @@
       "description": "Fits the CAD model to the window.",
       "group": "Undocumented functions",
       "task": "CAD window",
-      "citation": "",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5883,10 +5367,7 @@
       "description": "Makes the current feature an inner or an outer element.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "p. 1-104",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5911,10 +5392,7 @@
       "description": "Sets the speed for travel between features.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "p. 1-118",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5939,10 +5417,7 @@
       "description": "Selects the strategy for the whole measurement plan.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "p. 1-104",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -5967,10 +5442,7 @@
       "description": "Sets the mass moment of inertia that CALYPSO uses for the loaded rotary table.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "p. 1-118",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6000,10 +5472,7 @@
       "description": "Sets a search distance for the first probing and slows the travel up to that distance.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "p. 1-104",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6033,10 +5502,7 @@
       "description": "Sets the travel path to or from the transfer point of the stylus system changer.",
       "group": "CMM Access",
       "task": "Styli and probes",
-      "citation": "p. 1-118",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6064,10 +5530,7 @@
       "description": "Overwrites the offsets and the direction of the active stylus for good.",
       "group": "Undocumented functions",
       "task": "Styli",
-      "citation": "",
-      "status": "Known from use",
       "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6095,10 +5558,7 @@
       "description": "Overwrites the radius of the active stylus for good.",
       "group": "Undocumented functions",
       "task": "Styli",
-      "citation": "",
-      "status": "Known from use",
       "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6177,10 +5637,7 @@
       "description": "Sets the outlier elimination for a feature, characteristic or alignment.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "pp. 1-104–1-107",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6216,10 +5673,7 @@
       "description": "Gives a value to a parameter whose name is in a String.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
-      "citation": "p. 1-107",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/parameters.md",
@@ -6256,10 +5710,7 @@
       "description": "Sets whether a type of printout is listed or printed, and overrides the CNC start settings.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "p. 1-124",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6289,10 +5740,7 @@
       "description": "Sets the output format of the custom printout, or attaches a page to it.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "pp. 1-124–1-125",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6327,10 +5775,7 @@
       "description": "Turns repeat measurements on or off for the measurement plan. A 1 as the second value can delete a results folder.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
-      "citation": "pp. 1-107–1-108",
-      "status": "Documented",
       "warning": "Do not use 1 as the second value. It can delete a results folder.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6360,10 +5805,7 @@
       "description": "Puts a new value into a variable in the report header.",
       "group": "Protocol Access",
       "task": "Report header",
-      "citation": "p. 1-125",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6411,10 +5853,7 @@
       "description": "Sets the nominal value and the upper and lower values of one roughness parameter.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
-      "citation": "p. 1-108",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6439,10 +5878,7 @@
       "description": "Selects the mini-plans for the CNC start and replaces the saved selection.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "pp. 1-108–1-109",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6461,10 +5897,7 @@
       "description": "Shows the displayed CAD model shaded.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "p. 1-109",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6489,10 +5922,7 @@
       "description": "Sets which CAD views appear in the printout.",
       "group": "Protocol Access",
       "task": "What the report shows",
-      "citation": "p. 1-125",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6517,10 +5947,7 @@
       "description": "Replaces the workpiece temperature in use with a value that you give.",
       "group": "CMM Access",
       "task": "Temperature",
-      "citation": "p. 1-118",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6539,10 +5966,7 @@
       "description": "Shows the displayed CAD model as a wireframe.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "p. 1-109",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6576,10 +6000,7 @@
       "description": "Multiplies a Number by the sign of a value, and counts zero as positive.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6613,10 +6034,7 @@
       "description": "Multiplies a Number by the sign of a value, and gives 0 when that value is 0.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
-      "citation": "p. 1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6645,10 +6063,7 @@
       "description": "Gives you the sine of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "p. 1-62",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -6684,10 +6099,7 @@
       "description": "Gives you the sine of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "p. 1-62",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6716,10 +6128,7 @@
       "description": "Gives you the square root of a Number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "pp. 1-63–1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -6755,10 +6164,7 @@
       "description": "Multiplies a Number by itself.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
-      "citation": "pp. 1-63–1-64",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -6806,10 +6212,7 @@
       "description": "Moves the machine by a distance along each axis of an alignment, starting where the probe is now.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "p. 1-119",
-      "status": "Documented",
       "warning": "This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob.",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6848,10 +6251,7 @@
       "description": "Splits a String at a separator and gives you one of the pieces.",
       "group": "String Handling",
       "task": "Search and cut Strings",
-      "citation": "p. 1-66",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6890,10 +6290,7 @@
       "description": "Cuts a piece out of a String, from one position to another.",
       "group": "String Handling",
       "task": "Search and cut Strings",
-      "citation": "p. 1-66",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6918,10 +6315,7 @@
       "description": "Starts a program or a batch file, and CALYPSO carries on without waiting for it.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "p. 1-121",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6946,10 +6340,7 @@
       "description": "Starts an application that can read CALYPSO data, and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "pp. 1-121–1-122",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -6974,10 +6365,7 @@
       "description": "Runs a program or a batch file, minimized to an icon, and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "p. 1-122",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7002,10 +6390,7 @@
       "description": "Runs a program or a batch file in a program window and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "p. 1-122",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7034,10 +6419,7 @@
       "description": "Gives you the tangent of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "p. 1-62",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7065,10 +6447,7 @@
       "description": "Gives you the tangent of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
-      "citation": "p. 1-62",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7107,10 +6486,7 @@
       "description": "Turns values into Strings and joins them into one.",
       "group": "String Handling",
       "task": "Join and build Strings",
-      "citation": "p. 1-66",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -7145,10 +6521,7 @@
       "description": "Gives you the current time of day.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "p. 1-123",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7170,10 +6543,7 @@
       "description": "Gives you the current time, counted in seconds.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "p. 1-123",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7203,10 +6573,7 @@
       "description": "Unpacks a zip file into a folder.",
       "group": "Undocumented functions",
       "task": "Zip files",
-      "citation": "",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7235,10 +6602,7 @@
       "description": "Turns a String that holds a number into a Number.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
-      "citation": "p. 1-66",
-      "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -7280,10 +6644,7 @@
       "description": "Gives you a vector with the x, y and z values that you give.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
-      "citation": "p. 1-65",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -7321,10 +6682,7 @@
       "description": "Pauses the measurement plan run for a number of seconds.",
       "group": "System Access",
       "task": "Wait",
-      "citation": "p. 1-123",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7378,10 +6736,7 @@
       "description": "Stops the run until a file is there, a waiting time is over, or the folder proves to be missing.",
       "group": "File Handling",
       "task": "Find folders and files",
-      "citation": "pp. 1-77–1-78",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7425,10 +6780,7 @@
       "description": "Saves the filtered actual values of a characteristic to a file and tells you whether that worked.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "pp. 1-78–1-79",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7472,10 +6824,7 @@
       "description": "Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "pp. 1-79–1-80",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7500,10 +6849,7 @@
       "description": "Writes the finish file for BLADE PRO, `bliskfinish.xml`.",
       "group": "File Handling",
       "task": "CT and blade data",
-      "citation": "p. 1-80",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7528,10 +6874,7 @@
       "description": "Writes the start file for BLADE PRO, `bliskstartup.xml`.",
       "group": "File Handling",
       "task": "CT and blade data",
-      "citation": "p. 1-80",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7566,10 +6909,7 @@
       "description": "Writes the distances of a curve distance characteristic to a file, as the points of a virtual plane.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "pp. 1-80–1-81",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7625,10 +6965,7 @@
       "description": "Writes the difference matrix of two coordinate systems to a file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "pp. 1-81–1-82",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7658,10 +6995,7 @@
       "description": "Saves the points of a point cloud to a session file.",
       "group": "File Handling",
       "task": "Export results and points",
-      "citation": "p. 1-82",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7691,10 +7025,7 @@
       "description": "Writes characteristic attributes and their values to a text file with tabs between the columns.",
       "group": "File Handling",
       "task": "Characteristic attributes",
-      "citation": "pp. 1-82–1-83",
-      "status": "Documented",
       "warning": "",
-      "notes": "",
       "read_more": []
     },
     {
@@ -7724,10 +7055,7 @@
       "description": "Packs a folder into a zip file.",
       "group": "Undocumented functions",
       "task": "Zip files",
-      "citation": "",
-      "status": "Known from use",
       "warning": "",
-      "notes": "",
       "read_more": []
     }
   ],

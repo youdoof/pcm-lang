@@ -2,7 +2,7 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
-import { buildVariant, madeUpFunctions } from "./support/variant.js";
+import { buildVariant } from "./support/variant.js";
 import { hasOwnPage, vocabularyRows } from "./support/vocabulary.js";
 
 // The wording the badges show, next to the label.
@@ -14,13 +14,6 @@ const explanations = {
   "Not tested": "CALYPSO 2021 has a function with this name. We don't know how to call it or what it does.",
   "Linter-only": "This describes pcm-lint, not CALYPSO.",
 };
-
-// The status of a function describes its name, not the text beside it.
-const ranAndManual = "This function ran in CALYPSO 2021. The description comes from the manual.";
-const ranAlone = "This function ran in CALYPSO 2021. The description comes from that run.";
-const manualAlone = "The CALYPSO 2021 manual describes this function. We haven't run it.";
-const usedAndManual = "The maintainer has used this function in CALYPSO 2021. The description comes from the manual.";
-const usedAlone = "The maintainer has used this function in CALYPSO 2021. The description comes from that use.";
 
 const about = readPage("about/");
 
@@ -46,7 +39,7 @@ test("a label at the start of a paragraph loses its colon, and its claim keeps i
 
 test("each badge can take the focus, and holds its explanation and a link to About", () => {
   for (const address of ["reference/core-syntax/", "reference/functions/instr/"]) {
-    const boxes = [...readPage(address).querySelectorAll(".badge-box")].filter((box) => !box.closest(".evidence"));
+    const boxes = [...readPage(address).querySelectorAll(".badge-box")];
     assert.ok(boxes.length > 0);
     for (const box of boxes) {
       const badge = box.querySelector("button.badge");
@@ -64,43 +57,15 @@ test("each badge can take the focus, and holds its explanation and a link to Abo
   }
 });
 
-/** Checks the badge of a status: its label, its explanation, and the link to that of the label. */
-function checkStatus(box, label, means, name) {
-  assert.equal(textOf(box.querySelector(".badge")), label, name);
-  assert.equal(box.querySelector(".badge").getAttribute("aria-description"), means, name);
-  assert.ok(textOf(box.querySelector(".badge-note")).startsWith(means), name);
-  assert.equal(
-    box.querySelector(".badge-note a").getAttribute("href"),
-    `/pcm-lang/about/#${label.toLowerCase().replaceAll(" ", "-")}`,
-    name,
-  );
-}
-
-test("the badge of a function says what its status covers, on a page that is not rewritten", () => {
-  const means = {
-    Documented: manualAlone,
-    "Observed in CALYPSO": ranAndManual,
-    "Known from use": usedAndManual,
-  };
+test("the card of every function has the badges of its labels, which cover all of the card", () => {
   for (const row of vocabularyRows().filter(hasOwnPage)) {
-    const page = readPage(`reference/functions/${row.Name.toLowerCase()}/`);
-    const boxes = [...page.querySelectorAll(".evidence .badge-box")];
-    const status = row["Evidence status"];
-    if (row.coversCard) {
-      assert.deepEqual(
-        boxes.map((box) => box.querySelector(".badge").getAttribute("aria-description")),
-        row.labels.map((label) => explanations[label]),
-        row.Name,
-      );
-      continue;
-    }
-    assert.equal(boxes.length, 1, row.Name);
-    if (means[status]) {
-      checkStatus(boxes[0], status, means[status], row.Name);
-    } else {
-      assert.equal(row.group, "Undocumented functions", row.Name);
-      checkStatus(boxes[0], "Not tested", explanations["Not tested"], row.Name);
-    }
+    const boxes = [...readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelectorAll(".card .badge-box")];
+    assert.ok(boxes.length > 0, row.Name);
+    assert.deepEqual(
+      boxes.map((box) => [textOf(box.querySelector(".badge")), box.querySelector(".badge").getAttribute("aria-description")]),
+      row.labels.map((label) => [label, explanations[label]]),
+      row.Name,
+    );
   }
 });
 
@@ -124,41 +89,25 @@ test("About explains every label, and no other", () => {
   assert.ok(headings.includes("Not verified"));
 });
 
-// No page uses all of the new labels yet, so this builds pages that do.
-test("the new labels are badges, on a claim and as a status", (t) => {
+// No page has a claim with each of these.
+test("every label is a badge on a claim, and Not verified is none", (t) => {
   const claims = [
     "**Known from use:** It worked.",
     "**Not tested:** Nobody ran it.",
+    "**Linter-only:** It warns.",
     "**Not verified:** It may work.",
-    "It may work (not verified on an installed 2021 build).",
   ];
   const { read } = buildVariant(t, {
-    "docs/reference/core-syntax.md": (text) => `${text}\n## New labels\n\n${claims.join("\n\n")}\n`,
-    ...madeUpFunctions({
-      abs: { status: "Known from use", citation: "“Functions” (p. 1-63)" },
-      sin: { status: "Known from use" },
-      zipDir: { status: "Observed in CALYPSO" },
-      convert: { status: "Not tested" },
-      unzipFile: { status: "Neither label" },
-    }),
+    "docs/reference/core-syntax.md": (text) => `${text}\n## More labels\n\n${claims.join("\n\n")}\n`,
   });
-
-  const paragraphs = [...read("reference/core-syntax/").querySelectorAll("#new-labels ~ p")];
+  const paragraphs = [...read("reference/core-syntax/").querySelectorAll("#more-labels ~ p")];
   assert.deepEqual(
     paragraphs.map((p) => [textOf(p), p.querySelector(".badge")?.textContent]),
     [
       ["Known from use It worked.", "Known from use"],
       ["Not tested Nobody ran it.", "Not tested"],
+      ["Linter-only It warns.", "Linter-only"],
       ["Not verified: It may work.", undefined],
-      ["It may work (not verified on an installed 2021 build).", undefined],
     ],
   );
-  const used = (name) => read(`reference/functions/${name}/`).querySelector(".evidence .badge-box");
-  checkStatus(used("abs"), "Known from use", usedAndManual, "abs");
-  checkStatus(used("sin"), "Known from use", usedAlone, "sin");
-  checkStatus(used("zipdir"), "Observed in CALYPSO", ranAlone, "zipDir");
-  // "Neither label" is the old form of "Not tested".
-  for (const name of ["convert", "unzipfile"]) {
-    checkStatus(used(name), "Not tested", explanations["Not tested"], name);
-  }
 });

@@ -42,8 +42,8 @@ const (
 var otherSections = []string{undocumentedSection, dmisNamesSection, wordOperatorSection, blockNameSection}
 
 // The columns of a table, in any order. One that says the same for every row
-// can be left out: a table without Description has none, one without Evidence
-// status has no labels, and one without Callable holds nothing that speaks against
+// can be left out: a table without Description has none, the names of one
+// without Evidence status are all Not tested, and one without Callable holds nothing that speaks against
 // a call.
 var (
 	otherColumns         = []string{"Name", "Notes"}
@@ -129,15 +129,13 @@ func parseOtherName(table Table, row Row) (OtherName, error) {
 		Name:        Field{text, row.Line},
 		Group:       table.Section,
 		Description: textOf(description),
-		Status:      Status(optional("Evidence status", None)),
+		Status:      Status(optional("Evidence status", string(NotTested))),
 		Notes:       textOf(row.Cell("Notes")),
 	}
 	switch name.Status {
-	case None:
-		name.Status = NeitherLabel
 	case Documented, Observed, KnownFromUse, NotTested:
 	default:
-		return OtherName{}, row.errorf("Evidence status: want %s, %s, %s, %s or %s, got %q", Documented, Observed, KnownFromUse, NotTested, None, name.Status)
+		return OtherName{}, row.errorf("Evidence status: want %s, %s, %s or %s, got %q", Documented, Observed, KnownFromUse, NotTested, name.Status)
 	}
 	callable := optional("Callable", None)
 	name.Outside = callable != None
@@ -162,14 +160,10 @@ func parseOtherName(table Table, row Row) (OtherName, error) {
 		return OtherName{}, row.errorf("Notes: the cell is empty")
 	case description != None && !strings.HasSuffix(description, "."):
 		return OtherName{}, row.errorf("Description: want one sentence or %s, got %q", None, description)
-	case description != None && name.Status == NeitherLabel:
-		return OtherName{}, row.errorf("Description: a name without an evidence status has none")
 	case description != None && name.Status == NotTested:
 		return OtherName{}, row.errorf("Description: a name that is not tested has none")
 	case function && name.Status == Documented:
 		return OtherName{}, row.errorf("the manual documents %q, so it needs a file of its own", text)
-	case !function && name.Status == NeitherLabel:
-		return OtherName{}, row.errorf("%q needs an evidence status", text)
 	case !function && name.Status == NotTested:
 		return OtherName{}, row.errorf("%q is no function, so it cannot be %q", text, NotTested)
 	case callable != None && callable != notCallable && callable != preprocessorOnly:

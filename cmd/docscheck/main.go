@@ -20,9 +20,8 @@
 // name and print what a block marked as its output shows. See published.go for
 // the markers.
 //
-// With --pages it checks every published page that is already rewritten: run
-// dates, build numbers, labels and the links to the evidence files. See pages.go
-// for the rules.
+// With --pages it checks every page of the docs site: run dates, build numbers,
+// labels and the links to the evidence files. See pages.go for the rules.
 package main
 
 import (
@@ -36,10 +35,6 @@ import (
 	"pcm-lang/internal/lint"
 	"pcm-lang/internal/markdown"
 )
-
-// unverifiedClause ends a statement that nothing backs, in the form that the
-// rewritten sections replace with the marker of notVerifiedRe.
-const unverifiedClause = "(not verified on an installed 2021 build)"
 
 var (
 	trailingRe = regexp.MustCompile(`\(([^()]*)\)\s*$`)
@@ -83,9 +78,9 @@ func checkSection(filename string, line int, title, kind, body string) []string 
 	case len(labels) > 1:
 		return []string{fmt.Sprintf("%s:%d: rule section %q declares %d evidence labels; at most one is allowed",
 			filename, line, title, len(labels))}
-	case len(labels) == 0 && !notVerifiedRe.MatchString(body) && !strings.Contains(body, unverifiedClause):
-		return []string{fmt.Sprintf("%s:%d: rule section %q declares no evidence (expected a **Documented:**, **Observed in CALYPSO:**, **Known from use:**, or **Linter-only:** label, or, without any such label, a statement that starts with **Not verified:** or the clause %q)",
-			filename, line, title, unverifiedClause)}
+	case len(labels) == 0 && !notVerifiedRe.MatchString(body):
+		return []string{fmt.Sprintf("%s:%d: rule section %q declares no evidence (expected a **Documented:**, **Observed in CALYPSO:**, **Known from use:**, or **Linter-only:** label, or, without any such label, a statement that starts with **Not verified:**)",
+			filename, line, title)}
 	}
 	return nil
 }
@@ -103,7 +98,7 @@ func checkTable() []string {
 func main() {
 	lintExe := flag.String("exe", "", "pcm-lint binary to run the linter guide's example pairs, or the published examples, against")
 	fmtExe := flag.String("fmt", "", "pcm-fmt binary to run the formatter guide's examples, or the published examples, against")
-	root := flag.String("pages", "", "the repository's root folder, to check its published pages against the rules for a rewritten page")
+	root := flag.String("pages", "", "the repository's root folder, to check the pages of the docs site against the rules of evidence")
 	flag.Usage = func() {
 		fmt.Fprintln(os.Stderr, "Usage: docscheck [--exe PCM-LINT] LINTER-GUIDE.md\n       docscheck --fmt PCM-FMT FORMATTER-GUIDE.md\n       docscheck --exe PCM-LINT --fmt PCM-FMT DIRECTORY...\n       docscheck --pages ROOT")
 	}

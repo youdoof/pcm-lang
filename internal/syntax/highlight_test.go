@@ -7,7 +7,6 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"pcm-lang/internal/todo"
 	"pcm-lang/internal/vocabulary"
 	"pcm-lang/tools/highlight"
 )
@@ -175,11 +174,7 @@ func readClassedWords(t *testing.T) classedWords {
 	t.Helper()
 	keywords := readKeywords(t)
 	words := classedWords{highlight.WordClasses(keywords), map[string]highlight.Class{}, map[string]bool{}}
-	unfinished, err := todo.Read("../..")
-	if err != nil {
-		t.Fatal(err)
-	}
-	set, err := vocabulary.ReadFunctionSet("../../docs", keywords, vocabulary.Warned, unfinished.Functions())
+	set, err := vocabulary.ReadFunctionSet("../../docs", keywords, vocabulary.Warned)
 	if err != nil {
 		t.Fatal(err)
 	}

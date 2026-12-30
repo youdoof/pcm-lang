@@ -18,20 +18,16 @@ type Function struct {
 	Arguments   []FunctionValue
 	Repeats     int            // how many arguments a last ... repeats together; 0 for one
 	Returns     *FunctionValue // without a name; nil when it returns nothing or nobody knows
-	Labels      []Label        // of the card: the calls, the arguments and what it returns; none as long as they cover the name alone
-	Manual      string         // the pages; Citation can have the section's title too
+	Labels      []Label        // of the card: the calls, the arguments and what it returns; only a name with a function file has them
+	Manual      string         // the pages
 	Evidence    string         // the path of the evidence file in the docs folder; empty when there is none
 	Description string
-	Citation    string
-	Status      Status
 	Warning     string // what the function can destroy or move; only a function file has one
-	Notes       string
-	OwnFile     bool // the name has a function file, and so a page on the docs site
-	Outside     bool // no call reaches the name; see OtherName
+	OwnFile     bool   // the name has a function file, and so a page on the docs site
+	Outside     bool   // no call reaches the name; see OtherName
 }
 
-// FunctionValue is an argument of a function, or what it returns. Type and Text
-// are empty as long as the page is not rewritten.
+// FunctionValue is an argument of a function, or what it returns.
 type FunctionValue struct {
 	Name string
 	Type string

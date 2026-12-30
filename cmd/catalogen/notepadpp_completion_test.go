@@ -94,10 +94,10 @@ func renderedNotepadppCompletion(t *testing.T, p pages) completionFile {
 // capitals, then the underscore, then small letters.
 func TestNotepadppCompletionOffersEachNameOnceInByteOrder(t *testing.T) {
 	functions := []vocabulary.Function{
-		{Name: "for_next", Kind: vocabulary.BlockName, Status: vocabulary.Documented},
-		{Name: "len", Kind: vocabulary.BuiltInFunction, Status: vocabulary.Documented, OwnFile: true, Calls: []string{"len(text)"}, Description: "Number of characters."},
-		{Name: "observed", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.Observed, Description: "Returns 9999."},
-		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.NeitherLabel},
+		{Name: "for_next", Kind: vocabulary.BlockName},
+		{Name: "len", Kind: vocabulary.BuiltInFunction, OwnFile: true, Calls: []string{"len(text)"}, Description: "Number of characters."},
+		{Name: "observed", Kind: vocabulary.UndocumentedFunction, Description: "Returns 9999."},
+		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction},
 	}
 	file := renderedNotepadppCompletion(t, pages{
 		functions: functions,
