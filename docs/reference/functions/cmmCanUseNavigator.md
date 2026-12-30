@@ -7,7 +7,7 @@ calls:
   - cmmCanUseNavigator()
 returns:
   type: Boolean
-  text: "`true` if the CMM is suitable for the VAST navigator option, and the option is available or CALYPSO runs in Simulation mode. Otherwise `false`."
+  text: "`true` if the option can be used, otherwise `false`."
 labels: [Documented]
 manual: p. 1-109
 ---
@@ -21,4 +21,6 @@ display(foo)  // true or false
 
 ## Notes
 
-- **Not verified:** Whether the CMM must also be suitable when CALYPSO runs in Simulation mode. The manual's sentence can be read both ways.
+- You get `true` if the CMM is suitable for the option and the option is available.
+- In Simulation mode you can get `true` even if the option is not available.
+- **Not verified:** Whether the CMM must be suitable in Simulation mode too. The manual's sentence can be read both ways.

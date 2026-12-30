@@ -291,7 +291,7 @@
       "calls": [
         "cncBreak()"
       ],
-      "description": "Breaks off the CNC run. You get no printouts."
+      "description": "Stops the CNC run without creating printouts."
     },
     {
       "name": "compute",

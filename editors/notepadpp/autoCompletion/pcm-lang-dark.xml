@@ -166,7 +166,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="cncBreak" func="yes">
-      <Overload retVal="" descr="Breaks off the CNC run. You get no printouts.">
+      <Overload retVal="" descr="Stops the CNC run without creating printouts.">
       </Overload>
     </KeyWord>
     <KeyWord name="coefficientPart" />

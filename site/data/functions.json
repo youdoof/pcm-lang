@@ -638,7 +638,7 @@
       "repeats": 0,
       "returns": {
         "type": "Boolean",
-        "text": "`true` if the CMM is suitable for the VAST navigator option, and the option is available or CALYPSO runs in Simulation mode. Otherwise `false`."
+        "text": "`true` if the option can be used, otherwise `false`."
       },
       "labels": [
         "Documented"
@@ -686,7 +686,7 @@
       ],
       "manual": "p. 1-109",
       "evidence": "",
-      "description": "Breaks off the CNC run. You get no printouts.",
+      "description": "Stops the CNC run without creating printouts.",
       "group": "CMM Access",
       "task": "Run state",
       "citation": "p. 1-109",
@@ -1219,7 +1219,7 @@
       "arguments": [],
       "repeats": 0,
       "returns": {
-        "type": "Point",
+        "type": "unknown",
         "text": "The most recently displayed coordinates, after the operator clicks OK."
       },
       "labels": [
@@ -2291,7 +2291,7 @@
       "arguments": [],
       "repeats": 0,
       "returns": {
-        "type": "String",
+        "type": "unknown",
         "text": "The name of the next stylus system required."
       },
       "labels": [
@@ -2439,7 +2439,7 @@
       "arguments": [],
       "repeats": 0,
       "returns": {
-        "type": "Point",
+        "type": "unknown",
         "text": "The current position of the probe in machine coordinates."
       },
       "labels": [

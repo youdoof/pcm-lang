@@ -6,7 +6,7 @@ description: Gives you the name of the next stylus system that a stylus system c
 calls:
   - getNextStylusSystemName()
 returns:
-  type: String
+  type: unknown
   text: The name of the next stylus system required.
 labels: [Documented]
 manual: p. 1-110

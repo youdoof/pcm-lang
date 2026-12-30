@@ -26,17 +26,27 @@ manual: pp. 1-110–1-111
 ```pcm
 display(getProbe().radius)     // the radius of the current stylus
 display(getProbe().probeName)  // the name of the current stylus
+
+// the radius of the stylus with the name Foo
+display(getProbe("Foo").radius)
 ```
 
 ## Notes
 
 - Name an attribute after the dot, such as `.radius`, `.diameter` or `.probeName`. The [attributes page](/docs/reference/attributes.md#styli) lists those in the manual.
-- **Documented:** Put the stylus name and the plate name in straight quotes, as in `getProbe("probe_+Y", "plate_A").radius`.
-- **Documented:** `.probeVector` is a vector with `.x`, `.y` and `.z`.
-- **Known from use:** The second name is the name of the stylus system. `.confName` gives the system of a stylus and `.probeName` gives the stylus name.
-- **Known from use:** `.calibMode` is `tensor`, `normal` or `manual`, for how the stylus was qualified.
-- **Known from use:** `.probeDate` is the date of the last qualification, such as `1/1/23`.
-- **Known from use:** `.ident`, which is not in the manual, gives the number of the stylus.
-- **Known from use:** `.openingAngle`, which is not in the manual, gives the sphere coverage at qualification, such as `180`.
+- Put the names in straight quotes, as in `getProbe("Foo", "Bar").radius`.
+- **Known from use:** The plate name is the name of the stylus system, which `.confName` gives you.
+- **Known from use:** These attributes from the manual hold:
+  - `.calibMode`: how the stylus was qualified, as `tensor`, `normal` or `manual`
+  - `.probeDate`: the date of the last qualification, such as `1/1/23`, without zeros in front
+  - `.probeForce`: the qualification force in mN, in its `.x`
+  - `.probeVector`: the offsets of the stylus, in `.x`, `.y` and `.z`
+  - `.shaftDirection`: the direction of the shaft, in `.x`, `.y` and `.z`
+  - `.stdProbeDev`: the sigma of the qualification
+- **Known from use:** These attributes are not in the manual:
+  - `.ident`: the number of the stylus
+  - `.openingAngle`: the sphere coverage at qualification, such as `180`
+  - `.probeType`: `sphere`, `disc`, `cylinder` or `temptip`
+- **Known from use:** `.radius`, `.probeVector` and `.stdProbeDev` change with the unit of the measurement plan. Check which unit your plan uses before you compare them with a fixed number.
+- **Not verified:** Whether the other lengths, such as `.diameter` and `.shaftLen`, change with the unit too.
 - **Not verified:** What you get if you give a plate name without a stylus name.
-- **Not verified:** Whether lengths such as `.radius` are in inches in a measurement plan that uses inches.
