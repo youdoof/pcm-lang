@@ -80,7 +80,6 @@ docs/reference/functions/redrawCAD.md
 
 # Functions: File Handling
 docs/reference/functions/addToFile.md
-docs/reference/functions/copyFile.md
 docs/reference/functions/directoryPath.md
 docs/reference/functions/exportCharacteristicsHierarchy.md
 docs/reference/functions/exportPoints.md
@@ -156,7 +155,6 @@ docs/reference/functions/setInspectionStrategy.md
 docs/reference/functions/setMissingBore.md
 docs/reference/functions/setOutlier.md
 docs/reference/functions/setParameterNamed.md
-docs/reference/functions/setRecheckMode.md
 docs/reference/functions/setRoughnessValue.md
 docs/reference/functions/setRunID.md
 
@@ -178,12 +176,8 @@ docs/reference/functions/getRackAssignment.md
 docs/reference/functions/getRunMode.md
 docs/reference/functions/getTemperatureCorrection.md
 docs/reference/functions/isManProbeChange.md
-docs/reference/functions/lowerableRT.md
 docs/reference/functions/measVolumeIlluminationOff.md
 docs/reference/functions/measVolumeIlluminationOn.md
-docs/reference/functions/measureMTMValue.md
-docs/reference/functions/positionCMM.md
-docs/reference/functions/positionRS.md
 docs/reference/functions/readActualWPTemperature.md
 docs/reference/functions/readWPTemperature.md
 docs/reference/functions/rtAxisDefinition.md
@@ -194,7 +188,6 @@ docs/reference/functions/setInspectionDrivingSpeed.md
 docs/reference/functions/setMTMValue.md
 docs/reference/functions/setNavigationPath.md
 docs/reference/functions/setWPTemperature.md
-docs/reference/functions/stepRS.md
 
 # Functions: System Access
 docs/reference/functions/actCalypsoWindowName.md

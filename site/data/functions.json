@@ -772,26 +772,29 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to copy. A bare file name means a file in the measurement plan's folder."
         },
         {
           "name": "copyName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the copy. Its name and ending can differ from the old ones. A bare file name means a file in the measurement plan's folder."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-71",
-      "evidence": "",
-      "description": "Copies a file, and overwrites a file that already has the new name.",
+      "evidence": "docs/evidence/functions/copyFile.md",
+      "description": "Copies a file, and replaces a file that already has the new name without asking.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
-      "citation": "“PCM functions: File commands” (p. 1-71)",
-      "status": "Observed in CALYPSO",
-      "warning": "",
+      "citation": "p. 1-71",
+      "status": "Known from use",
+      "warning": "This replaces a file that already has the new name, without asking. Check with `fileExists` first.",
       "notes": "",
       "read_more": [
         {
@@ -3377,22 +3380,27 @@
       "arguments": [
         {
           "name": "action",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"UP\"` lifts the table, `\"DOWN\"` lowers it, and `\"STATUS\"` asks where it is."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-114",
+      "returns": {
+        "type": "String",
+        "text": "With `\"STATUS\"`, you get `\"UP\"` or `\"DOWN\"`. Without a lowerable rotary table you get `9999`."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-114–1-115",
       "evidence": "",
-      "description": "Raises or lowers the lowerable rotary table, or returns its status.",
+      "description": "Raises or lowers a lowerable rotary table, or tells you which of the two it is.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-114)",
+      "citation": "pp. 1-114–1-115",
       "status": "Documented",
-      "warning": "",
-      "notes": "`action` is `\"UP\"`, `\"DOWN\"` or `\"STATUS\"`. Without a lowerable rotary table, the call returns 9999 (p. 1-115). The manual’s syntax line prints a stray degree sign before the name.",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3527,16 +3535,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-115",
       "evidence": "",
-      "description": "Measures the rotary table’s mass moment of inertia, load included.",
+      "description": "Moves the rotary table to measure its mass moment of inertia, load included.",
       "group": "CMM Access",
       "task": "Rotary table",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
+      "citation": "p. 1-115",
       "status": "Documented",
-      "warning": "",
-      "notes": "Needs a suitable rotary table that is installed and logged in.",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3935,98 +3945,104 @@
     {
       "name": "positionCMM",
       "calls": [
-        "positionCMM(x, y, z, [axis1], [axis2], [axis3])"
+        "positionCMM(machineX, machineY, machineZ)",
+        "positionCMM(machineX, machineY, machineZ, axis1, axis2, axis3)"
       ],
       "arguments": [
         {
-          "name": "x",
-          "type": "",
-          "text": ""
+          "name": "machineX",
+          "type": "Number",
+          "text": "The X position in machine coordinates, in millimeters."
         },
         {
-          "name": "y",
-          "type": "",
-          "text": ""
+          "name": "machineY",
+          "type": "Number",
+          "text": "The Y position in machine coordinates, in millimeters."
         },
         {
-          "name": "z",
-          "type": "",
-          "text": ""
+          "name": "machineZ",
+          "type": "Number",
+          "text": "The Z position in machine coordinates, in millimeters."
         },
         {
           "name": "axis1",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The axis that moves first: `\"X\"`, `\"Y\"` or `\"Z\"`. If you name no axes, the machine moves in Z first, then in Y, then in X."
         },
         {
           "name": "axis2",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The axis that moves second."
         },
         {
           "name": "axis3",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The axis that moves last."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-115",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-115–1-116",
       "evidence": "",
-      "description": "Moves the probe straight to a position in machine coordinates, ignoring the clearance planes.",
+      "description": "Moves the machine to a position in machine coordinates, ignoring the clearance planes.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
+      "citation": "pp. 1-115–1-116",
       "status": "Documented",
-      "warning": "",
-      "notes": "The manual warns of a collision risk. It brackets `axis1`, `axis2` and `axis3` together, as one optional group: the order in which the axes move, such as `\"Y\",\"Z\",\"X\"` (p. 1-116). The default order is Z, Y, X.",
+      "warning": "This moves the machine. It ignores clearance planes, and it does not know your base alignment or your clearance cube. Run at a low speed, and keep a hand on the speed knob.",
+      "notes": "",
       "read_more": []
     },
     {
       "name": "positionRS",
       "calls": [
-        "positionRS(x, y, z, [coordinateSystem], [stylus])"
+        "positionRS(x, y, z)",
+        "positionRS(x, y, z, alignment, stylus)"
       ],
       "arguments": [
         {
           "name": "x",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The X position in the alignment."
         },
         {
           "name": "y",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Y position in the alignment."
         },
         {
           "name": "z",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Z position in the alignment."
         },
         {
-          "name": "coordinateSystem",
-          "type": "",
-          "text": ""
+          "name": "alignment",
+          "type": "unknown",
+          "text": "The alignment that `x`, `y` and `z` belong to. If you leave it out, it is the base alignment."
         },
         {
           "name": "stylus",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The stylus that goes to the position."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-116",
       "evidence": "",
-      "description": "Moves the probe with a given stylus to a position in an alignment.",
+      "description": "Moves the machine to a position in an alignment, which is the base alignment if you name none.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-116)",
+      "citation": "p. 1-116",
       "status": "Documented",
-      "warning": "",
-      "notes": "The manual brackets `coordinateSystem` and `stylus` together, as one optional group. The base alignment is the default.",
+      "warning": "This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5418,32 +5434,34 @@
       "arguments": [
         {
           "name": "recheck",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "`1` turns repeat measurements on, and `0` turns them off."
         },
         {
           "name": "reset",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "`1` resets all part numbers, and `0` does not. Do not use `1`, because it can delete a results folder."
         },
         {
           "name": "maximum",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The largest number of repeat measurements. `0` means no limit."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-107",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-107–1-108",
       "evidence": "",
-      "description": "Turns repeat measurements on or off for the measurement plan.",
+      "description": "Turns repeat measurements on or off for the measurement plan. A 1 as the second value can delete a results folder.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-107)",
+      "citation": "pp. 1-107–1-108",
       "status": "Documented",
-      "warning": "",
-      "notes": "`recheck` is 1 for on and 0 for off; `reset` is 1 to reset all part numbers; `maximum` is the largest number of repeats, 0 for no limit. The manual brackets `reset` and `maximum` separately, but does not say how to pass `maximum` without `reset`.",
+      "warning": "Do not use 1 as the second value. It can delete a results folder.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5831,42 +5849,45 @@
     {
       "name": "stepRS",
       "calls": [
-        "stepRS(x, y, z, [coordinateSystem])"
+        "stepRS(x, y, z)",
+        "stepRS(x, y, z, alignment)"
       ],
       "arguments": [
         {
           "name": "x",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How far to move along the X axis of the alignment."
         },
         {
           "name": "y",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How far to move along the Y axis of the alignment."
         },
         {
           "name": "z",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How far to move along the Z axis of the alignment."
         },
         {
-          "name": "coordinateSystem",
-          "type": "",
-          "text": ""
+          "name": "alignment",
+          "type": "unknown",
+          "text": "The alignment whose axes to move along. If you leave it out, it is the base alignment."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-119",
       "evidence": "",
-      "description": "Moves the probe by a distance along each axis of an alignment, from its current position.",
+      "description": "Moves the machine by a distance along each axis of an alignment, starting where the probe is now.",
       "group": "CMM Access",
       "task": "Position and movement",
-      "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-119)",
+      "citation": "p. 1-119",
       "status": "Documented",
-      "warning": "",
-      "notes": "The base alignment is the default.",
+      "warning": "This moves the machine. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob.",
+      "notes": "",
       "read_more": []
     },
     {

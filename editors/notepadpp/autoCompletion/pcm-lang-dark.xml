@@ -185,7 +185,7 @@
     <KeyWord name="coordPolHeight" />
     <KeyWord name="coordPolRadius" />
     <KeyWord name="copyFile" func="yes">
-      <Overload retVal="" descr="Copies a file, and overwrites a file that already has the new name.">
+      <Overload retVal="" descr="Copies a file, and replaces a file that already has the new name without asking.">
         <Param name="fileName" />
         <Param name="copyName" />
       </Overload>
@@ -711,7 +711,7 @@
     <KeyWord name="lowTolAtMaxDev" />
     <KeyWord name="lowTolAtMinDev" />
     <KeyWord name="lowerableRT" func="yes">
-      <Overload retVal="" descr="Raises or lowers the lowerable rotary table, or returns its status.">
+      <Overload retVal="" descr="Raises or lowers a lowerable rotary table, or tells you which of the two it is.">
         <Param name="action" />
       </Overload>
     </KeyWord>
@@ -746,7 +746,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="measureMTMValue" func="yes">
-      <Overload retVal="" descr="Measures the rotary table&#x2019;s mass moment of inertia, load included.">
+      <Overload retVal="" descr="Moves the rotary table to measure its mass moment of inertia, load included.">
       </Overload>
     </KeyWord>
     <KeyWord name="measuringForce" func="yes">
@@ -832,22 +832,32 @@
       </Overload>
     </KeyWord>
     <KeyWord name="positionCMM" func="yes">
-      <Overload retVal="" descr="Moves the probe straight to a position in machine coordinates, ignoring the clearance planes.">
-        <Param name="x" />
-        <Param name="y" />
-        <Param name="z" />
-        <Param name="[axis1]" />
-        <Param name="[axis2]" />
-        <Param name="[axis3]" />
+      <Overload retVal="" descr="Moves the machine to a position in machine coordinates, ignoring the clearance planes.">
+        <Param name="machineX" />
+        <Param name="machineY" />
+        <Param name="machineZ" />
+      </Overload>
+      <Overload retVal="" descr="Moves the machine to a position in machine coordinates, ignoring the clearance planes.">
+        <Param name="machineX" />
+        <Param name="machineY" />
+        <Param name="machineZ" />
+        <Param name="axis1" />
+        <Param name="axis2" />
+        <Param name="axis3" />
       </Overload>
     </KeyWord>
     <KeyWord name="positionRS" func="yes">
-      <Overload retVal="" descr="Moves the probe with a given stylus to a position in an alignment.">
+      <Overload retVal="" descr="Moves the machine to a position in an alignment, which is the base alignment if you name none.">
         <Param name="x" />
         <Param name="y" />
         <Param name="z" />
-        <Param name="[coordinateSystem]" />
-        <Param name="[stylus]" />
+      </Overload>
+      <Overload retVal="" descr="Moves the machine to a position in an alignment, which is the base alignment if you name none.">
+        <Param name="x" />
+        <Param name="y" />
+        <Param name="z" />
+        <Param name="alignment" />
+        <Param name="stylus" />
       </Overload>
     </KeyWord>
     <KeyWord name="presentationOff" func="yes">
@@ -1101,7 +1111,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setRecheckMode" func="yes">
-      <Overload retVal="" descr="Turns repeat measurements on or off for the measurement plan.">
+      <Overload retVal="" descr="Turns repeat measurements on or off for the measurement plan. A 1 as the second value can delete a results folder.">
         <Param name="recheck" />
         <Param name="[reset]" />
         <Param name="[maximum]" />
@@ -1191,11 +1201,16 @@
     <KeyWord name="stdProbeDev" />
     <KeyWord name="step" />
     <KeyWord name="stepRS" func="yes">
-      <Overload retVal="" descr="Moves the probe by a distance along each axis of an alignment, from its current position.">
+      <Overload retVal="" descr="Moves the machine by a distance along each axis of an alignment, starting where the probe is now.">
         <Param name="x" />
         <Param name="y" />
         <Param name="z" />
-        <Param name="[coordinateSystem]" />
+      </Overload>
+      <Overload retVal="" descr="Moves the machine by a distance along each axis of an alignment, starting where the probe is now.">
+        <Param name="x" />
+        <Param name="y" />
+        <Param name="z" />
+        <Param name="alignment" />
       </Overload>
     </KeyWord>
     <KeyWord name="strElement" func="yes">
