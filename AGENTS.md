@@ -38,6 +38,6 @@ After a fresh clone, run `git config core.hooksPath .githooks`.
 
 - Code changes go test-first, red before green, one slice at a time (the `tdd` skill). Write the expected findings first: a `tools/corpus/` fragment's `// expect:` lines, then `Analyze` table cases in `internal/lint`. For the formatter, a `tools/fmt-corpus/` pair, then `Format` table cases in `internal/format`. Add a helper's unit test only for a branch `Analyze` cannot reach.
 - `docs/reference/README.md` owns the names and meanings of the evidence labels. Whether a label fits its claim is a judgment call.
-- `editors/notepadpp/CHECKLIST.txt` describes each highlighting sample line by line. When you change a sample, a colour or a fold word, update its item.
+- `editors/notepadpp/CHECKLIST.txt` describes each highlighting sample line by line. When you change a sample, a color or a fold word, update its item.
 - Harvested real scripts stay in `.scratch/corpus/` as evidence. Fixtures and examples are synthetic.
 - The public-surface check only knows its pattern list. Write anything public in your own words: `sources/` and `.scratch/` are never copied to this repo's GitHub remote, its issues and PRs, or a document shared off this machine.

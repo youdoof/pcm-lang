@@ -22,13 +22,13 @@ Read [the voice guide](VOICE.md) before you write or edit a page. It says who th
 
 ## What proof a statement needs
 
-A labelled statement about CALYPSO, or a change to the lists of PCM words and functions, needs one of these:
+A labeled statement about CALYPSO, or a change to the lists of PCM words and functions, needs one of these:
 
 - **Documented:** you name the section and printed page of the 2021 manual, and the maintainer checks that page.
 - **Observed in CALYPSO:** the maintainer reproduces the behavior on CALYPSO 2021, or you send complete proof from CALYPSO 2021. Complete proof is a screenshot or recording that shows the CALYPSO version, the exact snippet, how it was run, and the result. The run also needs a record in the page's [evidence file](docs/evidence/README.md). If the proof is yours, the record says so and links to the issue.
 - **Known from use** is for the maintainer's own experience. A reader's report without complete proof does not earn it.
 
-A credible report with less than this can still help: it can change a labelled statement to one that starts with "Not verified:". It cannot add a labelled statement.
+A credible report with less than this can still help: it can change a labeled statement to one that starts with "Not verified:". It cannot add a labeled statement.
 
 The [evidence labels](docs/reference/README.md#evidence-labels) are defined in the Reference.
 
@@ -72,7 +72,7 @@ The page itself carries no build and no date: only the label, with a link to the
 
 A rule's evidence is written once, in its `docs/lint.md` section: exactly one of four bold labels, `**Documented:**`, `**Observed in CALYPSO:**`, `**Known from use:**` or `**Linter-only:**`, or a `**Not verified:**` bullet when none applies. The proof is in [`docs/evidence/lint.md`](docs/evidence/lint.md). A decision ticket cites the section heading and does not restate the label; the guide section stays the single home for the label.
 
-`make check-docs` (part of `make verify`) checks this shape. Whether a label is *adequate* for the claim it supports stays a review judgement, checked by people, not by the gate.
+`make check-docs` (part of `make verify`) checks this shape. Whether a label is *adequate* for the claim it supports stays a review judgment, checked by people, not by the gate.
 
 Tag a PCM script ` ```pcm `, the output of a tool ` ```text `, and a command ` ```sh ` or ` ```powershell `. `make check-docs` checks the tags of scripts and output in `docs/lint.md`, `docs/fmt.md`, `docs/reference/`, `examples/` and `site/content/`. In the two guides, a command takes `sh` only. The check ignores the tag of a block that is marked as not a script in the other places, and it does not read `docs/install.md`.
 
