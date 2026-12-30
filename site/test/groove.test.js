@@ -97,7 +97,10 @@ function open({ reduced = false } = {}) {
   const globals = {
     document,
     matchMedia: (query) => (query === "(prefers-reduced-motion: reduce)" ? motion : { matches: false }),
-    requestAnimationFrame: (draw) => (asked.set(++last, draw), last),
+    requestAnimationFrame: (draw) => {
+      asked.set(++last, draw);
+      return last;
+    },
     cancelAnimationFrame: (id) => asked.delete(id),
     performance: { now: () => assert.fail("the clock can be ahead of the first frame") },
   };
