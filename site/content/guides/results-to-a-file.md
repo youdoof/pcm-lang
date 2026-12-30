@@ -13,7 +13,9 @@ You measure one part after another and want a few results from all of them in on
 
 1. Name the two features whose diameters you want `Bore1` and `Bore2`, or put your own names in the script.
 2. Make sure that the run measures both.
-3. Find out which printout header variable holds your serial number. The script reads `partnbinc`. If yours is another one, change the name in the script. The PCM manual does not list these variables. It sends you to “Printout header data” in the operating instructions for the base module (2021 manual, p. 1-125).
+3. Find out which printout header variable holds your serial number. The script reads `partnbinc`. If yours is another one, change the name in the script.
+
+The PCM manual does not list the header variables. It sends you to “Printout header data” in the operating instructions for the base module.
 
 ## Add the script
 
@@ -47,7 +49,7 @@ addToFile(path, row)
 - A comma inside a value starts a new column. If your serial number has a comma in it, the row gets one column too many.
 - During a run, a [`getActual`](/docs/reference/functions/getActual.md) call can make CALYPSO measure the feature. Let the run measure both features before the script reads them.
 
-**Documented:** The output parameters of the measurement plan run when the run is complete (2021 manual, p. 1-8), and pp. 1-22 to 1-23 say how to open them. `addToFile` adds a line and creates the file if there is none (p. 1-71). `fileExists` checks for a file (p. 1-73). `formatL` rounds to the decimal places you give (p. 1-65).
+**Documented:** The output parameters of the measurement plan run when the run is complete (2021 manual, p. 1-8), and pp. 1-22 to 1-23 say how to open them. `addToFile` adds a line and creates the file if there is none (p. 1-71). `fileExists` checks for a file (p. 1-73). `formatL` rounds to the decimal places you give (p. 1-65). The pointer to the list of header variables is on p. 1-125.
 
 **Observed in CALYPSO:** `addToFile` created a file in the folder from `getRESULTS` and added lines to it ([record](/docs/evidence/guides/results-to-a-file.md#a-new-file-in-the-results-folder)).
 
