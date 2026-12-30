@@ -15,7 +15,7 @@ Records behind the **Observed in CALYPSO** statements on [Where code goes and wh
 ## A path made with getRESULTS
 
 - **Claim:** `getRESULTS()` joined with `\` and a file name gives a path that `addToFile` can use.
-- **Script:** `outFile = getRESULTS()+"\coupon-final-out.txt"`, then `deleteFile(outFile)`, then `addToFile(outFile,…)` calls, as an excerpt from a longer test script
+- **Script:** `outFile = getRESULTS()+"\coupon-final-out.txt"`, then `deleteFile(outFile)`, then `addToFile(outFile,"=== PART-A-START ===")`, and after it one such call for each result, as `addToFile(outFile,"A01|5|"+text(len("abcde")))`. This is an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021; build number not recorded
 - **Date:** 2026-12-08

@@ -427,7 +427,7 @@ A message counts as proof for a line only if it names the line or something in i
 ## A line that starts with a digit
 
 - **Claim:** With a blank the call runs, and CALYPSO rejects the name. Without a blank the call does not run.
-- **Script:** `5KM=addToFile(…)` and `5 KM=addToFile(…)`, as an excerpt from a longer test script; the arguments are left out here
+- **Script:** `5KM=addToFile(outFile,"T2-01-53|ran")` and `5 KM=addToFile(outFile,"T2-01-54|ran")`, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17

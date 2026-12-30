@@ -30,7 +30,7 @@
 ## 9 is a tab
 
 - **Claim:** A String that holds one tab is equal to `chr(9)`.
-- **Script:** a parameter was set to a String with one tab in it, and then compared with `chr(9)`, as an excerpt from a longer test script
+- **Script:** `v006 = "	"`, with one tab between the quotation marks, and then `text(v006 == chr(9))`, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23

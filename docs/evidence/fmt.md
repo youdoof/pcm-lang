@@ -461,7 +461,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 ## A command that starts with a digit
 
 - **Claim:** Removing the blank from a command that starts with a digit can stop it from running.
-- **Script:** `5KM=addToFile(…)` and `5 KM=addToFile(…)`
+- **Script:** `5KM=addToFile(outFile,"T2-01-53|ran")` and `5 KM=addToFile(outFile,"T2-01-54|ran")`, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17

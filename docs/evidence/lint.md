@@ -535,7 +535,7 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
 ## A line that starts with a digit
 
 - **Claim:** `5KM=…`, without a blank, does not run its value, and no warning names the line. With a blank, `5 KM=…` runs its value and gives a warning.
-- **Script:** `5KM=addToFile(…)`, then `5 KM=addToFile(…)`, as an excerpt from a longer test script. The arguments are left out here.
+- **Script:** `5KM=addToFile(outFile,"T2-01-53|ran")`, then `5 KM=addToFile(outFile,"T2-01-54|ran")`, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
@@ -652,19 +652,19 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
 ## A function with no end
 
 - **Claim:** The lines after `defineFunctionStart` do not run, not even those of the next script, until a `defineFunctionEnd` line.
-- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set the path of the output file.
+- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set `outFile` to the path of the output file.
 
   ```text
   v065 = 0
   defineFunctionStart("FnA")
   v065 = 1
-  addToFile(…)
+  addToFile(outFile,"T1-10-02|"+text(v065))
   ```
 
   ```text
-  addToFile(…)
+  addToFile(outFile,"T1-11-01|present")
   defineFunctionEnd("v065")
-  addToFile(…)
+  addToFile(outFile,"T1-11-02|"+text(v065))
   ```
 
 - **Run with:** **Compute**, one script right after the other, on the same idle scratch plan
@@ -676,7 +676,7 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
 ## A function end inside an `if`
 
 - **Claim:** `defineFunctionEnd` inside an `if` does not close the function.
-- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set the path of the output file.
+- **Script:** the last lines of one test script, and the first lines of the next. Each script had a line above its excerpt that set `outFile` to the path of the output file.
 
   ```text
   v090 = 0
@@ -685,13 +685,13 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
   defineFunctionEnd(0)
   endif
   v090 = 7
-  addToFile(…)
+  addToFile(outFile,"T2-11-02|"+text(v090))
   ```
 
   ```text
-  addToFile(…)
+  addToFile(outFile,"T2-12-01|present")
   defineFunctionEnd("v091")
-  addToFile(…)
+  addToFile(outFile,"T2-12-02|"+text(v090))
   ```
 
 - **Run with:** **Compute**, one script right after the other, on the same idle scratch plan

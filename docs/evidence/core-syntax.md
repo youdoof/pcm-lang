@@ -15,7 +15,86 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 ## Spaces that change nothing
 
 - **Claim:** Empty lines, comment lines, indented blocks, spaces and tabs at the end of these lines, and one space on each side of `=` or of an operator between two values change no result.
-- **Script:** excerpt from a longer test script: each assignment and each expression was written without spaces and with one space on each side, for `=`, `+`, `-`, `*`, `/`, `**`, `<`, `>`, `<=`, `>=`, `==` and `<>`, such as `v001+12` and `v001 + 12`. Nested `for`, `if` and `selectCase` blocks were written flat, indented with spaces and indented with tabs. An assignment, an `if` line, an `endif` line, a comment line and an empty line had spaces or tabs at the end
+- **Script:** excerpt from a longer test script, whose other lines wrote these values to a file. In the group with `v129`, spaces, a tab or both stand at the end of every line but `v130 = 8`:
+
+  ```text
+  v001 = 20
+  v003 = 20
+  v007 = 7
+  v008=7
+  v017 = v001 + 12
+  v018 = v001+12
+  v021 = v001 - 12
+  v022 = v001-12
+  v025 = v001 * 3
+  v026 = v001*3
+  v028 = v001 / 8
+  v029 = v001/8
+  v031 = v001 ** 2
+  v032 = v001**2
+  v034 = v001 < 30
+  v035 = v001<30
+  v037 = v001 > 30
+  v038 = v001>30
+  v040 = v001 <= 20
+  v041 = v001<=20
+  v043 = v001 >= 20
+  v044 = v001>=20
+  v046 = v001 == v003
+  v047 = v001==v003
+  v049 = v001 <> v003
+  v050 = v001<>v003
+
+  v129 = 7  
+     	
+  // comment  
+  v130 = 7	
+  if v130 == 7 then 	
+  v130 = 8
+  endif 
+
+  v133 = 0
+  for v134 = 1 to 3
+  if v134 == 2 then
+  v133 = v133 + 10
+  else
+  selectCase v134
+  case 1
+  v133 = v133 + 100
+  caseElse
+  v133 = v133 + 1000
+  endSelect
+  endif
+  next v134
+  v135 = 0
+  for v134 = 1 to 3
+      if v134 == 2 then
+          v135 = v135 + 10
+      else
+          selectCase v134
+              // about case 1
+              case 1
+                  v135 = v135 + 100
+              caseElse
+                  v135 = v135 + 1000
+          endSelect
+      endif
+  next v134
+  v136 = 0
+  for v134 = 1 to 3
+  	if v134 == 2 then
+  		v136 = v136 + 10
+  	else
+  		selectCase v134
+  			case 1
+  				v136 = v136 + 100
+  			caseElse
+  				v136 = v136 + 1000
+  		endSelect
+  	endif
+  next v134
+  ```
+
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-23

@@ -23,7 +23,7 @@
 ## A tab counts as one
 
 - **Claim:** `len` of a String that holds one tab gives `1`.
-- **Script:** a parameter was set to a String with one tab in it, and then read with `text(len(...))`, as an excerpt from a longer test script
+- **Script:** `v006 = "	"`, with one tab between the quotation marks, and then `text(len(v006))`, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-23
