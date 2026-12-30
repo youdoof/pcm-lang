@@ -100,7 +100,6 @@ docs/lint.md#notes-what-the-advisory-did-not-check
 docs/lint.md#coverage-notes---verbose
 
 # The other guides
-docs/fmt.md
 docs/install.md
 editors/notepadpp/INSTALL.txt
 editors/vscode/README.md
