@@ -40,7 +40,9 @@
 {{- if not .IsHome }}
 {{ partial "contents.html" . }}
 {{- end }}
-<main id="page-text" tabindex="-1">
+{{- /* The results of the search say "(undocumented)" after the title of such a function. */}}
+{{- $undocumented := eq "Undocumented functions" (index (.Params.function | default dict) "group") }}
+<main id="page-text" tabindex="-1"{{ if $undocumented }} data-pagefind-meta="undocumented:yes"{{ end }}>
 {{ block "main" . }}{{ end }}
 </main>
 {{ partial "footer.html" . }}
