@@ -86,7 +86,7 @@ func readPages(docs string, warned, unfinished []string) (pages, error) {
 		return pages{}, err
 	}
 	for _, f := range set.Files {
-		if err := checkParts(f); err != nil {
+		if err := checkParts(f, slices.Contains(unfinished, f.Name.Text)); err != nil {
 			return pages{}, err
 		}
 	}

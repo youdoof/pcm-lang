@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -57,6 +58,83 @@ func TestSiteFunctions(t *testing.T) {
 	}
 }
 
+// A function file reaches the site with every fact of its card, and with the path
+// of its evidence file when there is one.
+func TestSiteCard(t *testing.T) {
+	const card = `---
+name: ask
+group: String Handling
+task: Cut Strings
+description: Asks.
+calls:
+  - ask(title, [item], ...)
+arguments:
+  - name: title
+    type: String
+    text: The *title*.
+  - name: item
+    type: unknown
+    text: An item.
+returns:
+  type: String or Number
+  text: The item.
+labels: [Documented, Observed in CALYPSO]
+manual: p. 1-67
+---
+
+## Example
+
+## Common mistake
+
+## Notes
+`
+	p, err := readPages(writeDocs(t, map[string]string{
+		"reference/functions/ask.md": card, "evidence/functions/ask.md": "# ask: evidence\n",
+	}), nil, unfinished)
+	if err != nil {
+		t.Fatal(err)
+	}
+	content, err := renderSiteFunctions(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct{ Functions []map[string]any }
+	if err := json.Unmarshal(content, &got); err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]map[string]any{}
+	for _, f := range got.Functions {
+		byName[f["name"].(string)] = f
+	}
+	value := func(name, kind, text string) map[string]any {
+		return map[string]any{"name": name, "type": kind, "text": text}
+	}
+	for name, want := range map[string]map[string]any{
+		"ask": {
+			"arguments": []any{value("title", "String", "The *title*."), value("item", "unknown", "An item.")},
+			"returns":   map[string]any{"type": "String or Number", "text": "The item."},
+			"labels":    []any{"Documented", "Observed in CALYPSO"}, "manual": "p. 1-67", "evidence": "docs/evidence/functions/ask.md",
+		},
+		// Its labels cover the name alone, because the file is not rewritten yet.
+		"val":  {"arguments": []any{}, "returns": nil, "labels": []any{}, "manual": "p. 1-64", "evidence": "", "status": "Documented"},
+		"pack": {"arguments": []any{}, "returns": nil, "labels": []any{}, "manual": "", "evidence": "", "status": "Neither label"},
+	} {
+		for key, value := range want {
+			if got, ok := byName[name][key]; !ok || !reflect.DeepEqual(got, value) {
+				t.Errorf("%s: %s = %#v, want %#v", name, key, got, value)
+			}
+		}
+	}
+}
+
+// Only inquireParameterList has arguments that repeat together.
+func TestSiteRepeats(t *testing.T) {
+	content, err := renderSiteFunctions(pages{functions: []vocabulary.Function{{Name: "one", OwnFile: true, Repeats: 2}}})
+	if err != nil || !strings.Contains(string(content), `"repeats": 2`) {
+		t.Errorf("functions.json has no repeats (%v): %s", err, content)
+	}
+}
+
 // The site gets the groups in the order of their page. A name of a group without a
 // file stands apart, a function that ran included. The names that are in no group
 // are not on the site.
@@ -98,36 +176,61 @@ func TestSiteGroups(t *testing.T) {
 }
 
 // The site shows the text below the block of a function file, so only the parts
-// it knows may stand there.
+// it knows may stand there. A page that is still to be rewritten may have its old
+// text, "## Behavior", too.
 func TestCheckParts(t *testing.T) {
-	const good = "\n## Example\n\n```pcm\n# no heading\n```\n\n## Behavior\n\nText.\n"
+	const good = "\n## Example\n\n```pcm\n# no heading\n```\n\n## Common mistake\n\nText.\n\n## Notes\n\nText.\n"
+	const only, once = ": the text holds only the parts", ": each part stands once, in this order"
+	finished := strings.Replace(functionFile("asc"), "old_citation: “A section” (p. 1-64)\n", "", 1)
+	line := func(n int, text, why string) string { return fmt.Sprintf("line %d: %q%s", n, text, why) }
+	// The line is that of a file still to do. The block of a rewritten one is a line shorter.
 	tests := []struct {
-		name, body, want string
+		name, body string
+		line       int
+		text, why  string
 	}{
-		{"nothing", "", ""},
-		{"an empty line", "\n", ""},
-		{"both parts", good, ""},
-		{"CRLF line ends", strings.ReplaceAll(good, "\n", "\r\n"), ""},
-		{"behavior alone, with a smaller heading", "\n## Behavior\n\n### More\n", ""},
-		{"a title", "\n# asc\n\n## Example\n", `line 13: "# asc": the text holds only the parts`},
-		{"text before the first part", "\nText.\n\n## Example\n", `line 13: "Text.": the text holds only the parts`},
-		{"the wrong order", "\n## Behavior\n\n## Example\n", `line 15: "## Example": each part stands once, in this order`},
-		{"a part twice", "\n## Example\n\n## Example\n", `line 15: "## Example": each part stands once, in this order`},
-		{"another part", "\n## Notes\n", `line 13: "## Notes": the text holds only the parts`},
-		{"a smaller heading before the first part", "\n### More\n", `line 13: "### More": the text holds only the parts`},
+		{name: "nothing"},
+		{name: "an empty line", body: "\n"},
+		{name: "all parts", body: good},
+		{name: "CRLF line ends", body: strings.ReplaceAll(good, "\n", "\r\n")},
+		{name: "notes alone, with a smaller heading", body: "\n## Notes\n\n### More\n"},
+		{"a title", "\n# asc\n\n## Example\n", 13, "# asc", only},
+		{"text before the first part", "\nText.\n\n## Example\n", 13, "Text.", only},
+		{"the wrong order", "\n## Common mistake\n\n## Example\n", 15, "## Example", once},
+		{"the wrong order at the end", "\n## Notes\n\n## Common mistake\n", 15, "## Common mistake", once},
+		{"a part twice", "\n## Example\n\n## Example\n", 15, "## Example", once},
+		{"another part", "\n## Remarks\n", 13, "## Remarks", only},
+		{"a smaller heading before the first part", "\n### More\n", 13, "### More", only},
 	}
-	for _, tt := range tests {
-		const file = "reference/functions/asc.md"
-		_, err := readPages(writeDocs(t, map[string]string{file: docs[file] + tt.body}), nil, unfinished)
-		if tt.want == "" && err != nil || tt.want != "" && (err == nil || !strings.Contains(filepath.ToSlash(err.Error()), file+": "+tt.want)) {
-			t.Errorf("%s: err = %v, want %q", tt.name, err, tt.want)
+	const file = "reference/functions/asc.md"
+	read := func(t *testing.T, name, content, want string, unfinished []string) {
+		t.Helper()
+		_, err := readPages(writeDocs(t, map[string]string{file: content}), nil, unfinished)
+		if want == "" && err != nil || want != "" && (err == nil || !strings.Contains(filepath.ToSlash(err.Error()), file+": "+want)) {
+			t.Errorf("%s: err = %v, want %q", name, err, want)
 		}
 	}
+	others := slices.DeleteFunc(slices.Clone(unfinished), func(name string) bool { return name == "asc" })
+	for _, tt := range tests {
+		toDo, rewritten := "", ""
+		if tt.text != "" {
+			toDo, rewritten = line(tt.line, tt.text, tt.why), line(tt.line-1, tt.text, tt.why)
+		}
+		read(t, tt.name+", still to do", docs[file]+tt.body, toDo, unfinished)
+		read(t, tt.name, finished+tt.body, rewritten, others)
+	}
+
+	const behavior = "\n## Example\n\n## Behavior\n\nText.\n"
+	read(t, "old text, still to do", docs[file]+behavior, "", unfinished)
+	read(t, "old text", finished+behavior, line(14, "## Behavior", only), others)
+	notes := strings.Replace(docs[file], "old_citation", "old_notes: Text.\nold_citation", 1) + "\n## Notes\n"
+	read(t, "notes in two places", notes, `line 14: "## Notes": the notes also stand in old_notes, on line 10`, unfinished)
 }
 
 // Each function gets the sections of the Reference that call it or name it.
-// The pointer from a topic page to the function's own file is no use of it, and
-// neither is an attribute of the same name. The attributes that the manual lacks
+// The pointer from an old topic page to the function's own file is no use of it, and
+// neither is an attribute of the same name. Nor is display in an example, where it
+// only shows a result. The attributes that the manual lacks
 // stand with their dot, so they hide no function.
 func TestReadMore(t *testing.T) {
 	page := topicPage{path: "docs/reference/topics.md", content: strings.ReplaceAll(strings.Join([]string{
@@ -138,17 +241,21 @@ func TestReadMore(t *testing.T) {
 		"### Same", "", "[`inStr(1,2)`](functions/inStr.md) gave 0.", "",
 		"## Code", "", "```pcm", "a = inStr(b, c)", "```", "",
 		"## Table", "", "| `ran`, `inStr` | Text. |", "",
+		"## Text with a link", "", "It takes [`inStr`](/docs/reference/functions/inStr.md) to do this.", "",
+		"## Shown", "", "```pcm", "display(inStr(1))", "```", "",
+		"## Display", "", "`display(1)`", "",
 		"## Attributes", "", "| `len` | `ran` |", "",
 		"## A call with an attribute's name", "", "`len(1)`",
 	}, "\n"), "\n", "\r\n")}
-	got := readMore([]topicPage{page}, []string{"inStr", "ran", "len", "unused"}, []vocabulary.Attribute{{Name: "len"}, {Name: "ran", Values: "Strings"}})
+	got := readMore([]topicPage{page}, []string{"inStr", "ran", "len", "display", "unused"}, []vocabulary.Attribute{{Name: "len"}, {Name: "ran", Values: "Strings"}})
 	link := func(anchor, section string) siteSection {
 		return siteSection{Page: "docs/reference/topics.md", Anchor: anchor, Title: "Topics", Section: section}
 	}
 	want := map[string][]siteSection{
-		"inStr": {link("", ""), link("calls-with-for", "Calls with `for`"), link("same-1", "Same"), link("code", "Code"), link("table", "Table")},
-		"ran":   {link("table", "Table"), link("attributes", "Attributes")},
-		"len":   {link("a-call-with-an-attributes-name", "A call with an attribute's name")},
+		"inStr":   {link("", ""), link("calls-with-for", "Calls with `for`"), link("same-1", "Same"), link("code", "Code"), link("table", "Table"), link("text-with-a-link", "Text with a link"), link("shown", "Shown")},
+		"display": {link("display", "Display")},
+		"ran":     {link("table", "Table"), link("attributes", "Attributes")},
+		"len":     {link("a-call-with-an-attributes-name", "A call with an attribute's name")},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("readMore = %+v\nwant %+v", got, want)

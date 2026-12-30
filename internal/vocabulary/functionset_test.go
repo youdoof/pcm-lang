@@ -361,7 +361,8 @@ func TestReadFunctionSetWarned(t *testing.T) {
 // Functions gives the generator the names in the order of the groups. Within a
 // group the functions with a file stand in their place by name, and the other
 // names keep the order of their page. The names that are no undocumented
-// functions come last, under the headings of their page.
+// functions come last, under the headings of their page. The labels of a file with
+// an old_citation cover the name alone, so it has none for its card.
 func TestFunctionSetFunctions(t *testing.T) {
 	root := writeDocs(t,
 		change{"reference/functions/deleteFile.md", "manual: p. 1-71", "manual: p. 1-71\nold_notes: A note.\nold_citation: “Files” (p. 1-71)"},
@@ -376,12 +377,14 @@ func TestFunctionSetFunctions(t *testing.T) {
 	const undocumented = "Undocumented functions"
 	want := []Function{
 		{Group: "Files", Task: "Remove files", Name: "deleteFile", Kind: BuiltInFunction, Calls: []string{"deleteFile(fileName)"}, Description: "Deletes a file.",
+			Arguments: []FunctionValue{{Name: "fileName", Type: "String", Text: "The file."}}, Manual: "p. 1-71",
 			Citation: "“Files” (p. 1-71)", Status: Documented, Warning: "This deletes a file for good.", Notes: "A note.", OwnFile: true},
 		{Group: "Files", Task: "Read files", Name: "readFile", Kind: BuiltInFunction, Calls: []string{"readFile()"}, Description: "Reads a file.",
-			Citation: "p. 1-72", Status: Observed, OwnFile: true},
+			Returns: &FunctionValue{Type: "String", Text: "What the file holds."}, Labels: []Label{LabelObserved, LabelDocumented}, Manual: "p. 1-72",
+			Evidence: "evidence/functions/readFile.md", Citation: "p. 1-72", Status: Observed, OwnFile: true},
 		{Group: undocumented, Name: "cutFile", Kind: UndocumentedFunction, Description: "Cuts.", Status: Observed, Notes: "It ran."},
 		{Group: undocumented, Task: "Foo", Name: "moveFile", Kind: UndocumentedFunction, Calls: []string{"moveFile()"}, Description: "Reads a file.",
-			Status: KnownFromUse, OwnFile: true},
+			Returns: &FunctionValue{Type: "String", Text: "What the file holds."}, Labels: []Label{LabelKnownFromUse}, Status: KnownFromUse, OwnFile: true},
 		{Group: undocumented, Task: "Foo", Name: "packFile", Kind: UndocumentedFunction, Status: NeitherLabel, OwnFile: true},
 		{Group: undocumented, Name: "zipFile", Kind: UndocumentedFunction, Status: NeitherLabel},
 		{Group: "DMIS names", Name: "error", Kind: PreprocessorName, Status: NeitherLabel, Outside: true},

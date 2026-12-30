@@ -54,16 +54,20 @@ func ReadFunctionSet(docs string, keywords Keywords, warned, unfinished []string
 	if err := set.checkWarned(warned); err != nil {
 		return FunctionSet{}, err
 	}
-	for _, f := range set.Files {
-		_, evidence := os.Stat(filepath.Join(docs, filepath.FromSlash(evidencePath(f.Name.Text))))
-		if evidence != nil && !errors.Is(evidence, fs.ErrNotExist) {
-			return FunctionSet{}, evidence
+	for i := range set.Files {
+		evidence := evidencePath(set.Files[i].Name.Text)
+		switch _, err := os.Stat(filepath.Join(docs, filepath.FromSlash(evidence))); {
+		case err == nil:
+			set.Files[i].Evidence = evidence
+		case !errors.Is(err, fs.ErrNotExist):
+			return FunctionSet{}, err
 		}
+		f := set.Files[i]
 		if err := set.checkFile(f, keywords, warned); err != nil {
 			return FunctionSet{}, err
 		}
 		if !slices.Contains(unfinished, f.Name.Text) {
-			if err := f.checkComplete(warned, evidence == nil); err != nil {
+			if err := f.checkComplete(warned); err != nil {
 				return FunctionSet{}, err
 			}
 		}
@@ -215,7 +219,8 @@ func (s FunctionSet) Functions() []Function {
 
 // function returns the facts for the generated files. The status is the stronger
 // of the labels: a run, then use, then the manual, and the citation has the
-// section's title as long as the file has an old_citation.
+// section's title as long as the file has an old_citation. Until then the labels
+// cover the name alone, so the function has none for its card.
 func (f FunctionFile) function() Function {
 	function := Function{
 		Group:       f.Group.Text,
@@ -223,6 +228,9 @@ func (f FunctionFile) function() Function {
 		Name:        f.Name.Text,
 		Kind:        BuiltInFunction,
 		Description: f.Description.Text,
+		Repeats:     f.Repeats,
+		Manual:      f.Manual.Text,
+		Evidence:    f.Evidence,
 		Citation:    f.Manual.Text,
 		Status:      NeitherLabel,
 		Warning:     f.Warning.Text,
@@ -232,7 +240,15 @@ func (f FunctionFile) function() Function {
 	for _, call := range f.Calls {
 		function.Calls = append(function.Calls, call.Text)
 	}
-	if !f.OldCitation.Missing() {
+	for _, a := range f.Arguments {
+		function.Arguments = append(function.Arguments, FunctionValue{a.Name.Text, a.Type.Text, a.Text.Text})
+	}
+	if f.Returns != nil {
+		function.Returns = &FunctionValue{Type: f.Returns.Type.Text, Text: f.Returns.Text.Text}
+	}
+	if f.OldCitation.Missing() {
+		function.Labels = f.Labels
+	} else {
 		function.Citation = f.OldCitation.Text
 	}
 	if f.Manual.Missing() {

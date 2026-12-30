@@ -76,20 +76,30 @@ function checkStatus(box, label, means, name) {
   );
 }
 
-test("the badge of a function says what its status covers", () => {
+test("the badge of a function says what its status covers, on a page that is not rewritten", () => {
   const means = {
     Documented: manualAlone,
     "Observed in CALYPSO": ranAndManual,
     "Known from use": usedAndManual,
   };
   for (const row of vocabularyRows().filter(hasOwnPage)) {
-    const box = readPage(`reference/functions/${row.Name.toLowerCase()}/`).querySelector(".evidence .badge-box");
+    const page = readPage(`reference/functions/${row.Name.toLowerCase()}/`);
+    const boxes = [...page.querySelectorAll(".evidence .badge-box")];
     const status = row["Evidence status"];
+    if (row.coversCard) {
+      assert.deepEqual(
+        boxes.map((box) => box.querySelector(".badge").getAttribute("aria-description")),
+        row.labels.map((label) => explanations[label]),
+        row.Name,
+      );
+      continue;
+    }
+    assert.equal(boxes.length, 1, row.Name);
     if (means[status]) {
-      checkStatus(box, status, means[status], row.Name);
+      checkStatus(boxes[0], status, means[status], row.Name);
     } else {
       assert.equal(row.group, "Undocumented functions", row.Name);
-      checkStatus(box, "Not tested", explanations["Not tested"], row.Name);
+      checkStatus(boxes[0], "Not tested", explanations["Not tested"], row.Name);
     }
   }
 });

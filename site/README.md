@@ -87,12 +87,13 @@ A layout of your own uses these pieces in `layouts/_partials/`:
 | `status-badge.html` | the badge of a status in the vocabulary, which covers the name and not its description: `Neither label`, the old form, becomes "Not tested" |
 | `below-title.html` | the text of a page with something added right below its title |
 | `without-comments.html` | HTML without the comments for maintainers |
-| `describes.html` | "Describes CALYPSO 2021", for every page below `/reference/`. `all.html` adds it there |
+| `describes.html` | "Describes CALYPSO 2021", for every page below `/reference/`. `all.html` adds it there, and `function-card.html` on the page of a function |
 | `source.html` | the repo path of the page's source, for a link to GitHub |
 | `repo-link.html` | the address for a repo path, with a heading if need be: a page of the site, or GitHub |
 | `guides-list.html` | the guides or the full examples, as a Markdown list |
 | `header.html`, `menu.html`, `contents.html`, `footer.html` | the frame. `baseof.html` prints them. `contents.html` gives nothing on the page of a function, or on a page with fewer than two headings |
 | `menu-link.html`, `menu-group.html` | a link of the side list, marked on its own page, and a group of functions with its tasks |
+| `function-card.html` | the card of a function: call forms, arguments, return value and evidence |
 | `place.html` | where a page stands: its section in the menu, and its group of functions |
 | `group-address.html` | the address of a group's overview |
 | `function-link.html` | the name of a function as a link to its page |

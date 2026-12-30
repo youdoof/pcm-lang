@@ -10,8 +10,8 @@ const linesOf = (file) => readFileSync(path.join(reference, file), "utf8").split
 /**
  * Returns the names of docs/reference/functions/, one row for each file: "Name",
  * "group", "Description", "Notes" and "Evidence status" as in other-names.md,
- * "task", "labels", the evidence labels, "warns", whether it has a warning, and
- * "ownPage".
+ * "task", "labels", the evidence labels, "coversCard", whether these cover the
+ * card and not the name alone, "warns", whether it has a warning, and "ownPage".
  */
 function functionFiles() {
   return readdirSync(path.join(reference, "functions")).map((file) => {
@@ -35,6 +35,7 @@ function functionFiles() {
         ["Observed in CALYPSO", "Known from use", "Documented"].find((label) => labels.includes(label)) ??
         "Neither label",
       labels,
+      coversCard: labels.length > 0 && fields.old_citation === undefined,
       ownPage: true,
     };
   });

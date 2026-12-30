@@ -6,6 +6,18 @@
       "calls": [
         "abs(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Absolute value of a number.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
@@ -20,6 +32,12 @@
       "calls": [
         "actCalypsoWindowName()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-119",
+      "evidence": "",
       "description": "Window name that CALYPSO has in Windows.",
       "group": "System Access",
       "task": "CALYPSO itself",
@@ -35,6 +53,23 @@
         "addCF(characteristicName, ...)",
         "addCF(list)"
       ],
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "list",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-83",
+      "evidence": "",
       "description": "Includes further characteristics in the run.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
@@ -49,6 +84,18 @@
       "calls": [
         "addME(featureName, ...)"
       ],
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-83",
+      "evidence": "",
       "description": "Includes further features in the run.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
@@ -63,6 +110,23 @@
       "calls": [
         "addToFile(fileName, value, ...)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-71",
+      "evidence": "",
       "description": "Adds the given values to a file as one line, creating the file if needed.",
       "group": "File Handling",
       "task": "Read and write text files",
@@ -84,6 +148,28 @@
       "calls": [
         "angle(degrees, minutes, seconds)"
       ],
+      "arguments": [
+        {
+          "name": "degrees",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "minutes",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "seconds",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Angle in degrees, minutes, and seconds as decimal degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
@@ -91,13 +177,32 @@
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](core-syntax.md#numbers-as-strings) used that form.",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "numbers-as-strings",
+          "title": "Core syntax",
+          "section": "Numbers as Strings"
+        }
+      ]
     },
     {
       "name": "arccos",
       "calls": [
         "arccos(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Arc cosine of a number, in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
@@ -112,6 +217,18 @@
       "calls": [
         "arcsin(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Arc sine of a number, in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
@@ -126,6 +243,18 @@
       "calls": [
         "arctan(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Arc tangent of a number, in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
@@ -140,6 +269,23 @@
       "calls": [
         "arctan2(dividend, divisor)"
       ],
+      "arguments": [
+        {
+          "name": "dividend",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "divisor",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Arc tangent of the quotient of two numbers, in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
@@ -154,6 +300,18 @@
       "calls": [
         "asc(character)"
       ],
+      "arguments": [
+        {
+          "name": "character",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "ASCII code of a character.",
       "group": "String Handling",
       "task": "Character codes",
@@ -168,6 +326,12 @@
       "calls": [
         "baseSystem().attribute"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-83",
+      "evidence": "",
       "description": "One value of the base alignment, such as an origin coordinate or a rotation angle.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
@@ -189,6 +353,23 @@
       "calls": [
         "bitAnd(number1, number2)"
       ],
+      "arguments": [
+        {
+          "name": "number1",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "number2",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-63",
+      "evidence": "",
       "description": "Bitwise AND of two integers.",
       "group": "Mathematical Functions",
       "task": "Bits",
@@ -203,6 +384,23 @@
       "calls": [
         "bitOr(number1, number2)"
       ],
+      "arguments": [
+        {
+          "name": "number1",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "number2",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-63",
+      "evidence": "",
       "description": "Bitwise OR of two integers.",
       "group": "Mathematical Functions",
       "task": "Bits",
@@ -217,6 +415,23 @@
       "calls": [
         "bitXor(number1, number2)"
       ],
+      "arguments": [
+        {
+          "name": "number1",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "number2",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-63",
+      "evidence": "",
       "description": "Bitwise exclusive OR of two integers.",
       "group": "Mathematical Functions",
       "task": "Bits",
@@ -231,6 +446,38 @@
       "calls": [
         "calculatePointOnHelix(radius, index, lead, trapezoidAngle, coneAngle)"
       ],
+      "arguments": [
+        {
+          "name": "radius",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "index",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "lead",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "trapezoidAngle",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "coneAngle",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Point on a cylindrical or conical helix or a tapered thread.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
@@ -243,6 +490,12 @@
     {
       "name": "changeStylusNo",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Styli",
@@ -255,6 +508,12 @@
     {
       "name": "changeStylusSystem",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Styli",
@@ -269,6 +528,18 @@
       "calls": [
         "chr(code)"
       ],
+      "arguments": [
+        {
+          "name": "code",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Character with a given ASCII code.",
       "group": "String Handling",
       "task": "Character codes",
@@ -290,6 +561,12 @@
       "calls": [
         "clearCAD()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-84",
+      "evidence": "",
       "description": "Clears the CAD window.",
       "group": "CAD",
       "task": "Load and show the model",
@@ -304,6 +581,18 @@
       "calls": [
         "clearParameter([parameterName], ...)"
       ],
+      "arguments": [
+        {
+          "name": "parameterName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-84",
+      "evidence": "",
       "description": "Deletes the named variables, or all variables that were not entered directly.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
@@ -325,6 +614,12 @@
       "calls": [
         "closeSocket()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-119",
+      "evidence": "",
       "description": "Closes the channel through which another application reads CALYPSO data.",
       "group": "System Access",
       "task": "Share data with other programs",
@@ -339,6 +634,12 @@
       "calls": [
         "cmmCanUseNavigator()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-109",
+      "evidence": "",
       "description": "Whether VAST navigator is usable on this CMM.",
       "group": "CMM Access",
       "task": "Run state",
@@ -351,6 +652,12 @@
     {
       "name": "cmmosCommand",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Run other code",
@@ -365,6 +672,12 @@
       "calls": [
         "cncBreak()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-109",
+      "evidence": "",
       "description": "Stops the CNC run.",
       "group": "CMM Access",
       "task": "Run state",
@@ -386,6 +699,18 @@
       "calls": [
         "compute(expression)"
       ],
+      "arguments": [
+        {
+          "name": "expression",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-85",
+      "evidence": "",
       "description": "Value of an expression or parameter name that is given as text.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
@@ -400,6 +725,18 @@
       "calls": [
         "confirm(question)"
       ],
+      "arguments": [
+        {
+          "name": "question",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-66",
+      "evidence": "",
       "description": "Shows a yes-or-no question and returns true for Yes and false for No.",
       "group": "Input / Output",
       "task": "Ask the operator",
@@ -412,6 +749,12 @@
     {
       "name": "convert",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Convert units",
@@ -426,6 +769,23 @@
       "calls": [
         "copyFile(fileName, copyName)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "copyName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-71",
+      "evidence": "",
       "description": "Copies a file, and overwrites a file that already has the new name.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
@@ -447,6 +807,18 @@
       "calls": [
         "cos(degrees)"
       ],
+      "arguments": [
+        {
+          "name": "degrees",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Cosine of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
@@ -461,6 +833,18 @@
       "calls": [
         "cosRad(radians)"
       ],
+      "arguments": [
+        {
+          "name": "radians",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Cosine of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
@@ -475,6 +859,12 @@
       "calls": [
         "cr()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Line break as text.",
       "group": "String Handling",
       "task": "Join and build Strings",
@@ -489,6 +879,12 @@
       "calls": [
         "date()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-120",
+      "evidence": "",
       "description": "Current date, written in the format of the country’s language.",
       "group": "System Access",
       "task": "Date and time",
@@ -503,6 +899,12 @@
       "calls": [
         "dateAndTime()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-120",
+      "evidence": "",
       "description": "Current system date and time as text.",
       "group": "System Access",
       "task": "Date and time",
@@ -517,6 +919,12 @@
       "calls": [
         "dateInNumbers()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-120",
+      "evidence": "",
       "description": "Current date in figures.",
       "group": "System Access",
       "task": "Date and time",
@@ -531,6 +939,18 @@
       "calls": [
         "defineFunctionEnd(returnValue)"
       ],
+      "arguments": [
+        {
+          "name": "returnValue",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-85",
+      "evidence": "",
       "description": "Ends the definition of a function and sets the value it returns.",
       "group": "Measurement Functions",
       "task": "Define your own functions",
@@ -545,6 +965,18 @@
       "calls": [
         "defineFunctionStart(functionName)"
       ],
+      "arguments": [
+        {
+          "name": "functionName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-85",
+      "evidence": "",
       "description": "Starts the definition of a function.",
       "group": "Measurement Functions",
       "task": "Define your own functions",
@@ -559,6 +991,23 @@
       "calls": [
         "defineProtocol(parameter, value, ...)"
       ],
+      "arguments": [
+        {
+          "name": "parameter",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-129",
+      "evidence": "",
       "description": "Sets one output property of the printout.",
       "group": "Protocol Access",
       "task": "Report output",
@@ -573,6 +1022,18 @@
       "calls": [
         "defineRecheckPartNumber(expression)"
       ],
+      "arguments": [
+        {
+          "name": "expression",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-85",
+      "evidence": "",
       "description": "Sets the expression that identifies a part when it is measured again.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
@@ -587,6 +1048,18 @@
       "calls": [
         "deg(radians)"
       ],
+      "arguments": [
+        {
+          "name": "radians",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Angle in radians as decimal degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
@@ -601,6 +1074,18 @@
       "calls": [
         "deleteFile(fileName)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-71",
+      "evidence": "",
       "description": "Deletes a file.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
@@ -622,6 +1107,12 @@
       "calls": [
         "differenceSystem().attribute"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-85",
+      "evidence": "",
       "description": "Change in one value of an iterative alignment between its last two iterations.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
@@ -643,6 +1134,18 @@
       "calls": [
         "directoryPath(directoryName)"
       ],
+      "arguments": [
+        {
+          "name": "directoryName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-71",
+      "evidence": "",
       "description": "Path of a CALYPSO directory, given its symbolic name.",
       "group": "File Handling",
       "task": "Find folders and files",
@@ -657,6 +1160,18 @@
       "calls": [
         "display(text)"
       ],
+      "arguments": [
+        {
+          "name": "text",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-67",
+      "evidence": "",
       "description": "Shows text in a window without stopping the CNC run.",
       "group": "Input / Output",
       "task": "Show something",
@@ -672,42 +1187,6 @@
           "section": ""
         },
         {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "comments",
-          "title": "Core syntax",
-          "section": "Comments"
-        },
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "a-quotation-mark-in-a-string",
-          "title": "Core syntax",
-          "section": "A quotation mark in a String"
-        },
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "compare",
-          "title": "Core syntax",
-          "section": "Compare"
-        },
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "which-operator-goes-first",
-          "title": "Core syntax",
-          "section": "Which operator goes first"
-        },
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "calling-functions",
-          "title": "Core syntax",
-          "section": "Calling functions"
-        },
-        {
-          "page": "docs/reference/where-code-goes.md",
-          "anchor": "pre-settings-and-post-settings",
-          "title": "Where code goes and when it runs",
-          "section": "Pre settings and post settings"
-        },
-        {
           "page": "docs/reference/where-code-goes.md",
           "anchor": "try-code-with-compute",
           "title": "Where code goes and when it runs",
@@ -718,72 +1197,6 @@
           "anchor": "files-that-run-by-themselves",
           "title": "Where code goes and when it runs",
           "section": "Files that run by themselves"
-        },
-        {
-          "page": "docs/reference/where-code-goes.md",
-          "anchor": "a-file-name-without-a-path",
-          "title": "Where code goes and when it runs",
-          "section": "A file name without a path"
-        },
-        {
-          "page": "docs/reference/parameters.md",
-          "anchor": "set-a-parameter",
-          "title": "Parameters",
-          "section": "Set a parameter"
-        },
-        {
-          "page": "docs/reference/parameters.md",
-          "anchor": "read-a-parameter",
-          "title": "Parameters",
-          "section": "Read a parameter"
-        },
-        {
-          "page": "docs/reference/parameters.md",
-          "anchor": "numbered-parameters",
-          "title": "Parameters",
-          "section": "Numbered parameters"
-        },
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "if",
-          "title": "Control flow",
-          "section": "`if`"
-        },
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "for",
-          "title": "Control flow",
-          "section": "`for`"
-        },
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "repeat",
-          "title": "Control flow",
-          "section": "`repeat`"
-        },
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "selectcase",
-          "title": "Control flow",
-          "section": "`selectCase`"
-        },
-        {
-          "page": "docs/reference/control-flow.md",
-          "anchor": "goto",
-          "title": "Control flow",
-          "section": "`goto`"
-        },
-        {
-          "page": "docs/reference/attributes.md",
-          "anchor": "chaining",
-          "title": "Attributes",
-          "section": "Chaining"
-        },
-        {
-          "page": "docs/reference/attributes.md",
-          "anchor": "keep-the-result",
-          "title": "Attributes",
-          "section": "Keep the result"
         }
       ]
     },
@@ -792,6 +1205,12 @@
       "calls": [
         "displayPositionCMM()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-109",
+      "evidence": "",
       "description": "Opens the Position window and returns the machine coordinates it last showed.",
       "group": "CMM Access",
       "task": "Position and movement",
@@ -806,6 +1225,12 @@
       "calls": [
         "endInspection()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-86",
+      "evidence": "",
       "description": "Ends the measurement plan run after the current characteristic or feature and creates the reports.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
@@ -825,6 +1250,12 @@
     {
       "name": "executeCode",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Run other code",
@@ -839,6 +1270,18 @@
       "calls": [
         "executeFunctionNamed(functionName)"
       ],
+      "arguments": [
+        {
+          "name": "functionName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-86",
+      "evidence": "",
       "description": "Runs a function that the script defined earlier and returns its value.",
       "group": "Measurement Functions",
       "task": "Define your own functions",
@@ -851,6 +1294,12 @@
     {
       "name": "executeWS",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Run other code",
@@ -865,6 +1314,18 @@
       "calls": [
         "exp(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-63",
+      "evidence": "",
       "description": "The number e raised to a given power.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
@@ -886,6 +1347,12 @@
       "calls": [
         "expandCalypso()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-120",
+      "evidence": "",
       "description": "Maximizes the CALYPSO window again or brings it to the front.",
       "group": "System Access",
       "task": "CALYPSO itself",
@@ -900,6 +1367,12 @@
       "calls": [
         "exportCharacteristicsHierarchy()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-72",
+      "evidence": "",
       "description": "Writes all characteristics of the measurement plan to a text file, indented by group.",
       "group": "File Handling",
       "task": "Export results and points",
@@ -914,6 +1387,23 @@
       "calls": [
         "exportPoints(feature, fileName)"
       ],
+      "arguments": [
+        {
+          "name": "feature",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-72",
+      "evidence": "",
       "description": "Exports the points of a feature to a file.",
       "group": "File Handling",
       "task": "Export results and points",
@@ -928,6 +1418,12 @@
       "calls": [
         "facsIsActive()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-120",
+      "evidence": "",
       "description": "State of FACS: active or not.",
       "group": "System Access",
       "task": "CALYPSO itself",
@@ -942,6 +1438,18 @@
       "calls": [
         "fileExists(fileName)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-73",
+      "evidence": "",
       "description": "Whether there is a file at a given path.",
       "group": "File Handling",
       "task": "Find folders and files",
@@ -956,6 +1464,18 @@
       "calls": [
         "format(number)"
       ],
+      "arguments": [
+        {
+          "name": "number",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Number as text.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
@@ -970,6 +1490,28 @@
       "calls": [
         "formatL(number, [length], [places])"
       ],
+      "arguments": [
+        {
+          "name": "number",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "length",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "places",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Number rounded to a set number of decimal places, as left-aligned text of a minimum length.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
@@ -997,6 +1539,28 @@
       "calls": [
         "formatR(number, [length], [places])"
       ],
+      "arguments": [
+        {
+          "name": "number",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "length",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "places",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Number rounded to a set number of decimal places, as right-aligned text of a minimum length.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
@@ -1011,6 +1575,23 @@
       "calls": [
         "generateTableColumn(column, functionName)"
       ],
+      "arguments": [
+        {
+          "name": "column",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "functionName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-73",
+      "evidence": "",
       "description": "Adds a column to the characteristics table file and fills it with the results of a PCM function.",
       "group": "File Handling",
       "task": "Export results and points",
@@ -1026,6 +1607,28 @@
         "getActual()",
         "getActual(featureName, [loopIndex], [stepNumber]).attribute"
       ],
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "stepNumber",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-87",
+      "evidence": "",
       "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
@@ -1095,6 +1698,33 @@
       "calls": [
         "getActualCurvePointCoord(curveName, coordinate, [loopIndex], pointNumber)"
       ],
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "coordinate",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "pointNumber",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-91",
+      "evidence": "",
       "description": "One actual coordinate of a curve point, Cartesian or polar.",
       "group": "Measurement Functions",
       "task": "Read curve points",
@@ -1116,6 +1746,28 @@
       "calls": [
         "getActualCurvePointDev(curveName, [loopIndex], pointNumber)"
       ],
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "pointNumber",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-91",
+      "evidence": "",
       "description": "Deviation of a curve at one point.",
       "group": "Measurement Functions",
       "task": "Read curve points",
@@ -1130,6 +1782,28 @@
       "calls": [
         "getActualCurvePointDevX(curveName, [loopIndex], pointNumber)"
       ],
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "pointNumber",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-92",
+      "evidence": "",
       "description": "How far one curve point deviates along X.",
       "group": "Measurement Functions",
       "task": "Read curve points",
@@ -1144,6 +1818,28 @@
       "calls": [
         "getActualCurvePointDevY(curveName, [loopIndex], pointNumber)"
       ],
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "pointNumber",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-92",
+      "evidence": "",
       "description": "How far one curve point deviates along Y.",
       "group": "Measurement Functions",
       "task": "Read curve points",
@@ -1158,6 +1854,28 @@
       "calls": [
         "getActualCurvePointDevZ(curveName, [loopIndex], pointNumber)"
       ],
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "pointNumber",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-92",
+      "evidence": "",
       "description": "How far one curve point deviates along Z.",
       "group": "Measurement Functions",
       "task": "Read curve points",
@@ -1172,6 +1890,28 @@
       "calls": [
         "getActualCurvePointLowTol(curveName, [loopIndex], pointNumber)"
       ],
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "pointNumber",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-92",
+      "evidence": "",
       "description": "Lower tolerance of a curve at one point.",
       "group": "Measurement Functions",
       "task": "Read curve points",
@@ -1186,6 +1926,28 @@
       "calls": [
         "getActualCurvePointUppTol(curveName, [loopIndex], pointNumber)"
       ],
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "pointNumber",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-92",
+      "evidence": "",
       "description": "Upper tolerance of a curve at one point.",
       "group": "Measurement Functions",
       "task": "Read curve points",
@@ -1200,6 +1962,12 @@
       "calls": [
         "getActualInspectionDir()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-73",
+      "evidence": "",
       "description": "Directory where the current measurement plan is stored.",
       "group": "File Handling",
       "task": "Find folders and files",
@@ -1214,6 +1982,12 @@
       "calls": [
         "getActualSide()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-110",
+      "evidence": "",
       "description": "Current clearance plane.",
       "group": "CMM Access",
       "task": "Position and movement",
@@ -1228,6 +2002,23 @@
       "calls": [
         "getCFAttribute([characteristicName], attributeName)"
       ],
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "attributeName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-93",
+      "evidence": "",
       "description": "Current value of an attribute of a characteristic.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
@@ -1242,6 +2033,18 @@
       "calls": [
         "getCFGroupname([characteristicName])"
       ],
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-93",
+      "evidence": "",
       "description": "Name of the highest-level group that a characteristic belongs to.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
@@ -1256,6 +2059,18 @@
       "calls": [
         "getCFGroupname2([characteristicName])"
       ],
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-93",
+      "evidence": "",
       "description": "Name of the lowest-level group that a characteristic belongs to.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
@@ -1270,6 +2085,12 @@
       "calls": [
         "getCNCMode()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-110",
+      "evidence": "",
       "description": "How the CMM travels: manually or under CNC control.",
       "group": "CMM Access",
       "task": "Run state",
@@ -1284,6 +2105,18 @@
       "calls": [
         "getCornerPointFromCAD(extremum)"
       ],
+      "arguments": [
+        {
+          "name": "extremum",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-93",
+      "evidence": "",
       "description": "Vector to the minimum or maximum corner of the CAD model, relative to the base alignment.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
@@ -1298,6 +2131,12 @@
       "calls": [
         "getFunctionObjectName()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-94",
+      "evidence": "",
       "description": "Name of the current characteristic.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
@@ -1314,6 +2153,28 @@
         "getMaxActual(characteristicName, [loopIndex]).actual",
         "getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
+      "arguments": [
+        {
+          "name": "bestFitName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "characteristicName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-94",
+      "evidence": "",
       "description": "Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
@@ -1342,6 +2203,23 @@
         "getMinActual(characteristicName, [loopIndex]).actual",
         "getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint"
       ],
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-94",
+      "evidence": "",
       "description": "Minimum of a two-point diameter or width, or the angle of the minimum diameter.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
@@ -1363,6 +2241,12 @@
       "calls": [
         "getNextStylusSystemName()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-110",
+      "evidence": "",
       "description": "Name of the stylus system needed for the next stylus system change.",
       "group": "CMM Access",
       "task": "Styli and probes",
@@ -1377,6 +2261,28 @@
       "calls": [
         "getNominal(featureName, [loopIndex], [stepNumber]).attribute"
       ],
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "stepNumber",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-95",
+      "evidence": "",
       "description": "One of a feature’s nominal values.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
@@ -1404,6 +2310,28 @@
       "calls": [
         "getNominalCurvePointCoord(curveName, coordinate, pointNumber)"
       ],
+      "arguments": [
+        {
+          "name": "curveName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "coordinate",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "pointNumber",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-95",
+      "evidence": "",
       "description": "One nominal coordinate of a curve point, Cartesian or polar.",
       "group": "Measurement Functions",
       "task": "Read curve points",
@@ -1418,6 +2346,23 @@
       "calls": [
         "getParameterNamed(parameterName, [index])"
       ],
+      "arguments": [
+        {
+          "name": "parameterName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "index",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-95",
+      "evidence": "",
       "description": "Value of a parameter that is looked up by its name.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
@@ -1439,6 +2384,12 @@
       "calls": [
         "getPositionCMM()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-110",
+      "evidence": "",
       "description": "Where the probe is now, in machine coordinates.",
       "group": "CMM Access",
       "task": "Position and movement",
@@ -1453,6 +2404,23 @@
       "calls": [
         "getProbe([stylus], [plate]).attribute"
       ],
+      "arguments": [
+        {
+          "name": "stylus",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "plate",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-110",
+      "evidence": "",
       "description": "One property of a stylus.",
       "group": "CMM Access",
       "task": "Styli and probes",
@@ -1474,6 +2442,28 @@
       "calls": [
         "getProbeRadiusFromActual(feature, [pointIndex], [featureIndex])"
       ],
+      "arguments": [
+        {
+          "name": "feature",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "pointIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "featureIndex",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-111",
+      "evidence": "",
       "description": "Radius in mm of the stylus that measured a point of a feature.",
       "group": "CMM Access",
       "task": "Styli and probes",
@@ -1488,6 +2478,12 @@
       "calls": [
         "getRESULTS()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-96",
+      "evidence": "",
       "description": "Directory that holds the results of the measurement plan.",
       "group": "File Handling",
       "task": "Find folders and files",
@@ -1509,6 +2505,18 @@
       "calls": [
         "getRTData(property)"
       ],
+      "arguments": [
+        {
+          "name": "property",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-112",
+      "evidence": "",
       "description": "One property of the rotary table.",
       "group": "CMM Access",
       "task": "Rotary table",
@@ -1523,6 +2531,12 @@
       "calls": [
         "getRTOffset()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-113",
+      "evidence": "",
       "description": "Difference between the rotary table positions in the measurement plan and in machine coordinates.",
       "group": "CMM Access",
       "task": "Rotary table",
@@ -1537,6 +2551,12 @@
       "calls": [
         "getRTPosition()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-113",
+      "evidence": "",
       "description": "Last position of the rotary table, as a relative value.",
       "group": "CMM Access",
       "task": "Rotary table",
@@ -1551,6 +2571,12 @@
       "calls": [
         "getRTPositionCMM()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-113",
+      "evidence": "",
       "description": "Where the rotary table is, in the absolute coordinates of the machine.",
       "group": "CMM Access",
       "task": "Rotary table",
@@ -1565,6 +2591,12 @@
       "calls": [
         "getRackAssignment()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-112",
+      "evidence": "",
       "description": "Active rack assignment.",
       "group": "CMM Access",
       "task": "Styli and probes",
@@ -1577,6 +2609,12 @@
     {
       "name": "getRackPorts",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Styli",
@@ -1591,6 +2629,18 @@
       "calls": [
         "getRecHdForFil(variable)"
       ],
+      "arguments": [
+        {
+          "name": "variable",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-123",
+      "evidence": "",
       "description": "Value of a printout header variable, with characters unsuitable for file names replaced.",
       "group": "Protocol Access",
       "task": "Report header",
@@ -1605,6 +2655,12 @@
       "calls": [
         "getRecheckMode()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-96",
+      "evidence": "",
       "description": "Whether repeat measurements are on: 1 for on, 0 for off.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
@@ -1619,6 +2675,18 @@
       "calls": [
         "getRecordHead(variable)"
       ],
+      "arguments": [
+        {
+          "name": "variable",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-123",
+      "evidence": "",
       "description": "Current content of a variable in the printout header.",
       "group": "Protocol Access",
       "task": "Report header",
@@ -1640,6 +2708,18 @@
       "calls": [
         "getRecordHeadM(variable)"
       ],
+      "arguments": [
+        {
+          "name": "variable",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-124",
+      "evidence": "",
       "description": "Printout header value that belongs to the corresponding measurement.",
       "group": "Protocol Access",
       "task": "Report header",
@@ -1654,6 +2734,12 @@
       "calls": [
         "getRunID()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-96",
+      "evidence": "",
       "description": "Mini-plan chosen for the CNC start, by name.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
@@ -1668,6 +2754,18 @@
       "calls": [
         "getRunMode(state)"
       ],
+      "arguments": [
+        {
+          "name": "state",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-113",
+      "evidence": "",
       "description": "Whether the CMM is in a given run state.",
       "group": "CMM Access",
       "task": "Run state",
@@ -1682,6 +2780,18 @@
       "calls": [
         "getStartSetting(setting)"
       ],
+      "arguments": [
+        {
+          "name": "setting",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-96",
+      "evidence": "",
       "description": "Value of one CNC start setting.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
@@ -1696,6 +2806,12 @@
       "calls": [
         "getTemperatureCorrection().attribute"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-113",
+      "evidence": "",
       "description": "One property of the temperature correction.",
       "group": "CMM Access",
       "task": "Temperature",
@@ -1717,6 +2833,12 @@
       "calls": [
         "getWD()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-73",
+      "evidence": "",
       "description": "Current directory.",
       "group": "File Handling",
       "task": "Find folders and files",
@@ -1731,6 +2853,28 @@
       "calls": [
         "inStr([startIndex], text, search)"
       ],
+      "arguments": [
+        {
+          "name": "startIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "text",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "search",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Position of the first match of one text in another.",
       "group": "String Handling",
       "task": "Search and cut Strings",
@@ -1745,6 +2889,18 @@
       "calls": [
         "inquire(prompt)"
       ],
+      "arguments": [
+        {
+          "name": "prompt",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-67",
+      "evidence": "",
       "description": "Asks the user for a number in a dialog.",
       "group": "Input / Output",
       "task": "Ask the operator",
@@ -1759,6 +2915,23 @@
       "calls": [
         "inquireList(title, item, ...)"
       ],
+      "arguments": [
+        {
+          "name": "title",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "item",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-67",
+      "evidence": "",
       "description": "Shows a menu and returns the text of the chosen item.",
       "group": "Input / Output",
       "task": "Ask the operator",
@@ -1773,6 +2946,18 @@
       "calls": [
         "inquireNumber(text, ...)"
       ],
+      "arguments": [
+        {
+          "name": "text",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-68",
+      "evidence": "",
       "description": "Asks for a number in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
@@ -1787,6 +2972,23 @@
       "calls": [
         "inquireParameterList(parameterName, comment, ...)"
       ],
+      "arguments": [
+        {
+          "name": "parameterName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "comment",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 2,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-69",
+      "evidence": "",
       "description": "Lets the user enter several parameters in one list.",
       "group": "Input / Output",
       "task": "Ask the operator",
@@ -1801,6 +3003,18 @@
       "calls": [
         "inquirePasswordText(title)"
       ],
+      "arguments": [
+        {
+          "name": "title",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-69",
+      "evidence": "",
       "description": "Asks for text in a dialog that masks the input, and returns the text.",
       "group": "Input / Output",
       "task": "Ask the operator",
@@ -1815,6 +3029,18 @@
       "calls": [
         "inquireText(text, ...)"
       ],
+      "arguments": [
+        {
+          "name": "text",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-69",
+      "evidence": "",
       "description": "Asks for text in a dialog and returns it.",
       "group": "Input / Output",
       "task": "Ask the operator",
@@ -1829,6 +3055,18 @@
       "calls": [
         "inspectionToleranceState([toleranceStatus])"
       ],
+      "arguments": [
+        {
+          "name": "toleranceStatus",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-97",
+      "evidence": "",
       "description": "Number of characteristics or alignments with a given status, or the tolerance status of the whole plan.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
@@ -1850,6 +3088,18 @@
       "calls": [
         "int(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Whole-number part of a number.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
@@ -1864,6 +3114,12 @@
       "calls": [
         "isManProbeChange()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-114",
+      "evidence": "",
       "description": "Whether the stylus system is changed manually.",
       "group": "CMM Access",
       "task": "Styli and probes",
@@ -1878,6 +3134,23 @@
       "calls": [
         "isParameterDefined(parameterName, [loopIndex])"
       ],
+      "arguments": [
+        {
+          "name": "parameterName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-98",
+      "evidence": "",
       "description": "Whether a variable, or one component of a list, is defined.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
@@ -1899,6 +3172,12 @@
       "calls": [
         "language()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-120",
+      "evidence": "",
       "description": "Short code of the user interface language, such as de for German.",
       "group": "System Access",
       "task": "CALYPSO itself",
@@ -1913,6 +3192,18 @@
       "calls": [
         "len(text)"
       ],
+      "arguments": [
+        {
+          "name": "text",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Number of characters in a text.",
       "group": "String Handling",
       "task": "Search and cut Strings",
@@ -1927,6 +3218,18 @@
       "calls": [
         "list(value, ...)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-70",
+      "evidence": "",
       "description": "List of the given values.",
       "group": "Input / Output",
       "task": "Make a list",
@@ -1954,6 +3257,18 @@
       "calls": [
         "ln(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Natural logarithm of a number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
@@ -1968,6 +3283,18 @@
       "calls": [
         "loadCADFile(path)"
       ],
+      "arguments": [
+        {
+          "name": "path",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-98",
+      "evidence": "",
       "description": "Loads a CAD file of type SAB or SAT.",
       "group": "CAD",
       "task": "Load and show the model",
@@ -1982,6 +3309,18 @@
       "calls": [
         "log(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Base-10 logarithm of a number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
@@ -1996,6 +3335,18 @@
       "calls": [
         "lowerableRT(action)"
       ],
+      "arguments": [
+        {
+          "name": "action",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-114",
+      "evidence": "",
       "description": "Raises or lowers the lowerable rotary table, or returns its status.",
       "group": "CMM Access",
       "task": "Rotary table",
@@ -2010,6 +3361,18 @@
       "calls": [
         "max(value, ...)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Largest of the given values.",
       "group": "Mathematical Functions",
       "task": "Compare values",
@@ -2018,6 +3381,12 @@
       "warning": "",
       "notes": "",
       "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "calling-functions",
+          "title": "Core syntax",
+          "section": "Calling functions"
+        },
         {
           "page": "docs/reference/control-flow.md",
           "anchor": "for",
@@ -2031,6 +3400,12 @@
       "calls": [
         "measVolumeIlluminationOff()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-115",
+      "evidence": "",
       "description": "Switches off the measuring area lighting of an O-INSPECT machine.",
       "group": "CMM Access",
       "task": "Lighting",
@@ -2045,6 +3420,12 @@
       "calls": [
         "measVolumeIlluminationOn()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-115",
+      "evidence": "",
       "description": "Switches on the measuring area lighting of an O-INSPECT machine.",
       "group": "CMM Access",
       "task": "Lighting",
@@ -2060,6 +3441,23 @@
         "measure()",
         "measure(featureName, [loopIndex]).attribute"
       ],
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-99",
+      "evidence": "",
       "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
@@ -2087,6 +3485,12 @@
       "calls": [
         "measureMTMValue()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-115",
+      "evidence": "",
       "description": "Measures the rotary table’s mass moment of inertia, load included.",
       "group": "CMM Access",
       "task": "Rotary table",
@@ -2101,6 +3505,23 @@
       "calls": [
         "measuringForce([force], [featureName])"
       ],
+      "arguments": [
+        {
+          "name": "force",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "featureName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-99",
+      "evidence": "",
       "description": "Sets or returns the measuring force of a feature or the measurement plan, in millinewtons.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
@@ -2115,6 +3536,18 @@
       "calls": [
         "message(value, ...)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-70",
+      "evidence": "",
       "description": "Shows one or more values in a message on the screen.",
       "group": "Input / Output",
       "task": "Show something",
@@ -2129,6 +3562,28 @@
       "calls": [
         "mid(text, startIndex, [length])"
       ],
+      "arguments": [
+        {
+          "name": "text",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "startIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "length",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Part of a text from a start position, up to a given length or to the end.",
       "group": "String Handling",
       "task": "Search and cut Strings",
@@ -2143,6 +3598,12 @@
       "calls": [
         "millisecondClockValue()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-120",
+      "evidence": "",
       "description": "Current value of the CALYPSO millisecond counter.",
       "group": "System Access",
       "task": "Date and time",
@@ -2157,6 +3618,18 @@
       "calls": [
         "min(value, ...)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Smallest of the given values.",
       "group": "Mathematical Functions",
       "task": "Compare values",
@@ -2171,6 +3644,23 @@
       "calls": [
         "mod(dividend, divisor)"
       ],
+      "arguments": [
+        {
+          "name": "dividend",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "divisor",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Remainder after dividing one number by another.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
@@ -2190,6 +3680,12 @@
           "anchor": "mistakes-in-a-call",
           "title": "Core syntax",
           "section": "Mistakes in a call"
+        },
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "numbers-as-strings",
+          "title": "Core syntax",
+          "section": "Numbers as Strings"
         }
       ]
     },
@@ -2198,6 +3694,23 @@
       "calls": [
         "numberOfPointDistanceExceed(curveFormName, referenceValue)"
       ],
+      "arguments": [
+        {
+          "name": "curveFormName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "referenceValue",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-100",
+      "evidence": "",
       "description": "Number of curve points whose deviation is greater than a reference value.",
       "group": "Measurement Functions",
       "task": "Read curve points",
@@ -2212,6 +3725,23 @@
       "calls": [
         "numberOfPointDistanceLessThan(curveFormName, referenceValue)"
       ],
+      "arguments": [
+        {
+          "name": "curveFormName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "referenceValue",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-100",
+      "evidence": "",
       "description": "Number of curve points whose deviation is smaller than a reference value.",
       "group": "Measurement Functions",
       "task": "Read curve points",
@@ -2226,6 +3756,12 @@
       "calls": [
         "openSocket()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-121",
+      "evidence": "",
       "description": "Opens the channel through which another application reads CALYPSO data.",
       "group": "System Access",
       "task": "Share data with other programs",
@@ -2240,6 +3776,18 @@
       "calls": [
         "ord(boolean)"
       ],
+      "arguments": [
+        {
+          "name": "boolean",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Boolean value as a number: 1 for true, 0 for false.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
@@ -2254,6 +3802,18 @@
       "calls": [
         "outputMultiQdas(attributeName)"
       ],
+      "arguments": [
+        {
+          "name": "attributeName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-100",
+      "evidence": "",
       "description": "Evaluates the results in Q-DAS separately, based on a characteristic attribute.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
@@ -2268,6 +3828,43 @@
       "calls": [
         "point(x, y, z, [normalX], [normalY], [normalZ])"
       ],
+      "arguments": [
+        {
+          "name": "x",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "y",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "z",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "normalX",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "normalY",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "normalZ",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Point at given coordinates, with an optional normal vector.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
@@ -2295,6 +3892,43 @@
       "calls": [
         "positionCMM(x, y, z, [axis1], [axis2], [axis3])"
       ],
+      "arguments": [
+        {
+          "name": "x",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "y",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "z",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "axis1",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "axis2",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "axis3",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-115",
+      "evidence": "",
       "description": "Moves the probe straight to a position in machine coordinates, ignoring the clearance planes.",
       "group": "CMM Access",
       "task": "Position and movement",
@@ -2309,6 +3943,38 @@
       "calls": [
         "positionRS(x, y, z, [coordinateSystem], [stylus])"
       ],
+      "arguments": [
+        {
+          "name": "x",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "y",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "z",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "coordinateSystem",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "stylus",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-116",
+      "evidence": "",
       "description": "Moves the probe with a given stylus to a position in an alignment.",
       "group": "CMM Access",
       "task": "Position and movement",
@@ -2323,6 +3989,12 @@
       "calls": [
         "presentationOff()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-124",
+      "evidence": "",
       "description": "Turns the custom printout off.",
       "group": "Protocol Access",
       "task": "Report output",
@@ -2337,6 +4009,12 @@
       "calls": [
         "presentationOn()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-124",
+      "evidence": "",
       "description": "Turns the custom printout on.",
       "group": "Protocol Access",
       "task": "Report output",
@@ -2351,6 +4029,18 @@
       "calls": [
         "print(value, ...)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-70",
+      "evidence": "",
       "description": "Adds the given values to the printout.",
       "group": "Input / Output",
       "task": "Print",
@@ -2365,6 +4055,12 @@
       "calls": [
         "qm()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-66",
+      "evidence": "",
       "description": "Double quotation mark as text.",
       "group": "String Handling",
       "task": "Join and build Strings",
@@ -2380,6 +4076,12 @@
           "section": "A quotation mark in a String"
         },
         {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "calling-functions",
+          "title": "Core syntax",
+          "section": "Calling functions"
+        },
+        {
           "page": "docs/reference/attributes.md",
           "anchor": "strings",
           "title": "Attributes",
@@ -2392,6 +4094,18 @@
       "calls": [
         "rad(degrees)"
       ],
+      "arguments": [
+        {
+          "name": "degrees",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Angle in degrees as radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
@@ -2406,6 +4120,18 @@
       "calls": [
         "radArccos(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Arc cosine of a number, in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
@@ -2420,6 +4146,18 @@
       "calls": [
         "radArcsin(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Arc sine of a number, in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
@@ -2434,6 +4172,18 @@
       "calls": [
         "radArctan(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Arc tangent of a number, in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
@@ -2448,6 +4198,23 @@
       "calls": [
         "radArctan2(dividend, divisor)"
       ],
+      "arguments": [
+        {
+          "name": "dividend",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "divisor",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Arc tangent of the quotient of two numbers, in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
@@ -2462,6 +4229,18 @@
       "calls": [
         "readActualWPTemperature([sensors])"
       ],
+      "arguments": [
+        {
+          "name": "sensors",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-116",
+      "evidence": "",
       "description": "Average current temperature of the chosen workpiece sensors, in degrees Celsius.",
       "group": "CMM Access",
       "task": "Temperature",
@@ -2476,6 +4255,18 @@
       "calls": [
         "readCTFile(fileName)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-73",
+      "evidence": "",
       "description": "Loads a CT data set.",
       "group": "File Handling",
       "task": "CT and blade data",
@@ -2490,6 +4281,18 @@
       "calls": [
         "readListFile(fileName)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-74",
+      "evidence": "",
       "description": "List made from the lines of a text file.",
       "group": "File Handling",
       "task": "Read and write text files",
@@ -2504,6 +4307,18 @@
       "calls": [
         "readPCMFile(fileName, ...)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-74",
+      "evidence": "",
       "description": "Reads in a PCM file, whose parameters replace current ones of the same name.",
       "group": "File Handling",
       "task": "Run or load PCM files",
@@ -2537,6 +4352,18 @@
       "calls": [
         "readUserAttributes(fileName)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-75",
+      "evidence": "",
       "description": "Reads characteristic attributes from a tab-separated text file.",
       "group": "File Handling",
       "task": "Characteristic attributes",
@@ -2551,6 +4378,12 @@
       "calls": [
         "readWPTemperature()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-117",
+      "evidence": "",
       "description": "Reads and applies the workpiece temperature now instead of just before the first feature.",
       "group": "CMM Access",
       "task": "Temperature",
@@ -2565,6 +4398,12 @@
       "calls": [
         "redrawCAD()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-70",
+      "evidence": "",
       "description": "Computes the features again and refreshes the CAD window.",
       "group": "Input / Output",
       "task": "Show something",
@@ -2579,6 +4418,23 @@
       "calls": [
         "renameFile(oldName, newName)"
       ],
+      "arguments": [
+        {
+          "name": "oldName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "newName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-75",
+      "evidence": "",
       "description": "Gives a file a new name.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
@@ -2598,6 +4454,12 @@
     {
       "name": "rotateAbsolute",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Rotary table",
@@ -2610,6 +4472,12 @@
     {
       "name": "rotateReference",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Rotary table",
@@ -2622,6 +4490,12 @@
     {
       "name": "rotateWithDriveFree",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Rotary table",
@@ -2636,6 +4510,23 @@
       "calls": [
         "round(value, [places])"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "places",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Number rounded to a set number of decimal places.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
@@ -2643,13 +4534,32 @@
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "Without `places`, the result has no decimal places.",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "numbers-as-strings",
+          "title": "Core syntax",
+          "section": "Numbers as Strings"
+        }
+      ]
     },
     {
       "name": "rtAxisDefinition",
       "calls": [
         "rtAxisDefinition(mode)"
       ],
+      "arguments": [
+        {
+          "name": "mode",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-117",
+      "evidence": "",
       "description": "Overrides whether the rotary table axis is loaded or qualified.",
       "group": "CMM Access",
       "task": "Rotary table",
@@ -2664,6 +4574,18 @@
       "calls": [
         "rtPositionOffset(angle)"
       ],
+      "arguments": [
+        {
+          "name": "angle",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-117",
+      "evidence": "",
       "description": "Sets an offset angle for the rotary table, kept with the measurement plan.",
       "group": "CMM Access",
       "task": "Rotary table",
@@ -2678,6 +4600,18 @@
       "calls": [
         "runPCMFile(fileName)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-75",
+      "evidence": "",
       "description": "Runs the PCM commands in a text file and returns 0 on success or 9999 on an error.",
       "group": "File Handling",
       "task": "Run or load PCM files",
@@ -2705,6 +4639,23 @@
       "calls": [
         "saveViewToFile(viewName, fileName)"
       ],
+      "arguments": [
+        {
+          "name": "viewName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-76",
+      "evidence": "",
       "description": "Saves a stored CAD view as a JPEG file.",
       "group": "File Handling",
       "task": "Export results and points",
@@ -2719,6 +4670,18 @@
       "calls": [
         "searchDistance(distance)"
       ],
+      "arguments": [
+        {
+          "name": "distance",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-117",
+      "evidence": "",
       "description": "Sets how far before the nominal point the probe starts to search.",
       "group": "CMM Access",
       "task": "Position and movement",
@@ -2733,6 +4696,33 @@
       "calls": [
         "selectFileDialog([directory], [filter], [title], [returnMode])"
       ],
+      "arguments": [
+        {
+          "name": "directory",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "filter",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "title",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "returnMode",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-76",
+      "evidence": "",
       "description": "Lets the user choose a file in a dialog and returns its path or name.",
       "group": "File Handling",
       "task": "Find folders and files",
@@ -2761,6 +4751,23 @@
         "setCF(characteristicName, ...)",
         "setCF(list)"
       ],
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "list",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-101",
+      "evidence": "",
       "description": "Replaces the scope of measurement with the given characteristics.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
@@ -2775,6 +4782,23 @@
       "calls": [
         "setCFAttribute(attributeName, value)"
       ],
+      "arguments": [
+        {
+          "name": "attributeName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-101",
+      "evidence": "",
       "description": "Sets an attribute of the current characteristic to a value.",
       "group": "Measurement Functions",
       "task": "Characteristics: names and attributes",
@@ -2789,6 +4813,18 @@
       "calls": [
         "setCNCMode(mode)"
       ],
+      "arguments": [
+        {
+          "name": "mode",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-117",
+      "evidence": "",
       "description": "Switches the CMM between manual and CNC travel.",
       "group": "CMM Access",
       "task": "Run state",
@@ -2801,6 +4837,12 @@
     {
       "name": "setCoordSysVisible",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "CAD window",
@@ -2815,6 +4857,23 @@
       "calls": [
         "setElementStrategy([featureName], strategyName)"
       ],
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "strategyName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-101",
+      "evidence": "",
       "description": "Selects the strategy for a feature.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
@@ -2829,6 +4888,12 @@
       "calls": [
         "setElementsForProtocol()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-124",
+      "evidence": "",
       "description": "Sets which characteristics are printed.",
       "group": "Protocol Access",
       "task": "What the report shows",
@@ -2843,6 +4908,53 @@
       "calls": [
         "setFilter(name, [subelement], filterMethod, [filterType], [criterion], [limit1], [limit2], [connectSegments])"
       ],
+      "arguments": [
+        {
+          "name": "name",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "subelement",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "filterMethod",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "filterType",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "criterion",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "limit1",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "limit2",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "connectSegments",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-101",
+      "evidence": "",
       "description": "Sets the filter for a feature, characteristic, or alignment.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
@@ -2855,6 +4967,12 @@
     {
       "name": "setFit",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "CAD window",
@@ -2869,6 +4987,18 @@
       "calls": [
         "setGeometryInnerOuter(featureId)"
       ],
+      "arguments": [
+        {
+          "name": "featureId",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-104",
+      "evidence": "",
       "description": "Defines a feature as an inner or outer element.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
@@ -2883,6 +5013,18 @@
       "calls": [
         "setInspectionDrivingSpeed(speed)"
       ],
+      "arguments": [
+        {
+          "name": "speed",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-118",
+      "evidence": "",
       "description": "Sets the speed for travel between features.",
       "group": "CMM Access",
       "task": "Position and movement",
@@ -2897,6 +5039,18 @@
       "calls": [
         "setInspectionStrategy(strategyName)"
       ],
+      "arguments": [
+        {
+          "name": "strategyName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-104",
+      "evidence": "",
       "description": "Selects the strategy for the whole measurement plan.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
@@ -2911,6 +5065,18 @@
       "calls": [
         "setMTMValue(inertia)"
       ],
+      "arguments": [
+        {
+          "name": "inertia",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-118",
+      "evidence": "",
       "description": "Gives CALYPSO the mass moment of inertia to use for the rotary table with its load.",
       "group": "CMM Access",
       "task": "Rotary table",
@@ -2925,6 +5091,23 @@
       "calls": [
         "setMissingBore([featureName], searchDistance)"
       ],
+      "arguments": [
+        {
+          "name": "featureName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "searchDistance",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-104",
+      "evidence": "",
       "description": "Sets a search distance for the first probing and slows the travel up to that distance.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
@@ -2939,6 +5122,23 @@
       "calls": [
         "setNavigationPath(direction, path)"
       ],
+      "arguments": [
+        {
+          "name": "direction",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "path",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-118",
+      "evidence": "",
       "description": "Chooses the travel path to or from the stylus system changer.",
       "group": "CMM Access",
       "task": "Styli and probes",
@@ -2951,6 +5151,12 @@
     {
       "name": "setNewGeoStatToActualProbe",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Styli",
@@ -2963,6 +5169,12 @@
     {
       "name": "setNewRadiusToActualProbe",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Styli",
@@ -2977,6 +5189,68 @@
       "calls": [
         "setOutlier(name, [subelement], innerFactor, [outerFactor], [dataReduction], [pointCount], [toFeature], [iterations], [criterion], [limit1], [limit2])"
       ],
+      "arguments": [
+        {
+          "name": "name",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "subelement",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "innerFactor",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "outerFactor",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "dataReduction",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "pointCount",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "toFeature",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "iterations",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "criterion",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "limit1",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "limit2",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-104",
+      "evidence": "",
       "description": "Sets the outlier elimination for a feature, characteristic, or alignment.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
@@ -2991,6 +5265,28 @@
       "calls": [
         "setParameterNamed(parameterName, value, [loopIndex])"
       ],
+      "arguments": [
+        {
+          "name": "parameterName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "loopIndex",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-107",
+      "evidence": "",
       "description": "Assigns a value to the variable whose name is given.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
@@ -3012,6 +5308,23 @@
       "calls": [
         "setProtocolOutput(printoutType, output)"
       ],
+      "arguments": [
+        {
+          "name": "printoutType",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "output",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-124",
+      "evidence": "",
       "description": "Sets whether a type of printout is listed or printed, overriding the CNC start settings.",
       "group": "Protocol Access",
       "task": "Report output",
@@ -3026,6 +5339,23 @@
       "calls": [
         "setProtocolSetting(setting, value)"
       ],
+      "arguments": [
+        {
+          "name": "setting",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-124",
+      "evidence": "",
       "description": "Sets the output format or an attached page of the custom printout.",
       "group": "Protocol Access",
       "task": "Report output",
@@ -3040,6 +5370,28 @@
       "calls": [
         "setRecheckMode(recheck, [reset], [maximum])"
       ],
+      "arguments": [
+        {
+          "name": "recheck",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "reset",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "maximum",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-107",
+      "evidence": "",
       "description": "Turns repeat measurements on or off for the measurement plan.",
       "group": "Measurement Functions",
       "task": "Measure a part again",
@@ -3054,6 +5406,23 @@
       "calls": [
         "setRecordHead(variable, value)"
       ],
+      "arguments": [
+        {
+          "name": "variable",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-125",
+      "evidence": "",
       "description": "Gives a variable in the printout header a new value.",
       "group": "Protocol Access",
       "task": "Report header",
@@ -3068,6 +5437,38 @@
       "calls": [
         "setRoughnessValue(characteristicName, roughnessParameter, nominal, upperValue, [lowerValue])"
       ],
+      "arguments": [
+        {
+          "name": "characteristicName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "roughnessParameter",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "nominal",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "upperValue",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "lowerValue",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-108",
+      "evidence": "",
       "description": "Sets the nominal value and the upper and lower values of one roughness parameter.",
       "group": "Measurement Functions",
       "task": "Change how a feature is measured or evaluated",
@@ -3082,6 +5483,18 @@
       "calls": [
         "setRunID(groupName, ...)"
       ],
+      "arguments": [
+        {
+          "name": "groupName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-108",
+      "evidence": "",
       "description": "Selects the mini-plans for the CNC start and replaces the saved selection.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
@@ -3096,6 +5509,12 @@
       "calls": [
         "setShaded()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-109",
+      "evidence": "",
       "description": "Shows the CAD model shaded.",
       "group": "CAD",
       "task": "Load and show the model",
@@ -3110,6 +5529,18 @@
       "calls": [
         "setViewsForProtocol(viewName, ...)"
       ],
+      "arguments": [
+        {
+          "name": "viewName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-125",
+      "evidence": "",
       "description": "Sets which CAD views appear in the printout.",
       "group": "Protocol Access",
       "task": "What the report shows",
@@ -3124,6 +5555,18 @@
       "calls": [
         "setWPTemperature(temperature)"
       ],
+      "arguments": [
+        {
+          "name": "temperature",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-118",
+      "evidence": "",
       "description": "Replaces the workpiece temperature in use with a given value.",
       "group": "CMM Access",
       "task": "Temperature",
@@ -3138,6 +5581,12 @@
       "calls": [
         "setWireframe()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-109",
+      "evidence": "",
       "description": "Shows the CAD model as a wireframe.",
       "group": "CAD",
       "task": "Load and show the model",
@@ -3152,6 +5601,23 @@
       "calls": [
         "sign([number], value)"
       ],
+      "arguments": [
+        {
+          "name": "number",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Number multiplied by the sign of a value, where zero counts as positive.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
@@ -3166,6 +5632,23 @@
       "calls": [
         "signWithZero([number], value)"
       ],
+      "arguments": [
+        {
+          "name": "number",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-64",
+      "evidence": "",
       "description": "Number multiplied by the sign of a value, or zero when the value is zero.",
       "group": "Mathematical Functions",
       "task": "Round and convert numbers",
@@ -3180,6 +5663,18 @@
       "calls": [
         "sin(degrees)"
       ],
+      "arguments": [
+        {
+          "name": "degrees",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Sine of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
@@ -3201,6 +5696,18 @@
       "calls": [
         "sinRad(radians)"
       ],
+      "arguments": [
+        {
+          "name": "radians",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Sine of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
@@ -3215,6 +5722,18 @@
       "calls": [
         "sqrt(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-63",
+      "evidence": "",
       "description": "Square root of a number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
@@ -3222,13 +5741,32 @@
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "numbers-as-strings",
+          "title": "Core syntax",
+          "section": "Numbers as Strings"
+        }
+      ]
     },
     {
       "name": "squared",
       "calls": [
         "squared(value)"
       ],
+      "arguments": [
+        {
+          "name": "value",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-63",
+      "evidence": "",
       "description": "Square of a number.",
       "group": "Mathematical Functions",
       "task": "Powers, roots and logarithms",
@@ -3250,6 +5788,33 @@
       "calls": [
         "stepRS(x, y, z, [coordinateSystem])"
       ],
+      "arguments": [
+        {
+          "name": "x",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "y",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "z",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "coordinateSystem",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-119",
+      "evidence": "",
       "description": "Moves the probe by a distance along each axis of an alignment, from its current position.",
       "group": "CMM Access",
       "task": "Position and movement",
@@ -3264,6 +5829,28 @@
       "calls": [
         "strElement(index, separator, text)"
       ],
+      "arguments": [
+        {
+          "name": "index",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "separator",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "text",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-66",
+      "evidence": "",
       "description": "One element of a text that a separator divides, chosen by its position.",
       "group": "String Handling",
       "task": "Search and cut Strings",
@@ -3278,6 +5865,28 @@
       "calls": [
         "subStr(text, startIndex, endIndex)"
       ],
+      "arguments": [
+        {
+          "name": "text",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "startIndex",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "endIndex",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-66",
+      "evidence": "",
       "description": "Part of a text from one position to another, both included.",
       "group": "String Handling",
       "task": "Search and cut Strings",
@@ -3292,6 +5901,18 @@
       "calls": [
         "systemCall(fileName)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-121",
+      "evidence": "",
       "description": "Runs an executable file while CALYPSO carries on.",
       "group": "System Access",
       "task": "Start other programs",
@@ -3306,6 +5927,18 @@
       "calls": [
         "systemCallForResultAccess(command)"
       ],
+      "arguments": [
+        {
+          "name": "command",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-121",
+      "evidence": "",
       "description": "Runs a command and waits for it, while the started application can read CALYPSO data.",
       "group": "System Access",
       "task": "Start other programs",
@@ -3320,6 +5953,18 @@
       "calls": [
         "systemCallIcon(fileName)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-122",
+      "evidence": "",
       "description": "Runs an executable file, minimized to an icon, and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
@@ -3334,6 +5979,18 @@
       "calls": [
         "systemCallWithWait(fileName)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-122",
+      "evidence": "",
       "description": "Runs an executable file in a program window and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
@@ -3348,6 +6005,18 @@
       "calls": [
         "tan(degrees)"
       ],
+      "arguments": [
+        {
+          "name": "degrees",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Tangent of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
@@ -3362,6 +6031,18 @@
       "calls": [
         "tanRad(radians)"
       ],
+      "arguments": [
+        {
+          "name": "radians",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-62",
+      "evidence": "",
       "description": "Tangent of an angle in radians.",
       "group": "Mathematical Functions",
       "task": "Angles in radians",
@@ -3376,6 +6057,28 @@
       "calls": [
         "text(value1, [value2], [value3])"
       ],
+      "arguments": [
+        {
+          "name": "value1",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "value2",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "value3",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-66",
+      "evidence": "",
       "description": "All given values joined into one text.",
       "group": "String Handling",
       "task": "Join and build Strings",
@@ -3403,6 +6106,12 @@
       "calls": [
         "time()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-123",
+      "evidence": "",
       "description": "Time of day in hours, minutes, and seconds.",
       "group": "System Access",
       "task": "Date and time",
@@ -3417,6 +6126,12 @@
       "calls": [
         "timeInSeconds()"
       ],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-123",
+      "evidence": "",
       "description": "Time of day, given in seconds.",
       "group": "System Access",
       "task": "Date and time",
@@ -3429,6 +6144,12 @@
     {
       "name": "unzipFile",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Zip files",
@@ -3443,6 +6164,18 @@
       "calls": [
         "val(text)"
       ],
+      "arguments": [
+        {
+          "name": "text",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-66",
+      "evidence": "",
       "description": "Number that a text represents.",
       "group": "String Handling",
       "task": "Turn Numbers into Strings, and back",
@@ -3464,6 +6197,28 @@
       "calls": [
         "vector(x, y, z)"
       ],
+      "arguments": [
+        {
+          "name": "x",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "y",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "z",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-65",
+      "evidence": "",
       "description": "Vector with given components.",
       "group": "Mathematical Functions",
       "task": "Points and vectors",
@@ -3491,6 +6246,18 @@
       "calls": [
         "wait(seconds)"
       ],
+      "arguments": [
+        {
+          "name": "seconds",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-123",
+      "evidence": "",
       "description": "Stops the measurement plan run for a number of seconds.",
       "group": "System Access",
       "task": "Wait",
@@ -3505,6 +6272,43 @@
       "calls": [
         "waitForFile(fileName, [message], [showName], [timeout], [reportText], [checkDirectory])"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "message",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "showName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "timeout",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "reportText",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "checkDirectory",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-77",
+      "evidence": "",
       "description": "Stops the run until a file is available, a waiting time is over or the directory proves missing.",
       "group": "File Handling",
       "task": "Find folders and files",
@@ -3519,6 +6323,33 @@
       "calls": [
         "writeActualsToFile([characteristic], [surfacePoints], [alignment], fileName)"
       ],
+      "arguments": [
+        {
+          "name": "characteristic",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "surfacePoints",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "alignment",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-78",
+      "evidence": "",
       "description": "Saves filtered actual values to a file and returns whether that worked.",
       "group": "File Handling",
       "task": "Export results and points",
@@ -3533,6 +6364,33 @@
       "calls": [
         "writeActualsToVDA([characteristic], [surfacePoints], [alignment], fileName)"
       ],
+      "arguments": [
+        {
+          "name": "characteristic",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "surfacePoints",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "alignment",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-79",
+      "evidence": "",
       "description": "Saves filtered actual values to a file in VDA format and returns whether that worked.",
       "group": "File Handling",
       "task": "Export results and points",
@@ -3547,6 +6405,18 @@
       "calls": [
         "writeBliskFinishFile(bliskName)"
       ],
+      "arguments": [
+        {
+          "name": "bliskName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-80",
+      "evidence": "",
       "description": "Writes the finish file for BLADE PRO.",
       "group": "File Handling",
       "task": "CT and blade data",
@@ -3561,6 +6431,18 @@
       "calls": [
         "writeBliskStartFile(bliskName)"
       ],
+      "arguments": [
+        {
+          "name": "bliskName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-80",
+      "evidence": "",
       "description": "Writes the start file for BLADE PRO.",
       "group": "File Handling",
       "task": "CT and blade data",
@@ -3575,6 +6457,28 @@
       "calls": [
         "writeCurveDistanceAsPlaneToFile(characteristic, axis, fileName)"
       ],
+      "arguments": [
+        {
+          "name": "characteristic",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "axis",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-80",
+      "evidence": "",
       "description": "Writes the distances between two curves to a file as the points of a virtual plane.",
       "group": "File Handling",
       "task": "Export results and points",
@@ -3589,6 +6493,48 @@
       "calls": [
         "writeDiffCoordSysToFile([name1], [index1], [actual1], name2, [index2], [actual2], fileName)"
       ],
+      "arguments": [
+        {
+          "name": "name1",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "index1",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "actual1",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "name2",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "index2",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "actual2",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-81",
+      "evidence": "",
       "description": "Writes the difference matrix of two coordinate systems to a file.",
       "group": "File Handling",
       "task": "Export results and points",
@@ -3603,6 +6549,23 @@
       "calls": [
         "writePointsCloudToFile([pointCloud], fileName)"
       ],
+      "arguments": [
+        {
+          "name": "pointCloud",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-82",
+      "evidence": "",
       "description": "Saves a point cloud to a session file.",
       "group": "File Handling",
       "task": "Export results and points",
@@ -3617,6 +6580,23 @@
       "calls": [
         "writeUserAttributes([fileName], [attribute], ...)"
       ],
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "",
+          "text": ""
+        },
+        {
+          "name": "attribute",
+          "type": "",
+          "text": ""
+        }
+      ],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "p. 1-82",
+      "evidence": "",
       "description": "Writes characteristic attributes with their values to a tab-separated text file.",
       "group": "File Handling",
       "task": "Characteristic attributes",
@@ -3629,6 +6609,12 @@
     {
       "name": "zipDir",
       "calls": [],
+      "arguments": [],
+      "repeats": 0,
+      "returns": null,
+      "labels": [],
+      "manual": "",
+      "evidence": "",
       "description": "",
       "group": "Undocumented functions",
       "task": "Zip files",

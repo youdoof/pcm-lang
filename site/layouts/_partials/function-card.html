@@ -1,0 +1,56 @@
+{{- /*
+  The card of a function: its call forms, its arguments with type and text, what
+  it returns, and the evidence for all of these. Its context is the function's
+  page. A page that is not rewritten yet has neither types nor texts, so its card
+  has no table, and its badge covers the name alone.
+*/ -}}
+{{- $page := . -}}
+{{- $function := .Params.function -}}
+{{- $describes := false -}}
+{{- range $function.arguments }}{{ if or .type .text }}{{ $describes = true }}{{ end }}{{ end -}}
+<div class="card{{ if $function.warning }} risky{{ end }}">
+{{- with $function.calls }}
+<div class="calls">
+{{- range . }}
+<pre><code class="language-pcm">{{ . }}</code></pre>
+{{- end }}
+{{- /* What the signs in these call forms mean. */}}
+{{- $all := delimit . "\n" }}
+{{- $signs := slice }}
+{{- if in $all "[" }}{{ $signs = $signs | append "<code>[ ]</code> marks an optional parameter." }}{{ end }}
+{{- if in $all "..." }}{{ $signs = $signs | append (cond (eq $function.repeats 2) "<code>...</code> repeats the two parameters before it together." "<code>...</code> repeats the parameter before it.") }}{{ end }}
+{{- if in $all ").attribute" }}{{ $signs = $signs | append "<code>.attribute</code> stands for the attribute to read." }}{{ end }}
+{{- with $signs }}
+<p class="notation">{{ delimit . " " | safeHTML }}</p>
+{{- end }}
+</div>
+{{- end }}
+{{- if or $describes $function.returns }}
+{{- /* The roles: on a narrow window function.css gives the rows another display, and a browser may then take them for no table. */}}
+<table role="table">
+{{- if $describes }}
+{{- range $function.arguments }}
+<tr role="row"><th scope="row" role="rowheader"><code>{{ .name }}</code></th>{{ partial "inline/function-value.html" (dict "value" . "page" $page) }}</tr>
+{{- end }}
+{{- end }}
+{{- with $function.returns }}
+<tr class="returns" role="row"><th scope="row" role="rowheader">Returns</th>{{ partial "inline/function-value.html" (dict "value" . "page" $page) }}</tr>
+{{- end }}
+</table>
+{{- end }}
+<p class="evidence">
+{{- range $function.labels }}
+{{ partial "badge.html" . }}
+{{- else }}
+{{- $from := "manual" }}
+{{- if eq $function.citation "" }}{{ $from = cond (eq $function.status "Known from use") "use" "run" }}{{ end }}
+{{ partial "status-badge.html" (dict "status" $function.status "description" $from) }}
+{{- end }}
+<span>{{ with $function.manual }}2021 manual, {{ . }}{{ else }}Not in the manual{{ end }}</span>
+{{- with $function.evidence }}
+<a href="{{ partial "repo-link.html" . }}" data-pagefind-ignore>How we checked this</a>
+{{- end }}
+{{ partial "describes.html" . }}
+</p>
+</div>
+{{- define "_partials/inline/function-value.html" }}<td class="type" role="cell">{{ cond (eq .value.type "unknown") "Not known" .value.type }}</td><td role="cell">{{ partial "vocabulary-text.html" (dict "text" .value.text "page" .page) }}</td>{{ end -}}
