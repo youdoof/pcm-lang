@@ -2,7 +2,7 @@
 
 This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart from the [built-in functions](functions/). Names a script author chooses, such as parameter names, are not here.
 
-**Documented:** write every word exactly as listed. PCM is case-sensitive (“PCM syntax,” p. 1-60). Exact case is not the same as lower case: `selectCase`, `caseElse` and `endSelect` each hold a capital letter. **Observed in CALYPSO:** an `IF … ENDIF` block did not close and stopped the run, and `SELECTCASE` and `ENDSELECT` each warned and named the listed spelling (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The build tolerates some other spellings, which are not part of the vocabulary; [Control flow](control-flow.md) and [Looking up a parameter](parameters.md#looking-up-a-parameter) record them.
+**Documented:** write every word exactly as listed. PCM is case-sensitive (“PCM syntax,” p. 1-60). Exact case is not the same as lower case: `selectCase`, `caseElse` and `endSelect` each hold a capital letter. **Observed in CALYPSO:** an `IF … ENDIF` block did not close and stopped the run, and `SELECTCASE` and `ENDSELECT` each warned and named the listed spelling (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The build tolerates some other spellings, which are not part of the vocabulary; [Control flow](control-flow.md) and [`true`, `false` and `pi`](core-syntax.md#true-false-and-pi) record them.
 
 ## How to read the tables
 
@@ -46,21 +46,21 @@ This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart 
 
 | Operator | Group | Description | Manual citation | Evidence status | See |
 | --- | --- | --- | --- | --- | --- |
-| `=` | Assignment | Stores the value on its right under the name on its left. | “PCM syntax” (p. 1-60) | Observed in CALYPSO | [Assigning a value](parameters.md#assigning-a-value) |
-| `+` | Arithmetic | Sum. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `-` | Arithmetic | Difference. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `*` | Arithmetic | Product. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `/` | Arithmetic | Quotient. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `**` | Arithmetic | Power. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `==` | Comparison | True when both sides are equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `<>` | Comparison | True when the sides differ. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `<` | Comparison | True when the left side is smaller. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `>` | Comparison | True when the left side is larger. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `<=` | Comparison | True when the left side is smaller or equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `>=` | Comparison | True when the left side is larger or equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `and` | Logical | True when both sides are true. | “Logical operators” (p. 1-62) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `or` | Logical | True when at least one side is true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
-| `not` | Logical | Turns true into false and false into true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Operator precedence](core-syntax.md#operator-precedence-and-parentheses) |
+| `=` | Assignment | Stores the value on its right under the name on its left. | “PCM syntax” (p. 1-60) | Observed in CALYPSO | [Set a parameter](parameters.md#set-a-parameter) |
+| `+` | Arithmetic | Sum. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Calculate](core-syntax.md#calculate) |
+| `-` | Arithmetic | Difference. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Calculate](core-syntax.md#calculate) |
+| `*` | Arithmetic | Product. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Calculate](core-syntax.md#calculate) |
+| `/` | Arithmetic | Quotient. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Calculate](core-syntax.md#calculate) |
+| `**` | Arithmetic | Power. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Calculate](core-syntax.md#calculate) |
+| `==` | Comparison | True when both sides are equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Compare](core-syntax.md#compare) |
+| `<>` | Comparison | True when the sides differ. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Compare](core-syntax.md#compare) |
+| `<` | Comparison | True when the left side is smaller. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Compare](core-syntax.md#compare) |
+| `>` | Comparison | True when the left side is larger. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Compare](core-syntax.md#compare) |
+| `<=` | Comparison | True when the left side is smaller or equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Documented | [Compare](core-syntax.md#compare) |
+| `>=` | Comparison | True when the left side is larger or equal. | “Arithmetic and comparative operators in PCM” (p. 1-61) | Observed in CALYPSO | [Compare](core-syntax.md#compare) |
+| `and` | Logical | True when both sides are true. | “Logical operators” (p. 1-62) | Observed in CALYPSO | [Combine conditions](core-syntax.md#combine-conditions) |
+| `or` | Logical | True when at least one side is true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Combine conditions](core-syntax.md#combine-conditions) |
+| `not` | Logical | Turns true into false and false into true. | “Logical operators” (p. 1-63) | Observed in CALYPSO | [Combine conditions](core-syntax.md#combine-conditions) |
 
 `and`, `or` and `not` also have [rows of their own](other-names.md), which record what the build's function tables hold. They are operators, not functions.
 
@@ -68,8 +68,8 @@ This page lists the fixed words and symbols of PCM in ZEISS CALYPSO 2021, apart 
 
 | Value | Kind | Description | Manual citation | Evidence status | See |
 | --- | --- | --- | --- | --- | --- |
-| `true` | Boolean | The truth value true. | “What are variables and parameters in PCM?” (p. 1-11) | Observed in CALYPSO | [Literals and built-in values](core-syntax.md#literals-and-built-in-values) |
-| `false` | Boolean | The truth value false. | “Variables in PCM” (p. 1-60) | Observed in CALYPSO | [Literals and built-in values](core-syntax.md#literals-and-built-in-values) |
-| `pi` | Number | The number π. | — | Observed in CALYPSO | [Looking up a parameter](parameters.md#looking-up-a-parameter) |
+| `true` | Boolean | The truth value true. | “What are variables and parameters in PCM?” (p. 1-11) | Observed in CALYPSO | [`true`, `false` and `pi`](core-syntax.md#true-false-and-pi) |
+| `false` | Boolean | The truth value false. | “Variables in PCM” (p. 1-60) | Observed in CALYPSO | [`true`, `false` and `pi`](core-syntax.md#true-false-and-pi) |
+| `pi` | Number | The number π. | — | Observed in CALYPSO | [`true`, `false` and `pi`](core-syntax.md#true-false-and-pi) |
 
 **Documented:** the manual's table of value formats prints `True` (p. 1-11), while its assignment examples write `true` (p. 1-11) and `false` (p. 1-60). This page lists the spelling of the examples.

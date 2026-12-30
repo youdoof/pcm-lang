@@ -10,7 +10,7 @@ const headings = {
   "reference/": "PCM language",
   "reference/core-syntax/": "Core syntax",
   "reference/where-code-goes/": "Where code goes and when it runs",
-  "reference/parameters/": "Parameters and indexed access",
+  "reference/parameters/": "Parameters",
   "reference/control-flow/": "Control flow",
   "reference/functions/": "Built-in functions",
   "reference/attributes/": "Attributes",
