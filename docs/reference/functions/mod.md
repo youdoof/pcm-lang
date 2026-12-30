@@ -33,7 +33,7 @@ display(foo)
 foo = mod(7)  // foo is now 0
 
 // Right
-foo = mod(22, 8)  // foo is now 6
+foo = mod(7, 3)  // foo is now 1
 ```
 
 A `0` looks like a real remainder, so check that you gave both values.
@@ -42,6 +42,5 @@ A `0` looks like a real remainder, so check that you gave both values.
 
 - **Documented:** PCM has no operator for the remainder (p. 1-61), so use `mod`.
 - **Observed in CALYPSO:** With one minus sign, the result had the sign of `divisor`: `mod(-7,3)` gave `2`, and `mod(7,-3)` gave `-2`. The manual does not say what happens with minus numbers.
-- **Known from use:** To tell even from odd, divide a whole number of 0 or more by 2: the remainder is `0` for even and `1` for odd.
-- **Not verified:** Whether `mod(7)` also brings up an error window. One came up in that part of the test, but it names no line.
-- **Not verified:** What you get if `divisor` is `0`.
+- **Known from use:** `mod(foo, 2)` tells even from odd. If `foo` is a whole number of 0 or more, you get `0` for even and `1` for odd.
+- **Not verified:** Whether `mod(7)` also causes an internal error. One came up near it, but the window does not name a line.

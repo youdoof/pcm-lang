@@ -2,7 +2,7 @@
 
 ## exp(0) is 1
 
-- **Claim:** `exp(0)` gives `1.0d`.
+- **Claim:** `text(exp(0))` gives `1.0d`.
 - **Script:** `text(exp(0))`, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021; build number not recorded

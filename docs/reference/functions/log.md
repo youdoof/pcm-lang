@@ -27,4 +27,3 @@ display(foo)
 
 - `log` uses base 10. For the natural logarithm, use [`ln`](/docs/reference/functions/ln.md).
 - **Observed in CALYPSO:** As a *String*, the result can have a `d` at the end: `text(log(10000))` gave `4.0d`. If people will read it, use [`formatL`](/docs/reference/functions/formatL.md).
-- **Not verified:** What you get for `0` or a number below `0`.
