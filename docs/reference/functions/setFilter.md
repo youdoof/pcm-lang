@@ -40,8 +40,9 @@ manual: pp. 1-101–1-104
 
 ## Notes
 
-- The manual's syntax line marks nothing as optional. The two call forms follow its text and examples.
+- The manual's syntax line marks nothing as optional. The two call forms follow its text and examples. If you leave out `subelement`, leave out its comma too.
 - **Documented:** With a feature named `foo`, the manual's low-pass example reads `setFilter("foo", "gauss", "low", "wavelength", 3.0)`, with `3.0` in mm. Its band-pass example reads `setFilter("foo", "2 RC", "band", "undulation", 50, 300)` (p. 1-103).
+- These are the values for `subelement`:
 
 | `subelement` | Meaning |
 | --- | --- |
@@ -58,6 +59,8 @@ manual: pp. 1-101–1-104
 | `"translationY"` | Y origin |
 | `"translationZ"` | Z origin |
 
+- These are the numbers that the call returns:
+
 | Returns | Meaning |
 | --- | --- |
 | `0` | It worked |
@@ -67,6 +70,6 @@ manual: pp. 1-101–1-104
 | `4` | Wrong data type |
 | `5` | Wrong value |
 
-- **Observed in CALYPSO:** A call with one argument, `setFilter("x")`, returned `-1`. The manual lists no such code.
+- **Observed in CALYPSO:** A call with one argument, `setFilter("x")`, returned `-1`. The manual lists no `-1`; its code for a wrong number of parameters is `1`. To find out whether a call worked, compare the result with `0`.
 - **Not verified:** How many numbers a high-pass takes.
 - **Not verified:** Whether `connectSegments` works right after a single number. No example of the manual shows that.

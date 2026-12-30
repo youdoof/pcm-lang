@@ -8,7 +8,7 @@ calls:
 arguments:
   - name: featureName
     type: String
-    text: The name of the feature.
+    text: The name of the feature. You can leave it out in the pre settings of the feature itself.
   - name: strategyName
     type: String
     text: The name of the strategy.

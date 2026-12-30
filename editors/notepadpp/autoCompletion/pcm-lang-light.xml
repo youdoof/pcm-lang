@@ -751,7 +751,10 @@
     </KeyWord>
     <KeyWord name="measuringForce" func="yes">
       <Overload retVal="" descr="Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons.">
-        <Param name="[force]" />
+        <Param name="[featureName]" />
+      </Overload>
+      <Overload retVal="" descr="Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons.">
+        <Param name="force" />
         <Param name="[featureName]" />
       </Overload>
     </KeyWord>

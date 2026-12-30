@@ -1080,7 +1080,7 @@
         {
           "name": "expression",
           "type": "String",
-          "text": "A PCM expression that gives the identifier. The manual's example keeps it in a *String* parameter and passes the parameter."
+          "text": "A PCM expression that gives the identifier. Pass it as a String, as the manual's example does."
         }
       ],
       "repeats": 0,
@@ -2100,7 +2100,7 @@
         {
           "name": "characteristicName",
           "type": "String",
-          "text": "The name of the characteristic. Leave it out only inside a function, where you then get the current characteristic."
+          "text": "The name of the characteristic. Leave it out only inside a function."
         },
         {
           "name": "attributeName",
@@ -3666,18 +3666,19 @@
     {
       "name": "measuringForce",
       "calls": [
-        "measuringForce([force], [featureName])"
+        "measuringForce([featureName])",
+        "measuringForce(force, [featureName])"
       ],
       "arguments": [
-        {
-          "name": "force",
-          "type": "Number",
-          "text": "The measuring force to set, in mN. Leave it out to read the force."
-        },
         {
           "name": "featureName",
           "type": "String",
           "text": "The name of a feature. Leave it out to mean the current feature or the measurement plan."
+        },
+        {
+          "name": "force",
+          "type": "Number",
+          "text": "The measuring force to set, in mN. Without it, you read the force."
         }
       ],
       "repeats": 0,
@@ -5099,7 +5100,7 @@
         {
           "name": "featureName",
           "type": "String",
-          "text": "The name of the feature."
+          "text": "The name of the feature. You can leave it out in the pre settings of the feature itself."
         },
         {
           "name": "strategyName",
@@ -5237,7 +5238,7 @@
         {
           "name": "innerOrOuter",
           "type": "String",
-          "text": "`\"INNER\"` for an inner element or `\"OUTER\"` for an outer one. It is not the name of a feature."
+          "text": "`\"INNER\"` for an inner element or `\"OUTER\"` for an outer one. The manual calls this value the feature ID, but it is not the name of a feature."
         }
       ],
       "repeats": 0,
@@ -5704,7 +5705,7 @@
         {
           "name": "roughnessParameter",
           "type": "String",
-          "text": "The name of the roughness parameter. Any parameter that the characteristic offers will do."
+          "text": "The name of the roughness parameter. You can use any that the characteristic offers."
         },
         {
           "name": "nominal",
@@ -5719,7 +5720,7 @@
         {
           "name": "lowerValue",
           "type": "Number",
-          "text": "The lower tolerance or the minimum value."
+          "text": "The lower tolerance or the minimum value. You can leave it out."
         }
       ],
       "repeats": 0,

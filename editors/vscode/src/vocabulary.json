@@ -959,7 +959,8 @@
     {
       "name": "measuringForce",
       "calls": [
-        "measuringForce([force], [featureName])"
+        "measuringForce([featureName])",
+        "measuringForce(force, [featureName])"
       ],
       "description": "Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons."
     },

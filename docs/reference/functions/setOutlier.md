@@ -49,9 +49,11 @@ manual: pp. 1-104–1-107
 
 ## Notes
 
-- The manual's syntax line marks nothing as optional, and leaves out some of the values. The two call forms follow its text and examples.
+- The manual's syntax line marks nothing as optional, and leaves out some of the values. The two call forms follow its text and examples. If you leave out `subelement`, leave out its comma too.
 - **Documented:** With a feature named `foo`, the manual's example `setOutlier("foo", 3, 3, "onlyOutliers", 1, "wavelength", 0, 1000)` uses factors 3 and 3, one iteration and a wavelength Lc from 0 mm to 1000 mm (p. 1-106).
+- **Documented:** With adjacent points, the manual's example is `setOutlier("foo", 5, 5, "adjacentPoints", 0, false, 1, "undulation", 0, 4000)`. Here `0` is the number of points, and `false` turns "To associated feature" off (pp. 1-106–1-107).
 - **Documented:** The manual's last example passes `2` as the number of iterations, but the text below it says 1 (p. 1-107).
+- These are the values for `subelement`:
 
 | `subelement` | Meaning |
 | --- | --- |
@@ -67,6 +69,8 @@ manual: pp. 1-104–1-107
 | `"translationX"` | X origin |
 | `"translationY"` | Y origin |
 | `"translationZ"` | Z origin |
+
+- These are the numbers that the call returns:
 
 | Returns | Meaning |
 | --- | --- |

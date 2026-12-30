@@ -8,7 +8,7 @@ calls:
 arguments:
   - name: characteristicName
     type: String
-    text: The name of the characteristic. Leave it out only inside a function, where you then get the current characteristic.
+    text: The name of the characteristic. Leave it out only inside a function.
   - name: attributeName
     type: String
     text: The name of the attribute to read.

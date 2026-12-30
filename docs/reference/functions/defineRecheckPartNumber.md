@@ -8,7 +8,7 @@ calls:
 arguments:
   - name: expression
     type: String
-    text: A PCM expression that gives the identifier. The manual's example keeps it in a *String* parameter and passes the parameter.
+    text: A PCM expression that gives the identifier. Pass it as a String, as the manual's example does.
 labels: [Documented]
 manual: p. 1-85
 ---

@@ -15,5 +15,5 @@ manual: p. 1-100
 
 ## Notes
 
-- **Documented:** The manual's Q-DAS example calls `outputMultiQdas("u_k0053operation")`, and its comment says this sets the column that splits the files (pp. 1-54–1-55).
+- **Documented:** The manual's Q-DAS example calls `outputMultiQdas("u_k0053operation")`, and its comment says this sets the column that splits the files (p. 1-55). The page also says that the function adds columns to the table file.
 - **Documented:** A comment in that example says to put the script in the pre settings of the measurement plan, or in the file `inspection_start_pcm.txt` in the plan's folder (p. 1-55). See [files that run by themselves](/docs/reference/where-code-goes.md#files-that-run-by-themselves).

@@ -15,4 +15,4 @@ manual: p. 1-94
 ## Notes
 
 - Use it in a function that you define with [`defineFunctionStart`](/docs/reference/functions/defineFunctionStart.md), to get at the characteristic that the function is working on.
-- **Documented:** The manual's example of such a function is `badElementFormula`, which decides what to measure again (p. 1-94).
+- **Documented:** The manual's example of such a function is `badElementFormula`, which sets the criterion for measuring a part again (p. 1-94).

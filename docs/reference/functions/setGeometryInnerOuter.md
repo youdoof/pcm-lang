@@ -8,7 +8,7 @@ calls:
 arguments:
   - name: innerOrOuter
     type: String
-    text: "`\"INNER\"` for an inner element or `\"OUTER\"` for an outer one. It is not the name of a feature."
+    text: "`\"INNER\"` for an inner element or `\"OUTER\"` for an outer one. The manual calls this value the feature ID, but it is not the name of a feature."
 labels: [Documented]
 manual: p. 1-104
 ---

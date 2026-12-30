@@ -7,5 +7,5 @@
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `-1`; no warning named the line
+- **Result:** `-1`; no warning named it
 - **Run by:** the maintainer
