@@ -226,7 +226,7 @@ Use `if`, `for`, `repeat` or `selectCase` when one of them can do the job. A scr
 
 **Linter-only:** `pcm-lint` reports a [missing label](/docs/lint.md#goto-with-no-label-error), a [label inside a block](/docs/lint.md#goto-to-a-label-in-a-block-warning), a [repeated label](/docs/lint.md#goto-misread-by-a-repeated-label-warning), a [jump back with no way out](/docs/lint.md#backward-goto-with-no-way-out-warning) and jumps [out of `repeat`](/docs/lint.md#goto-out-of-a-repeat-body-warning) or [back inside a loop](/docs/lint.md#goto-back-inside-a-loop-body-warning).
 
-**Observed in CALYPSO:** Some lines look like one thing and are another ([record](/docs/evidence/control-flow.md)).
+**Observed in CALYPSO:** Three lines that do not do what they seem to ([record](/docs/evidence/control-flow.md)).
 
 | You write | What happened |
 | --- | --- |

@@ -73,14 +73,20 @@ func TestSiteGroups(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	type group struct { // TestSiteTasks checks the rest
+		Name  string
+		Level int
+		Text  string
+		Names []siteName
+	}
 	var got struct {
 		Intro  string `json:"groups_intro"`
-		Groups []siteGroup
+		Groups []group
 	}
 	if err := json.Unmarshal(content, &got); err != nil {
 		t.Fatal(err)
 	}
-	want := []siteGroup{
+	want := []group{
 		{"String Handling", 2, "These cut *Strings*, see the [keywords](keywords.md).", []siteName{
 			{"Big", "Does it.", "manual", "Documented", "/reference/functions/Big"},
 			{"asc", "Does it.", "manual", "Documented", "/reference/functions/asc"},
@@ -93,8 +99,8 @@ func TestSiteGroups(t *testing.T) {
 			{"ran", "It ran once.", "run", "Observed in CALYPSO", ""},
 		}},
 		{"Word operators", 2, "", []siteName{
-			{"or", "", "page", "Observed in CALYPSO", "/reference/core-syntax#operator-precedence-and-parentheses"},
-			{"not", "A note.", "page", "Observed in CALYPSO", "/reference/core-syntax#operator-precedence-and-parentheses"},
+			{"or", "", "page", "Observed in CALYPSO", "/reference/core-syntax#combine-conditions"},
+			{"not", "A note.", "page", "Observed in CALYPSO", "/reference/core-syntax#combine-conditions"},
 		}},
 		{"Block names", 2, "", []siteName{
 			{"for_next", "", "page", "Documented", "/reference/control-flow"},
@@ -254,6 +260,68 @@ func TestSiteThemes(t *testing.T) {
 		colour := []string{"#D00000", "#FF6464"}[i]
 		if !slices.Contains(theme.Settings, siteThemeRule{"support.function.undocumented.pcm", siteThemeStyle{colour, "underline"}}) {
 			t.Errorf("%s: no rule gives undocumented functions %s, underlined", theme.Name, colour)
+		}
+	}
+}
+
+// The site's side list shows each group's functions under their tasks, marks
+// those with a warning, and leads to the overview of the group. The names of the
+// group that have no page stand in no task.
+func TestSiteTasks(t *testing.T) {
+	p, err := readPages(writeDocs(t, map[string]string{
+		"reference/function-groups.md": strings.Replace(docs["reference/function-groups.md"], "## Undocumented functions", "- Join Strings\n\n## Input / Output\n\n- Ask\n\n## Undocumented functions", 1),
+		"reference/functions/asc.md":   strings.Replace(functionFile("asc"), "Cut Strings", "Join Strings", 1),
+		"reference/functions/ask.md":   strings.NewReplacer("String Handling", "Input / Output", "Cut Strings", "Ask").Replace(functionFile("ask")),
+		"reference/functions/val.md":   strings.Replace(functionFile("val"), "calls:", "warning: This makes a mess.\ncalls:", 1),
+	}), []string{"val"}, append([]string{"ask"}, unfinished...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	content, err := renderSiteFunctions(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type task struct {
+		Name      string
+		Functions []string
+	}
+	var got struct {
+		Functions []struct{ Name, Task, Warning string }
+		Groups    []struct {
+			Name, Page string
+			Tasks      []task
+		}
+	}
+	if err := json.Unmarshal(content, &got); err != nil {
+		t.Fatal(err)
+	}
+	warnings := map[string]string{}
+	tasks := map[string]string{}
+	for _, f := range got.Functions {
+		warnings[f.Name], tasks[f.Name] = f.Warning, f.Task
+	}
+	if warnings["val"] != "This makes a mess." || warnings["asc"] != "" {
+		t.Errorf("warnings = %q", warnings)
+	}
+	if tasks["val"] != "Cut Strings" || tasks["asc"] != "Join Strings" || tasks["pack"] != "Pack files" {
+		t.Errorf("tasks = %q", tasks)
+	}
+	want := []struct {
+		name, page string
+		tasks      []task
+	}{
+		{"String Handling", "/reference/functions/string-handling", []task{{"Cut Strings", []string{"Big", "val"}}, {"Join Strings", []string{"asc"}}}},
+		{"Input / Output", "/reference/functions/input-output", []task{{"Ask", []string{"ask"}}}},
+		{"Undocumented functions", "/reference/functions/undocumented-functions", []task{{"Pack files", []string{"pack"}}}},
+		{"Word operators", "", []task{}},
+		{"Block names", "", []task{}},
+	}
+	if len(got.Groups) != len(want) {
+		t.Fatalf("groups = %+v", got.Groups)
+	}
+	for i, w := range want {
+		if g := got.Groups[i]; g.Name != w.name || g.Page != w.page || !reflect.DeepEqual(g.Tasks, w.tasks) {
+			t.Errorf("group %d = %+v, want %+v", i, g, w)
 		}
 	}
 }

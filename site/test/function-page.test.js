@@ -125,11 +125,9 @@ const readMore = (name) => {
 };
 
 test("Read more comes last, and leads to the sections of the Reference that use the function", () => {
-  assert.deepEqual([...mainOf("round").querySelectorAll("h2")].map(textOf), ["Behavior", "Read more"]);
-  assert.deepEqual(readMore("round"), [
-    ["Core syntax: How computed values display", "/pcm-lang/reference/core-syntax/#how-computed-values-display"],
-  ]);
-  assert.deepEqual(readMore("qm"), [["Attributes: Strings", "/pcm-lang/reference/attributes/#strings"]]);
+  assert.deepEqual([...mainOf("val").querySelectorAll("h2")].map(textOf), ["Behavior", "Read more"]);
+  assert.deepEqual(readMore("val"), [["Core syntax: Calculate", "/pcm-lang/reference/core-syntax/#calculate"]]);
+  assert.deepEqual(readMore("qm")[1], ["Attributes: Strings", "/pcm-lang/reference/attributes/#strings"]);
   assert.deepEqual(readMore("readpcmfile")[1], [
     "Where code goes and when it runs: A file name without a path",
     "/pcm-lang/reference/where-code-goes/#a-file-name-without-a-path",
