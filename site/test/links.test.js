@@ -17,7 +17,7 @@ test("the check finds each kind of broken link", () => {
   const github = "https://github.com/youdoof/pcm-lang";
   const cases = [
     ["../parameters/", undefined],
-    ["../core-syntax/#operator-precedence-and-parentheses", undefined],
+    ["../core-syntax/#which-operator-goes-first", undefined],
     ["../none/", "the site has no such page"],
     ["../parameters.md", "the site has no such page"],
     ["#none", "the page has no such anchor"],
@@ -39,7 +39,7 @@ test("a link to a page of the site stays on it, and any other goes to GitHub", (
   const linksOf = (address) =>
     [...pages.get(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
   assert.ok(linksOf("reference/control-flow/").includes("#branch-with-if"));
-  assert.ok(linksOf("reference/core-syntax/").includes("/pcm-lang/reference/parameters/#looking-up-a-parameter"));
+  assert.ok(linksOf("reference/core-syntax/").includes("/pcm-lang/reference/parameters/#what-goes-wrong"));
   assert.ok(linksOf("reference/functions/").includes("https://github.com/youdoof/pcm-lang/blob/master/GLOSSARY.md"));
 });
 

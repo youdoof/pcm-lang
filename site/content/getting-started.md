@@ -124,7 +124,7 @@ Now use it in the plan. An expression in a field is called a *formula*:
 
 1. In your test plan, open a feature that you can change without harm, such as a circle.
 2. Open the formula box of its nominal diameter.
-3. Type `25+2` and confirm. Leave no spaces in it: the CALYPSO manual [does not allow them in formulas](/docs/reference/core-syntax.md#comments-and-whitespace).
+3. Type `25+2` and confirm. Leave no spaces in it: the CALYPSO manual [does not allow them in formulas](/docs/reference/core-syntax.md#spaces-and-empty-lines).
 
 The nominal diameter should become `27`. CALYPSO works out the formula [when it calculates the field](/docs/reference/where-code-goes.md#scripts-formulas-and-compute).
 

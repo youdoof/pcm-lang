@@ -84,15 +84,8 @@
       "group": "Mathematical Functions",
       "citation": "“Mathematical functions in PCM” (p. 1-62)",
       "status": "Observed in CALYPSO",
-      "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](core-syntax.md#how-computed-values-display) used that form.",
-      "read_more": [
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "how-computed-values-display",
-          "title": "Core syntax",
-          "section": "How computed values display"
-        }
-      ]
+      "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](core-syntax.md#numbers-as-strings) used that form.",
+      "read_more": []
     },
     {
       "name": "arccos",
@@ -251,7 +244,14 @@
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "calling-functions",
+          "title": "Core syntax",
+          "section": "Calling functions"
+        }
+      ]
     },
     {
       "name": "clearCAD",
@@ -275,7 +275,14 @@
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84)",
       "status": "Documented",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/parameters.md",
+          "anchor": "which-parameters-a-script-can-see",
+          "title": "Parameters",
+          "section": "Which parameters a script can see"
+        }
+      ]
     },
     {
       "name": "closeSocket",
@@ -458,14 +465,7 @@
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Observed in CALYPSO",
       "notes": "The manual’s example (p. 1-87) passes the name of a parameter in quotation marks: `defineFunctionEnd(\"C\")`.",
-      "read_more": [
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "defining-a-function-in-a-script",
-          "title": "Core syntax",
-          "section": "Defining a function in a script"
-        }
-      ]
+      "read_more": []
     },
     {
       "name": "defineFunctionStart",
@@ -477,14 +477,7 @@
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Observed in CALYPSO",
       "notes": "",
-      "read_more": [
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "defining-a-function-in-a-script",
-          "title": "Core syntax",
-          "section": "Defining a function in a script"
-        }
-      ]
+      "read_more": []
     },
     {
       "name": "defineProtocol",
@@ -582,7 +575,62 @@
       "citation": "“PCM functions: Input and output” (p. 1-67)",
       "status": "Documented",
       "notes": "Three texts are commands instead (p. 1-67): `#displayCLOSE` closes all of these windows, `#displayOFF` ignores further `display` calls, and `#displayON` allows them again.",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "",
+          "title": "Core syntax",
+          "section": ""
+        },
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "comments",
+          "title": "Core syntax",
+          "section": "Comments"
+        },
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "a-quotation-mark-in-a-string",
+          "title": "Core syntax",
+          "section": "A quotation mark in a String"
+        },
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "compare",
+          "title": "Core syntax",
+          "section": "Compare"
+        },
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "which-operator-goes-first",
+          "title": "Core syntax",
+          "section": "Which operator goes first"
+        },
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "calling-functions",
+          "title": "Core syntax",
+          "section": "Calling functions"
+        },
+        {
+          "page": "docs/reference/parameters.md",
+          "anchor": "set-a-parameter",
+          "title": "Parameters",
+          "section": "Set a parameter"
+        },
+        {
+          "page": "docs/reference/parameters.md",
+          "anchor": "read-a-parameter",
+          "title": "Parameters",
+          "section": "Read a parameter"
+        },
+        {
+          "page": "docs/reference/parameters.md",
+          "anchor": "numbered-parameters",
+          "title": "Parameters",
+          "section": "Numbered parameters"
+        }
+      ]
     },
     {
       "name": "displayPositionCMM",
@@ -628,14 +676,7 @@
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86)",
       "status": "Observed in CALYPSO",
       "notes": "",
-      "read_more": [
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "defining-a-function-in-a-script",
-          "title": "Core syntax",
-          "section": "Defining a function in a script"
-        }
-      ]
+      "read_more": []
     },
     {
       "name": "executeWS",
@@ -729,14 +770,7 @@
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
       "notes": "The manual’s example `format(3278,45)` (p. 1-66) writes a decimal comma, although its syntax rules make the point the decimal separator (p. 1-60).",
-      "read_more": [
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "how-computed-values-display",
-          "title": "Core syntax",
-          "section": "How computed values display"
-        }
-      ]
+      "read_more": []
     },
     {
       "name": "formatL",
@@ -748,7 +782,14 @@
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Documented",
       "notes": "`places` can only follow `length`. The decimal point does not count toward `length`.",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "numbers-as-strings",
+          "title": "Core syntax",
+          "section": "Numbers as Strings"
+        }
+      ]
     },
     {
       "name": "formatR",
@@ -786,6 +827,12 @@
       "status": "Observed in CALYPSO",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** to pass `stepNumber` without `loopIndex`, keep the empty place between the commas: `getActual(\"StepCylinder1\",,4).diameter` (p. 1-87). `stepNumber` applies only to stepped and parallel cylinders.",
       "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "calling-functions",
+          "title": "Core syntax",
+          "section": "Calling functions"
+        },
         {
           "page": "docs/reference/where-code-goes.md",
           "anchor": "nominal-and-actual-values",
@@ -1129,7 +1176,14 @@
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)",
       "status": "Documented",
       "notes": "The manual’s syntax line shows only the name. An example for `setWPTemperature` (p. 1-119) adds an index to read one value of a list: `getParameterNamed(ALIST,1)`. The manual’s second example (p. 1-96) assigns to `Basic color`, although its syntax rules do not permit blanks in names (p. 1-60).",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/parameters.md",
+          "anchor": "read-a-parameter",
+          "title": "Parameters",
+          "section": "Read a parameter"
+        }
+      ]
     },
     {
       "name": "getPositionCMM",
@@ -1508,7 +1562,14 @@
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98)",
       "status": "Observed in CALYPSO",
       "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** the manual closes the optional part with `}` instead of `]` (p. 1-98).",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/parameters.md",
+          "anchor": "read-a-parameter",
+          "title": "Parameters",
+          "section": "Read a parameter"
+        }
+      ]
     },
     {
       "name": "language",
@@ -1547,15 +1608,9 @@
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
-          "anchor": "literals-and-built-in-values",
+          "anchor": "kinds-of-values",
           "title": "Core syntax",
-          "section": "Literals and built-in values"
-        },
-        {
-          "page": "docs/reference/parameters.md",
-          "anchor": "reading-and-writing-indexed-parameters",
-          "title": "Parameters and indexed access",
-          "section": "Reading and writing indexed parameters"
+          "section": "Kinds of values"
         }
       ]
     },
@@ -1768,15 +1823,15 @@
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
-          "anchor": "calling-a-function",
+          "anchor": "calling-functions",
           "title": "Core syntax",
-          "section": "Calling a function"
+          "section": "Calling functions"
         },
         {
           "page": "docs/reference/core-syntax.md",
-          "anchor": "how-computed-values-display",
+          "anchor": "mistakes-in-a-call",
           "title": "Core syntax",
-          "section": "How computed values display"
+          "section": "Mistakes in a call"
         }
       ]
     },
@@ -1853,9 +1908,9 @@
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
-          "anchor": "literals-and-built-in-values",
+          "anchor": "kinds-of-values",
           "title": "Core syntax",
-          "section": "Literals and built-in values"
+          "section": "Kinds of values"
         },
         {
           "page": "docs/reference/attributes.md",
@@ -1935,7 +1990,14 @@
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
       "notes": "",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "a-quotation-mark-in-a-string",
+          "title": "Core syntax",
+          "section": "A quotation mark in a String"
+        }
+      ]
     },
     {
       "name": "rad",
@@ -1947,14 +2009,7 @@
       "citation": "“Mathematical functions in PCM” (p. 1-62)",
       "status": "Observed in CALYPSO",
       "notes": "",
-      "read_more": [
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "how-computed-values-display",
-          "title": "Core syntax",
-          "section": "How computed values display"
-        }
-      ]
+      "read_more": []
     },
     {
       "name": "radArccos",
@@ -2071,9 +2126,9 @@
         },
         {
           "page": "docs/reference/parameters.md",
-          "anchor": "which-parameters-a-script-or-formula-can-see",
-          "title": "Parameters and indexed access",
-          "section": "Which parameters a script or formula can see"
+          "anchor": "which-parameters-a-script-can-see",
+          "title": "Parameters",
+          "section": "Which parameters a script can see"
         }
       ]
     },
@@ -2165,14 +2220,7 @@
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
       "notes": "Without `places`, the result has no decimal places.",
-      "read_more": [
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "how-computed-values-display",
-          "title": "Core syntax",
-          "section": "How computed values display"
-        }
-      ]
+      "read_more": []
     },
     {
       "name": "rtAxisDefinition",
@@ -2485,7 +2533,14 @@
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-107)",
       "status": "Documented",
       "notes": "The manual closes the optional part with `}` instead of `]`. Its example calls `setParameterNamed(Adress type,Adresse)`, although its text names the variable `Address type` and its syntax rules do not permit blanks in names (p. 1-60).",
-      "read_more": []
+      "read_more": [
+        {
+          "page": "docs/reference/parameters.md",
+          "anchor": "set-a-parameter",
+          "title": "Parameters",
+          "section": "Set a parameter"
+        }
+      ]
     },
     {
       "name": "setProtocolOutput",
@@ -2617,14 +2672,7 @@
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
       "notes": "Without `number`, 1 is used.",
-      "read_more": [
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "calling-a-function",
-          "title": "Core syntax",
-          "section": "Calling a function"
-        }
-      ]
+      "read_more": []
     },
     {
       "name": "signWithZero",
@@ -2651,15 +2699,9 @@
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
-          "anchor": "calling-a-function",
+          "anchor": "mistakes-in-a-call",
           "title": "Core syntax",
-          "section": "Calling a function"
-        },
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "call-and-expression-mistakes",
-          "title": "Core syntax",
-          "section": "Call and expression mistakes"
+          "section": "Mistakes in a call"
         }
       ]
     },
@@ -2673,14 +2715,7 @@
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
       "notes": "",
-      "read_more": [
-        {
-          "page": "docs/reference/core-syntax.md",
-          "anchor": "calling-a-function",
-          "title": "Core syntax",
-          "section": "Calling a function"
-        }
-      ]
+      "read_more": []
     },
     {
       "name": "sqrt",
@@ -2827,9 +2862,15 @@
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
-          "anchor": "operator-precedence-and-parentheses",
+          "anchor": "calling-functions",
           "title": "Core syntax",
-          "section": "Operator precedence and parentheses"
+          "section": "Calling functions"
+        },
+        {
+          "page": "docs/reference/core-syntax.md",
+          "anchor": "numbers-as-strings",
+          "title": "Core syntax",
+          "section": "Numbers as Strings"
         }
       ]
     },
@@ -2880,9 +2921,9 @@
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
-          "anchor": "how-computed-values-display",
+          "anchor": "calculate",
           "title": "Core syntax",
-          "section": "How computed values display"
+          "section": "Calculate"
         }
       ]
     },
@@ -2899,9 +2940,9 @@
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
-          "anchor": "literals-and-built-in-values",
+          "anchor": "kinds-of-values",
           "title": "Core syntax",
-          "section": "Literals and built-in values"
+          "section": "Kinds of values"
         },
         {
           "page": "docs/reference/attributes.md",
@@ -5466,24 +5507,24 @@
       "names": [
         {
           "name": "and",
-          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Operator precedence](core-syntax.md#operator-precedence-and-parentheses).",
+          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `true and 5` stored `5`; see [Which operator goes first](core-syntax.md#which-operator-goes-first).",
           "description_from": "page",
           "status": "Observed in CALYPSO",
-          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
+          "page": "/reference/core-syntax#combine-conditions"
         },
         {
           "name": "not",
           "text": "The manual lists it as a logical operator (p. 1-63). The build’s math table lists it among its functions.",
           "description_from": "page",
           "status": "Observed in CALYPSO",
-          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
+          "page": "/reference/core-syntax#combine-conditions"
         },
         {
           "name": "or",
-          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Operator precedence](core-syntax.md#operator-precedence-and-parentheses).",
+          "text": "The build has no function-table row for it. Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Observed in CALYPSO:** `true or false and false` stored `false`, and `5 or 3` stored `7`; see [Which operator goes first](core-syntax.md#which-operator-goes-first).",
           "description_from": "page",
           "status": "Observed in CALYPSO",
-          "page": "/reference/core-syntax#operator-precedence-and-parentheses"
+          "page": "/reference/core-syntax#combine-conditions"
         }
       ]
     },
