@@ -189,11 +189,11 @@ function openList(address, document = readPage(address)) {
       input.value = text;
       input.dispatchEvent(new document.defaultView.Event("input", { bubbles: true }));
     },
-    /** The names a reader sees: links, and what opens and closes. */
+    /** The names a reader sees, without the mark of a warning: links, and what opens and closes. */
     names: () =>
       [...list.querySelectorAll("a, summary")]
         .filter((element) => seen(element) && !inClosed(element))
-        .map((element) => textOf(element)),
+        .map((element) => textOf(element.querySelector("code") ?? element)),
     tasks: () => [...list.querySelectorAll(".task > span")].filter((e) => seen(e) && !inClosed(e)).map(textOf),
     message: () => [...list.querySelectorAll("p")].filter(seen).map(textOf).join(),
   };
