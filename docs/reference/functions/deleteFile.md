@@ -27,7 +27,7 @@ display(foo)  // the full path of foo.txt in the plan's folder
 
 ## Notes
 
-- **Observed in CALYPSO:** If the file does not exist, you get no warning and the script continues. No `fileExists` check is needed, but a mistyped name goes unnoticed too.
+- **Observed in CALYPSO:** If the file does not exist, the script continues, and no warning names the call. No `fileExists` check is needed, but a mistyped name goes unnoticed too.
 - **Known from use:** `deleteFile` also deletes a folder.
 - Give the full path for any file outside the measurement plan's folder.
 - **Not verified:** Which folder CALYPSO starts from if you give only part of a path, such as `"foo\bar.txt"`. The manual names two.

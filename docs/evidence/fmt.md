@@ -343,7 +343,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `2*-1` stored a description of an object, not a number. `2 * -1` drew the warning `Parameter:  is not defined.`, with no name in it, and stored `19997`. Neither stored `-2`.
+- **Result:** `2*-1` stored a description of an object, not a number. `2 * -1` stored `19997`. Neither stored `-2`. Warnings `Parameter:  is not defined.`, with no name in them, came up during the script. They name no line, so whether these lines caused any of them is not known.
 - **Run by:** the maintainer
 
 ## `and` glued on its left
@@ -353,7 +353,7 @@ Every script here is an excerpt from a longer test script. Its results were writ
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** The warning `Second bracket missed at:  (2>0`, then the error `Internal error: "Subscript out of bounds: 3"`, and the value `9999`.
+- **Result:** The warning `Second bracket missed at:  (2>0` and the value `9999`. Several internal errors came up during the script, which held other mistakes too. None names a line, so whether this one caused any of them is not known.
 - **Run by:** the maintainer
 
 ## A tab beside `and`, and `and` glued on its right

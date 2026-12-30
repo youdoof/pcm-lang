@@ -18,7 +18,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `layouts/baseof.html` | the frame of every page |
 | `layouts/all.html` | a page made from one Markdown file, when its type has no layout |
 | `layouts/<type>/` | the layout of one page type, such as `function/`. For the pages below one address, use its path: `layouts/reference/functions/section.html` |
-| `layouts/_markup/` | how one kind of Markdown element is printed: a link, and a quotation. One that starts with `**Warning:**` is a warning box |
+| `layouts/_markup/` | how one kind of Markdown element is printed: a link, a quotation and a table. A quotation that starts with `**Warning:**` is a warning box. A citation of the manual that fills a cell of a table shows its page alone |
 | `layouts/_shortcodes/` | pieces that a page in `content/` puts in its text. From `functions.json`, `function-groups.html` lists the groups, `functions-a-to-z.html` every function with a page, and `functions-by-task.html` makes the overview of a group. `tasks.html` lists the groups with their tasks on the front page. `guides-list.html` lists the how-to guides, `full-examples.html` prints the section of the full examples, and `groove.html` draws the two measuring orders in a groove |
 | `layouts/_partials/` | pieces that several layouts share, one file each |
 | `assets/css/` * | `base.css` for colours and text, `frame.css` for the header, the side list, the contents list and the end of a page, and what lies above what, `code.css` for code, then one file for each page type or concern. They are joined in name order |
@@ -105,7 +105,7 @@ The tests check every page the site holds, so a new page is covered at once: lin
 
 Each page has a search box on top of the side list, and the key `/` leads to it. The front page has a second one in its text, for a narrow window, where the list is closed. Typing in the first does two things. `assets/js/menu.js` narrows the side list to the names that hold every word of the text; below the name of a group or a task that does, everything stays. Pagefind searches the pages in the reader's browser, and `assets/search/box.js` shows what it finds beside the list. Only the text in `<main>` is searched. A line that says the same on many pages goes into `excludeSelectors` in `assets/search/settings.js`. `baseof.html` marks the page of each undocumented function for the index, and the results say "(undocumented)" after its title.
 
-`test/search.test.js` searches the built site as a browser does, and expects the page of each function first for its exact name. That does not depend on the texts of the pages or on a setting: `baseof.html` gives the index the name of each function, and `box.js` puts the page with that name before the other results. When another search disappoints, add it to `searches` there as one line: what the reader types, and the address that must come first. Then change the settings until all of them pass.
+`test/search.test.js` searches the built site as a browser does, and expects the page of each function first for its exact name. That does not depend on the texts of the pages or on a setting: `baseof.html` gives the index the name of each function, and `box.js` puts the page with that name before the other results. When another search disappoints, add it to `searches` there as one line: what the reader types, and the address that must come first. Then change the settings until all of them pass. When no setting helps, `data/search.toml` gives the words to the page.
 
 ## Rules
 

@@ -318,7 +318,7 @@ A message counts as proof for a line only if it names the line or something in i
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** CALYPSO 2021; build number not recorded
 - **Date:** 2026-12-08
-- **Result:** A warning, `Parameter: ww is not defined.`, then an error dialog that starts with `Unhandled exception` and aborted **Compute**. The line just before the loop had written to the file; the line just after it did not run. Of two runs with a bare `next`, the later one drew the dialog repeatedly until the run was cancelled.
+- **Result:** A warning, `Parameter: ww is not defined.`, then an error dialog that starts with `Unhandled exception` and aborted **Compute**. The line just before the loop had written to the file; the line just after it did not run. Of two runs with a bare `next`, the later one drew the dialog repeatedly until the run was canceled.
 - **Run by:** the maintainer
 
 ## Text stuck to `next`

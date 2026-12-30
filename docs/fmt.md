@@ -87,6 +87,8 @@ Name each file; any suffix will do. Put a path that holds spaces in quotes. You 
 | `--` | Ends the options, so a file name after it may start with a dash. |
 | `-` | In place of a file name, reads standard input, as in `pcm-fmt - < foo.txt` on Linux. `--check` lists it as `-`. Does not work with `--write`. |
 
+When it ends, `pcm-fmt` gives an exit status, which a batch file can read:
+
 | Exit status | Meaning |
 | --- | --- |
 | `0` | Success. With `--check`, no file would change. |
@@ -202,7 +204,7 @@ repeat
 baz = baz + 1
 until baz > bar
 endSelect
-defineFunctionEnd(baz)
+defineFunctionEnd("baz")
 ```
 
 ```pcm
@@ -217,7 +219,7 @@ defineFunctionStart("foo")
                 baz = baz + 1
             until baz > bar
     endSelect
-defineFunctionEnd(baz)
+defineFunctionEnd("baz")
 ```
 
 **Not verified:** An indented `repeat` body, and a label or a function body indented by a tab.

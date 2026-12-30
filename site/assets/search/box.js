@@ -7,7 +7,7 @@ import { ranking, shown } from "./settings.js";
  * @typedef {{ title: string, url: string, anchor?: { element: string }, locations: number[] }} Section
  * @typedef {{ url: string, excerpt: string, meta: { title: string, undocumented?: string }, sub_results: Section[] }} Page
  * @typedef {{ id: string, data(): Promise<Page> }} Result
- * @typedef {{ search(text: string, options?: { filters: { function: string } }): Promise<{ results: Result[] }> }} Pagefind
+ * @typedef {{ search(text: string | null, options?: { filters: { first: string } }): Promise<{ results: Result[] }> }} Pagefind
  */
 
 /**
@@ -23,15 +23,19 @@ export async function loadPagefind(site) {
 
 /**
  * Returns what Pagefind finds, the best first. When the text is the name of a
- * function, or a call copied from a script, the page of that function comes first
- * whatever the pages say: layouts/baseof.html gives the index the names.
+ * function, a call copied from a script, or words of data/search.toml, their page
+ * comes first whatever the pages say: layouts/baseof.html gives them to the index.
  * @param {Pagefind} pagefind
  * @param {string} text
  */
 export async function search(pagefind, text) {
   const name = text.replace(/\(.*/s, "").trim().toLowerCase();
   const { results } = await pagefind.search(text);
-  const { results: named } = await pagefind.search(name, { filters: { function: name } });
+  const filters = { first: name };
+  let { results: named } = await pagefind.search(name, { filters });
+  if (!named.length) {
+    ({ results: named } = await pagefind.search(null, { filters })); // a page without these words
+  }
   return [...named, ...results.filter(({ id }) => named.every((own) => own.id !== id))];
 }
 
