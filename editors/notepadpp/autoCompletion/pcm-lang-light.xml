@@ -1373,24 +1373,24 @@
       </Overload>
     </KeyWord>
     <KeyWord name="writeActualsToVDA" func="yes">
-      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.">
+      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether&#xA;that worked.">
         <Param name="[characteristic]" />
         <Param name="surfacePoints" />
         <Param name="[alignment]" />
         <Param name="fileName" />
       </Overload>
-      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.">
+      <Overload retVal="" descr="Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether&#xA;that worked.">
         <Param name="[characteristic]" />
         <Param name="fileName" />
       </Overload>
     </KeyWord>
     <KeyWord name="writeBliskFinishFile" func="yes">
-      <Overload retVal="" descr="Writes the finish file for BLADE PRO, `bliskfinish.xml`.">
+      <Overload retVal="" descr="Writes the finish file for BLADE PRO, bliskfinish.xml.">
         <Param name="bliskName" />
       </Overload>
     </KeyWord>
     <KeyWord name="writeBliskStartFile" func="yes">
-      <Overload retVal="" descr="Writes the start file for BLADE PRO, `bliskstartup.xml`.">
+      <Overload retVal="" descr="Writes the start file for BLADE PRO, bliskstartup.xml.">
         <Param name="bliskName" />
       </Overload>
     </KeyWord>
