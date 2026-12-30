@@ -17,7 +17,7 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** After the first file, `v056` was `1` and `v057` was `2`. After the second, `v058` held something that is not a Number, and `v059` was still `0`. Both calls returned `0`, and no message appeared. The first file, read afterwards, held a carriage return and two line feeds between the lines.
+- **Result:** After the first file, `v056` was `1` and `v057` was `2`. After the second, `v058` held something that is not a *Number*, and `v059` was still `0`. Both calls returned `0`, and no message appeared. The first file, read afterwards, held a carriage return and two line feeds between the lines.
 - **Run by:** the maintainer
 
 ## Pasted lines with only a line feed between them
@@ -27,7 +27,7 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
 - **Run with:** pasted into the editor and run with **Compute**. The measurement plan is not recorded.
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-18
-- **Result:** the same as with the file: one statement, and `v` got a value that is not a Number
+- **Result:** the same as with the file: one statement, and `v` got a value that is not a *Number*
 - **Run by:** the maintainer
 
 ## An `if` block in capitals
@@ -420,7 +420,7 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
 
 ## An equals sign in a quoted `case` value
 
-- **Claim:** `case "a=b"` does not match the String `"a=b"` and gives a warning.
+- **Claim:** `case "a=b"` does not match the *String* `"a=b"` and gives a warning.
 - **Script:** excerpt from a longer test script
 
   ```text
@@ -439,7 +439,7 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
 
 ## A comma in a quoted `case` value
 
-- **Claim:** `case "a,b"` does not match the String `"a,b"`, and CALYPSO warns about the parts on both sides of the comma.
+- **Claim:** `case "a,b"` does not match the *String* `"a,b"`, and CALYPSO warns about the parts on both sides of the comma.
 - **Script:** excerpt from a longer test script
 
   ```text
@@ -756,7 +756,7 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
 
 ## A comparison or a second equals sign on a line of its own
 
-- **Claim:** A comparison on a line of its own changes nothing, and `v005 = v006 = 3` stores something that is not a Number.
+- **Claim:** A comparison on a line of its own changes nothing, and `v005 = v006 = 3` stores something that is not a *Number*.
 - **Script:** excerpt from a longer test script. Each value was then written to a file.
 
   ```text
@@ -777,7 +777,7 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
 
 ## Two slashes inside quotes
 
-- **Claim:** `"A//B"` stores an empty String, with a warning about a missing quotation mark.
+- **Claim:** `"A//B"` stores an empty *String*, with a warning about a missing quotation mark.
 - **Script:** excerpt from a longer test script. Each value was then written to a file.
 
   ```text
@@ -792,7 +792,7 @@ The records behind the [linter guide](../lint.md), in the form that the [README]
 
 ## A String with no closing quote
 
-- **Claim:** The String loses its last character, after a warning.
+- **Claim:** The *String* loses its last character, after a warning.
 - **Script:** excerpt from a longer test script. Each value was then written to a file.
 
   ```text
