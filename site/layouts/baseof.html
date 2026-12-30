@@ -19,25 +19,28 @@
 {{- end }}
 {{- end }}
 </head>
-<body>
+<body{{ if .IsHome }} class="home"{{ end }}>
 <a class="skip" href="#page-text">Skip to the text</a>
 {{ partial "header.html" . }}
-{{- /* On a narrow screen the menu and the contents list are popovers, which the bar's buttons open without JavaScript. On a wide one frame.css shows them beside the text. */}}
-{{- $contents := "" }}
-{{- if not .IsHome }}{{ $contents = partial "contents.html" . | strings.TrimSpace }}{{ end }}
 <div class="columns">
-<div class="bar">
-<button type="button" class="open-menu" popovertarget="site-menu">Menu</button>
-{{- if $contents }}
-<button type="button" class="open-contents" popovertarget="page-contents">On this page</button>
-{{- end }}
-</div>
 {{ partial "menu.html" . }}
-{{ $contents | safeHTML }}
+<div class="page">
+{{- $place := partial "place.html" . }}
+{{- with $place.section }}
+<p class="place">{{ .name }}
+{{- with $place.group }}
+{{- $address := partial "group-address.html" . }}
+{{- if ne $address $.RelPermalink }} <span aria-hidden="true">›</span> <a href="{{ $address }}">{{ .name }}</a>{{ end }}
+{{- end }}</p>
+{{- end }}
+{{- if not .IsHome }}
+{{ partial "contents.html" . }}
+{{- end }}
 <main id="page-text" tabindex="-1">
 {{ block "main" . }}{{ end }}
 </main>
-</div>
 {{ partial "footer.html" . }}
+</div>
+</div>
 </body>
 </html>

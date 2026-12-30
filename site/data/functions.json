@@ -8,8 +8,10 @@
       ],
       "description": "Absolute value of a number.",
       "group": "Mathematical Functions",
+      "task": "Round and convert numbers",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -20,8 +22,10 @@
       ],
       "description": "Window name that CALYPSO has in Windows.",
       "group": "System Access",
+      "task": "CALYPSO itself",
       "citation": "“PCM functions: System Commands” (p. 1-119)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s syntax line has no parentheses (p. 1-119). This page adds them, as for every other call.",
       "read_more": []
     },
@@ -33,8 +37,10 @@
       ],
       "description": "Includes further characteristics in the run.",
       "group": "Measurement Functions",
+      "task": "Choose what runs, or stop",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-83)",
       "status": "Documented",
+      "warning": "",
       "notes": "`characteristicName` can also name a group. The added characteristics are checked even when they are not selected at CNC start.",
       "read_more": []
     },
@@ -45,8 +51,10 @@
       ],
       "description": "Includes further features in the run.",
       "group": "Measurement Functions",
+      "task": "Choose what runs, or stop",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-83)",
       "status": "Documented",
+      "warning": "",
       "notes": "Only takes effect when **Order of run** is set to **From Feature List**.",
       "read_more": []
     },
@@ -57,8 +65,10 @@
       ],
       "description": "Adds the given values to a file as one line, creating the file if needed.",
       "group": "File Handling",
+      "task": "Read and write text files",
       "citation": "“PCM functions: File commands” (p. 1-71)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -82,8 +92,10 @@
       ],
       "description": "Angle in degrees, minutes, and seconds as decimal degrees.",
       "group": "Mathematical Functions",
+      "task": "Angles in degrees",
       "citation": "“Mathematical functions in PCM” (p. 1-62)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](core-syntax.md#how-computed-values-display) used that form.",
       "read_more": [
         {
@@ -101,8 +113,10 @@
       ],
       "description": "Arc cosine of a number, in degrees.",
       "group": "Mathematical Functions",
+      "task": "Angles in degrees",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -113,8 +127,10 @@
       ],
       "description": "Arc sine of a number, in degrees.",
       "group": "Mathematical Functions",
+      "task": "Angles in degrees",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -125,8 +141,10 @@
       ],
       "description": "Arc tangent of a number, in degrees.",
       "group": "Mathematical Functions",
+      "task": "Angles in degrees",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -137,8 +155,10 @@
       ],
       "description": "Arc tangent of the quotient of two numbers, in degrees.",
       "group": "Mathematical Functions",
+      "task": "Angles in degrees",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -149,8 +169,10 @@
       ],
       "description": "ASCII code of a character.",
       "group": "String Handling",
+      "task": "Character codes",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -161,8 +183,10 @@
       ],
       "description": "One value of the base alignment, such as an origin coordinate or a rotation angle.",
       "group": "Measurement Functions",
+      "task": "Alignments and CAD corners",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-83)",
       "status": "Documented",
+      "warning": "",
       "notes": "The three `euler` attributes are in radians (p. 1-84).",
       "read_more": [
         {
@@ -180,8 +204,10 @@
       ],
       "description": "Bitwise AND of two integers.",
       "group": "Mathematical Functions",
+      "task": "Bits",
       "citation": "“Bit operations” (p. 1-63)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions.",
       "read_more": []
     },
@@ -192,8 +218,10 @@
       ],
       "description": "Bitwise OR of two integers.",
       "group": "Mathematical Functions",
+      "task": "Bits",
       "citation": "“Bit operations” (p. 1-63)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "The manual has it under “Bit operations” (p. 1-63), and its example spells it “bitOR”. The build lists it among its internal functions.",
       "read_more": []
     },
@@ -204,8 +232,10 @@
       ],
       "description": "Bitwise exclusive OR of two integers.",
       "group": "Mathematical Functions",
+      "task": "Bits",
       "citation": "“Bit operations” (p. 1-63)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "The manual has it under “Bit operations” (p. 1-63). The build lists it among its internal functions.",
       "read_more": []
     },
@@ -216,8 +246,10 @@
       ],
       "description": "Point on a cylindrical or conical helix or a tapered thread.",
       "group": "Mathematical Functions",
+      "task": "Points and vectors",
       "citation": "“Generating functions” (p. 1-65)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual spells it “calculatePointOnHelx” (p. 1-65). The build’s table spells it with “-li-”. The manual describes the result as “points”, does not say what `index` counts, and names no unit for the angles.",
       "read_more": []
     },
@@ -226,8 +258,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Styli",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -236,8 +270,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Styli",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -248,8 +284,10 @@
       ],
       "description": "Character with a given ASCII code.",
       "group": "String Handling",
+      "task": "Character codes",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -260,8 +298,10 @@
       ],
       "description": "Clears the CAD window.",
       "group": "CAD",
+      "task": "Load and show the model",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -272,8 +312,10 @@
       ],
       "description": "Deletes the named variables, or all variables that were not entered directly.",
       "group": "Measurement Functions",
+      "task": "Work with parameters",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -284,8 +326,10 @@
       ],
       "description": "Closes the channel through which another application reads CALYPSO data.",
       "group": "System Access",
+      "task": "Share data with other programs",
       "citation": "“PCM functions: System Commands” (p. 1-119)",
       "status": "Documented",
+      "warning": "",
       "notes": "Used with `openSocket` and `systemCallForResultAccess`.",
       "read_more": []
     },
@@ -296,8 +340,10 @@
       ],
       "description": "Whether VAST navigator is usable on this CMM.",
       "group": "CMM Access",
+      "task": "Run state",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
       "status": "Documented",
+      "warning": "",
       "notes": "True when the CMM is suitable and has the option. The manual adds simulation mode as an alternative, but does not make clear whether the CMM must be suitable then too.",
       "read_more": []
     },
@@ -306,8 +352,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Run other code",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -318,8 +366,10 @@
       ],
       "description": "Stops the CNC run.",
       "group": "CMM Access",
+      "task": "Run state",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual says elsewhere (p. 1-25) that no printouts are generated.",
       "read_more": [
         {
@@ -337,8 +387,10 @@
       ],
       "description": "Value of an expression or parameter name that is given as text.",
       "group": "Measurement Functions",
+      "task": "Work with parameters",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -349,8 +401,10 @@
       ],
       "description": "Shows a yes-or-no question and returns true for Yes and false for No.",
       "group": "Input / Output",
+      "task": "Ask the operator",
       "citation": "“PCM functions: Input and output” (p. 1-66)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -359,8 +413,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Convert units",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -371,8 +427,10 @@
       ],
       "description": "Copies a file, and overwrites a file that already has the new name.",
       "group": "File Handling",
+      "task": "Copy, rename and delete files",
       "citation": "“PCM functions: File commands” (p. 1-71)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -390,8 +448,10 @@
       ],
       "description": "Cosine of an angle in degrees.",
       "group": "Mathematical Functions",
+      "task": "Angles in degrees",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -402,8 +462,10 @@
       ],
       "description": "Cosine of an angle in radians.",
       "group": "Mathematical Functions",
+      "task": "Angles in radians",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -414,8 +476,10 @@
       ],
       "description": "Line break as text.",
       "group": "String Handling",
+      "task": "Join and build Strings",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -426,8 +490,10 @@
       ],
       "description": "Current date, written in the format of the country’s language.",
       "group": "System Access",
+      "task": "Date and time",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -438,8 +504,10 @@
       ],
       "description": "Current system date and time as text.",
       "group": "System Access",
+      "task": "Date and time",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -450,8 +518,10 @@
       ],
       "description": "Current date in figures.",
       "group": "System Access",
+      "task": "Date and time",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual calls the result numerical values, but its example shows one text, `12/07/03` (p. 1-120).",
       "read_more": []
     },
@@ -462,8 +532,10 @@
       ],
       "description": "Ends the definition of a function and sets the value it returns.",
       "group": "Measurement Functions",
+      "task": "Define your own functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "The manual’s example (p. 1-87) passes the name of a parameter in quotation marks: `defineFunctionEnd(\"C\")`.",
       "read_more": [
         {
@@ -481,8 +553,10 @@
       ],
       "description": "Starts the definition of a function.",
       "group": "Measurement Functions",
+      "task": "Define your own functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -500,8 +574,10 @@
       ],
       "description": "Sets one output property of the printout.",
       "group": "Protocol Access",
+      "task": "Report output",
       "citation": "“PCM functions: Output in printout” (p. 1-129)",
       "status": "Documented",
+      "warning": "",
       "notes": "Only the parameter `#medium` takes several values (p. 1-129).",
       "read_more": []
     },
@@ -512,8 +588,10 @@
       ],
       "description": "Sets the expression that identifies a part when it is measured again.",
       "group": "Measurement Functions",
+      "task": "Measure a part again",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s example passes the expression as text, but prints unescaped quotation marks inside that text: `\"getRunID()+getRecordHead(\"order\")\"`.",
       "read_more": []
     },
@@ -524,8 +602,10 @@
       ],
       "description": "Angle in radians as decimal degrees.",
       "group": "Mathematical Functions",
+      "task": "Angles in degrees",
       "citation": "“Mathematical functions in PCM” (p. 1-62)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -536,8 +616,10 @@
       ],
       "description": "Deletes a file.",
       "group": "File Handling",
+      "task": "Copy, rename and delete files",
       "citation": "“PCM functions: File commands” (p. 1-71)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -555,8 +637,10 @@
       ],
       "description": "Change in one value of an iterative alignment between its last two iterations.",
       "group": "Measurement Functions",
+      "task": "Alignments and CAD corners",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
       "status": "Documented",
+      "warning": "",
       "notes": "The three `euler` attributes are in radians (p. 1-86).",
       "read_more": [
         {
@@ -574,8 +658,10 @@
       ],
       "description": "Path of a CALYPSO directory, given its symbolic name.",
       "group": "File Handling",
+      "task": "Find folders and files",
       "citation": "“PCM functions: File commands” (p. 1-71)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual lists the names, such as `actuals`, `results` and `workarea` (p. 1-72), without quotes and gives no example call.",
       "read_more": []
     },
@@ -586,8 +672,10 @@
       ],
       "description": "Shows text in a window without stopping the CNC run.",
       "group": "Input / Output",
+      "task": "Show something",
       "citation": "“PCM functions: Input and output” (p. 1-67)",
       "status": "Documented",
+      "warning": "",
       "notes": "Three texts are commands instead (p. 1-67): `#displayCLOSE` closes all of these windows, `#displayOFF` ignores further `display` calls, and `#displayON` allows them again.",
       "read_more": [
         {
@@ -623,8 +711,10 @@
       ],
       "description": "Opens the Position window and returns the machine coordinates it last showed.",
       "group": "CMM Access",
+      "task": "Position and movement",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)",
       "status": "Documented",
+      "warning": "",
       "notes": "The user can set coordinates to zero in the window; the values shown after that are relative to the zero position.",
       "read_more": []
     },
@@ -635,8 +725,10 @@
       ],
       "description": "Ends the measurement plan run after the current characteristic or feature and creates the reports.",
       "group": "Measurement Functions",
+      "task": "Choose what runs, or stop",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
       "read_more": [
         {
@@ -652,8 +744,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Run other code",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -664,8 +758,10 @@
       ],
       "description": "Runs a function that the script defined earlier and returns its value.",
       "group": "Measurement Functions",
+      "task": "Define your own functions",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -681,8 +777,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Run other code",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -693,8 +791,10 @@
       ],
       "description": "The number e raised to a given power.",
       "group": "Mathematical Functions",
+      "task": "Powers, roots and logarithms",
       "citation": "“Other functions” (p. 1-63)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -705,8 +805,10 @@
       ],
       "description": "Maximizes the CALYPSO window again or brings it to the front.",
       "group": "System Access",
+      "task": "CALYPSO itself",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s syntax line has no parentheses (p. 1-120). This page adds them, as for every other call.",
       "read_more": []
     },
@@ -717,8 +819,10 @@
       ],
       "description": "Writes all characteristics of the measurement plan to a text file, indented by group.",
       "group": "File Handling",
+      "task": "Export results and points",
       "citation": "“PCM functions: File commands” (p. 1-72)",
       "status": "Documented",
+      "warning": "",
       "notes": "The file is always `cfHierarchy.txt` in the measurement plan directory.",
       "read_more": []
     },
@@ -729,8 +833,10 @@
       ],
       "description": "Exports the points of a feature to a file.",
       "group": "File Handling",
+      "task": "Export results and points",
       "citation": "“PCM functions: File commands” (p. 1-72)",
       "status": "Documented",
+      "warning": "",
       "notes": "The feature’s own export settings decide the format and content.",
       "read_more": []
     },
@@ -741,8 +847,10 @@
       ],
       "description": "State of FACS: active or not.",
       "group": "System Access",
+      "task": "CALYPSO itself",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -753,8 +861,10 @@
       ],
       "description": "Whether there is a file at a given path.",
       "group": "File Handling",
+      "task": "Find folders and files",
       "citation": "“PCM functions: File commands” (p. 1-73)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -765,8 +875,10 @@
       ],
       "description": "Number as text.",
       "group": "String Handling",
+      "task": "Turn Numbers into Strings, and back",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "The manual’s example `format(3278,45)` (p. 1-66) writes a decimal comma, although its syntax rules make the point the decimal separator (p. 1-60).",
       "read_more": [
         {
@@ -784,8 +896,10 @@
       ],
       "description": "Number rounded to a set number of decimal places, as left-aligned text of a minimum length.",
       "group": "String Handling",
+      "task": "Turn Numbers into Strings, and back",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Documented",
+      "warning": "",
       "notes": "`places` can only follow `length`. The decimal point does not count toward `length`.",
       "read_more": []
     },
@@ -796,8 +910,10 @@
       ],
       "description": "Number rounded to a set number of decimal places, as right-aligned text of a minimum length.",
       "group": "String Handling",
+      "task": "Turn Numbers into Strings, and back",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Documented",
+      "warning": "",
       "notes": "`places` can only follow `length`. The decimal point does not count toward `length`.",
       "read_more": []
     },
@@ -808,8 +924,10 @@
       ],
       "description": "Adds a column to the characteristics table file and fills it with the results of a PCM function.",
       "group": "File Handling",
+      "task": "Export results and points",
       "citation": "“PCM functions: File commands” (p. 1-73)",
       "status": "Documented",
+      "warning": "",
       "notes": "The syntax line (p. 1-73) shows no quotes; the examples pass both values as text (p. 1-55).",
       "read_more": []
     },
@@ -821,8 +939,10 @@
       ],
       "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern.",
       "group": "Measurement Functions",
+      "task": "Read results and nominal values",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-87)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** to pass `stepNumber` without `loopIndex`, keep the empty place between the commas: `getActual(\"StepCylinder1\",,4).diameter` (p. 1-87). `stepNumber` applies only to stepped and parallel cylinders.",
       "read_more": [
         {
@@ -876,8 +996,10 @@
       ],
       "description": "One actual coordinate of a curve point, Cartesian or polar.",
       "group": "Measurement Functions",
+      "task": "Read curve points",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-91)",
       "status": "Documented",
+      "warning": "",
       "notes": "`coordinate` is `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"`, or `\"Height\"`.",
       "read_more": [
         {
@@ -895,8 +1017,10 @@
       ],
       "description": "Deviation of a curve at one point.",
       "group": "Measurement Functions",
+      "task": "Read curve points",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-91)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -907,8 +1031,10 @@
       ],
       "description": "How far one curve point deviates along X.",
       "group": "Measurement Functions",
+      "task": "Read curve points",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -919,8 +1045,10 @@
       ],
       "description": "How far one curve point deviates along Y.",
       "group": "Measurement Functions",
+      "task": "Read curve points",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -931,8 +1059,10 @@
       ],
       "description": "How far one curve point deviates along Z.",
       "group": "Measurement Functions",
+      "task": "Read curve points",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -943,8 +1073,10 @@
       ],
       "description": "Lower tolerance of a curve at one point.",
       "group": "Measurement Functions",
+      "task": "Read curve points",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -955,8 +1087,10 @@
       ],
       "description": "Upper tolerance of a curve at one point.",
       "group": "Measurement Functions",
+      "task": "Read curve points",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-92)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s syntax line (p. 1-93) prints the name `getActualCurvePointLowTol` by mistake; its examples use `getActualCurvePointUppTol`.",
       "read_more": []
     },
@@ -967,8 +1101,10 @@
       ],
       "description": "Directory where the current measurement plan is stored.",
       "group": "File Handling",
+      "task": "Find folders and files",
       "citation": "“PCM functions: File commands” (p. 1-73)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -979,8 +1115,10 @@
       ],
       "description": "Current clearance plane.",
       "group": "CMM Access",
+      "task": "Position and movement",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -991,8 +1129,10 @@
       ],
       "description": "Current value of an attribute of a characteristic.",
       "group": "Measurement Functions",
+      "task": "Characteristics: names and attributes",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
       "status": "Documented",
+      "warning": "",
       "notes": "Without `characteristicName`, the call works only inside functions.",
       "read_more": []
     },
@@ -1003,8 +1143,10 @@
       ],
       "description": "Name of the highest-level group that a characteristic belongs to.",
       "group": "Measurement Functions",
+      "task": "Characteristics: names and attributes",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
       "status": "Documented",
+      "warning": "",
       "notes": "Without `characteristicName`, the call works only inside functions.",
       "read_more": []
     },
@@ -1015,8 +1157,10 @@
       ],
       "description": "Name of the lowest-level group that a characteristic belongs to.",
       "group": "Measurement Functions",
+      "task": "Characteristics: names and attributes",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
       "status": "Documented",
+      "warning": "",
       "notes": "Without `characteristicName`, the call works only inside functions.",
       "read_more": []
     },
@@ -1027,8 +1171,10 @@
       ],
       "description": "How the CMM travels: manually or under CNC control.",
       "group": "CMM Access",
+      "task": "Run state",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
       "status": "Documented",
+      "warning": "",
       "notes": "The value is `\"manual\"` or `\"cnc\"`.",
       "read_more": []
     },
@@ -1039,8 +1185,10 @@
       ],
       "description": "Vector to the minimum or maximum corner of the CAD model, relative to the base alignment.",
       "group": "Measurement Functions",
+      "task": "Alignments and CAD corners",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-93)",
       "status": "Documented",
+      "warning": "",
       "notes": "`extremum` is `\"min\"` or `\"max\"`.",
       "read_more": []
     },
@@ -1051,8 +1199,10 @@
       ],
       "description": "Name of the current characteristic.",
       "group": "Measurement Functions",
+      "task": "Characteristics: names and attributes",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-94)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1065,8 +1215,10 @@
       ],
       "description": "Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.",
       "group": "Measurement Functions",
+      "task": "Read results and nominal values",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-94)",
       "status": "Documented",
+      "warning": "",
       "notes": "`.actual` reads a two-point diameter or width; `.angleOfRadiusPoint` reads the angle of a two-point diameter. The manual prints one pair of quotation marks around the name and the loop index together, `\"element_name[,loop_index]\"`. This page reads them as two parameters, as in `getActual`. Give the characteristic’s name without its `^Max` suffix.",
       "read_more": [
         {
@@ -1091,8 +1243,10 @@
       ],
       "description": "Minimum of a two-point diameter or width, or the angle of the minimum diameter.",
       "group": "Measurement Functions",
+      "task": "Read results and nominal values",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-94)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual prints one pair of quotation marks around the name and the loop index together, `\"element_name[,loop_index]\"`. This page reads them as two parameters, as in `getActual`. Give the characteristic’s name without its `^Min` suffix.",
       "read_more": [
         {
@@ -1110,8 +1264,10 @@
       ],
       "description": "Name of the stylus system needed for the next stylus system change.",
       "group": "CMM Access",
+      "task": "Styli and probes",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1122,8 +1278,10 @@
       ],
       "description": "One of a feature’s nominal values.",
       "group": "Measurement Functions",
+      "task": "Read results and nominal values",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s syntax line brackets `loopIndex` and `stepNumber` as it does for `getActual`, but no example here leaves one out. This page takes the empty place for a missing `loopIndex` from the `getActual` example (p. 1-87).",
       "read_more": [
         {
@@ -1147,8 +1305,10 @@
       ],
       "description": "One nominal coordinate of a curve point, Cartesian or polar.",
       "group": "Measurement Functions",
+      "task": "Read curve points",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)",
       "status": "Documented",
+      "warning": "",
       "notes": "`coordinate` is `\"X\"`, `\"Y\"`, `\"Z\"`, `\"Angle\"`, `\"Radius\"`, or `\"Height\"`. Unlike `getActualCurvePointCoord`, the manual shows no loop index.",
       "read_more": []
     },
@@ -1159,8 +1319,10 @@
       ],
       "description": "Value of a parameter that is looked up by its name.",
       "group": "Measurement Functions",
+      "task": "Work with parameters",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s syntax line shows only the name. An example for `setWPTemperature` (p. 1-119) adds an index to read one value of a list: `getParameterNamed(ALIST,1)`. The manual’s second example (p. 1-96) assigns to `Basic color`, although its syntax rules do not permit blanks in names (p. 1-60).",
       "read_more": []
     },
@@ -1171,8 +1333,10 @@
       ],
       "description": "Where the probe is now, in machine coordinates.",
       "group": "CMM Access",
+      "task": "Position and movement",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1183,8 +1347,10 @@
       ],
       "description": "One property of a stylus.",
       "group": "CMM Access",
+      "task": "Styli and probes",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-110)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s syntax line shows both names as required, but its text lets you omit the current stylus name, and its examples (p. 1-111) call `getProbe()` and `getProbe(\"probe_+Y\")`. No example gives a plate without a stylus.",
       "read_more": [
         {
@@ -1202,8 +1368,10 @@
       ],
       "description": "Radius in mm of the stylus that measured a point of a feature.",
       "group": "CMM Access",
+      "task": "Styli and probes",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-111)",
       "status": "Documented",
+      "warning": "",
       "notes": "`featureIndex` can only follow `pointIndex`. `pointIndex` is 1 by default; `featureIndex` selects a feature of a pattern.",
       "read_more": []
     },
@@ -1214,8 +1382,10 @@
       ],
       "description": "Directory that holds the results of the measurement plan.",
       "group": "File Handling",
+      "task": "Find folders and files",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -1233,8 +1403,10 @@
       ],
       "description": "One property of the rotary table.",
       "group": "CMM Access",
+      "task": "Rotary table",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-112)",
       "status": "Documented",
+      "warning": "",
       "notes": "`property` is a text such as `\"rtId\"`. The manual’s text says that the function returns data to the rotary table, but its table lists values read from it.",
       "read_more": []
     },
@@ -1245,8 +1417,10 @@
       ],
       "description": "Difference between the rotary table positions in the measurement plan and in machine coordinates.",
       "group": "CMM Access",
+      "task": "Rotary table",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1257,8 +1431,10 @@
       ],
       "description": "Last position of the rotary table, as a relative value.",
       "group": "CMM Access",
+      "task": "Rotary table",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual relates the value to features in the measurement plan and says that it can be set, but gives no way to set it here. It differs from the machine position, `getRTPositionCMM`, by the offset that `getRTOffset` returns (p. 1-113).",
       "read_more": []
     },
@@ -1269,8 +1445,10 @@
       ],
       "description": "Where the rotary table is, in the absolute coordinates of the machine.",
       "group": "CMM Access",
+      "task": "Rotary table",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
       "status": "Documented",
+      "warning": "",
       "notes": "Read-only, unlike the value of `getRTPosition`.",
       "read_more": []
     },
@@ -1281,8 +1459,10 @@
       ],
       "description": "Active rack assignment.",
       "group": "CMM Access",
+      "task": "Styli and probes",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-112)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1291,8 +1471,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Styli",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1303,8 +1485,10 @@
       ],
       "description": "Value of a printout header variable, with characters unsuitable for file names replaced.",
       "group": "Protocol Access",
+      "task": "Report header",
       "citation": "“PCM functions: Custom printout” (p. 1-123)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1315,8 +1499,10 @@
       ],
       "description": "Whether repeat measurements are on: 1 for on, 0 for off.",
       "group": "Measurement Functions",
+      "task": "Measure a part again",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1327,8 +1513,10 @@
       ],
       "description": "Current content of a variable in the printout header.",
       "group": "Protocol Access",
+      "task": "Report header",
       "citation": "“PCM functions: Custom printout” (p. 1-123)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -1346,8 +1534,10 @@
       ],
       "description": "Printout header value that belongs to the corresponding measurement.",
       "group": "Protocol Access",
+      "task": "Report header",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual does not say which measurement that is (p. 1-124).",
       "read_more": []
     },
@@ -1358,8 +1548,10 @@
       ],
       "description": "Mini-plan chosen for the CNC start, by name.",
       "group": "Measurement Functions",
+      "task": "Choose what runs, or stop",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1370,8 +1562,10 @@
       ],
       "description": "Whether the CMM is in a given run state.",
       "group": "CMM Access",
+      "task": "Run state",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
       "status": "Documented",
+      "warning": "",
       "notes": "`state` is a text such as `\"simulation\"`.",
       "read_more": []
     },
@@ -1382,8 +1576,10 @@
       ],
       "description": "Value of one CNC start setting.",
       "group": "Measurement Functions",
+      "task": "Choose what runs, or stop",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-96)",
       "status": "Documented",
+      "warning": "",
       "notes": "`setting` is a name from the manual’s table (pp. 1-96–1-97), such as `\"runMode\"`. The table prints Boolean return values both as `True` and as `TRUE`.",
       "read_more": []
     },
@@ -1394,8 +1590,10 @@
       ],
       "description": "One property of the temperature correction.",
       "group": "CMM Access",
+      "task": "Temperature",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-113)",
       "status": "Documented",
+      "warning": "",
       "notes": "Four of the table temperatures exist only on certain machines with a thermal bending correction option (p. 1-114).",
       "read_more": [
         {
@@ -1413,8 +1611,10 @@
       ],
       "description": "Current directory.",
       "group": "File Handling",
+      "task": "Find folders and files",
       "citation": "“PCM functions: File commands” (p. 1-73)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1425,8 +1625,10 @@
       ],
       "description": "Position of the first match of one text in another.",
       "group": "String Handling",
+      "task": "Search and cut Strings",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1437,8 +1639,10 @@
       ],
       "description": "Asks the user for a number in a dialog.",
       "group": "Input / Output",
+      "task": "Ask the operator",
       "citation": "“PCM functions: Input and output” (p. 1-67)",
       "status": "Documented",
+      "warning": "",
       "notes": "Kept only for compatibility; the manual describes it as the same as `inquireNumber`.",
       "read_more": []
     },
@@ -1449,8 +1653,10 @@
       ],
       "description": "Shows a menu and returns the text of the chosen item.",
       "group": "Input / Output",
+      "task": "Ask the operator",
       "citation": "“PCM functions: Input and output” (p. 1-67)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s example (p. 1-68) ends the list with a comma, which its syntax line does not have.",
       "read_more": []
     },
@@ -1461,8 +1667,10 @@
       ],
       "description": "Asks for a number in a dialog and returns it.",
       "group": "Input / Output",
+      "task": "Ask the operator",
       "citation": "“PCM functions: Input and output” (p. 1-68)",
       "status": "Documented",
+      "warning": "",
       "notes": "`cr()` between two texts breaks the line. The manual’s syntax lines (p. 1-68) list only texts and `cr()`, but its examples also pass a number variable.",
       "read_more": []
     },
@@ -1473,8 +1681,10 @@
       ],
       "description": "Lets the user enter several parameters in one list.",
       "group": "Input / Output",
+      "task": "Ask the operator",
       "citation": "“PCM functions: Input and output” (p. 1-69)",
       "status": "Documented",
+      "warning": "",
       "notes": "Repeat the two together: a parameter name, then its comment, both as text. The dialog opens when the user selects the line in the settings and chooses **Calculate**.",
       "read_more": []
     },
@@ -1485,8 +1695,10 @@
       ],
       "description": "Asks for text in a dialog that masks the input, and returns the text.",
       "group": "Input / Output",
+      "task": "Ask the operator",
       "citation": "“PCM functions: Input and output” (p. 1-69)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1497,8 +1709,10 @@
       ],
       "description": "Asks for text in a dialog and returns it.",
       "group": "Input / Output",
+      "task": "Ask the operator",
       "citation": "“PCM functions: Input and output” (p. 1-69)",
       "status": "Documented",
+      "warning": "",
       "notes": "`cr()` between two texts breaks the line.",
       "read_more": []
     },
@@ -1509,8 +1723,10 @@
       ],
       "description": "Number of characteristics or alignments with a given status, or the tolerance status of the whole plan.",
       "group": "Measurement Functions",
+      "task": "Read results and nominal values",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-97)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s syntax line shows the parameter as required, but its text and example (p. 1-98) leave it out to read the status of the plan. Its introduction says that the function counts features; its table says characteristics and alignments.",
       "read_more": [
         {
@@ -1528,8 +1744,10 @@
       ],
       "description": "Whole-number part of a number.",
       "group": "Mathematical Functions",
+      "task": "Round and convert numbers",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1540,8 +1758,10 @@
       ],
       "description": "Whether the stylus system is changed manually.",
       "group": "CMM Access",
+      "task": "Styli and probes",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-114)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1552,8 +1772,10 @@
       ],
       "description": "Whether a variable, or one component of a list, is defined.",
       "group": "Measurement Functions",
+      "task": "Work with parameters",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** the manual closes the optional part with `}` instead of `]` (p. 1-98).",
       "read_more": []
     },
@@ -1564,8 +1786,10 @@
       ],
       "description": "Short code of the user interface language, such as de for German.",
       "group": "System Access",
+      "task": "CALYPSO itself",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s syntax line has a stray degree sign before the name; its example does not (p. 1-120).",
       "read_more": []
     },
@@ -1576,8 +1800,10 @@
       ],
       "description": "Number of characters in a text.",
       "group": "String Handling",
+      "task": "Search and cut Strings",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1588,8 +1814,10 @@
       ],
       "description": "List of the given values.",
       "group": "Input / Output",
+      "task": "Make a list",
       "citation": "“PCM functions: Input and output” (p. 1-70)",
       "status": "Documented",
+      "warning": "",
       "notes": "The syntax line (p. 1-70) names features as the values; other examples also list numbers (p. 1-11) and variables (p. 1-60).",
       "read_more": [
         {
@@ -1613,8 +1841,10 @@
       ],
       "description": "Natural logarithm of a number.",
       "group": "Mathematical Functions",
+      "task": "Powers, roots and logarithms",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1625,8 +1855,10 @@
       ],
       "description": "Loads a CAD file of type SAB or SAT.",
       "group": "CAD",
+      "task": "Load and show the model",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98)",
       "status": "Documented",
+      "warning": "",
       "notes": "`path` is the complete file path.",
       "read_more": []
     },
@@ -1637,8 +1869,10 @@
       ],
       "description": "Base-10 logarithm of a number.",
       "group": "Mathematical Functions",
+      "task": "Powers, roots and logarithms",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1649,8 +1883,10 @@
       ],
       "description": "Raises or lowers the lowerable rotary table, or returns its status.",
       "group": "CMM Access",
+      "task": "Rotary table",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-114)",
       "status": "Documented",
+      "warning": "",
       "notes": "`action` is `\"UP\"`, `\"DOWN\"` or `\"STATUS\"`. Without a lowerable rotary table, the call returns 9999 (p. 1-115). The manual’s syntax line prints a stray degree sign before the name.",
       "read_more": []
     },
@@ -1661,8 +1897,10 @@
       ],
       "description": "Largest of the given values.",
       "group": "Mathematical Functions",
+      "task": "Compare values",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -1680,8 +1918,10 @@
       ],
       "description": "Switches off the measuring area lighting of an O-INSPECT machine.",
       "group": "CMM Access",
+      "task": "Lighting",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual recommends using it in the parameters of a feature.",
       "read_more": []
     },
@@ -1692,8 +1932,10 @@
       ],
       "description": "Switches on the measuring area lighting of an O-INSPECT machine.",
       "group": "CMM Access",
+      "task": "Lighting",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual recommends using it in the parameters of a feature.",
       "read_more": []
     },
@@ -1705,8 +1947,10 @@
       ],
       "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern.",
       "group": "Measurement Functions",
+      "task": "Read results and nominal values",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-99)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual prints the heading as `Measure`, but writes `measure` in every call. It describes the function in the same words as `getActual` and states no difference.",
       "read_more": [
         {
@@ -1730,8 +1974,10 @@
       ],
       "description": "Measures the rotary table’s mass moment of inertia, load included.",
       "group": "CMM Access",
+      "task": "Rotary table",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
       "status": "Documented",
+      "warning": "",
       "notes": "Needs a suitable rotary table that is installed and logged in.",
       "read_more": []
     },
@@ -1742,8 +1988,10 @@
       ],
       "description": "Sets or returns the measuring force of a feature or the measurement plan, in millinewtons.",
       "group": "Measurement Functions",
+      "task": "Change how a feature is measured or evaluated",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-99)",
       "status": "Documented",
+      "warning": "",
       "notes": "With `force`, the call sets the measuring force; without it, the call returns the force.",
       "read_more": []
     },
@@ -1754,8 +2002,10 @@
       ],
       "description": "Shows one or more values in a message on the screen.",
       "group": "Input / Output",
+      "task": "Show something",
       "citation": "“PCM functions: Input and output” (p. 1-70)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** `cr()` as a value breaks the line (p. 1-70).",
       "read_more": [
         {
@@ -1773,8 +2023,10 @@
       ],
       "description": "Part of a text from a start position, up to a given length or to the end.",
       "group": "String Handling",
+      "task": "Search and cut Strings",
       "citation": "“Character string functions in PCM” (p. 1-65)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1785,8 +2037,10 @@
       ],
       "description": "Current value of the CALYPSO millisecond counter.",
       "group": "System Access",
+      "task": "Date and time",
       "citation": "“PCM functions: System Commands” (p. 1-120)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1797,8 +2051,10 @@
       ],
       "description": "Smallest of the given values.",
       "group": "Mathematical Functions",
+      "task": "Compare values",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1809,8 +2065,10 @@
       ],
       "description": "Remainder after dividing one number by another.",
       "group": "Mathematical Functions",
+      "task": "Round and convert numbers",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -1834,8 +2092,10 @@
       ],
       "description": "Number of curve points whose deviation is greater than a reference value.",
       "group": "Measurement Functions",
+      "task": "Read curve points",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s example passes `0.025`, but its explanation says 0.0025.",
       "read_more": []
     },
@@ -1846,8 +2106,10 @@
       ],
       "description": "Number of curve points whose deviation is smaller than a reference value.",
       "group": "Measurement Functions",
+      "task": "Read curve points",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1858,8 +2120,10 @@
       ],
       "description": "Opens the channel through which another application reads CALYPSO data.",
       "group": "System Access",
+      "task": "Share data with other programs",
       "citation": "“PCM functions: System Commands” (p. 1-121)",
       "status": "Documented",
+      "warning": "",
       "notes": "Used with `systemCallForResultAccess` and `closeSocket`.",
       "read_more": []
     },
@@ -1870,8 +2134,10 @@
       ],
       "description": "Boolean value as a number: 1 for true, 0 for false.",
       "group": "Mathematical Functions",
+      "task": "Round and convert numbers",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1882,8 +2148,10 @@
       ],
       "description": "Evaluates the results in Q-DAS separately, based on a characteristic attribute.",
       "group": "Measurement Functions",
+      "task": "Characteristics: names and attributes",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-100)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1894,8 +2162,10 @@
       ],
       "description": "Point at given coordinates, with an optional normal vector.",
       "group": "Mathematical Functions",
+      "task": "Points and vectors",
       "citation": "“Generating functions” (p. 1-65)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual brackets the three normal components together, as one optional group. Two calls in a parameter table (p. 1-5), such as `point(-20.30,40,0,0,1)`, have only five arguments. This page reads the period as a misprinted comma, because `point(-60,30,40,0,0,1)` in the same table has six. The normal vector must have the length 1 (p. 1-11).",
       "read_more": [
         {
@@ -1919,8 +2189,10 @@
       ],
       "description": "Moves the probe straight to a position in machine coordinates, ignoring the clearance planes.",
       "group": "CMM Access",
+      "task": "Position and movement",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-115)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual warns of a collision risk. It brackets `axis1`, `axis2` and `axis3` together, as one optional group: the order in which the axes move, such as `\"Y\",\"Z\",\"X\"` (p. 1-116). The default order is Z, Y, X.",
       "read_more": []
     },
@@ -1931,8 +2203,10 @@
       ],
       "description": "Moves the probe with a given stylus to a position in an alignment.",
       "group": "CMM Access",
+      "task": "Position and movement",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-116)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual brackets `coordinateSystem` and `stylus` together, as one optional group. The base alignment is the default.",
       "read_more": []
     },
@@ -1943,8 +2217,10 @@
       ],
       "description": "Turns the custom printout off.",
       "group": "Protocol Access",
+      "task": "Report output",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1955,8 +2231,10 @@
       ],
       "description": "Turns the custom printout on.",
       "group": "Protocol Access",
+      "task": "Report output",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1967,8 +2245,10 @@
       ],
       "description": "Adds the given values to the printout.",
       "group": "Input / Output",
+      "task": "Print",
       "citation": "“PCM functions: Input and output” (p. 1-70)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s syntax line and second example separate the values with semicolons (p. 1-70), but its other examples use commas (pp. 1-40, 1-47), as does its general rule for parameters (p. 1-60). The call works only while the print command is activated in the PCM test settings.",
       "read_more": []
     },
@@ -1979,8 +2259,10 @@
       ],
       "description": "Double quotation mark as text.",
       "group": "String Handling",
+      "task": "Join and build Strings",
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -1991,8 +2273,10 @@
       ],
       "description": "Angle in degrees as radians.",
       "group": "Mathematical Functions",
+      "task": "Angles in radians",
       "citation": "“Mathematical functions in PCM” (p. 1-62)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -2010,8 +2294,10 @@
       ],
       "description": "Arc cosine of a number, in radians.",
       "group": "Mathematical Functions",
+      "task": "Angles in radians",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2022,8 +2308,10 @@
       ],
       "description": "Arc sine of a number, in radians.",
       "group": "Mathematical Functions",
+      "task": "Angles in radians",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2034,8 +2322,10 @@
       ],
       "description": "Arc tangent of a number, in radians.",
       "group": "Mathematical Functions",
+      "task": "Angles in radians",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2046,8 +2336,10 @@
       ],
       "description": "Arc tangent of the quotient of two numbers, in radians.",
       "group": "Mathematical Functions",
+      "task": "Angles in radians",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2058,8 +2350,10 @@
       ],
       "description": "Average current temperature of the chosen workpiece sensors, in degrees Celsius.",
       "group": "CMM Access",
+      "task": "Temperature",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-116)",
       "status": "Documented",
+      "warning": "",
       "notes": "`sensors` is a text of sensor numbers, such as `\"1+2\"` or `\"1,3-5\"`. Without it, the call uses the sensors chosen in the dialog.",
       "read_more": []
     },
@@ -2070,8 +2364,10 @@
       ],
       "description": "Loads a CT data set.",
       "group": "File Handling",
+      "task": "CT and blade data",
       "citation": "“PCM functions: File commands” (p. 1-73)",
       "status": "Documented",
+      "warning": "",
       "notes": "Needs the Metrotomography option.",
       "read_more": []
     },
@@ -2082,8 +2378,10 @@
       ],
       "description": "List made from the lines of a text file.",
       "group": "File Handling",
+      "task": "Read and write text files",
       "citation": "“PCM functions: File commands” (p. 1-74)",
       "status": "Documented",
+      "warning": "",
       "notes": "The example on p. 1-74 writes the file name without quotes; those on pp. 1-55 and 1-119 pass it as text.",
       "read_more": []
     },
@@ -2094,8 +2392,10 @@
       ],
       "description": "Reads in a PCM file, whose parameters replace current ones of the same name.",
       "group": "File Handling",
+      "task": "Run or load PCM files",
       "citation": "“PCM functions: File commands” (p. 1-74)",
       "status": "Documented",
+      "warning": "",
       "notes": "Several values are joined into one file name. The manual’s examples (p. 1-74) have blanks inside the quoted names, and the second and third have no backslash after `c:`.",
       "read_more": [
         {
@@ -2125,8 +2425,10 @@
       ],
       "description": "Reads characteristic attributes from a tab-separated text file.",
       "group": "File Handling",
+      "task": "Characteristic attributes",
       "citation": "“PCM functions: File commands” (p. 1-75)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2137,8 +2439,10 @@
       ],
       "description": "Reads and applies the workpiece temperature now instead of just before the first feature.",
       "group": "CMM Access",
+      "task": "Temperature",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
+      "warning": "",
       "notes": "Needs active temperature compensation. The manual allows it only once in a measurement plan.",
       "read_more": []
     },
@@ -2149,8 +2453,10 @@
       ],
       "description": "Computes the features again and refreshes the CAD window.",
       "group": "Input / Output",
+      "task": "Show something",
       "citation": "“PCM functions: Input and output” (p. 1-70)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2161,8 +2467,10 @@
       ],
       "description": "Gives a file a new name.",
       "group": "File Handling",
+      "task": "Copy, rename and delete files",
       "citation": "“PCM functions: File commands” (p. 1-75)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
       "read_more": [
         {
@@ -2178,8 +2486,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Rotary table",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2188,8 +2498,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Rotary table",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2198,8 +2510,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Rotary table",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2210,8 +2524,10 @@
       ],
       "description": "Number rounded to a set number of decimal places.",
       "group": "Mathematical Functions",
+      "task": "Round and convert numbers",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Without `places`, the result has no decimal places.",
       "read_more": [
         {
@@ -2229,8 +2545,10 @@
       ],
       "description": "Overrides whether the rotary table axis is loaded or qualified.",
       "group": "CMM Access",
+      "task": "Rotary table",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
+      "warning": "",
       "notes": "`mode` is `\"load\"` or `\"measure\"`.",
       "read_more": []
     },
@@ -2241,8 +2559,10 @@
       ],
       "description": "Sets an offset angle for the rotary table, kept with the measurement plan.",
       "group": "CMM Access",
+      "task": "Rotary table",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
+      "warning": "",
       "notes": "`angle` is in radians. The manual describes the call in two ways: here it “moves” the rotary table to a position, but its example (pp. 1-56–1-57) puts the call in the presettings and says that the offset angle is saved in the measurement plan, even after the function is deleted. This page follows the example. The rotary table must be homed before the CNC run (p. 1-57).",
       "read_more": []
     },
@@ -2253,8 +2573,10 @@
       ],
       "description": "Runs the PCM commands in a text file and returns 0 on success or 9999 on an error.",
       "group": "File Handling",
+      "task": "Run or load PCM files",
       "citation": "“PCM functions: File commands” (p. 1-75)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual first says that a missing file stops the CNC run, then that the result is 9999 when the file does not exist (p. 1-76).",
       "read_more": [
         {
@@ -2284,8 +2606,10 @@
       ],
       "description": "Saves a stored CAD view as a JPEG file.",
       "group": "File Handling",
+      "task": "Export results and points",
       "citation": "“PCM functions: File commands” (p. 1-76)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s text says the file takes the view’s name, but its syntax line has a separate file name (p. 1-76).",
       "read_more": []
     },
@@ -2296,8 +2620,10 @@
       ],
       "description": "Sets how far before the nominal point the probe starts to search.",
       "group": "CMM Access",
+      "task": "Position and movement",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
+      "warning": "",
       "notes": "`distance` is in units of 0.1 mm: `searchDistance(10.000)` sets 1 mm. The setting lasts until another call replaces it or a reset cancels it.",
       "read_more": []
     },
@@ -2308,8 +2634,10 @@
       ],
       "description": "Lets the user choose a file in a dialog and returns its path or name.",
       "group": "File Handling",
+      "task": "Find folders and files",
       "citation": "“PCM functions: File commands” (p. 1-76)",
       "status": "Documented",
+      "warning": "",
       "notes": "Each parameter can only follow the one before it. `directory` is a path or a symbolic name (p. 1-77); left blank, it is the measurement plan directory. `returnMode` 0 or blank returns the full path, 1 the file name, 2 the directory and 3 a file object, which can be read with `.head`, `.tail` and `.asString`. The manual’s syntax line closes the parenthesis too early, after `directory name`.",
       "read_more": [
         {
@@ -2328,8 +2656,10 @@
       ],
       "description": "Replaces the scope of measurement with the given characteristics.",
       "group": "Measurement Functions",
+      "task": "Choose what runs, or stop",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
       "status": "Documented",
+      "warning": "",
       "notes": "`characteristicName` can also name a group.",
       "read_more": []
     },
@@ -2340,8 +2670,10 @@
       ],
       "description": "Sets an attribute of the current characteristic to a value.",
       "group": "Measurement Functions",
+      "task": "Characteristics: names and attributes",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2352,8 +2684,10 @@
       ],
       "description": "Switches the CMM between manual and CNC travel.",
       "group": "CMM Access",
+      "task": "Run state",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)",
       "status": "Documented",
+      "warning": "",
       "notes": "`mode` is `\"manual\"` or `\"cnc\"`.",
       "read_more": []
     },
@@ -2362,8 +2696,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "CAD window",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2374,8 +2710,10 @@
       ],
       "description": "Selects the strategy for a feature.",
       "group": "Measurement Functions",
+      "task": "Change how a feature is measured or evaluated",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
       "status": "Documented",
+      "warning": "",
       "notes": "In a feature’s input parameters, the call acts on that feature; in those of the measurement plan, on the named feature. The manual prints the comma outside the brackets, `([feature_name],strategy_name)`, and does not say whether it stays when `featureName` is left out. The manual prints a stray degree sign before the name in its syntax line.",
       "read_more": []
     },
@@ -2386,8 +2724,10 @@
       ],
       "description": "Sets which characteristics are printed.",
       "group": "Protocol Access",
+      "task": "What the report shows",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s syntax line has neither parentheses nor parameters (p. 1-124). This page adds the parentheses, as for every other call. The text does not say how to name the characteristics. It refers to a command `displayGraphicsWhileSelection` that it explains nowhere.",
       "read_more": []
     },
@@ -2398,8 +2738,10 @@
       ],
       "description": "Sets the filter for a feature, characteristic, or alignment.",
       "group": "Measurement Functions",
+      "task": "Change how a feature is measured or evaluated",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-101)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line marks no parameter as optional and does not show the one or two numbers after `criterion`. This page takes the optional parameters from its text and examples (pp. 1-102–1-104). `\"off\"` and `\"fromFeature\"` (characteristics only) end the call. The low-pass example gives one number, the band-pass examples two. Without `connectSegments`, segments are not connected; no example gives it after a single number. Returns 0, or a number from 1 to 5 for an error (p. 1-103). **Observed in CALYPSO:** the run’s call with one argument, `setFilter(\"x\")`, returned `-1`, which the manual does not list.",
       "read_more": []
     },
@@ -2408,8 +2750,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "CAD window",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2420,8 +2764,10 @@
       ],
       "description": "Defines a feature as an inner or outer element.",
       "group": "Measurement Functions",
+      "task": "Change how a feature is measured or evaluated",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
       "status": "Documented",
+      "warning": "",
       "notes": "`featureId` is the text `INNER` or `OUTER`, not the name of a feature. The call acts only on the feature whose input parameters contain it.",
       "read_more": []
     },
@@ -2432,8 +2778,10 @@
       ],
       "description": "Sets the speed for travel between features.",
       "group": "CMM Access",
+      "task": "Position and movement",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
       "status": "Documented",
+      "warning": "",
       "notes": "`speed` is in mm/s and cannot exceed the speed set at CNC start.",
       "read_more": []
     },
@@ -2444,8 +2792,10 @@
       ],
       "description": "Selects the strategy for the whole measurement plan.",
       "group": "Measurement Functions",
+      "task": "Change how a feature is measured or evaluated",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
       "status": "Documented",
+      "warning": "",
       "notes": "Works only in the measurement plan’s input parameters. An empty name selects the evasion strategy.",
       "read_more": []
     },
@@ -2456,8 +2806,10 @@
       ],
       "description": "Gives CALYPSO the mass moment of inertia to use for the rotary table with its load.",
       "group": "CMM Access",
+      "task": "Rotary table",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
       "status": "Documented",
+      "warning": "",
       "notes": "`inertia` is in kg·m².",
       "read_more": []
     },
@@ -2468,8 +2820,10 @@
       ],
       "description": "Sets a search distance for the first probing and slows the travel up to that distance.",
       "group": "Measurement Functions",
+      "task": "Change how a feature is measured or evaluated",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
       "status": "Documented",
+      "warning": "",
       "notes": "`featureName` can be left out in the input parameters of the current feature.",
       "read_more": []
     },
@@ -2480,8 +2834,10 @@
       ],
       "description": "Chooses the travel path to or from the stylus system changer.",
       "group": "CMM Access",
+      "task": "Styli and probes",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
       "status": "Documented",
+      "warning": "",
       "notes": "`direction` is `\"fromProbeChange\"` or `\"toProbeChange\"`; `path` is the name of a defined path. If no path has that name, CALYPSO determines the path itself.",
       "read_more": []
     },
@@ -2490,8 +2846,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Styli",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2500,8 +2858,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Styli",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2512,8 +2872,10 @@
       ],
       "description": "Sets the outlier elimination for a feature, characteristic, or alignment.",
       "group": "Measurement Functions",
+      "task": "Change how a feature is measured or evaluated",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-104)",
       "status": "Documented",
+      "warning": "",
       "notes": "Without `subelement`, the call acts on the feature itself, or on Feature 1 when `name` is a characteristic or alignment; the manual says to name the subelement in that case. The manual’s syntax line (p. 1-105) marks no parameter as optional and does not show `pointCount`, `toFeature`, or the two numbers after `criterion`. This page takes the call from its text and examples (pp. 1-106–1-107). `pointCount` and `toFeature` are used only when `dataReduction` is `\"adjacentPoints\"`. In the examples, `\"off\"` and `\"fromFeature\"` (characteristics only) stand in place of `innerFactor` and end the call; the tables also list them for `outerFactor`, and `\"fromFeature\"` for `dataReduction`. The last example passes 2 iterations, but its explanation says 1. Returns 0, or a number from 1 to 5 for an error (p. 1-106).",
       "read_more": []
     },
@@ -2524,8 +2886,10 @@
       ],
       "description": "Assigns a value to the variable whose name is given.",
       "group": "Measurement Functions",
+      "task": "Work with parameters",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-107)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual closes the optional part with `}` instead of `]`. Its example calls `setParameterNamed(Adress type,Adresse)`, although its text names the variable `Address type` and its syntax rules do not permit blanks in names (p. 1-60).",
       "read_more": []
     },
@@ -2536,8 +2900,10 @@
       ],
       "description": "Sets whether a type of printout is listed or printed, overriding the CNC start settings.",
       "group": "Protocol Access",
+      "task": "Report output",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
+      "warning": "",
       "notes": "`output` is `list` or `print`, as text.",
       "read_more": []
     },
@@ -2548,8 +2914,10 @@
       ],
       "description": "Sets the output format or an attached page of the custom printout.",
       "group": "Protocol Access",
+      "task": "Report output",
       "citation": "“PCM functions: Custom printout” (p. 1-124)",
       "status": "Documented",
+      "warning": "",
       "notes": "`setting` is `outputFormat` or `userDefinedPages`, as text (p. 1-125).",
       "read_more": []
     },
@@ -2560,8 +2928,10 @@
       ],
       "description": "Turns repeat measurements on or off for the measurement plan.",
       "group": "Measurement Functions",
+      "task": "Measure a part again",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-107)",
       "status": "Documented",
+      "warning": "",
       "notes": "`recheck` is 1 for on and 0 for off; `reset` is 1 to reset all part numbers; `maximum` is the largest number of repeats, 0 for no limit. The manual brackets `reset` and `maximum` separately, but does not say how to pass `maximum` without `reset`.",
       "read_more": []
     },
@@ -2572,8 +2942,10 @@
       ],
       "description": "Gives a variable in the printout header a new value.",
       "group": "Protocol Access",
+      "task": "Report header",
       "citation": "“PCM functions: Custom printout” (p. 1-125)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2584,8 +2956,10 @@
       ],
       "description": "Sets the nominal value and the upper and lower values of one roughness parameter.",
       "group": "Measurement Functions",
+      "task": "Change how a feature is measured or evaluated",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-108)",
       "status": "Documented",
+      "warning": "",
       "notes": "`upperValue` and `lowerValue` are tolerances or limits, depending on the **Max/Min dimension** column of the feature window. Returns 0, or a negative number for an error.",
       "read_more": []
     },
@@ -2596,8 +2970,10 @@
       ],
       "description": "Selects the mini-plans for the CNC start and replaces the saved selection.",
       "group": "Measurement Functions",
+      "task": "Choose what runs, or stop",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-108)",
       "status": "Documented",
+      "warning": "",
       "notes": "`groupName` is the name of a characteristic group. The manual prints a stray degree sign before the name in its syntax line.",
       "read_more": []
     },
@@ -2608,8 +2984,10 @@
       ],
       "description": "Shows the CAD model shaded.",
       "group": "CAD",
+      "task": "Load and show the model",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-109)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2620,8 +2998,10 @@
       ],
       "description": "Sets which CAD views appear in the printout.",
       "group": "Protocol Access",
+      "task": "What the report shows",
       "citation": "“PCM functions: Custom printout” (p. 1-125)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2632,8 +3012,10 @@
       ],
       "description": "Replaces the workpiece temperature in use with a given value.",
       "group": "CMM Access",
+      "task": "Temperature",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)",
       "status": "Documented",
+      "warning": "",
       "notes": "`temperature` is in °C. The command works only in the measurement plan defaults, with temperature compensation enabled there.",
       "read_more": []
     },
@@ -2644,8 +3026,10 @@
       ],
       "description": "Shows the CAD model as a wireframe.",
       "group": "CAD",
+      "task": "Load and show the model",
       "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-109)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2656,8 +3040,10 @@
       ],
       "description": "Number multiplied by the sign of a value, where zero counts as positive.",
       "group": "Mathematical Functions",
+      "task": "Round and convert numbers",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Without `number`, 1 is used.",
       "read_more": [
         {
@@ -2675,8 +3061,10 @@
       ],
       "description": "Number multiplied by the sign of a value, or zero when the value is zero.",
       "group": "Mathematical Functions",
+      "task": "Round and convert numbers",
       "citation": "“Other functions” (p. 1-64)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "The manual’s table row is hyphen-wrapped as “signWith-Zero” (p. 1-64). The build’s table has the name unbroken. Without `number`, 1 is used.",
       "read_more": []
     },
@@ -2687,8 +3075,10 @@
       ],
       "description": "Sine of an angle in degrees.",
       "group": "Mathematical Functions",
+      "task": "Angles in degrees",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
       "read_more": [
         {
@@ -2712,8 +3102,10 @@
       ],
       "description": "Sine of an angle in radians.",
       "group": "Mathematical Functions",
+      "task": "Angles in radians",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -2731,8 +3123,10 @@
       ],
       "description": "Square root of a number.",
       "group": "Mathematical Functions",
+      "task": "Powers, roots and logarithms",
       "citation": "“Other functions” (p. 1-63)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2743,8 +3137,10 @@
       ],
       "description": "Square of a number.",
       "group": "Mathematical Functions",
+      "task": "Powers, roots and logarithms",
       "citation": "“Other functions” (p. 1-63)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2755,8 +3151,10 @@
       ],
       "description": "Moves the probe by a distance along each axis of an alignment, from its current position.",
       "group": "CMM Access",
+      "task": "Position and movement",
       "citation": "“PCM functions: CMM-specific functions and travel commands” (p. 1-119)",
       "status": "Documented",
+      "warning": "",
       "notes": "The base alignment is the default.",
       "read_more": []
     },
@@ -2767,8 +3165,10 @@
       ],
       "description": "One element of a text that a separator divides, chosen by its position.",
       "group": "String Handling",
+      "task": "Search and cut Strings",
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** the manual’s second example, `strElement(4,\"e\",\"here,we,are,again\")`, prints `ar` (p. 1-66). This page counts `,ar` as the fourth element, because splitting at every `e` gives `h`, `r`, `,w`, `,ar`, and `,again`.",
       "read_more": []
     },
@@ -2779,8 +3179,10 @@
       ],
       "description": "Part of a text from one position to another, both included.",
       "group": "String Handling",
+      "task": "Search and cut Strings",
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2791,8 +3193,10 @@
       ],
       "description": "Runs an executable file while CALYPSO carries on.",
       "group": "System Access",
+      "task": "Start other programs",
       "citation": "“PCM functions: System Commands” (p. 1-121)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2803,8 +3207,10 @@
       ],
       "description": "Runs a command and waits for it, while the started application can read CALYPSO data.",
       "group": "System Access",
+      "task": "Start other programs",
       "citation": "“PCM functions: System Commands” (p. 1-121)",
       "status": "Documented",
+      "warning": "",
       "notes": "Use it between `openSocket` and `closeSocket`.",
       "read_more": []
     },
@@ -2815,8 +3221,10 @@
       ],
       "description": "Runs an executable file, minimized to an icon, and waits until it has finished.",
       "group": "System Access",
+      "task": "Start other programs",
       "citation": "“PCM functions: System Commands” (p. 1-122)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2827,8 +3235,10 @@
       ],
       "description": "Runs an executable file in a program window and waits until it has finished.",
       "group": "System Access",
+      "task": "Start other programs",
       "citation": "“PCM functions: System Commands” (p. 1-122)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2839,8 +3249,10 @@
       ],
       "description": "Tangent of an angle in degrees.",
       "group": "Mathematical Functions",
+      "task": "Angles in degrees",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2851,8 +3263,10 @@
       ],
       "description": "Tangent of an angle in radians.",
       "group": "Mathematical Functions",
+      "task": "Angles in radians",
       "citation": "“Trigonometric Functions” (p. 1-62)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2863,8 +3277,10 @@
       ],
       "description": "All given values joined into one text.",
       "group": "String Handling",
+      "task": "Join and build Strings",
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "The manual brackets `value2` and `value3` together, as one optional group.",
       "read_more": [
         {
@@ -2882,8 +3298,10 @@
       ],
       "description": "Time of day in hours, minutes, and seconds.",
       "group": "System Access",
+      "task": "Date and time",
       "citation": "“PCM functions: System Commands” (p. 1-123)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2894,8 +3312,10 @@
       ],
       "description": "Time of day, given in seconds.",
       "group": "System Access",
+      "task": "Date and time",
       "citation": "“PCM functions: System Commands” (p. 1-123)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual’s example shows the result as text, `\"35246\"`, and does not say when the count starts (p. 1-123). This page reads it as a count from midnight: 35246 seconds are 9:47:26, and the example for `time` on the same page is `9:46:28`.",
       "read_more": []
     },
@@ -2904,8 +3324,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Zip files",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2916,8 +3338,10 @@
       ],
       "description": "Number that a text represents.",
       "group": "String Handling",
+      "task": "Turn Numbers into Strings, and back",
       "citation": "“Character string functions in PCM” (p. 1-66)",
       "status": "Observed in CALYPSO",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -2935,8 +3359,10 @@
       ],
       "description": "Vector with given components.",
       "group": "Mathematical Functions",
+      "task": "Points and vectors",
       "citation": "“Generating functions” (p. 1-65)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": [
         {
@@ -2960,8 +3386,10 @@
       ],
       "description": "Stops the measurement plan run for a number of seconds.",
       "group": "System Access",
+      "task": "Wait",
       "citation": "“PCM functions: System Commands” (p. 1-123)",
       "status": "Documented",
+      "warning": "",
       "notes": "",
       "read_more": []
     },
@@ -2972,8 +3400,10 @@
       ],
       "description": "Stops the run until a file is available, a waiting time is over or the directory proves missing.",
       "group": "File Handling",
+      "task": "Find folders and files",
       "citation": "“PCM functions: File commands” (p. 1-77)",
       "status": "Documented",
+      "warning": "",
       "notes": "The manual brackets the last five parameters together, as one optional group (p. 1-78). `showName` and `checkDirectory` are 0 for no and 1 for yes; `timeout` is in seconds. Returns 0 when the file is available, 1 when the time is over and 2 when the directory does not exist.",
       "read_more": []
     },
@@ -2984,8 +3414,10 @@
       ],
       "description": "Saves filtered actual values to a file and returns whether that worked.",
       "group": "File Handling",
+      "task": "Export results and points",
       "citation": "“PCM functions: File commands” (p. 1-78)",
       "status": "Documented",
+      "warning": "",
       "notes": "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. A Curve Form characteristic takes only `characteristic` and `fileName`, and always gives surface points (p. 1-79).",
       "read_more": []
     },
@@ -2996,8 +3428,10 @@
       ],
       "description": "Saves filtered actual values to a file in VDA format and returns whether that worked.",
       "group": "File Handling",
+      "task": "Export results and points",
       "citation": "“PCM functions: File commands” (p. 1-79)",
       "status": "Documented",
+      "warning": "",
       "notes": "`alignment` can only follow `surfacePoints`. `surfacePoints` is `true` for surface points; `false` or no value gives stylus center points. Without `characteristic`, the current one is used; without `alignment`, the base alignment. One of the manual’s short forms (p. 1-79) puts the comma after `characteristic` outside the brackets, unlike its syntax line.",
       "read_more": []
     },
@@ -3008,8 +3442,10 @@
       ],
       "description": "Writes the finish file for BLADE PRO.",
       "group": "File Handling",
+      "task": "CT and blade data",
       "citation": "“PCM functions: File commands” (p. 1-80)",
       "status": "Documented",
+      "warning": "",
       "notes": "The file is `bliskfinish.xml`. Use the same `bliskName` as in `writeBliskStartFile`. For a Turbine Blade element in a loop, call it in the postsettings.",
       "read_more": []
     },
@@ -3020,8 +3456,10 @@
       ],
       "description": "Writes the start file for BLADE PRO.",
       "group": "File Handling",
+      "task": "CT and blade data",
       "citation": "“PCM functions: File commands” (p. 1-80)",
       "status": "Documented",
+      "warning": "",
       "notes": "The file is `bliskstartup.xml`. Use the same `bliskName` as in `writeBliskFinishFile`. For a Turbine Blade element in a loop, call it in the presettings.",
       "read_more": []
     },
@@ -3032,8 +3470,10 @@
       ],
       "description": "Writes the distances between two curves to a file as the points of a virtual plane.",
       "group": "File Handling",
+      "task": "Export results and points",
       "citation": "“PCM functions: File commands” (p. 1-80)",
       "status": "Documented",
+      "warning": "",
       "notes": "`axis` is 1, 2 or 3 for X, Y or Z.",
       "read_more": []
     },
@@ -3044,8 +3484,10 @@
       ],
       "description": "Writes the difference matrix of two coordinate systems to a file.",
       "group": "File Handling",
+      "task": "Export results and points",
       "citation": "“PCM functions: File commands” (p. 1-81)",
       "status": "Documented",
+      "warning": "",
       "notes": "`index1` and `actual1` can only follow `name1`; without `name1`, the base alignment is used. An index is the loop index, by default the current one. `actual1` and `actual2` are `true` (the default) for the actual system and `false` for the nominal one. The manual’s table prints `actual1` as `Actual` (p. 1-82).",
       "read_more": []
     },
@@ -3056,8 +3498,10 @@
       ],
       "description": "Saves a point cloud to a session file.",
       "group": "File Handling",
+      "task": "Export results and points",
       "citation": "“PCM functions: File commands” (p. 1-82)",
       "status": "Documented",
+      "warning": "",
       "notes": "Without `pointCloud`, the current feature is used, which only makes sense in the postsettings of a point cloud.",
       "read_more": []
     },
@@ -3068,8 +3512,10 @@
       ],
       "description": "Writes characteristic attributes with their values to a tab-separated text file.",
       "group": "File Handling",
+      "task": "Characteristic attributes",
       "citation": "“PCM functions: File commands” (p. 1-82)",
       "status": "Documented",
+      "warning": "",
       "notes": "With no parameters, it writes all attributes to `userattributes.txt` in the measurement plan directory. The manual describes `attribute` only after a `fileName`, although its syntax line brackets the two separately (p. 1-82).",
       "read_more": []
     },
@@ -3078,8 +3524,10 @@
       "calls": [],
       "description": "",
       "group": "Undocumented functions",
+      "task": "Zip files",
       "citation": "",
       "status": "Neither label",
+      "warning": "",
       "notes": "",
       "read_more": []
     }
@@ -3089,7 +3537,82 @@
     {
       "name": "Mathematical Functions",
       "level": 2,
+      "page": "/reference/functions/mathematical-functions",
       "text": "These functions calculate with *Numbers*, angles, points and vectors.",
+      "tasks": [
+        {
+          "name": "Round and convert numbers",
+          "functions": [
+            "abs",
+            "int",
+            "mod",
+            "ord",
+            "round",
+            "sign",
+            "signWithZero"
+          ]
+        },
+        {
+          "name": "Powers, roots and logarithms",
+          "functions": [
+            "exp",
+            "ln",
+            "log",
+            "sqrt",
+            "squared"
+          ]
+        },
+        {
+          "name": "Compare values",
+          "functions": [
+            "max",
+            "min"
+          ]
+        },
+        {
+          "name": "Angles in degrees",
+          "functions": [
+            "angle",
+            "arccos",
+            "arcsin",
+            "arctan",
+            "arctan2",
+            "cos",
+            "deg",
+            "sin",
+            "tan"
+          ]
+        },
+        {
+          "name": "Angles in radians",
+          "functions": [
+            "cosRad",
+            "rad",
+            "radArccos",
+            "radArcsin",
+            "radArctan",
+            "radArctan2",
+            "sinRad",
+            "tanRad"
+          ]
+        },
+        {
+          "name": "Points and vectors",
+          "functions": [
+            "calculatePointOnHelix",
+            "point",
+            "vector"
+          ]
+        },
+        {
+          "name": "Bits",
+          "functions": [
+            "bitAnd",
+            "bitOr",
+            "bitXor"
+          ]
+        }
+      ],
       "names": [
         {
           "name": "abs",
@@ -3355,7 +3878,44 @@
     {
       "name": "String Handling",
       "level": 2,
+      "page": "/reference/functions/string-handling",
       "text": "These functions build, search and cut *Strings*, and turn them into *Numbers* and back.",
+      "tasks": [
+        {
+          "name": "Join and build Strings",
+          "functions": [
+            "cr",
+            "qm",
+            "text"
+          ]
+        },
+        {
+          "name": "Turn Numbers into Strings, and back",
+          "functions": [
+            "format",
+            "formatL",
+            "formatR",
+            "val"
+          ]
+        },
+        {
+          "name": "Search and cut Strings",
+          "functions": [
+            "inStr",
+            "len",
+            "mid",
+            "strElement",
+            "subStr"
+          ]
+        },
+        {
+          "name": "Character codes",
+          "functions": [
+            "asc",
+            "chr"
+          ]
+        }
+      ],
       "names": [
         {
           "name": "asc",
@@ -3460,7 +4020,42 @@
     {
       "name": "Input / Output",
       "level": 2,
+      "page": "/reference/functions/input-output",
       "text": "These functions ask the operator for something, show or print something, and make a *List*.",
+      "tasks": [
+        {
+          "name": "Ask the operator",
+          "functions": [
+            "confirm",
+            "inquire",
+            "inquireList",
+            "inquireNumber",
+            "inquireParameterList",
+            "inquirePasswordText",
+            "inquireText"
+          ]
+        },
+        {
+          "name": "Show something",
+          "functions": [
+            "display",
+            "message",
+            "redrawCAD"
+          ]
+        },
+        {
+          "name": "Print",
+          "functions": [
+            "print"
+          ]
+        },
+        {
+          "name": "Make a list",
+          "functions": [
+            "list"
+          ]
+        }
+      ],
       "names": [
         {
           "name": "confirm",
@@ -3551,7 +4146,73 @@
     {
       "name": "File Handling",
       "level": 2,
+      "page": "/reference/functions/file-handling",
       "text": "These functions find, read, write, copy and delete files, and export results and points.",
+      "tasks": [
+        {
+          "name": "Find folders and files",
+          "functions": [
+            "directoryPath",
+            "fileExists",
+            "getActualInspectionDir",
+            "getRESULTS",
+            "getWD",
+            "selectFileDialog",
+            "waitForFile"
+          ]
+        },
+        {
+          "name": "Read and write text files",
+          "functions": [
+            "addToFile",
+            "readListFile"
+          ]
+        },
+        {
+          "name": "Copy, rename and delete files",
+          "functions": [
+            "copyFile",
+            "deleteFile",
+            "renameFile"
+          ]
+        },
+        {
+          "name": "Run or load PCM files",
+          "functions": [
+            "readPCMFile",
+            "runPCMFile"
+          ]
+        },
+        {
+          "name": "Export results and points",
+          "functions": [
+            "exportCharacteristicsHierarchy",
+            "exportPoints",
+            "generateTableColumn",
+            "saveViewToFile",
+            "writeActualsToFile",
+            "writeActualsToVDA",
+            "writeCurveDistanceAsPlaneToFile",
+            "writeDiffCoordSysToFile",
+            "writePointsCloudToFile"
+          ]
+        },
+        {
+          "name": "Characteristic attributes",
+          "functions": [
+            "readUserAttributes",
+            "writeUserAttributes"
+          ]
+        },
+        {
+          "name": "CT and blade data",
+          "functions": [
+            "readCTFile",
+            "writeBliskFinishFile",
+            "writeBliskStartFile"
+          ]
+        }
+      ],
       "names": [
         {
           "name": "addToFile",
@@ -3754,7 +4415,106 @@
     {
       "name": "Measurement Functions",
       "level": 2,
+      "page": "/reference/functions/measurement-functions",
       "text": "These functions read results and nominal values, choose what runs, and change how a feature is measured.",
+      "tasks": [
+        {
+          "name": "Read results and nominal values",
+          "functions": [
+            "getActual",
+            "getMaxActual",
+            "getMinActual",
+            "getNominal",
+            "inspectionToleranceState",
+            "measure"
+          ]
+        },
+        {
+          "name": "Read curve points",
+          "functions": [
+            "getActualCurvePointCoord",
+            "getActualCurvePointDev",
+            "getActualCurvePointDevX",
+            "getActualCurvePointDevY",
+            "getActualCurvePointDevZ",
+            "getActualCurvePointLowTol",
+            "getActualCurvePointUppTol",
+            "getNominalCurvePointCoord",
+            "numberOfPointDistanceExceed",
+            "numberOfPointDistanceLessThan"
+          ]
+        },
+        {
+          "name": "Work with parameters",
+          "functions": [
+            "clearParameter",
+            "compute",
+            "getParameterNamed",
+            "isParameterDefined",
+            "setParameterNamed"
+          ]
+        },
+        {
+          "name": "Define your own functions",
+          "functions": [
+            "defineFunctionEnd",
+            "defineFunctionStart",
+            "executeFunctionNamed"
+          ]
+        },
+        {
+          "name": "Choose what runs, or stop",
+          "functions": [
+            "addCF",
+            "addME",
+            "endInspection",
+            "getRunID",
+            "getStartSetting",
+            "setCF",
+            "setRunID"
+          ]
+        },
+        {
+          "name": "Measure a part again",
+          "functions": [
+            "defineRecheckPartNumber",
+            "getRecheckMode",
+            "setRecheckMode"
+          ]
+        },
+        {
+          "name": "Characteristics: names and attributes",
+          "functions": [
+            "getCFAttribute",
+            "getCFGroupname",
+            "getCFGroupname2",
+            "getFunctionObjectName",
+            "outputMultiQdas",
+            "setCFAttribute"
+          ]
+        },
+        {
+          "name": "Alignments and CAD corners",
+          "functions": [
+            "baseSystem",
+            "differenceSystem",
+            "getCornerPointFromCAD"
+          ]
+        },
+        {
+          "name": "Change how a feature is measured or evaluated",
+          "functions": [
+            "measuringForce",
+            "setElementStrategy",
+            "setFilter",
+            "setGeometryInnerOuter",
+            "setInspectionStrategy",
+            "setMissingBore",
+            "setOutlier",
+            "setRoughnessValue"
+          ]
+        }
+      ],
       "names": [
         {
           "name": "addCF",
@@ -4118,7 +4878,74 @@
     {
       "name": "CMM Access",
       "level": 2,
+      "page": "/reference/functions/cmm-access",
       "text": "These functions work with the machine itself: its styli, its position and movement, the rotary table, the temperature and the lighting.",
+      "tasks": [
+        {
+          "name": "Styli and probes",
+          "functions": [
+            "getNextStylusSystemName",
+            "getProbe",
+            "getProbeRadiusFromActual",
+            "getRackAssignment",
+            "isManProbeChange",
+            "setNavigationPath"
+          ]
+        },
+        {
+          "name": "Position and movement",
+          "functions": [
+            "displayPositionCMM",
+            "getActualSide",
+            "getPositionCMM",
+            "positionCMM",
+            "positionRS",
+            "searchDistance",
+            "setInspectionDrivingSpeed",
+            "stepRS"
+          ]
+        },
+        {
+          "name": "Run state",
+          "functions": [
+            "cmmCanUseNavigator",
+            "cncBreak",
+            "getCNCMode",
+            "getRunMode",
+            "setCNCMode"
+          ]
+        },
+        {
+          "name": "Rotary table",
+          "functions": [
+            "getRTData",
+            "getRTOffset",
+            "getRTPosition",
+            "getRTPositionCMM",
+            "lowerableRT",
+            "measureMTMValue",
+            "rtAxisDefinition",
+            "rtPositionOffset",
+            "setMTMValue"
+          ]
+        },
+        {
+          "name": "Temperature",
+          "functions": [
+            "getTemperatureCorrection",
+            "readActualWPTemperature",
+            "readWPTemperature",
+            "setWPTemperature"
+          ]
+        },
+        {
+          "name": "Lighting",
+          "functions": [
+            "measVolumeIlluminationOff",
+            "measVolumeIlluminationOn"
+          ]
+        }
+      ],
       "names": [
         {
           "name": "cmmCanUseNavigator",
@@ -4363,7 +5190,52 @@
     {
       "name": "System Access",
       "level": 2,
+      "page": "/reference/functions/system-access",
       "text": "These functions give you the date and time, wait, start other programs and share data with them.",
+      "tasks": [
+        {
+          "name": "Date and time",
+          "functions": [
+            "date",
+            "dateAndTime",
+            "dateInNumbers",
+            "millisecondClockValue",
+            "time",
+            "timeInSeconds"
+          ]
+        },
+        {
+          "name": "Wait",
+          "functions": [
+            "wait"
+          ]
+        },
+        {
+          "name": "Start other programs",
+          "functions": [
+            "systemCall",
+            "systemCallForResultAccess",
+            "systemCallIcon",
+            "systemCallWithWait"
+          ]
+        },
+        {
+          "name": "Share data with other programs",
+          "functions": [
+            "closeSocket",
+            "openSocket"
+          ]
+        },
+        {
+          "name": "CALYPSO itself",
+          "functions": [
+            "actCalypsoWindowName",
+            "expandCalypso",
+            "facsIsActive",
+            "language"
+          ]
+        }
+      ],
       "names": [
         {
           "name": "actCalypsoWindowName",
@@ -4489,7 +5361,36 @@
     {
       "name": "Protocol Access",
       "level": 2,
+      "page": "/reference/functions/protocol-access",
       "text": "These functions fill in the report header, choose what the report shows, and control its output.",
+      "tasks": [
+        {
+          "name": "Report header",
+          "functions": [
+            "getRecHdForFil",
+            "getRecordHead",
+            "getRecordHeadM",
+            "setRecordHead"
+          ]
+        },
+        {
+          "name": "What the report shows",
+          "functions": [
+            "setElementsForProtocol",
+            "setViewsForProtocol"
+          ]
+        },
+        {
+          "name": "Report output",
+          "functions": [
+            "defineProtocol",
+            "presentationOff",
+            "presentationOn",
+            "setProtocolOutput",
+            "setProtocolSetting"
+          ]
+        }
+      ],
       "names": [
         {
           "name": "defineProtocol",
@@ -4573,7 +5474,19 @@
     {
       "name": "CAD",
       "level": 2,
+      "page": "/reference/functions/cad",
       "text": "These functions load the CAD model, clear the CAD window and change how the model looks.",
+      "tasks": [
+        {
+          "name": "Load and show the model",
+          "functions": [
+            "clearCAD",
+            "loadCADFile",
+            "setShaded",
+            "setWireframe"
+          ]
+        }
+      ],
       "names": [
         {
           "name": "clearCAD",
@@ -4608,7 +5521,56 @@
     {
       "name": "Undocumented functions",
       "level": 2,
+      "page": "/reference/functions/undocumented-functions",
       "text": "CALYPSO 2021 recognizes these functions, but its PCM manual doesn't describe them.",
+      "tasks": [
+        {
+          "name": "Styli",
+          "functions": [
+            "changeStylusNo",
+            "changeStylusSystem",
+            "getRackPorts",
+            "setNewGeoStatToActualProbe",
+            "setNewRadiusToActualProbe"
+          ]
+        },
+        {
+          "name": "Rotary table",
+          "functions": [
+            "rotateAbsolute",
+            "rotateReference",
+            "rotateWithDriveFree"
+          ]
+        },
+        {
+          "name": "Zip files",
+          "functions": [
+            "unzipFile",
+            "zipDir"
+          ]
+        },
+        {
+          "name": "CAD window",
+          "functions": [
+            "setCoordSysVisible",
+            "setFit"
+          ]
+        },
+        {
+          "name": "Convert units",
+          "functions": [
+            "convert"
+          ]
+        },
+        {
+          "name": "Run other code",
+          "functions": [
+            "cmmosCommand",
+            "executeCode",
+            "executeWS"
+          ]
+        }
+      ],
       "names": [
         {
           "name": "activateProtocolling",
@@ -5441,7 +6403,9 @@
     {
       "name": "DMIS names",
       "level": 2,
+      "page": "",
       "text": "",
+      "tasks": [],
       "names": [
         {
           "name": "DMIS",
@@ -5504,7 +6468,9 @@
     {
       "name": "Word operators",
       "level": 2,
+      "page": "",
       "text": "",
+      "tasks": [],
       "names": [
         {
           "name": "and",
@@ -5532,7 +6498,9 @@
     {
       "name": "Block names",
       "level": 2,
+      "page": "",
       "text": "",
+      "tasks": [],
       "names": [
         {
           "name": "for_next",

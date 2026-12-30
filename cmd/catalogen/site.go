@@ -1,6 +1,7 @@
 package main
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 
@@ -23,8 +24,17 @@ type siteFunctions struct {
 type siteGroup struct {
 	Name  string     `json:"name"`
 	Level int        `json:"level"` // of its heading
+	Page  string     `json:"page"`  // the site's path of its overview; empty when it has no tasks
 	Text  string     `json:"text"`  // Markdown; its links are relative to docs/reference/
+	Tasks []siteTask `json:"tasks"`
 	Names []siteName `json:"names"`
+}
+
+// siteTask is a task of a group, with the names of its functions. Each has a page
+// of its own.
+type siteTask struct {
+	Name      string   `json:"name"`
+	Functions []string `json:"functions"`
 }
 
 // siteName is one name in the list of all functions.
@@ -54,9 +64,11 @@ type siteFunction struct {
 	Calls       []string          `json:"calls"` // in the notation of the function files; empty when nobody knows how to call it
 	Description string            `json:"description"`
 	Group       string            `json:"group"`
+	Task        string            `json:"task"`
 	Citation    string            `json:"citation"`
 	Status      vocabulary.Status `json:"status"`
-	Notes       string            `json:"notes"` // Markdown; its links are relative to docs/reference/
+	Warning     string            `json:"warning"` // Markdown, as notes
+	Notes       string            `json:"notes"`   // Markdown; its links are relative to docs/reference/
 	ReadMore    []siteSection     `json:"read_more"`
 }
 
@@ -107,8 +119,10 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 				Calls:       append([]string{}, f.Calls...), // never nil, which JSON would write as null
 				Description: f.Description,
 				Group:       f.Group,
+				Task:        f.Task,
 				Citation:    f.Citation,
 				Status:      f.Status,
+				Warning:     f.Warning,
 				Notes:       f.Notes,
 				ReadMore:    append([]siteSection{}, sections[f.Name]...),
 			})
@@ -119,9 +133,32 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 		for _, f := range g.functions {
 			names = append(names, listedName(f))
 		}
-		data.Groups = append(data.Groups, siteGroup{g.Name.Text, g.Level, g.Text, names})
+		group := siteGroup{Name: g.Name.Text, Level: g.Level, Text: g.Text, Tasks: tasksOf(g), Names: names}
+		if len(group.Tasks) > 0 {
+			group.Page = "/reference/functions/" + strings.Trim(notInAddress.ReplaceAllString(strings.ToLower(g.Name.Text), "-"), "-")
+		}
+		data.Groups = append(data.Groups, group)
 	}
 	return encodeJSON(data)
+}
+
+// notInAddress is what a hyphen replaces in the address of a group's overview.
+var notInAddress = regexp.MustCompile(`[^a-z0-9]+`)
+
+// tasksOf returns the tasks of a group in the order of the page of groups, each
+// with its functions in the order of the list.
+func tasksOf(g functionGroup) []siteTask {
+	tasks := []siteTask{} // never nil, which JSON would write as null
+	for _, name := range g.Tasks {
+		task := siteTask{Name: name.Text}
+		for _, f := range g.functions {
+			if f.Task == name.Text {
+				task.Functions = append(task.Functions, f.Name)
+			}
+		}
+		tasks = append(tasks, task)
+	}
+	return tasks
 }
 
 // functionFileParts are the parts a function file may hold below its block, in

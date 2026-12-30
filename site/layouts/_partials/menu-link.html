@@ -1,0 +1,17 @@
+{{- /*
+  A link of the side list, to the "page" of the site or to an "address", marked
+  when it leads to the "current" page. Its text is "name", or "Overview", with the
+  name of what it is an "overview" of read aloud, or the name of a "function",
+  with a mark when it has a "warning".
+*/ -}}
+{{- $address := .address -}}
+{{- with .page }}{{ with site.GetPage . }}{{ $address = .RelPermalink }}{{ else }}{{ errorf "menu-link.html: the site has no page %s" . }}{{ end }}{{ end -}}
+{{- $isCurrent := false -}}
+{{- with .current }}{{ $isCurrent = eq $address .RelPermalink }}{{ end -}}
+<a href="{{ $address }}"{{ if $isCurrent }} aria-current="page"{{ end }}>
+{{- with .overview }}Overview<span class="unseen"> of {{ . }}</span>{{ end }}
+{{- with .name }}{{ . }}{{ end }}
+{{- with .function }}<code>{{ . }}</code>{{ end }}
+{{- if .warning }} <span class="risk"><span title="Has a warning" aria-hidden="true">!</span><span class="unseen"> has a warning</span></span>{{ end -}}
+</a>
+{{- /**/ -}}
