@@ -16,7 +16,7 @@ A *function* is a ready-made command that you use by its name. If you know what 
 
 {{% function-groups %}}
 
-Two more groups of the editor have their place on the pages about the language:
+The PCM editor has two more groups. The pages about the language cover them:
 
 - [Operators](/docs/reference/core-syntax.md#operators) calculate, compare, and combine conditions.
 - [Conditions / Loops](/docs/reference/control-flow.md) choose which lines run, and repeat them.
