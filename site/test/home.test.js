@@ -1,6 +1,7 @@
 // The front page.
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
+import { liveGuides } from "./support/guides.js";
 import { newWords, usedTooEarly } from "./support/new-words.js";
 import { readPage, textOf } from "./support/site.js";
 import { groupTexts } from "./support/vocabulary.js";
@@ -47,9 +48,11 @@ test("the page leads to every guide, language page and tool of the menu", () => 
   const menu = [...page.querySelectorAll("nav.menu a")].map((link) => link.getAttribute("href"));
   const wanted = menu.filter((link) => /^\/pcm-lang\/(guides|reference|tools)\/(?!functions\/.)/.test(link));
   assert.ok(wanted.length > 14);
+  // The front page leaves out the full examples, as site/README.md says.
+  const examples = liveGuides.filter((guide) => guide.full).map((guide) => guide.address);
   assert.deepEqual(
     wanted.filter((link) => !links.includes(link)),
-    [],
+    examples,
   );
 });
 

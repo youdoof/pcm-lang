@@ -13,29 +13,6 @@
 # comments mean nothing to the checks.
 
 # The linter guide
-docs/lint.md#pcm-linter-guide
-docs/lint.md#how-to-read-a-finding
-docs/lint.md#compatibility
-docs/lint.md#vocabulary
-docs/lint.md#evidence-labels
-docs/lint.md#line-ends
-docs/lint.md#bare-line-feed-error
-docs/lint.md#control-flow
-docs/lint.md#missing-block-terminator-error
-docs/lint.md#fornext-index-mismatch-error
-docs/lint.md#malformed-next-closer-error
-docs/lint.md#step-0-warning
-docs/lint.md#reversed-for-range-warning
-docs/lint.md#next-with-no-open-for-error
-docs/lint.md#loop-index-reassigned-warning
-docs/lint.md#for-header-split-warning
-docs/lint.md#malformed-for-header-error
-docs/lint.md#malformed-condition-error
-docs/lint.md#malformed-block-header-error
-docs/lint.md#text-after-a-block-word-error
-docs/lint.md#caseelse-with-no-case-error
-docs/lint.md#case-structure-error
-docs/lint.md#reversed-case-range-error
 docs/lint.md#duplicate-case-value-warning
 docs/lint.md#case-comparison-without-is-error
 docs/lint.md#quoted-comma-in-a-case-list-warning
@@ -100,7 +77,6 @@ docs/lint.md#notes-what-the-advisory-did-not-check
 docs/lint.md#coverage-notes---verbose
 
 # The other guides
-docs/fmt.md
 docs/install.md
 editors/notepadpp/INSTALL.txt
 editors/vscode/README.md
@@ -111,7 +87,6 @@ docs/reference/attributes.md
 docs/reference/control-flow.md
 docs/reference/core-syntax.md
 docs/reference/parameters.md
-docs/reference/where-code-goes.md
 site/content/reference/_index.md
 
 # The other pages of the site
