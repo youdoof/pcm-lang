@@ -1,12 +1,7 @@
-/* The search box in the header, and the list it opens over the text. */
-.site-header {
-  flex-wrap: wrap;
-}
-
+/* The search box on top of the side list, and the results it opens: beside the
+   list, or on a narrow window between the box and the list. */
 .site-search {
-  position: relative;
-  order: 1; /* a row of its own on a narrow screen */
-  flex: 1 1 100%;
+  flex: 1;
 }
 
 .site-search input {
@@ -14,7 +9,6 @@
   width: 100%;
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--quiet);
-  border-radius: 0.3rem;
   background: var(--page);
   color: var(--text);
   font: inherit;
@@ -26,14 +20,11 @@
 }
 
 .search-panel {
-  position: absolute;
-  inset: calc(100% + 0.25rem) 0 auto;
-  z-index: 4; /* above the bar and the notes of the badges */
   box-sizing: border-box;
-  max-height: min(34rem, 70vh);
+  max-height: 50dvh;
+  margin-top: 0.5rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--quiet);
-  border-radius: 0.3rem;
   background: var(--page);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -77,14 +68,12 @@
 }
 
 @media (min-width: 60rem) {
-  .site-search {
-    order: 0;
-    flex: 0 1 20rem;
-  }
-
   .search-panel {
-    left: auto;
-    width: min(36rem, 90vw);
+    position: absolute;
+    inset: 0.75rem auto auto calc(100% + 0.5rem);
+    width: min(36rem, 100vw - 22rem);
+    max-height: calc(100dvh - var(--header) - 2rem);
+    margin: 0;
   }
 }
 

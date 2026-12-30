@@ -33,7 +33,7 @@ function contrast(a, b) {
 
 test("text and links reach 4.5:1 on the page and on a panel, light and dark", () => {
   assert.equal(Math.round(contrast("#ffffff", "#000000")), 21);
-  for (const text of ["text", "quiet", "link"]) {
+  for (const text of ["text", "quiet", "link", "danger"]) {
     for (const ground of ["page", "panel"]) {
       colour(text).forEach((value, mode) => {
         const reached = contrast(value, colour(ground)[mode]);
@@ -43,9 +43,18 @@ test("text and links reach 4.5:1 on the page and on a panel, light and dark", ()
   }
 });
 
+test("text in the colour of the page stands on the colour of the links alone", () => {
+  const rules = [...css.matchAll(/\{([^{}]*)\}/g)].map(([, rule]) => rule);
+  const turned = rules.filter((rule) => /(?<![-\w])color:\s*var\(--page\)/.test(rule));
+  assert.ok(turned.length > 0);
+  for (const rule of turned) {
+    assert.match(rule, /background:\s*var\(--link\)/);
+  }
+});
+
 test("no other text colour is set outside the variables", () => {
   const other = [...css.matchAll(/(?<![-\w])color:\s*([^;}]+)/g)]
     .map(([, value]) => value.trim())
-    .filter((value) => !/^var\(--(text|quiet|link)\)$|^inherit$|--shiki/.test(value));
+    .filter((value) => !/^var\(--(text|quiet|link|danger|page)\)$|^inherit$|--shiki/.test(value));
   assert.deepEqual(other, []);
 });

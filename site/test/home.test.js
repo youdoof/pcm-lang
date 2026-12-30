@@ -9,9 +9,8 @@ const page = readPage("");
 const main = page.querySelector("main");
 const links = [...main.querySelectorAll("a")].map((link) => link.getAttribute("href"));
 
-test("the search comes first, then functions, syntax pages, guides, tools, and the pages for beginners", () => {
+test("the functions come first, then syntax pages, guides, tools, and the pages for beginners", () => {
   const parts = [
-    "form.site-search",
     'a[href="/pcm-lang/reference/functions/"]',
     'a[href="/pcm-lang/reference/core-syntax/"]',
     'a[href="/pcm-lang/guides/"]',
@@ -26,7 +25,6 @@ test("the search comes first, then functions, syntax pages, guides, tools, and t
     places,
     places.toSorted((a, b) => a - b),
   );
-  assert.ok(places[0] < all.indexOf(main.querySelector("a, h2")), "something to follow stands above the search");
 });
 
 test("the page says which CALYPSO it was checked against", () => {
@@ -47,7 +45,7 @@ test("the groups of functions are those of the list, in its order", () => {
 
 test("the page leads to every guide, language page and tool of the menu", () => {
   const menu = [...page.querySelectorAll("nav.menu a")].map((link) => link.getAttribute("href"));
-  const wanted = menu.filter((link) => /^\/pcm-lang\/(guides|reference|tools)\//.test(link));
+  const wanted = menu.filter((link) => /^\/pcm-lang\/(guides|reference|tools)\/(?!functions\/.)/.test(link));
   assert.ok(wanted.length > 14);
   assert.deepEqual(
     wanted.filter((link) => !links.includes(link)),

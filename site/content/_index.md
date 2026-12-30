@@ -1,9 +1,8 @@
 # PCM Language Reference
 
 <!--
-Maintainers: layouts/home.html puts the search box above the first "##". The
-groups below are those of docs/reference/function-groups.md, in its order, and
-test/home.test.js compares the two.
+Maintainers: the groups below are those of docs/reference/function-groups.md, in
+its order, and test/home.test.js compares the two.
 -->
 
 PCM (Parameter Coded Measurement) is the language in which you give ZEISS CALYPSO instructions in a measurement plan. Here you can look up every part of the language, and find programs that check what you write.

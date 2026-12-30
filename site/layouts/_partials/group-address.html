@@ -1,0 +1,7 @@
+{{- /*
+  Returns the address of the overview of a group of data/functions.json. As long as
+  the site has no such page, it is the group's heading in the list of all functions.
+*/ -}}
+{{- $address := printf "%s#%s" (site.GetPage "/reference/functions").RelPermalink (anchorize .name) -}}
+{{- with site.GetPage .page }}{{ $address = .RelPermalink }}{{ end -}}
+{{- return $address -}}
