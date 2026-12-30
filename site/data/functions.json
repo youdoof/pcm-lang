@@ -34,17 +34,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The name of the CALYPSO window."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-119",
       "evidence": "",
-      "description": "Window name that CALYPSO has in Windows.",
+      "description": "Gives you the name that the CALYPSO window has in Windows.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "“PCM functions: System Commands” (p. 1-119)",
+      "citation": "p. 1-119",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s syntax line has no parentheses (p. 1-119). This page adds them, as for every other call.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -617,16 +622,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-119",
       "evidence": "",
-      "description": "Closes the channel through which another application reads CALYPSO data.",
+      "description": "Closes the channel through which another application takes measurement data from CALYPSO.",
       "group": "System Access",
       "task": "Share data with other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-119)",
+      "citation": "p. 1-119",
       "status": "Documented",
       "warning": "",
-      "notes": "Used with `openSocket` and `systemCallForResultAccess`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -994,27 +1001,29 @@
       "arguments": [
         {
           "name": "parameter",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The property to set, such as `\"#name\"` or `\"#medium\"`."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The value of the property, such as `\"printer\"`. `\"#medium\"` can take several values, with commas between them."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-129",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-129–1-131",
       "evidence": "",
-      "description": "Sets one output property of the printout.",
+      "description": "Sets one output property of a printout, and replaces the printout set up in CALYPSO.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "“PCM functions: Output in printout” (p. 1-129)",
+      "citation": "pp. 1-129–1-131",
       "status": "Documented",
       "warning": "",
-      "notes": "Only the parameter `#medium` takes several values (p. 1-129).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1353,16 +1362,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "Maximizes the CALYPSO window again or brings it to the front.",
+      "description": "Maximizes the CALYPSO window again, or brings it to the front.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
+      "citation": "p. 1-120",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s syntax line has no parentheses (p. 1-120). This page adds them, as for every other call.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -1423,14 +1434,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "Whether FACS is active."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "State of FACS: active or not.",
+      "description": "Tells you whether FACS is active.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
+      "citation": "p. 1-120",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2653,19 +2669,24 @@
       "arguments": [
         {
           "name": "variable",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the printout header variable, such as `\"dateshort\"`."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The value, with characters that a file name should not have replaced."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-123",
       "evidence": "",
-      "description": "Value of a printout header variable, with characters unsuitable for file names replaced.",
+      "description": "Gives you the value of a printout header variable in a form you can use in a file name.",
       "group": "Protocol Access",
       "task": "Report header",
-      "citation": "“PCM functions: Custom printout” (p. 1-123)",
+      "citation": "p. 1-123",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -2732,22 +2753,27 @@
       "arguments": [
         {
           "name": "variable",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the printout header variable."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the variable."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-124",
       "evidence": "",
-      "description": "Printout header value that belongs to the corresponding measurement.",
+      "description": "Gives you the value of a printout header variable of the corresponding measurement.",
       "group": "Protocol Access",
       "task": "Report header",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "p. 1-124",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual does not say which measurement that is (p. 1-124).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3207,17 +3233,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The code of the language, such as `\"de\"` for German."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "Short code of the user interface language, such as de for German.",
+      "description": "Gives you the short code for the language of the CALYPSO user interface.",
       "group": "System Access",
       "task": "CALYPSO itself",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
+      "citation": "p. 1-120",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s syntax line has a stray degree sign before the name; its example does not (p. 1-120).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3325,22 +3356,24 @@
       "arguments": [
         {
           "name": "path",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The complete path of the `.sab` or `.sat` file."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-98",
       "evidence": "",
       "description": "Loads a CAD file of type SAB or SAT.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98)",
+      "citation": "p. 1-98",
       "status": "Documented",
       "warning": "",
-      "notes": "`path` is the complete file path.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -3645,14 +3678,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the counter."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "Current value of the CALYPSO millisecond counter.",
+      "description": "Reads the millisecond counter of CALYPSO, so you can measure time in milliseconds.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
+      "citation": "p. 1-120",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -3804,16 +3842,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-121",
       "evidence": "",
-      "description": "Opens the channel through which another application reads CALYPSO data.",
+      "description": "Opens the channel through which another application takes measurement data from CALYPSO.",
       "group": "System Access",
       "task": "Share data with other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-121)",
+      "citation": "p. 1-121",
       "status": "Documented",
       "warning": "",
-      "notes": "Used with `systemCallForResultAccess` and `closeSocket`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -4037,13 +4077,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-124",
       "evidence": "",
       "description": "Turns the custom printout off.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "p. 1-124",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4057,13 +4099,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-124",
       "evidence": "",
       "description": "Turns the custom printout on.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "p. 1-124",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4936,16 +4980,18 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-124",
       "evidence": "",
       "description": "Sets which characteristics are printed.",
       "group": "Protocol Access",
       "task": "What the report shows",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "p. 1-124",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s syntax line has neither parentheses nor parameters (p. 1-124). This page adds the parentheses, as for every other call. The text does not say how to name the characteristics. It refers to a command `displayGraphicsWhileSelection` that it explains nowhere.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5356,27 +5402,29 @@
       "arguments": [
         {
           "name": "printoutType",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"compactProtocol\"`, `\"presentationProtocol\"` or `\"workingProtocol\"`."
         },
         {
           "name": "output",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"list\"` or `\"print\"`."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-124",
       "evidence": "",
-      "description": "Sets whether a type of printout is listed or printed, overriding the CNC start settings.",
+      "description": "Sets whether a type of printout is listed or printed, and overrides the CNC start settings.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "p. 1-124",
       "status": "Documented",
       "warning": "",
-      "notes": "`output` is `list` or `print`, as text.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5387,27 +5435,29 @@
       "arguments": [
         {
           "name": "setting",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"outputFormat\"` or `\"userDefinedPages\"`."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the output format, or of the page to attach."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-124",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-124–1-125",
       "evidence": "",
-      "description": "Sets the output format or an attached page of the custom printout.",
+      "description": "Sets the output format of the custom printout, or attaches a page to it.",
       "group": "Protocol Access",
       "task": "Report output",
-      "citation": "“PCM functions: Custom printout” (p. 1-124)",
+      "citation": "pp. 1-124–1-125",
       "status": "Documented",
       "warning": "",
-      "notes": "`setting` is `outputFormat` or `userDefinedPages`, as text (p. 1-125).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -5557,13 +5607,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-109",
       "evidence": "",
-      "description": "Shows the CAD model shaded.",
+      "description": "Shows the displayed CAD model shaded.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-109)",
+      "citation": "p. 1-109",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -5577,19 +5629,21 @@
       "arguments": [
         {
           "name": "viewName",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The views to print. Add as many as you need, with commas between them."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-125",
       "evidence": "",
       "description": "Sets which CAD views appear in the printout.",
       "group": "Protocol Access",
       "task": "What the report shows",
-      "citation": "“PCM functions: Custom printout” (p. 1-125)",
+      "citation": "p. 1-125",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -5629,13 +5683,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-109",
       "evidence": "",
-      "description": "Shows the CAD model as a wireframe.",
+      "description": "Shows the displayed CAD model as a wireframe.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-109)",
+      "citation": "p. 1-109",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -5961,19 +6017,21 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The executable file to run, such as a batch file or a program."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-121",
       "evidence": "",
-      "description": "Runs an executable file while CALYPSO carries on.",
+      "description": "Starts a program or a batch file, and CALYPSO carries on without waiting for it.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-121)",
+      "citation": "p. 1-121",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -5987,22 +6045,24 @@
       "arguments": [
         {
           "name": "command",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "An executable command that starts an `.exe` file."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-121",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-121–1-122",
       "evidence": "",
-      "description": "Runs a command and waits for it, while the started application can read CALYPSO data.",
+      "description": "Starts an application that can read CALYPSO data, and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-121)",
+      "citation": "pp. 1-121–1-122",
       "status": "Documented",
       "warning": "",
-      "notes": "Use it between `openSocket` and `closeSocket`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6013,19 +6073,21 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The executable file to run, such as a batch file or a program."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-122",
       "evidence": "",
-      "description": "Runs an executable file, minimized to an icon, and waits until it has finished.",
+      "description": "Runs a program or a batch file, minimized to an icon, and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-122)",
+      "citation": "p. 1-122",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6039,19 +6101,21 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The executable file to run, such as a batch file or a program."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-122",
       "evidence": "",
-      "description": "Runs an executable file in a program window and waits until it has finished.",
+      "description": "Runs a program or a batch file in a program window and waits until it has finished.",
       "group": "System Access",
       "task": "Start other programs",
-      "citation": "“PCM functions: System Commands” (p. 1-122)",
+      "citation": "p. 1-122",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6171,14 +6235,19 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The time as hours, minutes and seconds, such as `\"9:46:28\"`."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-123",
       "evidence": "",
-      "description": "Time of day in hours, minutes, and seconds.",
+      "description": "Gives you the current time of day.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "“PCM functions: System Commands” (p. 1-123)",
+      "citation": "p. 1-123",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -6191,17 +6260,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The current time in seconds. The manual shows it in quotes, as in `\"35246\"`."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-123",
       "evidence": "",
-      "description": "Time of day, given in seconds.",
+      "description": "Gives you the current time, counted in seconds.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "“PCM functions: System Commands” (p. 1-123)",
+      "citation": "p. 1-123",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s example shows the result as text, `\"35246\"`, and does not say when the count starts (p. 1-123). This page reads it as a count from midnight: 35246 seconds are 9:47:26, and the example for `time` on the same page is `9:46:28`.",
+      "notes": "",
       "read_more": []
     },
     {
@@ -6318,19 +6392,21 @@
       "arguments": [
         {
           "name": "seconds",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "How many seconds to pause, such as `10`."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-123",
       "evidence": "",
-      "description": "Stops the measurement plan run for a number of seconds.",
+      "description": "Pauses the measurement plan run for a number of seconds.",
       "group": "System Access",
       "task": "Wait",
-      "citation": "“PCM functions: System Commands” (p. 1-123)",
+      "citation": "p. 1-123",
       "status": "Documented",
       "warning": "",
       "notes": "",

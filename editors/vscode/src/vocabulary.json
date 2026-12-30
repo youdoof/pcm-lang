@@ -150,7 +150,7 @@
       "calls": [
         "actCalypsoWindowName()"
       ],
-      "description": "Window name that CALYPSO has in Windows."
+      "description": "Gives you the name that the CALYPSO window has in Windows."
     },
     {
       "name": "addCF",
@@ -277,7 +277,7 @@
       "calls": [
         "closeSocket()"
       ],
-      "description": "Closes the channel through which another application reads CALYPSO data."
+      "description": "Closes the channel through which another application takes measurement data from CALYPSO."
     },
     {
       "name": "cmmCanUseNavigator",
@@ -375,7 +375,7 @@
       "calls": [
         "defineProtocol(parameter, value, ...)"
       ],
-      "description": "Sets one output property of the printout."
+      "description": "Sets one output property of a printout, and replaces the printout set up in CALYPSO."
     },
     {
       "name": "defineRecheckPartNumber",
@@ -452,7 +452,7 @@
       "calls": [
         "expandCalypso()"
       ],
-      "description": "Maximizes the CALYPSO window again or brings it to the front."
+      "description": "Maximizes the CALYPSO window again, or brings it to the front."
     },
     {
       "name": "exportCharacteristicsHierarchy",
@@ -473,7 +473,7 @@
       "calls": [
         "facsIsActive()"
       ],
-      "description": "State of FACS: active or not."
+      "description": "Tells you whether FACS is active."
     },
     {
       "name": "fileExists",
@@ -736,7 +736,7 @@
       "calls": [
         "getRecHdForFil(variable)"
       ],
-      "description": "Value of a printout header variable, with characters unsuitable for file names replaced."
+      "description": "Gives you the value of a printout header variable in a form you can use in a file name."
     },
     {
       "name": "getRecheckMode",
@@ -757,7 +757,7 @@
       "calls": [
         "getRecordHeadM(variable)"
       ],
-      "description": "Printout header value that belongs to the corresponding measurement."
+      "description": "Gives you the value of a printout header variable of the corresponding measurement."
     },
     {
       "name": "getRunID",
@@ -876,7 +876,7 @@
       "calls": [
         "language()"
       ],
-      "description": "Short code of the user interface language, such as de for German."
+      "description": "Gives you the short code for the language of the CALYPSO user interface."
     },
     {
       "name": "len",
@@ -982,7 +982,7 @@
       "calls": [
         "millisecondClockValue()"
       ],
-      "description": "Current value of the CALYPSO millisecond counter."
+      "description": "Reads the millisecond counter of CALYPSO, so you can measure time in milliseconds."
     },
     {
       "name": "min",
@@ -1017,7 +1017,7 @@
       "calls": [
         "openSocket()"
       ],
-      "description": "Opens the channel through which another application reads CALYPSO data."
+      "description": "Opens the channel through which another application takes measurement data from CALYPSO."
     },
     {
       "name": "ord",
@@ -1326,14 +1326,14 @@
       "calls": [
         "setProtocolOutput(printoutType, output)"
       ],
-      "description": "Sets whether a type of printout is listed or printed, overriding the CNC start settings."
+      "description": "Sets whether a type of printout is listed or printed, and overrides the CNC start settings."
     },
     {
       "name": "setProtocolSetting",
       "calls": [
         "setProtocolSetting(setting, value)"
       ],
-      "description": "Sets the output format or an attached page of the custom printout."
+      "description": "Sets the output format of the custom printout, or attaches a page to it."
     },
     {
       "name": "setRecheckMode",
@@ -1368,7 +1368,7 @@
       "calls": [
         "setShaded()"
       ],
-      "description": "Shows the CAD model shaded."
+      "description": "Shows the displayed CAD model shaded."
     },
     {
       "name": "setViewsForProtocol",
@@ -1389,7 +1389,7 @@
       "calls": [
         "setWireframe()"
       ],
-      "description": "Shows the CAD model as a wireframe."
+      "description": "Shows the displayed CAD model as a wireframe."
     },
     {
       "name": "sign",
@@ -1459,28 +1459,28 @@
       "calls": [
         "systemCall(fileName)"
       ],
-      "description": "Runs an executable file while CALYPSO carries on."
+      "description": "Starts a program or a batch file, and CALYPSO carries on without waiting for it."
     },
     {
       "name": "systemCallForResultAccess",
       "calls": [
         "systemCallForResultAccess(command)"
       ],
-      "description": "Runs a command and waits for it, while the started application can read CALYPSO data."
+      "description": "Starts an application that can read CALYPSO data, and waits until it has finished."
     },
     {
       "name": "systemCallIcon",
       "calls": [
         "systemCallIcon(fileName)"
       ],
-      "description": "Runs an executable file, minimized to an icon, and waits until it has finished."
+      "description": "Runs a program or a batch file, minimized to an icon, and waits until it has finished."
     },
     {
       "name": "systemCallWithWait",
       "calls": [
         "systemCallWithWait(fileName)"
       ],
-      "description": "Runs an executable file in a program window and waits until it has finished."
+      "description": "Runs a program or a batch file in a program window and waits until it has finished."
     },
     {
       "name": "tan",
@@ -1508,14 +1508,14 @@
       "calls": [
         "time()"
       ],
-      "description": "Time of day in hours, minutes, and seconds."
+      "description": "Gives you the current time of day."
     },
     {
       "name": "timeInSeconds",
       "calls": [
         "timeInSeconds()"
       ],
-      "description": "Time of day, given in seconds."
+      "description": "Gives you the current time, counted in seconds."
     },
     {
       "name": "val",
@@ -1536,7 +1536,7 @@
       "calls": [
         "wait(seconds)"
       ],
-      "description": "Stops the measurement plan run for a number of seconds."
+      "description": "Pauses the measurement plan run for a number of seconds."
     },
     {
       "name": "waitForFile",

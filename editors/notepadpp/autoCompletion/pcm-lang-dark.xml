@@ -28,7 +28,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="actCalypsoWindowName" func="yes">
-      <Overload retVal="" descr="Window name that CALYPSO has in Windows.">
+      <Overload retVal="" descr="Gives you the name that the CALYPSO window has in Windows.">
       </Overload>
     </KeyWord>
     <KeyWord name="actual" />
@@ -158,7 +158,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="closeSocket" func="yes">
-      <Overload retVal="" descr="Closes the channel through which another application reads CALYPSO data.">
+      <Overload retVal="" descr="Closes the channel through which another application takes measurement data from CALYPSO.">
       </Overload>
     </KeyWord>
     <KeyWord name="cmmCanUseNavigator" func="yes">
@@ -228,7 +228,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="defineProtocol" func="yes">
-      <Overload retVal="" descr="Sets one output property of the printout.">
+      <Overload retVal="" descr="Sets one output property of a printout, and replaces the printout set up in CALYPSO.">
         <Param name="parameter" />
         <Param name="value" />
         <Param name="..." />
@@ -301,7 +301,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="expandCalypso" func="yes">
-      <Overload retVal="" descr="Maximizes the CALYPSO window again or brings it to the front.">
+      <Overload retVal="" descr="Maximizes the CALYPSO window again, or brings it to the front.">
       </Overload>
     </KeyWord>
     <KeyWord name="expansionA" />
@@ -317,7 +317,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="facsIsActive" func="yes">
-      <Overload retVal="" descr="State of FACS: active or not.">
+      <Overload retVal="" descr="Tells you whether FACS is active.">
       </Overload>
     </KeyWord>
     <KeyWord name="false" />
@@ -560,7 +560,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRecHdForFil" func="yes">
-      <Overload retVal="" descr="Value of a printout header variable, with characters unsuitable for file names replaced.">
+      <Overload retVal="" descr="Gives you the value of a printout header variable in a form you can use in a file name.">
         <Param name="variable" />
       </Overload>
     </KeyWord>
@@ -574,7 +574,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRecordHeadM" func="yes">
-      <Overload retVal="" descr="Printout header value that belongs to the corresponding measurement.">
+      <Overload retVal="" descr="Gives you the value of a printout header variable of the corresponding measurement.">
         <Param name="variable" />
       </Overload>
     </KeyWord>
@@ -676,7 +676,7 @@
     <KeyWord name="killTrailingBlanks" />
     <KeyWord name="killWhiteSpaces" />
     <KeyWord name="language" func="yes">
-      <Overload retVal="" descr="Short code of the user interface language, such as de for German.">
+      <Overload retVal="" descr="Gives you the short code for the language of the CALYPSO user interface.">
       </Overload>
     </KeyWord>
     <KeyWord name="last" />
@@ -770,7 +770,7 @@
     </KeyWord>
     <KeyWord name="midPoint" />
     <KeyWord name="millisecondClockValue" func="yes">
-      <Overload retVal="" descr="Current value of the CALYPSO millisecond counter.">
+      <Overload retVal="" descr="Reads the millisecond counter of CALYPSO, so you can measure time in milliseconds.">
       </Overload>
     </KeyWord>
     <KeyWord name="min" func="yes">
@@ -805,7 +805,7 @@
     <KeyWord name="ny" />
     <KeyWord name="nz" />
     <KeyWord name="openSocket" func="yes">
-      <Overload retVal="" descr="Opens the channel through which another application reads CALYPSO data.">
+      <Overload retVal="" descr="Opens the channel through which another application takes measurement data from CALYPSO.">
       </Overload>
     </KeyWord>
     <KeyWord name="or" />
@@ -1089,13 +1089,13 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setProtocolOutput" func="yes">
-      <Overload retVal="" descr="Sets whether a type of printout is listed or printed, overriding the CNC start settings.">
+      <Overload retVal="" descr="Sets whether a type of printout is listed or printed, and overrides the CNC start settings.">
         <Param name="printoutType" />
         <Param name="output" />
       </Overload>
     </KeyWord>
     <KeyWord name="setProtocolSetting" func="yes">
-      <Overload retVal="" descr="Sets the output format or an attached page of the custom printout.">
+      <Overload retVal="" descr="Sets the output format of the custom printout, or attaches a page to it.">
         <Param name="setting" />
         <Param name="value" />
       </Overload>
@@ -1129,7 +1129,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setShaded" func="yes">
-      <Overload retVal="" descr="Shows the CAD model shaded.">
+      <Overload retVal="" descr="Shows the displayed CAD model shaded.">
       </Overload>
     </KeyWord>
     <KeyWord name="setViewsForProtocol" func="yes">
@@ -1144,7 +1144,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setWireframe" func="yes">
-      <Overload retVal="" descr="Shows the CAD model as a wireframe.">
+      <Overload retVal="" descr="Shows the displayed CAD model as a wireframe.">
       </Overload>
     </KeyWord>
     <KeyWord name="shaftDirection" />
@@ -1213,22 +1213,22 @@
       </Overload>
     </KeyWord>
     <KeyWord name="systemCall" func="yes">
-      <Overload retVal="" descr="Runs an executable file while CALYPSO carries on.">
+      <Overload retVal="" descr="Starts a program or a batch file, and CALYPSO carries on without waiting for it.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
     <KeyWord name="systemCallForResultAccess" func="yes">
-      <Overload retVal="" descr="Runs a command and waits for it, while the started application can read CALYPSO data.">
+      <Overload retVal="" descr="Starts an application that can read CALYPSO data, and waits until it has finished.">
         <Param name="command" />
       </Overload>
     </KeyWord>
     <KeyWord name="systemCallIcon" func="yes">
-      <Overload retVal="" descr="Runs an executable file, minimized to an icon, and waits until it has finished.">
+      <Overload retVal="" descr="Runs a program or a batch file, minimized to an icon, and waits until it has finished.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
     <KeyWord name="systemCallWithWait" func="yes">
-      <Overload retVal="" descr="Runs an executable file in a program window and waits until it has finished.">
+      <Overload retVal="" descr="Runs a program or a batch file in a program window and waits until it has finished.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
@@ -1267,11 +1267,11 @@
     <KeyWord name="then" />
     <KeyWord name="third" />
     <KeyWord name="time" func="yes">
-      <Overload retVal="" descr="Time of day in hours, minutes, and seconds.">
+      <Overload retVal="" descr="Gives you the current time of day.">
       </Overload>
     </KeyWord>
     <KeyWord name="timeInSeconds" func="yes">
-      <Overload retVal="" descr="Time of day, given in seconds.">
+      <Overload retVal="" descr="Gives you the current time, counted in seconds.">
       </Overload>
     </KeyWord>
     <KeyWord name="to" />
@@ -1302,7 +1302,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="wait" func="yes">
-      <Overload retVal="" descr="Stops the measurement plan run for a number of seconds.">
+      <Overload retVal="" descr="Pauses the measurement plan run for a number of seconds.">
         <Param name="seconds" />
       </Overload>
     </KeyWord>
