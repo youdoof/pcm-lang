@@ -12,19 +12,6 @@
 # A deleted line must not come back: `make ratchet` fails. The order and the
 # comments mean nothing to the checks.
 
-# The linter guide
-docs/lint.md#extra-warnings---extra-warnings
-docs/lint.md#case-twin-names-warning
-docs/lint.md#andor-mixing-warning
-docs/lint.md#chained--warning
-docs/lint.md#keyword-prefix-name-warning
-docs/lint.md#keyword-used-as-a-name-warning
-docs/lint.md#the-external-parameter-advisory---external-params
-docs/lint.md#indexed-reads-in-the-advisory
-docs/lint.md#reads-the-advisory-does-not-report
-docs/lint.md#notes-what-the-advisory-did-not-check
-docs/lint.md#coverage-notes---verbose
-
 # The other guides
 
 # The language
