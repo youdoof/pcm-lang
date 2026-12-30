@@ -2,7 +2,7 @@
 
 Records behind the **Observed in CALYPSO** statements about `if`, `for`, `repeat`, `selectCase` and `goto`. The scripts wrote each value they read to a file; those lines are left out here. An entry the earlier record lacks says "not recorded". The blanks inside a quoted message are approximate: the pictures of the dialogs show gaps that can't be counted.
 
-A message counts as proof for a line only if it names the line or something in it. The script with `total` and `maxSteps`, which six other excerpts here come from, also drew an internal error that names no line. Which line caused it is not known.
+A message counts as proof for a line only if it names the line or something in it. The script with `total` and `maxSteps`, which six other excerpts here come from, also drew two messages that name no line: an internal error, whose cause is not known, and the one about a start value, described with `total`.
 
 ## `for`, `repeat` and `selectCase` in capitals
 
@@ -281,7 +281,7 @@ A message counts as proof for a line only if it names the line or something in i
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `Parameter: tal is not defined.` `v075` read `0`: the loop was skipped. The script also drew `Error in 'for' loop: incorrect start value  .`, with a wide gap before the period. That warning names no counter and no line. It probably belongs to this loop, because it came next and every other loop of the script ran.
+- **Result:** `Parameter: tal is not defined.` `v075` read `0`: the loop was skipped. The script also drew `Error in 'for' loop: incorrect start value  .`, with a wide gap before the period. It names no loop. The script had other `for` loops, and only the one with `total` ran no pass.
 - **Run by:** the maintainer
 
 ## `step` inside the end value's name
@@ -542,7 +542,7 @@ A message counts as proof for a line only if it names the line or something in i
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `v094` read `3`: the body ran three times in all, not four.
+- **Result:** `v094` read `3`: the body ran three times in all, not four. No line stood between `endif` and `next`, so the run does not show whether the rest of a pass is skipped.
 - **Run by:** the maintainer
 
 ## The same jump on the last pass

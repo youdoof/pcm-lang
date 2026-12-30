@@ -94,7 +94,7 @@ Less common cases:
 
 - **Documented:** The manual gives the number of passes as `(end - start + 1) / step`. Do not rely on that with a step other than 1. For `8 to 2 step -3` it gives 1.67, and the loop in the table above ran 3 times.
 - **Observed in CALYPSO:** `for foo=1to5step2` runs like the spaced line. This was seen with whole numbers, round brackets and a minus sign ([record](/docs/evidence/control-flow.md#headers-without-spaces)). Keep the spaces anyway, except around `=` before a minus sign, as the table above shows.
-- **Not verified:** The warning `Error in 'for' loop:` with `incorrect start value` comes from a counter such as `total` too. It appeared in the same script, but it does not name the loop.
+- **Not verified:** The warning `Error in 'for' loop:` with `incorrect start value` comes from a counter such as `total` too. It appeared in the same script and names no loop, but no other loop there failed to run.
 - **Not verified:** The first value and the step are read only once, like the end value.
 - **Not verified:** The last value is reached only if a step lands on it.
 - **Not verified:** If the name after `next` differs from the one after `for`, the loop counts with the name after `next`.
