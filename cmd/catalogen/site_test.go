@@ -99,8 +99,8 @@ func TestSiteGroups(t *testing.T) {
 			{"ran", "It ran once.", "run", "Observed in CALYPSO", ""},
 		}},
 		{"Word operators", 2, "", []siteName{
-			{"or", "", "page", "Observed in CALYPSO", "/reference/core-syntax#operator-precedence-and-parentheses"},
-			{"not", "A note.", "page", "Observed in CALYPSO", "/reference/core-syntax#operator-precedence-and-parentheses"},
+			{"or", "", "page", "Observed in CALYPSO", "/reference/core-syntax#combine-conditions"},
+			{"not", "A note.", "page", "Observed in CALYPSO", "/reference/core-syntax#combine-conditions"},
 		}},
 		{"Block names", 2, "", []siteName{
 			{"for_next", "", "page", "Documented", "/reference/control-flow"},
