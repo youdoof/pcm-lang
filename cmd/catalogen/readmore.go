@@ -71,9 +71,12 @@ func readTopicPages(dir string) ([]topicPage, error) {
 
 var (
 	codeSpanRe = regexp.MustCompile("`([^`]+)`")
-	// A name before a parenthesis, and no part of a longer name.
-	callRe = regexp.MustCompile(`(?:^|[^\w.$])([A-Za-z_]\w*)\(`)
-	// The pointer from a topic page to a function's own file.
+	// A name that is no part of a longer one. It is a call when a parenthesis
+	// follows, which the match leaves for the name inside it.
+	nameRe = regexp.MustCompile(`(?:^|[^\w.$])([A-Za-z_]\w*)`)
+	// The pointer from a topic page to a function's own file. A rewritten page links
+	// to it from the root of the repository, and there the link stands in the text
+	// about the function, so it counts as a use.
 	ownFileLinkRe = regexp.MustCompile("\\[`\\w+`\\]\\(functions/\\w+\\.md\\)")
 )
 
@@ -81,7 +84,8 @@ var (
 // order. A section uses a function when its code calls it or when a code span
 // is the name alone. A link from the name to the function's own file does not
 // count: it would only lead the reader back. Nor does the name alone when an
-// attribute of the manual has it too, such as len.
+// attribute of the manual has it too, such as len. A display in an example does
+// not count either: it only shows the result there.
 func readMore(pages []topicPage, names []string, attributes []vocabulary.Attribute) map[string][]siteSection {
 	uses := map[string][]siteSection{}
 	isAttribute := map[string]bool{}
@@ -125,8 +129,11 @@ func usedNames(lines []markdown.Line, isAttribute map[string]bool) []string {
 		}
 		for _, text := range code {
 			text, _, _ = strings.Cut(text, "//")
-			for _, call := range callRe.FindAllStringSubmatch(text, -1) {
-				names = append(names, call[1])
+			for _, at := range nameRe.FindAllStringSubmatchIndex(text, -1) {
+				name, isCall := text[at[2]:at[3]], strings.HasPrefix(text[at[3]:], "(")
+				if isCall && !(line.InCode && name == "display") {
+					names = append(names, name)
+				}
 			}
 		}
 	}

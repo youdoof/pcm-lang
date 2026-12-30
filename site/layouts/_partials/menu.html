@@ -13,6 +13,8 @@
 </div>
 {{- /* tabindex: Tab goes to the first link, not to the scrolling list. */}}
 <div class="menu-list" tabindex="-1">
+{{- /* assets/js/menu.js shows it when the text in the search box narrows the list to nothing. */}}
+<p class="no-match" hidden>No name in this list matches.</p>
 <ul>
 {{- range $entry := hugo.Data.menu.entries }}
 {{- $entries := .entries | default slice }}

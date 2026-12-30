@@ -68,12 +68,13 @@ test("addresses are lower case and name no CALYPSO version", () => {
   }
 });
 
-test("every page about the language says near its title that it describes CALYPSO 2021", () => {
+test("every page about the language says near its title, or on the function's card, that it describes CALYPSO 2021", () => {
   const pages = pageAddresses().filter((address) => address.startsWith("reference/"));
   assert.ok(pages.includes("reference/functions/instr/"));
   for (const address of pages) {
-    const belowTitle = readPage(address).querySelector("h1").nextElementSibling;
-    assert.equal(textOf(belowTitle.querySelector(".describes")), "Describes CALYPSO 2021", address);
+    const page = readPage(address);
+    const place = page.querySelector(".card") ?? page.querySelector("h1").nextElementSibling;
+    assert.equal(textOf(place.querySelector(".describes")), "Describes CALYPSO 2021", address);
   }
   assert.ok(!textOf(readPage("about/").querySelector("main")).includes("Describes CALYPSO 2021"));
 });
