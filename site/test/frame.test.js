@@ -6,7 +6,7 @@ import * as path from "node:path";
 import { test } from "node:test";
 import { pageAddresses, publicDir, readPage, repoDir, textOf } from "./support/site.js";
 import { buildVariant } from "./support/variant.js";
-import { groupAddress } from "./support/vocabulary.js";
+import { groupAddress, plainText, vocabularyRows } from "./support/vocabulary.js";
 
 const pages = pageAddresses().map((address) => [address, readPage(address)]);
 const linkNamed = (page, name) =>
@@ -79,7 +79,8 @@ test("a link preview shows the page's own title and description, and the one ima
     assert.deepEqual([meta("og:image:width"), meta("og:image:height")], ["1280", "640"]);
   }
   const description = (address) => readPage(address).querySelector('meta[name="description"]').getAttribute("content");
-  assert.equal(description("reference/functions/instr/"), "Position of the first match of one text in another.");
+  const inStr = vocabularyRows().find((row) => row.Name === "inStr");
+  assert.equal(description("reference/functions/instr/"), plainText(inStr.Description));
   assert.match(description("about/"), /^The PCM Language Reference describes Parameter Coded Measurement \(PCM\), /);
 });
 

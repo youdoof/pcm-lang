@@ -139,7 +139,6 @@ test("a row describes its function, and a name without a page of its own keeps i
     const text = hasOwnPage(row) ? row.Description : row.Notes;
     assert.equal(textOf(listed[i].description), text === "—" ? "" : plainText(text), row.Name);
   }
-  assert.equal(textOf(rowOf("inStr").description), "Position of the first match of one text in another.");
   assert.match(textOf(rowOf("sqared").description), /^The build has it only in the DMIS preprocessor’s tables\./);
   assert.match(
     rowOf("and").description.innerHTML,

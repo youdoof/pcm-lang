@@ -3,6 +3,7 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { openIndex } from "./support/search.js";
+import { search } from "../assets/search/box.js";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
 import { hasOwnPage, vocabularyRows } from "./support/vocabulary.js";
 
@@ -17,7 +18,7 @@ const pagefind = await openIndex();
 
 /** Returns the addresses below /pcm-lang/ that a search finds, the best first. */
 async function find(text, count = 1) {
-  const { results } = await pagefind.search(text);
+  const results = await search(pagefind, text);
   const pages = await Promise.all(results.slice(0, count).map((result) => result.data()));
   return pages.map((page) => page.url.replace("/pcm-lang/", ""));
 }
@@ -35,6 +36,17 @@ test("the exact name of each function finds its page first", async () => {
     }
   }
   assert.deepEqual(wrong, []);
+});
+
+test("a call copied from a script finds the page of its function first", async () => {
+  assert.deepEqual(await find("inStr("), ["reference/functions/instr/"]);
+  assert.deepEqual(await find('MID("abc", 2)'), ["reference/functions/mid/"]);
+});
+
+test("the page of the exact name stands in the results once", async () => {
+  const results = await search(pagefind, "inStr");
+  assert.equal(new Set(results.map(({ id }) => id)).size, results.length);
+  assert.equal(results.length, (await pagefind.search("inStr")).results.length);
 });
 
 test("each search that once disappointed finds its page first", async () => {
