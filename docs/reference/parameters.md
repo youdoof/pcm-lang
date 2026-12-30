@@ -81,16 +81,16 @@ display(foo[2])  // 20
 Less common cases:
 
 - **Observed in CALYPSO:** Each number has to get its own value. With only `foo[2]` set, reading `foo[9]` warned and gave `9999`. ([record](/docs/evidence/parameters.md#a-number-that-was-never-set))
-- **Observed in CALYPSO:** An index with decimals is rounded down when you read. `foo[2.9]` gave the value of `foo[2]`, and `foo[-0.5]` gave that of `foo[-1]`. Use whole numbers. ([record](/docs/evidence/parameters.md#an-index-with-decimals))
+- **Observed in CALYPSO:** When you read, an index with decimals was rounded down in both cases tried: `foo[2.9]` gave the value of `foo[2]`, and `foo[-0.5]` gave that of `foo[-1]`. Use whole numbers. ([record](/docs/evidence/parameters.md#an-index-with-decimals))
 - **Linter-only:** `pcm-lint` reports an index [in quotes](/docs/lint.md#string-literal-as-index-error) and one [with decimals](/docs/lint.md#fractional-literal-index-warning).
 - **Not verified:** Whether an index with decimals is also rounded down when you set a value.
-- **Not verified:** Setting `foo[1]` does not give `foo` itself a value. Numbered parameters are not a [*List*](/docs/reference/functions/list.md), which is one value that holds several.
+- **Not verified:** Whether setting `foo[1]` gives `foo` itself a value. Numbered parameters are not a [*List*](/docs/reference/functions/list.md), which is one value that holds several.
 
 ## Which parameters a script can see
 
-CALYPSO keeps the values of parameters in one place for the whole measurement plan. So the first question is whether something has set the parameter before your script reads it.
+The first question is whether something has set the parameter before your script reads it.
 
-**Documented:** (2021 manual, pages as given)
+**Documented:** (2021 manual, pages as given) CALYPSO keeps the values of parameters in one place for the whole measurement plan (p. 1-10).
 
 | Where the value comes from | What to know |
 | --- | --- |
@@ -101,12 +101,12 @@ CALYPSO keeps the values of parameters in one place for the whole measurement pl
 - **Documented:** [`clearParameter()`](/docs/reference/functions/clearParameter.md) deletes all parameters except those from the Parameter window (2021 manual, p. 1-84).
 - **Observed in CALYPSO:** A [function you define yourself](/docs/reference/functions/defineFunctionStart.md) shares its parameters with the script that calls it. It could read a value set before the call, and a value set inside it was still there afterwards. ([record](/docs/evidence/parameters.md#parameters-in-a-function-of-your-own))
 
-Set every value that a script needs in the pre settings of the plan. Then it is there before the first feature runs, and you know where it came from.
+If a script needs a value, set it in the pre settings of the plan. They run before the plan does (2021 manual, p. 1-8), and you know where the value came from.
 
 **Not verified:**
 
-- A value set in the pre or post settings of one feature can be read later in the same run by any other script or formula in the plan.
-- A value that a script sets comes before one with the same name from the Parameter window, and does not change what stands in that window.
+- Whether any other script or formula in the plan can read, later in the same run, a value set in the pre or post settings of one feature.
+- Whether a value that a script sets comes before one with the same name from the Parameter window, and whether it changes what stands in that window.
 - Whether a value from a script is still there in the next run of the same plan if **Clear existing results** is off.
 
 ## What goes wrong
@@ -118,6 +118,6 @@ Set every value that a script needs in the pre settings of the plan. Then it is 
 | `Parameter: foo is not defined.` The value is `9999`. | Nothing has set `foo` yet, or the line that should have set it failed. Look for an earlier warning, then compare the capitals in both places. |
 | `Parameter: foo[9] is not defined.` The value is `9999`. | Nothing has set the number 9 of `foo`. |
 | `Invalid parameter name!` with a name, an arrow and a value | The name on the left of `=` is not allowed, such as `5 foo`. The value was worked out but not stored. You see this each time the line runs. |
-| The warning `Parameter: foo is not defined.` after a line `foo =` | Nothing stands on the right of `=`, so `foo` has no value. Write a value there. |
+| `Parameter: foo is not defined.` in a script that has a line `foo =` | Nothing stands on the right of `=`, so `foo` has no value. Write a value there. |
 
 **Linter-only:** With `--external-params`, `pcm-lint` lists [parameters that the script reads but may not have set](/docs/lint.md#the-external-parameter-advisory---external-params). With `--extra-warnings`, it reports [two names that differ only in capitals](/docs/lint.md#case-twin-names-warning).

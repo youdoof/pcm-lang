@@ -9,7 +9,7 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** The length was `0` and the text was empty. A warning said `Second exclamation mark missed at:  A`.
+- **Result:** The length was `0` and the text was empty. A warning said `Second exclamation mark missed at:  A`. An internal error came up just before that warning. The record does not say which line caused it.
 - **Run by:** the maintainer
 
 ## Spaces that change nothing
@@ -29,7 +29,7 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-23
-- **Result:** `case v001+1` matched and `case v001 + 1` did not. The tight `for` line ran 3 times and the spaced one never. `(not false)` gave `true` and `( not false)` gave `9999`. The `and` with spaces gave `true`, and both with a tab gave `9999`. `(1e-5)` gave `0.000010000000000` and `( 1e-5 )` gave `-4`. `(.5)` gave `0.500000000000000`, and the two with a space gave `9999`.
+- **Result:** `case v001+1` matched and `case v001 + 1` did not. The tight `for` line ran 3 times and the spaced one never. `(not false)` gave `true` and `( not false)` gave `9999`. The `and` with spaces gave `true`, and both with a tab gave `9999`. `(1e-5)` gave `0.000010000000000` and `( 1e-5 )` gave `-4`. `(.5)` gave `0.500000000000000`, and the two with a space gave `9999`. Three warnings name their line: `'case  v001 + 1' has been used incorrectly.`, and `Parameter: v004 and true is not defined.` twice, once with the tab after `and` and once with it before. Four more messages do not: `Parameter:  is not defined.`, with no name in it, came up three times, and an internal error once.
 - **Run by:** the maintainer
 
 ## `pi`, and `TRUE` in capitals
@@ -54,12 +54,12 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 
 ## Mistakes in a value
 
-- **Claim:** Each of these lines warns, and stores what the result says.
+- **Claim:** Each of these lines stores what the result says. The first two bring up the warnings quoted.
 - **Script:** excerpt from a longer test script: `v020 = 12,5`, `v021 = "Trial plate`, `v022 = "`, each read back with `text`. On 2026-12-08, `("unbalanced "x quote probe")`, joined to other *Strings* and written to a file
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021; build number not recorded for the run of 2026-12-08; 7.2.20 (CALYPSO 2021) for the run of 2026-12-17
 - **Date:** 2026-12-08, 2026-12-17
-- **Result:** `v020 = 12,5` warned `The number 12,5 contains a comma instead of a decimal point`. Reading it warned `Parameter: v020 is not defined.` and gave `9999`. `v021` warned `Second exclamation mark missed at:  Trial plate` and held `Trial plat`. `v022` warned `Second exclamation mark missed at:  [End of Line]`, an internal error followed, and it read `9999` without a warning that it is not defined. The *String* with one quotation mark too many warned `Second exclamation mark missed at:  [End of Line]` and came out as `unbalanced "x quote probe`. The script went on after each.
+- **Result:** `v020 = 12,5` warned `The number 12,5 contains a comma instead of a decimal point`. Reading it warned `Parameter: v020 is not defined.` and gave `9999`. The warning `Second exclamation mark missed at:  Trial plate` came up twice, and `v021` held `Trial plat`. Then came `Second exclamation mark missed at:  [End of Line]` and an internal error, before the next line that names itself, `v023 = "A//B"`. That neither came from another line than `v022 = "` is a conclusion from their order. `v022` read `9999` without a warning that it is not defined. On 2026-12-08, `Second exclamation mark missed at:  [End of Line]` came up once in the part of the script with the *String* that has one quotation mark too many, which came out as `unbalanced "x quote probe`. The warning does not name the line. The script went on after each.
 - **Run by:** the maintainer
 
 ## A String in a calculation
@@ -69,7 +69,7 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `51`
+- **Result:** `51`. One internal error came up in this part of the script. The record does not say which line caused it.
 - **Run by:** the maintainer
 
 ## One equals sign, and two
@@ -89,27 +89,27 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `false` and `true`, with no warning.
+- **Result:** `false` and `true`. One internal error came up in this part of the script. The record does not say which line caused it.
 - **Run by:** the maintainer
 
 ## `and` and `or` with Numbers
 
-- **Claim:** `5 or 3` gives `7` and `true and 5` gives `5`, without a warning.
+- **Claim:** `5 or 3` gives `7` and `true and 5` gives `5`.
 - **Script:** excerpt from a longer test script: `v006 = 5 or 3` and `v007 = true and 5`, each read back with `text`
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `7` and `5`, with no warning.
+- **Result:** `7` and `5`. One internal error came up in this part of the script. The record does not say which line caused it.
 - **Run by:** the maintainer
 
 ## Which operator goes first
 
-- **Claim:** The results fit this order: `**`, then `*` and `/`, then the rest from left to right.
+- **Claim:** These expressions, written without parentheses, give the values in the result.
 - **Script:** excerpt from a longer test script: `v002 = 2**3**2`, `v003 = true or false and false`, `v004 = -2**2`, `v008 = 1 == 1 or 2 == 3`, `v009 = 0 + 1 > 0`, `v037 = 1 > 0 + 1`, each read back with `text`
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `64`, `false`, `-4`, `false`, `true`, and `9999` after an internal error.
+- **Result:** `64`, `false`, `-4`, `false`, `true` and `9999`. Internal errors came up during the script, and the record does not say which lines caused them. That the values fit one order of operators is a conclusion, not a result.
 - **Run by:** the maintainer
 
 ## Mistakes with operators
@@ -119,7 +119,7 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `19997`, `10000`, `-3`, `9999`, `9999`, `9999` and `9999`. `.5 + 1` warned that a parameter with an empty name is not defined. `(1>0)and(2>0)` warned `Second bracket missed at:  (2>0`. `true and not false`, `not 1 > 2` and `1/0` each showed an internal error. The script went on after each.
+- **Result:** `19997`, `10000`, `-3`, `9999`, `9999`, `9999` and `9999`. Two messages name their line by what they say: the warning `Second bracket missed at:  (2>0`, and an internal error about a zero denominator, for `1/0`. The others do not. Three warnings `Parameter:  is not defined.`, with no name in it, and several more internal errors came up during the script, which held other mistakes too. The script went on after each.
 - **Run by:** the maintainer
 
 ## Calls that work
@@ -135,11 +135,11 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 ## Mistakes in a call
 
 - **Claim:** Each of these lines leaves the parameter with the value in the result, or with none.
-- **Script:** excerpt from a longer test script: `v024 = SIN(0)`, `v025 = nosuch(1)`, `v028 = sin()`, `v027 = 1+sin()`, `v037 = sin("zero")`, `v042 = 1 + (2`, `v013 = mod(7)`, `v014 = sin(0,90)`, each read back with `text`
+- **Script:** excerpt from a longer test script: `v024 = SIN(0)`, `v025 = nosuch(1)`, `v028 = sin()`, `v027 = 1+sin()`, `v037 = sin("zero")`, `v042 = 1 + (2`, `v013 = mod(7)`, `v014 = sin(0,90)`, each read back with `text`. Before all of these except `v042`, the script had set a parameter `sin = 5`. `sin(0)` still gave `0` after that
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `v024` and `v025` warned `Function: SIN not defined` and `Function: nosuch not defined`. Reading them warned that the parameter is not defined and gave `9999`. `v028`, `v027` and `v037` each gave `9999` after an internal error. `v042` warned `Second bracket missed at:  (2` and gave `9999`. `v013` and `v014` gave `0`. One internal error came up around these two lines and the next two, `arctan2(1)` and `sign(2,3)`. The record does not say which line caused it.
+- **Result:** `v024` and `v025` warned `Function: SIN not defined` and `Function: nosuch not defined`. Reading them warned that the parameter is not defined and gave `9999`. `v028`, `v027` and `v037` each gave `9999`. Two identical internal errors came up between the messages before `v027` and those after `v028`, and a different one near `v037`. `v042` warned `Second bracket missed at:  (2` and gave `9999`, and an internal error came up after that warning. `v013` and `v014` gave `0`. One internal error came up between the lines `v007 =` and `v020 = 12,5`, where these two stand. None of the internal errors names a line, so which line caused which is not recorded.
 - **Run by:** the maintainer
 
 ## Numbers as Strings

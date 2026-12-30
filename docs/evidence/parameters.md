@@ -49,7 +49,7 @@ These are the runs behind **Observed in CALYPSO** on the page [Parameters](/docs
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `7` and `4`, with no warning.
+- **Result:** `7` and `4`. No warning named `v015`. One internal error came up in this part of the script. The record does not say which line caused it.
 - **Run by:** the maintainer
 
 ## Parameters in a function of your own

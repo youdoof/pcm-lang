@@ -49,16 +49,16 @@ Spaces make a script easier to read, and in most places they change nothing. Put
 - Empty lines, and lines with only a comment.
 - Spaces or tabs at the start of a line in an `if`, `for` or `selectCase` block. Use them to indent it.
 - Spaces or tabs at the end of an assignment, an `if` or `endif` line, a comment or an empty line.
-- One space on each side of `=`, or of an operator such as `+` or `<` between two values.
+- One space on each side of `=` in an assignment, or of an operator such as `+` or `<` in an assignment or an `if` condition.
 
 **Observed in CALYPSO:** Here a space or a tab did change the result. ([record](/docs/evidence/core-syntax.md#spaces-that-change-the-result))
 
 | You write | What happened | Write instead |
 | --- | --- | --- |
-| `case foo + 1` | The case did not match a value equal to `foo + 1`. | `case foo+1` |
+| `case foo + 1` | The case did not match a value equal to `foo + 1`. CALYPSO warned `'case  foo + 1' has been used incorrectly.` | `case foo+1` |
 | `for foo = -1 to 1` | The loop never ran. | `for foo=-1 to 1` |
 | `( not false)` | The result was `9999`. | `(not false)` |
-| A tab before or after `and` | The result was `9999`. | A space on each side |
+| A tab before or after `and` | The result was `9999`, after a warning that a parameter with the name `foo and bar` is not defined. | A space on each side |
 | `( 1e-5 )` | The result was `-4`. | `0.00001` |
 | `( .5 )` | The result was `9999`. | `0.5` |
 
@@ -132,11 +132,13 @@ display("say ""foo""")  // say "foo"
 | You write | What you see | What `foo` holds |
 | --- | --- | --- |
 | `foo = 12,5` | `The number 12,5 contains a comma instead of a decimal point` | Nothing. Reading it warns and gives `9999`. |
-| `foo = "Trial plate` | `Second exclamation mark missed at:  Trial plate` | `Trial plat`. The last character is gone. |
-| `foo = "` | `Second exclamation mark missed at:  [End of Line]`, then an internal error | `9999` |
-| A single `"` too many in the middle of a *String* | `Second exclamation mark missed at:  [End of Line]` | The *String*, with the extra `"` in it. |
+| `foo = "Trial plate` | `Second exclamation mark missed at:  Trial plate`, twice | `Trial plat`. The last character is gone. |
+| `foo = "` | See below | `9999` |
+| A single `"` too many in the middle of a *String* | See below | The *String*, with the extra `"` in it. |
 
 The script goes on after each of these, with the wrong value. Fix the line and run it again.
+
+**Not verified:** Whether the last two lines cause the warning `Second exclamation mark missed at:  [End of Line]`. It came up once in each of the two test scripts, and once with an internal error after it, but neither window names a line.
 
 ## Operators
 
@@ -190,9 +192,9 @@ if foo == 5 then
 endif
 ```
 
-- **Observed in CALYPSO:** With a single `=`, the lines in the `if` did not run, and CALYPSO warned that the condition `does not supply a boolean value`. The reverse is silent: `foo == 2` on a line of its own does not change `foo`, and nothing warns you. ([record](/docs/evidence/core-syntax.md#one-equals-sign-and-two))
+- **Observed in CALYPSO:** With a single `=`, neither the lines after `if` nor those after `else` ran, and CALYPSO warned that the condition `does not supply a boolean value`. The reverse is silent: `foo == 2` on a line of its own does not change `foo`, and nothing warns you. ([record](/docs/evidence/core-syntax.md#one-equals-sign-and-two))
 - **Documented:** Some of the manual's examples compare with a single `=` (2021 manual, p. 1-63). Its table of operators has `==` (p. 1-61).
-- **Observed in CALYPSO:** A *String* and a *Number* are not equal, even with the same digits: `"5" == 5` gave `false`. For order, capitals did not count: `"a" < "B"` gave `true`. ([record](/docs/evidence/core-syntax.md#comparing-strings))
+- **Observed in CALYPSO:** A *String* and a *Number* are not equal, even with the same digits: `"5" == 5` gave `false`. `"a" < "B"` gave `true`, so the small letter came before the capital one. ([record](/docs/evidence/core-syntax.md#comparing-strings))
 - **Known from use:** `==` and `<>` also compare two *Booleans*.
 
 ### Combine conditions
@@ -207,8 +209,8 @@ These three work on *Booleans*. Put each condition in parentheses.
 | `or` | At least one side is true | `(foo > 1) or (foo > 8)` | `true` |
 | `not` | The condition after it is false | `not (foo > 8)` | `true` |
 
-- **Observed in CALYPSO:** `and` and `or` do not warn you when a side is not a *Boolean*. `5 or 3` gave `7`, and `true and 5` gave `5`. ([record](/docs/evidence/core-syntax.md#and-and-or-with-numbers))
-- **Not verified:** `and` and `or` work out both sides, even when the first one already decides the result. If the second side only makes sense when the first is true, use two `if` blocks, one inside the other.
+- **Observed in CALYPSO:** `and` and `or` also give a result when a side is not a *Boolean*, and it is of no use to you: `5 or 3` gave `7`, and `true and 5` gave `5`. ([record](/docs/evidence/core-syntax.md#and-and-or-with-numbers))
+- **Not verified:** Whether `and` and `or` work out both sides even when the first one already decides the result. If the second side only makes sense when the first is true, use two `if` blocks, one inside the other.
 
 ### Which operator goes first
 
@@ -221,22 +223,22 @@ display((2 + 3) * 4)  // 20
 
 **Documented:** `*` and `/` come before `+` and `-` (2021 manual, p. 1-60).
 
-**Observed in CALYPSO:** The results fit this order: first `**`, then `*` and `/`, then everything else from left to right. "Everything else" includes comparisons, `and` and `or`, so do not count on CALYPSO to compare first and combine later. ([record](/docs/evidence/core-syntax.md#which-operator-goes-first))
+**Observed in CALYPSO:** Without parentheses, these gave the results in the table. Do not count on CALYPSO to compare first and combine later. ([record](/docs/evidence/core-syntax.md#which-operator-goes-first))
 
-| You write | Result | It fits this reading |
+| You write | Result | A reading that fits |
 | --- | --- | --- |
 | `2**3**2` | `64` | `(2**3)**2` |
 | `-2**2` | `-4` | `-(2**2)` |
 | `true or false and false` | `false` | `(true or false) and false` |
 | `1 == 1 or 2 == 3` | `false` | `((1 == 1) or 2) == 3` |
 | `0 + 1 > 0` | `true` | `(0 + 1) > 0` |
-| `1 > 0 + 1` | An internal error and `9999` | `(1 > 0) + 1`, a sum with a *Boolean* |
+| `1 > 0 + 1` | `9999` | `(1 > 0) + 1`, a sum with a *Boolean* |
 
-**Not verified:** That every other mix of operators follows the same order.
+**Not verified:** The order itself. All these results fit one order: first `**`, then `*` and `/`, then everything else from left to right, with comparisons, `and` and `or` among "everything else". Other mixes may differ.
 
 ### Mistakes with operators
 
-**Observed in CALYPSO:** Most of these give a wrong value, and the script goes on. ([record](/docs/evidence/core-syntax.md#mistakes-with-operators))
+**Observed in CALYPSO:** These give a wrong value, and the script goes on. ([record](/docs/evidence/core-syntax.md#mistakes-with-operators))
 
 | You write | What you get | Write instead |
 | --- | --- | --- |
@@ -245,8 +247,10 @@ display((2 + 3) * 4)  // 20
 | `1e-5 + 1` | `-3` | `0.00001 + 1` |
 | `true and not false` | `9999` | `true and (not false)` |
 | `not 1 > 2` | `9999` | `not (1 > 2)` |
-| `(1>0)and(2>0)` | `9999` | `(1 > 0) and (2 > 0)` |
-| `1/0` | An internal error and `9999` | Check that the divisor is not 0 first. |
+| `(1>0)and(2>0)` | `Second bracket missed at:  (2>0` and `9999` | `(1 > 0) and (2 > 0)` |
+| `1/0` | An internal error about a zero denominator, and `9999` | Check that the divisor is not 0 first. |
+
+**Not verified:** Which of the other lines cause a warning or an internal error. The test script showed several, among them `Parameter:  is not defined.` with no name in it, but those windows do not name a line.
 
 **Linter-only:** `pcm-lint` reports a [sign after an operator](/docs/lint.md#sign-after-an-operator-error), a [number such as `.5` or `1e-5` in a calculation](/docs/lint.md#number-spelling-inside-an-expression-error), a misplaced [`not`](/docs/lint.md#not-after-an-operator-error) and a [glued `and` or `or`](/docs/lint.md#logical-word-glued-on-its-left-error) before you run the script.
 
@@ -278,14 +282,16 @@ If CALYPSO cannot work out a value, you often get `9999` in its place. When you 
 | --- | --- | --- |
 | `foo = SIN(0)` | `Function: SIN not defined`. `foo` gets no value. | Wrong capitals. |
 | `foo = nosuch(1)` | `Function: nosuch not defined`. `foo` gets no value. | There is no such function. |
-| `foo = sin()` | An internal error. `foo` is `9999`. | The argument is missing. |
-| `foo = 1 + sin()` | An internal error. `foo` is `9999`, not 10000. | One failed call spoils the whole line. |
-| `foo = sin("zero")` | An internal error. `foo` is `9999`. | A *String* where a *Number* belongs. |
+| `foo = sin()` | `foo` is `9999`. | The argument is missing. |
+| `foo = 1 + sin()` | `foo` is `9999`, not 10000. | The failed call spoils the whole sum. |
+| `foo = sin("zero")` | `foo` is `9999`. | A *String* where a *Number* belongs. |
 | `foo = 1 + (2` | `Second bracket missed at:  (2`. `foo` is `9999`. | The closing parenthesis is missing. |
 | `foo = mod(7)` | `foo` is `0`. | The second argument is missing. |
 | `foo = sin(0, 90)` | `foo` is `0`, the same as for `sin(0)`. | One argument too many. |
 
 A result such as the last two looks fine and is not. Compare the number of arguments with the page of the function.
+
+**Not verified:** Which of these lines cause an internal error. The test scripts showed several near the lines that gave `9999`, and one near `mod(7)` and `sin(0, 90)`, but the windows do not name a line.
 
 **Linter-only:** `pcm-lint` reports an [unknown name](/docs/lint.md#unknown-function-name-error), [wrong capitals](/docs/lint.md#miscased-function-name-error) and a [missing parenthesis](/docs/lint.md#unbalanced-group-error).
 
