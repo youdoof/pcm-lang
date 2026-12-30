@@ -50,9 +50,16 @@ function open({ load = async () => pagefind } = {}) {
 test("every page offers the search, with a script of its own site", () => {
   for (const address of pageAddresses()) {
     const page = readPage(address);
-    const forms = page.querySelectorAll("form.site-search[role=search]");
-    assert.equal(forms.length, 1, address);
-    assert.equal(forms[0].querySelector("input[type=search]").getAttribute("aria-label"), "Search this site");
+    const forms = [...page.querySelectorAll("form.site-search[role=search]")];
+    // The front page has one in its text too, for a narrow window, where the list is closed.
+    assert.deepEqual(
+      forms.map((form) => form.closest("nav.menu, main").localName),
+      address === "" ? ["nav", "main"] : ["nav"],
+      address,
+    );
+    for (const form of forms) {
+      assert.equal(form.querySelector("input[type=search]").getAttribute("aria-label"), "Search this site");
+    }
     assert.equal(page.querySelectorAll('script[type=module][src^="/pcm-lang/search/"]').length, 1, address);
   }
 });
