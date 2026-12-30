@@ -1,100 +1,212 @@
 # Where code goes and when it runs
 
-## Scripts, formulas, and Compute
+You can put PCM code in several places of a measurement plan. The place decides when CALYPSO runs it.
 
-**Documented:** In ZEISS CALYPSO 2021, use a **formula** when a plan field needs a value, such as `nominal_width+2` in a feature dimension field. CALYPSO evaluates the expression when it calculates that field. Use a **script** when you want to run statements: assign a parameter (`nominal_width = 10`), call a command, or run a control-flow block. Input and output parameters in the Settings (Parameter) window are places to attach scripts to a plan or an element. See the CALYPSO 2021 PCM manual, “What is PCM?” (p. 1-2), “Run control via parameters” (p. 1-18), and “Input and output parameters in PCM” (pp. 1-20–1-22).
+**Documented:** (2021 manual, pp. 1-2, 1-4, 1-8–1-9, 1-18–1-26)
 
-**Documented:** PCM editor **Compute** works on the selected text and uses the currently available parameter values. See “Testing a PCM expression” (p. 1-25).
-
-**Compute** ignores a trailing line break if it is the only one. It then treats a selection containing `=` or a line break as a script. A script selection runs statements and displays no separate expression result. Otherwise **Compute** evaluates the selection as an expression and displays its value. The selection check is textual: even `==` in a one-line selection takes the script path. A stored formula evaluates an expression without that editor selection rule (not verified on an installed 2021 build).
-
-The [core syntax example](../../examples/core-syntax.md) uses **Compute** with a script selection. In the same setup, highlighting only `7 + 2` in that snippet uses the expression path. It displays `9` without assigning `sample_count`, with no warning expected (not verified on an installed 2021 build).
-
-## When scripts run
-
-Plans can use different behavior settings. The exact hook order and which hooks run for a particular installed 2021 plan are unverified (not verified on an installed 2021 build).
-
-**Documented:** Input parameters (pre-execution hooks) and output parameters (post-execution hooks) bracket the work of the plan, feature, characteristic, condition, or loop they belong to. In the characteristic-driven sequence described by the CALYPSO 2021 PCM manual:
-
-1. The plan input hook runs before the plan's characteristic work. You can also set or load start parameters before the run.
-2. CALYPSO visits characteristics in list order. The manual puts the characteristic's condition and loop processing before its input hook. The characteristic's output hook follows its determination.
-3. When a characteristic needs a feature measured, the feature input hook precedes measurement and the feature output hook follows it.
-4. A condition's input hook runs before the check; a loop's input hook runs before the loop. The manual places their output hooks after the work they enclose and says condition output is skipped if the condition omits the characteristic or stops the run. The plan output hook runs after the plan's characteristic work.
-
-See “Conditions and parameters for the CNC run with CALYPSO” (p. 1-8), “Sequence of PCM parameter processing” (pp. 1-8–1-9), and “Evaluation of input and output parameters” (p. 1-22).
-
-If a condition needs a value, initialize it in the plan input hook or the condition's own input hook. Put work that needs the characteristic's result in the characteristic output hook.
-
-Feature hooks belong to feature execution. A characteristic can reuse an available feature result without running that feature's hooks again.
-
-## Nominal and actual values
-
-**Documented:** `getNominal` reads a named feature's nominal geometry; `getActual` with a name reads actual data for a feature, alignment, or bore pattern. Quote the name as it appears in the plan and select an [attribute](attributes.md) supported by that object. See the CALYPSO 2021 PCM manual, “PCM functions: Measurement-specific and measurement plan-specific functions” (`getActual`, pp. 1-87–1-91; `getNominal`, p. 1-95).
-
-For example, suppose the active plan contains a circle feature named `CheckBore` configured for measurement, with a defined nominal diameter and no pattern or loop. The following are expressions; in a script, use them on the right-hand side of an assignment. The timing and failure behavior below applies to ordinary plan-level PCM outside a nominal-only evaluation and is unverified (not verified on an installed 2021 build).
-
-| Expression | What the plan needs and when to use it |
-| --- | --- |
-| `getNominal("CheckBore").diameter` | Returns the diameter of the defined circle geometry. No prior measurement of this circle is needed. |
-| `getActual("CheckBore").diameter` | Uses the available actual result for the circle. To consume the current run's measured diameter, use it in the plan output hook after the run has successfully measured `CheckBore`. An available result may be from a previous run if it was retained. |
-
-For what happens when an actual value is read early, see [`getActual`](functions/getActual.md).
-
-If the name resolves to neither a plan element nor a result, the two expressions above can yield the fallback `9999`. That value is not a diameter for the missing object. A missing name can also produce a warning and, during a run, request a stop; the exact warning text and run outcome are unverified (not verified on an installed 2021 build). For a run with a missing name and no attribute, see [`getActual`](functions/getActual.md).
-
-## PCM files in a measurement plan
-
-In ZEISS CALYPSO 2021, choose the entry point by what you want the file to do:
-
-| What you want | Entry point |
-| --- | --- |
-| Execute PCM statements at a point you choose | Call `runPCMFile("setup.txt")` from PCM. |
-| Execute PCM statements automatically at a CALYPSO run event | Use the prescribed `*_pcm.txt` name and directory for that event. |
-| Supply parameter values to the current measurement plan | Call `readPCMFile("workpiece.para")` from PCM, or open a `.para` file in the plan's Parameter Input dialog. |
-
-The [reference examples](../../examples/README.md) use `.para` for their copyable snippets. Follow the entry point named in each example's companion. For example, if the companion says to use PCM editor **Compute**, paste and select the snippet there; the suffix does not make it a parameter import.
-
-## Execute a script explicitly
-
-Call [`runPCMFile`](functions/runPCMFile.md). Its page says what it reads, what it needs and what it returns. See also [Paths in explicit calls](#paths-in-explicit-calls) and [Diagnostics and return values](#diagnostics-and-return-values).
-
-## Let CALYPSO pick up a script automatically
-
-**Documented:** CALYPSO looks for specific names at specific run events. For example, it looks for `inspection_start_pcm.txt` at the beginning of a run. The `*_pcm.txt` pattern describes the naming convention; an arbitrary name such as `setup_pcm.txt` does not define a run event. No call needs to be stored in the measurement plan. See the CALYPSO 2021 PCM manual, “Run control with external PCM files” (p. 1-26) and “Reference: Names of external PCM files” (pp. 1-27–1-28).
-
-For the run-start file, use the current measurement plan directory to affect that plan. The general measurement plans directory (`<user directory>\workarea\inspections` by default) can affect every plan. CALYPSO also checks separate actual-values locations when configured. More than one copy can run if the file is placed in more than one of these locations.
-
-**Documented:** execution of the run-event file is conditional on its existence (p. 1-26). That an absent file is skipped, that automatic pickup gives PCM code no numeric return, and that any diagnostic from the script itself is separate from whether CALYPSO found the file, are unverified (not verified on an installed 2021 build).
-
-## Load a parameter file
-
-Call [`readPCMFile`](functions/readPCMFile.md). Its page says how it reads the lines of a file and how long the values last.
-
-**Documented:** Use `.para` for parameter files. Opening one in the plan's Parameter Input dialog is another way to supply plan parameters. See “Parameter files for measurement plans” (pp. 1-6–1-7) and “How to load measurement plan parameters saved beforehand” (p. 1-20) in the CALYPSO 2021 PCM manual.
-
-### Paths in explicit calls
-
-**Documented:** the manual refers to the plan directory for bare names and also mentions the “current directory” when the drive is missing (`runPCMFile`, pp. 1-75–1-76; `readPCMFile`, p. 1-74), so bare names resolve against the current measurement plan directory. Ordinary relative subpaths resolving the same way are unverified (not verified on an installed 2021 build). Use a full path to identify a file outside the plan directory.
-
-## Create, copy, and delete files from PCM
-
-How each of these behaves stands on its own page: [`addToFile`](functions/addToFile.md), [`copyFile`](functions/copyFile.md) and [`deleteFile`](functions/deleteFile.md).
-
-**Documented:** a bare file name accesses the current measurement plan directory. See the CALYPSO 2021 PCM manual, “PCM functions: File commands” (`addToFile`, `copyFile`, `deleteFile`, p. 1-71).
-
-### Directories
-
-[`getWD`](functions/getWD.md) gives the current directory, and [`getRESULTS`](functions/getRESULTS.md) the directory of the results.
-
-## Diagnostics and return values
-
-The following outcomes apply to explicit calls on ordinary plain-text files, and every outcome in the table is unverified (not verified on an installed 2021 build):
-
-| Situation | Diagnostic or effect | Return value if control returns to PCM |
+| Place | When it runs | Use it for |
 | --- | --- | --- |
-| `runPCMFile(...)` finishes processing the file | Statements can warn or be skipped. | `0` |
-| `readPCMFile(...)` finishes loading the file | Parameter definitions are imported. | `0` |
-| The call cannot find the file and cancels the operation | A missing-file warning can appear, depending on context. In CNC mode, cancellation requests a stop. | `9999` for either call |
-| The call reaches the file function but PCM functions are unavailable | The function warns, skips the operation, and requests a stop in CNC mode. | `9999` for `runPCMFile(...)`; `0` for `readPCMFile(...)` |
+| [Parameter window](#parameter-window) | Its values are set before the run | Values for the whole plan, such as a size that differs from part to part |
+| [Pre settings](#pre-settings-and-post-settings) | Before the plan, feature, characteristic, condition or loop they belong to | Questions to the operator, and values that something later in the run needs |
+| [Post settings](#pre-settings-and-post-settings) | After the plan, feature, characteristic, condition or loop they belong to | Reading a result and doing something with it |
+| [Formula box](#formula-box) | When CALYPSO needs the value of that field | One value, such as a nominal diameter |
+| [External file](#external-files) | When a script calls it, or at a fixed point if it has the right name | Code that you share between plans |
+| [PCM editor](#try-code-with-compute) | When you select it and choose **Compute** | Writing code and trying it |
 
-The manual's own account of the return values of `runPCMFile` stands on [its page](functions/runPCMFile.md).
+The Parameter window, pre settings, post settings and files need the PCM Technology option. Formulas, conditions and loops work without it.
+
+## Parameter window
+
+The Parameter window holds values for the whole measurement plan.
+
+```pcm
+foo = 25
+bar = "Ready"
+```
+
+**Documented:** (2021 manual, pp. 1-4–1-7, 1-18–1-20)
+
+- Open it with **Plan > Advanced > Parameter**. The manual calls this window Parameter Input.
+- A plan that uses `foo` can measure another size when you change this one line.
+- You can save the values to a file and open them in another plan. The file name must end in `.para`.
+
+**Not verified:** Whether these values are set before or after the pre settings of the plan run.
+
+## Pre settings and post settings
+
+Pre settings run before something, post settings run after it. The manual calls them input and output parameters.
+
+<!-- docscheck-expect: 3: advisory [external-parameter-read] -->
+
+```pcm
+// Post settings of a characteristic
+foo = getActual("Foo").diameter
+if foo > 25 then
+    display("Foo is larger than 25")
+endif
+```
+
+**Documented:** (2021 manual, pp. 1-20–1-23)
+
+A measurement plan, a macro, a feature, a characteristic, a condition and a loop can each have both. This is how you open them:
+
+| For | Do this |
+| --- | --- |
+| The whole plan | In the list of characteristics, make sure that nothing is selected. Right-click and choose **Parameter**. |
+| A feature or a characteristic | Select it in its list. Right-click and choose **Parameter**. |
+| A condition or a loop | Click **Settings** in the Condition window or the Loop window. |
+
+The upper box holds the pre settings, the lower box the post settings.
+
+### The order in a run
+
+**Documented:** (2021 manual, pp. 1-8–1-9, 1-22)
+
+1. The pre settings of the plan run.
+2. CALYPSO goes through the characteristics in the order of their list. For each one:
+   1. The condition and the loop come first, in the order in which they were entered. Their own pre settings run before the condition is checked or the loop starts.
+   2. The pre settings of the characteristic run.
+   3. If a feature has to be measured, its pre settings run before the measurement and its post settings after it.
+   4. When the characteristic has its result, its post settings run.
+   5. The post settings of the condition and the loop run after what they enclose.
+3. The post settings of the plan run when the run is complete.
+
+This order leads to three rules:
+
+- Read the result of a characteristic in its post settings. Its pre settings run before the characteristic is worked out.
+- Do not set a value for a condition in the pre settings of the same characteristic. They run after the condition is checked. Use the pre settings of the condition, or those of the plan.
+- Do not count on the post settings of a condition. They do not run if the condition skips the characteristic or stops the run.
+
+**Known from use:** If a feature has a pattern, its post settings run once for each position of the pattern. The guide [Change the order a pattern is measured in](/site/content/guides/pattern-order.md) uses this.
+
+**Not verified:**
+
+- The whole order. It comes from the manual, and no recorded run shows it.
+- If a characteristic uses a feature that is already measured, the pre settings and post settings of that feature do not run again.
+
+### Code can run while you edit
+
+**Documented:** After you enter PCM functions, CALYPSO calls them, so a dialog can open before you start any run. To prevent that, choose **Plan > Advanced > PCM-Test settings** and tick **Open PCM dialogs in CNC mode only** (2021 manual, pp. 1-37–1-38).
+
+## Formula box
+
+A formula box belongs to one field of the plan. Its formula works out the value of that field.
+
+**Documented:** (2021 manual, pp. 1-2, 1-24, 1-46, 1-48)
+
+- Right-click the field and choose **Formula**.
+- Write what gives the value, such as `foo+2`. If `foo` is 25, the field gets 27.
+- An assignment, such as `bar = foo+2`, belongs in one of the other places.
+- A condition takes a formula too, such as `foo==1`.
+- A yellow field holds a parameter or a formula.
+- The formula for the space axis of a feature is worked out during the run.
+
+**Not verified:** At which moment CALYPSO works out the formulas of other fields.
+
+## Try code with Compute
+
+**Compute** runs the lines you select, without a run of the plan.
+
+**Documented:** (2021 manual, pp. 1-25, 1-29–1-31)
+
+- **Do not try a movement command this way unless the path is clear.** The machine carries it out.
+- In the pre settings or post settings, select the code, right-click and choose **Compute**.
+- The code uses the values that the parameters have at that moment. CALYPSO tells you if one is not defined.
+- Open the PCM editor with **Plan > Advanced > PCM Editor**. Code in it does not belong to a feature or a characteristic. When it works, copy it into the pre settings or post settings where it should run.
+
+**Observed in CALYPSO:** **Compute** works in the PCM editor too. With only `7/2` selected, it displayed `3.500000` ([record](/docs/evidence/where-code-goes.md#compute-shows-the-value-of-an-expression)).
+
+**Not verified:** If the selection has more than one line or an `=` in it, CALYPSO runs it as a script and shows no value. This includes a comparison such as `foo == 2`. Use [`display`](/docs/reference/functions/display.md) to see a value from a script.
+
+## External files
+
+Several plans can use the same file. You can change the file without changing the plans.
+
+| You want to | Do this |
+| --- | --- |
+| Run a file at a point you choose | Call [`runPCMFile`](/docs/reference/functions/runPCMFile.md) there |
+| Run a file at a fixed point without a call | Give it [one of the names below](#files-that-run-by-themselves) |
+| Load values from a file | Call [`readPCMFile`](/docs/reference/functions/readPCMFile.md), or open the file in the [Parameter window](#parameter-window) |
+
+**Documented:** Values from `readPCMFile` replace parameters of the same name for this run only. The next CNC run starts with the original values (2021 manual, p. 1-74).
+
+### Files that run by themselves
+
+CALYPSO looks for files with certain names and runs them. The plan holds no call.
+
+**Documented:** (2021 manual, pp. 1-26–1-28)
+
+| File name | When it runs |
+| --- | --- |
+| `inspection_post_load_pcm.txt` | After the plan is loaded |
+| `inspection_pre_start_dialog_pcm.txt` | Before the start dialog |
+| `inspection_start_pcm.txt` | At the beginning of the run |
+| `plugin_preFeature_pcm.txt` | Before the pre settings of each feature |
+| `plugin_postFeature_pcm.txt` | Before the post settings of each feature |
+| `plugin_preCharacteristic_pcm.txt` | Before the pre settings of each characteristic |
+| `plugin_postCharacteristic_pcm.txt` | Before the post settings of each characteristic |
+| `measurement_end_pcm.txt` | After the measurement, before the characteristics are worked out |
+| `calculation_end_pcm.txt` | After the characteristics are worked out, before the reports. Not in a run with a selection of features |
+| `inspection_end_pcm.txt` | After the run and its reports |
+| `report_end_pcm.txt` | After all reports and files are finished, also those that another program makes, if CALYPSO started them. Not in a run with a selection of features |
+| `inspection_pre_save_pcm.txt` | Before the plan is saved |
+
+The name decides when the file runs. A name of your own, such as `foo_pcm.txt`, is not on the list, so nothing starts it.
+
+The folder decides for which plans it runs:
+
+| Folder | Runs for |
+| --- | --- |
+| `<user directory>\workarea\inspections` | Every plan |
+| The folder in it with the name of a plan | That plan |
+
+- The folders for actual values work the same way.
+- If both folders have a file of the same name, both files run, first the one for every plan.
+
+To limit a file in the folder for every plan, let it ask for the name of the plan:
+
+```pcm
+// In inspection_start_pcm.txt
+if getRecordHead("planid") == "foo" then
+    display("This is the plan foo")
+endif
+```
+
+The manual's own example has a single `=` and no `then`. Write `==` and `then`, as its pages on comparisons and on `if` do (pp. 1-61, 1-126).
+
+**Not verified:** Whether CALYPSO tells you that a file is missing or has a wrong name. Put a `display` in the file to see that it runs.
+
+### A file name without a path
+
+Give the full path whenever you can. This example makes one for a file in the results folder:
+
+```pcm
+foo = getRESULTS() + "\foo.txt"
+display(foo)
+```
+
+**Observed in CALYPSO:** A path made this way with [`getRESULTS`](/docs/reference/functions/getRESULTS.md) worked in `addToFile` ([record](/docs/evidence/where-code-goes.md#a-path-made-with-getresults)).
+
+**Documented:** This holds for `runPCMFile`, `readPCMFile`, `addToFile`, `copyFile`, `deleteFile` and `renameFile` (2021 manual, pp. 1-71, 1-74–1-76).
+
+- A file name alone, such as `"foo.txt"`, means the folder of the current measurement plan.
+- A path without a drive starts from the "current directory". The manual does not say which folder that is.
+
+**Not verified:** Whether a path such as `"bar\foo.txt"` starts from the folder of the plan.
+
+## Stop a script or a run
+
+**Known from use:** **Ctrl+Y** stops any running script. Use it when a loop does not end.
+
+**Documented:** Two functions end a CNC run from a script (2021 manual, p. 1-25).
+
+- [`endInspection`](/docs/reference/functions/endInspection.md) finishes the current feature or characteristic, creates the reports and ends the run.
+- [`cncBreak`](/docs/reference/functions/cncBreak.md) stops the machine. You get no printouts.
+
+## Find the code in a plan
+
+**Documented:** (2021 manual, pp. 1-32, 1-34–1-35)
+
+- To mark the features that hold code, turn on **Show features with formulas and parameters** in the **View** menu. An `f` marks a formula, a `p` marks pre settings or post settings, and `fp` marks both.
+- To list everything with pre settings or post settings, choose **Plan > Advanced > Search > Features with parameters**.
+- To find a word in the code, choose **Plan > Advanced > Search > PCM Text**.
