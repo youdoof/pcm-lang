@@ -317,7 +317,7 @@ display(bar)  // 6
 
 - CALYPSO warned that the index is not defined, and then showed an unhandled-exception error. The lines after the loop did not run. In a second run, the message came back until the run was canceled ([record](/docs/evidence/lint.md#a-bare-next)).
 - `nextstep=0` closed a `for` loop, and all passes ran. The index was lost: reading it after the loop gave a warning that it is not defined, and the value `9999` ([record](/docs/evidence/lint.md#text-stuck-to-next)).
-- Outside any loop, `nextstep=0` gave no warning, and the run went on ([record](/docs/evidence/lint.md#a-name-that-starts-with-next-outside-a-loop)).
+- Outside any loop, the run went on after `nextstep=0`, and no warning named that line ([record](/docs/evidence/lint.md#a-name-that-starts-with-next-outside-a-loop)).
 
 **Not verified:** What CALYPSO does with more text after a space, as in `next foo bar`.
 
@@ -485,7 +485,7 @@ next foo
 **Observed in CALYPSO:** CALYPSO cuts the first two lines below in the middle of a name too ([record](/docs/evidence/lint.md#for-line-cut-inside-a-name)). It reads the third one as you would expect, although it has no spaces ([record](/docs/evidence/lint.md#for-line-without-spaces)).
 
 - With `for foo = 1 to maxSteps`, it warns that `max` and `s` are not defined. The loop runs once instead of three times.
-- With `for total = 1 to 3`, it warns `Parameter: tal is not defined.` and `Error in 'for' loop: incorrect start value  .` The loop never runs.
+- With `for total = 1 to 3`, it warns `Parameter: tal is not defined.` The loop never runs. The same script also gave `Error in 'for' loop: incorrect start value  .` This message names no loop, but no other loop in the script failed to run.
 - `for i=1to5step2` runs three times, the same as with spaces.
 
 These lines draw the `pcm-lint` warning too:
@@ -611,9 +611,9 @@ until foo == 3
 
 #### What CALYPSO does
 
-**Observed in CALYPSO:** It does not always warn you.
+**Observed in CALYPSO:** Two of these lines have been run.
 
-- `if > 0 then` gave no warning, and the lines after `else` ran ([record](/docs/evidence/lint.md#if-with-nothing-before-the-operator)).
+- With `if > 0 then`, the lines after `else` ran, and no warning named the line ([record](/docs/evidence/lint.md#if-with-nothing-before-the-operator)).
 - `until = 3` gave the warning `Error in repeat loop: PCM condition = 3 does not supply a boolean value.` The loop ended after one pass ([record](/docs/evidence/lint.md#until-with-nothing-before-the-equals-sign)).
 
 **Not verified:** What CALYPSO does with the other lines above.
@@ -756,7 +756,7 @@ endif
 foo = 0
 ```
 
-**Observed in CALYPSO:** The text after `else` did not run. In an `if` with a false condition, the line `else v039 = 0` left `v039` at 7, and no warning appeared ([record](/docs/evidence/lint.md#text-after-else)).
+**Observed in CALYPSO:** The text after `else` did not run. In an `if` with a false condition, the line `else v039 = 0` left `v039` at 7, and no warning named the line ([record](/docs/evidence/lint.md#text-after-else)).
 
 - If the `until` is on the `repeat` line, and no later line has one, the loop is never closed, and you also get [missing block terminator](/docs/lint.md#missing-block-terminator-error).
 - `pcm-lint` doesn't look for other mistakes in the text after the word. Run it again after you move the text.
@@ -1016,7 +1016,7 @@ endSelect
 
 Check name: `quoted-comma-in-case`
 
-A *String* after `case` has a comma in it. CALYPSO takes that comma as the end of one value and the start of the next, even inside quotes. Put the *String* in a parameter above `selectCase`, and write the parameter after `case`.
+A *String* after `case` has a comma in it. A comma also separates the values after `case` (2021 manual, p. 1-128), and CALYPSO may cut your *String* there, even inside quotes. Put the *String* in a parameter above `selectCase`, and write the parameter after `case`.
 
 ```pcm
 // Wrong: a comma inside the quotes
@@ -1041,12 +1041,12 @@ selectCase foo
 endSelect
 ```
 
-**Observed in CALYPSO:** With `selectCase "a,b"`, the lines below `case "a,b"` did not run. CALYPSO warned twice that a quote is missing, once with `Second exclamation mark missed at:  a`, and then `Parameter: b" is not defined.` The same block with `"ab"` ran its lines ([record](/docs/evidence/lint.md#a-comma-in-a-quoted-case-value)).
+**Observed in CALYPSO:** With `selectCase "a,b"`, the lines below `case "a,b"` did not run. CALYPSO warned about both sides of the comma: `Second exclamation mark missed at:  a` and `Parameter: b" is not defined.` The same block with `"ab"` ran its lines ([record](/docs/evidence/lint.md#a-comma-in-a-quoted-case-value)).
 
 - A comma between two *Strings*, as in `case "a", "b"`, is fine.
 - A *String* with a comma inside a function call in the `case` line draws the warning too, as in `case len("a,b")`.
 - The message names only the first such *String* in a line.
-- **Not verified:** Whether CALYPSO matches the *String* once it is in a parameter, as in the script above.
+- **Not verified:** Whether CALYPSO matches the *String* once it is in a parameter, as in the script above. In the run, the *String* also stood after `selectCase`, and the warnings don't say which of the two lines was cut.
 
 ### Stray or wrong-kind closer (error)
 
@@ -1166,7 +1166,7 @@ endif
 
 Check name: `miscased-if-word`
 
-`then`, `else` or `endif` has a capital letter in it. `pcm-lint` reads these words only in lowercase, so the line doesn't do what you meant. Write it in lowercase.
+`then`, `else` or `endif` has a capital letter in it. `pcm-lint` reads these words only in lowercase, and in CALYPSO the line may not do what you meant. Write the word in lowercase.
 
 ```pcm
 // Wrong
@@ -1199,12 +1199,13 @@ The error about line 3 comes from [missing block terminator](/docs/lint.md#missi
 
 **Observed in CALYPSO:** The manual says that PCM is case-sensitive (2021 manual, p. 1-60). What happened depends on the word.
 
-- `ELSE` started no branch. In an `if` with a true condition, the lines below `ELSE` ran too, after the warning `Parameter: ELSE is not defined.` ([record](/docs/evidence/lint.md#else-in-capitals)).
-- `if 1 == 1 Then` ran its lines, after a warning that a parameter with no name is not defined ([record](/docs/evidence/lint.md#then-with-a-capital)).
+- `ELSE` started no branch. In an `if` with a true condition, the lines below `ELSE` ran too, and CALYPSO warned `Parameter: ELSE is not defined.` ([record](/docs/evidence/lint.md#else-in-capitals)).
+- `if 1 == 1 Then` ran its lines ([record](/docs/evidence/lint.md#then-with-a-capital)).
 - An `IF` block closed by `ENDIF` stopped the run ([record](/docs/evidence/lint.md#an-if-block-in-capitals)).
 
 **Not verified:**
 
+- `Then` may give a warning. The script with `if 1 == 1 Then` gave one about a parameter with no name, but nothing in it says which line caused it.
 - `Then` may give another result when the condition is false.
 - `EndIf` may not close an `if` in lowercase.
 
@@ -1298,7 +1299,7 @@ goto 020      the label is 20
 
 Check name: `assignment-shaped-label`
 
-The line looks as if it gives a parameter a value, but it is a label for `goto`. It stores nothing. There are two ways to write one by accident:
+The line looks as if it gives a parameter a value, but `pcm-lint` reads it as a label for `goto`, which stores nothing. There are two ways to write one by accident:
 
 - The line is one word and ends with a colon. Remove the colon.
 - The line starts with a digit and has no blanks. Use a name that starts with a letter.
@@ -1321,7 +1322,7 @@ bar = foo * 10
 display(bar)  // 50
 ```
 
-**Observed in CALYPSO:** Neither kind of line stored or ran anything, and no warning appeared.
+**Observed in CALYPSO:** Neither kind of line did what it looks like, and no warning named it.
 
 - After `u2i=5:`, there was no parameter `u2i` ([record](/docs/evidence/lint.md#a-label-with-an-equals-sign-in-it)).
 - `5KM=addToFile(…)` wrote nothing. With a blank, `5 KM=addToFile(…)` did write to the file, but CALYPSO warned about the name ([record](/docs/evidence/lint.md#a-line-that-starts-with-a-digit)).
@@ -1336,7 +1337,7 @@ You get other findings for lines that are close to these:
 
 Check name: `goto-into-block`
 
-The label is inside a block, such as an `if` or a loop, and the `goto` can't get there. Move the label out of all blocks, or put the `goto` above it in the same block.
+The label is inside a block, such as an `if` or a loop, and `pcm-lint` expects that the `goto` can't get there. Move the label out of all blocks, or put the `goto` above it in the same block.
 
 ```pcm
 // Wrong: the label is inside the if
@@ -1484,7 +1485,7 @@ until (foo == 2) or (foo > 3)
 display(foo)  // 2
 ```
 
-If you only want to skip the rest of one pass, keep the `goto` and put the label inside the loop, right above `until`.
+If you only want to skip the rest of one pass, keep the `goto` and put the label inside the loop, right above `until`. Then `pcm-lint` gives no warning.
 
 **Documented:** The condition after `until` is tested after each pass, and the loop goes on until it is true (2021 manual, p. 1-127). The manual doesn't describe `goto`.
 
@@ -1495,7 +1496,7 @@ If you only want to skip the rest of one pass, keep the `goto` and put the label
 
 Check name: `goto-back-in-loop-body`
 
-Inside a `for` or `repeat` loop, this `goto` names a label further up in the same loop. It doesn't repeat the lines in this pass: the rest of the pass is skipped, and the script goes on from the label in the next pass. To repeat lines within one pass, put a `repeat` loop around them.
+Inside a `for` or `repeat` loop, this `goto` names a label further up in the same loop. It doesn't repeat the lines in this pass. `pcm-lint` expects CALYPSO to skip the rest of the pass and go on from the label in the next one. To repeat lines within one pass, put a `repeat` loop around them.
 
 ```pcm
 // Wrong: meant to run foo = foo + 1 again in the first pass
@@ -1525,7 +1526,7 @@ next bar
 display(foo)  // 4
 ```
 
-The second half of the message is about the last pass, when no next pass is left. The jump then leaves the loop and looks for the label elsewhere. If a label with the same name stands outside every block, that part of the message is missing.
+The second half of the message is about the last pass, when no next pass is left and the jump leaves the loop. If a label with the same name stands outside every block, that part of the message is missing.
 
 **Observed in CALYPSO:** Two `for` loops, each with a label at the top and one jump back to it.
 
@@ -1535,6 +1536,7 @@ The second half of the message is about the last pass, when no next pass is left
 **Not verified:**
 
 - If there is no such label outside the loop, the script may never end. To get out, [stop the script](/docs/reference/where-code-goes.md#stop-a-script-or-a-run) with **Ctrl+Y**.
+- CALYPSO may not skip the lines between the `goto` and the end of the loop. In both runs, no line stood there.
 - A `repeat` loop may do the same as the two `for` loops.
 
 If the loop has a label with that name below the `goto` too, the jump lands there and you get no warning.
@@ -1543,7 +1545,7 @@ If the loop has a label with that name below the `goto` too, the jump lands ther
 
 Check name: `unclosed-function`
 
-A function of your own starts with `defineFunctionStart` and ends with `defineFunctionEnd` (2021 manual, pp. 1-85–1-87). The end is missing. Add `defineFunctionEnd` with the return value, on its own line after the last line of the function.
+A function of your own starts with `defineFunctionStart` and ends with `defineFunctionEnd` (2021 manual, pp. 1-85–1-87). The end is missing. Add `defineFunctionEnd` on its own line after the last line of the function. Between its parentheses goes the return value: the name of a parameter, in quotes as in the manual's example.
 
 ```pcm
 // Wrong: no defineFunctionEnd
@@ -1561,14 +1563,15 @@ job:2: error: Missing defineFunctionEnd for this function definition; close it w
 // Right
 defineFunctionStart("double")
 foo = bar * 2
-defineFunctionEnd(foo)
+defineFunctionEnd("foo")
 bar = 4
 display(executeFunctionNamed("double"))  // 8
 ```
 
-**Observed in CALYPSO:** The lines after `defineFunctionStart` did not run, and no warning appeared. CALYPSO took them as part of the function ([record](/docs/evidence/lint.md#a-function-with-no-end)).
+**Observed in CALYPSO:** The lines after `defineFunctionStart` did not run, and no warning appeared ([record](/docs/evidence/lint.md#a-function-with-no-end)).
 
-- This went on in the next script in the same measurement plan. The lines above its `defineFunctionEnd` did not run either. That `defineFunctionEnd` closed the function, and the line after it ran.
+- This went on in the next script in the same measurement plan. The lines above its `defineFunctionEnd` did not run either. The line after that one ran.
+- With the name in `defineFunctionEnd` written without quotes, two functions returned the right value, but CALYPSO warned that their parameters are not defined ([record](/docs/evidence/fmt.md#an-indented-function-body)).
 - A `defineFunctionEnd` without parentheses, with other capitals or behind `//` doesn't count for `pcm-lint`.
 - If the end is there but inside an `if` or a loop, you get [the next error](/docs/lint.md#function-end-inside-a-block-error) instead.
 - If a second function starts before the first one ends, `pcm-lint` takes the next `defineFunctionEnd` as the end of the first. You get no error for the second.
@@ -1585,7 +1588,7 @@ defineFunctionStart("half")
 foo = 0
 if bar > 0 then
     foo = bar / 2
-    defineFunctionEnd(foo)
+    defineFunctionEnd("foo")
 endif
 ```
 
@@ -1600,7 +1603,7 @@ foo = 0
 if bar > 0 then
     foo = bar / 2
 endif
-defineFunctionEnd(foo)
+defineFunctionEnd("foo")
 bar = 4
 display(executeFunctionNamed("half"))  // 2
 ```
@@ -2304,7 +2307,7 @@ total = count + 3)
 job:1: warning: A closing parenthesis or bracket on this line closes nothing. Remove it or add the opening it matches. [surplus-closer]
 ```
 
-**Linter-only:** the shape is judged against the [grouping model](reference/core-syntax.md#expressions-and-function-calls) the linter states and checks against; the manual describes no surplus-closer rule, so the defect claim cannot be stated against the manual and the check ships as a warning.
+**Linter-only:** the shape is judged against the [grouping model](reference/core-syntax.md#which-operator-goes-first) the linter states and checks against; the manual describes no surplus-closer rule, so the defect claim cannot be stated against the manual and the check ships as a warning.
 
 Behind `--extra-warnings` because a surplus closer can be a typo's visible half — the missing opening may be on another line the linter cannot see — so the shape can fire on scripts whose defect is elsewhere.
 
@@ -2323,7 +2326,7 @@ endif
 job:1: warning: The comparison and the unparenthesized + or - on this line share one group, so the grouping is ambiguous. Add parentheses around the operands. [arithmetic-in-comparison]
 ```
 
-**Documented:** the manual multiplies and divides before adding and subtracting ("PCM syntax", p. 1-60, and "Arithmetic and comparative operators in PCM", p. 1-61), so `count + 1 > 3` compares the sum, and the warning is about reading the line. A run showed both orders (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): `0 + 1 > 0` stored true, and `1 > 0 + 1` stored `9999` after an internal error dialog, because PCM works from left to right within the group and added 1 to a truth value. The [expressions page](reference/core-syntax.md#expressions-and-function-calls) advises grouping the arithmetic on each side, as in `(2+1)<(3+1)`.
+**Documented:** the manual multiplies and divides before adding and subtracting ("PCM syntax", p. 1-60, and "Arithmetic and comparative operators in PCM", p. 1-61), so `count + 1 > 3` compares the sum, and the warning is about reading the line. A run showed both orders (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): `0 + 1 > 0` stored true, and `1 > 0 + 1` stored `9999` after an internal error dialog, because PCM works from left to right within the group and added 1 to a truth value. The [Core syntax page](reference/core-syntax.md#which-operator-goes-first) advises grouping the arithmetic on each side, as in `(2+1)<(3+1)`.
 
 Arithmetic on the comparison's right is the other order, `3 < count + 1`, which groups as `(3 < count) + 1`. That line draws the [truth-grouping error](#comparison-with-a-truth-value-on-its-left-error) instead, and not this warning.
 
@@ -2606,7 +2609,7 @@ job:2: error: sqared is a DMIS preprocessor name, not a PCM function name. Write
 job:3: error: and is a logical operator, not a PCM function name. Write it between two operands, as in a and b. [unknown-function]
 ```
 
-**Documented:** a call uses each function's documented spelling and signature ("PCM syntax," p. 1-60), so a name outside the documented catalog is not a function. A function the script defines between `defineFunctionStart` and `defineFunctionEnd` is called with `executeFunctionNamed` and its name ("PCM functions: Measurement-specific and measurement plan-specific functions," pp. 1-85–1-87). `and` and `or` are logical operators ("Logical operators," pp. 1-62–1-63). Assigned to a name, a call to an unknown name leaves that name undefined, not holding empty text: after an assignment of `nosuch(1)`, a read of the target warned that the parameter is not defined and returned `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The call itself warned `Function: nosuch not defined`, after its arguments had been evaluated, and a statement-level `nosuch(1)` drew the same warning. The manual's spelling behaved the same way: `calculatePointOnHelx(1,2,3,4,5)` warned `Function: calculatePointOnHelx not defined`. `and(true,false)` drew no function warning at all: the run read its parenthesized text as a parameter named `true,false`, warned that it is not defined, and then raised an internal error (same run). See [Call and expression mistakes](reference/core-syntax.md#call-and-expression-mistakes).
+**Documented:** a call uses each function's documented spelling and signature ("PCM syntax," p. 1-60), so a name outside the documented catalog is not a function. A function the script defines between `defineFunctionStart` and `defineFunctionEnd` is called with `executeFunctionNamed` and its name ("PCM functions: Measurement-specific and measurement plan-specific functions," pp. 1-85–1-87). `and` and `or` are logical operators ("Logical operators," pp. 1-62–1-63). Assigned to a name, a call to an unknown name leaves that name undefined, not holding empty text: after an assignment of `nosuch(1)`, a read of the target warned that the parameter is not defined and returned `9999` (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17). The call itself warned `Function: nosuch not defined`, after its arguments had been evaluated, and a statement-level `nosuch(1)` drew the same warning. The manual's spelling behaved the same way: `calculatePointOnHelx(1,2,3,4,5)` warned `Function: calculatePointOnHelx not defined`. `and(true,false)` drew no function warning at all: the run read its parenthesized text as a parameter named `true,false`, warned that it is not defined, and then raised an internal error (same run). See [Call and expression mistakes](reference/core-syntax.md#mistakes-in-a-call).
 
 The catalog is the [built-in functions](reference/functions/) with the [other names](reference/other-names.md) that CALYPSO recognizes: the linter's table is generated from them. Where the catalog records a name as easily taken for a function, the message says why and names the fix: the manual's spelling `calculatePointOnHelx` names `calculatePointOnHelix`; the DMIS preprocessor names `error`, `P1`, `setProbe`, and `sqared` (with `squared` for the last); `defineCFAttribute`, which is listed outside the function tables; and `and` or `or` in any case. A name the script defines with a quoted literal, as in `defineFunctionStart("SUM")`, draws its own message wherever the direct call stands in the script:
 

@@ -1,4 +1,45 @@
-{{- /* The menu, from data/menu.toml. Its context is the page it stands on. */ -}}
+{{- /*
+  The side list: the search box, then the entries of data/menu.toml, with the groups
+  of functions below Functions. Its context is the page it stands on. On a narrow
+  window it is a popover, which the button in the header opens and "Close" closes,
+  both without JavaScript. frame.css shows it beside the text on a wide one.
+*/ -}}
+{{- $page := . -}}
+{{- $place := partial "place.html" . -}}
 <nav class="menu" id="site-menu" aria-label="Site" popover>
-{{ partial "menu-entries.html" (dict "entries" hugo.Data.menu.entries "current" .) }}
+<div class="menu-top">
+{{ partial "search.html" . }}
+<button type="button" class="close-menu" popovertarget="site-menu" popovertargetaction="hide">Close</button>
+</div>
+{{- /* tabindex: Tab goes to the first link, not to the scrolling list. */}}
+<div class="menu-list" tabindex="-1">
+<ul>
+{{- range $entry := hugo.Data.menu.entries }}
+{{- $entries := .entries | default slice }}
+{{- if .list }}
+{{- range (site.GetPage .page).RegularPages }}{{ $entries = $entries | append (dict "name" (partial "title.html" .) "page" .Path) }}{{ end }}
+{{- end }}
+{{- if $entries }}
+<li><details{{ if eq $entry $place.section }} open{{ end }}><summary>{{ .name }}</summary>
+<ul>
+<li>{{ partial "menu-link.html" (dict "page" .page "overview" .name "current" $page) }}</li>
+{{- range $entries }}
+<li>{{ partial "menu-link.html" (dict "page" .page "name" .name "current" $page) }}</li>
+{{- end }}
+</ul></details></li>
+{{- else }}
+<li>{{ partial "menu-link.html" (dict "page" .page "name" .name "current" $page) }}
+{{- if .groups }}
+<ul>
+{{- /* Most pages show a group as every other page does: only a page of the group marks itself and opens it. */}}
+{{- range $group := where hugo.Data.functions.groups "page" "ne" "" }}
+{{- $current := cond (eq $group $place.group) $page false }}
+{{ partialCached "menu-group.html" (dict "group" $group "current" $current) $group.name (cond (eq $current false) "" $page.Path) }}
+{{- end }}
+</ul>
+{{- end }}</li>
+{{- end }}
+{{- end }}
+</ul>
+</div>
 </nav>

@@ -1,0 +1,4 @@
+{{- /* Returns the functions of data/functions.json by their names. Cached: use partialCached. */ -}}
+{{- $functions := dict -}}
+{{- range hugo.Data.functions.functions }}{{ $functions = merge $functions (dict .name .) }}{{ end -}}
+{{- return $functions -}}

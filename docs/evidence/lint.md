@@ -152,12 +152,12 @@ The records are moving here from the guide. Until the record of a check is here,
 
 ## A name that starts with `next`, outside a loop
 
-- **Claim:** `nextstep=0` outside any block gives no warning, and the script goes on.
+- **Claim:** After `nextstep=0` outside any block, the script goes on, and no warning names the line.
 - **Script:** `nextstep=0`, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021; build number not recorded
 - **Date:** 2026-12-08
-- **Result:** No warning. The next line ran.
+- **Result:** The next line ran. No message of the script names `nextstep`. Two of its messages name no line at all.
 - **Run by:** the maintainer
 
 ## A start above the end, without a step
@@ -288,7 +288,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** The first loop warned `Parameter: tal is not defined.` and `Error in 'for' loop: incorrect start value  .` (with a gap before the period, as shown), and `v075` was still `0`. The second warned `Parameter: max is not defined.` and `Parameter: s is not defined.`, and `v076` was `1`.
+- **Result:** `v075` was still `0`, with the warning `Parameter: tal is not defined.` `v076` was `1`, with the warnings `Parameter: max is not defined.` and `Parameter: s is not defined.` The script also gave the warning `Error in 'for' loop: incorrect start value  .` (with a gap before the period, as shown). It names no loop. The script had other `for` loops, and only the one with `total` ran no pass.
 - **Run by:** the maintainer
 
 ## `for` line without spaces
@@ -318,7 +318,7 @@ The records are moving here from the guide. Until the record of a check is here,
 
 ## `if` with nothing before the operator
 
-- **Claim:** `if > 0 then` gives no warning, and the lines after `else` run.
+- **Claim:** With `if > 0 then`, the lines after `else` run, and no warning names the line.
 - **Script:** excerpt from a longer test script
 
   ```text
@@ -333,7 +333,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `v055` was `2`, with no message.
+- **Result:** `v055` was `2`. No message names this line. One internal error in the same script names no line, so what caused it is not known.
 - **Run by:** the maintainer
 
 ## `until` with nothing before the equals sign
@@ -370,7 +370,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `v039` was still `7`, with no message.
+- **Result:** `v039` was still `7`. No message names this line. Another warning in the same script, `Parameter:  is not defined.` with a gap where the name belongs, names no line.
 - **Run by:** the maintainer
 
 ## A `case` after `caseElse`
@@ -392,7 +392,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** the warning `Parameter: case 2 is not defined.` `v046` was `1` and `v047` was `2`.
+- **Result:** the warning `Parameter: case 2 is not defined.` `v046` was `1` and `v047` was `2`. The same script also gave the warning `The selectCase condition cannot be calculated without the expression 'case ...'`, which does not say which `selectCase` it means.
 - **Run by:** the maintainer
 
 ## A `case` comparison with no `is`
@@ -417,7 +417,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `v042` was still `0`, with the warning `'case  >= 5' has been used incorrectly.` (with a gap after `case`, as shown). `v043` was `1`. The same script also gave the warning `The selectCase condition cannot be calculated without the expression 'case ...'`. Which of its `selectCase` blocks caused that one is not recorded.
+- **Result:** `v042` was still `0`, with the warning `'case  >= 5' has been used incorrectly.` (with a gap after `case`, as shown). `v043` was `1`. The same script also gave the warning `The selectCase condition cannot be calculated without the expression 'case ...'`. That one does not say which `selectCase` it means.
 - **Run by:** the maintainer
 
 ## An equals sign in a quoted `case` value
@@ -441,7 +441,7 @@ The records are moving here from the guide. Until the record of a check is here,
 
 ## A comma in a quoted `case` value
 
-- **Claim:** CALYPSO splits the values after `case` at a comma inside quotes, so `case "a,b"` does not match the String `"a,b"`.
+- **Claim:** `case "a,b"` does not match the String `"a,b"`, and CALYPSO warns about the parts on both sides of the comma.
 - **Script:** excerpt from a longer test script
 
   ```text
@@ -461,7 +461,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `v044` was still `0`, with three warnings: `Second exclamation mark missed at:  a`, `Second exclamation mark missed at:  [End of Line]` and `Parameter: b" is not defined.` `v045` was `1`.
+- **Result:** `v044` was still `0`, with the warnings `Second exclamation mark missed at:  a` and `Parameter: b" is not defined.` They do not say whether the `selectCase` line or the `case` line was cut. The script also gave `Second exclamation mark missed at:  [End of Line]`, which names no line. `v045` was `1`.
 - **Run by:** the maintainer
 
 ## Block words as parameter names
@@ -508,7 +508,7 @@ The records are moving here from the guide. Until the record of a check is here,
 
 ## `Then` with a capital
 
-- **Claim:** With a true condition, `if 1 == 1 Then` runs its lines, after a warning.
+- **Claim:** With a true condition, `if 1 == 1 Then` runs its lines.
 - **Script:** excerpt from a longer test script
 
   ```text
@@ -521,7 +521,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `v041` was `1`. The warning said that a parameter is not defined, with only blanks where its name belongs. It came after the warning about the block above this one and before the warning about the block below it.
+- **Result:** `v041` was `1`. No message names this line. Another warning in the same script, `Parameter:  is not defined.` with a gap where the name belongs, names no line. What caused it is not known.
 - **Run by:** the maintainer
 
 ## A label with an equals sign in it
@@ -536,12 +536,12 @@ The records are moving here from the guide. Until the record of a check is here,
 
 ## A line that starts with a digit
 
-- **Claim:** `5KM=…`, without a blank, runs nothing. With a blank, `5 KM=…` runs its value and gives a warning.
+- **Claim:** `5KM=…`, without a blank, does not run its value, and no warning names the line. With a blank, `5 KM=…` runs its value and gives a warning.
 - **Script:** `5KM=addToFile(…)`, then `5 KM=addToFile(…)`, as an excerpt from a longer test script. The arguments are left out here.
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** The first line wrote nothing to the file and gave no message. The second wrote its text, with the warning `Invalid parameter name! 5 KM  ->  0`.
+- **Result:** The first line wrote nothing to the file. No message names it, but several messages of the script name no line. The second line wrote its text, with the warning `Invalid parameter name! 5 KM  ->  0`.
 - **Run by:** the maintainer
 
 ## A `goto` inside an `if`
@@ -569,7 +569,7 @@ The records are moving here from the guide. Until the record of a check is here,
 ## A `goto` back to an earlier label
 
 - **Claim:** The lines from the label run again. The lines above the label do not.
-- **Script:** excerpt from a longer test script. A line above the label wrote to a file. A line between `v001 = v001 + 1` and the `if` wrote `v001` to it.
+- **Script:** excerpt from a longer test script. A line above the label wrote to a file. A line between `v001 = v001 + 1` and the `if` wrote `v001` to it. An earlier script had set `v001` to 0.
 
   ```text
   v084:
@@ -605,7 +605,7 @@ The records are moving here from the guide. Until the record of a check is here,
 
 ## A `goto` back inside a `for`
 
-- **Claim:** A jump back to a label at the top of the loop goes on in the next pass.
+- **Claim:** A jump back to a label at the top of the loop does not run the lines again in the same pass.
 - **Script:** excerpt from a longer test script
 
   ```text
@@ -623,7 +623,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `v094` was `3`, so the lines ran three times in all, not four.
+- **Result:** `v094` was `3`, so the lines ran three times in all, not four. No line stood between `endif` and `next`, so the run does not show whether the rest of a pass is skipped.
 - **Run by:** the maintainer
 
 ## A `goto` back on the last pass
@@ -672,7 +672,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, one script right after the other, on the same idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** The first two `addToFile` lines wrote nothing. The third wrote `v065`, which was still `0`. No message appeared.
+- **Result:** The first two `addToFile` lines wrote nothing. The third wrote `v065`, which was still `0`. No message appeared with the first script, and none is recorded for the second.
 - **Run by:** the maintainer
 
 ## A function end inside an `if`

@@ -16,7 +16,7 @@ test("the page has the title that the site plan gives it", () => {
 test("what the page says about CALYPSO leads to its evidence", () => {
   for (const address of [
     "reference/where-code-goes/#try-code-with-compute",
-    "reference/core-syntax/#common-literal-mistakes",
+    "reference/core-syntax/#mistakes-in-a-value",
     "reference/control-flow/#branch-with-if",
     "reference/functions/runpcmfile/",
     "reference/where-code-goes/#files-that-run-by-themselves",
