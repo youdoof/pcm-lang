@@ -36,9 +36,8 @@ func evidencePath(function string) string {
 // reference/other-names.md. It checks them alone and together, and against the
 // keywords and the evidence files. The error names the file and the line of the
 // first fault. The functions in warned need a warning, and no other has one: the
-// generator gives Warned. The files of the functions in unfinished need not be
-// complete yet: the list in tools/ratchet/pages-to-do.txt names them.
-func ReadFunctionSet(docs string, keywords Keywords, warned, unfinished []string) (FunctionSet, error) {
+// generator gives Warned.
+func ReadFunctionSet(docs string, keywords Keywords, warned []string) (FunctionSet, error) {
 	reference := filepath.Join(docs, "reference")
 	var set FunctionSet
 	var err error
@@ -62,14 +61,8 @@ func ReadFunctionSet(docs string, keywords Keywords, warned, unfinished []string
 		case !errors.Is(err, fs.ErrNotExist):
 			return FunctionSet{}, err
 		}
-		f := set.Files[i]
-		if err := set.checkFile(f, keywords, warned); err != nil {
+		if err := set.checkFile(set.Files[i], keywords, warned); err != nil {
 			return FunctionSet{}, err
-		}
-		if !slices.Contains(unfinished, f.Name.Text) {
-			if err := f.checkComplete(warned); err != nil {
-				return FunctionSet{}, err
-			}
 		}
 	}
 	if err := set.checkOthers(keywords); err != nil {
@@ -114,7 +107,7 @@ func (s FunctionSet) checkWarned(warned []string) error {
 	return nil
 }
 
-// checkFile checks a function file against the other pages.
+// checkFile checks a function file against the other pages and its evidence file.
 func (s FunctionSet) checkFile(f FunctionFile, keywords Keywords, warned []string) error {
 	name := f.Name.Text
 	group := s.Groups.find(f.Group.Text)
@@ -126,17 +119,19 @@ func (s FunctionSet) checkFile(f FunctionFile, keywords Keywords, warned []strin
 		return f.Errorf(f.Group.Line, "the manual documents %q, so its group is not %q", name, undocumentedSection)
 	case !undocumented && f.Manual.Missing():
 		return f.Errorf(f.Group.Line, "the manual does not document %q, so its group is %q", name, undocumentedSection)
-	case f.Task.Missing():
-		return f.Errorf(f.Name.Line, "the field task is missing")
 	case !group.hasTask(f.Task.Text):
 		return f.Errorf(f.Task.Line, "the group %q has no task %q in %s", f.Group.Text, f.Task.Text, filepath.Base(s.Groups.Path))
 	case keywords.holds(name):
 		return f.Errorf(f.Name.Line, "%q is also in keywords.md", name)
+	case slices.Contains(f.Labels, LabelObserved) && f.Evidence == "":
+		return f.Errorf(f.LabelsLine, "the label %s needs the evidence file docs/%s", LabelObserved, evidencePath(name))
 	case !slices.Contains(warned, name):
 		if !f.Warning.Missing() {
 			return f.Errorf(f.Warning.Line, "%q is not one of the functions with a warning", name)
 		}
 		return nil
+	case f.Warning.Missing():
+		return f.Errorf(f.Name.Line, "%q needs a warning", name)
 	}
 	if line := exampleCall(f); line != 0 {
 		return f.Errorf(line, "the example calls %s: write // in front, because the function needs a warning", name)
@@ -217,10 +212,7 @@ func (s FunctionSet) Functions() []Function {
 	return functions
 }
 
-// function returns the facts for the generated files. The status is the stronger
-// of the labels: a run, then use, then the manual, and the citation has the
-// section's title as long as the file has an old_citation. Until then the labels
-// cover the name alone, so the function has none for its card.
+// function returns the facts for the generated files.
 func (f FunctionFile) function() Function {
 	function := Function{
 		Group:       f.Group.Text,
@@ -229,12 +221,10 @@ func (f FunctionFile) function() Function {
 		Kind:        BuiltInFunction,
 		Description: f.Description.Text,
 		Repeats:     f.Repeats,
+		Labels:      f.Labels,
 		Manual:      f.Manual.Text,
 		Evidence:    f.Evidence,
-		Citation:    f.Manual.Text,
-		Status:      NeitherLabel,
 		Warning:     f.Warning.Text,
-		Notes:       f.OldNotes.Text,
 		OwnFile:     true,
 	}
 	for _, call := range f.Calls {
@@ -246,21 +236,8 @@ func (f FunctionFile) function() Function {
 	if f.Returns != nil {
 		function.Returns = &FunctionValue{Type: f.Returns.Type.Text, Text: f.Returns.Text.Text}
 	}
-	if f.OldCitation.Missing() {
-		function.Labels = f.Labels
-	} else {
-		function.Citation = f.OldCitation.Text
-	}
 	if f.Manual.Missing() {
 		function.Kind = UndocumentedFunction
-	}
-	switch {
-	case slices.Contains(f.Labels, LabelObserved):
-		function.Status = Observed
-	case slices.Contains(f.Labels, LabelKnownFromUse):
-		function.Status = KnownFromUse
-	case slices.Contains(f.Labels, LabelDocumented):
-		function.Status = Documented
 	}
 	return function
 }
@@ -271,8 +248,6 @@ func (o OtherName) function() Function {
 		Name:        o.Name.Text,
 		Kind:        o.Kind,
 		Description: o.Description,
-		Status:      o.Status,
-		Notes:       o.Notes,
 		Outside:     o.Outside,
 	}
 }

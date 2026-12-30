@@ -73,7 +73,7 @@ func TestParseKeywordsRejects(t *testing.T) {
 		{"a citation", "(p. 1-61)", "(p. 61)", "line 17: Manual citation: want"},
 		{"a status", "| Observed in CALYPSO | [Jump]", "| Observed | [Jump]", `line 11: unknown evidence status "Observed"`},
 		{"a Documented row with no citation", "| Observed in CALYPSO | [Jump]", "| Documented | [Jump]", "line 11: a Documented row needs a manual citation"},
-		{"a cited row with neither label", "| Documented | [Order]", "| Neither label | [Order]", `line 17: a row with a manual citation is not "Neither label"`},
+		{"the old label", "| Observed in CALYPSO | [Jump]", "| Neither label | [Jump]", `line 11: unknown evidence status "Neither label"`},
 		{"a cited row that is not tested", "| Documented | [Order]", "| Not tested | [Order]", `line 17: a row with a manual citation is not "Not tested"`},
 		{"a link", "[Jump](control-flow.md#jump)", "control-flow.md", "line 11: See: want one link"},
 		{"a lost section", "## Operators", "## Symbols", `line 15: section "Symbols" holds a table`},

@@ -33,8 +33,6 @@ returns:
 labels: [Documented, Known from use]
 manual: pp. 1-67–1-68
 warning: This makes a mess.
-old_notes: See [Bar](bar.md#baz) (p. 1-68).
-old_citation: “Foo” (pp. 1-67–1-68)
 ---
 
 ## Example
@@ -55,14 +53,12 @@ var fooWant = FunctionFile{
 		{Name: Field{"second", 13}, Type: Field{"Number or String", 14}, Text: Field{"The value to add.", 15}},
 		{Name: Field{"list", 16}, Type: Field{"unknown", 17}, Text: Field{"All values at once.", 18}},
 	},
-	Returns:     &Returns{Line: 19, Type: Field{"String", 20}, Text: Field{"`\"\"` or a path such as C:\\foo.", 21}},
-	Labels:      []Label{LabelDocumented, LabelKnownFromUse},
-	Manual:      Field{"pp. 1-67–1-68", 23},
-	Warning:     Field{"This makes a mess.", 24},
-	OldNotes:    Field{"See [Bar](bar.md#baz) (p. 1-68).", 25},
-	OldCitation: Field{"“Foo” (pp. 1-67–1-68)", 26},
-	Body:        "\n## Example\n\nText: with # anything, and a line of\n---\n",
-	BodyLine:    28,
+	Returns:  &Returns{Line: 19, Type: Field{"String", 20}, Text: Field{"`\"\"` or a path such as C:\\foo.", 21}},
+	Labels:   []Label{LabelDocumented, LabelKnownFromUse},
+	Manual:   Field{"pp. 1-67–1-68", 23},
+	Warning:  Field{"This makes a mess.", 24},
+	Body:     "\n## Example\n\nText: with # anything, and a line of\n---\n",
+	BodyLine: 26,
 
 	ArgumentsLine: 9,
 	LabelsLine:    22,
@@ -126,7 +122,7 @@ func TestParseFunctionFileRejectsShapes(t *testing.T) {
 		{"a comment", "group:", "# foo\ngroup:", `line 3: want "field: value", got "# foo"`},
 		{"no space behind the colon", "group: M", "group:M", `line 3: want "field: value", got "group:Made-up Functions"`},
 		{"an indented first field", "name: foo", " name: foo", `line 2: want "field: value", got " name: foo"`},
-		{"an unknown field", "group:", "grp:", `line 3: unknown field "grp"; want one of name, group, task, description, calls, arguments, repeats, returns, labels, manual, warning, old_notes, old_citation`},
+		{"an unknown field", "group:", "grp:", `line 3: unknown field "grp"; want one of name, group, task, description, calls, arguments, repeats, returns, labels, manual, warning`},
 		{"a repeated field", "task: Try", "group: Try", `line 4: the field group is there twice`},
 		{"an unknown field of an argument", "    type: unknown", "    kind: unknown", `line 17: unknown field "kind"; want one of name, type, text`},
 		{"a repeated field of an argument", "    type: unknown", "    name: unknown", "line 17: the field name is there twice"},
@@ -233,11 +229,11 @@ func TestParseFunctionFileRejectsRules(t *testing.T) {
 	)
 	checkRejections(t, []rejection{
 		{"another name than the file's", "name: foo", "name: bar", `line 2: the name "bar" is not the file's name, "foo"`},
-		{"no name", "name: foo\n", "", "line 26: the field name is missing"},
-		{"no group", "group: Made-up Functions\n", "", "line 26: the field group is missing"},
-		{"no description", "description: Joins two values.\n", "", "line 26: the field description is missing"},
-		{"no call forms", "calls:\n  - foo(first, [second], ...)\n" + secondForm, "", "line 24: the field calls is missing"},
-		{"no labels", labels + "\n", "", "line 26: the field labels is missing"},
+		{"no name", "name: foo\n", "", "line 24: the field name is missing"},
+		{"no group", "group: Made-up Functions\n", "", "line 24: the field group is missing"},
+		{"no description", "description: Joins two values.\n", "", "line 24: the field description is missing"},
+		{"no call forms", "calls:\n  - foo(first, [second], ...)\n" + secondForm, "", "line 22: the field calls is missing"},
+		{"no labels", labels + "\n", "", "line 24: the field labels is missing"},
 		{"a description without a full stop", "two values.", "two values", "line 5: description: want a full stop at the end"},
 		{"a warning that says so twice", "This makes a mess.", `"Warning: This makes a mess."`, "line 24: warning: leave out \"Warning:\", which the page adds"},
 
@@ -259,7 +255,7 @@ func TestParseFunctionFileRejectsRules(t *testing.T) {
 		{"an argument given twice", "name: second", "name: first", `line 13: the argument "first" is there twice`},
 		{"an argument left out", "  - name: list\n    type: unknown\n    text: All values at once.\n", "", `line 9: arguments lacks "list", which a call form names`},
 		{"arguments in another order", "first\n    type: String, Number or Boolean\n    text: \"The value to start with: any.\"\n  - name: second",
-			"second\n  - name: first", `line 10: the argument "second" stands where the call forms name "first"`},
+			"second\n    type: Number\n    text: Foo.\n  - name: first", `line 10: the argument "second" stands where the call forms name "first"`},
 		{"no arguments", fooFile[strings.Index(fooFile, "arguments:"):strings.Index(fooFile, "returns:")], "", `line 6: the field arguments is missing, but a call form names "first"`},
 
 		{"an unknown type", "type: unknown", "type: Text", `line 17: unknown type "Text"` + types},
@@ -282,10 +278,6 @@ func TestParseFunctionFileRejectsRules(t *testing.T) {
 		{"a manual page in another form", manual, "manual: page 67\n", `line 23: manual: want p. 1-N or pp. 1-N–1-M, got "page 67"`},
 		{"a manual page with its section", manual, "manual: “Foo” (p. 1-67)\n", `line 23: manual: want p. 1-N or pp. 1-N–1-M, got "“Foo” (p. 1-67)"`},
 
-		{"an old citation of another page", "old_citation: “Foo” (pp. 1-67–1-68)", "old_citation: “Foo” (p. 1-67)", `line 26: old_citation: want “Section” (pp. 1-67–1-68), with the pages of manual, got "“Foo” (p. 1-67)"`},
-		{"an old citation without a section", "old_citation: “Foo” (pp. 1-67–1-68)", "old_citation: pp. 1-67–1-68", `line 26: old_citation: want “Section” (pp. 1-67–1-68), with the pages of manual, got "pp. 1-67–1-68"`},
-		{"an old citation without manual", labels + "\n" + manual, "labels: [Known from use]\n", "line 25: old_citation goes only with the field manual"},
-
 		{"repeats on another function", labels, "repeats: 2\n" + labels, "line 22: repeats goes only with inquireParameterList"},
 	})
 }
@@ -293,12 +285,17 @@ func TestParseFunctionFileRejectsRules(t *testing.T) {
 const listFile = `---
 name: inquireParameterList
 group: Made-up Functions
+task: Try things out
 description: Asks for things.
 calls:
   - inquireParameterList(parameterName, comment, ...)
 arguments:
   - name: parameterName
+    type: String
+    text: The parameter.
   - name: comment
+    type: String
+    text: The question.
 repeats: 2
 labels: [Known from use]
 ---`
@@ -313,72 +310,39 @@ func TestParseFunctionFileRepeats(t *testing.T) {
 	}
 	for _, value := range []string{"3", "two", `"2"`, "", "2\n  2"} {
 		_, err := ParseFunctionFile("inquireParameterList.md", strings.Replace(listFile, "repeats: 2", "repeats: "+value, 1))
-		if want := "inquireParameterList.md: line 10: repeats: want 2, the number of arguments that repeat together"; err == nil || err.Error() != want {
+		if want := "inquireParameterList.md: line 15: repeats: want 2, the number of arguments that repeat together"; err == nil || err.Error() != want {
 			t.Errorf("repeats: %s: err = %v, want %s", value, err, want)
 		}
 	}
 }
 
-// What a file may leave out for now is missing, not wrong. Whether that is
-// allowed is for the checks across files to say.
+// What a file may leave out is missing, and has no line.
 func TestParseFunctionFileMissingFields(t *testing.T) {
 	got, err := ParseFunctionFile("inquireParameterList.md", listFile)
 	if err != nil {
 		t.Fatal(err)
 	}
-	argument := got.Arguments[1]
-	for name, field := range map[string]Field{
-		"task": got.Task, "manual": got.Manual, "warning": got.Warning, "old_notes": got.OldNotes, "old_citation": got.OldCitation,
-		"an argument's type": argument.Type, "an argument's text": argument.Text,
-	} {
+	for name, field := range map[string]Field{"manual": got.Manual, "warning": got.Warning} {
 		if !field.Missing() {
 			t.Errorf("%s = %+v, want it missing", name, field)
 		}
 	}
-	if argument.Name.Missing() || argument.Name.Line != 9 {
-		t.Errorf("Name = %+v, want it on line 9", argument.Name)
-	}
 	if got.Returns != nil {
 		t.Errorf("Returns = %+v, want none", got.Returns)
 	}
-	if got.Body != "" || got.BodyLine != 13 {
-		t.Errorf("Body = %q on line %d, want none on line 13", got.Body, got.BodyLine)
-	}
-	want := `inquireParameterList.md: line 9: the argument "comment" has no type`
-	if err := got.Errorf(argument.Name.Line, "the argument %q has no type", argument.Name.Text); err.Error() != want {
-		t.Errorf("Errorf = %v, want %s", err, want)
-	}
-
-	got, err = ParseFunctionFile("foo.md", strings.Replace(fooFile, "  type: String\n  text: \"`", "  text: \"`", 1))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !got.Returns.Type.Missing() || got.Returns.Line != 19 {
-		t.Errorf("Returns = %+v, want its type missing and line 19", got.Returns)
+	if got.Body != "" || got.BodyLine != 18 {
+		t.Errorf("Body = %q on line %d, want none on line 18", got.Body, got.BodyLine)
 	}
 }
 
-// A function that nobody knows how to call has a file without a card. A part of
-// a card is still a mistake.
-func TestParseFunctionFileWithoutACard(t *testing.T) {
+// Every file needs the whole card.
+func TestParseFunctionFileNeedsACard(t *testing.T) {
 	const bare = "---\nname: foo\ngroup: Made-up Functions\ntask: Try things out\n---\n"
-	got, err := ParseFunctionFile("foo.md", bare)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got.HasCard() {
-		t.Errorf("HasCard = true for %+v", got)
-	}
-	if !fooWant.HasCard() {
-		t.Error("HasCard = false for a complete file")
-	}
 	for _, tt := range []struct{ add, want string }{
+		{"", "line 5: the field description is missing"},
 		{"description: Foos.\n", "line 6: the field calls is missing"},
+		{"description: Foos.\ncalls:\n  - foo()\n", "line 8: the field labels is missing"},
 		{"calls:\n  - foo()\n", "line 7: the field description is missing"},
-		{"labels: [Known from use]\n", "line 6: the field description is missing"},
-		{"manual: p. 1-64\n", "line 6: the field description is missing"},
-		{"returns:\n  text: Foo.\n", "line 7: the field description is missing"},
-		{"arguments:\n  - name: first\n", "line 7: the field description is missing"},
 	} {
 		_, err := ParseFunctionFile("foo.md", strings.Replace(bare, "task: Try things out\n", "task: Try things out\n"+tt.add, 1))
 		if want := "foo.md: " + tt.want; err == nil || err.Error() != want {

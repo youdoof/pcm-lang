@@ -9,9 +9,8 @@ const linesOf = (file) => readFileSync(path.join(reference, file), "utf8").split
 
 /**
  * Returns the names of docs/reference/functions/, one row for each file: "Name",
- * "group", "Description", "Notes" and "Evidence status" as in other-names.md,
- * "task", "labels", the evidence labels, "coversCard", whether these cover the
- * card and not the name alone, "warns", whether it has a warning, and "ownPage".
+ * "group" and "Description" as in other-names.md, "task", "labels", the evidence
+ * labels, "warns", whether it has a warning, and "ownPage".
  */
 function functionFiles() {
   return readdirSync(path.join(reference, "functions")).map((file) => {
@@ -23,19 +22,13 @@ function functionFiles() {
         fields[field] = value.startsWith('"') ? JSON.parse(value) : value;
       }
     }
-    const labels = fields.labels?.replace(/^\[|\]$/g, "").split(", ") ?? [];
     return {
       Name: fields.name,
       group: fields.group,
       task: fields.task,
       warns: fields.warning !== undefined,
-      Description: fields.description ?? "—",
-      Notes: fields.old_notes ?? "—",
-      "Evidence status":
-        ["Observed in CALYPSO", "Known from use", "Documented"].find((label) => labels.includes(label)) ??
-        "Neither label",
-      labels,
-      coversCard: labels.length > 0 && fields.old_citation === undefined,
+      Description: fields.description,
+      labels: fields.labels.replace(/^\[|\]$/g, "").split(", "),
       ownPage: true,
     };
   });
@@ -57,13 +50,11 @@ function otherNames() {
       columns = cells;
     } else if (!cells[0].startsWith("---")) {
       const row = Object.fromEntries(columns.map((column, i) => [column, cells[i]]));
-      const status = row["Evidence status"] ?? "—";
       rows.push({
         ...row,
         group: section,
         Name: row.Name.replaceAll("`", ""),
-        "Evidence status": status.replace("—", "Neither label"),
-        labels: status === "—" ? [] : [status],
+        labels: [row["Evidence status"] ?? "Not tested"],
         ownPage: false,
       });
     }

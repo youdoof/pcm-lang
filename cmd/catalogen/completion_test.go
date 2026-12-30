@@ -26,13 +26,13 @@ func renderedCompletion(t *testing.T, p pages) completion {
 // function.
 func TestCompletionOffersTheDocumentedFunctions(t *testing.T) {
 	functions := []vocabulary.Function{
-		{Name: "and", Kind: vocabulary.WordOperator, Status: vocabulary.Observed},
-		{Name: "for_next", Kind: vocabulary.BlockName, Status: vocabulary.Documented},
-		{Name: "goHome", Kind: vocabulary.BuiltInFunction, Status: vocabulary.NeitherLabel},
-		{Name: "measure", Kind: vocabulary.BuiltInFunction, Status: vocabulary.Documented, OwnFile: true,
+		{Name: "and", Kind: vocabulary.WordOperator},
+		{Name: "for_next", Kind: vocabulary.BlockName},
+		{Name: "goHome", Kind: vocabulary.BuiltInFunction},
+		{Name: "measure", Kind: vocabulary.BuiltInFunction, OwnFile: true,
 			Calls: []string{"measure()", "measure(featureName, [loopIndex]).attribute"}, Description: "Returns a measured value."},
-		{Name: "observed", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.Observed, Description: "Returns 9999."},
-		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction, Status: vocabulary.NeitherLabel},
+		{Name: "observed", Kind: vocabulary.UndocumentedFunction, Description: "Returns 9999."},
+		{Name: "unlabelled", Kind: vocabulary.UndocumentedFunction},
 	}
 	want := []completionFunction{
 		{Name: "measure", Calls: []string{"measure()", "measure(featureName, [loopIndex]).attribute"}, Description: "Returns a measured value."},
@@ -68,11 +68,10 @@ func TestCompletionHasTheFactsOfAFunction(t *testing.T) {
 	}
 }
 
-// They get a call hint, which needs a call form, and are never offered.
+// Those with a page get a call hint, and none is ever offered.
 func TestCompletionKeepsUndocumentedFunctionsApart(t *testing.T) {
 	got := renderedCompletion(t, pages{functions: []vocabulary.Function{
 		{Name: "named", Kind: vocabulary.UndocumentedFunction},
-		{Name: "stub", Kind: vocabulary.UndocumentedFunction, OwnFile: true},
 		{Name: "zip", Kind: vocabulary.UndocumentedFunction, OwnFile: true, Calls: []string{"zip(folder)"}, Description: "Packs a folder.",
 			Arguments: []vocabulary.FunctionValue{{Name: "folder", Type: "String", Text: "The folder."}}},
 	}})

@@ -74,18 +74,13 @@ var (
 	// A name that is no part of a longer one. It is a call when a parenthesis
 	// follows, which the match leaves for the name inside it.
 	nameRe = regexp.MustCompile(`(?:^|[^\w.$])([A-Za-z_]\w*)`)
-	// The pointer from a topic page to a function's own file. A rewritten page links
-	// to it from the root of the repository, and there the link stands in the text
-	// about the function, so it counts as a use.
-	ownFileLinkRe = regexp.MustCompile("\\[`\\w+`\\]\\(functions/\\w+\\.md\\)")
 )
 
 // readMore returns the sections that use each of the named functions, in page
 // order. A section uses a function when its code calls it or when a code span
-// is the name alone. A link from the name to the function's own file does not
-// count: it would only lead the reader back. Nor does the name alone when an
-// attribute of the manual has it too, such as len. A display in an example does
-// not count either: it only shows the result there.
+// is the name alone, also in a link to the function's page. The name alone does
+// not count when an attribute of the manual has it too, such as len. Nor does a
+// display in an example: it only shows the result there.
 func readMore(pages []topicPage, names []string, attributes []vocabulary.Attribute) map[string][]siteSection {
 	uses := map[string][]siteSection{}
 	isAttribute := map[string]bool{}
@@ -120,7 +115,7 @@ func usedNames(lines []markdown.Line, isAttribute map[string]bool) []string {
 		code := []string{line.Text}
 		if !line.InCode {
 			code = nil
-			for _, span := range codeSpanRe.FindAllStringSubmatch(ownFileLinkRe.ReplaceAllString(line.Text, ""), -1) {
+			for _, span := range codeSpanRe.FindAllStringSubmatch(line.Text, -1) {
 				code = append(code, span[1])
 				if !isAttribute[span[1]] {
 					names = append(names, span[1])

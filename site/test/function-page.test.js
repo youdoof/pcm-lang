@@ -15,8 +15,8 @@ test("the tab and the only main heading name the function", () => {
 });
 
 test("the description of the function's file opens its page", () => {
-  const rows = vocabularyRows().filter((row) => hasOwnPage(row) && row.Description !== "—");
-  assert.ok(rows.length >= 208);
+  const rows = vocabularyRows().filter(hasOwnPage);
+  assert.ok(rows.length >= 224);
   for (const row of rows) {
     const description = mainOf(row.Name.toLowerCase()).querySelector("h1").nextElementSibling;
     assert.equal(textOf(description), plainText(row.Description), row.Name);
@@ -129,38 +129,6 @@ The third value is a length.
   max: { calls: ["max(value, ...)"] },
   baseSystem: { calls: ["baseSystem().attribute"] },
   getActual: { calls: ["getActual()", "getActual(name, [loopIndex]).attribute"] },
-
-  // Pages that are not rewritten yet: such a file has no types or texts for the
-  // arguments, and its labels cover the name alone.
-  round: {
-    body: "\n## Example\n\n```pcm\nfoo = round(2.5)\n```\n\n## Behavior\n\n**Documented:** It rounds.\n",
-    description: "Number rounded.",
-    calls: ["round(value, [places])"],
-    arguments: [value("", "", "value"), value("", "", "places")],
-    manual: "p. 1-64",
-    citation: "“Other functions” (p. 1-64)",
-    status: "Observed in CALYPSO",
-  },
-  setFilter: {
-    description: "Sets the filter.",
-    calls: ["setFilter(name)"],
-    arguments: [value("", "", "name")],
-    manual: "p. 1-101",
-    citation: "“PCM functions” (p. 1-101)",
-    status: "Documented",
-    notes:
-      "Returns `0`, see [Names](/docs/reference/core-syntax.md#names). **Documented:** the name comes first. " +
-      "**Observed in CALYPSO:** it ran.",
-  },
-  arccos: {
-    description: "Arc cosine.",
-    calls: ["arccos(value)"],
-    arguments: [value("", "", "value")],
-    manual: "p. 1-62",
-    citation: "“Functions” (p. 1-62)",
-    status: "Documented",
-  },
-  unzipFile: {},
 };
 const { read } = buildVariant({ after }, madeUpFunctions(madeUp));
 const madeUpMain = (name) => read(`reference/functions/${name.toLowerCase()}/`).querySelector("main");
@@ -189,39 +157,6 @@ test("a line below the call form explains the signs it uses, and only those", ()
     "[ ] marks an optional parameter. .attribute stands for the attribute to read.",
   );
   assert.equal(hint("abs"), null);
-});
-
-test("in the notes of an old page, each evidence label starts a paragraph", () => {
-  assert.deepEqual([...madeUpMain("setFilter").querySelectorAll("#notes ~ p")].map(textOf), [
-    "Returns 0, see Names.",
-    "Documented the name comes first.",
-    "Observed in CALYPSO it ran.",
-  ]);
-  assert.equal(
-    madeUpMain("setFilter").querySelector("#notes ~ p a").getAttribute("href"),
-    "/pcm-lang/reference/core-syntax/#names",
-  );
-});
-
-test("an old page keeps its text and its notes, and shows no empty part", () => {
-  assert.deepEqual(headingsOf(madeUpMain("round")), ["Example", "Behavior"]);
-  assert.equal(textOf(madeUpMain("round").querySelector("#behavior ~ p .badge")), "Documented");
-  assert.deepEqual(headingsOf(madeUpMain("setFilter")), ["Notes"]);
-  assert.deepEqual(headingsOf(madeUpMain("arccos")), []);
-  for (const name of ["round", "arccos"]) {
-    assert.equal(madeUpMain(name).querySelector(".card table, .warning"), null, name);
-  }
-  assert.deepEqual(evidenceOf(madeUpMain("round")), [
-    "Observed in CALYPSO",
-    "2021 manual, p. 1-64",
-    "Describes CALYPSO 2021",
-  ]);
-});
-
-test("an undocumented function without a card shows that it is not tested, and nothing else", () => {
-  const main = madeUpMain("unzipFile");
-  assert.deepEqual(evidenceOf(main), ["Not tested", "Not in the manual", "Describes CALYPSO 2021"]);
-  assert.equal(main.querySelector(".description, .calls, .card table, h2"), null);
 });
 
 /** Returns the rows of the card's table, each as the texts of its cells. */
@@ -268,7 +203,7 @@ test("the last row of the card has the labels, the manual page and the record of
   );
 });
 
-test("the labels of a rewritten card have their full meaning", () => {
+test("the labels of a card have their full meaning", () => {
   const badge = madeUpMain("mid").querySelector(".evidence .badge-documented");
   assert.equal(badge.getAttribute("aria-description"), "The CALYPSO 2021 manual says this, on the page given.");
 });
@@ -299,7 +234,7 @@ test("Example and Common mistake stand in a panel of their own, and Notes below"
   assert.match(textOf(others[1]), /^Notes Observed in CALYPSO It ran\. Not verified: Nobody knows\.$/);
 });
 
-test("a rewritten page leaves out what it does not have", () => {
+test("a page leaves out what it does not have", () => {
   assert.deepEqual(headingsOf(madeUpMain("abs")), ["Example"]);
   assert.deepEqual(headingsOf(madeUpMain("deleteFile")), ["Notes"]);
   assert.equal(madeUpMain("deleteFile").querySelector(".examples, .with-example"), null);

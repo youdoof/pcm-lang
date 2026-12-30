@@ -40,7 +40,7 @@ export function buildVariant(t, changes) {
 /** The facts of a function in site/data/functions.json that has none. */
 const noFacts = {
   ...{ calls: [], arguments: [], repeats: 0, returns: null, labels: [], manual: "", evidence: "", description: "" },
-  ...{ citation: "", status: "Neither label", warning: "", notes: "", read_more: [] },
+  ...{ warning: "", read_more: [] },
 };
 
 /**

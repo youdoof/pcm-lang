@@ -116,14 +116,7 @@ test("a new function appears by itself, on the overview and on the Functions pag
     "site/data/functions.json": (text) => {
       const data = JSON.parse(text);
       const cad = data.groups.find((group) => group.name === "CAD");
-      const card = {
-        calls: ["foo()"],
-        citation: "p. 1-1",
-        status: "Documented",
-        warning: "",
-        notes: "",
-        read_more: [],
-      };
+      const card = { calls: ["foo()"], labels: ["Documented"], manual: "p. 1-1", warning: "", read_more: [] };
       data.functions.push({ name: "foo", description: "Makes *foo*.", group: cad.name, task: "Make foo", ...card });
       cad.tasks.push({ name: "Make foo", functions: ["foo"] });
       return JSON.stringify(data);

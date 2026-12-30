@@ -1,13 +1,10 @@
 {{- /*
   The card of a function: its call forms, its arguments with type and text, what
   it returns, and the evidence for all of these. Its context is the function's
-  page. A page that is not rewritten yet has neither types nor texts, so its card
-  has no table, and its badge covers the name alone.
+  page.
 */ -}}
 {{- $page := . -}}
 {{- $function := .Params.function -}}
-{{- $describes := false -}}
-{{- range $function.arguments }}{{ if or .type .text }}{{ $describes = true }}{{ end }}{{ end -}}
 <div class="card{{ if $function.warning }} risky{{ end }}">
 {{- with $function.calls }}
 <div class="calls">
@@ -25,13 +22,11 @@
 {{- end }}
 </div>
 {{- end }}
-{{- if or $describes $function.returns }}
+{{- if or $function.arguments $function.returns }}
 {{- /* The roles: on a narrow window function.css gives the rows another display, and a browser may then take them for no table. */}}
 <table role="table">
-{{- if $describes }}
 {{- range $function.arguments }}
 <tr role="row"><th scope="row" role="rowheader"><code>{{ .name }}</code></th>{{ partial "inline/function-value.html" (dict "value" . "page" $page) }}</tr>
-{{- end }}
 {{- end }}
 {{- with $function.returns }}
 <tr class="returns" role="row"><th scope="row" role="rowheader">Returns</th>{{ partial "inline/function-value.html" (dict "value" . "page" $page) }}</tr>
@@ -41,10 +36,6 @@
 <p class="evidence">
 {{- range $function.labels }}
 {{ partial "badge.html" . }}
-{{- else }}
-{{- $from := "manual" }}
-{{- if eq $function.citation "" }}{{ $from = cond (eq $function.status "Known from use") "use" "run" }}{{ end }}
-{{ partial "status-badge.html" (dict "status" $function.status "description" $from) }}
 {{- end }}
 <span>{{ with $function.manual }}2021 manual, {{ . }}{{ else }}Not in the manual{{ end }}</span>
 {{- with $function.evidence }}

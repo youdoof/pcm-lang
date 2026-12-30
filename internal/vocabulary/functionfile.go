@@ -18,9 +18,9 @@ type FunctionFile struct {
 	Path        string
 	Name        Field // the same as the file name
 	Group       Field
-	Task        Field   // missing only in a file that ReadFunctionSet refuses
-	Description Field   // ends with a full stop; missing without a card
-	Calls       []Field // the call forms; at least one, or none without a card
+	Task        Field
+	Description Field   // ends with a full stop
+	Calls       []Field // the call forms; at least one
 
 	// Arguments has one entry for each name in the call forms, in the order in
 	// which the forms first name them.
@@ -30,12 +30,10 @@ type FunctionFile struct {
 	Repeats     int // how many arguments a last ... repeats together; 0 when the file does not say
 	RepeatsLine int
 	Returns     *Returns // nil when it returns nothing or nobody knows
-	Labels      []Label  // one or two, or none without a card
+	Labels      []Label  // one or two
 	LabelsLine  int
 	Manual      Field  // the pages; missing exactly when LabelDocumented is
 	Warning     Field  // may be missing
-	OldNotes    Field  // may be missing; the notes of the function's row in the old table
-	OldCitation Field  // may be missing; the row's citation: the manual's section and the pages of Manual
 	Evidence    string // the path of its evidence file in the docs folder, if there is one; ReadFunctionSet sets it
 	Body        string // everything below the block, unchanged, line ends included
 	BodyLine    int    // the line of the file on which Body starts
@@ -51,24 +49,17 @@ type Field struct {
 // Missing reports whether the file leaves the field out.
 func (f Field) Missing() bool { return f.Line == 0 }
 
-// HasCard reports whether the file says anything about how to call the function.
-// Without a card the function is not tested.
-func (f FunctionFile) HasCard() bool {
-	return !f.Description.Missing() || len(f.Calls) > 0 || len(f.Arguments) > 0 || f.Returns != nil ||
-		len(f.Labels) > 0 || !f.Manual.Missing()
-}
-
-// Argument is one argument of a function. Name is always there.
+// Argument is one argument of a function. No field is missing.
 type Argument struct {
 	Name Field // as in the call forms, without brackets
-	Type Field // may be missing
-	Text Field // may be missing
+	Type Field
+	Text Field
 }
 
-// Returns is what a function returns.
+// Returns is what a function returns. No field is missing.
 type Returns struct {
-	Line int   // the line of the field returns
-	Type Field // may be missing
+	Line int // the line of the field returns
+	Type Field
 	Text Field
 }
 
@@ -131,11 +122,8 @@ func (f *FunctionFile) parse(content string) error {
 // check checks what the fields must be, alone and together.
 func (f *FunctionFile) check() error {
 	present := map[string]bool{
-		"name": !f.Name.Missing(), "group": !f.Group.Missing(),
-	}
-	card := f.HasCard()
-	if card {
-		present["description"], present["calls"], present["labels"] = !f.Description.Missing(), len(f.Calls) > 0, len(f.Labels) > 0
+		"name": !f.Name.Missing(), "group": !f.Group.Missing(), "task": !f.Task.Missing(),
+		"description": !f.Description.Missing(), "calls": len(f.Calls) > 0, "labels": len(f.Labels) > 0,
 	}
 	for _, field := range blockFields {
 		if there, required := present[field]; required && !there {
@@ -145,7 +133,7 @@ func (f *FunctionFile) check() error {
 	if file := filepath.Base(f.Path); f.Name.Text+".md" != file {
 		return lineErrorf(f.Name.Line, "the name %q is not the file's name, %q", f.Name.Text, strings.TrimSuffix(file, ".md"))
 	}
-	if card && !strings.HasSuffix(f.Description.Text, ".") {
+	if !strings.HasSuffix(f.Description.Text, ".") {
 		return lineErrorf(f.Description.Line, "description: want a full stop at the end")
 	}
 	if err := f.checkCalls(); err != nil {
@@ -155,11 +143,14 @@ func (f *FunctionFile) check() error {
 		return err
 	}
 	if f.Returns != nil {
+		switch {
+		case f.Returns.Type.Missing():
+			return lineErrorf(f.Returns.Line, "returns has no type")
+		case f.Returns.Text.Missing():
+			return lineErrorf(f.Returns.Line, "returns has no text")
+		}
 		if err := checkType(f.Returns.Type); err != nil {
 			return err
-		}
-		if f.Returns.Text.Missing() {
-			return lineErrorf(f.Returns.Line, "returns has no text")
 		}
 	}
 	documented := slices.Contains(f.Labels, LabelDocumented)
@@ -172,20 +163,10 @@ func (f *FunctionFile) check() error {
 		return lineErrorf(f.Manual.Line, "manual goes only with the label %s", LabelDocumented)
 	case documented && !manualRe.MatchString(f.Manual.Text):
 		return lineErrorf(f.Manual.Line, "manual: want p. 1-N or pp. 1-N–1-M, got %q", f.Manual.Text)
-	case !f.OldCitation.Missing() && f.Manual.Missing():
-		return lineErrorf(f.OldCitation.Line, "old_citation goes only with the field manual")
-	case !f.OldCitation.Missing() && !f.oldCitationFits():
-		return lineErrorf(f.OldCitation.Line, "old_citation: want “Section” (%s), with the pages of manual, got %q", f.Manual.Text, f.OldCitation.Text)
 	case strings.HasPrefix(f.Warning.Text, "Warning:"):
 		return lineErrorf(f.Warning.Line, `warning: leave out "Warning:", which the page adds`)
 	}
 	return nil
-}
-
-// oldCitationFits reports whether the old citation gives the pages of Manual.
-func (f *FunctionFile) oldCitationFits() bool {
-	m := citationRe.FindStringSubmatch(f.OldCitation.Text)
-	return m != nil && m[1] == f.Manual.Text
 }
 
 // repeatsFunction is the one function whose last ... repeats more than one
@@ -207,7 +188,8 @@ func (f *FunctionFile) checkCalls() error {
 }
 
 // checkArguments checks that the arguments are those the call forms name, in
-// the order in which the forms first name them, and checks their types.
+// the order in which the forms first name them, and that each has a type and a
+// text.
 func (f *FunctionFile) checkArguments() error {
 	var named []string
 	for _, call := range f.Calls {
@@ -227,6 +209,10 @@ func (f *FunctionFile) checkArguments() error {
 			return lineErrorf(a.Name.Line, "no call form has an argument %q", a.Name.Text)
 		case seen[a.Name.Text]:
 			return lineErrorf(a.Name.Line, "the argument %q is there twice", a.Name.Text)
+		case a.Type.Missing():
+			return lineErrorf(a.Name.Line, "the argument %q has no type", a.Name.Text)
+		case a.Text.Missing():
+			return lineErrorf(a.Name.Line, "the argument %q has no text", a.Name.Text)
 		}
 		seen[a.Name.Text] = true
 		if err := checkType(a.Type); err != nil {
@@ -265,10 +251,10 @@ const unknownType = "unknown"
 
 var valueTypes = []string{"String", "Number", "Boolean", "List", "Point", "Any"}
 
-// checkType checks a type, which may be missing. Several types are joined as
+// checkType checks a type. Several types are joined as
 // "String or Number", or "String, Number or Boolean".
 func checkType(field Field) error {
-	if field.Missing() || field.Text == unknownType {
+	if field.Text == unknownType {
 		return nil
 	}
 	types := strings.Split(field.Text, " or ")
@@ -348,7 +334,7 @@ var blockFieldRe = regexp.MustCompile(`^([A-Za-z0-9_-]+):(?: (.*))?$`)
 // The fields that the block, an argument and returns may hold.
 var (
 	blockFields = []string{"name", "group", "task", "description", "calls", "arguments", "repeats", "returns",
-		"labels", "manual", "warning", "old_notes", "old_citation"}
+		"labels", "manual", "warning"}
 	argumentFields = []string{"name", "type", "text"}
 	returnsFields  = []string{"type", "text"}
 )
@@ -415,10 +401,6 @@ func (f *FunctionFile) set(field blockField) error {
 		f.Manual, err = field.value()
 	case "warning":
 		f.Warning, err = field.value()
-	case "old_notes":
-		f.OldNotes, err = field.value()
-	case "old_citation":
-		f.OldCitation, err = field.value()
 	}
 	return err
 }
