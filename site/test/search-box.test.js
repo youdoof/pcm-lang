@@ -4,7 +4,8 @@ import * as assert from "node:assert/strict";
 import { test } from "node:test";
 import { openIndex } from "./support/search.js";
 import { pageAddresses, readPage, textOf } from "./support/site.js";
-import { searchBox } from "../assets/search/box.js";
+import { vocabularyRows } from "./support/vocabulary.js";
+import { searchBox, titleOf } from "../assets/search/box.js";
 import { shown } from "../assets/search/settings.js";
 
 const pagefind = await openIndex();
@@ -73,6 +74,24 @@ test("typing a function's name lists its page first, and says how many there are
   assert.equal(textOf(first), "inStr");
   assert.match(textOf(box.panel.querySelector("li")), /Position of the first match of one text in another/);
   assert.match(textOf(box.status), /^\d+ pages found$/);
+});
+
+test("the title of an undocumented function says so, and no other title does", async () => {
+  const box = open();
+  await box.type("setFit");
+  assert.equal(textOf(box.links()[0]), "setFit (undocumented)");
+  assert.equal(box.links()[0].getAttribute("href"), "/pcm-lang/reference/functions/setfit/");
+  const marked = new Set();
+  const { results } = await pagefind.search(null); // all pages
+  for (const result of results) {
+    const page = await result.data();
+    if (titleOf(page).endsWith(" (undocumented)")) {
+      marked.add(page.meta.title);
+    }
+  }
+  const undocumented = vocabularyRows().filter((row) => row.ownPage && row.group === "Undocumented functions");
+  assert.ok(undocumented.length > 0);
+  assert.deepEqual([...marked].sort(), undocumented.map((row) => row.Name).sort());
 });
 
 test("a long list is cut, and says so", async () => {

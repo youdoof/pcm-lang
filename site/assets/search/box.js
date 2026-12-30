@@ -5,7 +5,7 @@ import { ranking, shown } from "./settings.js";
  * What the box uses of Pagefind, which comes from the built site and so brings
  * no types.
  * @typedef {{ title: string, url: string, anchor?: { element: string }, locations: number[] }} Section
- * @typedef {{ url: string, excerpt: string, meta: { title: string }, sub_results: Section[] }} Page
+ * @typedef {{ url: string, excerpt: string, meta: { title: string, undocumented?: string }, sub_results: Section[] }} Page
  * @typedef {{ search(text: string): Promise<{ results: { data(): Promise<Page> }[] }> }} Pagefind
  */
 
@@ -87,7 +87,7 @@ export function searchBox(form, { load, go }) {
     const item = document.createElement("li");
     const excerpt = document.createElement("p");
     excerpt.innerHTML = page.excerpt; // Pagefind escapes it and marks the words found
-    item.append(link(page.meta.title, page.url), excerpt);
+    item.append(link(titleOf(page), page.url), excerpt);
     const sections = sectionsOf(page);
     if (sections.length) {
       const links = document.createElement("ul");
@@ -155,6 +155,11 @@ export function searchBox(form, { load, go }) {
   });
 
   return { settled: () => current };
+}
+
+/** Returns the title of a page as the results show it. layouts/baseof.html marks the undocumented functions. @param {Page} page */
+export function titleOf(page) {
+  return page.meta.title + (page.meta.undocumented ? " (undocumented)" : "");
 }
 
 /** @param {number} count */
