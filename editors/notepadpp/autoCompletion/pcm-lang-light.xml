@@ -177,7 +177,7 @@
     </KeyWord>
     <KeyWord name="confName" />
     <KeyWord name="confirm" func="yes">
-      <Overload retVal="" descr="Shows a yes-or-no question and returns true for Yes and false for No.">
+      <Overload retVal="" descr="Asks a yes-or-no question and returns `true` for Yes and `false` for No.">
         <Param name="question" />
       </Overload>
     </KeyWord>
@@ -263,8 +263,9 @@
       </Overload>
     </KeyWord>
     <KeyWord name="display" func="yes">
-      <Overload retVal="" descr="Shows text in a window without stopping the CNC run.">
-        <Param name="text" />
+      <Overload retVal="" descr="Shows values in a window without stopping the CNC run.">
+        <Param name="value" />
+        <Param name="..." />
       </Overload>
     </KeyWord>
     <KeyWord name="displayPositionCMM" func="yes">
@@ -626,26 +627,26 @@
       </Overload>
     </KeyWord>
     <KeyWord name="inquireNumber" func="yes">
-      <Overload retVal="" descr="Asks for a number in a dialog and returns it.">
-        <Param name="text" />
+      <Overload retVal="" descr="Asks the operator for a number in a dialog and returns it.">
+        <Param name="line" />
         <Param name="..." />
       </Overload>
     </KeyWord>
     <KeyWord name="inquireParameterList" func="yes">
-      <Overload retVal="" descr="Lets the user enter several parameters in one list.">
+      <Overload retVal="" descr="Shows a list in which you can enter several parameters at once.">
         <Param name="parameterName" />
         <Param name="comment" />
         <Param name="..." />
       </Overload>
     </KeyWord>
     <KeyWord name="inquirePasswordText" func="yes">
-      <Overload retVal="" descr="Asks for text in a dialog that masks the input, and returns the text.">
+      <Overload retVal="" descr="Asks for text in a dialog that hides what is typed, and returns the text.">
         <Param name="title" />
       </Overload>
     </KeyWord>
     <KeyWord name="inquireText" func="yes">
       <Overload retVal="" descr="Asks for text in a dialog and returns it.">
-        <Param name="text" />
+        <Param name="line" />
         <Param name="..." />
       </Overload>
     </KeyWord>
@@ -688,7 +689,7 @@
     </KeyWord>
     <KeyWord name="length" />
     <KeyWord name="list" func="yes">
-      <Overload retVal="" descr="List of the given values.">
+      <Overload retVal="" descr="Makes a List of the values you give it.">
         <Param name="value" />
         <Param name="..." />
       </Overload>
@@ -756,7 +757,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="message" func="yes">
-      <Overload retVal="" descr="Shows one or more values in a message on the screen.">
+      <Overload retVal="" descr="Shows one or more values in a message window with an OK button.">
         <Param name="value" />
         <Param name="..." />
       </Overload>
@@ -859,7 +860,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="print" func="yes">
-      <Overload retVal="" descr="Adds the given values to the printout.">
+      <Overload retVal="" descr="Adds values to the printout, once you have switched on the print command.">
         <Param name="value" />
         <Param name="..." />
       </Overload>
@@ -935,7 +936,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="redrawCAD" func="yes">
-      <Overload retVal="" descr="Computes the features again and refreshes the CAD window.">
+      <Overload retVal="" descr="Computes all features again and updates the CAD window.">
       </Overload>
     </KeyWord>
     <KeyWord name="renameFile" func="yes">

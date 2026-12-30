@@ -305,7 +305,7 @@
       "calls": [
         "confirm(question)"
       ],
-      "description": "Shows a yes-or-no question and returns true for Yes and false for No."
+      "description": "Asks a yes-or-no question and returns `true` for Yes and `false` for No."
     },
     {
       "name": "copyFile",
@@ -415,9 +415,9 @@
     {
       "name": "display",
       "calls": [
-        "display(text)"
+        "display(value, ...)"
       ],
-      "description": "Shows text in a window without stopping the CNC run."
+      "description": "Shows values in a window without stopping the CNC run."
     },
     {
       "name": "displayPositionCMM",
@@ -818,28 +818,28 @@
     {
       "name": "inquireNumber",
       "calls": [
-        "inquireNumber(text, ...)"
+        "inquireNumber(line, ...)"
       ],
-      "description": "Asks for a number in a dialog and returns it."
+      "description": "Asks the operator for a number in a dialog and returns it."
     },
     {
       "name": "inquireParameterList",
       "calls": [
         "inquireParameterList(parameterName, comment, ...)"
       ],
-      "description": "Lets the user enter several parameters in one list."
+      "description": "Shows a list in which you can enter several parameters at once."
     },
     {
       "name": "inquirePasswordText",
       "calls": [
         "inquirePasswordText(title)"
       ],
-      "description": "Asks for text in a dialog that masks the input, and returns the text."
+      "description": "Asks for text in a dialog that hides what is typed, and returns the text."
     },
     {
       "name": "inquireText",
       "calls": [
-        "inquireText(text, ...)"
+        "inquireText(line, ...)"
       ],
       "description": "Asks for text in a dialog and returns it."
     },
@@ -890,7 +890,7 @@
       "calls": [
         "list(value, ...)"
       ],
-      "description": "List of the given values."
+      "description": "Makes a List of the values you give it."
     },
     {
       "name": "ln",
@@ -968,7 +968,7 @@
       "calls": [
         "message(value, ...)"
       ],
-      "description": "Shows one or more values in a message on the screen."
+      "description": "Shows one or more values in a message window with an OK button."
     },
     {
       "name": "mid",
@@ -1073,7 +1073,7 @@
       "calls": [
         "print(value, ...)"
       ],
-      "description": "Adds the given values to the printout."
+      "description": "Adds values to the printout, once you have switched on the print command."
     },
     {
       "name": "qm",
@@ -1164,7 +1164,7 @@
       "calls": [
         "redrawCAD()"
       ],
-      "description": "Computes the features again and refreshes the CAD window."
+      "description": "Computes all features again and updates the CAD window."
     },
     {
       "name": "renameFile",
