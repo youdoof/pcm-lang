@@ -1,6 +1,7 @@
 ---
 name: angle
 group: Mathematical Functions
+task: Angles in degrees
 description: "Angle in degrees, minutes, and seconds as decimal degrees."
 calls:
   - angle(degrees, minutes, seconds)

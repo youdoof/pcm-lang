@@ -1,6 +1,7 @@
 ---
 name: getNominal
 group: Measurement Functions
+task: Read results and nominal values
 description: "One of a feature’s nominal values."
 calls:
   - getNominal(featureName, [loopIndex], [stepNumber]).attribute

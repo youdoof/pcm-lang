@@ -1,6 +1,7 @@
 ---
 name: isManProbeChange
 group: CMM Access
+task: Styli and probes
 description: "Whether the stylus system is changed manually."
 calls:
   - isManProbeChange()

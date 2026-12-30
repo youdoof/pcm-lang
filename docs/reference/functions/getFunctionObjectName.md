@@ -1,6 +1,7 @@
 ---
 name: getFunctionObjectName
 group: Measurement Functions
+task: "Characteristics: names and attributes"
 description: "Name of the current characteristic."
 calls:
   - getFunctionObjectName()

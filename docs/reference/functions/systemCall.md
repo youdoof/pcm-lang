@@ -1,6 +1,7 @@
 ---
 name: systemCall
 group: System Access
+task: Start other programs
 description: "Runs an executable file while CALYPSO carries on."
 calls:
   - systemCall(fileName)

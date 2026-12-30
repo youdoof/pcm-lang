@@ -1,6 +1,7 @@
 ---
 name: getCFAttribute
 group: Measurement Functions
+task: "Characteristics: names and attributes"
 description: "Current value of an attribute of a characteristic."
 calls:
   - getCFAttribute([characteristicName], attributeName)

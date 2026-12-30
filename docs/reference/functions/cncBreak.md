@@ -1,6 +1,7 @@
 ---
 name: cncBreak
 group: CMM Access
+task: Run state
 description: "Stops the CNC run."
 calls:
   - cncBreak()

@@ -1,6 +1,7 @@
 ---
 name: defineFunctionEnd
 group: Measurement Functions
+task: Define your own functions
 description: "Ends the definition of a function and sets the value it returns."
 calls:
   - defineFunctionEnd(returnValue)

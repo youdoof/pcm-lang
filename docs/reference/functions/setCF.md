@@ -1,6 +1,7 @@
 ---
 name: setCF
 group: Measurement Functions
+task: Choose what runs, or stop
 description: "Replaces the scope of measurement with the given characteristics."
 calls:
   - setCF(characteristicName, ...)

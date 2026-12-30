@@ -1,6 +1,7 @@
 ---
 name: writeUserAttributes
 group: File Handling
+task: Characteristic attributes
 description: "Writes characteristic attributes with their values to a tab-separated text file."
 calls:
   - writeUserAttributes([fileName], [attribute], ...)

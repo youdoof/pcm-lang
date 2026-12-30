@@ -1,6 +1,7 @@
 ---
 name: rtPositionOffset
-group: Internal
+group: CMM Access
+task: Rotary table
 description: "Sets an offset angle for the rotary table, kept with the measurement plan."
 calls:
   - rtPositionOffset(angle)

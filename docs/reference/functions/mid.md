@@ -1,6 +1,7 @@
 ---
 name: mid
 group: String Handling
+task: Search and cut Strings
 description: "Part of a text from a start position, up to a given length or to the end."
 calls:
   - mid(text, startIndex, [length])

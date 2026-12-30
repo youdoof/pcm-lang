@@ -1,6 +1,7 @@
 ---
 name: defineProtocol
 group: Protocol Access
+task: Report output
 description: "Sets one output property of the printout."
 calls:
   - defineProtocol(parameter, value, ...)

@@ -1,6 +1,7 @@
 ---
 name: getCFGroupname2
 group: Measurement Functions
+task: "Characteristics: names and attributes"
 description: "Name of the lowest-level group that a characteristic belongs to."
 calls:
   - getCFGroupname2([characteristicName])

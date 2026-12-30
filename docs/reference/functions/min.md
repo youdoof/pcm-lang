@@ -1,6 +1,7 @@
 ---
 name: min
 group: Mathematical Functions
+task: Compare values
 description: "Smallest of the given values."
 calls:
   - min(value, ...)

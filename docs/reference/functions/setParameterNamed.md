@@ -1,6 +1,7 @@
 ---
 name: setParameterNamed
 group: Measurement Functions
+task: Work with parameters
 description: "Assigns a value to the variable whose name is given."
 calls:
   - setParameterNamed(parameterName, value, [loopIndex])

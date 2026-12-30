@@ -1,6 +1,7 @@
 ---
 name: point
 group: Mathematical Functions
+task: Points and vectors
 description: "Point at given coordinates, with an optional normal vector."
 calls:
   - point(x, y, z, [normalX], [normalY], [normalZ])

@@ -1,6 +1,7 @@
 ---
 name: qm
 group: String Handling
+task: Join and build Strings
 description: "Double quotation mark as text."
 calls:
   - qm()

@@ -1,6 +1,7 @@
 ---
 name: setMissingBore
 group: Measurement Functions
+task: Change how a feature is measured or evaluated
 description: "Sets a search distance for the first probing and slows the travel up to that distance."
 calls:
   - setMissingBore([featureName], searchDistance)

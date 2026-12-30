@@ -1,6 +1,7 @@
 ---
 name: fileExists
 group: File Handling
+task: Find folders and files
 description: "Whether there is a file at a given path."
 calls:
   - fileExists(fileName)

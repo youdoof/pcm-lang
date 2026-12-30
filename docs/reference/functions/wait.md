@@ -1,6 +1,7 @@
 ---
 name: wait
 group: System Access
+task: Wait
 description: "Stops the measurement plan run for a number of seconds."
 calls:
   - wait(seconds)

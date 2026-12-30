@@ -1,6 +1,7 @@
 ---
 name: endInspection
 group: Measurement Functions
+task: Choose what runs, or stop
 description: "Ends the measurement plan run after the current characteristic or feature and creates the reports."
 calls:
   - endInspection()

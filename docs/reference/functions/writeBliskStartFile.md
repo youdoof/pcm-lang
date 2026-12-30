@@ -1,6 +1,7 @@
 ---
 name: writeBliskStartFile
 group: File Handling
+task: CT and blade data
 description: "Writes the start file for BLADE PRO."
 calls:
   - writeBliskStartFile(bliskName)

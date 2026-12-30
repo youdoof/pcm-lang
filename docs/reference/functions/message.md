@@ -1,6 +1,7 @@
 ---
 name: message
 group: Input / Output
+task: Show something
 description: "Shows one or more values in a message on the screen."
 calls:
   - message(value, ...)

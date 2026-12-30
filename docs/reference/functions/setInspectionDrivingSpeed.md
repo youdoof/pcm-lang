@@ -1,6 +1,7 @@
 ---
 name: setInspectionDrivingSpeed
 group: CMM Access
+task: Position and movement
 description: "Sets the speed for travel between features."
 calls:
   - setInspectionDrivingSpeed(speed)

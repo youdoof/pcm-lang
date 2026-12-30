@@ -1,6 +1,7 @@
 ---
 name: measureMTMValue
 group: CMM Access
+task: Rotary table
 description: "Measures the rotary table’s mass moment of inertia, load included."
 calls:
   - measureMTMValue()

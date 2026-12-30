@@ -1,6 +1,7 @@
 ---
 name: vector
 group: Mathematical Functions
+task: Points and vectors
 description: "Vector with given components."
 calls:
   - vector(x, y, z)

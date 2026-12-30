@@ -115,9 +115,14 @@ func (s FunctionSet) checkWarned(warned []string) error {
 func (s FunctionSet) checkFile(f FunctionFile, keywords Keywords, warned []string) error {
 	name := f.Name.Text
 	group := s.Groups.find(f.Group.Text)
+	undocumented := f.Group.Text == undocumentedSection
 	switch {
 	case group == nil:
-		return f.Errorf(f.Group.Line, "%s", s.noGroup(f.Group.Text))
+		return f.Errorf(f.Group.Line, "%s has no group %q", filepath.Base(s.Groups.Path), f.Group.Text)
+	case undocumented && !f.Manual.Missing():
+		return f.Errorf(f.Group.Line, "the manual documents %q, so its group is not %q", name, undocumentedSection)
+	case !undocumented && f.Manual.Missing():
+		return f.Errorf(f.Group.Line, "the manual does not document %q, so its group is %q", name, undocumentedSection)
 	case !f.Task.Missing() && !group.hasTask(f.Task.Text):
 		return f.Errorf(f.Task.Line, "the group %q has no task %q in %s", f.Group.Text, f.Task.Text, filepath.Base(s.Groups.Path))
 	case keywords.holds(name):
@@ -134,10 +139,6 @@ func (s FunctionSet) checkFile(f FunctionFile, keywords Keywords, warned []strin
 	return nil
 }
 
-func (s FunctionSet) noGroup(name string) string {
-	return fmt.Sprintf("%s has no group %q", filepath.Base(s.Groups.Path), name)
-}
-
 // checkOthers checks the other names against the other pages. A word operator
 // stands on the keywords page too.
 func (s FunctionSet) checkOthers(keywords Keywords) error {
@@ -147,8 +148,6 @@ func (s FunctionSet) checkOthers(keywords Keywords) error {
 		isFile := slices.ContainsFunc(s.Files, func(f FunctionFile) bool { return f.Name.Text == text })
 		operator := name.Kind == WordOperator && keywords.holdsLogical(text)
 		switch {
-		case s.Groups.find(name.Group) == nil:
-			return s.Others.Errorf(name.Name.Line, "%s", s.noGroup(name.Group))
 		case isFile:
 			return s.Others.Errorf(name.Name.Line, "%q has a file of its own, %s.md, so it cannot stand here too", text, text)
 		case lines[text] != 0:
@@ -178,18 +177,28 @@ func (s FunctionSet) checkTasks() error {
 // Functions returns every name in the form the generated files are made from,
 // in the order of the groups. Within a group a function with a file stands
 // before the first other name that comes after it by name; the other names keep
-// the order of their page.
+// the order of their page. The names in a section of that page that is no group
+// come last.
 func (s FunctionSet) Functions() []Function {
 	var functions []Function
+	var groups []string
 	for _, group := range s.Groups.Groups {
+		groups = append(groups, group.Name.Text)
+	}
+	for _, section := range otherSections {
+		if !slices.Contains(groups, section) {
+			groups = append(groups, section)
+		}
+	}
+	for _, group := range groups {
 		var files []Function
 		for _, f := range s.Files {
-			if f.Group.Text == group.Name.Text {
+			if f.Group.Text == group {
 				files = append(files, f.function())
 			}
 		}
 		for _, name := range s.Others.Names {
-			if name.Group != group.Name.Text {
+			if name.Group != group {
 				continue
 			}
 			for len(files) > 0 && files[0].Name < name.Name.Text {

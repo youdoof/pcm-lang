@@ -1,6 +1,7 @@
 ---
 name: getRTData
 group: CMM Access
+task: Rotary table
 description: "One property of the rotary table."
 calls:
   - getRTData(property)

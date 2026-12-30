@@ -1,6 +1,7 @@
 ---
 name: measuringForce
 group: Measurement Functions
+task: Change how a feature is measured or evaluated
 description: "Sets or returns the measuring force of a feature or the measurement plan, in millinewtons."
 calls:
   - measuringForce([force], [featureName])

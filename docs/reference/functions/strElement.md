@@ -1,6 +1,7 @@
 ---
 name: strElement
 group: String Handling
+task: Search and cut Strings
 description: "One element of a text that a separator divides, chosen by its position."
 calls:
   - strElement(index, separator, text)

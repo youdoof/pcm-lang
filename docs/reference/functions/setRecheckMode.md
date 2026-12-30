@@ -1,6 +1,7 @@
 ---
 name: setRecheckMode
 group: Measurement Functions
+task: Measure a part again
 description: "Turns repeat measurements on or off for the measurement plan."
 calls:
   - setRecheckMode(recheck, [reset], [maximum])

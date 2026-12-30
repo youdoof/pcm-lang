@@ -1,6 +1,7 @@
 ---
 name: text
 group: String Handling
+task: Join and build Strings
 description: "All given values joined into one text."
 calls:
   - text(value1, [value2], [value3])

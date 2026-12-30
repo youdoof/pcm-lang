@@ -1,6 +1,7 @@
 ---
 name: setFilter
 group: Measurement Functions
+task: Change how a feature is measured or evaluated
 description: "Sets the filter for a feature, characteristic, or alignment."
 calls:
   - setFilter(name, [subelement], filterMethod, [filterType], [criterion], [limit1], [limit2], [connectSegments])

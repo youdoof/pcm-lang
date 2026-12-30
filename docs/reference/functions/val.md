@@ -1,6 +1,7 @@
 ---
 name: val
 group: String Handling
+task: Turn Numbers into Strings, and back
 description: "Number that a text represents."
 calls:
   - val(text)

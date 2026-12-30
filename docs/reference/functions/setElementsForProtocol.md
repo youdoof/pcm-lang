@@ -1,6 +1,7 @@
 ---
 name: setElementsForProtocol
 group: Protocol Access
+task: What the report shows
 description: "Sets which characteristics are printed."
 calls:
   - setElementsForProtocol()

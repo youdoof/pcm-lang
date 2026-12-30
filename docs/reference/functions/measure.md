@@ -1,6 +1,7 @@
 ---
 name: measure
 group: Measurement Functions
+task: Read results and nominal values
 description: "Actual value of the current characteristic, or of a feature, alignment, or bore pattern."
 calls:
   - measure()

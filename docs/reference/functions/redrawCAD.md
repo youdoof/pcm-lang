@@ -1,6 +1,7 @@
 ---
 name: redrawCAD
 group: Input / Output
+task: Show something
 description: "Computes the features again and refreshes the CAD window."
 calls:
   - redrawCAD()

@@ -1,6 +1,7 @@
 ---
 name: actCalypsoWindowName
 group: System Access
+task: CALYPSO itself
 description: "Window name that CALYPSO has in Windows."
 calls:
   - actCalypsoWindowName()

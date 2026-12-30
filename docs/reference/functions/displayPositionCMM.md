@@ -1,6 +1,7 @@
 ---
 name: displayPositionCMM
 group: CMM Access
+task: Position and movement
 description: "Opens the Position window and returns the machine coordinates it last showed."
 calls:
   - displayPositionCMM()

@@ -1,6 +1,7 @@
 ---
 name: clearCAD
 group: CAD
+task: Load and show the model
 description: "Clears the CAD window."
 calls:
   - clearCAD()

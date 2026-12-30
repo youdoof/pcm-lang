@@ -1,6 +1,7 @@
 ---
 name: defineFunctionStart
 group: Measurement Functions
+task: Define your own functions
 description: "Starts the definition of a function."
 calls:
   - defineFunctionStart(functionName)

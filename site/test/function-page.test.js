@@ -81,7 +81,15 @@ test("a line below the call form explains the signs it uses, and only those", ()
 test("the group leads to its place in the list", () => {
   const group = (name) => mainOf(name).querySelector(".facts dd a").getAttribute("href");
   assert.equal(group("instr"), "/pcm-lang/reference/functions/#string-handling");
-  assert.equal(group("inquire"), "/pcm-lang/reference/functions/#internal");
+  assert.equal(group("inquire"), "/pcm-lang/reference/functions/#input--output");
+});
+
+test("the page of an undocumented function says that it is not tested, and shows no empty part", () => {
+  const main = mainOf("zipdir");
+  assert.equal(textOf(main.querySelector("h1")), "zipDir");
+  assert.equal(textOf(main.querySelector(".evidence .badge")), "Not tested");
+  assert.deepEqual([...main.querySelectorAll(".facts dt, .facts dd")].map(textOf), ["Group", "Undocumented functions"]);
+  assert.equal(main.querySelector(".description, .calls, h2"), null);
 });
 
 test("in long notes, each evidence label starts a paragraph", () => {

@@ -1,6 +1,7 @@
 ---
 name: copyFile
 group: File Handling
+task: Copy, rename and delete files
 description: "Copies a file, and overwrites a file that already has the new name."
 calls:
   - copyFile(fileName, copyName)

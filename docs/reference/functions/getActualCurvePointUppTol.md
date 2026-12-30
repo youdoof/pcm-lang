@@ -1,6 +1,7 @@
 ---
 name: getActualCurvePointUppTol
 group: Measurement Functions
+task: Read curve points
 description: "Upper tolerance of a curve at one point."
 calls:
   - getActualCurvePointUppTol(curveName, [loopIndex], pointNumber)

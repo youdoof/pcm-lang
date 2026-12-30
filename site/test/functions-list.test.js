@@ -38,10 +38,10 @@ test("exactly the functions with a file have a page", () => {
   const files = rows.filter(hasOwnPage).map((row) => row.Name);
   const documented = rows.filter((row) => row.labels.includes("Documented") && !isStatementWord(row));
   assert.equal(documented.length, 208); // the functions in the manual, which does not change
-  assert.deepEqual(
-    files,
-    documented.map((row) => row.Name),
-  );
+  const undocumented = rows.filter((row) => hasOwnPage(row) && !documented.includes(row));
+  assert.deepEqual([...new Set(undocumented.map((row) => row.group))], ["Undocumented functions"]);
+  assert.equal(undocumented.length, 16);
+  assert.equal(files.length, 208 + 16);
   const expected = files.map((name) => `reference/functions/${name.toLowerCase()}/`);
   const pages = pageAddresses().filter((address) => /^reference\/functions\/./.test(address));
   assert.deepEqual(pages, expected.sort());
@@ -53,18 +53,18 @@ test("the list holds all names, in the groups and the order of the files", () =>
     rows.map((row) => `${row.group}: ${row.Name}`),
   );
   const groups = [...new Set(listed.map((row) => row.group))];
-  assert.deepEqual(groups.slice(0, 4), ["Operators", "Mathematical Functions", "String Handling", "Input / Output"]);
-  assert.deepEqual(groups.slice(-4), ["DMIS", "DMIS Preprocessor", "Private", "Internal"]);
-});
-
-test("the manual's section name stands in smaller text below the name of its group", () => {
-  const below = [...list.querySelectorAll("h2")].find((h2) => textOf(h2) === "String Handling").nextElementSibling;
-  assert.equal(textOf(below.querySelector("sub")), "In the manual: “Character string functions in PCM”");
+  assert.deepEqual(groups.slice(0, 4), [
+    "Mathematical Functions",
+    "String Handling",
+    "Input / Output",
+    "File Handling",
+  ]);
+  assert.deepEqual(groups.slice(-4), ["Undocumented functions", "DMIS names", "Word operators", "Block names"]);
 });
 
 test("each group has its text below its heading", () => {
   const expected = groupTexts();
-  assert.equal(expected.length, 18);
+  assert.equal(expected.length, 10);
   const headings = [...list.querySelectorAll("h2, h3")].filter((heading) =>
     expected.some(([group]) => group === textOf(heading)),
   );
@@ -84,7 +84,7 @@ test("the text about all groups stands above the first one", () => {
   for (; next.localName !== "h2"; next = next.nextElementSibling) {
     text.push(...(next.localName === "ul" ? [...next.children] : [next]).map(textOf));
   }
-  assert.equal(text.length, 5);
+  assert.equal(text.length, 1);
   assert.deepEqual(text, groupsIntro());
 });
 
@@ -93,7 +93,6 @@ test("the page explains how to read the list, without the counts and what concer
   assert.deepEqual(explanations, [
     "How to read Call, Description, and Notes",
     "The groups",
-    "Not in the Editor’s List",
     "Provenance",
     "Evidence statuses",
   ]);

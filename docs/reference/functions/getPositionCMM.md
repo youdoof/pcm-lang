@@ -1,6 +1,7 @@
 ---
 name: getPositionCMM
 group: CMM Access
+task: Position and movement
 description: "Where the probe is now, in machine coordinates."
 calls:
   - getPositionCMM()

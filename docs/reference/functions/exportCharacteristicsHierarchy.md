@@ -1,6 +1,7 @@
 ---
 name: exportCharacteristicsHierarchy
 group: File Handling
+task: Export results and points
 description: "Writes all characteristics of the measurement plan to a text file, indented by group."
 calls:
   - exportCharacteristicsHierarchy()

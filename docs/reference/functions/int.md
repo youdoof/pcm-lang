@@ -1,6 +1,7 @@
 ---
 name: int
 group: Mathematical Functions
+task: Round and convert numbers
 description: "Whole-number part of a number."
 calls:
   - int(value)

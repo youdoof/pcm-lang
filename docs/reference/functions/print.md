@@ -1,6 +1,7 @@
 ---
 name: print
 group: Input / Output
+task: Print
 description: "Adds the given values to the printout."
 calls:
   - print(value, ...)

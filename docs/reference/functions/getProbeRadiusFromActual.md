@@ -1,6 +1,7 @@
 ---
 name: getProbeRadiusFromActual
 group: CMM Access
+task: Styli and probes
 description: "Radius in mm of the stylus that measured a point of a feature."
 calls:
   - getProbeRadiusFromActual(feature, [pointIndex], [featureIndex])

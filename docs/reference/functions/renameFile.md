@@ -1,6 +1,7 @@
 ---
 name: renameFile
 group: File Handling
+task: Copy, rename and delete files
 description: "Gives a file a new name."
 calls:
   - renameFile(oldName, newName)

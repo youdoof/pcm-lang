@@ -1,6 +1,7 @@
 ---
 name: deg
 group: Mathematical Functions
+task: Angles in degrees
 description: "Angle in radians as decimal degrees."
 calls:
   - deg(radians)

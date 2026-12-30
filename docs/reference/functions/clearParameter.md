@@ -1,6 +1,7 @@
 ---
 name: clearParameter
 group: Measurement Functions
+task: Work with parameters
 description: "Deletes the named variables, or all variables that were not entered directly."
 calls:
   - clearParameter([parameterName], ...)

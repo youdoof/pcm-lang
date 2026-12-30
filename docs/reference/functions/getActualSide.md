@@ -1,6 +1,7 @@
 ---
 name: getActualSide
 group: CMM Access
+task: Position and movement
 description: "Current clearance plane."
 calls:
   - getActualSide()

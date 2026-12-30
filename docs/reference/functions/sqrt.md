@@ -1,6 +1,7 @@
 ---
 name: sqrt
 group: Mathematical Functions
+task: Powers, roots and logarithms
 description: "Square root of a number."
 calls:
   - sqrt(value)

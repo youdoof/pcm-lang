@@ -1,6 +1,7 @@
 ---
 name: formatR
 group: String Handling
+task: Turn Numbers into Strings, and back
 description: "Number rounded to a set number of decimal places, as right-aligned text of a minimum length."
 calls:
   - formatR(number, [length], [places])

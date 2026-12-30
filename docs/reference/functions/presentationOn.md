@@ -1,6 +1,7 @@
 ---
 name: presentationOn
 group: Protocol Access
+task: Report output
 description: "Turns the custom printout on."
 calls:
   - presentationOn()

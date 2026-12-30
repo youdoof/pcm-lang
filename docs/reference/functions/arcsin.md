@@ -1,6 +1,7 @@
 ---
 name: arcsin
 group: Mathematical Functions
+task: Angles in degrees
 description: "Arc sine of a number, in degrees."
 calls:
   - arcsin(value)
