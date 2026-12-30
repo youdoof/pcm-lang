@@ -359,57 +359,69 @@
       "calls": [
         "bitAnd(number1, number2)"
       ],
-      "description": "Bitwise AND of two integers.",
+      "description": "Returns the bitwise AND of two whole numbers.",
       "arguments": [
         {
           "name": "number1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first whole number."
         },
         {
           "name": "number2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second whole number."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise AND of the two."
+      }
     },
     {
       "name": "bitOr",
       "calls": [
         "bitOr(number1, number2)"
       ],
-      "description": "Bitwise OR of two integers.",
+      "description": "Returns the bitwise OR of two whole numbers.",
       "arguments": [
         {
           "name": "number1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first whole number."
         },
         {
           "name": "number2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second whole number."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise OR of the two."
+      }
     },
     {
       "name": "bitXor",
       "calls": [
         "bitXor(number1, number2)"
       ],
-      "description": "Bitwise exclusive OR of two integers.",
+      "description": "Returns the bitwise exclusive OR of two whole numbers.",
       "arguments": [
         {
           "name": "number1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first whole number."
         },
         {
           "name": "number2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second whole number."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The bitwise exclusive OR of the two."
+      }
     },
     {
       "name": "calculatePointOnHelix",
@@ -715,12 +727,12 @@
       "calls": [
         "defineRecheckPartNumber(expression)"
       ],
-      "description": "Sets the expression that identifies a part when it is measured again.",
+      "description": "Sets your own expression to identify each part for repeat measurements.",
       "arguments": [
         {
           "name": "expression",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "A PCM expression that gives the identifier. Pass it as a String, as the manual's example does."
         }
       ]
     },
@@ -762,7 +774,11 @@
       "calls": [
         "differenceSystem().attribute"
       ],
-      "description": "Change in one value of an iterative alignment between its last two iterations."
+      "description": "Gives you how much one value of an iterative alignment changed between its last two iterations.",
+      "returns": {
+        "type": "Number",
+        "text": "The difference between the last two values of the attribute you name after the dot."
+      }
     },
     {
       "name": "directoryPath",
@@ -869,17 +885,17 @@
       "calls": [
         "exportPoints(feature, fileName)"
       ],
-      "description": "Exports the points of a feature to a file.",
+      "description": "Saves the points of a feature to a file.",
       "arguments": [
         {
           "name": "feature",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write, with a full path or a path that starts at the measurement plan's folder."
         }
       ]
     },
@@ -991,17 +1007,17 @@
       "calls": [
         "generateTableColumn(column, functionName)"
       ],
-      "description": "Adds a column to the characteristics table file and fills it with the results of a PCM function.",
+      "description": "Adds a column to the characteristics table file and fills it with what a function returns.",
       "arguments": [
         {
           "name": "column",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The ID of the new column."
         },
         {
           "name": "functionName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the function whose return value goes into the column."
         }
       ]
     },
@@ -1262,47 +1278,59 @@
       "calls": [
         "getCFAttribute([characteristicName], attributeName)"
       ],
-      "description": "Current value of an attribute of a characteristic.",
+      "description": "Gives you the current value of an attribute of a characteristic.",
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
         },
         {
           "name": "attributeName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the attribute to read."
         }
-      ]
+      ],
+      "returns": {
+        "type": "unknown",
+        "text": "The current value of the attribute."
+      }
     },
     {
       "name": "getCFGroupname",
       "calls": [
         "getCFGroupname([characteristicName])"
       ],
-      "description": "Name of the highest-level group that a characteristic belongs to.",
+      "description": "Gives you the name of the highest-level group that a characteristic belongs to.",
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
         }
-      ]
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The name of the highest-level group."
+      }
     },
     {
       "name": "getCFGroupname2",
       "calls": [
         "getCFGroupname2([characteristicName])"
       ],
-      "description": "Name of the lowest-level group that a characteristic belongs to.",
+      "description": "Gives you the name of the lowest-level group that a characteristic belongs to.",
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. Leave it out only inside a function."
         }
-      ]
+      ],
+      "returns": {
+        "type": "String",
+        "text": "The name of the lowest-level group."
+      }
     },
     {
       "name": "getCNCMode",
@@ -1320,12 +1348,12 @@
       "calls": [
         "getCornerPointFromCAD(extremum)"
       ],
-      "description": "Vector to the minimum or maximum corner of the CAD model, relative to the base alignment.",
+      "description": "Gives you the vector to the minimum or maximum corner of the CAD model, in the base alignment.",
       "arguments": [
         {
           "name": "extremum",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"min\"` for the XYZ minimum, or `\"max\"` for the XYZ maximum."
         }
       ]
     },
@@ -1334,7 +1362,11 @@
       "calls": [
         "getFunctionObjectName()"
       ],
-      "description": "Name of the current characteristic."
+      "description": "Gives you the name of the current characteristic.",
+      "returns": {
+        "type": "String",
+        "text": "The name of the current characteristic."
+      }
     },
     {
       "name": "getMaxActual",
@@ -1640,7 +1672,11 @@
       "calls": [
         "getRecheckMode()"
       ],
-      "description": "Whether repeat measurements are on: 1 for on, 0 for off."
+      "description": "Tells you whether repeat measurements are on.",
+      "returns": {
+        "type": "Number",
+        "text": "`1` if repeat measurements are on, `0` if they are off."
+      }
     },
     {
       "name": "getRecordHead",
@@ -1780,14 +1816,18 @@
       "calls": [
         "inquire(prompt)"
       ],
-      "description": "Asks the user for a number in a dialog.",
+      "description": "Asks the operator for a number in a dialog and returns it.",
       "arguments": [
         {
           "name": "prompt",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The text of the dialog."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The number that the operator enters."
+      }
     },
     {
       "name": "inquireList",
@@ -2139,21 +2179,26 @@
     {
       "name": "measuringForce",
       "calls": [
-        "measuringForce([force], [featureName])"
+        "measuringForce([featureName])",
+        "measuringForce(force, [featureName])"
       ],
-      "description": "Sets or returns the measuring force of a feature or the measurement plan, in millinewtons.",
+      "description": "Sets or reads the measuring force of a feature or of the measurement plan, in millinewtons.",
       "arguments": [
         {
-          "name": "force",
-          "type": "",
-          "text": ""
+          "name": "featureName",
+          "type": "String",
+          "text": "The name of a feature. Leave it out to mean the current feature or the measurement plan."
         },
         {
-          "name": "featureName",
-          "type": "",
-          "text": ""
+          "name": "force",
+          "type": "Number",
+          "text": "The measuring force to set, in mN. Without it, you read the force."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The measuring force in mN, when you call it without `force`."
+      }
     },
     {
       "name": "message",
@@ -2325,12 +2370,12 @@
       "calls": [
         "outputMultiQdas(attributeName)"
       ],
-      "description": "Evaluates the results in Q-DAS separately, based on a characteristic attribute.",
+      "description": "Creates a separate Q-DAS evaluation according to a characteristic attribute you name.",
       "arguments": [
         {
           "name": "attributeName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic attribute."
         }
       ]
     },
@@ -2616,8 +2661,8 @@
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file that holds the data set."
         }
       ]
     },
@@ -2662,12 +2707,12 @@
       "calls": [
         "readUserAttributes(fileName)"
       ],
-      "description": "Reads characteristic attributes from a tab-separated text file.",
+      "description": "Reads characteristic attributes from a text file with tabs between the columns.",
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to read."
         }
       ]
     },
@@ -2782,13 +2827,13 @@
       "arguments": [
         {
           "name": "viewName",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The name of the CAD view."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ]
     },
@@ -2868,13 +2913,13 @@
       "arguments": [
         {
           "name": "attributeName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the attribute. The manual calls it a keyword."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The value to set."
         }
       ]
     },
@@ -2901,13 +2946,13 @@
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature. You can leave it out in the pre settings of the feature itself."
         },
         {
           "name": "strategyName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the strategy."
         }
       ]
     },
@@ -2921,63 +2966,68 @@
     {
       "name": "setFilter",
       "calls": [
-        "setFilter(name, [subelement], filterMethod, [filterType], [criterion], [limit1], [limit2], [connectSegments])"
+        "setFilter(name, [subelement], filterMethod)",
+        "setFilter(name, [subelement], filterMethod, filterType, criterion, limit1, [limit2], [connectSegments])"
       ],
-      "description": "Sets the filter for a feature, characteristic, or alignment.",
+      "description": "Sets the filter for a feature, characteristic or alignment.",
       "arguments": [
         {
           "name": "name",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a feature, characteristic or alignment."
         },
         {
           "name": "subelement",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which part of a characteristic or alignment you mean. Name it whenever `name` is not a feature. The values are in the notes."
         },
         {
           "name": "filterMethod",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"gauss\"`, `\"spline\"` or `\"2 RC\"`. In the short form, `\"off\"` switches the filter off, and `\"fromFeature\"` (characteristics only) takes it from the feature."
         },
         {
           "name": "filterType",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"low\"`, `\"band\"` or `\"high\"`, for low-pass, band-pass or high-pass."
         },
         {
           "name": "criterion",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"wavelength\"` (wavelength Lc) or `\"undulation\"` (undulations per revolution)."
         },
         {
           "name": "limit1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first number for `criterion`."
         },
         {
           "name": "limit2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second number for `criterion`. The manual's band-pass examples give two."
         },
         {
           "name": "connectSegments",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` connects the segments. In the manual's examples without it, they are not connected."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, or `1` to `5` for an error. See the notes."
+      }
     },
     {
       "name": "setGeometryInnerOuter",
       "calls": [
-        "setGeometryInnerOuter(featureId)"
+        "setGeometryInnerOuter(innerOrOuter)"
       ],
-      "description": "Defines a feature as an inner or outer element.",
+      "description": "Makes the current feature an inner or an outer element.",
       "arguments": [
         {
-          "name": "featureId",
-          "type": "",
-          "text": ""
+          "name": "innerOrOuter",
+          "type": "String",
+          "text": "`\"INNER\"` for an inner element or `\"OUTER\"` for an outer one. The manual calls this value the feature ID, but it is not the name of a feature."
         }
       ]
     },
@@ -3004,8 +3054,8 @@
       "arguments": [
         {
           "name": "strategyName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the strategy. A blank name selects the evasion strategy."
         }
       ]
     },
@@ -3032,13 +3082,13 @@
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature. You can leave it out in the pre settings of the current feature."
         },
         {
           "name": "searchDistance",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The search distance."
         }
       ]
     },
@@ -3064,66 +3114,71 @@
     {
       "name": "setOutlier",
       "calls": [
-        "setOutlier(name, [subelement], innerFactor, [outerFactor], [dataReduction], [pointCount], [toFeature], [iterations], [criterion], [limit1], [limit2])"
+        "setOutlier(name, [subelement], innerFactor)",
+        "setOutlier(name, [subelement], innerFactor, outerFactor, dataReduction, [pointCount], [toFeature], iterations, criterion, limit1, limit2)"
       ],
-      "description": "Sets the outlier elimination for a feature, characteristic, or alignment.",
+      "description": "Sets the outlier elimination for a feature, characteristic or alignment.",
       "arguments": [
         {
           "name": "name",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a feature, characteristic or alignment."
         },
         {
           "name": "subelement",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Which part of a characteristic or alignment you mean. Name it whenever `name` is not a feature. The values are in the notes."
         },
         {
           "name": "innerFactor",
-          "type": "",
-          "text": ""
+          "type": "Number or String",
+          "text": "The factor for outliers inside the workpiece. In the short form, `\"off\"` switches the elimination off, and `\"fromFeature\"` (characteristics only) takes it from the feature."
         },
         {
           "name": "outerFactor",
-          "type": "",
-          "text": ""
+          "type": "Number or String",
+          "text": "The factor for outliers outside the workpiece. The manual also lists `\"off\"` and `\"fromFeature\"` here."
         },
         {
           "name": "dataReduction",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"onlyOutliers\"`, `\"adjacentPoints\"` or `\"fromFeature\"` (characteristics only)."
         },
         {
           "name": "pointCount",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of adjacent points. Give it only with `\"adjacentPoints\"`."
         },
         {
           "name": "toFeature",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "The manual calls it \"To associated feature\". Give it only with `\"adjacentPoints\"`."
         },
         {
           "name": "iterations",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The number of iterations."
         },
         {
           "name": "criterion",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "`\"wavelength\"` (wavelength Lc) or `\"undulation\"` (undulations per revolution)."
         },
         {
           "name": "limit1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The first of the two numbers for `criterion`."
         },
         {
           "name": "limit2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The second of the two numbers for `criterion`."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if it worked, or `1` to `5` for an error. See the notes."
+      }
     },
     {
       "name": "setParameterNamed",
@@ -3240,30 +3295,34 @@
       "arguments": [
         {
           "name": "characteristicName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the roughness characteristic."
         },
         {
           "name": "roughnessParameter",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the roughness parameter. You can use any that the characteristic offers."
         },
         {
           "name": "nominal",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The nominal value."
         },
         {
           "name": "upperValue",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The upper tolerance or the maximum value."
         },
         {
           "name": "lowerValue",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The lower tolerance or the minimum value. You can leave it out."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if there is no error, or a negative number. See the notes."
+      }
     },
     {
       "name": "setRunID",
@@ -3727,111 +3786,126 @@
     {
       "name": "waitForFile",
       "calls": [
-        "waitForFile(fileName, [message], [showName], [timeout], [reportText], [checkDirectory])"
+        "waitForFile(fileName)",
+        "waitForFile(fileName, message, showName, timeout, reportText, checkDirectory)"
       ],
-      "description": "Stops the run until a file is available, a waiting time is over or the directory proves missing.",
+      "description": "Stops the run until a file is there, a waiting time is over, or the folder proves to be missing.",
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to wait for, with a full or a relative path."
         },
         {
           "name": "message",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The text on the screen while the run waits."
         },
         {
           "name": "showName",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "`1` shows the file name, `0` does not."
         },
         {
           "name": "timeout",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The longest time to wait, in seconds."
         },
         {
           "name": "reportText",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The message in the report when the waiting time is over."
         },
         {
           "name": "checkDirectory",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "`1` checks that the folder exists, `0` does not."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if the file is there, `1` if the waiting time is over, `2` if the folder does not exist."
+      }
     },
     {
       "name": "writeActualsToFile",
       "calls": [
-        "writeActualsToFile([characteristic], [surfacePoints], [alignment], fileName)"
+        "writeActualsToFile([characteristic], surfacePoints, [alignment], fileName)",
+        "writeActualsToFile([characteristic], fileName)"
       ],
-      "description": "Saves filtered actual values to a file and returns whether that worked.",
+      "description": "Saves the filtered actual values of a characteristic to a file and tells you whether that worked.",
       "arguments": [
         {
           "name": "characteristic",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. If you leave it out, the current characteristic is used."
         },
         {
           "name": "surfacePoints",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` writes surface points, `false` writes stylus center points. If you leave it out, you get stylus center points."
         },
         {
           "name": "alignment",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The alignment to use. You can give it only after `surfacePoints`. If you leave it out, the base alignment is used."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` as soon as the file is saved, `false` otherwise."
+      }
     },
     {
       "name": "writeActualsToVDA",
       "calls": [
-        "writeActualsToVDA([characteristic], [surfacePoints], [alignment], fileName)"
+        "writeActualsToVDA([characteristic], surfacePoints, [alignment], fileName)",
+        "writeActualsToVDA([characteristic], fileName)"
       ],
-      "description": "Saves filtered actual values to a file in VDA format and returns whether that worked.",
+      "description": "Saves the filtered actual values of a characteristic to a file in VDA format and tells you whether that worked.",
       "arguments": [
         {
           "name": "characteristic",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the characteristic. If you leave it out, the current characteristic is used."
         },
         {
           "name": "surfacePoints",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` writes surface points, `false` writes stylus center points. If you leave it out, you get stylus center points."
         },
         {
           "name": "alignment",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The alignment to use. You can give it only after `surfacePoints`. If you leave it out, the base alignment is used."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` as soon as the file is saved, `false` otherwise."
+      }
     },
     {
       "name": "writeBliskFinishFile",
       "calls": [
         "writeBliskFinishFile(bliskName)"
       ],
-      "description": "Writes the finish file for BLADE PRO.",
+      "description": "Writes the finish file for BLADE PRO, `bliskfinish.xml`.",
       "arguments": [
         {
           "name": "bliskName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Any name for the blisk. Use the same one in `writeBliskStartFile`."
         }
       ]
     },
@@ -3840,12 +3914,12 @@
       "calls": [
         "writeBliskStartFile(bliskName)"
       ],
-      "description": "Writes the start file for BLADE PRO.",
+      "description": "Writes the start file for BLADE PRO, `bliskstartup.xml`.",
       "arguments": [
         {
           "name": "bliskName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "Any name for the blisk. Use the same one in `writeBliskFinishFile`."
         }
       ]
     },
@@ -3854,66 +3928,67 @@
       "calls": [
         "writeCurveDistanceAsPlaneToFile(characteristic, axis, fileName)"
       ],
-      "description": "Writes the distances between two curves to a file as the points of a virtual plane.",
+      "description": "Writes the distances of a curve distance characteristic to a file, as the points of a virtual plane.",
       "arguments": [
         {
           "name": "characteristic",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the curve distance characteristic."
         },
         {
           "name": "axis",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The axis that gets the distances: `1` for X, `2` for Y, `3` for Z."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ]
     },
     {
       "name": "writeDiffCoordSysToFile",
       "calls": [
-        "writeDiffCoordSysToFile([name1], [index1], [actual1], name2, [index2], [actual2], fileName)"
+        "writeDiffCoordSysToFile(name1, [index1], [actual1], name2, [index2], [actual2], fileName)",
+        "writeDiffCoordSysToFile(name2, [index2], [actual2], fileName)"
       ],
       "description": "Writes the difference matrix of two coordinate systems to a file.",
       "arguments": [
         {
           "name": "name1",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The name of the first coordinate system. If you leave it out, the base alignment is used."
         },
         {
           "name": "index1",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the first coordinate system. You can give it only with `name1`. If you leave it out, you get the current one."
         },
         {
           "name": "actual1",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` uses the actual system, `false` the nominal one. You can give it only with `name1`. If you leave it out, it is `true`."
         },
         {
           "name": "name2",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The name of the second coordinate system."
         },
         {
           "name": "index2",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The loop index of the second coordinate system. If you leave it out, you get the current one."
         },
         {
           "name": "actual2",
-          "type": "",
-          "text": ""
+          "type": "Boolean",
+          "text": "`true` uses the actual system, `false` the nominal one. If you leave it out, it is `true`."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write. A relative path starts at the measurement plan's folder for actual values."
         }
       ]
     },
@@ -3922,17 +3997,17 @@
       "calls": [
         "writePointsCloudToFile([pointCloud], fileName)"
       ],
-      "description": "Saves a point cloud to a session file.",
+      "description": "Saves the points of a point cloud to a session file.",
       "arguments": [
         {
           "name": "pointCloud",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "The name of a point set or a graphic point set. If you leave it out, the current feature is used."
         },
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write."
         }
       ]
     },
@@ -3941,22 +4016,56 @@
       "calls": [
         "writeUserAttributes([fileName], [attribute], ...)"
       ],
-      "description": "Writes characteristic attributes with their values to a tab-separated text file.",
+      "description": "Writes characteristic attributes and their values to a text file with tabs between the columns.",
       "arguments": [
         {
           "name": "fileName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The file to write, with or without a path. With no arguments at all, you get `userattributes.txt` in the measurement plan's folder."
         },
         {
           "name": "attribute",
-          "type": "",
-          "text": ""
+          "type": "unknown",
+          "text": "An attribute to write. Add as many as you need. With no arguments at all, you get all of them."
         }
       ]
     }
   ],
   "undocumented": [
+    {
+      "name": "changeStylusNo",
+      "calls": [
+        "changeStylusNo(number)"
+      ],
+      "description": "Changes the active stylus tip to the one with the number you give.",
+      "arguments": [
+        {
+          "name": "number",
+          "type": "Number",
+          "text": "The number of the stylus to make active."
+        }
+      ],
+      "warning": "This changes the active stylus tip. The next movement and measurement use the new one."
+    },
+    {
+      "name": "changeStylusSystem",
+      "calls": [
+        "changeStylusSystem(name)"
+      ],
+      "description": "Changes the stylus system, which can move the machine.",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "String",
+          "text": "The name of the stylus system you want."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "`0` if the change works, `9999` if it does not."
+      },
+      "warning": "This moves the machine if the stylus system is in the rack. Check that the path is clear. Run at a low speed, and keep a hand on the speed knob."
+    },
     {
       "name": "cmmosCommand",
       "calls": [
@@ -4036,6 +4145,55 @@
       "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does."
     },
     {
+      "name": "getRackPorts",
+      "calls": [
+        "getRackPorts()"
+      ],
+      "description": "Gives you each place of the stylus rack with the stylus system in it.",
+      "returns": {
+        "type": "unknown",
+        "text": "The rack places as keys, each with its stylus system as the value. An empty place has `\"\"`."
+      }
+    },
+    {
+      "name": "rotateAbsolute",
+      "calls": [
+        "rotateAbsolute(angle)"
+      ],
+      "description": "Turns the rotary table to an angle.",
+      "arguments": [
+        {
+          "name": "angle",
+          "type": "Number",
+          "text": "The angle in radians. For an angle in degrees, use `rad`, as in `rad(90)`."
+        }
+      ],
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
+    },
+    {
+      "name": "rotateReference",
+      "calls": [
+        "rotateReference()"
+      ],
+      "description": "Moves the rotary table like a homing run and resets its offset.",
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
+    },
+    {
+      "name": "rotateWithDriveFree",
+      "calls": [
+        "rotateWithDriveFree(angle)"
+      ],
+      "description": "Turns the rotary table, with the angle in radians.",
+      "arguments": [
+        {
+          "name": "angle",
+          "type": "Number",
+          "text": "The angle in radians. For an angle in degrees, use `rad`, as in `rad(90)`."
+        }
+      ],
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
+    },
+    {
       "name": "setCoordSysVisible",
       "calls": [
         "setCoordSysVisible(visible)"
@@ -4055,6 +4213,44 @@
         "setFit()"
       ],
       "description": "Fits the CAD model to the window."
+    },
+    {
+      "name": "setNewGeoStatToActualProbe",
+      "calls": [
+        "setNewGeoStatToActualProbe(notKnown)"
+      ],
+      "description": "Overwrites the offsets and the direction of the active stylus for good.",
+      "arguments": [
+        {
+          "name": "notKnown",
+          "type": "unknown",
+          "text": "This only holds the place. Which values the function takes, and in what order, is not known."
+        }
+      ],
+      "returns": {
+        "type": "unknown",
+        "text": "The offsets."
+      },
+      "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses."
+    },
+    {
+      "name": "setNewRadiusToActualProbe",
+      "calls": [
+        "setNewRadiusToActualProbe(radius)"
+      ],
+      "description": "Overwrites the radius of the active stylus for good.",
+      "arguments": [
+        {
+          "name": "radius",
+          "type": "Number",
+          "text": "The new radius of the active stylus."
+        }
+      ],
+      "returns": {
+        "type": "Number",
+        "text": "The new radius."
+      },
+      "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses."
     },
     {
       "name": "unzipFile",
