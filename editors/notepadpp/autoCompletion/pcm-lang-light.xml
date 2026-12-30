@@ -33,22 +33,22 @@
     </KeyWord>
     <KeyWord name="actual" />
     <KeyWord name="addCF" func="yes">
-      <Overload retVal="" descr="Includes further characteristics in the run.">
+      <Overload retVal="" descr="Adds characteristics, or whole groups, to the scope of measurement.">
         <Param name="characteristicName" />
         <Param name="..." />
       </Overload>
-      <Overload retVal="" descr="Includes further characteristics in the run.">
+      <Overload retVal="" descr="Adds characteristics, or whole groups, to the scope of measurement.">
         <Param name="list" />
       </Overload>
     </KeyWord>
     <KeyWord name="addME" func="yes">
-      <Overload retVal="" descr="Includes further features in the run.">
+      <Overload retVal="" descr="Adds features to the scope of measurement.">
         <Param name="featureName" />
         <Param name="..." />
       </Overload>
     </KeyWord>
     <KeyWord name="addToFile" func="yes">
-      <Overload retVal="" descr="Adds the given values to a file as one line, creating the file if needed.">
+      <Overload retVal="" descr="Adds a line to a text file, and creates the file if it is not there.">
         <Param name="fileName" />
         <Param name="value" />
         <Param name="..." />
@@ -100,13 +100,13 @@
     <KeyWord name="asUppercase" />
     <KeyWord name="asWordArray" />
     <KeyWord name="asc" func="yes">
-      <Overload retVal="" descr="ASCII code of a character.">
+      <Overload retVal="" descr="Gives you the code of a character, as a Number.">
         <Param name="character" />
       </Overload>
     </KeyWord>
     <KeyWord name="average" />
     <KeyWord name="baseSystem" func="yes">
-      <Overload retVal="" descr="baseSystem().attribute&#xA;One value of the base alignment, such as an origin coordinate or a rotation angle.">
+      <Overload retVal="" descr="baseSystem().attribute&#xA;Reads a value of the base alignment, such as its `x` value or an angle.">
       </Overload>
     </KeyWord>
     <KeyWord name="bitAnd" func="yes">
@@ -143,16 +143,16 @@
     <KeyWord name="caseElse" />
     <KeyWord name="ceiling" />
     <KeyWord name="chr" func="yes">
-      <Overload retVal="" descr="Character with a given ASCII code.">
+      <Overload retVal="" descr="Gives you the character that belongs to a code.">
         <Param name="code" />
       </Overload>
     </KeyWord>
     <KeyWord name="clearCAD" func="yes">
-      <Overload retVal="" descr="Clears the CAD window.">
+      <Overload retVal="" descr="Empties the CAD window.">
       </Overload>
     </KeyWord>
     <KeyWord name="clearParameter" func="yes">
-      <Overload retVal="" descr="Deletes the named variables, or all variables that were not entered directly.">
+      <Overload retVal="" descr="Deletes the parameters you name, or all that are not set in the Parameter window of the plan.">
         <Param name="[parameterName]" />
         <Param name="..." />
       </Overload>
@@ -171,7 +171,7 @@
     </KeyWord>
     <KeyWord name="coefficientPart" />
     <KeyWord name="compute" func="yes">
-      <Overload retVal="" descr="Value of an expression or parameter name that is given as text.">
+      <Overload retVal="" descr="Works out an expression, or a parameter name, that you give as a String.">
         <Param name="expression" />
       </Overload>
     </KeyWord>
@@ -185,7 +185,7 @@
     <KeyWord name="coordPolHeight" />
     <KeyWord name="coordPolRadius" />
     <KeyWord name="copyFile" func="yes">
-      <Overload retVal="" descr="Copies a file, and overwrites a file that already has the new name.">
+      <Overload retVal="" descr="Copies a file, and replaces a file that already has the new name without asking.">
         <Param name="fileName" />
         <Param name="copyName" />
       </Overload>
@@ -201,29 +201,31 @@
       </Overload>
     </KeyWord>
     <KeyWord name="cr" func="yes">
-      <Overload retVal="" descr="Line break as text.">
+      <Overload retVal="" descr="Gives you a line break, to put between two texts.">
       </Overload>
     </KeyWord>
     <KeyWord name="date" func="yes">
-      <Overload retVal="" descr="Current date, written in the format of the country&#x2019;s language.">
+      <Overload retVal="" descr="Gives you today's date as a String, in your country's language.">
+        <Param name="[format]" />
       </Overload>
     </KeyWord>
     <KeyWord name="dateAndTime" func="yes">
-      <Overload retVal="" descr="Current system date and time as text.">
+      <Overload retVal="" descr="Gives you the computer's date and time as one String.">
+        <Param name="[format]" />
       </Overload>
     </KeyWord>
     <KeyWord name="dateInNumbers" func="yes">
-      <Overload retVal="" descr="Current date in figures.">
+      <Overload retVal="" descr="Gives you today's date written in figures.">
       </Overload>
     </KeyWord>
     <KeyWord name="decimalString" />
     <KeyWord name="defineFunctionEnd" func="yes">
-      <Overload retVal="" descr="Ends the definition of a function and sets the value it returns.">
-        <Param name="returnValue" />
+      <Overload retVal="" descr="Ends a function of your own and sets the value it returns.">
+        <Param name="resultName" />
       </Overload>
     </KeyWord>
     <KeyWord name="defineFunctionStart" func="yes">
-      <Overload retVal="" descr="Starts the definition of a function.">
+      <Overload retVal="" descr="Starts a function of your own, which you run later by its name.">
         <Param name="functionName" />
       </Overload>
     </KeyWord>
@@ -258,8 +260,8 @@
       </Overload>
     </KeyWord>
     <KeyWord name="directoryPath" func="yes">
-      <Overload retVal="" descr="Path of a CALYPSO directory, given its symbolic name.">
-        <Param name="directoryName" />
+      <Overload retVal="" descr="Gives the path of a CALYPSO folder that you name.">
+        <Param name="name" />
       </Overload>
     </KeyWord>
     <KeyWord name="display" func="yes">
@@ -277,7 +279,7 @@
     <KeyWord name="else" />
     <KeyWord name="endAngleUAxis" />
     <KeyWord name="endInspection" func="yes">
-      <Overload retVal="" descr="Ends the measurement plan run after the current characteristic or feature and creates the reports.">
+      <Overload retVal="" descr="Ends the run after the current feature or characteristic, and creates the reports.">
       </Overload>
     </KeyWord>
     <KeyWord name="endPointA" />
@@ -292,7 +294,7 @@
     <KeyWord name="euler2" />
     <KeyWord name="euler3" />
     <KeyWord name="executeFunctionNamed" func="yes">
-      <Overload retVal="" descr="Runs a function that the script defined earlier and returns its value.">
+      <Overload retVal="" descr="Runs a function that your script defined earlier and gives you its value.">
         <Param name="functionName" />
       </Overload>
     </KeyWord>
@@ -323,7 +325,7 @@
     </KeyWord>
     <KeyWord name="false" />
     <KeyWord name="fileExists" func="yes">
-      <Overload retVal="" descr="Whether there is a file at a given path.">
+      <Overload retVal="" descr="Tells you whether a file is there.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
@@ -370,16 +372,16 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getActual" func="yes">
-      <Overload retVal="" descr="Actual value of the current characteristic, or of a feature, alignment, or bore pattern.">
+      <Overload retVal="" descr="Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.">
       </Overload>
-      <Overload retVal="" descr="getActual(featureName, [loopIndex], [stepNumber]).attribute&#xA;Actual value of the current characteristic, or of a feature, alignment, or bore pattern.">
+      <Overload retVal="" descr="getActual(featureName, [loopIndex], [stepNumber]).attribute&#xA;Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.">
         <Param name="featureName" />
         <Param name="[loopIndex]" />
         <Param name="[stepNumber]" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointCoord" func="yes">
-      <Overload retVal="" descr="One actual coordinate of a curve point, Cartesian or polar.">
+      <Overload retVal="" descr="Gives one actual coordinate of one point on a curve.">
         <Param name="curveName" />
         <Param name="coordinate" />
         <Param name="[loopIndex]" />
@@ -387,49 +389,49 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointDev" func="yes">
-      <Overload retVal="" descr="Deviation of a curve at one point.">
+      <Overload retVal="" descr="Gives the deviation of a curve at one point.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointDevX" func="yes">
-      <Overload retVal="" descr="How far one curve point deviates along X.">
+      <Overload retVal="" descr="Gives the deviation of one curve point in the X direction.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointDevY" func="yes">
-      <Overload retVal="" descr="How far one curve point deviates along Y.">
+      <Overload retVal="" descr="Gives the deviation of one curve point in the Y direction.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointDevZ" func="yes">
-      <Overload retVal="" descr="How far one curve point deviates along Z.">
+      <Overload retVal="" descr="Gives the deviation of one curve point in the Z direction.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointLowTol" func="yes">
-      <Overload retVal="" descr="Lower tolerance of a curve at one point.">
+      <Overload retVal="" descr="Gives the lower tolerance of a curve at one point.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualCurvePointUppTol" func="yes">
-      <Overload retVal="" descr="Upper tolerance of a curve at one point.">
+      <Overload retVal="" descr="Gives the upper tolerance of a curve at one point.">
         <Param name="curveName" />
         <Param name="[loopIndex]" />
         <Param name="pointNumber" />
       </Overload>
     </KeyWord>
     <KeyWord name="getActualInspectionDir" func="yes">
-      <Overload retVal="" descr="Directory where the current measurement plan is stored.">
+      <Overload retVal="" descr="Gives the folder of the current measurement plan.">
       </Overload>
     </KeyWord>
     <KeyWord name="getActualSide" func="yes">
@@ -470,24 +472,24 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getMaxActual" func="yes">
-      <Overload retVal="" descr="getMaxActual(bestFitName).deviation&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.">
+      <Overload retVal="" descr="getMaxActual(bestFitName).deviation&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
         <Param name="bestFitName" />
       </Overload>
-      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).actual&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.">
+      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).actual&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
-      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Largest deviation in a bore pattern best fit, or the maximum of a two-point measurement or its angle.">
+      <Overload retVal="" descr="getMaxActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Gives the largest deviation of a bore pattern best fit, the maximum of a 2-point diameter or width, or the angle of the maximum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
     </KeyWord>
     <KeyWord name="getMinActual" func="yes">
-      <Overload retVal="" descr="getMinActual(characteristicName, [loopIndex]).actual&#xA;Minimum of a two-point diameter or width, or the angle of the minimum diameter.">
+      <Overload retVal="" descr="getMinActual(characteristicName, [loopIndex]).actual&#xA;Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
-      <Overload retVal="" descr="getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Minimum of a two-point diameter or width, or the angle of the minimum diameter.">
+      <Overload retVal="" descr="getMinActual(characteristicName, [loopIndex]).angleOfRadiusPoint&#xA;Gives the minimum of a 2-point diameter or width, or the angle of the minimum diameter.">
         <Param name="characteristicName" />
         <Param name="[loopIndex]" />
       </Overload>
@@ -497,14 +499,14 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getNominal" func="yes">
-      <Overload retVal="" descr="getNominal(featureName, [loopIndex], [stepNumber]).attribute&#xA;One of a feature&#x2019;s nominal values.">
+      <Overload retVal="" descr="getNominal(featureName, [loopIndex], [stepNumber]).attribute&#xA;Reads one of the nominal values of a feature.">
         <Param name="featureName" />
         <Param name="[loopIndex]" />
         <Param name="[stepNumber]" />
       </Overload>
     </KeyWord>
     <KeyWord name="getNominalCurvePointCoord" func="yes">
-      <Overload retVal="" descr="One nominal coordinate of a curve point, Cartesian or polar.">
+      <Overload retVal="" descr="Gives one nominal coordinate of one point on a curve.">
         <Param name="curveName" />
         <Param name="coordinate" />
         <Param name="pointNumber" />
@@ -513,7 +515,7 @@
     <KeyWord name="getOffsetKind" />
     <KeyWord name="getOffsetValue" />
     <KeyWord name="getParameterNamed" func="yes">
-      <Overload retVal="" descr="Value of a parameter that is looked up by its name.">
+      <Overload retVal="" descr="Reads a parameter whose name is in a String, or one item of a List.">
         <Param name="parameterName" />
         <Param name="[index]" />
       </Overload>
@@ -541,7 +543,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRESULTS" func="yes">
-      <Overload retVal="" descr="Directory that holds the results of the measurement plan.">
+      <Overload retVal="" descr="Gives the folder for the results of the measurement plan.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRTData" func="yes">
@@ -575,7 +577,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRecordHead" func="yes">
-      <Overload retVal="" descr="Current content of a variable in the printout header.">
+      <Overload retVal="" descr="Gives you what a variable in the report header holds.">
         <Param name="variable" />
       </Overload>
     </KeyWord>
@@ -585,7 +587,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getRunID" func="yes">
-      <Overload retVal="" descr="Mini-plan chosen for the CNC start, by name.">
+      <Overload retVal="" descr="Gives you the name of the mini-plan selected for the CNC start.">
       </Overload>
     </KeyWord>
     <KeyWord name="getRunMode" func="yes">
@@ -594,7 +596,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getStartSetting" func="yes">
-      <Overload retVal="" descr="Value of one CNC start setting.">
+      <Overload retVal="" descr="Gives you the value of one CNC start setting.">
         <Param name="setting" />
       </Overload>
     </KeyWord>
@@ -603,7 +605,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getWD" func="yes">
-      <Overload retVal="" descr="Current directory.">
+      <Overload retVal="" descr="Gives the current directory.">
       </Overload>
     </KeyWord>
     <KeyWord name="goto" />
@@ -656,7 +658,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="inspectionToleranceState" func="yes">
-      <Overload retVal="" descr="Number of characteristics or alignments with a given status, or the tolerance status of the whole plan.">
+      <Overload retVal="" descr="Counts the characteristics or alignments with a given status, or gives you the tolerance status of the whole measurement plan.">
         <Param name="[toleranceStatus]" />
       </Overload>
     </KeyWord>
@@ -673,7 +675,7 @@
     </KeyWord>
     <KeyWord name="isNumber" />
     <KeyWord name="isParameterDefined" func="yes">
-      <Overload retVal="" descr="Whether a variable, or one component of a list, is defined.">
+      <Overload retVal="" descr="Tells you whether a parameter, or one item of a List, has a value.">
         <Param name="parameterName" />
         <Param name="[loopIndex]" />
       </Overload>
@@ -717,7 +719,7 @@
     <KeyWord name="lowTolAtMaxDev" />
     <KeyWord name="lowTolAtMinDev" />
     <KeyWord name="lowerableRT" func="yes">
-      <Overload retVal="" descr="Raises or lowers the lowerable rotary table, or returns its status.">
+      <Overload retVal="" descr="Raises or lowers a lowerable rotary table, or tells you whether it is up or down.">
         <Param name="action" />
       </Overload>
     </KeyWord>
@@ -744,15 +746,15 @@
       </Overload>
     </KeyWord>
     <KeyWord name="measure" func="yes">
-      <Overload retVal="" descr="Actual value of the current characteristic, or of a feature, alignment, or bore pattern.">
+      <Overload retVal="" descr="Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.">
       </Overload>
-      <Overload retVal="" descr="measure(featureName, [loopIndex]).attribute&#xA;Actual value of the current characteristic, or of a feature, alignment, or bore pattern.">
+      <Overload retVal="" descr="measure(featureName, [loopIndex]).attribute&#xA;Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.">
         <Param name="featureName" />
         <Param name="[loopIndex]" />
       </Overload>
     </KeyWord>
     <KeyWord name="measureMTMValue" func="yes">
-      <Overload retVal="" descr="Measures the rotary table&#x2019;s mass moment of inertia, load included.">
+      <Overload retVal="" descr="Moves the rotary table to measure its mass moment of inertia, load included.">
       </Overload>
     </KeyWord>
     <KeyWord name="measuringForce" func="yes">
@@ -796,13 +798,13 @@
     <KeyWord name="next" />
     <KeyWord name="not" />
     <KeyWord name="numberOfPointDistanceExceed" func="yes">
-      <Overload retVal="" descr="Number of curve points whose deviation is greater than a reference value.">
+      <Overload retVal="" descr="Counts the curve points whose deviation is greater than a reference value.">
         <Param name="curveFormName" />
         <Param name="referenceValue" />
       </Overload>
     </KeyWord>
     <KeyWord name="numberOfPointDistanceLessThan" func="yes">
-      <Overload retVal="" descr="Number of curve points whose deviation is smaller than a reference value.">
+      <Overload retVal="" descr="Counts the curve points whose deviation is smaller than a reference value.">
         <Param name="curveFormName" />
         <Param name="referenceValue" />
       </Overload>
@@ -843,22 +845,32 @@
       </Overload>
     </KeyWord>
     <KeyWord name="positionCMM" func="yes">
-      <Overload retVal="" descr="Moves the probe straight to a position in machine coordinates, ignoring the clearance planes.">
-        <Param name="x" />
-        <Param name="y" />
-        <Param name="z" />
-        <Param name="[axis1]" />
-        <Param name="[axis2]" />
-        <Param name="[axis3]" />
+      <Overload retVal="" descr="Moves the machine to a position in machine coordinates, ignoring the clearance planes.">
+        <Param name="machineX" />
+        <Param name="machineY" />
+        <Param name="machineZ" />
+      </Overload>
+      <Overload retVal="" descr="Moves the machine to a position in machine coordinates, ignoring the clearance planes.">
+        <Param name="machineX" />
+        <Param name="machineY" />
+        <Param name="machineZ" />
+        <Param name="axis1" />
+        <Param name="axis2" />
+        <Param name="axis3" />
       </Overload>
     </KeyWord>
     <KeyWord name="positionRS" func="yes">
-      <Overload retVal="" descr="Moves the probe with a given stylus to a position in an alignment.">
+      <Overload retVal="" descr="Moves the machine to a position in an alignment, which is the base alignment if you name none.">
         <Param name="x" />
         <Param name="y" />
         <Param name="z" />
-        <Param name="[coordinateSystem]" />
-        <Param name="[stylus]" />
+      </Overload>
+      <Overload retVal="" descr="Moves the machine to a position in an alignment, which is the base alignment if you name none.">
+        <Param name="x" />
+        <Param name="y" />
+        <Param name="z" />
+        <Param name="alignment" />
+        <Param name="stylus" />
       </Overload>
     </KeyWord>
     <KeyWord name="presentationOff" func="yes">
@@ -883,7 +895,7 @@
     <KeyWord name="probeTemp" />
     <KeyWord name="probeVector" />
     <KeyWord name="qm" func="yes">
-      <Overload retVal="" descr="Double quotation mark as text.">
+      <Overload retVal="" descr="Gives you a double quotation mark as a String.">
       </Overload>
     </KeyWord>
     <KeyWord name="rad" func="yes">
@@ -926,12 +938,12 @@
       </Overload>
     </KeyWord>
     <KeyWord name="readListFile" func="yes">
-      <Overload retVal="" descr="List made from the lines of a text file.">
+      <Overload retVal="" descr="Makes a list from the lines of a text file.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
     <KeyWord name="readPCMFile" func="yes">
-      <Overload retVal="" descr="Reads in a PCM file, whose parameters replace current ones of the same name.">
+      <Overload retVal="" descr="Loads the parameters in a file, and they replace current ones of the same name.">
         <Param name="fileName" />
         <Param name="..." />
       </Overload>
@@ -978,7 +990,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="runPCMFile" func="yes">
-      <Overload retVal="" descr="Runs the PCM commands in a text file and returns 0 on success or 9999 on an error.">
+      <Overload retVal="" descr="Runs the PCM commands in a text file, where you call it.">
         <Param name="fileName" />
       </Overload>
     </KeyWord>
@@ -996,7 +1008,7 @@
     <KeyWord name="second" />
     <KeyWord name="selectCase" />
     <KeyWord name="selectFileDialog" func="yes">
-      <Overload retVal="" descr="Lets the user choose a file in a dialog and returns its path or name.">
+      <Overload retVal="" descr="Lets the operator choose a file in a dialog and gives you its path or name.">
         <Param name="[directory]" />
         <Param name="[filter]" />
         <Param name="[title]" />
@@ -1004,11 +1016,11 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setCF" func="yes">
-      <Overload retVal="" descr="Replaces the scope of measurement with the given characteristics.">
+      <Overload retVal="" descr="Replaces the scope of measurement with the characteristics you give.">
         <Param name="characteristicName" />
         <Param name="..." />
       </Overload>
-      <Overload retVal="" descr="Replaces the scope of measurement with the given characteristics.">
+      <Overload retVal="" descr="Replaces the scope of measurement with the characteristics you give.">
         <Param name="list" />
       </Overload>
     </KeyWord>
@@ -1093,7 +1105,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setParameterNamed" func="yes">
-      <Overload retVal="" descr="Assigns a value to the variable whose name is given.">
+      <Overload retVal="" descr="Gives a value to a parameter whose name is in a String.">
         <Param name="parameterName" />
         <Param name="value" />
         <Param name="[loopIndex]" />
@@ -1112,14 +1124,14 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setRecheckMode" func="yes">
-      <Overload retVal="" descr="Turns repeat measurements on or off for the measurement plan.">
+      <Overload retVal="" descr="Turns repeat measurements on or off for the measurement plan. A 1 as the second value can delete a results folder.">
         <Param name="recheck" />
         <Param name="[reset]" />
         <Param name="[maximum]" />
       </Overload>
     </KeyWord>
     <KeyWord name="setRecordHead" func="yes">
-      <Overload retVal="" descr="Gives a variable in the printout header a new value.">
+      <Overload retVal="" descr="Puts a new value into a variable in the report header.">
         <Param name="variable" />
         <Param name="value" />
       </Overload>
@@ -1202,11 +1214,16 @@
     <KeyWord name="stdProbeDev" />
     <KeyWord name="step" />
     <KeyWord name="stepRS" func="yes">
-      <Overload retVal="" descr="Moves the probe by a distance along each axis of an alignment, from its current position.">
+      <Overload retVal="" descr="Moves the machine by a distance along each axis of an alignment, starting where the probe is now.">
         <Param name="x" />
         <Param name="y" />
         <Param name="z" />
-        <Param name="[coordinateSystem]" />
+      </Overload>
+      <Overload retVal="" descr="Moves the machine by a distance along each axis of an alignment, starting where the probe is now.">
+        <Param name="x" />
+        <Param name="y" />
+        <Param name="z" />
+        <Param name="alignment" />
       </Overload>
     </KeyWord>
     <KeyWord name="strElement" func="yes">

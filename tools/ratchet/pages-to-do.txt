@@ -23,69 +23,22 @@
 # Functions: Mathematical Functions
 
 # Functions: String Handling
-docs/reference/functions/asc.md
-docs/reference/functions/chr.md
-docs/reference/functions/cr.md
-docs/reference/functions/qm.md
 
 # Functions: Input / Output
 
 # Functions: File Handling
-docs/reference/functions/addToFile.md
-docs/reference/functions/copyFile.md
-docs/reference/functions/directoryPath.md
-docs/reference/functions/exportCharacteristicsHierarchy.md
-docs/reference/functions/fileExists.md
-docs/reference/functions/getActualInspectionDir.md
-docs/reference/functions/getRESULTS.md
-docs/reference/functions/getWD.md
-docs/reference/functions/readListFile.md
-docs/reference/functions/readPCMFile.md
-docs/reference/functions/renameFile.md
-docs/reference/functions/runPCMFile.md
-docs/reference/functions/selectFileDialog.md
 
 # Functions: Measurement Functions
-docs/reference/functions/addCF.md
-docs/reference/functions/addME.md
-docs/reference/functions/baseSystem.md
-docs/reference/functions/clearParameter.md
-docs/reference/functions/compute.md
-docs/reference/functions/defineFunctionEnd.md
-docs/reference/functions/defineFunctionStart.md
 docs/reference/functions/defineRecheckPartNumber.md
 docs/reference/functions/differenceSystem.md
-docs/reference/functions/endInspection.md
-docs/reference/functions/executeFunctionNamed.md
-docs/reference/functions/getActual.md
-docs/reference/functions/getActualCurvePointCoord.md
-docs/reference/functions/getActualCurvePointDev.md
-docs/reference/functions/getActualCurvePointDevX.md
-docs/reference/functions/getActualCurvePointDevY.md
-docs/reference/functions/getActualCurvePointDevZ.md
-docs/reference/functions/getActualCurvePointLowTol.md
-docs/reference/functions/getActualCurvePointUppTol.md
 docs/reference/functions/getCFAttribute.md
 docs/reference/functions/getCFGroupname.md
 docs/reference/functions/getCFGroupname2.md
 docs/reference/functions/getCornerPointFromCAD.md
 docs/reference/functions/getFunctionObjectName.md
-docs/reference/functions/getMaxActual.md
-docs/reference/functions/getMinActual.md
-docs/reference/functions/getNominal.md
-docs/reference/functions/getNominalCurvePointCoord.md
-docs/reference/functions/getParameterNamed.md
 docs/reference/functions/getRecheckMode.md
-docs/reference/functions/getRunID.md
-docs/reference/functions/getStartSetting.md
-docs/reference/functions/inspectionToleranceState.md
-docs/reference/functions/isParameterDefined.md
-docs/reference/functions/measure.md
 docs/reference/functions/measuringForce.md
-docs/reference/functions/numberOfPointDistanceExceed.md
-docs/reference/functions/numberOfPointDistanceLessThan.md
 docs/reference/functions/outputMultiQdas.md
-docs/reference/functions/setCF.md
 docs/reference/functions/setCFAttribute.md
 docs/reference/functions/setElementStrategy.md
 docs/reference/functions/setFilter.md
@@ -93,24 +46,13 @@ docs/reference/functions/setGeometryInnerOuter.md
 docs/reference/functions/setInspectionStrategy.md
 docs/reference/functions/setMissingBore.md
 docs/reference/functions/setOutlier.md
-docs/reference/functions/setParameterNamed.md
-docs/reference/functions/setRecheckMode.md
 docs/reference/functions/setRoughnessValue.md
-docs/reference/functions/setRunID.md
 
 # Functions: CMM Access
-docs/reference/functions/lowerableRT.md
-docs/reference/functions/measureMTMValue.md
-docs/reference/functions/positionCMM.md
-docs/reference/functions/positionRS.md
-docs/reference/functions/stepRS.md
 
 # Functions: System Access
 docs/reference/functions/actCalypsoWindowName.md
 docs/reference/functions/closeSocket.md
-docs/reference/functions/date.md
-docs/reference/functions/dateAndTime.md
-docs/reference/functions/dateInNumbers.md
 docs/reference/functions/expandCalypso.md
 docs/reference/functions/facsIsActive.md
 docs/reference/functions/language.md
@@ -127,18 +69,15 @@ docs/reference/functions/wait.md
 # Functions: Protocol Access
 docs/reference/functions/defineProtocol.md
 docs/reference/functions/getRecHdForFil.md
-docs/reference/functions/getRecordHead.md
 docs/reference/functions/getRecordHeadM.md
 docs/reference/functions/presentationOff.md
 docs/reference/functions/presentationOn.md
 docs/reference/functions/setElementsForProtocol.md
 docs/reference/functions/setProtocolOutput.md
 docs/reference/functions/setProtocolSetting.md
-docs/reference/functions/setRecordHead.md
 docs/reference/functions/setViewsForProtocol.md
 
 # Functions: CAD
-docs/reference/functions/clearCAD.md
 docs/reference/functions/loadCADFile.md
 docs/reference/functions/setShaded.md
 docs/reference/functions/setWireframe.md
