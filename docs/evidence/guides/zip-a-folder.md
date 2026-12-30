@@ -5,7 +5,7 @@ The runs behind the **Observed in CALYPSO** statements in this example. The whol
 ## A function shares its parameters with the script
 
 - **Claim:** A function reads parameters that the script set before the call, and the parameters it sets are still there after the call.
-- **Script:** excerpt from a longer test script. The lines that wrote the results to a file are left out.
+- **Script:** excerpt from a longer test script. The lines that wrote the results to a file are left out, and so is a later definition of `FN_A`.
 
   ```pcm
   defineFunctionStart("FN_A")
@@ -27,9 +27,9 @@ The runs behind the **Observed in CALYPSO** statements in this example. The whol
 ## `+` with a *String* and a *Number*
 
 - **Claim:** `+` joins a *String* and a *Number* into one *String*.
-- **Script:** `x = "5" + 1`; the rest of the script is not recorded
+- **Script:** `v010 = "5" + 1`, an excerpt from a longer test script. The next line wrote `text(v010)` to a file.
 - **Run with:** **Compute**, on an idle scratch measurement plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `x` stored the joined text `51`.
+- **Result:** `v010` stored the joined text `51`.
 - **Run by:** the maintainer

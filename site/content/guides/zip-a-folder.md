@@ -44,14 +44,22 @@ defineFunctionStart("cleanName")
     next i
 defineFunctionEnd("clean")
 
-// Everything happens in a new folder, so no other file can be hit.
+// Everything happens in this folder.
 work = getRESULTS() + "\pcm-example"
-if fileExists(work) then
+dirty = dateInNumbers()
+folder = work + "\" + executeFunctionNamed("cleanName")
+
+// Stop if the folder is already there. fileExists may not find a folder,
+// so look for every file that this script would write or delete, too.
+taken = fileExists(work) or fileExists(folder + ".zip") or fileExists(folder + "\about.txt")
+for n = 1 to 3
+    name = "\foo" + n + ".txt"
+    taken = taken or fileExists(work + name) or fileExists(folder + name)
+next n
+
+if taken then
     display("The folder is already there. Rename it, then try again:", cr(), work)
 else
-    dirty = dateInNumbers()
-    folder = work + "\" + executeFunctionNamed("cleanName")
-
     // addToFile makes the folder if it does not exist yet.
     addToFile(folder + "\about.txt", "Copies of foo1, foo2 and foo3")
     for n = 1 to 3
@@ -86,13 +94,14 @@ endif
 
 - `work` is the folder for everything the script makes. Change `pcm-example` to use another name.
 - Each path is built with `+`, and each folder needs a `\` between it and the file name.
+- Before it writes anything, the script looks for the folder and for each file that it would write or delete. If it finds one, it stops. That protects a file of yours that has the same name.
 - `"\foo" + n + ".txt"` gives `\foo1.txt`, then `\foo2.txt` and `\foo3.txt`.
 - [`zipDir`](/docs/reference/functions/zipDir.md) is **not in the manual**. It packs a folder into a `.zip` file with the same name. The script then looks for that file beside the folder.
-- [`deleteFile`](/docs/reference/functions/deleteFile.md) deletes for good. Here it runs only if the `.zip` file exists, and it names only the three files that the script made. If you put your own files in, keep that check, and keep the originals until you have opened the `.zip` file yourself.
+- [`deleteFile`](/docs/reference/functions/deleteFile.md) deletes for good. Here it runs only if the `.zip` file exists, and it names only the three files that the script made. The check finds the `.zip` file but does not look inside it. If you change the script to zip your own files, take out the lines with `deleteFile`. Open the `.zip` file yourself before you delete an original.
 
 **Documented:** A function stands between `defineFunctionStart` and `defineFunctionEnd`, and `executeFunctionNamed` runs it (2021 manual, pp. 1-85 to 1-87). `dateInNumbers()` gives a date such as `12/07/03` (p. 1-120).
 
-**Known from use:** `zipDir` gives the `.zip` file the name of the folder. A path needs the `\` before the file name.
+**Known from use:** `zipDir` gives the `.zip` file the name of the folder. A path needs the `\` before the file name. `display` takes several values and joins them.
 
 **Observed in CALYPSO:** A function reads parameters that the script set before the call, and what it sets is still there afterwards ([record](/docs/evidence/guides/zip-a-folder.md#a-function-shares-its-parameters-with-the-script)).
 
@@ -107,11 +116,11 @@ endif
 
 If the window says that the folder is already there, the script has changed nothing. Rename `pcm-example` and run the script again.
 
-If it says that there is no zip file, all the files are still there.
+If it says that there is no zip file, the script has deleted nothing.
 
 ## What is not verified
 
 - **Not verified:** Whether `addToFile` makes a folder that does not exist yet. The manual says only that it makes the file (p. 1-71). The script depends on this.
-- **Not verified:** Whether `fileExists` finds a folder. The manual speaks only of files (p. 1-73). If it does not, the script never says that the folder is already there, so check for `pcm-example` yourself, as in step 3 of "Prepare".
+- **Not verified:** Whether `fileExists` finds a folder. The manual speaks only of files (p. 1-73). That's why the script looks for its files too. If it finds none of them, it goes on, even when `pcm-example` is already there with other files in it. It does not change or delete those.
 - **Not verified:** How `dateInNumbers` writes the date on your computer. If it uses a character that `cleanName` does not replace, add that character to `"/.: "`.
 - **Not verified:** Whether the files are directly in the `.zip` file or inside a folder in it.
