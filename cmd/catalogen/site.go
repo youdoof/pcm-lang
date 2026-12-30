@@ -11,23 +11,24 @@ import (
 )
 
 // siteFunctions is what the docs site shows of the functions. The layout
-// in site/layouts/function/ and the shortcode functions-list.html read it.
+// in site/layouts/function/, the shortcodes function-*.html and the side list read
+// it.
 type siteFunctions struct {
 	Comment   string         `json:"information_for_contributors"`
 	Functions []siteFunction `json:"functions"`
 	Intro     string         `json:"groups_intro"` // about the groups; Markdown, with links relative to docs/reference/
-	Groups    []siteGroup    `json:"groups"`       // the list of all functions, in its order
+	Groups    []siteGroup    `json:"groups"`       // in the order in which a reader sees them
 }
 
-// siteGroup is a group of the list of all functions, or a section of
-// other-names.md whose names are in no group.
+// siteGroup is a group of functions, which has an overview on the site.
 type siteGroup struct {
 	Name  string     `json:"name"`
-	Level int        `json:"level"` // of its heading
-	Page  string     `json:"page"`  // the site's path of its overview; empty when it has no tasks
-	Text  string     `json:"text"`  // Markdown; its links are relative to docs/reference/
+	Page  string     `json:"page"` // the site's path of its overview
+	Text  string     `json:"text"` // Markdown; its links are relative to docs/reference/
 	Tasks []siteTask `json:"tasks"`
-	Names []siteName `json:"names"`
+	// The names of the group in other-names.md. The overview lists them as not
+	// tested: at most a run shows that the name exists.
+	NamesWithoutPage []string `json:"names_without_page"`
 }
 
 // siteTask is a task of a group, with the names of its functions. Each has a page
@@ -35,27 +36,6 @@ type siteGroup struct {
 type siteTask struct {
 	Name      string   `json:"name"`
 	Functions []string `json:"functions"`
-}
-
-// siteName is one name in the list of all functions.
-type siteName struct {
-	Name string `json:"name"`
-	// The description of a function with a page of its own, the notes of any
-	// other name. Markdown; its links are relative to docs/reference/.
-	Text string `json:"text"`
-	// Where Text comes from when the name has a page, or a run or use behind it:
-	// the "manual", the "run", the "use", or the "page" itself. The note of the
-	// badge says so.
-	From   string            `json:"description_from"`
-	Status vocabulary.Status `json:"status"`
-	Page   string            `json:"page"` // the site's path of the page the name leads to, with an anchor if need be
-}
-
-// describedElsewhere is the page of the site that describes each kind of name
-// that is no function.
-var describedElsewhere = map[vocabulary.FunctionKind]string{
-	vocabulary.WordOperator: "/reference/core-syntax#combine-conditions",
-	vocabulary.BlockName:    "/reference/control-flow",
 }
 
 // siteFunction is one function that has a page of its own on the site.
@@ -72,37 +52,8 @@ type siteFunction struct {
 	ReadMore    []siteSection     `json:"read_more"`
 }
 
-// listedName returns what the list of all functions shows of a name.
-func listedName(f vocabulary.Function) siteName {
-	name := siteName{Name: f.Name, Text: f.Notes, Status: f.Status}
-	switch {
-	case describedElsewhere[f.Kind] != "":
-		name.From, name.Page = "page", describedElsewhere[f.Kind]
-	case f.OwnFile:
-		name.Text, name.From, name.Page = f.Description, "manual", "/reference/functions/"+f.Name
-		if f.Citation == "" {
-			name.From = withoutManual(f.Status)
-		}
-	default:
-		name.From = withoutManual(f.Status)
-	}
-	return name
-}
-
-// withoutManual returns where a text comes from that the manual does not have, ""
-// when nothing is behind it.
-func withoutManual(status vocabulary.Status) string {
-	switch {
-	case status.Untested():
-		return ""
-	case status == vocabulary.KnownFromUse:
-		return "use"
-	}
-	return "run"
-}
-
 // renderSiteFunctions returns the data of the site's function pages, sorted by
-// name, and of its list of all functions.
+// name, and of the overviews of the groups.
 func renderSiteFunctions(p pages) ([]byte, error) {
 	data := siteFunctions{Comment: generatedNote, Intro: p.groupsIntro}
 	var names []string
@@ -129,15 +80,13 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 		}
 	}
 	for _, g := range p.groups {
-		names := []siteName{} // never nil, which JSON would write as null
-		for _, f := range g.functions {
-			names = append(names, listedName(f))
-		}
-		group := siteGroup{Name: g.Name.Text, Level: g.Level, Text: g.Text, Tasks: tasksOf(g), Names: names}
-		if len(group.Tasks) > 0 {
-			group.Page = "/reference/functions/" + strings.Trim(notInAddress.ReplaceAllString(strings.ToLower(g.Name.Text), "-"), "-")
-		}
-		data.Groups = append(data.Groups, group)
+		data.Groups = append(data.Groups, siteGroup{
+			Name:             g.Name.Text,
+			Page:             "/reference/functions/" + strings.Trim(notInAddress.ReplaceAllString(strings.ToLower(g.Name.Text), "-"), "-"),
+			Text:             g.Text,
+			Tasks:            tasksOf(g),
+			NamesWithoutPage: append([]string{}, g.withoutPage...), // never nil, which JSON would write as null
+		})
 	}
 	return encodeJSON(data)
 }
@@ -146,7 +95,7 @@ func renderSiteFunctions(p pages) ([]byte, error) {
 var notInAddress = regexp.MustCompile(`[^a-z0-9]+`)
 
 // tasksOf returns the tasks of a group in the order of the page of groups, each
-// with its functions in the order of the list.
+// with its functions from A to Z.
 func tasksOf(g functionGroup) []siteTask {
 	tasks := []siteTask{} // never nil, which JSON would write as null
 	for _, name := range g.Tasks {

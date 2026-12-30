@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { liveGuides } from "./support/guides.js";
 import { newWords, usedTooEarly } from "./support/new-words.js";
 import { readPage, textOf } from "./support/site.js";
-import { groupTexts } from "./support/vocabulary.js";
+import { groupAddress, groupTexts } from "./support/vocabulary.js";
 
 const page = readPage("");
 const main = page.querySelector("main");
@@ -32,14 +32,11 @@ test("the page says which CALYPSO it was checked against", () => {
   assert.ok(textOf(main).includes("Checked against CALYPSO 2021. Other versions may differ."));
 });
 
-test("the groups of functions are those of the list, in its order", () => {
-  const headings = [...readPage("reference/functions/").querySelectorAll("main h2")];
-  const groups = groupTexts().map(
-    ([group]) => `/pcm-lang/reference/functions/#${headings.find((h2) => textOf(h2) === group).id}`,
-  );
+test("the groups of functions lead to their overviews, in their order", () => {
+  const groups = groupTexts().map(([group]) => groupAddress(group));
   assert.equal(groups.length, 10);
   assert.deepEqual(
-    links.filter((link) => link.startsWith("/pcm-lang/reference/functions/#")),
+    links.filter((link) => groups.includes(link)),
     groups,
   );
 });

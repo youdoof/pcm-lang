@@ -64,24 +64,20 @@ test("each call form stands in a block of its own", () => {
 
 test("a line below the call form explains the signs it uses, and only those", () => {
   const hint = (name) => mainOf(name).querySelector(".notation");
-  assert.equal(textOf(hint("instr")), "[ ] marks an optional parameter. How to read a call");
-  assert.equal(
-    hint("instr").querySelector("a").getAttribute("href"),
-    "/pcm-lang/reference/functions/#how-to-read-call-description-and-notes",
-  );
-  assert.equal(textOf(hint("max")), "... repeats the parameter before it. How to read a call");
-  assert.equal(textOf(hint("basesystem")), ".attribute stands for the attribute to read. How to read a call");
+  assert.equal(textOf(hint("instr")), "[ ] marks an optional parameter.");
+  assert.equal(textOf(hint("max")), "... repeats the parameter before it.");
+  assert.equal(textOf(hint("basesystem")), ".attribute stands for the attribute to read.");
   assert.equal(
     textOf(hint("getactual")),
-    "[ ] marks an optional parameter. .attribute stands for the attribute to read. How to read a call",
+    "[ ] marks an optional parameter. .attribute stands for the attribute to read.",
   );
   assert.equal(hint("abs"), null);
 });
 
-test("the group leads to its place in the list", () => {
+test("the group leads to its overview", () => {
   const group = (name) => mainOf(name).querySelector(".facts dd a").getAttribute("href");
-  assert.equal(group("instr"), "/pcm-lang/reference/functions/#string-handling");
-  assert.equal(group("inquire"), "/pcm-lang/reference/functions/#input--output");
+  assert.equal(group("instr"), "/pcm-lang/reference/functions/string-handling/");
+  assert.equal(group("inquire"), "/pcm-lang/reference/functions/input-output/");
 });
 
 test("the page of an undocumented function says that it is not tested, and shows no empty part", () => {

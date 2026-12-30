@@ -98,8 +98,8 @@ On a page that is not on the list:
 The facts about functions stand in three places in `docs/reference/`:
 
 - **`functions/<name>.md`** holds everything about one function: the facts in a YAML block, and an example and its behavior below. Every function that the manual documents has such a file, and so do some undocumented ones.
-- **`other-names.md`** holds a row for every other name that CALYPSO recognizes: the other undocumented functions, DMIS names, `and`, `or` and `not`, and block names such as `for_next`. The top of the page explains the columns.
-- **`function-groups.md`** holds the groups, in the order in which the docs site lists them. The text about all groups stands above them. The docs site shows it from the comment there on. Each heading is a group, with one sentence about it below and then its tasks in order, one on each line that starts with `- `. So its text cannot hold such a list, and nothing may stand below the tasks. Each task needs a function that names it. The page names no function.
+- **`other-names.md`** holds a row for every other name that CALYPSO recognizes: the other undocumented functions, DMIS names, `and`, `or` and `not`, and block names such as `for_next`. The top of the page explains the columns. The docs site shows only the names of the undocumented functions.
+- **`function-groups.md`** holds the groups, in the order in which the docs site lists them. The text about all groups stands above them. The docs site shows it from the comment there on. Each heading is a group, with one sentence about it below, a warning if it needs one, and then its tasks in order, one on each line that starts with `- `. So its text cannot hold such a list, and nothing may stand below the tasks. Each task needs a function that names it. The page names no function.
 
 A name stands in only one of the first two. Behavior that several functions share stays on a topic page, such as `docs/reference/core-syntax.md`, and links to the functions.
 

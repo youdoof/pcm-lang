@@ -40,14 +40,14 @@ test("a link to a page of the site stays on it, and any other goes to GitHub", (
     [...pages.get(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
   assert.ok(linksOf("reference/control-flow/").includes("#branch-with-if"));
   assert.ok(linksOf("reference/core-syntax/").includes("/pcm-lang/reference/parameters/#what-goes-wrong"));
-  assert.ok(linksOf("reference/functions/").includes("https://github.com/youdoof/pcm-lang/blob/master/GLOSSARY.md"));
+  assert.ok(linksOf("about/").includes("https://github.com/youdoof/pcm-lang/blob/master/CONTRIBUTING.md"));
 });
 
 test("a link to a page that is on GitHub alone goes there", () => {
   const blob = "https://github.com/youdoof/pcm-lang/blob/master/";
   const linksOf = (address) =>
     [...pages.get(address).querySelectorAll("main a")].map((link) => link.getAttribute("href"));
-  assert.ok(linksOf("reference/functions/").includes(`${blob}docs/reference/keywords.md`));
+  assert.ok(linksOf("tools/pcm-lint/").includes(`${blob}docs/reference/other-names.md`));
   assert.ok(linksOf("").includes(`${blob}examples/README.md`));
   // The start page of the language stands for the Reference's README, but does not hold its headings.
   assert.ok(linksOf("reference/attributes/").includes(`${blob}docs/reference/README.md#evidence-labels`));

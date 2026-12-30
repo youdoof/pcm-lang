@@ -1,0 +1,22 @@
+{{- /*
+  Every function with a page, from site/data/functions.json, from A to Z below a
+  heading for each letter. Call it with the percent signs, so that the headings
+  are Markdown and stand in the contents list. A blank line would end the HTML of
+  a list.
+*/ -}}
+{{- $all := slice -}}
+{{- range hugo.Data.functions.functions }}{{ $all = $all | append (dict "name" .name "key" (lower .name)) }}{{ end -}}
+{{- $letter := "" -}}
+{{- range sort $all "key" -}}
+{{- $first := upper (substr .key 0 1) -}}
+{{- if ne $first $letter -}}
+{{- if $letter }}
+</ul>
+{{ end }}{{ $letter = $first }}
+### {{ $letter }}
+
+<ul class="names">
+{{- end }}
+<li>{{ partial "function-link.html" .name }}</li>
+{{- end }}
+</ul>

@@ -71,7 +71,7 @@ type pages struct {
 }
 
 // readPages reads the vocabulary pages in the folder docs and checks them, alone
-// and together. It sorts the functions by name, so that only the groups depend on
+// and together. It sorts the functions by name, so that no output depends on
 // where a name stands. The functions in warned need a warning, and the files of
 // those in unfinished need not be complete.
 func readPages(docs string, warned, unfinished []string) (pages, error) {
@@ -92,8 +92,8 @@ func readPages(docs string, warned, unfinished []string) (pages, error) {
 	}
 	p.functions = set.Functions()
 	p.groupsIntro = set.Groups.Intro
-	p.groups = listGroups(set.Groups, p.functions)
 	slices.SortFunc(p.functions, func(a, b vocabulary.Function) int { return strings.Compare(a.Name, b.Name) })
+	p.groups = groupFunctions(set.Groups, p.functions)
 	p.entries, p.outside = catalogRows(p.functions)
 	attributes := filepath.Join(reference, "attributes.md")
 	if p.attributes, err = vocabulary.ReadAttributes(attributes); err != nil {

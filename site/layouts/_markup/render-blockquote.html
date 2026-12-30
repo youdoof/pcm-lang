@@ -1,0 +1,4 @@
+{{- /* A quotation in Markdown. One that starts with a bold "Warning:" is a warning box: assets/css/warning.css. */ -}}
+<blockquote{{ if findRE `^\s*<p><strong>Warning:</strong>` .Text }} class="warning"{{ end }}>
+{{ .Text }}
+</blockquote>

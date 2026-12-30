@@ -6,7 +6,6 @@
 */ -}}
 {{ define "main" }}
 {{- $function := .Params.function }}
-{{- $list := .Parent.RelPermalink }}
 {{- $from := "manual" }}
 {{- if eq $function.citation "" }}{{ $from = cond (eq $function.status "Known from use") "use" "run" }}{{ end }}
 <h1>{{ .Title }}</h1>
@@ -19,20 +18,20 @@
 {{- range . }}
 <pre><code class="language-pcm">{{ . }}</code></pre>
 {{- end }}
-{{- /* What the signs in these call forms mean. The list explains the notation in full. */}}
+{{- /* What the signs in these call forms mean. */}}
 {{- $all := delimit . "\n" }}
 {{- $signs := slice }}
 {{- if in $all "[" }}{{ $signs = $signs | append "<code>[ ]</code> marks an optional parameter." }}{{ end }}
 {{- if in $all "..." }}{{ $signs = $signs | append "<code>...</code> repeats the parameter before it." }}{{ end }}
 {{- if in $all ").attribute" }}{{ $signs = $signs | append "<code>.attribute</code> stands for the attribute to read." }}{{ end }}
 {{- with $signs }}
-<p class="notation">{{ delimit . " " | safeHTML }} <a href="{{ $list }}#how-to-read-call-description-and-notes">How to read a call</a></p>
+<p class="notation">{{ delimit . " " | safeHTML }}</p>
 {{- end }}
 </div>
 {{- end }}
 <dl class="facts">
 <dt>Group</dt>
-<dd><a href="{{ $list }}#{{ $function.group | anchorize }}">{{ $function.group }}</a></dd>
+<dd><a href="{{ partial "group-address.html" (index (where hugo.Data.functions.groups "name" $function.group) 0) }}">{{ $function.group }}</a></dd>
 {{- with $function.citation }}
 <dt>Manual</dt>
 <dd>{{ . }}</dd>

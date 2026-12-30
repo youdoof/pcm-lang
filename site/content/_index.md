@@ -1,8 +1,8 @@
 # PCM Language Reference
 
 <!--
-Maintainers: the groups below are those of docs/reference/function-groups.md, in
-its order, and test/home.test.js compares the two.
+Maintainers: the groups below come from site/data/functions.json, by
+layouts/_shortcodes/function-groups.html.
 -->
 
 PCM (Parameter Coded Measurement) is the language in which you give ZEISS CALYPSO instructions in a measurement plan. Here you can look up every part of the language, and find programs that check what you write.
@@ -13,16 +13,7 @@ Checked against CALYPSO 2021. Other versions may differ.
 
 A *function* is a ready-made command that you use by its name. For example, `inStr` finds one text in another. See [all functions](/docs/reference/functions/), or go to a group:
 
-- [Mathematical Functions](/docs/reference/functions/#mathematical-functions)
-- [String Handling](/docs/reference/functions/#string-handling)
-- [Input / Output](/docs/reference/functions/#input--output)
-- [File Handling](/docs/reference/functions/#file-handling)
-- [Measurement Functions](/docs/reference/functions/#measurement-functions)
-- [CMM Access](/docs/reference/functions/#cmm-access)
-- [System Access](/docs/reference/functions/#system-access)
-- [Protocol Access](/docs/reference/functions/#protocol-access)
-- [CAD](/docs/reference/functions/#cad)
-- [Undocumented functions](/docs/reference/functions/#undocumented-functions)
+{{% function-groups %}}
 
 ## The language
 
