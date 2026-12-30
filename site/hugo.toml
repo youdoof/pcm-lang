@@ -37,9 +37,9 @@ source = "assets"
 target = "assets"
 
 # The pages about the language. Their start page is content/reference/_index.md.
-# The list of all functions is content/reference/functions/_index.md, and shows
-# what function-groups.md and other-names.md hold. The README and keywords.md are
-# on GitHub alone.
+# The Functions page is content/reference/functions/_index.md. The overviews of the
+# groups show what function-groups.md holds, and the undocumented functions of
+# other-names.md. The README and keywords.md are on GitHub alone.
 [[module.mounts]]
 source = "../docs/reference"
 target = "content/reference"

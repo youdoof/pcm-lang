@@ -128,8 +128,8 @@ test("a guide's links to the Reference and to other guides stay on the site", ()
   assert.ok(linksOf("tools/pcm-lint/").includes("/pcm-lang/reference/core-syntax/#mistakes-in-a-call"));
   const blob = "https://github.com/youdoof/pcm-lang/blob/master/";
   const published = [...Object.values(guides).map(([, file]) => file), "docs/reference/"];
-  // The README's rules and the keywords are on GitHub alone.
-  const notPages = ["docs/reference/README.md#", "docs/reference/keywords.md"];
+  // The rules in the README, the keywords and the other names are on GitHub alone.
+  const notPages = ["README.md#", "keywords.md", "other-names.md"].map((file) => `docs/reference/${file}`);
   const startsWithOne = (link, files) => files.some((file) => link.startsWith(blob + file));
   for (const address of pageAddresses()) {
     const away = linksOf(address).filter((link) => startsWithOne(link, published) && !startsWithOne(link, notPages));

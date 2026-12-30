@@ -1,11 +1,19 @@
 {{- /*
-  Makes the page of each function from site/data/functions.json and the text
+  Makes the overview of each group of functions, whose text comes from
+  layouts/_shortcodes/functions-by-task.html, and the page of each function from site/data/functions.json and the text
   below the block of the function's own file, docs/reference/functions/<name>.md.
   The block itself is not read: its facts are in functions.json. Links to the
   sections of the Reference that use the function come last. The layout is
   layouts/function/page.html. "source" is the repo path of the file a page is
   made from: _partials/source.html.
 */ -}}
+{{- range hugo.Data.functions.groups -}}
+  {{- $.AddPage (dict
+      "path" (path.Base .page)
+      "title" .name
+      "content" (dict "mediaType" "text/markdown" "value" (printf "# %s\n\n{{%% functions-by-task %%}}\n" .name))
+      "params" (dict "group" .name "source" (printf "docs/reference/function-groups.md#%s" (anchorize .name)))) -}}
+{{- end -}}
 {{- range $function := hugo.Data.functions.functions -}}
   {{- $file := printf "functions/%s.md" $function.name -}}
   {{- $body := "" -}}

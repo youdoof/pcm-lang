@@ -14,14 +14,14 @@
 {{- range . }}
 <pre><code class="language-pcm">{{ . }}</code></pre>
 {{- end }}
-{{- /* What the signs in these call forms mean. The list explains the notation in full. */}}
+{{- /* What the signs in these call forms mean. */}}
 {{- $all := delimit . "\n" }}
 {{- $signs := slice }}
 {{- if in $all "[" }}{{ $signs = $signs | append "<code>[ ]</code> marks an optional parameter." }}{{ end }}
 {{- if in $all "..." }}{{ $signs = $signs | append (cond (eq $function.repeats 2) "<code>...</code> repeats the two parameters before it together." "<code>...</code> repeats the parameter before it.") }}{{ end }}
 {{- if in $all ").attribute" }}{{ $signs = $signs | append "<code>.attribute</code> stands for the attribute to read." }}{{ end }}
 {{- with $signs }}
-<p class="notation">{{ delimit . " " | safeHTML }} <a href="{{ $page.Parent.RelPermalink }}#how-to-read-call-description-and-notes">How to read a call</a></p>
+<p class="notation">{{ delimit . " " | safeHTML }}</p>
 {{- end }}
 </div>
 {{- end }}

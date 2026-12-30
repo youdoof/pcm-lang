@@ -2,9 +2,11 @@
 
 The groups of the built-in functions, and the tasks in each. A [function file](functions/) names its group and its task. The [names without a page](other-names.md) have none.
 
+The PCM editor has more groups under **Edit > Function**: Operators are in [Core syntax](core-syntax.md#operators), and Conditions / Loops in [Control flow](control-flow.md). The manual documents no name in its groups Edit and Service.
+
 <!-- The docs site shows the text from here to the first group. -->
 
-Every group except the last has the name that the PCM editor gives it under **Edit > Function**. The editor has more groups: its operators are in [Core syntax](core-syntax.md), its conditions and loops in [Control flow](control-flow.md), and the manual documents no name in its groups Edit and Service. The editor may list a function in another group.
+Every group except the last has the name that the PCM editor gives it under **Edit > Function**. The editor may list a function in another group.
 
 ## Mathematical Functions
 
@@ -100,6 +102,8 @@ These functions load the CAD model, clear the CAD window and change how the mode
 ## Undocumented functions
 
 CALYPSO 2021 recognizes these functions, but its PCM manual doesn't describe them.
+
+> **Warning:** ZEISS does not document or support these functions. They can change or disappear in any version. Some move the machine or overwrite stylus data. Read a function's whole page before you use it.
 
 - Styli
 - Rotary table

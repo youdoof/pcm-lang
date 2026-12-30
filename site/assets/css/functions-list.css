@@ -1,56 +1,38 @@
-/* The list of all functions, /reference/functions/. The columns have the same
-   width in every group, so that names and badges line up down the page. */
-.functions {
-  display: table;
-  width: 100%;
-  table-layout: fixed;
+/* The lists of functions: on the overview of a group, and on the Functions page. */
+:is(.functions, .groups, .names) {
+  padding: 0;
+  list-style: none;
 }
 
-.functions :is(th, td) {
-  border-width: 0 0 1px;
+:is(.functions, .groups, .names) a {
+  text-decoration: none;
 }
 
-.functions th:first-child {
-  width: 15.5rem;
+:is(.functions, .groups, .names) a:is(:hover, :focus-visible) {
+  text-decoration: underline;
 }
 
-.functions th:last-child {
-  width: 13.75rem;
+.functions li {
+  margin: 0.6rem 0;
 }
 
-.functions td {
-  overflow-wrap: anywhere;
+.groups li {
+  margin: 0.25rem 0;
 }
 
-/* The manual's name of a group, below the editor's. */
-main p > sub {
+.count {
   color: var(--quiet);
-  font-size: 0.85rem;
-  vertical-align: baseline;
+  font-size: 0.9rem;
 }
 
-/* On a narrow screen the parts of a row stand below each other. */
-@media (max-width: 45rem) {
-  .functions,
-  .functions :is(tbody, tr, td) {
-    display: block;
-  }
+/* As many columns as there is room for; the longest name fits in one. */
+.names {
+  columns: 16.5rem;
+  column-gap: 1.5rem;
+}
 
-  .functions thead {
-    display: none;
-  }
-
-  .functions tr {
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .functions td {
-    padding: 0.1rem 0;
-    border: 0;
-  }
-
-  .functions td:empty {
-    display: none;
-  }
+.names li {
+  padding: 0.1rem 0;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
 }

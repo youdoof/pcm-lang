@@ -9,7 +9,7 @@ export interface Word {
 
 export interface BuiltInFunction {
   name: string;
-  /** The call forms, one or more, in the notation that site/content/reference/functions/_index.md explains. */
+  /** The call forms, one or more, in the notation that CONTRIBUTING.md explains. */
   calls: string[];
   /** One sentence, in Markdown. */
   description: string;

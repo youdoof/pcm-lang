@@ -18,6 +18,6 @@
 {{- $groupName := "" -}}
 {{- with .Params.function }}{{ $groupName = .group }}{{ end -}}
 {{- range hugo.Data.functions.groups -}}
-  {{- if and .page (or (eq $path .page) (eq .name $groupName)) }}{{ $group = . }}{{ end -}}
+  {{- if or (eq $path .page) (eq .name $groupName) }}{{ $group = . }}{{ end -}}
 {{- end -}}
 {{- return dict "section" $section "group" $group -}}

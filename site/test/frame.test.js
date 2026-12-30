@@ -5,7 +5,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import * as path from "node:path";
 import { test } from "node:test";
 import { pageAddresses, publicDir, readPage, repoDir, textOf } from "./support/site.js";
-import { buildVariant } from "./support/variant.js";
 import { groupAddress } from "./support/vocabulary.js";
 
 const pages = pageAddresses().map((address) => [address, readPage(address)]);
@@ -50,6 +49,7 @@ test("a page's source on GitHub is the file to change", () => {
   assert.equal(source("reference/where-code-goes/"), `${files}docs/reference/where-code-goes.md`);
   assert.equal(source("reference/"), `${files}site/content/reference/_index.md`);
   assert.equal(source("reference/functions/"), `${repo}/tree/master/docs/reference/functions/`);
+  assert.equal(source("reference/functions/input-output/"), `${files}docs/reference/function-groups.md#input--output`);
   assert.equal(source("reference/functions/instr/"), `${files}docs/reference/functions/inStr.md`);
   assert.equal(source("reference/functions/abs/"), `${files}docs/reference/functions/abs.md`);
   assert.equal(source("about/"), `${files}site/content/about.md`);
@@ -118,16 +118,13 @@ test("above the title stand the section and a link to the group", () => {
   }
 });
 
-test("the overview of a group stands in its group, and everything that leads to the group leads there", (t) => {
-  const { read } = buildVariant(t, {
-    "site/content/reference/functions/file-handling.md": () => "# File Handling\n\nText.\n",
-  });
-  const address = "/pcm-lang/reference/functions/file-handling/";
-  const overview = read("reference/functions/file-handling/");
+test("the overview of a group stands in its group, and everything that leads to the group leads there", () => {
+  const address = groupAddress("File Handling");
+  const overview = readPage("reference/functions/file-handling/");
   assert.equal(textOf(overview.querySelector(".place")), "Functions");
   assert.equal(overview.querySelector("nav.menu [aria-current=page]").getAttribute("href"), address);
   assert.equal(textOf(overview.querySelector("nav.menu details[open] > summary")), "File Handling");
-  const page = read("reference/functions/deletefile/");
+  const page = readPage("reference/functions/deletefile/");
   assert.equal(page.querySelector(".place a").getAttribute("href"), address);
   assert.equal(page.querySelectorAll(`nav.menu a[href="${address}"]`).length, 1);
 });
