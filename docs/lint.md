@@ -1329,7 +1329,7 @@ display(bar)  // 50
 
 You get other findings for lines that are close to these:
 
-- With a blank in the name, as in `5 KM = 10`: [two-name assignment target](/docs/lint.md#two-name-assignment-target-error).
+- With a blank after the digits, as in `5 KM = 10`: [invalid assignment target](/docs/lint.md#invalid-assignment-target-error).
 - With blanks and a colon, as in `foo = 5:`: [malformed value expression](/docs/lint.md#malformed-value-expression-error).
 - If a `goto` in the script names exactly this label, such as `goto foo=5`, you get no error.
 
@@ -1638,7 +1638,7 @@ foo2 = 4
 display(foo2)  // 4
 ```
 
-**Documented:** A parameter name cannot start with a digit (2021 manual, pp. 1-10 and 1-60).
+**Documented:** A parameter name cannot start with a digit (2021 manual, p. 1-10).
 
 These lines draw the finding too:
 
@@ -1653,7 +1653,7 @@ These lines draw the finding too:
 
 These get another finding instead:
 
-- A digit-led line with no blank in it is a jump label, not an assignment. If it has an `=`, as in `2,5=3`, you get [label that looks like an assignment](/docs/lint.md#label-that-looks-like-an-assignment-error).
+- Without a blank anywhere, as in `2,5=3`, `pcm-lint` reads the line as a label for `goto`, and you get [label that looks like an assignment](/docs/lint.md#label-that-looks-like-an-assignment-error).
 - With a blank after the digits, as in `2,5 KM = 1`, you get [invalid assignment target](/docs/lint.md#invalid-assignment-target-error).
 - `2foo == 4` gets [first-`=` split](/docs/lint.md#first--split-error).
 
@@ -1681,7 +1681,7 @@ foo = bar2 + 1
 display(foo)  // 5
 ```
 
-**Observed in CALYPSO:** An assignment of `2offset` stored `2` ([record](/docs/evidence/lint.md#a-value-that-starts-with-digits-and-goes-on-with-letters)). The manual says that a name cannot start with a digit (2021 manual, pp. 1-10 and 1-60).
+**Observed in CALYPSO:** An assignment of `2offset` stored `2` ([record](/docs/evidence/lint.md#a-value-that-starts-with-digits-and-goes-on-with-letters)). The manual says that a name cannot start with a digit (2021 manual, p. 1-10).
 
 These lines draw the finding too:
 
@@ -1766,9 +1766,9 @@ next foo
 - `5 KM=K*10` in a loop of three passes warned `Invalid parameter name!` with `5 KM -> 20`, then `40`, then `70`. No parameter `KM` came into being: reading it warned that it is not defined and gave `9999` ([record](/docs/evidence/lint.md#a-target-with-a-blank-in-a-loop)).
 - A function on the right still runs. `5 KM=addToFile(…)` wrote to the file and warned about the name ([record](/docs/evidence/lint.md#a-line-that-starts-with-a-digit)).
 
-The manual says that a name cannot start with a digit and has no blanks (2021 manual, pp. 1-10 and 1-60).
+The manual says that a name cannot start with a digit (2021 manual, p. 1-10) and has no blanks (pp. 1-10 and 1-60).
 
-- A digit-led line with no blank in it is a jump label, not an assignment. If it has an `=`, as in `5KM=1`, you get [label that looks like an assignment](/docs/lint.md#label-that-looks-like-an-assignment-error).
+- Without a blank anywhere, as in `5KM=1`, `pcm-lint` reads the line as a label for `goto`, and you get [label that looks like an assignment](/docs/lint.md#label-that-looks-like-an-assignment-error).
 - With `--external-params`, a later read of `KM` is listed, because this line gave it no value.
 
 ### Signed assignment target (error)
@@ -1795,7 +1795,7 @@ bar = 1
 display(foo_1 + bar)  // 4
 ```
 
-**Linter-only:** `pcm-lint` reads every `+` and `-` in a value or a condition as a calculation sign, never as part of a name. The manual lists both as arithmetic operators (2021 manual, p. 1-61) and says that a name is made of letters and digits, without blanks (p. 1-10).
+**Linter-only:** `pcm-lint` reads every `+` and `-` in a value or a condition as a calculation sign, never as part of a name. The manual lists both as arithmetic operators (2021 manual, p. 1-61) and says that a name is made of letters and digits, without blanks (p. 1-10). One of its example names on that page breaks the rule: `set-down point`.
 
 - A sign inside the brackets is fine, as in `foo[bar-1] = 2`. So is a minus in front of the value, as in `foo =-1`.
 - `2-foo = 1` gets [digit-leading assignment target](/docs/lint.md#digit-leading-assignment-target-error), and `foo-1 == 3` gets [first-`=` split](/docs/lint.md#first--split-error).
@@ -1807,7 +1807,7 @@ display(foo_1 + bar)  // 4
 
 Check name: `first-equals-split`
 
-On a line of its own, `pcm-lint` cuts at the first `=`. What stands before it is the name, and the rest is the value. Your line doesn't come apart the way it reads. Compare only in a condition, assign one parameter on each line, and write only a name, or a name with an index, before the `=`.
+On a line of its own, `pcm-lint` cuts at the first `=`. What stands before it is the name, and the rest is the value. Your line doesn't come apart the way it reads. Compare only in a condition or to the right of an `=`, assign one parameter on each line, and write only a name, or a name with an index, before the `=`.
 
 ```pcm
 // Wrong: four lines that don't cut as they read
@@ -1827,14 +1827,13 @@ job:5: error: A quote or an opening parenthesis comes before the = on this line,
 ```pcm
 // Right
 foo = 3
+bar = foo
 if foo >= 3 then
-    bar = foo
-    baz = foo
-    display(baz)  // 3
+    display(bar)  // 3
 endif
 ```
 
-**Observed in CALYPSO:** A comparison on a line of its own does nothing, and two `=` in one line store the wrong thing. No warning named these lines.
+**Observed in CALYPSO:** A comparison on a line of its own changed nothing, and a line with two `=` stored the wrong thing. No warning named these lines.
 
 - `v001 == 2` did not change `v001`, and `v002 >= 1` did not change `v002` ([record](/docs/evidence/lint.md#a-comparison-or-a-second-equals-sign-on-a-line-of-its-own)).
 - `v005 = v006 = 3` stored a description of an internal object, not a *Number*, in `v005`. `v006` kept its old value.
@@ -1872,18 +1871,18 @@ foo = "A/" + "/B"
 display(foo)  // A//B
 ```
 
-**Observed in CALYPSO:** CALYPSO warns that a second *exclamation* mark is missing, and means the quote. The script goes on with less text than you wrote.
+**Observed in CALYPSO:** CALYPSO warns that a second *exclamation* mark is missing, and means the quote. The script goes on, and in these runs the parameter did not hold what was written.
 
 - `"A//B"` gave an empty *String*, with the warning `Second exclamation mark missed at:  A` ([record](/docs/evidence/lint.md#two-slashes-inside-quotes)).
-- `"Trial plate`, with no closing quote, stored `Trial plat`, after a warning that names `Trial plate`, shown twice ([record](/docs/evidence/lint.md#a-string-with-no-closing-quote)).
+- `"Trial plate`, with no closing quote, stored `Trial plat`. The warning, shown twice, named `Trial plate` ([record](/docs/evidence/lint.md#a-string-with-no-closing-quote)).
 - A lone quote, as in `v022 = "`, read back as `9999`, with no warning that the parameter is not defined ([record](/docs/evidence/lint.md#a-lone-quotation-mark)).
 
-The manual says that quotes surround a *String* and that everything after `//` is ignored (2021 manual, p. 1-60).
+The manual writes a *String* in quotes and says that everything after `//` is ignored (2021 manual, p. 1-60).
 
 - A `//` behind the closing quote is an ordinary comment.
 - While a line has this finding, the other checks skip it. Fix the quote and run `pcm-lint` again.
 
-**Not verified:** A lone quote probably also brings up the warning `Second exclamation mark missed at:  [End of Line]` and an internal error.
+**Not verified:** Whether the warning `Second exclamation mark missed at:  [End of Line]` and an internal error, which came up in the same script, belong to the lone quote.
 
 ### Quoted Boolean (warning)
 
@@ -1904,11 +1903,11 @@ job:2: warning: The parameter holds the text "true", not a Boolean. Use true or 
 // Right
 foo = true
 if foo then
-    display(foo)
+    display(foo)  // true
 endif
 ```
 
-**Documented:** Text in quotes is a *String* (2021 manual, p. 1-60).
+**Documented:** The manual writes a *String* in quotes and a *Boolean* without (2021 manual, pp. 1-11 and 1-60).
 
 - Capitals don't matter: `"FALSE"` draws it too. So does an element, as in `foo[1] = "true"`.
 - `"yes"`, `("true")`, `display("true")` and `if foo == "true" then` draw nothing.
@@ -2009,12 +2008,12 @@ foo[4] = 12
 display(foo[4])  // 12
 ```
 
-**Documented:** An index is a *Number*, written as a whole number or as a parameter that holds one (2021 manual, pp. 1-60–1-61).
+**Documented:** The manual's indexes are whole numbers, or parameters that hold one (2021 manual, pp. 1-60–1-61).
 
 - Reading `foo["4"]` draws it too.
 - An index that only starts with a *String*, such as `foo["a"+1]`, draws nothing.
 
-**Not verified:** What CALYPSO does with a *String* as an index. The message's "internal evaluation error" has no record behind it, and neither does a value of `9999`.
+**Not verified:** What CALYPSO does with a *String* as an index. The message speaks of an internal evaluation error, but no recorded run shows one.
 
 ### Fractional literal index (warning)
 
@@ -2039,7 +2038,7 @@ display(foo[4])  // 1
 
 **Observed in CALYPSO:** A read with a fraction gave the element at the next lower whole number. With `v015[2]` and `v015[-1]` set, `v015[2.9]` gave the value of `v015[2]`, and `v015[-0.5]` that of `v015[-1]` ([record](/docs/evidence/lint.md#an-index-with-decimals)). No warning named `v015`.
 
-The manual asks for a whole number (2021 manual, pp. 1-60–1-61).
+The manual asks for a whole number where the index is a parameter (2021 manual, p. 1-61).
 
 - `4.0` draws the warning too.
 - Only a *Number* written alone is seen. `[-4.5]`, `[1+4.5]` and a parameter that holds `4.5` draw nothing.
@@ -2072,14 +2071,17 @@ bar = foo + 1
 display(bar)  // 2
 ```
 
-**Observed in CALYPSO:** After `v007 =`, with nothing on the right, `v007` had no value: reading it warned that it is not defined and gave `9999` ([record](/docs/evidence/lint.md#nothing-after-the-equals-sign)).
+**Observed in CALYPSO:** What happened depended on what was wrong with the value.
+
+- After `v007 =`, with a parameter that had no value before, reading `v007` warned that it is not defined ([record](/docs/evidence/lint.md#nothing-after-the-equals-sign)).
+- `v005 = * 3` stored `0`, although the message for such a line says that nothing is assigned ([record](/docs/evidence/lint.md#a-value-that-starts-with-an-operator)).
 
 The manual gives the form `name=value` (2021 manual, pp. 1-10 and 1-60).
 
 Names with `$`, `:` or a comma draw nothing:
 
-- `pcm-lint` reads `a$b`, `a:b` and `a,5` as one parameter name each. In CALYPSO, each read back the value stored under that name ([record](/docs/evidence/lint.md#names-with-a-dollar-sign-a-colon-and-a-comma)).
-- A comma does not separate two indexes: `foo[i,2]` has one index, the name `i,2`. `pcm-lint` says nothing, so check such lines yourself. `foo[1,2]` gets [decimal comma](/docs/lint.md#decimal-comma-error).
+- `pcm-lint` reads `a$b`, `a:b` and `a,5` as one parameter name each. In CALYPSO, a name of each kind, alone to the right of the `=`, read back the value stored under it ([record](/docs/evidence/lint.md#names-with-a-dollar-sign-a-colon-and-a-comma)).
+- `pcm-lint` doesn't take the comma as a separator between two indexes. In `foo[i,2]` it reads one index, the name `i,2`, and says nothing, so check such lines yourself. `foo[1,2]` gets [decimal comma](/docs/lint.md#decimal-comma-error).
 - A name that ends in such a mark, two marks together and other characters, as in `a#b`, draw the error.
 - With `--external-params`, a line that holds such a name gets a [note](/docs/lint.md#notes-what-the-advisory-did-not-check), because it isn't checked for reads.
 
@@ -2087,7 +2089,7 @@ Also silent: a single word on a line, such as `gadget`, and a keyword as the who
 
 If another check explains the line, such as a [missing bracket](/docs/lint.md#unbalanced-group-error), [a second `=`](/docs/lint.md#first--split-error) or [two operators together](/docs/lint.md#merged-operator-characters-error), you get that finding instead.
 
-**Not verified:** What CALYPSO does with `bar = 1 +`, `probe offset`, or `a#b`.
+**Not verified:** What CALYPSO does with `bar = 1 +`, `probe offset` or `a#b`, and whether `foo =` clears a value that `foo` already has.
 
 ### Merged operator characters (error)
 
@@ -2121,19 +2123,20 @@ foo = foo * 2
 display(foo)  // -10
 ```
 
-**Observed in CALYPSO:** None of these lines stored what it seems to say.
+**Observed in CALYPSO:** None of the lines below did what it seems to say.
 
 - With `v049` at `5`, `v049 += 1` warned `Invalid parameter name!` with `v049 + -> 1`. `v049` stayed `5` ([record](/docs/evidence/lint.md#a-plus-against-the-equals-sign)).
 - `v020 =*2` stored `0`, and `v021 =<1` stored `true`, although both held `5` before ([record](/docs/evidence/lint.md#operators-written-together)).
 - `v031 = 2*-1` stored a description of an internal object, not a *Number*.
+- `v022+= 1`, without a blank, made no parameter called `v022+`, and no warning named the line ([record](/docs/evidence/lint.md#a-plus-between-the-name-and-the-equals-sign)).
 
-The manual writes these two-character operators only (2021 manual, pp. 1-60–1-61).
+The manual lists these two-character operators only (2021 manual, p. 1-61).
 
 - A pair that ends in `+`, such as `*+`, asks you to drop the plus.
 - A minus or plus right after `=` belongs to the value: `foo =-1` and `foo =+1` draw nothing.
 - `a>=-1` holds `>=` and then `-`, so it gets [sign after an operator](/docs/lint.md#sign-after-an-operator-error). `2***3` gets [malformed value](/docs/lint.md#malformed-value-expression-error).
 
-**Not verified:** What CALYPSO does with the other pairs, and with `+=` written without a blank, as in `t+= 1`.
+**Not verified:** What CALYPSO does with the other pairs, and what `foo+= 1`, without a blank, does to `foo`.
 
 ### Sign after an operator (error)
 
@@ -2161,11 +2164,11 @@ baz = foo * 1
 display(baz)  // 5
 ```
 
-**Observed in CALYPSO:** A minus after an operator gave a wrong value.
+**Observed in CALYPSO:** Both recorded lines with a minus after an operator gave a wrong value. A plus at the start of a value did no harm.
 
 - `v029 = 2 * -1` stored `19997` ([record](/docs/evidence/lint.md#a-minus-after-an-operator)).
 - `v030 = 2>=-1` stored `9999`.
-- A plus at the start of a value is fine: `=+1`, `= +1` and `= + 1` each stored `1`, and `= +v053` stored the value of `v053` ([record](/docs/evidence/lint.md#a-plus-in-front-of-a-value)).
+- `=+1`, `= +1` and `= + 1` each stored `1`, and `= +v053` stored the value of `v053` ([record](/docs/evidence/lint.md#a-plus-in-front-of-a-value)).
 
 You get one finding for each line, for the first such sign.
 
@@ -2178,7 +2181,7 @@ You get one finding for each line, for the first such sign.
 
 Check name: `decimal-comma`
 
-A *Number* has a comma in it, such as `12,5` or `1,000`. PCM writes the decimal point as a period, and has no thousands separator.
+A *Number* has a comma in it, such as `12,5` or `1,000`. Write the decimal point as a period, and leave out any thousands separator.
 
 ```pcm
 // Wrong

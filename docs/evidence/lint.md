@@ -753,7 +753,7 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021; build number not recorded
 - **Date:** 2026-12-08
-- **Result:** Each of the three passes brought up `Invalid parameter name!` with `5 KM   ->   20`, then `40`, then `70`. `K` ended at `7`. Reading `KM` afterwards warned `Parameter: KM is not defined.` and gave `9999`.
+- **Result:** The script held these lines twice, with the same result. Each of the three passes brought up `Invalid parameter name!` with `5 KM   ->   20`, then `40`, then `70`. `K` ended at `7`. Reading `KM` afterwards warned `Parameter: KM is not defined.` and gave `9999`.
 - **Run by:** the maintainer
 
 ## A comparison or a second equals sign on a line of its own
@@ -906,17 +906,34 @@ The records are moving here from the guide. Until the record of a check is here,
 
 ## Nothing after the equals sign
 
-- **Claim:** The line leaves the parameter without a value.
+- **Claim:** The line gives no value to a parameter that had none before.
 - **Script:** excerpt from a longer test script. Each value was then written to a file.
 
   ```text
   v007 =
+  text(v007 == "")
+  text(len(v007))
   ```
 
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** Reading `v007` warned `Parameter: v007 is not defined.` and gave `9999`.
+- **Result:** Reading `v007` warned `Parameter: v007 is not defined.` `v007 == ""` gave `false`, and `len(v007)` gave `9999`. The value of `v007` itself was not written down.
+- **Run by:** the maintainer
+
+## A value that starts with an operator
+
+- **Claim:** `v005 = * 3` stores `0`.
+- **Script:** excerpt from a longer test script. The value was then written to a file.
+
+  ```text
+  v005 = * 3
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v005` was `0`. Warnings with no name in them and internal errors came up in this part of the script. The record does not say which lines caused them.
 - **Run by:** the maintainer
 
 ## Names with a dollar sign, a colon and a comma
@@ -953,6 +970,22 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
 - **Result:** `v049` was `5`. The warning said `Invalid parameter name!` and `v049 +   ->   1`.
+- **Run by:** the maintainer
+
+## A plus between the name and the equals sign
+
+- **Claim:** `v022+= 1` makes no parameter called `v022+`.
+- **Script:** excerpt from a longer test script. The value was then written to a file.
+
+  ```text
+  v022+= 1
+  isParameterDefined("v022+")
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `false`. No warning named the line. The value of `v022` was not read.
 - **Run by:** the maintainer
 
 ## Operators written together
