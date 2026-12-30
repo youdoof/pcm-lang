@@ -12,7 +12,7 @@
 
 ## A result with many zeros
 
-- **Claim:** `text(min(1e-5, 2))` gives `0.000010000000000`.
+- **Claim:** After `v079 = min(1e-5, 2)`, `text(v079)` gives `0.000010000000000`.
 - **Script:** `v079 = min(1e-5, 2)`, then `text(v079)`, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20

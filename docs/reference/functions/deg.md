@@ -19,8 +19,9 @@ manual: p. 1-62
 ## Example
 
 ```pcm
-foo = deg(0.7853981)
-display(formatL(foo, 0, 6))  // 44.999996
+foo = rad(180)  // foo is 180 degrees, in radians
+bar = round(deg(foo), 6)  // bar is now 180
+display(bar)
 ```
 
 ## Notes

@@ -17,5 +17,5 @@
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20
 - **Date:** 2026-12-17
-- **Result:** `9999`. An internal error came up among the messages of this part of the script. It names no line, so which line caused it is not recorded.
+- **Result:** `9999`. An internal error window came up in this part of the test. It names no line, so whether this line caused it is not recorded.
 - **Run by:** the maintainer

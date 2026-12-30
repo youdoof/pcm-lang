@@ -5776,7 +5776,7 @@
       },
       "labels": [
         "Documented",
-        "Observed in CALYPSO"
+        "Known from use"
       ],
       "manual": "p. 1-62",
       "evidence": "docs/evidence/functions/sin.md",
@@ -5784,7 +5784,7 @@
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
       "citation": "p. 1-62",
-      "status": "Observed in CALYPSO",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": [

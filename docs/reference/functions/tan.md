@@ -19,8 +19,8 @@ manual: p. 1-62
 ## Example
 
 ```pcm
-foo = tan(45)
-display(foo)  // 1
+foo = tan(45)  // foo is now 1
+display(foo)
 ```
 
 ## Notes

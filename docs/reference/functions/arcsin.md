@@ -19,8 +19,8 @@ manual: p. 1-62
 ## Example
 
 ```pcm
-foo = arcsin(1)
-display(foo)  // 90
+foo = arcsin(1)  // foo is now 90
+display(foo)
 ```
 
 ## Notes

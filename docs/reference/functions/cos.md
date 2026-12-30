@@ -19,8 +19,8 @@ manual: p. 1-62
 ## Example
 
 ```pcm
-foo = cos(60)
-display(foo)  // 0.5
+foo = cos(60)  // foo is now 0.5
+display(foo)
 ```
 
 ## Notes

@@ -22,7 +22,7 @@
 
 ## A result with many zeros
 
-- **Claim:** `text(max(0, .5))` gives `0.500000000000000`.
+- **Claim:** After `v084 = max(0, .5)`, `text(v084)` gives `0.500000000000000`.
 - **Script:** `v084 = max(0, .5)`, then `text(v084)`, as an excerpt from a longer test script
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021, build 7.2.20

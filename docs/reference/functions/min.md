@@ -19,11 +19,11 @@ manual: p. 1-64
 ## Example
 
 ```pcm
-foo = min(3, 9)
-display(foo)  // 3
+foo = min(3, 9)  // foo is now 3
+display(foo)
 ```
 
 ## Notes
 
-- **Observed in CALYPSO:** The call `text(min(1e-5, 2))` gave `0.000010000000000`. If people will read the result, use [`formatL`](/docs/reference/functions/formatL.md).
+- **Observed in CALYPSO:** After `foo = min(1e-5, 2)`, `text(foo)` gave `0.000010000000000`. If people will read the result, use [`formatL`](/docs/reference/functions/formatL.md).
 - **Not verified:** Whether you can pass a [*List*](/docs/reference/functions/list.md) instead of separate values. The manual shows only separate values.

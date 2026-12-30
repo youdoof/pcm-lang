@@ -19,8 +19,8 @@ manual: p. 1-62
 ## Example
 
 ```pcm
-foo = arccos(0)
-display(foo)  // 90
+foo = arccos(0)  // foo is now 90
+display(foo)
 ```
 
 ## Notes

@@ -19,8 +19,8 @@ manual: p. 1-62
 ## Example
 
 ```pcm
-foo = arctan(1)
-display(foo)  // 45
+foo = arctan(1)  // foo is now 45
+display(foo)
 ```
 
 ## Notes
