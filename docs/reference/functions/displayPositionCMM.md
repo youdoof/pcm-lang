@@ -2,11 +2,25 @@
 name: displayPositionCMM
 group: CMM Access
 task: Position and movement
-description: "Opens the Position window and returns the machine coordinates it last showed."
+description: Opens the Position window and gives you the coordinates it showed last.
 calls:
   - displayPositionCMM()
-labels: [Documented]
-manual: p. 1-109
-old_notes: "The user can set coordinates to zero in the window; the values shown after that are relative to the zero position."
-old_citation: "“PCM functions: CMM-specific functions and travel commands” (p. 1-109)"
+returns:
+  type: unknown
+  text: The most recently displayed coordinates, after the operator clicks OK.
+labels: [Documented, Known from use]
+manual: pp. 1-109–1-110
 ---
+
+## Example
+
+```pcm
+foo = displayPositionCMM()
+display(foo)  // the position the window showed last
+```
+
+## Notes
+
+- The window shows where the probe is in the machine coordinate system, like a dial gage.
+- The operator can set one coordinate or all of them to `0` in the window. After that, the window shows how far the probe is from the place where it was zeroed. You get what the window showed, so a zeroed coordinate is no longer a machine coordinate.
+- **Not verified:** What you get if the operator closes the window without clicking OK.

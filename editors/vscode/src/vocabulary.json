@@ -179,35 +179,35 @@
       "calls": [
         "angle(degrees, minutes, seconds)"
       ],
-      "description": "Angle in degrees, minutes, and seconds as decimal degrees."
+      "description": "Turns an angle in degrees, minutes and seconds into decimal degrees."
     },
     {
       "name": "arccos",
       "calls": [
         "arccos(value)"
       ],
-      "description": "Arc cosine of a number, in degrees."
+      "description": "Gives you the arc cosine of a number, as an angle in degrees."
     },
     {
       "name": "arcsin",
       "calls": [
         "arcsin(value)"
       ],
-      "description": "Arc sine of a number, in degrees."
+      "description": "Gives you the arc sine of a number, as an angle in degrees."
     },
     {
       "name": "arctan",
       "calls": [
         "arctan(value)"
       ],
-      "description": "Arc tangent of a number, in degrees."
+      "description": "Gives you the arc tangent of a number, as an angle in degrees."
     },
     {
       "name": "arctan2",
       "calls": [
         "arctan2(dividend, divisor)"
       ],
-      "description": "Arc tangent of the quotient of two numbers, in degrees."
+      "description": "Gives you the arc tangent of one Number divided by another, in degrees."
     },
     {
       "name": "asc",
@@ -284,14 +284,14 @@
       "calls": [
         "cmmCanUseNavigator()"
       ],
-      "description": "Whether VAST navigator is usable on this CMM."
+      "description": "Tells you whether the VAST navigator option can be used."
     },
     {
       "name": "cncBreak",
       "calls": [
         "cncBreak()"
       ],
-      "description": "Stops the CNC run."
+      "description": "Stops the CNC run without creating printouts."
     },
     {
       "name": "compute",
@@ -305,7 +305,7 @@
       "calls": [
         "confirm(question)"
       ],
-      "description": "Shows a yes-or-no question and returns true for Yes and false for No."
+      "description": "Asks a yes-or-no question and returns `true` for Yes and `false` for No."
     },
     {
       "name": "copyFile",
@@ -319,7 +319,7 @@
       "calls": [
         "cos(degrees)"
       ],
-      "description": "Cosine of an angle in degrees."
+      "description": "Gives you the cosine of an angle in degrees."
     },
     {
       "name": "cosRad",
@@ -389,7 +389,7 @@
       "calls": [
         "deg(radians)"
       ],
-      "description": "Angle in radians as decimal degrees."
+      "description": "Turns an angle in radians into decimal degrees."
     },
     {
       "name": "deleteFile",
@@ -415,16 +415,16 @@
     {
       "name": "display",
       "calls": [
-        "display(text)"
+        "display(value, ...)"
       ],
-      "description": "Shows text in a window without stopping the CNC run."
+      "description": "Shows values in a window without stopping the CNC run."
     },
     {
       "name": "displayPositionCMM",
       "calls": [
         "displayPositionCMM()"
       ],
-      "description": "Opens the Position window and returns the machine coordinates it last showed."
+      "description": "Opens the Position window and gives you the coordinates it showed last."
     },
     {
       "name": "endInspection",
@@ -579,7 +579,7 @@
       "calls": [
         "getActualSide()"
       ],
-      "description": "Current clearance plane."
+      "description": "Gives you the current clearance plane."
     },
     {
       "name": "getCFAttribute",
@@ -607,7 +607,7 @@
       "calls": [
         "getCNCMode()"
       ],
-      "description": "How the CMM travels: manually or under CNC control."
+      "description": "Tells you how the CMM travels: manually or under CNC control."
     },
     {
       "name": "getCornerPointFromCAD",
@@ -645,7 +645,7 @@
       "calls": [
         "getNextStylusSystemName()"
       ],
-      "description": "Name of the stylus system needed for the next stylus system change."
+      "description": "Gives you the name of the next stylus system that a stylus system change needs."
     },
     {
       "name": "getNominal",
@@ -673,21 +673,23 @@
       "calls": [
         "getPositionCMM()"
       ],
-      "description": "Where the probe is now, in machine coordinates."
+      "description": "Gives you the position of the probe in machine coordinates."
     },
     {
       "name": "getProbe",
       "calls": [
-        "getProbe([stylus], [plate]).attribute"
+        "getProbe().attribute",
+        "getProbe(stylus).attribute",
+        "getProbe(stylus, plate).attribute"
       ],
-      "description": "One property of a stylus."
+      "description": "Gives you one property of a stylus, such as its radius or its name."
     },
     {
       "name": "getProbeRadiusFromActual",
       "calls": [
         "getProbeRadiusFromActual(feature, [pointIndex], [featureIndex])"
       ],
-      "description": "Radius in mm of the stylus that measured a point of a feature."
+      "description": "Gives you the current stylus radius, in mm, for a measured point of a feature."
     },
     {
       "name": "getRESULTS",
@@ -701,35 +703,35 @@
       "calls": [
         "getRTData(property)"
       ],
-      "description": "One property of the rotary table."
+      "description": "Gives you one property of the rotary table."
     },
     {
       "name": "getRTOffset",
       "calls": [
         "getRTOffset()"
       ],
-      "description": "Difference between the rotary table positions in the measurement plan and in machine coordinates."
+      "description": "Gives you the offset between the rotary table position in the measurement plan and in machine coordinates."
     },
     {
       "name": "getRTPosition",
       "calls": [
         "getRTPosition()"
       ],
-      "description": "Last position of the rotary table, as a relative value."
+      "description": "Gives you the last position of the rotary table, as a relative value."
     },
     {
       "name": "getRTPositionCMM",
       "calls": [
         "getRTPositionCMM()"
       ],
-      "description": "Where the rotary table is, in the absolute coordinates of the machine."
+      "description": "Gives you the position of the rotary table in absolute machine coordinates."
     },
     {
       "name": "getRackAssignment",
       "calls": [
         "getRackAssignment()"
       ],
-      "description": "Active rack assignment."
+      "description": "Gives you the active rack assignment."
     },
     {
       "name": "getRecHdForFil",
@@ -771,7 +773,7 @@
       "calls": [
         "getRunMode(state)"
       ],
-      "description": "Whether the CMM is in a given run state."
+      "description": "Tells you whether the CMM is in a given run state."
     },
     {
       "name": "getStartSetting",
@@ -785,7 +787,7 @@
       "calls": [
         "getTemperatureCorrection().attribute"
       ],
-      "description": "One property of the temperature correction."
+      "description": "Gives you one property of the temperature correction."
     },
     {
       "name": "getWD",
@@ -818,28 +820,28 @@
     {
       "name": "inquireNumber",
       "calls": [
-        "inquireNumber(text, ...)"
+        "inquireNumber(line, ...)"
       ],
-      "description": "Asks for a number in a dialog and returns it."
+      "description": "Asks the operator for a number in a dialog and returns it."
     },
     {
       "name": "inquireParameterList",
       "calls": [
         "inquireParameterList(parameterName, comment, ...)"
       ],
-      "description": "Lets the user enter several parameters in one list."
+      "description": "Shows a list in which you can enter several parameters at once."
     },
     {
       "name": "inquirePasswordText",
       "calls": [
         "inquirePasswordText(title)"
       ],
-      "description": "Asks for text in a dialog that masks the input, and returns the text."
+      "description": "Asks for text in a dialog that hides what is typed, and returns the text."
     },
     {
       "name": "inquireText",
       "calls": [
-        "inquireText(text, ...)"
+        "inquireText(line, ...)"
       ],
       "description": "Asks for text in a dialog and returns it."
     },
@@ -862,7 +864,7 @@
       "calls": [
         "isManProbeChange()"
       ],
-      "description": "Whether the stylus system is changed manually."
+      "description": "Tells you whether the stylus system is changed by hand."
     },
     {
       "name": "isParameterDefined",
@@ -890,7 +892,7 @@
       "calls": [
         "list(value, ...)"
       ],
-      "description": "List of the given values."
+      "description": "Makes a List of the values you give it."
     },
     {
       "name": "ln",
@@ -925,7 +927,7 @@
       "calls": [
         "max(value, ...)"
       ],
-      "description": "Largest of the given values."
+      "description": "Gives you the largest of the Numbers you pass."
     },
     {
       "name": "measVolumeIlluminationOff",
@@ -968,7 +970,7 @@
       "calls": [
         "message(value, ...)"
       ],
-      "description": "Shows one or more values in a message on the screen."
+      "description": "Shows one or more values in a message window with an OK button."
     },
     {
       "name": "mid",
@@ -989,7 +991,7 @@
       "calls": [
         "min(value, ...)"
       ],
-      "description": "Smallest of the given values."
+      "description": "Gives you the smallest of the Numbers you pass."
     },
     {
       "name": "mod",
@@ -1074,7 +1076,7 @@
       "calls": [
         "print(value, ...)"
       ],
-      "description": "Adds the given values to the printout."
+      "description": "Adds values to the printout, once you have switched on the print command."
     },
     {
       "name": "qm",
@@ -1123,7 +1125,7 @@
       "calls": [
         "readActualWPTemperature([sensors])"
       ],
-      "description": "Average current temperature of the chosen workpiece sensors, in degrees Celsius."
+      "description": "Reads the workpiece temperature sensors during the CNC run and gives you the average in degrees Celsius."
     },
     {
       "name": "readCTFile",
@@ -1158,14 +1160,14 @@
       "calls": [
         "readWPTemperature()"
       ],
-      "description": "Reads and applies the workpiece temperature now instead of just before the first feature."
+      "description": "Reads and applies the workpiece temperature now, instead of just before the first feature is probed."
     },
     {
       "name": "redrawCAD",
       "calls": [
         "redrawCAD()"
       ],
-      "description": "Computes the features again and refreshes the CAD window."
+      "description": "Computes all features again and updates the CAD window."
     },
     {
       "name": "renameFile",
@@ -1186,14 +1188,14 @@
       "calls": [
         "rtAxisDefinition(mode)"
       ],
-      "description": "Overrides whether the rotary table axis is loaded or qualified."
+      "description": "Overrides the setting in the Rotary Table window for loading or qualifying the rotary table axis."
     },
     {
       "name": "rtPositionOffset",
       "calls": [
         "rtPositionOffset(angle)"
       ],
-      "description": "Sets an offset angle for the rotary table, kept with the measurement plan."
+      "description": "Moves the rotary table to the position you give as an offset angle, which is saved in the measurement plan."
     },
     {
       "name": "runPCMFile",
@@ -1214,7 +1216,7 @@
       "calls": [
         "searchDistance(distance)"
       ],
-      "description": "Sets how far before the nominal point the probe starts to search."
+      "description": "Sets how far the probe searches before it reaches the nominal point."
     },
     {
       "name": "selectFileDialog",
@@ -1243,7 +1245,7 @@
       "calls": [
         "setCNCMode(mode)"
       ],
-      "description": "Switches the CMM between manual and CNC travel."
+      "description": "Switches the CMM between manual travel and CNC travel."
     },
     {
       "name": "setElementStrategy",
@@ -1292,7 +1294,7 @@
       "calls": [
         "setMTMValue(inertia)"
       ],
-      "description": "Gives CALYPSO the mass moment of inertia to use for the rotary table with its load."
+      "description": "Sets the mass moment of inertia that CALYPSO uses for the loaded rotary table."
     },
     {
       "name": "setMissingBore",
@@ -1306,7 +1308,7 @@
       "calls": [
         "setNavigationPath(direction, path)"
       ],
-      "description": "Chooses the travel path to or from the stylus system changer."
+      "description": "Sets the travel path to or from the transfer point of the stylus system changer."
     },
     {
       "name": "setOutlier",
@@ -1383,7 +1385,7 @@
       "calls": [
         "setWPTemperature(temperature)"
       ],
-      "description": "Replaces the workpiece temperature in use with a given value."
+      "description": "Replaces the workpiece temperature in use with a value that you give."
     },
     {
       "name": "setWireframe",
@@ -1411,7 +1413,7 @@
       "calls": [
         "sin(degrees)"
       ],
-      "description": "Sine of an angle in degrees."
+      "description": "Gives you the sine of an angle in degrees."
     },
     {
       "name": "sinRad",
@@ -1488,7 +1490,7 @@
       "calls": [
         "tan(degrees)"
       ],
-      "description": "Tangent of an angle in degrees."
+      "description": "Gives you the tangent of an angle in degrees."
     },
     {
       "name": "tanRad",
