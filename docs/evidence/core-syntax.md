@@ -9,7 +9,7 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** The length was `0` and the text was empty. A warning said `Second exclamation mark missed at: A`.
+- **Result:** The length was `0` and the text was empty. A warning said `Second exclamation mark missed at:  A`.
 - **Run by:** the maintainer
 
 ## Spaces that change nothing
@@ -59,7 +59,7 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021; build number not recorded for the run of 2026-12-08; 7.2.20 (CALYPSO 2021) for the run of 2026-12-17
 - **Date:** 2026-12-08, 2026-12-17
-- **Result:** `v020 = 12,5` warned `The number 12,5 contains a comma instead of a decimal point`. Reading it warned `Parameter: v020 is not defined.` and gave `9999`. `v021` warned `Second exclamation mark missed at:  Trial plate` and held `Trial plat`. `v022` warned `Second exclamation mark missed at: [End of Line]`, an internal error followed, and it read `9999` without a warning that it is not defined. The *String* with one quotation mark too many warned `Second exclamation mark missed at:  [End of Line]` and came out as `unbalanced "x quote probe`. The script went on after each.
+- **Result:** `v020 = 12,5` warned `The number 12,5 contains a comma instead of a decimal point`. Reading it warned `Parameter: v020 is not defined.` and gave `9999`. `v021` warned `Second exclamation mark missed at:  Trial plate` and held `Trial plat`. `v022` warned `Second exclamation mark missed at:  [End of Line]`, an internal error followed, and it read `9999` without a warning that it is not defined. The *String* with one quotation mark too many warned `Second exclamation mark missed at:  [End of Line]` and came out as `unbalanced "x quote probe`. The script went on after each.
 - **Run by:** the maintainer
 
 ## A String in a calculation
@@ -119,7 +119,7 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `19997`, `10000`, `-3`, `9999`, `9999`, `9999` and `9999`. `1/0` showed an internal error. The script went on after each.
+- **Result:** `19997`, `10000`, `-3`, `9999`, `9999`, `9999` and `9999`. `.5 + 1` warned that a parameter with an empty name is not defined. `(1>0)and(2>0)` warned `Second bracket missed at:  (2>0`. `true and not false`, `not 1 > 2` and `1/0` each showed an internal error. The script went on after each.
 - **Run by:** the maintainer
 
 ## Calls that work
@@ -139,7 +139,7 @@ These are the runs behind **Observed in CALYPSO** on the page [Core syntax](/doc
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** `v024` and `v025` warned `Function: SIN not defined` and `Function: nosuch not defined`. Reading them warned that the parameter is not defined and gave `9999`. `v028`, `v027` and `v037` each gave `9999` after an internal error. `v042` warned `Second bracket missid at:  (2` and gave `9999`. `v013` and `v014` gave `0`. An internal error came up near these last two lines, and the record does not say which line caused it.
+- **Result:** `v024` and `v025` warned `Function: SIN not defined` and `Function: nosuch not defined`. Reading them warned that the parameter is not defined and gave `9999`. `v028`, `v027` and `v037` each gave `9999` after an internal error. `v042` warned `Second bracket missed at:  (2` and gave `9999`. `v013` and `v014` gave `0`. One internal error came up around these two lines and the next two, `arctan2(1)` and `sign(2,3)`. The record does not say which line caused it.
 - **Run by:** the maintainer
 
 ## Numbers as Strings

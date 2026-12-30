@@ -133,7 +133,7 @@ display("say ""foo""")  // say "foo"
 | --- | --- | --- |
 | `foo = 12,5` | `The number 12,5 contains a comma instead of a decimal point` | Nothing. Reading it warns and gives `9999`. |
 | `foo = "Trial plate` | `Second exclamation mark missed at:  Trial plate` | `Trial plat`. The last character is gone. |
-| `foo = "` | `Second exclamation mark missed at: [End of Line]`, then an internal error | `9999` |
+| `foo = "` | `Second exclamation mark missed at:  [End of Line]`, then an internal error | `9999` |
 | A single `"` too many in the middle of a *String* | `Second exclamation mark missed at:  [End of Line]` | The *String*, with the extra `"` in it. |
 
 The script goes on after each of these, with the wrong value. Fix the line and run it again.
@@ -248,7 +248,7 @@ display((2 + 3) * 4)  // 20
 | `(1>0)and(2>0)` | `9999` | `(1 > 0) and (2 > 0)` |
 | `1/0` | An internal error and `9999` | Check that the divisor is not 0 first. |
 
-**Linter-only:** `pcm-lint` reports a [sign after an operator](/docs/lint.md#sign-after-an-operator-error), a [number without its leading zero or with an exponent](/docs/lint.md#number-spelling-inside-an-expression-error), a misplaced [`not`](/docs/lint.md#not-after-an-operator-error) and a [glued `and` or `or`](/docs/lint.md#logical-word-glued-on-its-left-error) before you run the script.
+**Linter-only:** `pcm-lint` reports a [sign after an operator](/docs/lint.md#sign-after-an-operator-error), a [number such as `.5` or `1e-5` in a calculation](/docs/lint.md#number-spelling-inside-an-expression-error), a misplaced [`not`](/docs/lint.md#not-after-an-operator-error) and a [glued `and` or `or`](/docs/lint.md#logical-word-glued-on-its-left-error) before you run the script.
 
 ## Calling functions
 
@@ -281,7 +281,7 @@ If CALYPSO cannot work out a value, you often get `9999` in its place. When you 
 | `foo = sin()` | An internal error. `foo` is `9999`. | The argument is missing. |
 | `foo = 1 + sin()` | An internal error. `foo` is `9999`, not 10000. | One failed call spoils the whole line. |
 | `foo = sin("zero")` | An internal error. `foo` is `9999`. | A *String* where a *Number* belongs. |
-| `foo = 1 + (2` | `Second bracket missid at:  (2`. `foo` is `9999`. | The closing parenthesis is missing. |
+| `foo = 1 + (2` | `Second bracket missed at:  (2`. `foo` is `9999`. | The closing parenthesis is missing. |
 | `foo = mod(7)` | `foo` is `0`. | The second argument is missing. |
 | `foo = sin(0, 90)` | `foo` is `0`, the same as for `sin(0)`. | One argument too many. |
 

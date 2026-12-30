@@ -88,7 +88,7 @@ Less common cases:
 
 ## Which parameters a script can see
 
-CALYPSO keeps the values of parameters in one place for the whole measurement plan. What counts is whether something has set the parameter before your script reads it.
+CALYPSO keeps the values of parameters in one place for the whole measurement plan. So the first question is whether something has set the parameter before your script reads it.
 
 **Documented:** (2021 manual, pages as given)
 

@@ -19,7 +19,7 @@ These are the runs behind **Observed in CALYPSO** on the page [Parameters](/docs
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** 7.2.20 (CALYPSO 2021)
 - **Date:** 2026-12-17
-- **Result:** A warning said `Invalid parameter name!` and `v049 +  ->  1`. `v049` was still `5`.
+- **Result:** A warning said `Invalid parameter name!` and `v049 +   ->   1`. `v049` was still `5`.
 - **Run by:** the maintainer
 
 ## A parameter without a value
@@ -69,5 +69,5 @@ These are the runs behind **Observed in CALYPSO** on the page [Parameters](/docs
 - **Run with:** **Compute**, on an idle scratch plan
 - **Build:** CALYPSO 2021; build number not recorded for the run of 2026-12-08; 7.2.20 (CALYPSO 2021) for the run of 2026-12-17
 - **Date:** 2026-12-08, 2026-12-17
-- **Result:** `Parameter: KM is not defined.` and `Parameter: PX[9] is not defined.`, each with the value `9999`. `Invalid parameter name!` with `5 KM  ->  20`, then `40`, then `70`, and nothing stored under `KM`. For `v007`, one warning `Parameter: v007 is not defined.`, then `false` and `9999`.
+- **Result:** `Parameter: KM is not defined.` and `Parameter: PX[9] is not defined.`, each with the value `9999`. `Invalid parameter name!` with `5 KM   ->   20`, then `40`, then `70`, and nothing stored under `KM`. For `v007`, one warning `Parameter: v007 is not defined.`, then `false` and `9999`.
 - **Run by:** the maintainer
