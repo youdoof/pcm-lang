@@ -2,7 +2,7 @@
 
 <!-- Maintainers: the two scripts also stand in the Getting started part of the CALYPSO session, line for line. Change both. Remove the "Not verified" line below once every step has been run in CALYPSO 2021. -->
 
-Here you find a mistake in a small PCM script and repair it. You need ZEISS CALYPSO 2021. You don't need to know how to write code.
+Here you find a mistake in a small PCM program and repair it. You need ZEISS CALYPSO 2021. You don't need to know how to write code.
 
 **Not verified:** Nobody has run these exact steps in CALYPSO yet. Try it in a measurement plan made for testing.
 
