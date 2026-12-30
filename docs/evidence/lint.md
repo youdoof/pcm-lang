@@ -721,3 +721,309 @@ The records are moving here from the guide. Until the record of a check is here,
 - **Date:** 2026-12-17
 - **Result:** `v089` was `7`, with no message.
 - **Run by:** the maintainer
+
+## A value that starts with digits and goes on with letters
+
+- **Claim:** An assignment of `2offset` stores `2`.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v008 = 2offset
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v008` was `2`.
+- **Run by:** the maintainer
+
+## A target with a blank, in a loop
+
+- **Claim:** `5 KM=K*10` works out its value, warns and stores nothing.
+- **Script:** excerpt from a longer test script
+
+  ```text
+  K=1
+  for m=1 to 3
+  K=K+m
+  5 KM=K*10
+  next m
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021; build number not recorded
+- **Date:** 2026-12-08
+- **Result:** Each of the three passes brought up `Invalid parameter name!` with `5 KM   ->   20`, then `40`, then `70`. `K` ended at `7`. Reading `KM` afterwards warned `Parameter: KM is not defined.` and gave `9999`.
+- **Run by:** the maintainer
+
+## A comparison or a second equals sign on a line of its own
+
+- **Claim:** A comparison on a line of its own changes nothing, and `v005 = v006 = 3` stores something that is not a Number.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v001 = 1
+  v001 == 2
+  v002 = 5
+  v002 >= 1
+  v005 = 1
+  v006 = 2
+  v005 = v006 = 3
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v001` was `1` and `v002` was `5`. `v005` held a description of an internal object and `v006` was `2`. The first message of the whole script named `v007`, a parameter of a later line, so none of these lines brought one up.
+- **Run by:** the maintainer
+
+## Two slashes inside quotes
+
+- **Claim:** `"A//B"` stores an empty String, with a warning about a missing quotation mark.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v023 = "A//B"
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v023` was empty, with length `0`. A warning said `Second exclamation mark missed at:  A`. An internal error came up just before it. The record does not say which line caused that one.
+- **Run by:** the maintainer
+
+## A String with no closing quote
+
+- **Claim:** The String loses its last character, after a warning.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v021 = "Trial plate
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v021` was `Trial plat`. The warning `Second exclamation mark missed at:  Trial plate` came up twice.
+- **Run by:** the maintainer
+
+## A lone quotation mark
+
+- **Claim:** The parameter reads as `9999`, with no warning that it is not defined.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v022 = "
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v022` read as `9999`, and no warning said that it is not defined. A warning `Second exclamation mark missed at:  [End of Line]` and an internal error came up before the next line that names itself. That they came from this line is a conclusion from their order.
+- **Run by:** the maintainer
+
+## An `if` with one equals sign
+
+- **Claim:** Neither branch runs, and CALYPSO warns.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v070 = 1
+  v071 = 0
+  if v070 = 1 then
+  v071 = 1
+  else
+  v071 = 2
+  endif
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v071` was `0`. The warning said `Error in if condition: PCM condition  v070 = 1  does not supply a boolean value`.
+- **Run by:** the maintainer
+
+## An `if` with a Number as its condition
+
+- **Claim:** Neither branch of `if 1 then` runs, and CALYPSO warns.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v072 = 0
+  if 1 then
+  v072 = 1
+  else
+  v072 = 2
+  endif
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v072` was `0`. The warning said `Error in if condition: PCM condition  1  does not supply a boolean value`.
+- **Run by:** the maintainer
+
+## An `until` with a parameter that holds a Number
+
+- **Claim:** The loop ends after one pass, with a warning.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v078 = 0
+  repeat
+  v078 = v078 + 1
+  if v078 > 1 then
+  v079 = true
+  else
+  v079 = 1
+  endif
+  until v079
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v078` was `1`. The warning said `Error in repeat loop: PCM condition v079 does not supply a boolean value.`
+- **Run by:** the maintainer
+
+## An index with decimals
+
+- **Claim:** Reading with a fractional index gives the element at the next lower whole number.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v015[2] = 7
+  v015[-1] = 4
+  v016 = v015[2.9]
+  v018 = v015[-0.5]
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v016` was `7` and `v018` was `4`. No warning named `v015`. Internal errors came up in this part of the script, and none names these lines.
+- **Run by:** the maintainer
+
+## Nothing after the equals sign
+
+- **Claim:** The line leaves the parameter without a value.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v007 =
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** Reading `v007` warned `Parameter: v007 is not defined.` and gave `9999`.
+- **Run by:** the maintainer
+
+## Names with a dollar sign, a colon and a comma
+
+- **Claim:** `u1c$d`, `u1e:f` and `u1g,5` each read back the value stored under that name.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  u1c$d = 3
+  u1e:f = 3
+  u1g,5 = 3
+  r1c = u1c$d
+  r1e = u1e:f
+  r1g = u1g,5
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `r1c`, `r1e` and `r1g` were `3`. No warning named these lines.
+- **Run by:** the maintainer
+
+## A plus against the equals sign
+
+- **Claim:** `v049 += 1` leaves `v049` as it was, with a warning.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v049 = 5
+  v049 += 1
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v049` was `5`. The warning said `Invalid parameter name!` and `v049 +   ->   1`.
+- **Run by:** the maintainer
+
+## Operators written together
+
+- **Claim:** `=*2`, `=<1` and `2*-1` do not store what they seem to say.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v020 = 5
+  v020 =*2
+  v021 = 5
+  v021 =<1
+  v031 = 2*-1
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v020` was `0`, `v021` was `true`, and `v031` held a description of an internal object.
+- **Run by:** the maintainer
+
+## A minus after an operator
+
+- **Claim:** `2 * -1` stores `19997` and `2>=-1` stores `9999`.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v029 = 2 * -1
+  v030 = 2>=-1
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v029` was `19997` and `v030` was `9999`. Warnings with no name in them and internal errors came up in this part of the script. The record does not say which lines caused them.
+- **Run by:** the maintainer
+
+## A plus in front of a value
+
+- **Claim:** A plus at the start of a value changes nothing.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v050 = 5
+  v050 =+1
+  v051 = 5
+  v051 = +1
+  v052 = 5
+  v052 = + 1
+  v053 = 4
+  v054 = 5
+  v054 = +v053
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** `v050`, `v051` and `v052` were `1`, and `v054` was `4`.
+- **Run by:** the maintainer
+
+## A number with a comma
+
+- **Claim:** The line warns and stores nothing.
+- **Script:** excerpt from a longer test script. Each value was then written to a file.
+
+  ```text
+  v020 = 12,5
+  ```
+
+- **Run with:** **Compute**, on an idle scratch plan
+- **Build:** CALYPSO 2021, build 7.2.20
+- **Date:** 2026-12-17
+- **Result:** A warning said `The number 12,5 contains a comma instead of a decimal point`. Reading `v020` warned `Parameter: v020 is not defined.` and gave `9999`.
+- **Run by:** the maintainer

@@ -13,24 +13,6 @@
 # comments mean nothing to the checks.
 
 # The linter guide
-docs/lint.md#assignments-and-names
-docs/lint.md#digit-leading-assignment-target-error
-docs/lint.md#digit-leading-operand-error
-docs/lint.md#two-name-assignment-target-error
-docs/lint.md#invalid-assignment-target-error
-docs/lint.md#signed-assignment-target-error
-docs/lint.md#first--split-error
-docs/lint.md#unterminated-string-literal-error
-docs/lint.md#quoted-boolean-warning
-docs/lint.md#expressions
-docs/lint.md#single--in-a-condition-error
-docs/lint.md#bare-non-boolean-condition-error
-docs/lint.md#string-literal-as-index-error
-docs/lint.md#fractional-literal-index-warning
-docs/lint.md#malformed-value-expression-error
-docs/lint.md#merged-operator-characters-error
-docs/lint.md#sign-after-an-operator-error
-docs/lint.md#decimal-comma-error
 docs/lint.md#unbalanced-group-error
 docs/lint.md#quoted-opening-parenthesis-in-a-group-error
 docs/lint.md#quoted-bracket-in-a-group-warning
