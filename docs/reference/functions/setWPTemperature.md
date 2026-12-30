@@ -2,13 +2,18 @@
 name: setWPTemperature
 group: CMM Access
 task: Temperature
-description: "Replaces the workpiece temperature in use with a given value."
+description: Replaces the workpiece temperature in use with a value that you give.
 calls:
   - setWPTemperature(temperature)
 arguments:
   - name: temperature
+    type: Number
+    text: The temperature in degrees Celsius.
 labels: [Documented]
 manual: p. 1-118
-old_notes: "`temperature` is in °C. The command works only in the measurement plan defaults, with temperature compensation enabled there."
-old_citation: "“PCM functions: CMM-specific functions and travel commands” (p. 1-118)"
 ---
+
+## Notes
+
+- The value replaces the one from the sensors, or the one entered after CNC start.
+- The call is evaluated only in the measurement plan defaults. It takes effect only if temperature compensation is enabled there.

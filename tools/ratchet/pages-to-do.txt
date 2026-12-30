@@ -169,31 +169,10 @@ docs/reference/functions/getCNCMode.md
 docs/reference/functions/getNextStylusSystemName.md
 docs/reference/functions/getPositionCMM.md
 docs/reference/functions/getProbe.md
-docs/reference/functions/getProbeRadiusFromActual.md
-docs/reference/functions/getRTData.md
-docs/reference/functions/getRTOffset.md
-docs/reference/functions/getRTPosition.md
-docs/reference/functions/getRTPositionCMM.md
-docs/reference/functions/getRackAssignment.md
-docs/reference/functions/getRunMode.md
-docs/reference/functions/getTemperatureCorrection.md
-docs/reference/functions/isManProbeChange.md
 docs/reference/functions/lowerableRT.md
-docs/reference/functions/measVolumeIlluminationOff.md
-docs/reference/functions/measVolumeIlluminationOn.md
 docs/reference/functions/measureMTMValue.md
 docs/reference/functions/positionCMM.md
 docs/reference/functions/positionRS.md
-docs/reference/functions/readActualWPTemperature.md
-docs/reference/functions/readWPTemperature.md
-docs/reference/functions/rtAxisDefinition.md
-docs/reference/functions/rtPositionOffset.md
-docs/reference/functions/searchDistance.md
-docs/reference/functions/setCNCMode.md
-docs/reference/functions/setInspectionDrivingSpeed.md
-docs/reference/functions/setMTMValue.md
-docs/reference/functions/setNavigationPath.md
-docs/reference/functions/setWPTemperature.md
 docs/reference/functions/stepRS.md
 
 # Functions: System Access

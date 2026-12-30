@@ -2,13 +2,17 @@
 name: rtAxisDefinition
 group: CMM Access
 task: Rotary table
-description: "Overrides whether the rotary table axis is loaded or qualified."
+description: Overrides the setting for loading or qualifying the rotary table axis.
 calls:
   - rtAxisDefinition(mode)
 arguments:
   - name: mode
+    type: String
+    text: "`\"load\"` or `\"measure\"`."
 labels: [Documented]
 manual: p. 1-117
-old_notes: "`mode` is `\"load\"` or `\"measure\"`."
-old_citation: "“PCM functions: CMM-specific functions and travel commands” (p. 1-117)"
 ---
+
+## Notes
+
+- The call overrides what is set in the Rotary Table window.

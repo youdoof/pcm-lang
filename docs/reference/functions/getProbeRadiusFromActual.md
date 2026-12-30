@@ -2,15 +2,27 @@
 name: getProbeRadiusFromActual
 group: CMM Access
 task: Styli and probes
-description: "Radius in mm of the stylus that measured a point of a feature."
+description: Gives you the current stylus radius, in mm, for a measured point of a feature.
 calls:
   - getProbeRadiusFromActual(feature, [pointIndex], [featureIndex])
 arguments:
   - name: feature
+    type: String
+    text: The name of the feature.
   - name: pointIndex
+    type: Number
+    text: Which measuring point of the feature. It is 1 if you leave it out.
   - name: featureIndex
+    type: Number
+    text: Which feature of a pattern. You can give it only after `pointIndex`.
+returns:
+  type: Number
+  text: The stylus radius in mm.
 labels: [Documented]
-manual: p. 1-111
-old_notes: "`featureIndex` can only follow `pointIndex`. `pointIndex` is 1 by default; `featureIndex` selects a feature of a pattern."
-old_citation: "“PCM functions: CMM-specific functions and travel commands” (p. 1-111)"
+manual: pp. 1-111–1-112
 ---
+
+## Notes
+
+- To pick a feature of a pattern, give both numbers, such as `getProbeRadiusFromActual("CiRiTop", 1, 4)` for the first point of the fourth feature.
+- **Not verified:** Which feature of a pattern is used if you leave out `featureIndex`.
