@@ -214,7 +214,7 @@
       "calls": [
         "asc(character)"
       ],
-      "description": "ASCII code of a character."
+      "description": "Gives you the code of a character, as a Number."
     },
     {
       "name": "baseSystem",
@@ -256,14 +256,14 @@
       "calls": [
         "chr(code)"
       ],
-      "description": "Character with a given ASCII code."
+      "description": "Gives you the character that belongs to a code."
     },
     {
       "name": "clearCAD",
       "calls": [
         "clearCAD()"
       ],
-      "description": "Clears the CAD window."
+      "description": "Empties the CAD window."
     },
     {
       "name": "clearParameter",
@@ -333,28 +333,28 @@
       "calls": [
         "cr()"
       ],
-      "description": "Line break as text."
+      "description": "Gives you a line break, to put between two texts."
     },
     {
       "name": "date",
       "calls": [
-        "date()"
+        "date([format])"
       ],
-      "description": "Current date, written in the format of the country’s language."
+      "description": "Gives you today's date as a String, in your country's language."
     },
     {
       "name": "dateAndTime",
       "calls": [
-        "dateAndTime()"
+        "dateAndTime([format])"
       ],
-      "description": "Current system date and time as text."
+      "description": "Gives you the computer's date and time as one String."
     },
     {
       "name": "dateInNumbers",
       "calls": [
         "dateInNumbers()"
       ],
-      "description": "Current date in figures."
+      "description": "Gives you today's date written in figures."
     },
     {
       "name": "defineFunctionEnd",
@@ -752,7 +752,7 @@
       "calls": [
         "getRecordHead(variable)"
       ],
-      "description": "Current content of a variable in the printout header."
+      "description": "Gives you what a variable in the report header holds."
     },
     {
       "name": "getRecordHeadM",
@@ -1083,7 +1083,7 @@
       "calls": [
         "qm()"
       ],
-      "description": "Double quotation mark as text."
+      "description": "Gives you a double quotation mark as a String."
     },
     {
       "name": "rad",
@@ -1350,7 +1350,7 @@
       "calls": [
         "setRecordHead(variable, value)"
       ],
-      "description": "Gives a variable in the printout header a new value."
+      "description": "Puts a new value into a variable in the report header."
     },
     {
       "name": "setRoughnessValue",

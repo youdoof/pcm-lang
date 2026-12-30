@@ -342,19 +342,25 @@
       "arguments": [
         {
           "name": "character",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The character you want the code of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-65",
-      "evidence": "",
-      "description": "ASCII code of a character.",
+      "returns": {
+        "type": "Number",
+        "text": "The code of the character."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-65–1-66",
+      "evidence": "docs/evidence/functions/asc.md",
+      "description": "Gives you the code of a character, as a Number.",
       "group": "String Handling",
       "task": "Character codes",
-      "citation": "“Character string functions in PCM” (p. 1-65)",
+      "citation": "pp. 1-65–1-66",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -576,19 +582,25 @@
       "arguments": [
         {
           "name": "code",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The code of the character you want."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-65",
-      "evidence": "",
-      "description": "Character with a given ASCII code.",
+      "returns": {
+        "type": "String",
+        "text": "The character."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
+      "manual": "pp. 1-65–1-66",
+      "evidence": "docs/evidence/functions/chr.md",
+      "description": "Gives you the character that belongs to a code.",
       "group": "String Handling",
       "task": "Character codes",
-      "citation": "“Character string functions in PCM” (p. 1-65)",
+      "citation": "pp. 1-65–1-66",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -609,13 +621,15 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-84",
       "evidence": "",
-      "description": "Clears the CAD window.",
+      "description": "Empties the CAD window.",
       "group": "CAD",
       "task": "Load and show the model",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84)",
+      "citation": "p. 1-84",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -931,14 +945,20 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "A line break."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-65",
-      "evidence": "",
-      "description": "Line break as text.",
+      "evidence": "docs/evidence/functions/cr.md",
+      "description": "Gives you a line break, to put between two texts.",
       "group": "String Handling",
       "task": "Join and build Strings",
-      "citation": "“Character string functions in PCM” (p. 1-65)",
+      "citation": "p. 1-65",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -947,19 +967,31 @@
     {
       "name": "date",
       "calls": [
-        "date()"
+        "date([format])"
       ],
-      "arguments": [],
+      "arguments": [
+        {
+          "name": "format",
+          "type": "Number",
+          "text": "`1` or `2` for another way to write the date. If you leave it out, you get the date in words."
+        }
+      ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "Today's date."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "Current date, written in the format of the country’s language.",
+      "description": "Gives you today's date as a String, in your country's language.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
-      "status": "Documented",
+      "citation": "p. 1-120",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -967,19 +999,31 @@
     {
       "name": "dateAndTime",
       "calls": [
-        "dateAndTime()"
+        "dateAndTime([format])"
       ],
-      "arguments": [],
+      "arguments": [
+        {
+          "name": "format",
+          "type": "Number",
+          "text": "`1` or `2` for another way to write them. You can leave it out."
+        }
+      ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The date and the time."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-120",
-      "evidence": "",
-      "description": "Current system date and time as text.",
+      "evidence": "docs/evidence/functions/dateAndTime.md",
+      "description": "Gives you the computer's date and time as one String.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
-      "status": "Observed in CALYPSO",
+      "citation": "p. 1-120",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -991,17 +1035,22 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "Today's date in figures."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-120",
       "evidence": "",
-      "description": "Current date in figures.",
+      "description": "Gives you today's date written in figures.",
       "group": "System Access",
       "task": "Date and time",
-      "citation": "“PCM functions: System Commands” (p. 1-120)",
+      "citation": "p. 1-120",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual calls the result numerical values, but its example shows one text, `12/07/03` (p. 1-120).",
+      "notes": "",
       "read_more": []
     },
     {
@@ -2878,19 +2927,24 @@
       "arguments": [
         {
           "name": "variable",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the header variable, in quotes."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "The present value of the header variable."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-123",
       "evidence": "",
-      "description": "Current content of a variable in the printout header.",
+      "description": "Gives you what a variable in the report header holds.",
       "group": "Protocol Access",
       "task": "Report header",
-      "citation": "“PCM functions: Custom printout” (p. 1-123)",
+      "citation": "p. 1-123",
       "status": "Documented",
       "warning": "",
       "notes": "",
@@ -4384,14 +4438,20 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "String",
+        "text": "One double quotation mark."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-66",
-      "evidence": "",
-      "description": "Double quotation mark as text.",
+      "evidence": "docs/evidence/functions/qm.md",
+      "description": "Gives you a double quotation mark as a String.",
       "group": "String Handling",
       "task": "Join and build Strings",
-      "citation": "“Character string functions in PCM” (p. 1-66)",
+      "citation": "p. 1-66",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -5822,24 +5882,26 @@
       "arguments": [
         {
           "name": "variable",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the header variable, in quotes."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The new value."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-125",
       "evidence": "",
-      "description": "Gives a variable in the printout header a new value.",
+      "description": "Puts a new value into a variable in the report header.",
       "group": "Protocol Access",
       "task": "Report header",
-      "citation": "“PCM functions: Custom printout” (p. 1-125)",
+      "citation": "p. 1-125",
       "status": "Documented",
       "warning": "",
       "notes": "",
