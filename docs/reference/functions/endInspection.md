@@ -21,8 +21,8 @@ endif
 
 ## Notes
 
-- **Known from use:** The machine then drives to the clearance cube. The manual does not mention this movement. Check that the path is clear.
+- **Known from use:** This also drives the machine to the clearance cube. The manual does not mention this movement. Check that the path is clear.
 - **Documented:** To stop at once, without reports, use [`cncBreak`](/docs/reference/functions/cncBreak.md) (2021 manual, p. 1-25).
 - **Observed in CALYPSO:** `endInspection("BOGUS")`, with something in the brackets, gave `9999`, and the script continued. Keep the brackets empty.
 - **Not verified:** What `endInspection()` does when you try it with **Compute**.
-- **Not verified:** Which path the machine takes to the clearance cube.
+- **Not verified:** When the machine drives to the clearance cube, and which path it takes.
