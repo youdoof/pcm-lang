@@ -157,32 +157,38 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The degrees of the angle."
         },
         {
           "name": "minutes",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The minutes of the angle."
         },
         {
           "name": "seconds",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The seconds of the angle."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle in decimal degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Angle in degrees, minutes, and seconds as decimal degrees.",
+      "evidence": "docs/evidence/functions/angle.md",
+      "description": "Turns an angle in degrees, minutes and seconds into decimal degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Mathematical functions in PCM” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
-      "notes": "The manual’s syntax line shows a single argument; the line below its table gives the three parts, separated by commas. **Observed in CALYPSO:** the call [`angle(1,30,0)`](core-syntax.md#numbers-as-strings) used that form.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -200,20 +206,26 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the arc cosine of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Arc cosine of a number, in degrees.",
+      "description": "Gives you the arc cosine of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -226,19 +238,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the arc sine of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Arc sine of a number, in degrees.",
+      "evidence": "docs/evidence/functions/arcsin.md",
+      "description": "Gives you the arc sine of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -252,19 +270,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to take the arc tangent of."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Arc tangent of a number, in degrees.",
+      "evidence": "docs/evidence/functions/arctan.md",
+      "description": "Gives you the arc tangent of a number, as an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -278,24 +302,30 @@
       "arguments": [
         {
           "name": "dividend",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to be divided."
         },
         {
           "name": "divisor",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Number to divide by."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle, in degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Arc tangent of the quotient of two numbers, in degrees.",
+      "evidence": "docs/evidence/functions/arctan2.md",
+      "description": "Gives you the arc tangent of one Number divided by another, in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -822,20 +852,26 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The cosine of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Cosine of an angle in degrees.",
+      "description": "Gives you the cosine of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -1069,19 +1105,25 @@
       "arguments": [
         {
           "name": "radians",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in radians."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The angle in decimal degrees."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Angle in radians as decimal degrees.",
+      "evidence": "docs/evidence/functions/deg.md",
+      "description": "Turns an angle in radians into decimal degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Mathematical functions in PCM” (p. 1-62)",
+      "citation": "p. 1-62",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3445,19 +3487,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Numbers to compare, with commas between them."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The largest of the values."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Largest of the given values.",
+      "evidence": "docs/evidence/functions/max.md",
+      "description": "Gives you the largest of the Numbers you pass.",
       "group": "Mathematical Functions",
       "task": "Compare values",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -3708,19 +3756,25 @@
       "arguments": [
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The Numbers to compare, with commas between them."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The smallest of the values."
+      },
+      "labels": [
+        "Documented",
+        "Observed in CALYPSO"
+      ],
       "manual": "p. 1-64",
-      "evidence": "",
-      "description": "Smallest of the given values.",
+      "evidence": "docs/evidence/functions/min.md",
+      "description": "Gives you the smallest of the Numbers you pass.",
       "group": "Mathematical Functions",
       "task": "Compare values",
-      "citation": "“Other functions” (p. 1-64)",
+      "citation": "p. 1-64",
       "status": "Observed in CALYPSO",
       "warning": "",
       "notes": "",
@@ -5819,22 +5873,28 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The sine of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
-      "evidence": "",
-      "description": "Sine of an angle in degrees.",
+      "evidence": "docs/evidence/functions/sin.md",
+      "description": "Gives you the sine of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Observed in CALYPSO",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -6191,20 +6251,26 @@
       "arguments": [
         {
           "name": "degrees",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The angle, in degrees."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Number",
+        "text": "The tangent of the angle."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-62",
       "evidence": "",
-      "description": "Tangent of an angle in degrees.",
+      "description": "Gives you the tangent of an angle in degrees.",
       "group": "Mathematical Functions",
       "task": "Angles in degrees",
-      "citation": "“Trigonometric Functions” (p. 1-62)",
-      "status": "Documented",
+      "citation": "p. 1-62",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []

@@ -179,35 +179,35 @@
       "calls": [
         "angle(degrees, minutes, seconds)"
       ],
-      "description": "Angle in degrees, minutes, and seconds as decimal degrees."
+      "description": "Turns an angle in degrees, minutes and seconds into decimal degrees."
     },
     {
       "name": "arccos",
       "calls": [
         "arccos(value)"
       ],
-      "description": "Arc cosine of a number, in degrees."
+      "description": "Gives you the arc cosine of a number, as an angle in degrees."
     },
     {
       "name": "arcsin",
       "calls": [
         "arcsin(value)"
       ],
-      "description": "Arc sine of a number, in degrees."
+      "description": "Gives you the arc sine of a number, as an angle in degrees."
     },
     {
       "name": "arctan",
       "calls": [
         "arctan(value)"
       ],
-      "description": "Arc tangent of a number, in degrees."
+      "description": "Gives you the arc tangent of a number, as an angle in degrees."
     },
     {
       "name": "arctan2",
       "calls": [
         "arctan2(dividend, divisor)"
       ],
-      "description": "Arc tangent of the quotient of two numbers, in degrees."
+      "description": "Gives you the arc tangent of one Number divided by another, in degrees."
     },
     {
       "name": "asc",
@@ -319,7 +319,7 @@
       "calls": [
         "cos(degrees)"
       ],
-      "description": "Cosine of an angle in degrees."
+      "description": "Gives you the cosine of an angle in degrees."
     },
     {
       "name": "cosRad",
@@ -389,7 +389,7 @@
       "calls": [
         "deg(radians)"
       ],
-      "description": "Angle in radians as decimal degrees."
+      "description": "Turns an angle in radians into decimal degrees."
     },
     {
       "name": "deleteFile",
@@ -925,7 +925,7 @@
       "calls": [
         "max(value, ...)"
       ],
-      "description": "Largest of the given values."
+      "description": "Gives you the largest of the Numbers you pass."
     },
     {
       "name": "measVolumeIlluminationOff",
@@ -989,7 +989,7 @@
       "calls": [
         "min(value, ...)"
       ],
-      "description": "Smallest of the given values."
+      "description": "Gives you the smallest of the Numbers you pass."
     },
     {
       "name": "mod",
@@ -1411,7 +1411,7 @@
       "calls": [
         "sin(degrees)"
       ],
-      "description": "Sine of an angle in degrees."
+      "description": "Gives you the sine of an angle in degrees."
     },
     {
       "name": "sinRad",
@@ -1488,7 +1488,7 @@
       "calls": [
         "tan(degrees)"
       ],
-      "description": "Tangent of an angle in degrees."
+      "description": "Gives you the tangent of an angle in degrees."
     },
     {
       "name": "tanRad",
