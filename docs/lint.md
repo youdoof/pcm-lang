@@ -90,7 +90,7 @@ A minor release can therefore report an error in a script that passed before. To
 
 ## Vocabulary
 
-**External parameter:** a parameter that the script reads but never gives a value. The value may come from outside the script: someone entered it for the measurement plan, pre settings or post settings that ran earlier set it, or a parameter file held it. `pcm-lint` sees only the script, so it can't tell whether the value is there. `--external-params` lists these reads for you to check.
+**External parameter:** a parameter that the script reads before it gives it a value. The value may come from outside the script: someone entered it for the measurement plan, pre settings or post settings that ran earlier set it, or a parameter file held it. `pcm-lint` sees only the script, so it can't tell whether the value is there. `--external-params` lists these reads for you to check, [as far as it can follow the script](/docs/lint.md#the-external-parameter-advisory---external-params).
 
 **Shape check:** a check that looks at how a line is written and never works out a value. `step 0` draws a warning. `step foo` doesn't, even if `foo` is 0.
 
@@ -100,7 +100,7 @@ A minor release can therefore report an error in a script that passed before. To
 
 Each check carries one label, with the meaning the [Reference](/docs/reference/README.md#evidence-labels) gives it. The records are in [the evidence file](/docs/evidence/lint.md).
 
-A message states what happens in CALYPSO only when that is Documented or Observed in CALYPSO. Known from use is not enough. Otherwise the message names the defect and the fix, and this guide says what is not verified.
+Some messages say more about CALYPSO than a run or the manual shows. Go by the label of the check, and by what stands under "Not verified:" in its section.
 
 ## Line ends
 
@@ -215,7 +215,7 @@ display(foo)  // 3
 
 #### When you don't get this error
 
-- `pcm-lint` takes any line that starts with `next` or `until` as the closing word, even `nextfoo`. If the name after `next` is wrong, you get [index mismatch](/docs/lint.md#fornext-index-mismatch-error) or [malformed `next`](/docs/lint.md#malformed-next-closer-error) instead.
+- `pcm-lint` takes any line that starts with `next` as the closing word, even `nextfoo`. A line such as `untilfoo` counts as the `until` of a `repeat` that has no other. If the name after `next` is wrong, you get [index mismatch](/docs/lint.md#fornext-index-mismatch-error) or [malformed `next`](/docs/lint.md#malformed-next-closer-error) instead.
 - If a `for` is inside an `if` and the `endif` comes before any `next`, you get [stray closer](/docs/lint.md#stray-or-wrong-kind-closer-error) instead. A `next` below that `endif` is then reported too.
 
 #### What CALYPSO does
@@ -232,7 +232,7 @@ display(foo)  // 3
 - A lowercase `if` with no `endif`, a `selectCase` with no `endSelect`, or a `for` with no `next` outside any other block may not be skipped the same way.
 - If an `if` or `repeat` with no closing word is inside another block, CALYPSO may skip more than the rest of that block.
 - If a later line has the `until`, CALYPSO may skip the text after `repeat`.
-- CALYPSO may not read `nextfoo` as `next foo`, and may not take `untilfoo` as the closing word.
+- CALYPSO may not take `untilfoo` as the closing word.
 
 ### `for`/`next` index mismatch (error)
 
@@ -1769,7 +1769,7 @@ next foo
 The manual says that a name cannot start with a digit (2021 manual, p. 1-10) and has no blanks (pp. 1-10 and 1-60).
 
 - Without a blank anywhere, as in `5KM=1`, `pcm-lint` reads the line as a label for `goto`, and you get [label that looks like an assignment](/docs/lint.md#label-that-looks-like-an-assignment-error).
-- With `--external-params`, a later read of `KM` is listed, because this line gave it no value.
+- With `--external-params`, a later read of `KM` can be [listed](/docs/lint.md#the-external-parameter-advisory---external-params), because this line gave it no value.
 
 ### Signed assignment target (error)
 
@@ -2432,7 +2432,7 @@ The manual writes the two sides of `and` and `or` in parentheses, `(Expression1)
 
 - These are silent: `foo > 0 and bar`, `(foo > 0) and (bar > 0)`, and `a and b or c`, which `--extra-warnings` reports as [`and`/`or` mixing](/docs/lint.md#andor-mixing-warning).
 - A `+` or `-` on the left of a comparison gets the [warning above](/docs/lint.md#comparison-with-unparenthesized--or---warning) instead.
-- A `case` line doesn't draw it. In a range or after `is`, the [next error](/docs/lint.md#case-bound-with-an-unparenthesized-operator-error) covers it.
+- A `case` line doesn't draw it. The [next error](/docs/lint.md#case-bound-with-an-unparenthesized-operator-error) covers some of these lines, in a range or after `is`. For a single value, as in `case foo > 0 and bar > 0`, `pcm-lint` says nothing.
 - You get this error once for each line.
 
 **Not verified:** What CALYPSO does with a chain such as `0 <= foo <= 10`, or with other mixes.
@@ -2481,12 +2481,12 @@ display(baz)  // 1
 **Observed in CALYPSO:** With the tested value at `2` and `v073` at `5`, the lines under `case 1 to v073 - 1` didn't run. CALYPSO warned `'case  1 to v073 - 1' has been used incorrectly.` ([record](/docs/evidence/lint.md#a-sum-in-a-case-line)).
 
 - A single value with a sum, such as `case u4a + 1`, got the same warning and didn't run either. `pcm-lint` says nothing about it, so check such lines yourself.
-- `case is > 8 and foo < 11` draws it too. `case is > 8 and foo` doesn't. To test two conditions, use an `if` with each one in parentheses.
+- `case is > 8 and foo < 11` draws it too, although the manual shows a line like it, `case is >8 and number < 11` (2021 manual, p. 1-129). `case is > 8 and foo` doesn't. To test two conditions, use an `if` with each one in parentheses.
 - A lower end is silent, and so are a value in parentheses and one with only `*` or `/`, as in `case 1 to 2 * bar`.
 - A minus right after `is`, as in `case is < -5`, gets [sign after an operator](/docs/lint.md#sign-after-an-operator-error).
 - You get this error once for each `case` line.
 
-**Not verified:** What CALYPSO does with a sum after `is`, with a range that ends in a negative number, or with a comparison, `and` or `or` in a range.
+**Not verified:** What CALYPSO does with a sum or a second comparison after `is`, with a range that ends in a negative number, or with a comparison, `and` or `or` in a range.
 
 ### `not` after an operator (error)
 
@@ -2874,238 +2874,308 @@ The manual says that names are case-sensitive (2021 manual, p. 1-60).
 
 ## Extra warnings (`--extra-warnings`)
 
-Six checks ship behind `-x` because each can fire on correct scripts. Combine the flag freely with `--external-params`; without it these six stay silent.
+Six warnings show only with `--extra-warnings` (`-x`), because each can also appear on a correct script. Five are below. The sixth is [surplus closer](/docs/lint.md#surplus-closer-warning). You can use this option together with `--external-params`.
 
 ### Case-twin names (warning)
 
 Check name: `case-twin-name`
 
-A name differs only in case from an earlier one in the script, so the two spellings define separate parameters.
+Two names in your script differ only in capitals. PCM treats them as two different parameters. Use one spelling, unless you mean two parameters.
 
 ```pcm
-result = 1
-RESULT = 2
+// Wrong: Foo is not foo
+foo = 1
+Foo = foo + 1
 ```
 
 ```text
-job:2: warning: RESULT defines a separate parameter from result; PCM names are case-sensitive. [case-twin-name]
+job:3: warning: Foo defines a separate parameter from foo; PCM names are case-sensitive. [case-twin-name]
 ```
 
-**Documented:** PCM names are case-sensitive (p. 1-10, p. 1-60).
+```pcm
+// Right
+foo = 1
+foo = foo + 1
+display(foo)  // 2
+```
 
-The message is deliberately neutral: the two spellings are legal, and only the author knows whether two parameters or one was meant. The check reports the later occurrence, against the first spelling it saw, and never says "error" or demands a fix. Behind `-x` because a large script can legitimately hold `Count` and `count` as different parameters; whether that is intended is not decidable from the script alone.
+**Documented:** PCM names are case-sensitive (2021 manual, p. 1-60).
+
+- The warning stands at the line with the second spelling and names the first one. You get it once for each new spelling.
+- A line that only reads the second spelling draws it too, as in `bar = Foo`.
 
 ### `and`/`or` mixing (warning)
 
 Check name: `mixed-and-or`
 
-`and` and `or` share one parenthesis group in a condition.
+`and` and `or` stand together without parentheses that separate them. You may expect `and` to go first. Add parentheses around the part that belongs together.
 
 ```pcm
-if ready and (count > 0) or (pieces > 2) then
-endif
+// Wrong: and doesn't go first
+foo = true or false and false
+display(foo)  // false
 ```
 
 ```text
-job:1: warning: and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit. [mixed-and-or]
+job:2: warning: and and or share one group in this condition, so which way it groups is ambiguous. Add inner parentheses to make the grouping explicit. [mixed-and-or]
 ```
 
-The manual's "Logical operators" section (pp. 1-62–1-63) lists `and`, `or`, and `not` and shows them with parenthesized expressions, but states no precedence. The check treats the two binary operators as one precedence level, so the grouping follows from reading order, not from the words.
+```pcm
+// Right
+foo = true or (false and false)
+display(foo)  // true
+```
 
-**Observed in CALYPSO:** `true or false and false` stored false, where `and` binding first gives true, so CALYPSO read this line from left to right too (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17).
+**Observed in CALYPSO:** `true or false and false` gave `false`. CALYPSO worked from left to right, because with `and` first the result is `true` ([record](/docs/evidence/lint.md#and-and-or-without-parentheses)). The manual states no order for `and` and `or` (pp. 1-62–1-63).
 
-When a comparison in the group is not in parentheses, as in `ready and count > 0 or pieces > 2`, the line is also the default [comparison-with-a-truth-value](#comparison-with-a-truth-value-on-its-left-error) error.
-
-Behind `-x` because mixing the operators is often deliberate and correct. Inner parentheses or a comma boundary make the grouping explicit and keep the line quiet.
+- You get the warning for `a or b and c` too, in a condition or in a value.
+- These are silent: `(a and b) or c`, and `max(a and b, c or d)`, because a comma separates the two.
+- If a comparison in the line has no parentheses, as in `ready and count > 0 or pieces > 2`, you also get the error [comparison with a truth value on its left](/docs/lint.md#comparison-with-a-truth-value-on-its-left-error).
 
 ### Chained `**` (warning)
 
 Check name: `chained-power`
 
-Two `**` operators share one parenthesis group, separated only by operands.
+Two `**` stand in one calculation without parentheses, as in `2**3**2`. You may expect the right one to go first. Add parentheses to say which one does.
 
 ```pcm
-area = 2**3**2
+// Wrong: not 2 to the power of 9
+foo = 2**3**2
+display(foo)  // 64
 ```
 
 ```text
-job:1: warning: Chained ** shares one group on this line; the linter reads 2**3**2 as (2**3)**2. Add parentheses to make the grouping explicit. [chained-power]
+job:2: warning: Chained ** shares one group on this line; the linter reads 2**3**2 as (2**3)**2. Add parentheses to make the grouping explicit. [chained-power]
 ```
 
-**Documented:** the manual lists `**` as power ("Arithmetic and comparative operators in PCM", p. 1-61). The check assumes chained `**` groups left to right. A run showed that CALYPSO does the same (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): `2**3**2` stored 64, not 512.
+```pcm
+// Right
+foo = 2**(3**2)
+display(foo)  // 512
+```
 
-Behind `-x` for the same reason: the chain is legal, and only the author knows which grouping was meant. A binary operator between the powers, inner parentheses, or a comma boundary keeps the powers separate and the line quiet.
+**Observed in CALYPSO:** `2**3**2` gave `64`, not `512` ([record](/docs/evidence/lint.md#two-powers-in-a-row)). The manual lists `**` as power (p. 1-61).
+
+- If another operator stands between the two, as in `2**3*1**2`, you get no warning.
 
 ### Keyword-prefix name (warning)
 
 Check name: `keyword-prefix-name`
 
-An assignment target's name starts with the spelling of a statement keyword:
+A line sets a name that starts with a word PCM uses for blocks and jumps: `if`, `else`, `endif`, `for`, `next`, `repeat`, `until`, `selectCase`, `endSelect`, `case`, `caseElse` or `goto`, with any capitals. CALYPSO may take such a line as that word. Choose a name that doesn't start with one.
 
 ```pcm
-nextRun = 1
+// Wrong: the name starts with "next"
+nextFoo = 1
 ```
 
 ```text
-job:1: warning: The name nextRun starts with the spelling of the keyword next. Rename it if the overlap was not intended. [keyword-prefix-name]
+job:2: warning: The name nextFoo starts with the spelling of the keyword next. Rename it if the overlap was not intended. [keyword-prefix-name]
 ```
 
-**Linter-only:** such a name is legal by the documented naming rules (pp. 1-10, 1-60), so only the coincidence with a keyword's spelling is flagged, the way the [case-twin message](#case-twin-names-warning) stays neutral about intent. Where two keywords overlap, the longest spelling is named.
+```pcm
+// Right
+foo = 1
+```
 
-Behind `-x` because `form`, `toolbox`, and `nextstep` are all legal, ordinary names.
+**Observed in CALYPSO:** A name that starts with `next` can close a `for` loop.
+
+- Inside a loop, `nextstep=0` closed it. All passes ran, and the index was not defined afterwards ([record](/docs/evidence/lint.md#text-stuck-to-next)).
+- Outside any loop, the script went on after `nextstep=0`, and no warning named that line ([record](/docs/evidence/lint.md#a-name-that-starts-with-next-outside-a-loop)).
+
+What `pcm-lint` does with other names:
+
+- `form` and `iffy` draw the warning too, because they start with `for` and `if`.
+- Inside a `for` loop, a line that sets a name starting with `next` also draws the error [malformed `next`](/docs/lint.md#malformed-next-closer-error).
+- If the name is the word itself, as in `next = 1`, you get [keyword used as a name](/docs/lint.md#keyword-used-as-a-name-warning) instead.
+
+**Not verified:** What CALYPSO does with names that start with one of the other words, or with `nextFoo = 1` written with spaces.
 
 ### Keyword used as a name (warning)
 
 Check name: `keyword-as-name`
 
-A line that leads with a keyword followed by `=`. Only `if`, `for`, `repeat`, `goto`, and `selectCase` begin a statement, so a line that leads with one of them followed by `=` is read as that statement, not an assignment:
+A line starts with a word PCM uses for blocks and jumps, followed by `=`. Either the line is read as that word's statement, or it sets a name that would turn into the word inside a block. Use another name.
+
+#### A line read as the word
+
+`if`, `for`, `repeat`, `goto` and `selectCase` start a statement wherever they stand. `else`, `endif`, `next`, `until`, `case`, `caseElse` and `endSelect` do so only inside their own block.
 
 ```pcm
-goto = 1
-```
-
-```text
-job:1: warning: A goto needs exactly one destination: a label name or a number. Write the destination after goto. [malformed-goto]
-job:1: warning: This line is read as the goto statement, not an assignment to a name. Use a name that is not spelled like a keyword. [keyword-as-name]
-```
-
-The closing and branch words `else`, `endif`, `next`, `until`, `case`, `caseElse`, and `endSelect` are keywords only while a block of their own kind is open. `else` and `endif` are keywords only in lower case, so `ENDIF = 1` is an assignment everywhere and draws no statement reading. Inside that block the line keeps the keyword reading and draws the same statement warning. With no such block open, at the top level or inside a block of another kind, the line is an ordinary assignment, and the warning names the block in which it would change meaning:
-
-```pcm
-case = 1
+// Wrong: until closes the loop
+foo = 0
 repeat
-    tries = 1
+    foo = foo + 1
 until = 3
 ```
 
 ```text
-job:1: warning: The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword. [keyword-as-name]
-job:4: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until. [malformed-condition]
-job:4: warning: This line is read as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword. [keyword-as-name]
+job:5: error: The condition of this until line, = 3, is not one expression. Write the condition as one expression, such as count > 0. Inside a repeat this line closes the loop; to assign a value, use a name other than until. [malformed-condition]
+job:5: warning: This line is read as the until statement, not an assignment to a name. Use a name that is not spelled like a keyword. [keyword-as-name]
 ```
 
-**Linter-only:** the parser's classification is checkable in this repository, and the name the line looks like it assigns is legal by the documented rules (pp. 1-10, 1-60). The warning reports the reading, not a defect against a documented rule.
+```pcm
+// Right
+foo = 0
+repeat
+    foo = foo + 1
+    bar = 3
+until foo > 0
+display(bar)  // 3
+```
 
-A statement reading is not confined to the warning. Every mode parses the line as that keyword's statement, so the default checks judge the statement they see, and the line can draw an error about a statement its author never wrote. `if = 1` and `selectCase = 1` read as a header whose condition or test, `= 1`, is not one expression ([malformed condition](#malformed-condition-error)); `repeat = 1` as a loop with text after `repeat` and no `until`; and `goto = 1` as a `goto` without one destination. The `-x` warning is added on top of whatever the default checks already said, never instead of them, except on `for = 1`, where the [malformed-`for`-header](#malformed-for-header-error) error speaks for the line alone. A closing word assigned outside its own block draws nothing in default mode, because it is an assignment like any other; at the top level, a run showed CALYPSO storing it as one (see [Stray or wrong-kind closer](#stray-or-wrong-kind-closer-error)). Inside its own block it is the closer, so `until = 3` in the example above is also the malformed-condition error.
+#### A closing word outside its block
 
-Behind `-x` because the author may have meant exactly what the parser read.
+The line sets a parameter here. Move it into the block that the message names, and it no longer does.
+
+```pcm
+// Wrong: case belongs to selectCase
+case = 1
+```
+
+```text
+job:2: warning: The name case is spelled like the keyword case; inside an open selectCase block this line would be read as that keyword, not an assignment. Use a name that is not spelled like a keyword. [keyword-as-name]
+```
+
+```pcm
+// Right
+foo = 1
+```
+
+#### What CALYPSO does
+
+**Observed in CALYPSO:** It depends on where the line stands.
+
+- Inside a `repeat`, `until = 3` warned `PCM condition = 3 does not supply a boolean value.`, and the loop ended after one pass ([record](/docs/evidence/lint.md#until-with-nothing-before-the-equals-sign)).
+- Outside any block, `case`, `until`, `else`, `endif`, `endSelect`, `next` and `caseElse` took a value like any name, without a message ([record](/docs/evidence/lint.md#block-words-as-parameter-names)).
+
+**Not verified:** What CALYPSO does with `if`, `for`, `repeat`, `goto` or `selectCase` before `=`, and with a closing word inside its own block other than `until`.
+
+#### What other checks say
+
+- Without `--extra-warnings`, `if = 1`, `repeat = 1`, `goto = 1` and `selectCase = 1` still draw errors or warnings of other checks, because `pcm-lint` reads them as statements.
+- `for = 1` draws only [malformed `for` header](/docs/lint.md#malformed-for-header-error), with or without the option.
 
 ## The external-parameter advisory (`--external-params`)
 
 Check name: `external-parameter-read`
 
-Pass `-e` or `--external-params` and the linter also runs the advisory: it reads each line for bare names the script has not yet assigned on the paths reaching that line — external parameters (see [Vocabulary](#vocabulary)) — and reports one **advisory** per read:
+With `--external-params` (`-e`), `pcm-lint` lists each place where your script may read a parameter before giving it a value. Such a value has to come from outside the script, as an [external parameter](/docs/lint.md#vocabulary). Check that something supplies it, or set it first. Each finding is an `advisory`, and none makes the run fail.
 
 ```pcm
-total = total + 1
+// Wrong: foo has no value yet
+foo = foo + 1
 ```
 
 ```text
-job:1: advisory: This script may read total before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+job:2: advisory: This script may read foo before assigning it. Check that a value is available when this line runs. [external-parameter-read]
 ```
 
-The advisory follows the documented flow of the script:
+```pcm
+// Right
+foo = 0
+foo = foo + 1
+```
 
-- `if` branches: paths through both branches are followed, and a read is reported unless some path reaching the line assigns the name.
-- `for`/`next` loops: the header assigns its index from that line on, and the advisory treats the body's assignments as not surviving past `next`, because the body may run zero times. **Observed in CALYPSO:** the zero-run case is real and harmless — a start already past the end, a reversed range such as `for i = 5 to 1` with the default step, skipped the body entirely and assigned nothing, and a forward loop placed after it ran unaffected — and where the body did run, its writes persisted past `next`: an accumulator seeded before the loop and incremented only inside the body still held its incremented value on the first line after the loop (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The [control-flow page](reference/control-flow.md#for) records the same observation from the runtime side. The advisory keeps its conservative model unchanged: it still treats body assignments as not surviving, so a read after the loop can stay advisory even where the run would have the value — that is the may-read contract reporting the situation, not a wrong answer, and no finding changes. Reads in the header's own start/end/step expressions are checked against the state before the loop, so `for i = i to 10` with unassigned `i` is reported on the header line.
-- `repeat`/`until` loops: the body runs at least once (documented), so its assignments survive past `until`.
-- `selectCase` blocks: the test expression's reads are checked, and so are the reads of every `case` line's match parts — an exact value, both bounds of a range, and the operand of an `is` comparison — against the state the selection starts with, because each part is evaluated before the branch it guards runs: a branch's assignment never covers a later `case` line. Each case branch is walked with the dispatch the manual documents — cases are tried in order and only the first match runs, so exactly one branch executes and only the names every branch leaves assigned survive the block. **Linter-only:** reading every part, in order, before its branch is the linter's model of the dispatch; that CALYPSO evaluates each part as an expression is not verified on an installed 2021 build.
-- A `goto` and the labels it jumps between follow the linter's pending-marker model, at every depth. A `goto` inside a branch, loop body, or case branch may jump, so the path that skips it and the jump's path both stay live. The jump skips the rest of its own body, and the next label with its text later in that body or in an enclosing list catches it. A label inside a block that is not running never does. A label earlier in a loop body may catch the jump on a later pass. A statement no path reaches never runs, so its reads do not happen and it is skipped without a note. At a label, a name counts as assigned only when every path that reaches the label assigns it, the jumps that land there included. In the `top:` … `if count > 3 then` / `goto done` / `endif` / `goto top` / `done:` loop, the reads after `done:` are checked.
-- Names are keyed case-sensitively, following the documented rule that PCM names are case-sensitive (p. 1-60). On a mismatched `next otherIndex` the advisory follows `otherIndex` and leaves the mismatch itself to the default check; that CALYPSO binds the index the same way is unverified (not verified on an installed 2021 build).
-- Indexed names are keyed by element: a write with a literal index registers the base name with the index rounded down to an integer, and a read with a literal index consults those keys (see [Indexed reads in the advisory](#indexed-reads-in-the-advisory)).
+`pcm-lint` stops at the first call of any function but `message`, even `display` or `isParameterDefined`, because it can't know what the function changes. It checks what stands before the call and in its parentheses, but not the lines that run after it, and says so in a [note](/docs/lint.md#notes-what-the-advisory-did-not-check). So if a read is not listed, that doesn't mean that the parameter has a value.
+
+`pcm-lint` follows the flow of your script to decide whether a name has a value:
+
+- A `for` line gives the index a value. A name that you set only inside the loop doesn't count after `next`, because the loop may not run at all.
+- A name that you set inside `repeat` counts after `until`, because the loop runs at least once.
+- A name that you set only inside an `if` doesn't count after `endif`, even if you set it in both branches. The exception is an `if` with `else` whose condition compares two written numbers, such as `1 > 0`.
+- After a `selectCase`, a name counts if every `case` and `caseElse` sets it. Without `caseElse`, it counts if every `case` does, although none of them may run.
+- After a label, a name counts only if every way of getting to the label sets it.
+- `true`, `false` and `pi` are never listed.
+- `foo` and `Foo` are two names (2021 manual, p. 1-60).
+
+**Observed in CALYPSO:** This is what happened with reads and loops like the ones above.
+
+- The manual says that a warning appears when a parameter that isn't defined yet is read (2021 manual, p. 1-11). In a run, reading one warned `Parameter: KM is not defined.` and gave `9999` ([record](/docs/evidence/lint.md#reading-a-parameter-that-has-no-value)).
+- Reading with the indexes `2.9` and `-0.5` gave the values at `2` and `-1` ([record](/docs/evidence/lint.md#an-index-with-decimals)).
+- A `for` loop whose start was past its end skipped its lines, and a value that a loop had added up was still there after `next` ([record](/docs/evidence/lint.md#a-start-above-the-end-without-a-step)). So an advisory after a loop can name a value that is there when the loop runs.
 
 ### Indexed reads in the advisory
 
-A read with a literal index — `PX[9]` — is checked like any other read, against the indexed names the script has assigned by that line. A literal index is one number, optionally negated. A write to `PX[2]` registers the key `PX[2]`, and a read of another element under the same base with no matching write draws the ordinary advisory, naming the indexed text exactly as written:
+`pcm-lint` tracks each element of a numbered parameter by itself, if the index is a written number, such as `foo[9]`.
 
 ```pcm
-// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
-PX[2] = 5
-x = PX[9]
-y = PX[2]
+// Wrong: only number 2 is set
+foo[2] = 5
+bar = foo[9]
+baz = foo[2]
 ```
 
 ```text
-job:3: advisory: This script may read PX[9] before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+job:3: advisory: This script may read foo[9] before assigning it. Check that a value is available when this line runs. [external-parameter-read]
 ```
-
-The read of `PX[2]` on the last line stays quiet — the write registered that key, case-sensitively, like the plain assignment keys. A write whose index is an expression registers no key, so a later read under a literal index of the same base still advisories.
-
-**Linter-only:** the advisory keys an element by its index rounded down to an integer, so `PX[2.0]`, `PX[02]` and `PX[2.9]` all name the element `PX[2]`, and `PX[-0.5]` names `PX[-1]`. A write under one spelling quiets a read under another:
 
 ```pcm
-// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
-PX[02] = 5
-x = PX[2]
-y = PX[2.9]
+// Right
+foo[2] = 5
+foo[9] = 7
+bar = foo[9]  // 7
 ```
 
-The read on line 3 is silent; line 4 draws only the [fractional-index](#fractional-literal-index-warning) warning. A number written with an exponent, such as `PX[2e0]`, keys as written. This is the linter's model, matching the [parameters reference](reference/parameters.md). A run showed that CALYPSO rounds the index down before it reads the element (checked on CALYPSO 2021, build 7.2.20, with **Compute** on an idle scratch plan, 2026-12-17): with `PX[2]` set to 7 and `PX[-1]` set to 4, reads of `PX[2.9]` and `PX[02]` returned 7 and a read of `PX[-0.5]` returned 4, with no dialog. That a write rounds its index the same way is unverified (not verified on an installed 2021 build).
-
-**Observed in CALYPSO:** reading an element of an indexed base that was never assigned warned in a dialog naming the full indexed form, base and index together, and the read returned the fallback value `9999` (checked on CALYPSO 2021 with **Compute** on an idle scratch plan, 2026-12-08). The advisory keeps its may-read wording and does not predict that warning — reporting the situation, not the outcome, is its contract (see [Vocabulary](#vocabulary)).
+- `pcm-lint` rounds a written index down, so `foo[2.0]`, `foo[02]` and `foo[2.9]` all count as `foo[2]`, and `foo[-0.5]` as `foo[-1]`. CALYPSO did the same when it read, as described above.
+- An index with an exponent, such as `foo[2e0]`, counts as written.
+- `foo` and `foo[1]` are tracked separately.
+- A write with a parameter as the index, such as `foo[bar] = 5`, doesn't count for `foo[2]`. So an array that a loop fills can still be listed later.
+- A written index with a decimal point and no minus, such as `foo[2.9]`, also draws [fractional literal index](/docs/lint.md#fractional-literal-index-warning).
+- **Not verified:** Whether a write rounds its index the same way.
 
 ### Reads the advisory does not report
 
-An indexed read whose brackets hold an expression — `counts[slot]` — cannot be resolved to a key, so the read itself is not reported; the read of the base name without its index is likewise not a bare read. The statement's own bare reads still report, and coverage continues past the statement:
+An element with a parameter or a calculation as the index, such as `foo[baz]`, is not listed. The index itself is checked.
 
 ```pcm
-// lint-only fragment: pcm-lint fixture, not a runnable PCM script.
-counts[2] = 1
-x = counts[slot]
-y = after
+foo[2] = 1
+bar = foo[baz]
 ```
 
 ```text
-job:3: advisory: This script may read slot before assigning it. Check that a value is available when this line runs. [external-parameter-read]
-job:4: advisory: This script may read after before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+job:2: advisory: This script may read baz before assigning it. Check that a value is available when this line runs. [external-parameter-read]
 ```
 
-**Linter-only:** the unreported indexed read and the continued coverage are behaviors of `pcm-lint` itself, checkable in this repository.
+- Lines that a `goto` always skips aren't checked, and you get no note for them.
 
 ### Notes: what the advisory did not check
 
-The advisory is honest about its limits and reports one note per statement it could not check, printed in line order after the file's findings:
+A `note` names a line that `pcm-lint` could not check. Most notes don't say why.
 
 ```pcm
-a = 1
-brokenLine =
-message(after)
+display(foo)
+bar = baz
 ```
 
 ```text
-job:2: error: This assignment has no value after the =, so nothing is assigned. Write the value to assign. [malformed-value]
-job:3: advisory: This script may read after before assigning it. Check that a value is available when this line runs. [external-parameter-read]
-job: note: External-parameter analysis did not check the statement at line 2; reads there may be missed.
+job:1: advisory: This script may read foo before assigning it. Check that a value is available when this line runs. [external-parameter-read]
+job: note: External-parameter analysis did not check the statement at line 1; reads there may be missed.
 ```
 
-The line-2 error is the default [malformed-value check](#malformed-value-expression-error), which runs whether or not the advisory is on.
+Here `baz` is not listed, because `display` ends the check.
 
-A line the advisory cannot read — quoting that does not close, a value, condition or `case` part that is not one expression, a command line that is neither an assignment nor a call, or a shape it has no reading for, such as an attribute `a.b` or a name like `a$b` — stops only itself: the note names the line, and the walk continues with the rest of the path. A stop never names which construct caused the gap beyond the line it sits on — no evidence supports per-construct claims.
+Common reasons for a note:
 
-Two further note forms exist:
+- A call of a function other than `message`. The rest of that path isn't checked, and you get no further note for it. A path that goes around the call is still checked. If the call is inside an `if` or a `for` loop, `pcm-lint` goes on after `endif` or `next`, because those lines may be skipped.
+- A line that `pcm-lint` can't read, such as one with a missing quote, a value that is not one expression, a name after a dot (`foo.bar`), or a second index (`foo[1][2]`). Only that line is skipped, and a name that it sets doesn't count.
+- A lowercase `if` with no `endif`, or an `if` whose condition is not one expression, such as `if foo > then`. The lines in the block aren't checked either.
+- A `for` header that [`pcm-lint` cuts inside a name](/docs/lint.md#for-header-split-warning). The note can then say that the loop's lines were not checked:
 
-- A `for` loop whose header the linter's split cuts before the start value can be read is not checked as a loop body, and the note says so in the linter's own terms — it makes no claim about what CALYPSO does with such a header. The note names the cut: an index name that starts with `to` (`for tool = 2 to 8`) or a start name that does (`for i = total to 5`) leaves the start value empty; a `to` later in the index name (`for stop = 1 to 5`) leaves the header's `=` in the end value; a `step` before the first `to` (`for stepLimit = 1 to 5`) leaves no end value; and a `to` inside a quoted start value cuts the quotes. The header also draws the default [`for`-header split](#for-header-split-warning) warning:
+```pcm
+for tool = 2 to 8
+    foo = tool + 1
+next tool
+```
 
-  ```pcm
-  for tool = 2 to 8
-      count = tool + 1
-  next tool
-  ```
-  → `job: note: External-parameter analysis did not check the body of the loop at line 1; the linter's header split leaves its start value empty.`
-
-  The other three endings read `cuts the index name at its to, which leaves the header's = in the end value`, `finds step before to, so the header has no end value`, and `cuts its start value inside quoted text`.
-
-  The header's own reads are not checked in that case either: under the split they are not the values the header writes. A header the split warning flags but that still leaves a loop that runs — `for i = 1 to maxSteps`, whose range the split ends at `max` with `s` as the step — gets the ordinary per-stop note above for the header line instead, and its body is walked like any loop's.
-
-  A `for` header the strict reading rejects outright — trailing text, a second `step`, a blank start value — draws the default [malformed `for` header](#malformed-for-header-error) error and gets the ordinary per-stop note above for the header line, and the loop is still modeled: the body's reads are checked, and the closer's index survives it.
-
-- The statements a pending `goto` suppresses never run, so they are not checked and draw no note. That holds whether the jump sits at the top level or inside a block. The jump's own line and the statements after its label are checked like any others.
-
-Behind its own flag because the advisory is an analysis mode, not a noise dial: it switches on a whole class of findings the default checks never emit, and it can report a read that turns out to be supplied by the plan. That tolerance is built into the advisory's claim — "may read before assigning" — so run it when you want the class of question it answers, and ignore it when you do not.
+```text
+job:1: warning: This for header's split at the first to and the first step anywhere in the line lands inside a name or quoted text, so the loop does not get the index, start, end and step as written. Rename the name or text that holds the keyword's spelling. [for-header-split]
+job: note: External-parameter analysis did not check the body of the loop at line 1; the linter's header split leaves its start value empty.
+```
 
 ## Coverage notes (`--verbose`)
 
-Pass `-v` or `--verbose` and the linter reports after each file's findings what the parse recognized, so a silent run can be told apart from a run that found nothing. The notes never change a finding, its order, or the exit status; without the flag the output is unchanged, byte for byte. The flag combines freely with `--external-params` and `--extra-warnings`; the advisory's notes come first, the coverage notes after them.
+With `--verbose` (`-v`), `pcm-lint` adds notes after the findings of each file that tell you what it read. Use them when a file gives no findings and you want to know that it was checked. These notes don't change a finding or the exit status. You can use this option together with the other two.
 
 ```pcm
 if ready then
@@ -3119,25 +3189,31 @@ job: note: Coverage: read 3 lines; skipped 1 with unclosed quoting.
 job: note: Coverage: paired 1 if, 0 for, 0 repeat, 0 selectCase blocks.
 ```
 
-- The first note counts the content lines the parse read — blank lines and comments are not read — and how many it skipped because their quoting was unreliable. A line with unreliable quoting gets the unterminated-string check alone, so it is counted where it is seen, not guessed at.
-- The second note pairs the blocks the parse recognized, by kind: `if`/`endif`, `for`/`next`, `repeat`/`until`, and `selectCase`/`endSelect`. An opening whose terminator is missing is reported by the default check and is not counted as paired.
-- A third note appears only when the walk dropped openings as uncertain — crossed closers, malformed headers, and the openings they poison count once each. The [stray-or-wrong-kind-closer check](#stray-or-wrong-kind-closer-error) reports the crossing the drop would otherwise hide:
+- The first note counts the lines that were read, without blank lines and comments. A line with a missing quote is counted as skipped, because only the missing quote is checked there.
+- The second note counts the blocks that have both their first and their last line.
+- A third note counts the blocks that `pcm-lint` could not pair for certain, as when a `for` line is malformed or closing words cross:
 
-  ```pcm
-  if a then
-  for b = 1 to 2
-  endif
-  next b
-  ```
-  → `job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]` plus `job:4: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]` plus `job: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.` plus `job: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.` plus `job: note: Coverage: dropped 2 blocks as uncertain.`
+```pcm
+if ready then
+for foo = 1 to 2
+endif
+next foo
+```
 
-On a non-empty file where the parse recognized no block boundary, no jump label, no statement keyword, no assignment target, and nothing that parses as a statement, one further note says so:
+```text
+job:3: error: This endif closes the for block opened at line 2. Close each block with its own closing keyword. [stray-closer]
+job:4: error: This next closes no open for loop. Remove it or add the loop it should close. [next-without-for]
+job: note: Coverage: read 4 lines; skipped 0 with unclosed quoting.
+job: note: Coverage: paired 0 if, 0 for, 0 repeat, 0 selectCase blocks.
+job: note: Coverage: dropped 2 blocks as uncertain.
+```
+
+If a file holds nothing that looks like PCM, a last note says so:
 
 <!-- docscheck-not-a-script: a file that is not PCM -->
 ```text
 Dear colleague,
 Please review the attached report.
 ```
-→ `job: note: No PCM block keywords or assignments recognized in this file.`
 
-An empty file gets only its line counts and no such claim: nothing was read, so there is nothing to call not PCM.
+It gets the note `No PCM block keywords or assignments recognized in this file.`, after two errors for its two lines. A file with only blank lines and comments gets only the first note.
