@@ -1,0 +1,21 @@
+{{- /* A table. The manual citations of the attributes repeat the name of the same section in every row, so only their page is printed. */ -}}
+<table>
+<thead>
+{{- range .THead }}
+<tr>
+{{- range . }}
+<th{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ if eq .Text "Manual citation" }}Manual page{{ else }}{{ .Text }}{{ end }}</th>
+{{- end }}
+</tr>
+{{- end }}
+</thead>
+<tbody>
+{{- range .TBody }}
+<tr>
+{{- range . }}
+<td{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ .Text | replaceRE `^“[^”]*” \((pp?\. [0-9–-]+)\)$` "$1" | safeHTML }}</td>
+{{- end }}
+</tr>
+{{- end }}
+</tbody>
+</table>

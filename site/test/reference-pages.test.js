@@ -84,3 +84,16 @@ test("no page shows a comment that is meant for maintainers", () => {
     assert.doesNotMatch(readPage(address).toString(), /<!--/, address);
   }
 });
+
+test("the manual's attributes name the page alone, which leaves room for the description", () => {
+  const page = readPage("reference/attributes/");
+  const heads = [...page.querySelectorAll("th")].filter((head) => textOf(head) === "Manual page");
+  assert.ok(heads.length > 1);
+  assert.equal([...page.querySelectorAll("th")].filter((head) => textOf(head) === "Manual citation").length, 0);
+  for (const head of heads) {
+    const column = [...(head.parentElement?.children ?? [])].indexOf(head);
+    for (const row of head.closest("table")?.querySelectorAll("tbody tr") ?? []) {
+      assert.match(textOf(row.children[column]), /^pp?\. 1-\d+(–1-\d+)?$/);
+    }
+  }
+});
