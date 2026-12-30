@@ -2,11 +2,25 @@
 name: endInspection
 group: Measurement Functions
 task: Choose what runs, or stop
-description: "Ends the measurement plan run after the current characteristic or feature and creates the reports."
+description: Ends the run after the current feature or characteristic, and creates the reports.
 calls:
   - endInspection()
-labels: [Documented, Observed in CALYPSO]
+labels: [Documented, Known from use]
 manual: p. 1-86
-old_notes: "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17)."
-old_citation: "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86)"
 ---
+
+## Example
+
+```pcm
+if getActual("Foo").diameter > 10 then
+    // finish this one, make the reports and stop
+    endInspection()
+endif
+```
+
+## Notes
+
+- **Documented:** To stop at once, without reports, use [`cncBreak`](/docs/reference/functions/cncBreak.md) (2021 manual, p. 1-25).
+- **Known from use:** At the end of the run, the machine drives to the clearance cube.
+- **Observed in CALYPSO:** `endInspection("BOGUS")`, with something in the brackets, gave `9999`, and the script continued. Keep the brackets empty.
+- **Not verified:** What `endInspection()` does when you try it with **Compute**.

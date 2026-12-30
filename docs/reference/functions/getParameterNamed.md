@@ -2,14 +2,48 @@
 name: getParameterNamed
 group: Measurement Functions
 task: Work with parameters
-description: "Value of a parameter that is looked up by its name."
+description: Reads a parameter whose name is in a String, or one item of a List.
 calls:
   - getParameterNamed(parameterName, [index])
 arguments:
   - name: parameterName
+    type: String or List
+    text: The name of the parameter, as a String. To read an item of a List, you can also give the List itself.
   - name: index
-labels: [Documented]
-manual: p. 1-95
-old_notes: "The manual’s syntax line shows only the name. An example for `setWPTemperature` (p. 1-119) adds an index to read one value of a list: `getParameterNamed(ALIST,1)`. The manual’s second example (p. 1-96) assigns to `Basic color`, although its syntax rules do not permit blanks in names (p. 1-60)."
-old_citation: "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)"
+    type: Number
+    text: Which item of the List to read, counted from 1. You can leave it out.
+returns:
+  type: Any
+  text: The value of the parameter, or the item of the List.
+labels: [Documented, Known from use]
+manual: pp. 1-95–1-96
 ---
+
+## Example
+
+```pcm
+foo1 = 10
+bar = 1
+baz = getParameterNamed("foo" + text(bar))
+display(baz)  // 10, the value of foo1
+```
+
+## Common mistake
+
+```pcm
+foo = "bar"
+
+// Wrong: looks for a parameter named bar
+display(getParameterNamed(foo))  // 9999
+
+// Right
+display(getParameterNamed("foo"))  // bar
+```
+
+Without quotes, CALYPSO takes the value of `foo` as the name. Do that only when the value is the name you want, as in the manual's example below.
+
+## Notes
+
+- A *List* works with or without quotes: `getParameterNamed(foo, 1)` or `getParameterNamed("foo", 1)`.
+- **Documented:** The manual (p. 1-96) builds the name in a parameter and passes it without quotes: `ParameterName = "diameter" + text(i)`, then `getParameterNamed(ParameterName)`.
+- **Documented:** The manual (p. 1-119) reads an item of a *List* from [`readListFile`](/docs/reference/functions/readListFile.md) with `getParameterNamed(ALIST,1)`.

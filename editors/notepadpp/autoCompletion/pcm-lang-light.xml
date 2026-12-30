@@ -106,7 +106,7 @@
     </KeyWord>
     <KeyWord name="average" />
     <KeyWord name="baseSystem" func="yes">
-      <Overload retVal="" descr="baseSystem().attribute&#xA;One value of the base alignment, such as an origin coordinate or a rotation angle.">
+      <Overload retVal="" descr="baseSystem().attribute&#xA;Reads a value of the base alignment, such as its `x` value or an angle.">
       </Overload>
     </KeyWord>
     <KeyWord name="bitAnd" func="yes">
@@ -152,7 +152,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="clearParameter" func="yes">
-      <Overload retVal="" descr="Deletes the named variables, or all variables that were not entered directly.">
+      <Overload retVal="" descr="Deletes the parameters you name, or all that are not set in the Parameter window of the plan.">
         <Param name="[parameterName]" />
         <Param name="..." />
       </Overload>
@@ -171,7 +171,7 @@
     </KeyWord>
     <KeyWord name="coefficientPart" />
     <KeyWord name="compute" func="yes">
-      <Overload retVal="" descr="Value of an expression or parameter name that is given as text.">
+      <Overload retVal="" descr="Works out an expression, or a parameter name, that you give as a String.">
         <Param name="expression" />
       </Overload>
     </KeyWord>
@@ -276,7 +276,7 @@
     <KeyWord name="else" />
     <KeyWord name="endAngleUAxis" />
     <KeyWord name="endInspection" func="yes">
-      <Overload retVal="" descr="Ends the measurement plan run after the current characteristic or feature and creates the reports.">
+      <Overload retVal="" descr="Ends the run after the current feature or characteristic, and creates the reports.">
       </Overload>
     </KeyWord>
     <KeyWord name="endPointA" />
@@ -369,9 +369,9 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getActual" func="yes">
-      <Overload retVal="" descr="Actual value of the current characteristic, or of a feature, alignment, or bore pattern.">
+      <Overload retVal="" descr="Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.">
       </Overload>
-      <Overload retVal="" descr="getActual(featureName, [loopIndex], [stepNumber]).attribute&#xA;Actual value of the current characteristic, or of a feature, alignment, or bore pattern.">
+      <Overload retVal="" descr="getActual(featureName, [loopIndex], [stepNumber]).attribute&#xA;Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.">
         <Param name="featureName" />
         <Param name="[loopIndex]" />
         <Param name="[stepNumber]" />
@@ -496,7 +496,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="getNominal" func="yes">
-      <Overload retVal="" descr="getNominal(featureName, [loopIndex], [stepNumber]).attribute&#xA;One of a feature&#x2019;s nominal values.">
+      <Overload retVal="" descr="getNominal(featureName, [loopIndex], [stepNumber]).attribute&#xA;Reads one of the nominal values of a feature.">
         <Param name="featureName" />
         <Param name="[loopIndex]" />
         <Param name="[stepNumber]" />
@@ -512,7 +512,7 @@
     <KeyWord name="getOffsetKind" />
     <KeyWord name="getOffsetValue" />
     <KeyWord name="getParameterNamed" func="yes">
-      <Overload retVal="" descr="Value of a parameter that is looked up by its name.">
+      <Overload retVal="" descr="Reads a parameter whose name is in a String, or one item of a List.">
         <Param name="parameterName" />
         <Param name="[index]" />
       </Overload>
@@ -650,7 +650,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="inspectionToleranceState" func="yes">
-      <Overload retVal="" descr="Number of characteristics or alignments with a given status, or the tolerance status of the whole plan.">
+      <Overload retVal="" descr="Counts the characteristics or alignments with a given status, or gives you the tolerance status of the whole measurement plan.">
         <Param name="[toleranceStatus]" />
       </Overload>
     </KeyWord>
@@ -667,7 +667,7 @@
     </KeyWord>
     <KeyWord name="isNumber" />
     <KeyWord name="isParameterDefined" func="yes">
-      <Overload retVal="" descr="Whether a variable, or one component of a list, is defined.">
+      <Overload retVal="" descr="Tells you whether a parameter, or one item of a List, has a value.">
         <Param name="parameterName" />
         <Param name="[loopIndex]" />
       </Overload>
@@ -738,9 +738,9 @@
       </Overload>
     </KeyWord>
     <KeyWord name="measure" func="yes">
-      <Overload retVal="" descr="Actual value of the current characteristic, or of a feature, alignment, or bore pattern.">
+      <Overload retVal="" descr="Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.">
       </Overload>
-      <Overload retVal="" descr="measure(featureName, [loopIndex]).attribute&#xA;Actual value of the current characteristic, or of a feature, alignment, or bore pattern.">
+      <Overload retVal="" descr="measure(featureName, [loopIndex]).attribute&#xA;Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.">
         <Param name="featureName" />
         <Param name="[loopIndex]" />
       </Overload>
@@ -1082,7 +1082,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="setParameterNamed" func="yes">
-      <Overload retVal="" descr="Assigns a value to the variable whose name is given.">
+      <Overload retVal="" descr="Gives a value to a parameter whose name is in a String.">
         <Param name="parameterName" />
         <Param name="value" />
         <Param name="[loopIndex]" />

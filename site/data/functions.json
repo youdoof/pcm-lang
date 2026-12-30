@@ -328,17 +328,23 @@
       ],
       "arguments": [],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-83",
+      "returns": {
+        "type": "Number",
+        "text": "The value of the attribute you ask for."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-83–1-84",
       "evidence": "",
-      "description": "One value of the base alignment, such as an origin coordinate or a rotation angle.",
+      "description": "Reads a value of the base alignment, such as its `x` value or an angle.",
       "group": "Measurement Functions",
       "task": "Alignments and CAD corners",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-83)",
-      "status": "Documented",
+      "citation": "pp. 1-83–1-84",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The three `euler` attributes are in radians (p. 1-84).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -584,20 +590,23 @@
       "arguments": [
         {
           "name": "parameterName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a parameter to delete, in quotes. Add as many as you need. Leave it out to delete all but the parameters in the plan's Parameter window."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-84",
       "evidence": "",
-      "description": "Deletes the named variables, or all variables that were not entered directly.",
+      "description": "Deletes the parameters you name, or all that are not set in the Parameter window of the plan.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-84)",
-      "status": "Documented",
+      "citation": "p. 1-84",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": [
@@ -702,20 +711,26 @@
       "arguments": [
         {
           "name": "expression",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The expression or the parameter name, as a String."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the expression or of the parameter."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-85",
       "evidence": "",
-      "description": "Value of an expression or parameter name that is given as text.",
+      "description": "Works out an expression, or a parameter name, that you give as a String.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-85)",
-      "status": "Documented",
+      "citation": "p. 1-85",
+      "status": "Known from use",
       "warning": "",
       "notes": "",
       "read_more": []
@@ -1231,16 +1246,19 @@
       "arguments": [],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-86",
-      "evidence": "",
-      "description": "Ends the measurement plan run after the current characteristic or feature and creates the reports.",
+      "evidence": "docs/evidence/functions/endInspection.md",
+      "description": "Ends the run after the current feature or characteristic, and creates the reports.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-86)",
-      "status": "Observed in CALYPSO",
+      "citation": "p. 1-86",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -1631,32 +1649,37 @@
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature, alignment or bore pattern, in quotes, as it appears in the plan. Leave all the brackets empty to read the current characteristic."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The index of the feature, such as `3` or a parameter that holds it. You can leave it out."
         },
         {
           "name": "stepNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Only for stepped and parallel cylinders. It picks a step or a single cylinder. Without it, a parallel cylinder gives the value of its main axis."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-87",
-      "evidence": "",
-      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern.",
+      "returns": {
+        "type": "Any",
+        "text": "The value of the attribute you ask for. Without arguments, the current value of the characteristic."
+      },
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-87–1-91",
+      "evidence": "docs/evidence/functions/getActual.md",
+      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-87)",
-      "status": "Observed in CALYPSO",
+      "citation": "pp. 1-87–1-91",
+      "status": "Documented",
       "warning": "",
-      "notes": "Exercised by coupon bundle 1 (build 7.2.20, 2026-12-17). **Documented:** to pass `stepNumber` without `loopIndex`, keep the empty place between the commas: `getActual(\"StepCylinder1\",,4).diameter` (p. 1-87). `stepNumber` applies only to stepped and parallel cylinders.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/core-syntax.md",
@@ -2285,32 +2308,37 @@
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature, in quotes, as it appears in the plan."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The index of the feature, such as `3` or a parameter that holds it. You can leave it out."
         },
         {
           "name": "stepNumber",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Only for stepped and parallel cylinders. It picks a step or a single cylinder."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Any",
+        "text": "The nominal value of the attribute you ask for."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-95",
       "evidence": "",
-      "description": "One of a feature’s nominal values.",
+      "description": "Reads one of the nominal values of a feature.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)",
+      "citation": "p. 1-95",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual’s syntax line brackets `loopIndex` and `stepNumber` as it does for `getActual`, but no example here leaves one out. This page takes the empty place for a missing `loopIndex` from the `getActual` example (p. 1-87).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -2370,27 +2398,33 @@
       "arguments": [
         {
           "name": "parameterName",
-          "type": "",
-          "text": ""
+          "type": "String or List",
+          "text": "The name of the parameter, as a String. To read an item of a List, you can also give the List itself."
         },
         {
           "name": "index",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which item of the List to read, counted from 1. You can leave it out."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-95",
+      "returns": {
+        "type": "Any",
+        "text": "The value of the parameter, or the item of the List."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-95–1-96",
       "evidence": "",
-      "description": "Value of a parameter that is looked up by its name.",
+      "description": "Reads a parameter whose name is in a String, or one item of a List.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-95)",
-      "status": "Documented",
+      "citation": "pp. 1-95–1-96",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual’s syntax line shows only the name. An example for `setWPTemperature` (p. 1-119) adds an index to read one value of a list: `getParameterNamed(ALIST,1)`. The manual’s second example (p. 1-96) assigns to `Basic color`, although its syntax rules do not permit blanks in names (p. 1-60).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/parameters.md",
@@ -3091,22 +3125,28 @@
       "arguments": [
         {
           "name": "toleranceStatus",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "One of the words in the notes below, in quotes. Leave it out to get the status of the whole plan."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
-      "manual": "p. 1-97",
+      "returns": {
+        "type": "Any",
+        "text": "With a word, the number of characteristics or alignments. Without one, the status of the plan, such as `#inTolerance`."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
+      "manual": "pp. 1-97–1-98",
       "evidence": "",
-      "description": "Number of characteristics or alignments with a given status, or the tolerance status of the whole plan.",
+      "description": "Counts the characteristics or alignments with a given status, or gives you the tolerance status of the whole measurement plan.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-97)",
-      "status": "Documented",
+      "citation": "pp. 1-97–1-98",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual’s syntax line shows the parameter as required, but its text and example (p. 1-98) leave it out to read the status of the plan. Its introduction says that the function counts features; its table says characteristics and alignments.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -3170,27 +3210,33 @@
       "arguments": [
         {
           "name": "parameterName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the parameter, in quotes."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which item of a List to check. You can leave it out."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Boolean",
+        "text": "`true` if the parameter, or that item, is defined. Otherwise `false`."
+      },
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-98",
-      "evidence": "",
-      "description": "Whether a variable, or one component of a list, is defined.",
+      "evidence": "docs/evidence/functions/isParameterDefined.md",
+      "description": "Tells you whether a parameter, or one item of a List, has a value.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-98)",
-      "status": "Observed in CALYPSO",
+      "citation": "p. 1-98",
+      "status": "Known from use",
       "warning": "",
-      "notes": "Exercised by coupon bundle 2 (build 7.2.20, 2026-12-17). **Documented:** the manual closes the optional part with `}` instead of `]` (p. 1-98).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/parameters.md",
@@ -3483,27 +3529,32 @@
       "arguments": [
         {
           "name": "featureName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the feature, alignment or bore pattern. Leave the brackets empty to read the current characteristic."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "The index of the feature, such as `3` or a parameter that holds it. You can leave it out."
         }
       ],
       "repeats": 0,
-      "returns": null,
-      "labels": [],
+      "returns": {
+        "type": "Any",
+        "text": "The value of the attribute you ask for. Without arguments, the current value of the characteristic."
+      },
+      "labels": [
+        "Documented"
+      ],
       "manual": "p. 1-99",
       "evidence": "",
-      "description": "Actual value of the current characteristic, or of a feature, alignment, or bore pattern.",
+      "description": "Reads an actual value of a feature, alignment or bore pattern, or of the current characteristic.",
       "group": "Measurement Functions",
       "task": "Read results and nominal values",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-99)",
+      "citation": "p. 1-99",
       "status": "Documented",
       "warning": "",
-      "notes": "The manual prints the heading as `Measure`, but writes `measure` in every call. It describes the function in the same words as `getActual` and states no difference.",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/attributes.md",
@@ -5313,32 +5364,35 @@
       "arguments": [
         {
           "name": "parameterName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of the parameter, in quotes, or a parameter that holds the name."
         },
         {
           "name": "value",
-          "type": "",
-          "text": ""
+          "type": "Any",
+          "text": "The value to store."
         },
         {
           "name": "loopIndex",
-          "type": "",
-          "text": ""
+          "type": "Number",
+          "text": "Which item of a List to set. You can leave it out."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
+      "labels": [
+        "Documented",
+        "Known from use"
+      ],
       "manual": "p. 1-107",
       "evidence": "",
-      "description": "Assigns a value to the variable whose name is given.",
+      "description": "Gives a value to a parameter whose name is in a String.",
       "group": "Measurement Functions",
       "task": "Work with parameters",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-107)",
-      "status": "Documented",
+      "citation": "p. 1-107",
+      "status": "Known from use",
       "warning": "",
-      "notes": "The manual closes the optional part with `}` instead of `]`. Its example calls `setParameterNamed(Adress type,Adresse)`, although its text names the variable `Address type` and its syntax rules do not permit blanks in names (p. 1-60).",
+      "notes": "",
       "read_more": [
         {
           "page": "docs/reference/parameters.md",
@@ -5531,22 +5585,24 @@
       "arguments": [
         {
           "name": "groupName",
-          "type": "",
-          "text": ""
+          "type": "String",
+          "text": "The name of a characteristic group. Add as many as you need."
         }
       ],
       "repeats": 0,
       "returns": null,
-      "labels": [],
-      "manual": "p. 1-108",
+      "labels": [
+        "Documented"
+      ],
+      "manual": "pp. 1-108–1-109",
       "evidence": "",
       "description": "Selects the mini-plans for the CNC start and replaces the saved selection.",
       "group": "Measurement Functions",
       "task": "Choose what runs, or stop",
-      "citation": "“PCM functions: Measurement-specific and measurement plan-specific functions” (p. 1-108)",
+      "citation": "pp. 1-108–1-109",
       "status": "Documented",
       "warning": "",
-      "notes": "`groupName` is the name of a characteristic group. The manual prints a stray degree sign before the name in its syntax line.",
+      "notes": "",
       "read_more": []
     },
     {
