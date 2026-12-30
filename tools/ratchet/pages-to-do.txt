@@ -21,30 +21,12 @@
 # Functions: the list
 
 # Functions: Mathematical Functions
-docs/reference/functions/bitAnd.md
-docs/reference/functions/bitOr.md
-docs/reference/functions/bitXor.md
 
 # Functions: String Handling
 
 # Functions: Input / Output
-docs/reference/functions/inquire.md
 
 # Functions: File Handling
-docs/reference/functions/exportPoints.md
-docs/reference/functions/generateTableColumn.md
-docs/reference/functions/readCTFile.md
-docs/reference/functions/readUserAttributes.md
-docs/reference/functions/saveViewToFile.md
-docs/reference/functions/waitForFile.md
-docs/reference/functions/writeActualsToFile.md
-docs/reference/functions/writeActualsToVDA.md
-docs/reference/functions/writeBliskFinishFile.md
-docs/reference/functions/writeBliskStartFile.md
-docs/reference/functions/writeCurveDistanceAsPlaneToFile.md
-docs/reference/functions/writeDiffCoordSysToFile.md
-docs/reference/functions/writePointsCloudToFile.md
-docs/reference/functions/writeUserAttributes.md
 
 # Functions: Measurement Functions
 
