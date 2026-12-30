@@ -14,7 +14,7 @@ A *function* is a ready-made command that you use by its name. If you know what 
 
 ## Groups
 
-{{% function-groups intro=true %}}
+{{% function-groups %}}
 
 Two more groups of the editor have their place on the pages about the language:
 
