@@ -67,9 +67,7 @@ test("in long notes, each evidence label starts a paragraph", () => {
 });
 
 test("a link inside the notes leads to the page of the site", () => {
-  const links = [...mainOf("angle").querySelectorAll("#notes ~ p a")].map((link) =>
-    link.getAttribute("href"),
-  );
+  const links = [...mainOf("angle").querySelectorAll("#notes ~ p a")].map((link) => link.getAttribute("href"));
   assert.ok(
     links.some((link) => link.startsWith("/pcm-lang/reference/core-syntax/#")),
     links.join(" "),
@@ -110,8 +108,7 @@ test("a function that no other section uses has no Read more", () => {
 // A page that is not rewritten yet: its file has no types or texts for the
 // arguments, and its labels cover the name alone.
 const headingsOf = (main) => [...main.querySelectorAll("h2")].map(textOf);
-const evidenceOf = (main) =>
-  [...main.querySelectorAll(".card > .evidence:last-child > *")].map((part) => textOf(part));
+const evidenceOf = (main) => [...main.querySelectorAll(".card > .evidence:last-child > *")].map((part) => textOf(part));
 
 test("an old page keeps its text and its notes, and shows no empty part", () => {
   assert.deepEqual(headingsOf(mainOf("instr")), ["Example", "Behavior"]);
@@ -296,5 +293,8 @@ test("a rewritten page leaves out what it does not have", () => {
 });
 
 test("the line below the call form says when two arguments repeat together", () => {
-  assert.match(textOf(rewrittenMain("zipDir").querySelector(".notation")), /^\.\.\. repeats the two parameters before it together\. /);
+  assert.match(
+    textOf(rewrittenMain("zipDir").querySelector(".notation")),
+    /^\.\.\. repeats the two parameters before it together\. /,
+  );
 });
