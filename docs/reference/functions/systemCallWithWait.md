@@ -8,7 +8,7 @@ calls:
 arguments:
   - name: fileName
     type: String
-    text: The executable file to run, such as a batch file or a program.
+    text: The executable file to run, such as `"C:\foo\bar.bat"`. It can be a batch file or a program.
 labels: [Documented]
 manual: p. 1-122
 ---

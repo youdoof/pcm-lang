@@ -7,7 +7,7 @@ calls:
   - timeInSeconds()
 returns:
   type: String
-  text: The current time in seconds. The manual shows it in quotes, as in `"35246"`.
+  text: The time in seconds, such as `"35246"`.
 labels: [Documented]
 manual: p. 1-123
 ---

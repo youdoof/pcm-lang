@@ -2,7 +2,7 @@
 name: defineProtocol
 group: Protocol Access
 task: Report output
-description: Sets one output property of a printout, and replaces the printout set up in CALYPSO.
+description: Sets one property of a printout, and switches off the printout set up in CALYPSO.
 calls:
   - defineProtocol(parameter, value, ...)
 arguments:
@@ -18,15 +18,14 @@ manual: pp. 1-129–1-131
 
 ## Notes
 
-- Calling it switches off the printout set up under **Resources > Define printout**.
+- The printout it switches off is the one under **Resources > Define printout**.
 - Write one line for each property. The `"#name"` line starts an output, and the lines after it belong to that output until the next `"#name"`.
 - If an output leaves a property out, the last value you set for it applies. If you never set it, the value under **Resources > Define printout** applies.
 - `"#type"` is `"compactProtocol"` (compact printout), `"presentationProtocol"` (custom printout) or `"workingProtocol"` (default printout).
-- `"#medium"` takes `"screen"`, `"printer"`, `"pdf"` or `"ps"`, for every type.
-- For a compact printout, `"#format"` is the name of a format for the printout header, `"#elements"` is `"allME"`, `"allMENom"`, `"allCF"`, `"allCFLimit"` or `"allCFOutTol"`, and `"#order"` is `"alphabetic"`, `"elementType"`, `"rangeOfTolAndDev"` or `"likeRun"`.
-- For a custom printout, `"#format"` is the name of a format, `"#elements"` is `"allCF"`, `"allCFLimit"` or `"allCFOutTol"`, and `"#order"` is `"likeList"`, `"alphabetic"`, `"elementType"`, `"rangeOfTolAndDev"` or `"likeRun"`.
-- The manual lists no `"#format"`, `"#elements"` or `"#order"` values for a default printout.
-- `"#elements"`: `allME` is all features and characteristics, `allMENom` only features with characteristics, `allCF` all characteristics, `allCFLimit` those from the warning limit, `allCFOutTol` those out of tolerance.
-- `"#order"`: `likeList` is the order of the list, `likeRun` the order of the run, `rangeOfTolAndDev` the order of how far the tolerance is exceeded.
-- `"#warningLimitCF"` takes a percentage.
-- **Documented:** The manual says the function also suits an external PCM file, to make the printout simpler for several measurement plans.
+- `"#medium"` is `"screen"`, `"printer"`, `"pdf"` or `"ps"` (PostScript).
+- `"#format"` is the name of a format. For a compact printout, it is a format for the printout header.
+- `"#elements"` is `"allCF"` (all characteristics), `"allCFLimit"` (characteristics from the warning limit) or `"allCFOutTol"` (characteristics out of tolerance). A compact printout can also take `"allME"` (all features and characteristics) or `"allMENom"` (only features with characteristics).
+- `"#order"` is `"alphabetic"`, `"elementType"` (by type), `"rangeOfTolAndDev"` (by how far the tolerance is exceeded) or `"likeRun"` (in the order of the run). A custom printout can also take `"likeList"` (in the order of the list).
+- For a default printout, the manual lists no values for `"#format"`, `"#elements"` and `"#order"`.
+- `"#warningLimitCF"` is a percentage.
+- **Documented:** You can put the calls into an external PCM file, and use it for several measurement plans.

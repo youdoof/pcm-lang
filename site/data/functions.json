@@ -41,7 +41,7 @@
       "arguments": [],
       "repeats": 0,
       "returns": {
-        "type": "String",
+        "type": "unknown",
         "text": "The name of the CALYPSO window."
       },
       "labels": [
@@ -1071,7 +1071,7 @@
       ],
       "manual": "pp. 1-129–1-131",
       "evidence": "",
-      "description": "Sets one output property of a printout, and replaces the printout set up in CALYPSO.",
+      "description": "Sets one property of a printout, and switches off the printout set up in CALYPSO.",
       "group": "Protocol Access",
       "task": "Report output",
       "citation": "pp. 1-129–1-131",
@@ -2742,7 +2742,7 @@
       "repeats": 0,
       "returns": {
         "type": "String",
-        "text": "The value, with characters that a file name should not have replaced."
+        "text": "The value of the variable. Characters that are forbidden or unwanted in a file name are replaced with permitted ones."
       },
       "labels": [
         "Documented"
@@ -5553,12 +5553,12 @@
         {
           "name": "printoutType",
           "type": "String",
-          "text": "`\"compactProtocol\"`, `\"presentationProtocol\"` or `\"workingProtocol\"`."
+          "text": "The type of printout: `\"compactProtocol\"`, `\"presentationProtocol\"` or `\"workingProtocol\"`."
         },
         {
           "name": "output",
           "type": "String",
-          "text": "`\"list\"` or `\"print\"`."
+          "text": "What to do with it: `\"list\"` or `\"print\"`."
         }
       ],
       "repeats": 0,
@@ -5586,7 +5586,7 @@
         {
           "name": "setting",
           "type": "String",
-          "text": "`\"outputFormat\"` or `\"userDefinedPages\"`."
+          "text": "What to set: `\"outputFormat\"` or `\"userDefinedPages\"`."
         },
         {
           "name": "value",
@@ -6204,7 +6204,7 @@
         {
           "name": "fileName",
           "type": "String",
-          "text": "The executable file to run, such as a batch file or a program."
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
         }
       ],
       "repeats": 0,
@@ -6260,7 +6260,7 @@
         {
           "name": "fileName",
           "type": "String",
-          "text": "The executable file to run, such as a batch file or a program."
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
         }
       ],
       "repeats": 0,
@@ -6288,7 +6288,7 @@
         {
           "name": "fileName",
           "type": "String",
-          "text": "The executable file to run, such as a batch file or a program."
+          "text": "The executable file to run, such as `\"C:\\foo\\bar.bat\"`. It can be a batch file or a program."
         }
       ],
       "repeats": 0,
@@ -6459,7 +6459,7 @@
       "repeats": 0,
       "returns": {
         "type": "String",
-        "text": "The current time in seconds. The manual shows it in quotes, as in `\"35246\"`."
+        "text": "The time in seconds, such as `\"35246\"`."
       },
       "labels": [
         "Documented"

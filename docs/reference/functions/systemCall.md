@@ -8,7 +8,7 @@ calls:
 arguments:
   - name: fileName
     type: String
-    text: The executable file to run, such as a batch file or a program.
+    text: The executable file to run, such as `"C:\foo\bar.bat"`. It can be a batch file or a program.
 labels: [Documented]
 manual: p. 1-121
 ---
@@ -16,4 +16,5 @@ manual: p. 1-121
 ## Notes
 
 - A CNC run continues while the file runs.
+- You can use it to copy results to another computer, for example.
 - If a later line needs what the program does, use [`systemCallWithWait`](/docs/reference/functions/systemCallWithWait.md), which waits for it.

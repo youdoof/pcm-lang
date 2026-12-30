@@ -11,12 +11,12 @@ arguments:
     text: The name of the printout header variable, such as `"dateshort"`.
 returns:
   type: String
-  text: The value, with characters that a file name should not have replaced.
+  text: The value of the variable. Characters that are forbidden or unwanted in a file name are replaced with permitted ones.
 labels: [Documented]
 manual: p. 1-123
 ---
 
 ## Notes
 
-- **Documented:** The manual’s example: `dateshort` has the value `3/15/07`, and the slashes would create folders by accident. `getRecHdForFil` gives `3_15_07`.
-- For a value that does not go into a file name, the manual has [`getRecordHead`](/docs/reference/functions/getRecordHead.md).
+- **Documented:** In the manual’s example, `dateshort` has the English value `3/15/07`. In a file name, its slashes would create subfolders that you did not want. `getRecHdForFil` gives `3_15_07`.
+- If the value does not go into a file name, use [`getRecordHead`](/docs/reference/functions/getRecordHead.md).

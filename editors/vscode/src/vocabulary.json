@@ -375,7 +375,7 @@
       "calls": [
         "defineProtocol(parameter, value, ...)"
       ],
-      "description": "Sets one output property of a printout, and replaces the printout set up in CALYPSO."
+      "description": "Sets one property of a printout, and switches off the printout set up in CALYPSO."
     },
     {
       "name": "defineRecheckPartNumber",

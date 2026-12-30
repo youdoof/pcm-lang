@@ -8,7 +8,7 @@ calls:
 arguments:
   - name: setting
     type: String
-    text: "`\"outputFormat\"` or `\"userDefinedPages\"`."
+    text: "What to set: `\"outputFormat\"` or `\"userDefinedPages\"`."
   - name: value
     type: String
     text: The name of the output format, or of the page to attach.

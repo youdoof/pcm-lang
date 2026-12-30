@@ -11,5 +11,5 @@ manual: p. 1-119
 
 ## Notes
 
-- It is used together with [`systemCallForResultAccess`](/docs/reference/functions/systemCallForResultAccess.md), after [`openSocket`](/docs/reference/functions/openSocket.md) has opened the channel.
-- **Documented:** The manual calls the channel the “CalypsoInterface”. For how to write the application that reads the data, it points to “Programmed access to measuring results” in the manual for the base module.
+- Call it after [`systemCallForResultAccess`](/docs/reference/functions/systemCallForResultAccess.md), to close the channel that [`openSocket`](/docs/reference/functions/openSocket.md) opened.
+- **Documented:** The manual calls the channel the “CalypsoInterface”. For how to write the application that reads the data, it sends you to “Programmed access to measuring results” in the operating instructions for the base module.

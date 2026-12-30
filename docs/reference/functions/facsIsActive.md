@@ -14,4 +14,4 @@ manual: p. 1-120
 
 ## Notes
 
-- **Not verified:** The type of the answer, such as a *Boolean*. The manual does not say.
+- **Not verified:** What you get for active and for not active. The manual does not say.

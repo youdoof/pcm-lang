@@ -228,7 +228,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="defineProtocol" func="yes">
-      <Overload retVal="" descr="Sets one output property of a printout, and replaces the printout set up in CALYPSO.">
+      <Overload retVal="" descr="Sets one property of a printout, and switches off the printout set up in CALYPSO.">
         <Param name="parameter" />
         <Param name="value" />
         <Param name="..." />
