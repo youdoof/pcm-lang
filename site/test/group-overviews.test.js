@@ -93,7 +93,7 @@ test("the overview of the undocumented functions warns, and lists the names that
   }
 });
 
-test("the names of DMIS are on no page but the linter guide, which has a message about them", () => {
+test("the names of DMIS are on no page", () => {
   const dmis = rows.filter((row) => row.group === "DMIS names").map((row) => row.Name);
   assert.equal(dmis.length, 8);
   const data = JSON.parse(readFileSync(path.join(repoDir, "site/data/functions.json"), "utf8"));
@@ -106,7 +106,7 @@ test("the names of DMIS are on no page but the linter guide, which has a message
   const names = /\b(DMIS|dmisoutput|goHome|inquireTextDMIS|setProbe|sqared)\b/;
   assert.deepEqual(
     pageAddresses().filter((address) => names.test(readPage(address).querySelector("body").textContent)),
-    ["tools/pcm-lint/"],
+    [],
   );
 });
 
