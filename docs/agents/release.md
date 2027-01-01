@@ -24,7 +24,7 @@ The platforms, their runners and the build flags come from `tools/release/`, sha
 
 1. Tag `master` with an annotated tag (up to v1.0.1 the message said `pcm-lint`):
    `git tag -a vX.Y.Z -m "tag pcm-lang vX.Y.Z" master`
-2. Push `master` first, which also deploys the docs site, then the tag: `git push origin master && git push origin vX.Y.Z`.
+2. Push `master` first, then the tag: `git push origin master && git push origin vX.Y.Z`.
 3. The pre-push guard allows `refs/tags/v*` but **blocks tag deletion**. To re-point a tag (e.g. the release run failed and the fix is now on `master`): `git tag -d vX.Y.Z && git tag -a vX.Y.Z -m "tag pcm-lang vX.Y.Z" master && git push --force origin vX.Y.Z`. A force-update matches the guard's `v*` carve-out; only re-point before any release has been published from that tag. If the failed run already created a draft, delete it first (`gh release delete vX.Y.Z`, without `--cleanup-tag`), or the re-run cannot create the release.
 
 ## Watch the run
@@ -32,7 +32,7 @@ The platforms, their runners and the build flags come from `tools/release/`, sha
 1. `gh run watch <run-id>`; the run builds both programs of each platform, runs each one's acceptance suite on a real runner, and creates a **draft** release from those same files. `make verify`, all four platforms, both systems of the extension's check and both Python versions of the lexer's check must pass before `publish` runs. When one platform or Python version fails, GitHub cancels the others of its kind, so a run may show only the first fault.
 2. When green, confirm the draft carries the eleven downloads and `SHA256SUMS.txt` (`gh release view vX.Y.Z --json assets`).
 3. `--generate-notes` produces only the changelog link; edit the body to add a summary of what the release changes (`gh release edit vX.Y.Z --notes-file FILE`), keeping the changelog line. Cover both tools, the VS Code extension, the Notepad++ files and the Pygments lexer, and say what did not change. Name each change of the formatting style, and new `pcm-lint` errors that can turn an exit status of `0` into `1`, and any change to the extension, the Notepad++ files or the lexer that breaks an installed setup. Run the public-surface check on the file first.
-4. Publish the draft: `gh release edit vX.Y.Z --draft=false`. Nothing is public until this step.
+4. Publish the draft: `gh release edit vX.Y.Z --draft=false`. No download is public until this step.
 
 ## After publish
 

@@ -1,9 +1,9 @@
 name: Deploy site
 
 # Every push to master puts the docs site at https://youdoof.github.io/pcm-lang/.
-# This only builds and deploys: `make premerge` has run `make check-site` on the
-# CI mirror before a merge. Run it by hand with workflow_dispatch to deploy
-# master again.
+# This only builds and deploys. `make check-site` runs on the CI mirror, through
+# `make premerge`; before a commit made straight on master, run it yourself.
+# Run this by hand with workflow_dispatch to deploy master again.
 on:
   push:
     branches: [master]
