@@ -1355,7 +1355,11 @@
           "type": "String",
           "text": "`\"min\"` for the XYZ minimum, or `\"max\"` for the XYZ maximum."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Vector",
+        "text": "The minimum or maximum corner of the CAD model, in the base alignment."
+      }
     },
     {
       "name": "getFunctionObjectName",
@@ -1519,7 +1523,7 @@
       ],
       "description": "Gives you the position of the probe in machine coordinates.",
       "returns": {
-        "type": "unknown",
+        "type": "Vector",
         "text": "The current position of the probe in machine coordinates."
       }
     },
@@ -3767,7 +3771,11 @@
           "type": "Number",
           "text": "The z value of the vector."
         }
-      ]
+      ],
+      "returns": {
+        "type": "Vector",
+        "text": "A vector with these x, y and z values."
+      }
     },
     {
       "name": "wait",

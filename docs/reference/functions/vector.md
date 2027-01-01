@@ -15,6 +15,9 @@ arguments:
   - name: z
     type: Number
     text: The z value of the vector.
+returns:
+  type: Vector
+  text: A vector with these x, y and z values.
 labels: [Documented]
 manual: p. 1-65
 ---

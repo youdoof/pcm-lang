@@ -141,7 +141,7 @@ manual: p. 1-64
 | `manual` | The printed pages alone, as `p. 1-64` or `pp. 1-67–1-68`. It goes with the label `Documented`: a file has both or neither. |
 | `warning` | What can go wrong, without "Warning:" in front. The functions listed as `Warned` in `internal/vocabulary/functionset.go` need one, and no other has one. |
 
-A type is `String`, `Number`, `Boolean`, `List`, `Point` or `Any`. Join several with "or", as in `String or Number`. Write `unknown` when nobody knows.
+A type is `String`, `Number`, `Boolean`, `List`, `Point`, `Vector` or `Any`. Join several with "or", as in `String or Number`. Write `unknown` when nobody knows.
 
 In a call form:
 

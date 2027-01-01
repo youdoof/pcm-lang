@@ -240,7 +240,7 @@ func parameterNames(call string) []string {
 // unknownType stands for a type that nobody can say.
 const unknownType = "unknown"
 
-var valueTypes = []string{"String", "Number", "Boolean", "List", "Point", "Any"}
+var valueTypes = []string{"String", "Number", "Boolean", "List", "Point", "Vector", "Any"}
 
 // checkType checks a type. Several types are joined as
 // "String or Number", or "String, Number or Boolean".
