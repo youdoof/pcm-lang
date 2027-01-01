@@ -988,7 +988,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="rtPositionOffset" func="yes">
-      <Overload retVal="" descr="Moves the rotary table to the position you give as an offset angle, which is saved in the&#xA;measurement plan.">
+      <Overload retVal="" descr="Moves the rotary table to the position you give as an offset angle, which is saved in the&#xA;measurement plan.&#xA;Warning: This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and&#xA;keep a hand on the speed knob.">
         <Param name="angle" />
       </Overload>
     </KeyWord>

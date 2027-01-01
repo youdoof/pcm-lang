@@ -13,7 +13,7 @@ You measure one part after another and want a few results from all of them in on
 
 1. Name the two features whose diameters you want `Bore1` and `Bore2`, or put your own names in the script.
 2. Make sure that the run measures both.
-3. Find out which printout header variable holds your serial number. The script reads `partnbinc`. If yours is another one, change the name in the script.
+3. Find out which printout header variable holds your serial number. The script reads `partnbinc`, the incremental part number. If yours is another one, change the name in the script.
 
 The PCM manual doesn't list the header variables. It sends you to “Printout header data” in the operating instructions for the base module.
 
@@ -53,7 +53,7 @@ addToFile(path, row)
 
 **Observed in CALYPSO:** `addToFile` created a file in the folder from `getRESULTS` and added lines to it ([record](/docs/evidence/guides/results-to-a-file.md#a-new-file-in-the-results-folder)).
 
-**Known from use:** A `getActual` call can make CALYPSO measure a feature during a run.
+**Known from use:** During a run, a `getActual` call makes CALYPSO measure a feature that has no measured data yet. `partnbinc` is the header variable of the incremental part number.
 
 ## Run it
 
@@ -72,7 +72,6 @@ Date,Serial number,Bore1,Bore2
 ```
 
 - **Not verified:** How the date looks on your computer. The manual's example for [`dateInNumbers`](/docs/reference/functions/dateInNumbers.md) is `12/07/03` (p. 1-120).
-- **Not verified:** Whether `partnbinc` holds the number that you call the serial number.
 - **Not verified:** Whether Excel puts each value in its own column when you open the file.
 
 ## Write a new file for each part instead

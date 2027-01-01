@@ -83,7 +83,7 @@ test("the overview of the undocumented functions warns, and lists the names that
   );
   assert.equal(textOf(text.querySelector(".badge")), "Not tested");
   const names = [...list.children].map(textOf);
-  assert.equal(names.length, 102);
+  assert.equal(names.length, 101);
   const withoutPage = rows.filter((row) => row.group === undocumented && !hasOwnPage(row)).map((row) => row.Name);
   assert.deepEqual(names, withoutPage.sort());
   assert.ok(names.includes("getActualCurvePoint")); // it ran once, with a feature that does not exist

@@ -23,7 +23,7 @@ type FunctionSet struct {
 var Warned = []string{
 	"changeStylusNo", "changeStylusSystem", "cmmosCommand", "copyFile", "deleteFile", "executeCode", "executeWS",
 	"lowerableRT", "measureMTMValue", "positionCMM", "positionRS", "rotateAbsolute", "rotateReference",
-	"rotateWithDriveFree", "setNewGeoStatToActualProbe", "setNewRadiusToActualProbe", "setRecheckMode", "stepRS",
+	"rotateWithDriveFree", "rtPositionOffset", "setNewGeoStatToActualProbe", "setNewRadiusToActualProbe", "setRecheckMode", "stepRS",
 }
 
 // evidencePath returns the path of a function's evidence file in the docs folder.

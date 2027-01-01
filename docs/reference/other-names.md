@@ -17,7 +17,6 @@ A table without one of these columns says the same for every row: Not tested as 
 | `activateRTsquareCaaCorr` | — | Not tested | — | — |
 | `activateTracing` | — | Not tested | — | — |
 | `addCircularPath` | — | Not tested | — | — |
-| `addToFileUtf8` | — | Not tested | — | — |
 | `alignBSWithRt` | — | Not tested | — | — |
 | `calculateCharacteristicList` | — | Not tested | — | — |
 | `calculateRotosAngles` | — | Not tested | — | — |

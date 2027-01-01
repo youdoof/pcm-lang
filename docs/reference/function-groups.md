@@ -108,6 +108,7 @@ CALYPSO 2021 recognizes these functions, but its PCM manual doesn't describe the
 - Styli
 - Rotary table
 - Zip files
+- Read and write text files
 - CAD window
 - Convert units
 - Run other code

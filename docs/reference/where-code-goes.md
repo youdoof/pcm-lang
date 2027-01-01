@@ -121,6 +121,8 @@ A formula box belongs to one field of the plan. Its formula works out the value 
 
 **Observed in CALYPSO:** **Compute** works in the PCM editor too. With only `7/2` selected, it displayed `3.500000` ([record](/docs/evidence/where-code-goes.md#compute-shows-the-value-of-an-expression)).
 
+**Known from use:** In the PCM editor, **Compute** is in the right-click menu and in the toolbar.
+
 **Not verified:** If the selection has more than one line or an `=` in it, CALYPSO runs it as a script and shows no value. This includes a comparison such as `foo == 2`. Use [`display`](/docs/reference/functions/display.md) to see a value from a script.
 
 ## External files

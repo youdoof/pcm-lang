@@ -16,7 +16,7 @@ test("the tab and the only main heading name the function", () => {
 
 test("the description of the function's file opens its page", () => {
   const rows = vocabularyRows().filter(hasOwnPage);
-  assert.ok(rows.length >= 224);
+  assert.ok(rows.length >= 225);
   for (const row of rows) {
     const description = mainOf(row.Name.toLowerCase()).querySelector("h1").nextElementSibling;
     assert.equal(textOf(description), plainText(row.Description), row.Name);

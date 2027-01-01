@@ -2802,7 +2802,8 @@
           "type": "Number",
           "text": "The offset angle in radians. Write `rad(10)` for 10 degrees."
         }
-      ]
+      ],
+      "warning": "This moves the rotary table. Make sure the stylus is clear first. Run at a low speed, and keep a hand on the speed knob."
     },
     {
       "name": "runPCMFile",
@@ -4040,6 +4041,25 @@
     }
   ],
   "undocumented": [
+    {
+      "name": "addToFileUtf8",
+      "calls": [
+        "addToFileUtf8(fileName, value)"
+      ],
+      "description": "Adds a line to a text file in UTF-8, which has room for characters that addToFile cannot write.",
+      "arguments": [
+        {
+          "name": "fileName",
+          "type": "String",
+          "text": "The file to write to, with its full path."
+        },
+        {
+          "name": "value",
+          "type": "String",
+          "text": "What to write on the line."
+        }
+      ]
+    },
     {
       "name": "changeStylusNo",
       "calls": [
