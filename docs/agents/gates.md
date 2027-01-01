@@ -46,7 +46,6 @@ The release run repeats every check on the tagged commit, except `check-lint` an
 
 What is still loose. **Green** means observed on a real run: CI, a release run, or a local gate. A path that is wired but has never completed a real run goes here as *wired, unexercised*. Remove the entry once you have observed the run, and cite the run id in the commit message.
 
-- **Site deploy:** `deploy-site.yml` is *wired, unexercised* (route: the first push of `master` to origin with it).
 - **Types in the site's tests:** checked, but not `strict` (route: `strict` in `site/test/tsconfig.json`, about 250 errors, mostly elements that might be missing).
 - **Run dates and build numbers:** found by their form. A month without a day, a date in a script and a build number of another CALYPSO release without the word "build" pass (route: review).
 - **Shell format:** not checked (route: `shfmt` in `tools/lint/`, once the user approves it).
