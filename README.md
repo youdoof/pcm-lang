@@ -4,7 +4,8 @@ PCM (Parameter Coded Measurement) is the scripting language used in ZEISS CALYPS
 
 This is an independent project. It is not made, endorsed or supported by ZEISS. ZEISS and CALYPSO are trademarks of their respective owners.
 
-- [Read the PCM Language Reference](docs/reference/README.md), starting with comments, whitespace, names, and literals.
+- [Read the reference on the website](https://youdoof.github.io/pcm-lang/), with a search, how-to guides and a page for each function.
+- [Read it on GitHub](docs/reference/README.md), starting with comments, whitespace, names, and literals.
 - [Browse the examples](examples/README.md) for copyable PCM and instructions on where to try it.
 - [Check a script](#pcm-linter), [format one](#pcm-formatter), write PCM [in VS Code](#pcm-in-vs-code), or color it [in Notepad++](#pcm-in-notepad) or [with Pygments](#pcm-in-pygments).
 
