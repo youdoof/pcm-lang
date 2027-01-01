@@ -10,7 +10,7 @@ arguments:
     type: Number
     text: The number of the stylus to make active.
 labels: [Known from use]
-warning: This changes the active stylus tip. The next movement and measurement use the new one.
+warning: This changes the active stylus tip. The next movement and measurement use the new one. Check path is clear before movement commands.
 ---
 
 ## Example

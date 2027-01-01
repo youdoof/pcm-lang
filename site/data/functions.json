@@ -545,7 +545,7 @@
       "description": "Changes the active stylus tip to the one with the number you give.",
       "group": "Undocumented functions",
       "task": "Styli",
-      "warning": "This changes the active stylus tip. The next movement and measurement use the new one.",
+      "warning": "This changes the active stylus tip. The next movement and measurement use the new one. Check path is clear before movement commands.",
       "read_more": []
     },
     {
@@ -1215,7 +1215,7 @@
       "description": "Deletes a file, or a whole folder, for good.",
       "group": "File Handling",
       "task": "Copy, rename and delete files",
-      "warning": "This deletes a file for good. You cannot get it back. If you give it the path of a folder, it deletes the whole folder with everything in it.",
+      "warning": "This deletes a file for good. You cannot get it back. If you give it the path of a folder, it deletes the whole folder with everything in it. Consider backing up with copyFile beforehand.",
       "read_more": [
         {
           "page": "docs/reference/where-code-goes.md",
@@ -1400,7 +1400,7 @@
       "description": "Runs a String as code that can change anything in CALYPSO, the machine included.",
       "group": "Undocumented functions",
       "task": "Run other code",
-      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does.",
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty among other things. Do not use it unless you know exactly what the code does.",
       "read_more": []
     },
     {
@@ -1440,8 +1440,8 @@
       "arguments": [
         {
           "name": "file",
-          "type": "unknown",
-          "text": "The file to run. Its code is not PCM."
+          "type": "String",
+          "text": "Path to the file to run. Its code is not PCM."
         }
       ],
       "repeats": 0,
@@ -1454,7 +1454,7 @@
       "description": "Runs a file as code that can change anything in CALYPSO, the machine included.",
       "group": "Undocumented functions",
       "task": "Run other code",
-      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does.",
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty among other things. Do not use it unless you know exactly what the code does.",
       "read_more": []
     },
     {
@@ -3286,7 +3286,7 @@
       ],
       "manual": "p. 1-69",
       "evidence": "",
-      "description": "Asks for text in a dialog that hides what is typed, and returns the text.",
+      "description": "Asks for text in a dialog that hides what is typed, and returns the text input by the user.",
       "group": "Input / Output",
       "task": "Ask the operator",
       "warning": "",
@@ -5511,19 +5511,44 @@
     {
       "name": "setNewGeoStatToActualProbe",
       "calls": [
-        "setNewGeoStatToActualProbe(notKnown)"
+        "setNewGeoStatToActualProbe(x, y, z, nx, ny, nz)"
       ],
       "arguments": [
         {
-          "name": "notKnown",
-          "type": "unknown",
-          "text": "This only holds the place. Which values the function takes, and in what order, is not known."
+          "name": "x",
+          "type": "Number",
+          "text": "x component of the probe geometry"
+        },
+        {
+          "name": "y",
+          "type": "Number",
+          "text": "y component of the probe geometry"
+        },
+        {
+          "name": "z",
+          "type": "Number",
+          "text": "z component of the probe geometry"
+        },
+        {
+          "name": "nx",
+          "type": "Number",
+          "text": "nx (i) component of the probe vector"
+        },
+        {
+          "name": "ny",
+          "type": "Number",
+          "text": "ny (j) component of the probe vector"
+        },
+        {
+          "name": "nz",
+          "type": "Number",
+          "text": "nz (k) component of the probe vector"
         }
       ],
       "repeats": 0,
       "returns": {
-        "type": "unknown",
-        "text": "The offsets."
+        "type": "Vector",
+        "text": "The x, y, z offsets passed to the function."
       },
       "labels": [
         "Known from use"

@@ -248,7 +248,7 @@
     </KeyWord>
     <KeyWord name="degreesToRadians" />
     <KeyWord name="deleteFile" func="yes">
-      <Overload retVal="" descr="Deletes a file, or a whole folder, for good.&#xA;Warning: This deletes a file for good. You cannot get it back. If you give it the path of a folder,&#xA;it deletes the whole folder with everything in it.">
+      <Overload retVal="" descr="Deletes a file, or a whole folder, for good.&#xA;Warning: This deletes a file for good. You cannot get it back. If you give it the path of a folder,&#xA;it deletes the whole folder with everything in it. Consider backing up with copyFile beforehand.">
         <Param name="path" />
       </Overload>
     </KeyWord>
@@ -647,7 +647,7 @@
       </Overload>
     </KeyWord>
     <KeyWord name="inquirePasswordText" func="yes">
-      <Overload retVal="" descr="Asks for text in a dialog that hides what is typed, and returns the text.">
+      <Overload retVal="" descr="Asks for text in a dialog that hides what is typed, and returns the text input by the user.">
         <Param name="title" />
       </Overload>
     </KeyWord>

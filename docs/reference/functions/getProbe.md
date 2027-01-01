@@ -38,7 +38,7 @@ display(getProbe("Foo").radius)
 - **Known from use:** The plate name is the name of the stylus system, which `.confName` gives you.
 - **Known from use:** These attributes from the manual hold:
   - `.calibMode`: how the stylus was qualified, as `tensor`, `normal` or `manual`
-  - `.probeDate`: the date of the last qualification, such as `1/1/23`, without zeros in front
+  - `.probeDate`: the date of the last qualification, such as `1/1/27`, without zeros in front
   - `.probeForce`: the qualification force in mN, in its `.x`
   - `.probeVector`: the offsets of the stylus, in `.x`, `.y` and `.z`
   - `.shaftDirection`: the direction of the shaft, in `.x`, `.y` and `.z`

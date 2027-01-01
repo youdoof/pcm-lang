@@ -2,7 +2,7 @@
 name: inquirePasswordText
 group: Input / Output
 task: Ask the operator
-description: Asks for text in a dialog that hides what is typed, and returns the text.
+description: Asks for text in a dialog that hides what is typed, and returns the text input by the user.
 calls:
   - inquirePasswordText(title)
 arguments:

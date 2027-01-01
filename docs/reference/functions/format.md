@@ -25,6 +25,6 @@ display("foo" + foo)  // foo42
 
 ## Notes
 
-- **Documented:** Write a decimal with a point, as in `format(32.5)`. The manual's own example (p. 1-66), `format(3278,45)`, has a decimal comma, but its syntax rules (p. 1-60) ask for a point and use the comma between arguments. The manual breaks its own rule here.
+- **Documented:** Write a decimal with a point, as in `format(32.5)`. The manual's own example (p. 1-66), `format(3278,45)`, has a decimal comma, but its syntax rules (p. 1-60) ask for a point and use the comma between arguments.
 - To choose the number of decimal places, use [`formatL`](/docs/reference/functions/formatL.md) or [`formatR`](/docs/reference/functions/formatR.md).
 - **Not verified:** How many decimal places `format` shows for a decimal such as `2.5`, and whether it adds other characters.

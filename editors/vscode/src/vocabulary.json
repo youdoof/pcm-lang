@@ -767,7 +767,7 @@
           "text": "The file to delete. A bare file name means a file in the measurement plan's folder."
         }
       ],
-      "warning": "This deletes a file for good. You cannot get it back. If you give it the path of a folder, it deletes the whole folder with everything in it."
+      "warning": "This deletes a file for good. You cannot get it back. If you give it the path of a folder, it deletes the whole folder with everything in it. Consider backing up with copyFile beforehand."
     },
     {
       "name": "differenceSystem",
@@ -1899,7 +1899,7 @@
       "calls": [
         "inquirePasswordText(title)"
       ],
-      "description": "Asks for text in a dialog that hides what is typed, and returns the text.",
+      "description": "Asks for text in a dialog that hides what is typed, and returns the text input by the user.",
       "arguments": [
         {
           "name": "title",
@@ -4053,7 +4053,7 @@
           "text": "The number of the stylus to make active."
         }
       ],
-      "warning": "This changes the active stylus tip. The next movement and measurement use the new one."
+      "warning": "This changes the active stylus tip. The next movement and measurement use the new one. Check path is clear before movement commands."
     },
     {
       "name": "changeStylusSystem",
@@ -4135,7 +4135,7 @@
           "text": "The code to run. It is not PCM."
         }
       ],
-      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does."
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty among other things. Do not use it unless you know exactly what the code does."
     },
     {
       "name": "executeWS",
@@ -4146,11 +4146,11 @@
       "arguments": [
         {
           "name": "file",
-          "type": "unknown",
-          "text": "The file to run. Its code is not PCM."
+          "type": "String",
+          "text": "Path to the file to run. Its code is not PCM."
         }
       ],
-      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty. Do not use it unless you know exactly what the code does."
+      "warning": "This code can change anything in CALYPSO, including your measurement plan, your stylus data and the machine. A mistake might also cost you your software warranty among other things. Do not use it unless you know exactly what the code does."
     },
     {
       "name": "getRackPorts",
@@ -4225,19 +4225,44 @@
     {
       "name": "setNewGeoStatToActualProbe",
       "calls": [
-        "setNewGeoStatToActualProbe(notKnown)"
+        "setNewGeoStatToActualProbe(x, y, z, nx, ny, nz)"
       ],
       "description": "Overwrites the offsets and the direction of the active stylus for good.",
       "arguments": [
         {
-          "name": "notKnown",
-          "type": "unknown",
-          "text": "This only holds the place. Which values the function takes, and in what order, is not known."
+          "name": "x",
+          "type": "Number",
+          "text": "x component of the probe geometry"
+        },
+        {
+          "name": "y",
+          "type": "Number",
+          "text": "y component of the probe geometry"
+        },
+        {
+          "name": "z",
+          "type": "Number",
+          "text": "z component of the probe geometry"
+        },
+        {
+          "name": "nx",
+          "type": "Number",
+          "text": "nx (i) component of the probe vector"
+        },
+        {
+          "name": "ny",
+          "type": "Number",
+          "text": "ny (j) component of the probe vector"
+        },
+        {
+          "name": "nz",
+          "type": "Number",
+          "text": "nz (k) component of the probe vector"
         }
       ],
       "returns": {
-        "type": "unknown",
-        "text": "The offsets."
+        "type": "Vector",
+        "text": "The x, y, z offsets passed to the function."
       },
       "warning": "This overwrites the data of the active stylus for good. Read the old values with `getProbe` and save them first. Check which units your measurement plan uses."
     },

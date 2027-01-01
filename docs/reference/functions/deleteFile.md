@@ -11,7 +11,7 @@ arguments:
     text: The file to delete. A bare file name means a file in the measurement plan's folder.
 labels: [Documented, Known from use]
 manual: p. 1-71
-warning: This deletes a file for good. You cannot get it back. If you give it the path of a folder, it deletes the whole folder with everything in it.
+warning: This deletes a file for good. You cannot get it back. If you give it the path of a folder, it deletes the whole folder with everything in it. Consider backing up with copyFile beforehand.
 ---
 
 ## Example

@@ -43,7 +43,7 @@ display(getPositionCMM())  // where the probe is now
 // The next line moves the machine there, in Y first, then in Z,
 // then in X.
 // Uncomment the line below only if you know what you are doing.
-// positionCMM(400, -150, -250, "Y", "Z", "X")
+// positionCMM(450, -200, -300, "Y", "Z", "X")
 ```
 
 ## Notes
