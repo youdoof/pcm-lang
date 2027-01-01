@@ -40,7 +40,7 @@ The steps show the linter for Intel or AMD. For the formatter, or for ARM, use t
    .\pcm-lint.exe --version
    ```
 
-It prints the name and the release, such as `pcm-lint v1.5.0`. For the formatter, run `.\pcm-fmt.exe --version`.
+It prints the name and the release, such as `pcm-lint v1.6.0`. For the formatter, run `.\pcm-fmt.exe --version`.
 
 **If Windows shows a SmartScreen warning:** the programs aren't signed by a registered publisher, so Windows may warn on the first run. GitHub Actions builds them from the public source code of the release. If you trust the download, choose "More info", then "Run anyway". You can [check the download](#check-the-download) first.
 
@@ -103,7 +103,7 @@ The steps show the linter for Intel or AMD. For the formatter, or for ARM, use t
    ./pcm-lint --version
    ```
 
-It prints the name and the release, such as `pcm-lint v1.5.0`. For the formatter, run `./pcm-fmt --version`.
+It prints the name and the release, such as `pcm-lint v1.6.0`. For the formatter, run `./pcm-fmt --version`.
 
 ### First run on Linux
 
