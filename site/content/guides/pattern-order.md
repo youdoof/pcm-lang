@@ -43,7 +43,7 @@ next i
 
 - The lines from `for` to `next` are a [loop](/docs/reference/control-flow.md#for). It runs the line in the middle twice: first `i` is 2, then `i` is 3.
 - `"Point" + i` puts the number after the name, so you get `Point2`, then `Point3`. If your features are named `Groove1`, `Groove2` and `Groove3`, write `"Groove"` in place of `"Point"`.
-- [`getActual`](/docs/reference/functions/getActual.md) reads an actual value of a feature. During a run, the call can also make CALYPSO measure the feature, and that is what the script uses it for. The manual puts an [attribute](/docs/reference/attributes.md) such as `.x` after the call, to say which value you want. To make CALYPSO measure, you need no attribute, and you don't have to store the value.
+- [`getActual`](/docs/reference/functions/getActual.md) reads an actual value of a feature. During a run, the call also makes CALYPSO measure a feature that has no measured data yet, and that is what the script uses it for. The manual puts an [attribute](/docs/reference/attributes.md) such as `.x` after the call, to say which value you want. To make CALYPSO measure, you need no attribute, and you don't have to store the value.
 - The post settings of `Point1` run once for each position of the pattern. At position 1 the script is meant to measure `Point2` and `Point3` there, before CALYPSO goes on to position 2.
 - The loop starts at 2 because `Point1` has just been measured.
 - The loop ends at the number of **features** in the group, not the number of positions in the pattern. With four features, `Point1` to `Point4`, write `for i = 2 to 4`.
@@ -52,7 +52,7 @@ next i
 
 **Observed in CALYPSO:** `+` joins a *String*, such as `"Point"`, and a *Number* ([record](/docs/evidence/guides/pattern-order.md#a-string-and-a-number)).
 
-**Known from use:** The post settings run once for each position. A `getActual` call can make CALYPSO measure a feature during a run, also without an attribute.
+**Known from use:** The post settings run once for each position. During a run, a `getActual` call makes CALYPSO measure a feature that has no measured data yet, also without an attribute.
 
 ## Run it
 

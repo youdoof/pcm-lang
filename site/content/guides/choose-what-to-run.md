@@ -11,8 +11,17 @@ You have one measurement plan, but not every run needs all of it. Without a scri
 
 ## Set up the mini-plans
 
-1. Make a mini-plan for each part of the work that must be able to run on its own. The script below expects two, named `Bores` and `Planes`.
-2. Write down their names exactly, capitals included. They go into the script.
+Make a mini-plan for each part of the work that must be able to run on its own. The script below expects two, named `Bores` and `Planes`.
+
+1. Select the characteristics that belong in the mini-plan.
+2. Define the mini-plan under **Plan** in the menu.
+3. Give it a name.
+4. Do the same for the next one.
+5. Write down the names exactly, capitals included. They go into the script.
+
+**Known from use:** These steps make a mini-plan.
+
+**Not verified:** The exact words in the menu. Look for **Mini-Plan**, then **Define**.
 
 ## Add the script
 

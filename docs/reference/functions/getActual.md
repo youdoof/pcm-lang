@@ -34,7 +34,7 @@ display(foo)  // the actual diameter of the feature Foo
 
 ## Notes
 
-- **Known from use:** During a run, a `getActual` call can make CALYPSO measure the feature, also without an attribute, so the machine can move when you don't expect it. The guide [Change the order a pattern is measured in](/site/content/guides/pattern-order.md) uses this on purpose.
+- **Known from use:** During a run, a `getActual` call makes CALYPSO measure the feature if it has no measured data yet, also without an attribute. So the machine can move when you don't expect it. The guide [Change the order a pattern is measured in](/site/content/guides/pattern-order.md) uses this on purpose.
 - **Documented:** The [post settings](/docs/reference/where-code-goes.md#pre-settings-and-post-settings) of a feature run after it has been measured, and those of the measurement plan when the run is complete (2021 manual, p. 1-8). Read the value there if you want what this run measured.
 - To give `stepNumber` without `loopIndex`, keep the empty place between the commas, as in `getActual("Foo",,4).diameter`.
 - Which attributes work depends on the feature. See [the attributes of features](/docs/reference/attributes.md#features-alignments-and-bore-patterns). The manual writes `Deviation` and `Distance` with a capital letter, and PCM is case-sensitive.

@@ -23,8 +23,8 @@ test("exactly the groups and the functions with a file have a page", () => {
   assert.equal(documented.length, 208); // the functions in the manual, which does not change
   const undocumented = rows.filter((row) => hasOwnPage(row) && !documented.includes(row));
   assert.deepEqual([...new Set(undocumented.map((row) => row.group))], ["Undocumented functions"]);
-  assert.equal(undocumented.length, 16);
-  assert.equal(files.length, 208 + 16);
+  assert.equal(undocumented.length, 17);
+  assert.equal(files.length, 208 + 17);
   const expected = [
     ...files.map((name) => `${address}${name.toLowerCase()}/`),
     ...groupTasks().map(({ group }) => groupAddress(group)),

@@ -47,9 +47,9 @@ The script has a mistake on purpose. Leave it in for now.
 2. In your test plan, open the PCM editor with **Plan > Advanced > PCM Editor**.
 3. Paste the script there.
 4. Select all five lines. **Compute** works only on [what you select](/docs/reference/where-code-goes.md#try-code-with-compute).
-5. Choose **Compute**. CALYPSO runs the selected lines.
+5. Right-click the selected lines and choose **Compute**, or use its button in the editor's toolbar. CALYPSO runs the lines.
 
-**Not verified:** Where you find **Compute** in the PCM editor. In the windows for pre settings and post settings, you right-click the selected code (2021 manual, p. 1-25). Try the same here.
+**Known from use:** The PCM editor has **Compute** in both places.
 
 No window with the deviation should appear. Expect a warning like this one instead:
 
