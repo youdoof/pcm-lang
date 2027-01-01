@@ -31,10 +31,12 @@ function hintAt(
   }
   const forms = builtIn.calls.map((form) => readForm(form, builtIn));
   const filled = forms.map((form) => filledParameters(form, call.count));
+  const { description, warning } = builtIn;
+  const about = warning ? `${description}\n\n**Warning:** ${warning}` : description;
 
   const help = new vscode.SignatureHelp();
   help.signatures = forms.map(({ label, parameters }, i) => {
-    const signature = new vscode.SignatureInformation(label, new vscode.MarkdownString(builtIn.description));
+    const signature = new vscode.SignatureInformation(label, new vscode.MarkdownString(about));
     signature.parameters = parameters.map(({ name, start, end }) => {
       const argument = builtIn.arguments?.find((argument) => argument.name === name);
       return new vscode.ParameterInformation(

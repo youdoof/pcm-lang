@@ -22,7 +22,7 @@ trap 'rm -rf "$stage"' EXIT
 
 # Copy what vsce should see. cmd/vsixcheck below finds anything forgotten.
 mkdir -p "$stage/images" "$stage/out"
-cp "$root/LICENSE" "$extension/README.md" "$extension/package.json" "$extension/language-configuration.json" "$stage"
+cp "$root/LICENSE" "$extension/README.md" "$extension/CHANGELOG.md" "$extension/package.json" "$extension/language-configuration.json" "$stage"
 cp "$extension/images/icon.png" "$stage/images"
 cp -R "$extension/snippets" "$extension/syntaxes" "$stage"
 cp -R "$extension/out/src" "$stage/out"
