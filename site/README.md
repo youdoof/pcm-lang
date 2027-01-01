@@ -1,6 +1,6 @@
 # The docs site
 
-This folder builds the PCM Language Reference as a website, with Hugo and our own layouts. `make check-site` builds and tests it. `make serve-site` builds it and serves it at <http://127.0.0.1:8080/pcm-lang/>. Nothing is published yet.
+This folder builds the PCM Language Reference as a website, with Hugo and our own layouts. `make check-site` builds and tests it. `make serve-site` builds it and serves it at <http://127.0.0.1:8080/pcm-lang/>. Every push to `master` puts it online at <https://youdoof.github.io/pcm-lang/>, through `.github/workflows/deploy-site.yml`, which runs `make build-site` and no tests.
 
 The language pages and the tool guides stay plain GitHub Markdown in their own folders. Hugo reads them in place through the mounts in `hugo.toml`. Never copy one here, and never add Hugo syntax to one.
 
@@ -49,7 +49,7 @@ Give each page type and each concern its own files. The folders marked * are rea
 
 **The frame.** From 60rem on, the side list stands beside the text, and from 80rem on the contents list too. On a narrower window the side list is a popover, which "Search and menu" opens, and the contents list a box above the text that opens with a click. All of this works without JavaScript.
 
-**Move a page.** The site is not published yet, so a page moves without a redirect. Once it is published, a link from another site to the old address must still work. A page made from a file of the Reference or a guide has no front matter, so Hugo's `aliases` cannot stand in that file. Give them from `hugo.toml` instead, with the page's new path:
+**Move a page.** The site is public, so a link from another site to the old address must still work. A page made from a file of the Reference or a guide has no front matter, so Hugo's `aliases` cannot stand in that file. Give them from `hugo.toml` instead, with the page's new path:
 
 ```toml
 [[cascade]]

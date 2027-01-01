@@ -31,8 +31,8 @@ After a fresh clone, run `git config core.hooksPath .githooks`.
 
 ## Landing a change
 
-1. Before merging a branch to `master`, run `make premerge`. It pushes the branch to the private CI mirror (remote `mirror`) and waits for the run, on Linux and Windows amd64. CI runs only on the mirror; a push to origin starts none.
-2. Push `master` to origin after every merge. The pre-push guard lets only `master` and `v*` tags through to origin, and blocks tag deletion.
+1. Before merging a branch to `master`, run `make premerge`. It pushes the branch to the private CI mirror (remote `mirror`) and waits for the run, on Linux and Windows amd64. CI runs only on the mirror.
+2. Push `master` to origin after every merge. That puts the docs site online: `.github/workflows/deploy-site.yml` builds and deploys it, and tests nothing. The pre-push guard lets only `master` and `v*` tags through to origin, and blocks tag deletion.
 
 ## Conventions the gates cannot catch
 

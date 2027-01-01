@@ -1,4 +1,4 @@
-.PHONY: verify ratchet check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-lint fix-lint check-vscode check-pygments check-site serve-site vsix notepadpp-zip pygments-wheel premerge tag-ready
+.PHONY: verify ratchet check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-lint fix-lint check-vscode check-pygments check-site build-site serve-site vsix notepadpp-zip pygments-wheel premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
 # It needs Go only; the VS Code extension, the Pygments lexer and the docs site
@@ -156,12 +156,17 @@ fix-lint:
 # Check the types of the docs site's JavaScript, then build it into
 # site/public/ and test the result: Hugo, then the
 # colours of PCM code. site/hugo.sh downloads the pinned Hugo once, and the npm
-# packages come from the lockfile in site/. Nothing is published. Needs Node
+# packages come from the lockfile in site/. This publishes nothing. Needs Node
 # 22.15 or later, the network and Linux amd64, so it is not part of
 # `make verify`. Run it after a change to site/ or something it reads.
 site-packages = cd site && npm ci --ignore-scripts --no-audit --no-fund
 check-site:
 	$(site-packages) && npm test
+
+# Only build the docs site, into site/public/. The workflow deploy-site.yml runs
+# this on every push to master and puts the result online.
+build-site:
+	$(site-packages) && npm run build
 
 # Build the docs site and serve it on this machine, at
 # http://127.0.0.1:8080/pcm-lang/, until Ctrl+C. PORT=9000 picks another port.
