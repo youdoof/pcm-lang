@@ -6,7 +6,7 @@ description: Gives you the position of the probe in machine coordinates.
 calls:
   - getPositionCMM()
 returns:
-  type: unknown
+  type: Vector
   text: The current position of the probe in machine coordinates.
 labels: [Documented, Known from use]
 manual: p. 1-110

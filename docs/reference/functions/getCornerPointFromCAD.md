@@ -9,6 +9,9 @@ arguments:
   - name: extremum
     type: String
     text: "`\"min\"` for the XYZ minimum, or `\"max\"` for the XYZ maximum."
+returns:
+  type: Vector
+  text: The minimum or maximum corner of the CAD model, in the base alignment.
 labels: [Documented]
 manual: pp. 1-93–1-94
 ---

@@ -2306,7 +2306,10 @@
         }
       ],
       "repeats": 0,
-      "returns": null,
+      "returns": {
+        "type": "Vector",
+        "text": "The minimum or maximum corner of the CAD model, in the base alignment."
+      },
       "labels": [
         "Documented"
       ],
@@ -2594,7 +2597,7 @@
       "arguments": [],
       "repeats": 0,
       "returns": {
-        "type": "unknown",
+        "type": "Vector",
         "text": "The current position of the probe in machine coordinates."
       },
       "labels": [
@@ -6635,7 +6638,10 @@
         }
       ],
       "repeats": 0,
-      "returns": null,
+      "returns": {
+        "type": "Vector",
+        "text": "A vector with these x, y and z values."
+      },
       "labels": [
         "Documented"
       ],

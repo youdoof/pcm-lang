@@ -224,7 +224,7 @@ func TestParseFunctionFileRejectsRules(t *testing.T) {
 		secondForm = "  - foo(list).size\n"
 		labels     = "labels: [Documented, Known from use]"
 		manual     = "manual: pp. 1-67–1-68\n"
-		types      = "; want String, Number, Boolean, List, Point or Any, several joined as \"String or Number\", or unknown alone"
+		types      = "; want String, Number, Boolean, List, Point, Vector or Any, several joined as \"String or Number\", or unknown alone"
 		oneOrTwo   = "line 22: labels: want one or two labels on this line, as [Documented] or [Documented, Observed in CALYPSO]"
 	)
 	checkRejections(t, []rejection{
@@ -374,7 +374,7 @@ func TestReadFunctionFile(t *testing.T) {
 }
 
 func TestParseFunctionFileTakesTypes(t *testing.T) {
-	for _, types := range []string{"Any", "Point", "List or Point", "String, Number or Boolean", "String or Number or Boolean"} {
+	for _, types := range []string{"Any", "Point", "Vector", "List or Point", "String, Number or Boolean", "String or Number or Boolean"} {
 		got, err := ParseFunctionFile("foo.md", strings.Replace(fooFile, "type: unknown", "type: "+types, 1))
 		if err != nil {
 			t.Errorf("%s: %v", types, err)
