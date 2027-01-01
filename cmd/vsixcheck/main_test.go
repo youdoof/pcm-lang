@@ -143,6 +143,7 @@ func TestPackage(t *testing.T) {
 			"extension.vsixmanifest",
 			"extension/LICENSE.txt",
 			"extension/readme.md",
+			"extension/changelog.md",
 			"extension/images/icon.png",
 			"extension/language-configuration.json",
 			"extension/syntaxes/pcm.tmLanguage.json",
@@ -169,6 +170,7 @@ func TestPackage(t *testing.T) {
 	cases := []testCase{
 		{"complete", func(map[string]entry) {}, ""},
 		{"README missing", without("extension/readme.md"), "missing: extension/readme.md"},
+		{"changelog missing", without("extension/changelog.md"), "missing: extension/changelog.md"},
 		{"licence missing", without("extension/LICENSE.txt"), "missing: extension/LICENSE.txt"},
 		{"snippets missing", without("extension/snippets/pcm.json"), "missing: extension/snippets/pcm.json"},
 		{"module missing", without("extension/out/src/vocabulary.js"), "missing: extension/out/src/vocabulary.js"},

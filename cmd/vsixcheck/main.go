@@ -6,7 +6,7 @@
 //
 // The package must hold exactly the files the extension needs at run time:
 // those its manifest names, one compiled file per source file, the licence, the
-// README, and a pcm-lint and a pcm-fmt for each platform. Each program must be
+// README, the changelog, and a pcm-lint and a pcm-fmt for each platform. Each program must be
 // the tool its name says, built for its platform and, outside Windows, be
 // executable. The manifest must hold the tag's version, and each program must be
 // stamped with the tag: the programs for this system are run, and the others
@@ -165,6 +165,7 @@ func expected(platforms []platform, extension string) ([]string, error) {
 		"extension/package.json",
 		"extension/LICENSE.txt",
 		"extension/readme.md",
+		"extension/changelog.md",
 	}
 
 	content, err := os.ReadFile(filepath.Join(extension, "package.json"))

@@ -18,6 +18,7 @@ The platforms, their runners and the build flags come from `tools/release/`, sha
 3. `make tag-ready` green on `master`. It refuses unless `master` is clean and equal to `origin/master`, fast-forwards the mirror's `master`, dispatches `ci.yml` there on `master` (the workflow's push trigger ignores `master`), and waits for the run to pass on all four platforms: Windows and Linux, each amd64 and arm64. A run uses billed minutes on the private mirror, so start it only when you mean to tag. It prints the run id and SHA for the release record and the `git tag -a` command for that SHA. It never tags or pushes a tag.
 4. If the colours or folding in Notepad++ changed since the last release, the user has run `editors/notepadpp/CHECKLIST.txt` on Windows, and `INSTALL.txt` names the Notepad++ version they used. Changes to word lists alone do not need it.
 5. If the VS Code extension's behaviour changed since the last release, the user has tried a package from `make vsix` in VS Code on Windows. Changes to word lists alone do not need it.
+6. In `editors/vscode/CHANGELOG.md`, the heading `Unreleased` is now the version and date of the release. If nothing changed in the extension, the new heading says so.
 
 ## Tag and push
 

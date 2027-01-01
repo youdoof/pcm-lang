@@ -170,7 +170,7 @@ On a wide window the docs site shows the first two beside the card, and the note
 The editors show the block too, without its links:
 
 - **VS Code, completion:** the call forms, the description, the warning and what the function returns.
-- **VS Code, call hint:** the call forms, the description, and the type and text of the current argument. `repeats` says which argument that is. The hint of an undocumented function starts with "Not in the manual.", and completion never offers one.
+- **VS Code, call hint:** the call forms, the description, the warning, and the type and text of the current argument. `repeats` says which argument that is. The hint of an undocumented function starts with "Not in the manual.", and completion never offers one.
 - **Notepad++, call tip:** the call form, the description and the warning. An undocumented function has none.
 
 The example of a function that needs a warning must not call that function: write `//` in front of the call.

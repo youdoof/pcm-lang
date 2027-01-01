@@ -117,11 +117,13 @@ test("a hint shows the call form, the current argument and the description", () 
 });
 
 test("a hint gives the type and the text of the current argument", () => {
-  assert.deepEqual(described('askSeveral("a", "b"|)'), ["Asks for values.", "*Type not known*. The comment."]);
-  assert.deepEqual(described('askSeveral("a", "b", "c"|, "d")'), [
-    "Asks for values.",
-    "*String or Number*. The name, in quotes.",
-  ]);
+  assert.deepEqual(described('askSeveral("a", "b"|)')[1], "*Type not known*. The comment.");
+  assert.deepEqual(described('askSeveral("a", "b", "c"|, "d")')[1], "*String or Number*. The name, in quotes.");
+});
+
+test("a hint shows the warning of a risky function after the description", () => {
+  const [description] = described('askSeveral("a"|)');
+  assert.equal(description, "Asks for values.\n\n**Warning:** This moves the machine.");
 });
 
 test("the hint of a function that the manual lacks says so first", () => {
@@ -131,11 +133,12 @@ test("the hint of a function that the manual lacks says so first", () => {
 
 test("every function of the vocabulary has a hint with its call forms and its description", () => {
   assert.ok(vocabulary.functions.length >= 208);
-  for (const { name, calls, description } of vocabulary.functions) {
+  for (const { name, calls, description, warning } of vocabulary.functions) {
+    const want = warning ? `${description}\n\n**Warning:** ${warning}` : description;
     const { signatures } = help(`${name}(|`, undefined, vocabulary)!;
     assert.deepEqual(
       signatures.map((form) => [form.label, (form.documentation as vscode.MarkdownString).value]),
-      calls.map((form) => [form, description]),
+      calls.map((form) => [form, want]),
     );
   }
 });
