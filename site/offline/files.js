@@ -6,8 +6,8 @@
 let files;
 
 /**
- * Loads pagefind/data.js, which build.js writes. A script element is the one way
- * to read a file on file://.
+ * Loads pagefind/data.js, which build.js writes. On file://, a script element
+ * is the way to read data.
  * @param {string} root
  */
 export async function loadFiles(root) {

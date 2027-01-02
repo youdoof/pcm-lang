@@ -2,7 +2,7 @@
 # page: the page has other words, or a shorter page has more of the same. The
 # page at the address comes first when these are the whole search, in small or
 # capital letters. Try assets/search/settings.js first, and add each case to
-# "searches" in test/search.test.js.
+# "searches" in test/support/searches.js.
 
 "reference/control-flow/" = ["if", "if else", "else", "switch", "switch case"]
 "reference/core-syntax/" = ["boolean", "comment", "comments", "operator", "operators"]

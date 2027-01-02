@@ -17,7 +17,7 @@ async function load(root) {
   // file:// has no workers. With the base "/", an address is "/reference/functions/abs/#section".
   await pagefind.options({ noWorker: true, basePath: "/pagefind/", baseUrl: "/", ranking });
   /** @template {{ url: string }} T @param {T} found @returns {T} */
-  const here = (found) => ({ ...found, url: root + fileOf(found.url.slice(1)) });
+  const inCopy = (found) => ({ ...found, url: root + fileOf(found.url.slice(1)) });
   return {
     async search(text, options) {
       const { results } = await pagefind.search(text, options);
@@ -26,7 +26,7 @@ async function load(root) {
           id: result.id,
           async data() {
             const page = await result.data();
-            return { ...here(page), sub_results: page.sub_results.map(here) };
+            return { ...inCopy(page), sub_results: page.sub_results.map(inCopy) };
           },
         })),
       };

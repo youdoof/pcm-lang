@@ -36,7 +36,9 @@ test("a fault planted in the copy is found", async (t) => {
     plant();
     tab.faults.length = 0;
     await tab.visit("about/index.html");
-    await tab.page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    for (const end = Date.now() + 5_000; !fault.test(tab.faults.join("\n")) && Date.now() < end; ) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
     assert.match(tab.faults.join("\n"), fault);
   }
 });

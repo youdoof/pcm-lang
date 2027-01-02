@@ -78,22 +78,29 @@ test("each internal link names a file of the copy, and each section an id on tha
   assert.ok(sections > 1000, `${sections} links to a section`);
 });
 
-test("each link to a file of the repository leads to the release's tag, and no other link to GitHub changes", () => {
-  for (const [address, page] of pages) {
-    assert.ok(!hrefs(page).some((link) => /github\.com\/youdoof\/pcm-lang\/\w+\/master\b/.test(link)), address);
-    const live = readPage(address);
-    live.querySelector(".development-version")?.remove();
-    const others = (document) =>
-      hrefs(document).filter(
-        (link) =>
-          link.startsWith("https://") && !/\/pcm-lang\/(blob|tree|issues\/new\?)|^https:\/\/youdoof\./.test(link),
-      );
-    assert.deepEqual(others(page), others(live), address);
-  }
+test("each link to a file of the repository leads to the release's tag, and no other link to another site changes", () => {
   const github = "https://github.com/youdoof/pcm-lang";
+  const outside = (page) => {
+    // A test of its own reads the banner, and another "Report a mistake".
+    page.querySelectorAll(".development-version, .offline-banner").forEach((line) => line.remove());
+    const [report] = hrefs(page.querySelector(".site-footer"));
+    return hrefs(page).filter((link) => /^https?:/.test(link) && link !== report);
+  };
+  for (const address of addresses) {
+    const expected = outside(readPage(address)).map((link) =>
+      link
+        .replace(`${github}/blob/master/`, `${github}/blob/v${version}/`)
+        .replace(`${github}/tree/master/`, `${github}/tree/v${version}/`),
+    );
+    assert.deepEqual(outside(readPage(address, copyDir)), expected, address);
+  }
   const source = (address) => hrefs(pages.get(address).querySelector(".site-footer"))[1];
   assert.equal(source("reference/parameters/"), `${github}/blob/v${version}/docs/reference/parameters.md`);
   assert.equal(source("reference/functions/"), `${github}/tree/v${version}/docs/reference/functions/`);
+  for (const address of addresses) {
+    const text = readFileSync(path.join(copyDir, address, "index.html"), "utf8");
+    assert.doesNotMatch(text, /github\.com\/youdoof\/pcm-lang\/\w+\/master\b/, address);
+  }
 });
 
 test('"Report a mistake" sends the live address of the page and the version', () => {
@@ -108,7 +115,7 @@ test('"Report a mistake" sends the live address of the page and the version', ()
   }
 });
 
-test("the copy holds nothing that only the live site uses", () => {
+test("the index of the search is one script, and the copy opens at index.html", () => {
   assert.deepEqual(readdirSync(path.join(copyDir, "pagefind")), ["data.js"]);
   assert.ok(existsSync(path.join(copyDir, "index.html")));
 });

@@ -37,7 +37,7 @@ No gate here may need a dependency beyond Go and Bash.
 - **`offline-copy`** builds the docs site as a zip that works from a folder, with no server and no network, and tests the extracted copy.
   - It fails without Google Chrome or Chromium: there is no run without a browser. `CHROME=/path/to/chrome` picks one.
   - The zip reaches `dist/` only after the tests pass. Without `TAG` its version is the placeholder `0.0.0`, and its links to GitHub then lead to a tag that does not exist.
-  - The tests compare the copy with the live build of the same run: the text of each page, and what the searches of `site/test/support/searches.js` find. Firefox is not part of them.
+  - The tests compare the copy with the live build of the same run: the text and the side list of each page, its links to other sites, and what the searches of `site/test/support/searches.js` find. Firefox is not part of them.
   - `site/README.md`, "The offline copy", says what the copy changes and where a test goes.
 - **`notepadpp-zip`:** to ship another file, put it in `editors/notepadpp/` and add it to `shipped` in `cmd/notepadpack/main.go`. Colours and folding in a running Notepad++ are checked by hand, with `editors/notepadpp/CHECKLIST.txt`.
 

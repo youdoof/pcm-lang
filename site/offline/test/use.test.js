@@ -33,6 +33,18 @@ test("the side list marks the page, leads to another, and narrows to what is typ
   assert.ok(names.includes("getActual") && !names.includes("abs"), names.join());
 });
 
+test("on a wide window the side list stays below the banner and the header when the page scrolls", async (t) => {
+  const tab = await openCopy(t, browser);
+  await tab.visit("tools/pcm-lint/index.html");
+  const [scrolled, gap] = await tab.page.evaluate(() => {
+    scrollTo(0, 2000);
+    const edge = (selector, side) => document.querySelector(selector).getBoundingClientRect()[side];
+    return [scrollY, edge("nav.menu", "top") - edge(".site-header", "bottom")];
+  });
+  assert.equal(scrolled, 2000);
+  assert.ok(Math.abs(gap) <= 1, `${gap}`);
+});
+
 test("on a narrow window the side list opens below the banner and the header, and its search works", async (t) => {
   const tab = await openCopy(t, browser, narrow);
   await tab.visit("reference/functions/abs/index.html");
