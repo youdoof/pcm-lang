@@ -34,9 +34,10 @@ Give each page type and each concern its own files. The folders marked * are rea
 | `content/_index.md` | the front page: its title asks a question, and the front matter names the site for the tab. `layouts/home.html` puts the search box first, which only a narrow window shows. Its `<body>` has the class `home` |
 | `steps/` * | what happens to Hugo's output, in name order: `10-pcm-colours.js` first. A step's default export gets the folder of the built site. `90-search-index.js` must stay last: Pagefind reads the finished pages and writes `pagefind/` |
 | `test/` * | `<subject>.test.js`, one for each page type or concern. The tests read the built site |
-| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `openIndex` the search with the built index, `vocabularyRows` a row for each name in the function files and `other-names.md`, `groupTexts` the text of each group in `function-groups.md`, `groupTasks` its tasks with their functions, `groupAddress` the address of its overview, and `groupsIntro` its text about all of them, all read without the generator. `readLinks` checks the links of a built site, `buildVariant` builds a changed copy of the site, `liveGuides` holds the guides that no mark takes off, and `usedTooEarly` finds new words that a page uses before it explains them |
+| `test/support/` | helpers for the tests: `readPage` returns a built page as a document, `openIndex` the search with the built index, `vocabularyRows` a row for each name in the function files and `other-names.md`, `groupTexts` the text of each group in `function-groups.md`, `groupTasks` its tasks with their functions, `groupAddress` the address of its overview, and `groupsIntro` its text about all of them, all read without the generator. `readLinks` checks the links of a built site, `buildVariant` builds a changed copy of the site, `liveGuides` holds the guides that no mark takes off, and `usedTooEarly` finds new words that a page uses before it explains them. `searches.js` holds what the tests of the search type |
 | `pcm-colours.js` | colours one PCM script, with the VS Code grammar and `data/themes.json` |
 | `build.js`, `serve.js` | the build and the local server |
+| `offline/` | what turns the built site into the offline copy, and its tests. See [The offline copy](#the-offline-copy) |
 | `hugo.js`, `hugo.sh` | `runHugo` runs Hugo on a site folder, and `hugo.sh` downloads the pinned one |
 
 ## Add a page
@@ -105,7 +106,19 @@ The tests check every page the site holds, so a new page is covered at once: lin
 
 Each page has a search box on top of the side list, and the key `/` leads to it. The front page has a second one in its text, for a narrow window, where the list is closed. Typing in the first does two things. `assets/js/menu.js` narrows the side list to the names that hold every word of the text; below the name of a group or a task that does, everything stays. Pagefind searches the pages in the reader's browser, and `assets/search/box.js` shows what it finds beside the list. Only the text in `<main>` is searched. A line that says the same on many pages goes into `excludeSelectors` in `assets/search/settings.js`. `baseof.html` marks the page of each undocumented function for the index, and the results say "(undocumented)" after its title.
 
-`test/search.test.js` searches the built site as a browser does, and expects the page of each function first for its exact name. That does not depend on the texts of the pages or on a setting: `baseof.html` gives the index the name of each function, and `box.js` puts the page with that name before the other results. When another search disappoints, add it to `searches` there as one line: what the reader types, and the address that must come first. Then change the settings until all of them pass. When no setting helps, `data/search.toml` gives the words to the page.
+`test/search.test.js` searches the built site as a browser does, and expects the page of each function first for its exact name. That does not depend on the texts of the pages or on a setting: `baseof.html` gives the index the name of each function, and `box.js` puts the page with that name before the other results. When another search disappoints, add it to `searches` in `test/support/searches.js` as one line: what the reader types, and the address that must come first. Then change the settings until all of them pass. When no setting helps, `data/search.toml` gives the words to the page.
+
+## The offline copy
+
+`make offline-copy TAG=vX.Y.Z` packs the site as `dist/pcm-lang-docs-offline-X.Y.Z.zip`, for a reader without an internet connection. They extract it and open `index.html`. `offline/build.js` makes the copy from `public/` and leaves `public/` as it is, so a new page needs no work there. A browser blocks modules, `fetch` and workers on `file://`, and an address there must name a file. So the copy differs from the live site in this:
+
+- Each page starts with a banner, `offline/banner.css` and `banner.js`, which takes the place of the line about the development version on the tool guides. Its height counts in `--header`: a style that keeps clear of the header must use that variable.
+- Links are relative and name a file, such as `../parameters/index.html#set-a-parameter`. `offline/address.js` makes both the links and the addresses that the search finds.
+- Links to a file or folder of this repository on `master` lead to the release's tag. "Report a mistake" also sends the version.
+- The modules are ordinary scripts. A new file in `assets/js/` becomes one by itself, but must not load anything with `fetch` or `import()`.
+- `offline/search.js` takes the place of `assets/search/main.js`. It uses the live search box and settings and Pagefind's own code, unchanged. `offline/files.js` gives Pagefind its files from `pagefind/data.js`, which holds them as text.
+
+The tests in `offline/test/` read the extracted copy: `files.test.js` without a browser, the others in Chrome or Chromium with no network. A new script or a new part of the frame that a reader uses gets a test in `use.test.js`. `make check-site` checks the types of all this, and runs none of it.
 
 ## Rules
 

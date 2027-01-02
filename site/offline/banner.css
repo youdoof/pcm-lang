@@ -1,0 +1,26 @@
+/* The line at the top of every page of the offline copy. It loads after the
+   styles of the site. The header stays in view below it, and what keeps clear of
+   --header, such as the side list and a jump to a heading, keeps clear of both. */
+:root {
+  --banner: 2rem; /* banner.js measures it */
+  --site-header: 3.5rem;
+  --header: calc(var(--banner) + var(--site-header));
+}
+
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 3; /* as the header */
+  box-sizing: border-box;
+  padding: 0.3rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.site-header {
+  top: var(--banner);
+  height: var(--site-header);
+}

@@ -192,9 +192,14 @@ function countOf(count) {
   return count === 1 ? "1 page found" : `${count} pages found`;
 }
 
-/** Returns the sections of a page with the most matches. The page of a function is short: it needs none. @param {Page} page */
+/**
+ * Returns the sections of a page with the most matches. The page of a function is
+ * short: it needs none. In the offline copy each address ends in index.html, that
+ * of the Functions page too.
+ * @param {Page} page
+ */
 function sectionsOf(page) {
-  if (/\/reference\/functions\/./.test(page.url)) {
+  if (/\/reference\/functions\/(?!index\.html)./.test(page.url)) {
     return [];
   }
   return page.sub_results
