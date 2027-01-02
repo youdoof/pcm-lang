@@ -10,6 +10,10 @@ Parameter Coded Measurement, the scripting language used in ZEISS CALYPSO measur
 **PCM Language Reference**:
 A tool-independent description of **PCM** as it behaves in ZEISS CALYPSO 2021.
 
+**Offline copy**:
+The docs site as it stood at one release, packed to be read without an internet connection. It carries the version number of that release; the live docs site has none.
+_Avoid_: offline site, offline docs, site archive
+
 **PCM vocabulary**:
 The fixed words and symbols of **PCM**: statement words, operators, built-in values, built-in function names, and **attribute** names. Names a script author chooses, such as parameter names, are not part of it.
 
