@@ -133,6 +133,23 @@ jobs:
       - name: Check the site
         run: make check-site
 
+  # The docs site as a zip to read offline: a build of its own, then the extracted
+  # copy in the runner's Google Chrome, with no network. Always runs, as check-site
+  # does. It publishes nothing.
+  offline-copy:
+    name: offline-copy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      - name: Build the offline copy and check it
+        run: make offline-copy
+
   # Choose the platforms of this run: Linux and Windows amd64 for a branch push
   # (`make premerge`), all four when it is dispatched (`make tag-ready`).
   # The two ARM platforms wait for the dispatch, which keeps branch runs short.

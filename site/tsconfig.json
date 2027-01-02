@@ -16,5 +16,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["*.js", "steps", "assets"]
+  "include": ["*.js", "steps", "assets", "offline"],
+  "exclude": ["offline/test"]
 }

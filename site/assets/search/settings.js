@@ -1,6 +1,6 @@
 // Every setting of the search. The build (steps/90-search-index.js) reads
-// "pages" and "index", the search box (box.js) and test/search.test.js read
-// "ranking" and "shown". What is not set here is Pagefind's default.
+// "pages" and "index", the search box (box.js), that of the offline copy
+// (offline/search.js) and the tests read "ranking" and "shown". What is not set here is Pagefind's default.
 //
 // The options are those of Pagefind 1.6: https://pagefind.app/docs/ranking/
 // and https://pagefind.app/docs/config-options/.

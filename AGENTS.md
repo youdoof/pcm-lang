@@ -21,6 +21,7 @@ Run `make verify` before calling any change done. It needs only Go and Bash. The
 | `lexers/pygments/`, one of those four in `docs/reference/`, `tools/highlight/samples/`, `tools/highlight/palette.json` | `make check-pygments` |
 | `lexers/pygments/`, or how the wheel is built | `make pygments-wheel` |
 | `site/`, `docs/reference/`, a file added to or taken from `docs/evidence/functions/`, `docs/lint.md`, `docs/install.md`, `docs/fmt.md`, `editors/vscode/README.md`, `editors/vscode/syntaxes/`, `editors/vscode/src/guide-anchors.ts`, `editors/notepadpp/INSTALL.txt`, `lexers/pygments/README.md`, `tools/highlight/samples/`, `tools/highlight/palette.json`, `.github/ISSUE_TEMPLATE/mistake.yml`, the name or a heading of any file a site page links to | `make check-site`, on Linux amd64 |
+| anything in the `make check-site` row, `tools/release/offline-copy.sh` | `make offline-copy`, on Linux amd64 with Chrome or Chromium |
 | `editors/notepadpp/`, `tools/highlight/samples/` | `make notepadpp-zip` |
 
 When a surface starts to read something new, add it to this table and to `CONTRIBUTING.md`.

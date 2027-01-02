@@ -154,6 +154,24 @@ test("a match in a long page leads to its section", async () => {
   );
 });
 
+test("the Functions page keeps its sections where addresses name the file, and a function's page has none", async () => {
+  const section = { title: "Mathematical Functions", anchor: { element: "h2" }, locations: [1] };
+  for (const [address, sections] of [
+    ["../reference/functions/index.html", 1],
+    ["../reference/functions/abs/index.html", 0],
+    ["/pcm-lang/reference/functions/", 1],
+    ["/pcm-lang/reference/functions/abs/", 0],
+  ]) {
+    const page = {
+      ...{ url: address, excerpt: "", meta: { title: "A page" } },
+      sub_results: [{ ...section, url: `${address}#mathematical-functions` }],
+    };
+    const box = open(finding([{ id: "1", data: async () => page }]));
+    await box.type("mathematical");
+    assert.equal(box.links().length, 1 + Number(sections), String(address));
+  }
+});
+
 test("Enter opens the first page, also before the list is there", async () => {
   const box = open();
   box.input.value = " getActual ";

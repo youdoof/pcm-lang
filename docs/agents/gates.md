@@ -34,13 +34,18 @@ No gate here may need a dependency beyond Go and Bash.
 - **`vsix`:** a new kind of `contributes` file needs a line in `cmd/vsixcheck` and in `tools/release/vsix.sh`.
 - **`check-pygments` and `pygments-wheel`:** the package's version stays the placeholder `0.0.0`; the release stamps the tag. Types are checked with mypy, pinned in `requirements-types.txt`, on Python 3.10 or later only: mypy does not run on 3.9, so CI's run on the newest Python is the one that checks them. For a newer Python, add its hashes there. A new module needs a line in `modules` in `cmd/wheelcheck/main.go`. When a newer stable Python comes out, change the version in both workflows, in the condition of the upload step too.
 - **`check-site`** checks the types first: plain JavaScript with types in JSDoc comments. What ships is `strict`, the tests are not. `site/README.md` says where a new page type, build step or test goes.
+- **`offline-copy`** builds the docs site as a zip that works from a folder, with no server and no network, and tests the extracted copy.
+  - It fails without Google Chrome or Chromium: there is no run without a browser. `CHROME=/path/to/chrome` picks one.
+  - The zip reaches `dist/` only after the tests pass. Without `TAG` its version is the placeholder `0.0.0`, and its links to GitHub then lead to a tag that does not exist.
+  - The tests compare the copy with the live build of the same run: the text and the side list of each page, its links to other sites, and what the searches of `site/test/support/searches.js` find. Firefox is not part of them.
+  - `site/README.md`, "The offline copy", says what the copy changes and where a test goes.
 - **`notepadpp-zip`:** to ship another file, put it in `editors/notepadpp/` and add it to `shipped` in `cmd/notepadpack/main.go`. Colours and folding in a running Notepad++ are checked by hand, with `editors/notepadpp/CHECKLIST.txt`.
 
 ## CI and releases
 
 Branch runs cover Linux and Windows amd64. `make tag-ready` adds both ARM platforms, for the acceptance of both tools; the VS Code extension is checked on amd64 only.
 
-The release run repeats every check on the tagged commit, except `check-lint` and `check-site`, and a failure stops the release. Its archive check also compares each `pcm-lint` and `pcm-fmt` in the `.vsix` with the program that passed acceptance, byte for byte but for Go's build ID. `docs/agents/release.md` has the steps.
+The release run repeats every check on the tagged commit, except `check-lint`, `check-site` and `offline-copy`, and a failure stops the release. Its archive check also compares each `pcm-lint` and `pcm-fmt` in the `.vsix` with the program that passed acceptance, byte for byte but for Go's build ID. `docs/agents/release.md` has the steps.
 
 ## Ratchet ledger
 

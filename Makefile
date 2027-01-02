@@ -1,4 +1,4 @@
-.PHONY: verify ratchet check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-lint fix-lint check-vscode check-pygments check-site build-site serve-site vsix notepadpp-zip pygments-wheel premerge tag-ready
+.PHONY: verify ratchet check-docs check-fmt check-scripts vet build test cover corpus corpus-real release-smoke generate check-lint fix-lint check-vscode check-pygments check-site build-site serve-site vsix notepadpp-zip pygments-wheel offline-copy premerge tag-ready
 
 # Single entry point: every gate, in order, exits non-zero on first failure.
 # It needs Go only; the VS Code extension, the Pygments lexer and the docs site
@@ -197,6 +197,14 @@ notepadpp-zip:
 # PYTHON=python3.9 picks another one.
 pygments-wheel:
 	@tools/release/pygments-wheel.sh "$(TAG)" "$(PYTHON)"
+
+# Build the docs site as a zip that a reader extracts and opens with no network
+# and no server, as dist/pcm-lang-docs-offline-X.Y.Z.zip, and test the extracted
+# copy in a real browser. Give a release tag: make offline-copy TAG=vX.Y.Z.
+# Without one, the version is the placeholder 0.0.0. Needs what check-site needs,
+# Python 3, and Google Chrome or Chromium; CHROME=/path/to/chrome picks one.
+offline-copy:
+	@tools/release/offline-copy.sh "$(TAG)"
 
 # Push the current feature branch to the private CI mirror (remote `mirror`)
 # and wait for its CI run on Linux and Windows amd64. Run before merging to master.
